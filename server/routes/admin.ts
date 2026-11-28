@@ -17,9 +17,11 @@ import { aplicarEvento, eventoSchema } from '../lib/billingEventos'
 import { lerUltimosErros } from '../lib/diarioDeErros'
 import { definirFlag, ErroDeFlag, listarFlagsCruas } from '../lib/flags'
 import { log } from '../lib/logger'
+import { lerAgregadoDaMedicao } from '../lib/medicaoDeUso'
 import { estadoDoOrcamento } from '../lib/orcamentoDeIa'
 import { pseudonimoDoUsuario } from '../lib/pseudonimoDeUsuario'
 import { requireRole } from '../lib/rbac'
+import { responderErro } from '../lib/respostaDeErro'
 import { modoDeReconciliacao, reconciliarVencidos } from '../lib/storageQuota'
 import { idParamSchema, parseOr400 } from '../validation'
 
@@ -34,6 +36,31 @@ export const adminRouter = Router()
  */
 adminRouter.get('/ia', requireRole('admin', 'support'), async (_req, res) => {
   res.json(await estadoDoOrcamento())
+})
+/**
+ * A MEDIÇÃO DE USO DA FASE 0 (openspec `economia-de-uso`, 1.1): o agregado de UM bloco fixo de 28 dias já fechado (`?bloco=N`;
+ * sem ele, o último fechado). Não há janela de tamanho livre: qualquer outro parâmetro é 400 (uma janela livre deixaria subtrair
+ * duas leituras e isolar um dia suprimido). Bloco aberto ou inexistente: 404. Só números e datas, grupos de menos de 5 suprimidos.
+ */
+adminRouter.get('/medicao-de-uso', requireRole('admin', 'support'), async (req, res) => {
+  const extras = Object.keys(req.query).filter((k) => k !== 'bloco')
+  const bruto = req.query.bloco
+  const bloco = bruto === undefined ? null : typeof bruto === 'string' && /^\d{1,4}$/.test(bruto) ? Number(bruto) : NaN
+  if (extras.length > 0 || Number.isNaN(bloco)) {
+    responderErro(
+      res,
+      400,
+      'só `bloco` (número inteiro) é aceito: a medição publica blocos fixos de 28 dias',
+      'parametro_invalido',
+    )
+    return
+  }
+  const agregado = await lerAgregadoDaMedicao(bloco)
+  if (!agregado) {
+    responderErro(res, 404, 'bloco ainda não fechado ou inexistente', 'bloco_indisponivel')
+    return
+  }
+  res.json(agregado)
 })
 adminRouter.get('/users', requireRole('admin', 'support'), async (_req, res) => {
   res.json(await usersRepo.list())

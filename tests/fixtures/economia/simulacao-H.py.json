@@ -1,0 +1,759 @@
+{
+  "id": "H",
+  "planos_pagaveis": 4,
+  "n_assinaturas": 3,
+  "cenarios": {
+    "pessimista": [
+      {
+        "mau": 1000,
+        "pagantes": 10,
+        "receita": 183,
+        "lucro": -152,
+        "margem_pct": -83.2,
+        "receita_fontes": {
+          "assinaturas": {
+            "Essencial": 44,
+            "Plus": 69,
+            "Família": 38
+          },
+          "assinaturas_total": 151,
+          "anuncio_comum": 3,
+          "anuncio_premiado": 2,
+          "creditos": 27
+        },
+        "custos": {
+          "total": 336,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 9,
+            "Plus": 33,
+            "Família": 14
+          },
+          "creditos_avulsos": 1,
+          "nuvem_gratis_aparelho_fraco": 28,
+          "nuvem_gratis_ganho_estudo": 8,
+          "taxas_pagamento": 13,
+          "imposto": 11,
+          "fixos": 219
+        },
+        "anuncio_pct_receita": 2.9,
+        "por_plano": {
+          "Essencial": {
+            "pagantes": 4.4,
+            "pct_anual": 0.55,
+            "bruto_por": 9.93,
+            "taxa_cartao_por": 0.54,
+            "custo_var_por": 1.98,
+            "nuvem_por": 0.98,
+            "voz_por": 0
+          },
+          "Plus": {
+            "pagantes": 3.9,
+            "pct_anual": 0.55,
+            "bruto_por": 17.62,
+            "taxa_cartao_por": 0.77,
+            "custo_var_por": 8.42,
+            "nuvem_por": 4.76,
+            "voz_por": 2.46
+          },
+          "Família": {
+            "pagantes": 1.5,
+            "pct_anual": 0.55,
+            "bruto_por": 26.24,
+            "taxa_cartao_por": 1.03,
+            "custo_var_por": 9.44,
+            "nuvem_por": 5.98,
+            "voz_por": 2.46
+          }
+        },
+        "premiados_mes": 384
+      },
+      {
+        "mau": 10000,
+        "pagantes": 98,
+        "receita": 1831,
+        "lucro": 54,
+        "margem_pct": 3.0,
+        "receita_fontes": {
+          "assinaturas": {
+            "Essencial": 436,
+            "Plus": 687,
+            "Família": 384
+          },
+          "assinaturas_total": 1507,
+          "anuncio_comum": 31,
+          "anuncio_premiado": 22,
+          "creditos": 272
+        },
+        "custos": {
+          "total": 1777,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 87,
+            "Plus": 328,
+            "Família": 138
+          },
+          "creditos_avulsos": 14,
+          "nuvem_gratis_aparelho_fraco": 279,
+          "nuvem_gratis_ganho_estudo": 81,
+          "taxas_pagamento": 132,
+          "imposto": 110,
+          "fixos": 609
+        },
+        "anuncio_pct_receita": 2.9,
+        "por_plano": {
+          "Essencial": {
+            "pagantes": 43.9,
+            "pct_anual": 0.55,
+            "bruto_por": 9.93,
+            "taxa_cartao_por": 0.54,
+            "custo_var_por": 1.98,
+            "nuvem_por": 0.98,
+            "voz_por": 0
+          },
+          "Plus": {
+            "pagantes": 39.0,
+            "pct_anual": 0.55,
+            "bruto_por": 17.62,
+            "taxa_cartao_por": 0.77,
+            "custo_var_por": 8.42,
+            "nuvem_por": 4.76,
+            "voz_por": 2.46
+          },
+          "Família": {
+            "pagantes": 14.6,
+            "pct_anual": 0.55,
+            "bruto_por": 26.24,
+            "taxa_cartao_por": 1.03,
+            "custo_var_por": 9.44,
+            "nuvem_por": 5.98,
+            "voz_por": 2.46
+          }
+        },
+        "premiados_mes": 3842
+      },
+      {
+        "mau": 100000,
+        "pagantes": 975,
+        "receita": 18315,
+        "lucro": 4074,
+        "margem_pct": 22.2,
+        "receita_fontes": {
+          "assinaturas": {
+            "Essencial": 4358,
+            "Plus": 6871,
+            "Família": 3838
+          },
+          "assinaturas_total": 15067,
+          "anuncio_comum": 311,
+          "anuncio_premiado": 215,
+          "creditos": 2721
+        },
+        "custos": {
+          "total": 14241,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 867,
+            "Plus": 3282,
+            "Família": 1381
+          },
+          "creditos_avulsos": 135,
+          "nuvem_gratis_aparelho_fraco": 2788,
+          "nuvem_gratis_ganho_estudo": 805,
+          "taxas_pagamento": 1325,
+          "imposto": 1099,
+          "fixos": 2559
+        },
+        "anuncio_pct_receita": 2.9,
+        "por_plano": {
+          "Essencial": {
+            "pagantes": 438.8,
+            "pct_anual": 0.55,
+            "bruto_por": 9.93,
+            "taxa_cartao_por": 0.54,
+            "custo_var_por": 1.98,
+            "nuvem_por": 0.98,
+            "voz_por": 0
+          },
+          "Plus": {
+            "pagantes": 390.0,
+            "pct_anual": 0.55,
+            "bruto_por": 17.62,
+            "taxa_cartao_por": 0.77,
+            "custo_var_por": 8.42,
+            "nuvem_por": 4.76,
+            "voz_por": 2.46
+          },
+          "Família": {
+            "pagantes": 146.2,
+            "pct_anual": 0.55,
+            "bruto_por": 26.24,
+            "taxa_cartao_por": 1.03,
+            "custo_var_por": 9.44,
+            "nuvem_por": 5.98,
+            "voz_por": 2.46
+          }
+        },
+        "premiados_mes": 38415
+      }
+    ],
+    "base": [
+      {
+        "mau": 1000,
+        "pagantes": 21,
+        "receita": 491,
+        "lucro": 219,
+        "margem_pct": 44.7,
+        "receita_fontes": {
+          "assinaturas": {
+            "Essencial": 78,
+            "Plus": 174,
+            "Família": 116
+          },
+          "assinaturas_total": 368,
+          "anuncio_comum": 22,
+          "anuncio_premiado": 21,
+          "creditos": 79
+        },
+        "custos": {
+          "total": 271,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 5,
+            "Plus": 24,
+            "Família": 13
+          },
+          "creditos_avulsos": 1,
+          "nuvem_gratis_aparelho_fraco": 9,
+          "nuvem_gratis_ganho_estudo": 3,
+          "taxas_pagamento": 19,
+          "imposto": 29,
+          "fixos": 168
+        },
+        "anuncio_pct_receita": 8.8,
+        "por_plano": {
+          "Essencial": {
+            "pagantes": 7.3,
+            "pct_anual": 0.35,
+            "bruto_por": 10.65,
+            "taxa_cartao_por": 0.65,
+            "custo_var_por": 0.61,
+            "nuvem_por": 0.31,
+            "voz_por": 0
+          },
+          "Plus": {
+            "pagantes": 9.5,
+            "pct_anual": 0.35,
+            "bruto_por": 18.45,
+            "taxa_cartao_por": 0.88,
+            "custo_var_por": 2.52,
+            "nuvem_por": 1.71,
+            "voz_por": 0.45
+          },
+          "Família": {
+            "pagantes": 4.2,
+            "pct_anual": 0.35,
+            "bruto_por": 27.57,
+            "taxa_cartao_por": 1.16,
+            "custo_var_por": 3.14,
+            "nuvem_por": 2.39,
+            "voz_por": 0.45
+          }
+        },
+        "premiados_mes": 1528
+      },
+      {
+        "mau": 10000,
+        "pagantes": 210,
+        "receita": 4906,
+        "lucro": 3408,
+        "margem_pct": 69.5,
+        "receita_fontes": {
+          "assinaturas": {
+            "Essencial": 783,
+            "Plus": 1743,
+            "Família": 1158
+          },
+          "assinaturas_total": 3684,
+          "anuncio_comum": 220,
+          "anuncio_premiado": 214,
+          "creditos": 788
+        },
+        "custos": {
+          "total": 1498,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 45,
+            "Plus": 238,
+            "Família": 132
+          },
+          "creditos_avulsos": 14,
+          "nuvem_gratis_aparelho_fraco": 93,
+          "nuvem_gratis_ganho_estudo": 25,
+          "taxas_pagamento": 187,
+          "imposto": 294,
+          "fixos": 468
+        },
+        "anuncio_pct_receita": 8.8,
+        "por_plano": {
+          "Essencial": {
+            "pagantes": 73.5,
+            "pct_anual": 0.35,
+            "bruto_por": 10.65,
+            "taxa_cartao_por": 0.65,
+            "custo_var_por": 0.61,
+            "nuvem_por": 0.31,
+            "voz_por": 0
+          },
+          "Plus": {
+            "pagantes": 94.5,
+            "pct_anual": 0.35,
+            "bruto_por": 18.45,
+            "taxa_cartao_por": 0.88,
+            "custo_var_por": 2.52,
+            "nuvem_por": 1.71,
+            "voz_por": 0.45
+          },
+          "Família": {
+            "pagantes": 42.0,
+            "pct_anual": 0.35,
+            "bruto_por": 27.57,
+            "taxa_cartao_por": 1.16,
+            "custo_var_por": 3.14,
+            "nuvem_por": 2.39,
+            "voz_por": 0.45
+          }
+        },
+        "premiados_mes": 15278
+      },
+      {
+        "mau": 100000,
+        "pagantes": 2100,
+        "receita": 49055,
+        "lucro": 36792,
+        "margem_pct": 75.0,
+        "receita_fontes": {
+          "assinaturas": {
+            "Essencial": 7827,
+            "Plus": 17433,
+            "Família": 11580
+          },
+          "assinaturas_total": 36840,
+          "anuncio_comum": 2200,
+          "anuncio_premiado": 2139,
+          "creditos": 7876
+        },
+        "custos": {
+          "total": 12264,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 450,
+            "Plus": 2380,
+            "Família": 1318
+          },
+          "creditos_avulsos": 141,
+          "nuvem_gratis_aparelho_fraco": 933,
+          "nuvem_gratis_ganho_estudo": 255,
+          "taxas_pagamento": 1875,
+          "imposto": 2943,
+          "fixos": 1968
+        },
+        "anuncio_pct_receita": 8.8,
+        "por_plano": {
+          "Essencial": {
+            "pagantes": 735.0,
+            "pct_anual": 0.35,
+            "bruto_por": 10.65,
+            "taxa_cartao_por": 0.65,
+            "custo_var_por": 0.61,
+            "nuvem_por": 0.31,
+            "voz_por": 0
+          },
+          "Plus": {
+            "pagantes": 945.0,
+            "pct_anual": 0.35,
+            "bruto_por": 18.45,
+            "taxa_cartao_por": 0.88,
+            "custo_var_por": 2.52,
+            "nuvem_por": 1.71,
+            "voz_por": 0.45
+          },
+          "Família": {
+            "pagantes": 420.0,
+            "pct_anual": 0.35,
+            "bruto_por": 27.57,
+            "taxa_cartao_por": 1.16,
+            "custo_var_por": 3.14,
+            "nuvem_por": 2.39,
+            "voz_por": 0.45
+          }
+        },
+        "premiados_mes": 152775
+      }
+    ],
+    "otimista": [
+      {
+        "mau": 1000,
+        "pagantes": 38,
+        "receita": 1078,
+        "lucro": 742,
+        "margem_pct": 68.8,
+        "receita_fontes": {
+          "assinaturas": {
+            "Essencial": 120,
+            "Plus": 311,
+            "Família": 258
+          },
+          "assinaturas_total": 690,
+          "anuncio_comum": 106,
+          "anuncio_premiado": 95,
+          "creditos": 187
+        },
+        "custos": {
+          "total": 336,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 6,
+            "Plus": 39,
+            "Família": 28
+          },
+          "creditos_avulsos": 3,
+          "nuvem_gratis_aparelho_fraco": 7,
+          "nuvem_gratis_ganho_estudo": 2,
+          "taxas_pagamento": 35,
+          "imposto": 65,
+          "fixos": 151
+        },
+        "anuncio_pct_receita": 18.6,
+        "por_plano": {
+          "Essencial": {
+            "pagantes": 11.2,
+            "pct_anual": 0.35,
+            "bruto_por": 10.65,
+            "taxa_cartao_por": 0.65,
+            "custo_var_por": 0.57,
+            "nuvem_por": 0.27,
+            "voz_por": 0
+          },
+          "Plus": {
+            "pagantes": 16.9,
+            "pct_anual": 0.35,
+            "bruto_por": 18.45,
+            "taxa_cartao_por": 0.88,
+            "custo_var_por": 2.3,
+            "nuvem_por": 1.49,
+            "voz_por": 0.45
+          },
+          "Família": {
+            "pagantes": 9.4,
+            "pct_anual": 0.35,
+            "bruto_por": 27.57,
+            "taxa_cartao_por": 1.16,
+            "custo_var_por": 2.94,
+            "nuvem_por": 2.19,
+            "voz_por": 0.45
+          }
+        },
+        "premiados_mes": 4232
+      },
+      {
+        "mau": 10000,
+        "pagantes": 375,
+        "receita": 10776,
+        "lucro": 8508,
+        "margem_pct": 79.0,
+        "receita_fontes": {
+          "assinaturas": {
+            "Essencial": 1198,
+            "Plus": 3113,
+            "Família": 2585
+          },
+          "assinaturas_total": 6896,
+          "anuncio_comum": 1058,
+          "anuncio_premiado": 948,
+          "creditos": 1874
+        },
+        "custos": {
+          "total": 2268,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 65,
+            "Plus": 388,
+            "Família": 276
+          },
+          "creditos_avulsos": 29,
+          "nuvem_gratis_aparelho_fraco": 73,
+          "nuvem_gratis_ganho_estudo": 20,
+          "taxas_pagamento": 349,
+          "imposto": 647,
+          "fixos": 421
+        },
+        "anuncio_pct_receita": 18.6,
+        "por_plano": {
+          "Essencial": {
+            "pagantes": 112.5,
+            "pct_anual": 0.35,
+            "bruto_por": 10.65,
+            "taxa_cartao_por": 0.65,
+            "custo_var_por": 0.57,
+            "nuvem_por": 0.27,
+            "voz_por": 0
+          },
+          "Plus": {
+            "pagantes": 168.8,
+            "pct_anual": 0.35,
+            "bruto_por": 18.45,
+            "taxa_cartao_por": 0.88,
+            "custo_var_por": 2.3,
+            "nuvem_por": 1.49,
+            "voz_por": 0.45
+          },
+          "Família": {
+            "pagantes": 93.8,
+            "pct_anual": 0.35,
+            "bruto_por": 27.57,
+            "taxa_cartao_por": 1.16,
+            "custo_var_por": 2.94,
+            "nuvem_por": 2.19,
+            "voz_por": 0.45
+          }
+        },
+        "premiados_mes": 42322
+      },
+      {
+        "mau": 100000,
+        "pagantes": 3750,
+        "receita": 107759,
+        "lucro": 87527,
+        "margem_pct": 81.2,
+        "receita_fontes": {
+          "assinaturas": {
+            "Essencial": 11980,
+            "Plus": 31130,
+            "Família": 25849
+          },
+          "assinaturas_total": 68959,
+          "anuncio_comum": 10581,
+          "anuncio_premiado": 9480,
+          "creditos": 18739
+        },
+        "custos": {
+          "total": 20232,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 645,
+            "Plus": 3876,
+            "Família": 2756
+          },
+          "creditos_avulsos": 294,
+          "nuvem_gratis_aparelho_fraco": 734,
+          "nuvem_gratis_ganho_estudo": 201,
+          "taxas_pagamento": 3489,
+          "imposto": 6466,
+          "fixos": 1771
+        },
+        "anuncio_pct_receita": 18.6,
+        "por_plano": {
+          "Essencial": {
+            "pagantes": 1125.0,
+            "pct_anual": 0.35,
+            "bruto_por": 10.65,
+            "taxa_cartao_por": 0.65,
+            "custo_var_por": 0.57,
+            "nuvem_por": 0.27,
+            "voz_por": 0
+          },
+          "Plus": {
+            "pagantes": 1687.5,
+            "pct_anual": 0.35,
+            "bruto_por": 18.45,
+            "taxa_cartao_por": 0.88,
+            "custo_var_por": 2.3,
+            "nuvem_por": 1.49,
+            "voz_por": 0.45
+          },
+          "Família": {
+            "pagantes": 937.5,
+            "pct_anual": 0.35,
+            "bruto_por": 27.57,
+            "taxa_cartao_por": 1.16,
+            "custo_var_por": 2.94,
+            "nuvem_por": 2.19,
+            "voz_por": 0.45
+          }
+        },
+        "premiados_mes": 423225
+      }
+    ]
+  },
+  "g2": {
+    "passa": true,
+    "teto_local_min_dia": 180,
+    "cobre_40": true,
+    "cobre_90": true,
+    "anuncios_impostos_dia": 2,
+    "anuncios_com_premiado_opcional": 5,
+    "ate_3_impostos": true,
+    "aparelho_fraco_h_mes": 1,
+    "aparelho_fraco_min_por_dia_equiv": 2.0,
+    "pct_dias_acima_do_teto_local": 3.1,
+    "pct_dias_acima_da_franquia_aparelho_fraco": 91.5,
+    "acoes_gratis_persona_tipica_40": 0,
+    "acoes_gratis_persona_tipica_pico_90": 0,
+    "acoes_gratis_dia_intenso_180": 0,
+    "estudo_ilimitado": true
+  },
+  "g3": {
+    "passa": true,
+    "lucro_pessimista_10k": 54,
+    "itens_abaixo_do_custo": [],
+    "itens": [
+      {
+        "item": "Essencial mensal",
+        "receita_liquida": 10.34,
+        "custo_pess": 1.98,
+        "folga": 8.36,
+        "passa": true,
+        "custo_cota_cheia": 3.48,
+        "folga_cota_cheia": 6.86
+      },
+      {
+        "item": "Essencial anual",
+        "receita_liquida": 7.54,
+        "custo_pess": 1.98,
+        "folga": 5.56,
+        "passa": true,
+        "custo_cota_cheia": 3.48,
+        "folga_cota_cheia": 4.06
+      },
+      {
+        "item": "Plus mensal",
+        "receita_liquida": 17.62,
+        "custo_pess": 8.42,
+        "folga": 9.21,
+        "passa": true,
+        "custo_cota_cheia": 12.57,
+        "folga_cota_cheia": 5.05
+      },
+      {
+        "item": "Plus anual",
+        "receita_liquida": 14.29,
+        "custo_pess": 8.42,
+        "folga": 5.88,
+        "passa": true,
+        "custo_cota_cheia": 12.57,
+        "folga_cota_cheia": 1.73
+      },
+      {
+        "item": "Família mensal",
+        "receita_liquida": 26.72,
+        "custo_pess": 9.44,
+        "folga": 17.28,
+        "passa": true,
+        "custo_cota_cheia": 11.79,
+        "folga_cota_cheia": 14.94
+      },
+      {
+        "item": "Família anual",
+        "receita_liquida": 21.12,
+        "custo_pess": 9.44,
+        "folga": 11.68,
+        "passa": true,
+        "custo_cota_cheia": 11.79,
+        "folga_cota_cheia": 9.33
+      },
+      {
+        "item": "crédito (pacote R$ 6.90) em rapida",
+        "receita_liquida": 0.0749,
+        "custo_pess": 0.0054,
+        "folga": 0.0695,
+        "passa": true
+      },
+      {
+        "item": "crédito (pacote R$ 6.90) em nuance",
+        "receita_liquida": 0.0749,
+        "custo_pess": 0.0038,
+        "folga": 0.0711,
+        "passa": true
+      },
+      {
+        "item": "crédito (pacote R$ 6.90) em polimento",
+        "receita_liquida": 0.0749,
+        "custo_pess": 0.0032,
+        "folga": 0.0717,
+        "passa": true
+      },
+      {
+        "item": "crédito (pacote R$ 14.90) em rapida",
+        "receita_liquida": 0.0801,
+        "custo_pess": 0.0054,
+        "folga": 0.0747,
+        "passa": true
+      },
+      {
+        "item": "crédito (pacote R$ 14.90) em nuance",
+        "receita_liquida": 0.0801,
+        "custo_pess": 0.0038,
+        "folga": 0.0763,
+        "passa": true
+      },
+      {
+        "item": "crédito (pacote R$ 14.90) em polimento",
+        "receita_liquida": 0.0801,
+        "custo_pess": 0.0032,
+        "folga": 0.0769,
+        "passa": true
+      },
+      {
+        "item": "crédito (pacote R$ 29.90) em rapida",
+        "receita_liquida": 0.0791,
+        "custo_pess": 0.0054,
+        "folga": 0.0737,
+        "passa": true
+      },
+      {
+        "item": "crédito (pacote R$ 29.90) em nuance",
+        "receita_liquida": 0.0791,
+        "custo_pess": 0.0038,
+        "folga": 0.0754,
+        "passa": true
+      },
+      {
+        "item": "crédito (pacote R$ 29.90) em polimento",
+        "receita_liquida": 0.0791,
+        "custo_pess": 0.0032,
+        "folga": 0.0759,
+        "passa": true
+      },
+      {
+        "item": "anúncio premiado (recompensa)",
+        "receita_liquida": 0.0053,
+        "custo_pess": 0.0,
+        "folga": 0.0053,
+        "passa": true
+      }
+    ],
+    "alertas_teto": []
+  },
+  "robustez": {
+    "lucro_base_10k": 3408,
+    "lucro_pess_10k": 54,
+    "queda_pess_base_pct": 98.4,
+    "lucro_base_10k_sem_anuncio": 3000,
+    "estresse_fraco_15pct_pess_10k": -305,
+    "perda_sem_anuncio_pct": 12.0
+  },
+  "custo_min_rs": {
+    "pessimista": {
+      "rapida": 0.00542,
+      "nuance": 0.00758,
+      "polimento": 0.01288
+    },
+    "base": {
+      "rapida": 0.0026,
+      "nuance": 0.00476,
+      "polimento": 0.00831
+    },
+    "otimista": {
+      "rapida": 0.0026,
+      "nuance": 0.00476,
+      "polimento": 0.00831
+    }
+  },
+  "voz_rs_h": {
+    "pessimista": 1.232,
+    "base": 0.224,
+    "otimista": 0.224
+  }
+}

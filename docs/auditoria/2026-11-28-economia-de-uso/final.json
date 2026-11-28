@@ -1,0 +1,854 @@
+{
+  "versao": "2026-11-28",
+  "fonte": "candidata H; simular.py; julgamento/agregado.json",
+  "moeda": "BRL por mês",
+  "aviso": "Nada medido no Frasy: produção com 3 contas de teste. Premissas de mercado, iguais para todas as candidatas.",
+  "planos": [
+    {
+      "nome": "Essencial",
+      "mensal": 11.9,
+      "anual": 99.9,
+      "economia_anual_pct": 30,
+      "anual_so_com_parecer": true,
+      "frase": "Sem anúncios, Ao vivo no aparelho sem limite e 5 h por mês de tradução rápida na nuvem.",
+      "o_que_da": {
+        "ao_vivo_no_aparelho": "sem limite",
+        "nuvem_h_mes": {
+          "rapida": 5,
+          "nuance": 0,
+          "polimento": 0
+        },
+        "voz_natural_h_mes": 0,
+        "anuncios": false,
+        "creditos_mes": 0
+      }
+    },
+    {
+      "nome": "Plus",
+      "mensal": 19.9,
+      "anual": 189.0,
+      "economia_anual_pct": 21,
+      "anual_so_com_parecer": true,
+      "frase": "Para quem usa muito: 15 h de tradução rápida, 5 h com nuance (gíria, tom, contexto), 1 h de polimento da sessão, 2 h de voz natural e 60 créditos por mês.",
+      "o_que_da": {
+        "ao_vivo_no_aparelho": "sem limite",
+        "nuvem_h_mes": {
+          "rapida": 15,
+          "nuance": 5,
+          "polimento": 1
+        },
+        "voz_natural_h_mes": 2,
+        "anuncios": false,
+        "creditos_mes": 60
+      }
+    },
+    {
+      "nome": "Família",
+      "mensal": 29.9,
+      "anual": 279.0,
+      "economia_anual_pct": 22,
+      "anual_so_com_parecer": true,
+      "frase": "Até 5 pessoas da casa (menores com perfil protegido) sem anúncios, com 15 h de nuvem rápida, 4 h com nuance e 2 h de voz natural divididas entre todos, teto por menor e relatório semanal para o responsável.",
+      "o_que_da": {
+        "ao_vivo_no_aparelho": "sem limite",
+        "nuvem_h_mes": {
+          "rapida": 15,
+          "nuance": 4,
+          "polimento": 1
+        },
+        "voz_natural_h_mes": 2,
+        "anuncios": false,
+        "creditos_mes": 0,
+        "pessoas": 5,
+        "teto_por_menor_min_dia_padrao": 30,
+        "resumo_semanal": "agregado, sem transcrição"
+      }
+    }
+  ],
+  "gratis": {
+    "ao_vivo_no_aparelho_min_dia": 180,
+    "renova": "meia-noite do fuso da conta",
+    "depois_do_teto": "modo leve (transcrição no aparelho, tradução ao tocar), com 3 saídas: esperar, ganhar estudando, créditos (adulto)",
+    "ganhos_por_estudo": {
+      "teto_min_dia": 60,
+      "regras": [
+        {
+          "resultado": "Meta do dia (3 missões)",
+          "adulto": "+30 min",
+          "perfil_protegido": "Seeds",
+          "vezes_dia": 1
+        },
+        {
+          "resultado": "Rodada com 80% ou mais",
+          "adulto": "+10 min",
+          "perfil_protegido": "Seeds",
+          "vezes_dia": 4
+        },
+        {
+          "resultado": "Cada 20 revisões certas",
+          "adulto": "+5 min",
+          "perfil_protegido": "Seeds",
+          "vezes_dia": 4
+        }
+      ],
+      "regra": "só por resultado conferido no servidor, nunca por tempo (Decreto 12.880, art. 9º)"
+    },
+    "estudo": "cartões, jogos e leitor sem limite e sem anúncio no meio",
+    "aparelho_fraco": {
+      "nuvem_rapida_h_mes": 1,
+      "ganho_por_meta_min": 2,
+      "ganho_teto_mes_min": 20,
+      "saldo_max_min": 60,
+      "legendas_prontas": "traduzidas na nuvem sem gastar a franquia (só texto)",
+      "teto_absoluto": "pool diário do alívio ≤ 20% do orçamento"
+    },
+    "sem_conta": "mesmo teto de 180 min, sem ganhos, sem anúncio"
+  },
+  "creditos": {
+    "pacotes": [
+      {
+        "preco": 6.9,
+        "creditos": 60
+      },
+      {
+        "preco": 14.9,
+        "creditos": 150
+      },
+      {
+        "preco": 29.9,
+        "creditos": 330
+      }
+    ],
+    "vale": {
+      "nuvem_rapida_min": 1,
+      "nuvem_nuance_creditos_por_min": 2,
+      "polimento_creditos_por_min": 4,
+      "ao_vivo_no_aparelho_min_por_credito": 10
+    },
+    "pagamento": "Pix com taxa percentual (Mercado Pago 0,99% ou Stripe 1,19%) e cartão pelo Asaas",
+    "validade": "não vencem",
+    "estorno": "não usado, em até 7 dias",
+    "quem_compra": "só adulto; responsável pode presentear",
+    "voz_natural": "não se compra com crédito",
+    "mesada_plus": 60,
+    "usar_automaticamente": "só com permissão pedida uma vez"
+  },
+  "anuncios": {
+    "adulto": {
+      "comum_max_dia": 2,
+      "premiado": {
+        "opcional": true,
+        "max_dia": 3,
+        "recompensa": "+20 min no aparelho ou +10 Seeds"
+      },
+      "nunca": "durante legenda, intérprete ou rodada; nos 3 primeiros dias"
+    },
+    "perfil_protegido": "nenhum anúncio (menor, idade não conferida, sem conta)",
+    "nuvem_30": "não ativado (prejuízo por exibição)",
+    "assinantes": "sem anúncios"
+  },
+  "cenarios": {
+    "pessimista": [
+      {
+        "mau": 1000,
+        "pagantes": 10,
+        "receita": 183,
+        "lucro": -152,
+        "margem_pct": -83.2,
+        "receita_por_fonte": {
+          "assinaturas": {
+            "Essencial": 44,
+            "Plus": 69,
+            "Família": 38
+          },
+          "assinaturas_total": 151,
+          "creditos": 27,
+          "anuncio_comum": 3,
+          "anuncio_premiado": 2
+        },
+        "custos": {
+          "total": 336,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 9,
+            "Plus": 33,
+            "Família": 14
+          },
+          "creditos_avulsos": 1,
+          "nuvem_gratis_aparelho_fraco": 28,
+          "nuvem_gratis_ganho_estudo": 8,
+          "taxas_pagamento": 13,
+          "imposto": 11,
+          "fixos": 219
+        }
+      },
+      {
+        "mau": 10000,
+        "pagantes": 98,
+        "receita": 1831,
+        "lucro": 54,
+        "margem_pct": 3.0,
+        "receita_por_fonte": {
+          "assinaturas": {
+            "Essencial": 436,
+            "Plus": 687,
+            "Família": 384
+          },
+          "assinaturas_total": 1507,
+          "creditos": 272,
+          "anuncio_comum": 31,
+          "anuncio_premiado": 22
+        },
+        "custos": {
+          "total": 1777,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 87,
+            "Plus": 328,
+            "Família": 138
+          },
+          "creditos_avulsos": 14,
+          "nuvem_gratis_aparelho_fraco": 279,
+          "nuvem_gratis_ganho_estudo": 81,
+          "taxas_pagamento": 132,
+          "imposto": 110,
+          "fixos": 609
+        }
+      },
+      {
+        "mau": 100000,
+        "pagantes": 975,
+        "receita": 18315,
+        "lucro": 4074,
+        "margem_pct": 22.2,
+        "receita_por_fonte": {
+          "assinaturas": {
+            "Essencial": 4358,
+            "Plus": 6871,
+            "Família": 3838
+          },
+          "assinaturas_total": 15067,
+          "creditos": 2721,
+          "anuncio_comum": 311,
+          "anuncio_premiado": 215
+        },
+        "custos": {
+          "total": 14241,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 867,
+            "Plus": 3282,
+            "Família": 1381
+          },
+          "creditos_avulsos": 135,
+          "nuvem_gratis_aparelho_fraco": 2788,
+          "nuvem_gratis_ganho_estudo": 805,
+          "taxas_pagamento": 1325,
+          "imposto": 1099,
+          "fixos": 2559
+        }
+      }
+    ],
+    "base": [
+      {
+        "mau": 1000,
+        "pagantes": 21,
+        "receita": 491,
+        "lucro": 219,
+        "margem_pct": 44.7,
+        "receita_por_fonte": {
+          "assinaturas": {
+            "Essencial": 78,
+            "Plus": 174,
+            "Família": 116
+          },
+          "assinaturas_total": 368,
+          "creditos": 79,
+          "anuncio_comum": 22,
+          "anuncio_premiado": 21
+        },
+        "custos": {
+          "total": 271,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 5,
+            "Plus": 24,
+            "Família": 13
+          },
+          "creditos_avulsos": 1,
+          "nuvem_gratis_aparelho_fraco": 9,
+          "nuvem_gratis_ganho_estudo": 3,
+          "taxas_pagamento": 19,
+          "imposto": 29,
+          "fixos": 168
+        }
+      },
+      {
+        "mau": 10000,
+        "pagantes": 210,
+        "receita": 4906,
+        "lucro": 3408,
+        "margem_pct": 69.5,
+        "receita_por_fonte": {
+          "assinaturas": {
+            "Essencial": 783,
+            "Plus": 1743,
+            "Família": 1158
+          },
+          "assinaturas_total": 3684,
+          "creditos": 788,
+          "anuncio_comum": 220,
+          "anuncio_premiado": 214
+        },
+        "custos": {
+          "total": 1498,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 45,
+            "Plus": 238,
+            "Família": 132
+          },
+          "creditos_avulsos": 14,
+          "nuvem_gratis_aparelho_fraco": 93,
+          "nuvem_gratis_ganho_estudo": 25,
+          "taxas_pagamento": 187,
+          "imposto": 294,
+          "fixos": 468
+        }
+      },
+      {
+        "mau": 100000,
+        "pagantes": 2100,
+        "receita": 49055,
+        "lucro": 36792,
+        "margem_pct": 75.0,
+        "receita_por_fonte": {
+          "assinaturas": {
+            "Essencial": 7827,
+            "Plus": 17433,
+            "Família": 11580
+          },
+          "assinaturas_total": 36840,
+          "creditos": 7876,
+          "anuncio_comum": 2200,
+          "anuncio_premiado": 2139
+        },
+        "custos": {
+          "total": 12264,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 450,
+            "Plus": 2380,
+            "Família": 1318
+          },
+          "creditos_avulsos": 141,
+          "nuvem_gratis_aparelho_fraco": 933,
+          "nuvem_gratis_ganho_estudo": 255,
+          "taxas_pagamento": 1875,
+          "imposto": 2943,
+          "fixos": 1968
+        }
+      }
+    ],
+    "otimista": [
+      {
+        "mau": 1000,
+        "pagantes": 38,
+        "receita": 1078,
+        "lucro": 742,
+        "margem_pct": 68.8,
+        "receita_por_fonte": {
+          "assinaturas": {
+            "Essencial": 120,
+            "Plus": 311,
+            "Família": 258
+          },
+          "assinaturas_total": 690,
+          "creditos": 187,
+          "anuncio_comum": 106,
+          "anuncio_premiado": 95
+        },
+        "custos": {
+          "total": 336,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 6,
+            "Plus": 39,
+            "Família": 28
+          },
+          "creditos_avulsos": 3,
+          "nuvem_gratis_aparelho_fraco": 7,
+          "nuvem_gratis_ganho_estudo": 2,
+          "taxas_pagamento": 35,
+          "imposto": 65,
+          "fixos": 151
+        }
+      },
+      {
+        "mau": 10000,
+        "pagantes": 375,
+        "receita": 10776,
+        "lucro": 8508,
+        "margem_pct": 79.0,
+        "receita_por_fonte": {
+          "assinaturas": {
+            "Essencial": 1198,
+            "Plus": 3113,
+            "Família": 2585
+          },
+          "assinaturas_total": 6896,
+          "creditos": 1874,
+          "anuncio_comum": 1058,
+          "anuncio_premiado": 948
+        },
+        "custos": {
+          "total": 2268,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 65,
+            "Plus": 388,
+            "Família": 276
+          },
+          "creditos_avulsos": 29,
+          "nuvem_gratis_aparelho_fraco": 73,
+          "nuvem_gratis_ganho_estudo": 20,
+          "taxas_pagamento": 349,
+          "imposto": 647,
+          "fixos": 421
+        }
+      },
+      {
+        "mau": 100000,
+        "pagantes": 3750,
+        "receita": 107759,
+        "lucro": 87527,
+        "margem_pct": 81.2,
+        "receita_por_fonte": {
+          "assinaturas": {
+            "Essencial": 11980,
+            "Plus": 31130,
+            "Família": 25849
+          },
+          "assinaturas_total": 68959,
+          "creditos": 18739,
+          "anuncio_comum": 10581,
+          "anuncio_premiado": 9480
+        },
+        "custos": {
+          "total": 20232,
+          "nuvem_e_ia_assinantes": {
+            "Essencial": 645,
+            "Plus": 3876,
+            "Família": 2756
+          },
+          "creditos_avulsos": 294,
+          "nuvem_gratis_aparelho_fraco": 734,
+          "nuvem_gratis_ganho_estudo": 201,
+          "taxas_pagamento": 3489,
+          "imposto": 6466,
+          "fixos": 1771
+        }
+      }
+    ]
+  },
+  "robustez": {
+    "lucro_base_10k": 3408,
+    "lucro_pess_10k": 54,
+    "queda_pess_base_pct": 98.4,
+    "lucro_base_10k_sem_anuncio": 3000,
+    "estresse_fraco_15pct_pess_10k": -305,
+    "perda_sem_anuncio_pct": 12.0
+  },
+  "limite_por_cota": {
+    "gratis_ao_vivo_no_aparelho_180": {
+      "pct_dias_acima": 3.1,
+      "nota": "dias de Ao vivo acima do teto"
+    },
+    "gratis_com_ganhos_240": {
+      "pct_dias_acima": 1.7
+    },
+    "gratis_com_ganhos_e_premiados_300": {
+      "pct_dias_acima": 1.1
+    },
+    "aparelho_fraco_franquia_mais_ganho": {
+      "pct_dias_acima": 91.5,
+      "min_dia_equivalente": 4
+    },
+    "essencial_nuvem_5h_se_tudo_na_nuvem": {
+      "pct_dias_acima": 72.3,
+      "nota": "só se o aparelho não roda IA local; com aparelho capaz, 0%"
+    },
+    "plus_nuvem_21h_se_tudo_na_nuvem": {
+      "pct_dias_acima": 26.4,
+      "nota": "idem"
+    },
+    "familia_pool_20h_2_pessoas_se_tudo_na_nuvem": {
+      "pct_dias_acima": 50.0,
+      "nota": "idem, 20 min/dia por pessoa"
+    },
+    "assinantes_ao_vivo_no_aparelho": {
+      "pct_dias_acima": 0.0
+    },
+    "acoes_gratis": {
+      "persona_40_min": 0,
+      "persona_90_min": 0,
+      "dia_180_min": 0
+    },
+    "distribuicao": "log-normal, mediana 20 min, p90 90 min (premissa)"
+  },
+  "itens_vendidos": [
+    {
+      "item": "Essencial mensal",
+      "receita_liquida": 10.34,
+      "custo_pess": 1.98,
+      "folga": 8.36,
+      "passa": true,
+      "custo_cota_cheia": 3.48,
+      "folga_cota_cheia": 6.86
+    },
+    {
+      "item": "Essencial anual",
+      "receita_liquida": 7.54,
+      "custo_pess": 1.98,
+      "folga": 5.56,
+      "passa": true,
+      "custo_cota_cheia": 3.48,
+      "folga_cota_cheia": 4.06
+    },
+    {
+      "item": "Plus mensal",
+      "receita_liquida": 17.62,
+      "custo_pess": 8.42,
+      "folga": 9.21,
+      "passa": true,
+      "custo_cota_cheia": 12.57,
+      "folga_cota_cheia": 5.05
+    },
+    {
+      "item": "Plus anual",
+      "receita_liquida": 14.29,
+      "custo_pess": 8.42,
+      "folga": 5.88,
+      "passa": true,
+      "custo_cota_cheia": 12.57,
+      "folga_cota_cheia": 1.73
+    },
+    {
+      "item": "Família mensal",
+      "receita_liquida": 26.72,
+      "custo_pess": 9.44,
+      "folga": 17.28,
+      "passa": true,
+      "custo_cota_cheia": 11.79,
+      "folga_cota_cheia": 14.94
+    },
+    {
+      "item": "Família anual",
+      "receita_liquida": 21.12,
+      "custo_pess": 9.44,
+      "folga": 11.68,
+      "passa": true,
+      "custo_cota_cheia": 11.79,
+      "folga_cota_cheia": 9.33
+    },
+    {
+      "item": "crédito (pacote R$ 6.90) em rapida",
+      "receita_liquida": 0.0749,
+      "custo_pess": 0.0054,
+      "folga": 0.0695,
+      "passa": true
+    },
+    {
+      "item": "crédito (pacote R$ 6.90) em nuance",
+      "receita_liquida": 0.0749,
+      "custo_pess": 0.0038,
+      "folga": 0.0711,
+      "passa": true
+    },
+    {
+      "item": "crédito (pacote R$ 6.90) em polimento",
+      "receita_liquida": 0.0749,
+      "custo_pess": 0.0032,
+      "folga": 0.0717,
+      "passa": true
+    },
+    {
+      "item": "crédito (pacote R$ 14.90) em rapida",
+      "receita_liquida": 0.0801,
+      "custo_pess": 0.0054,
+      "folga": 0.0747,
+      "passa": true
+    },
+    {
+      "item": "crédito (pacote R$ 14.90) em nuance",
+      "receita_liquida": 0.0801,
+      "custo_pess": 0.0038,
+      "folga": 0.0763,
+      "passa": true
+    },
+    {
+      "item": "crédito (pacote R$ 14.90) em polimento",
+      "receita_liquida": 0.0801,
+      "custo_pess": 0.0032,
+      "folga": 0.0769,
+      "passa": true
+    },
+    {
+      "item": "crédito (pacote R$ 29.90) em rapida",
+      "receita_liquida": 0.0791,
+      "custo_pess": 0.0054,
+      "folga": 0.0737,
+      "passa": true
+    },
+    {
+      "item": "crédito (pacote R$ 29.90) em nuance",
+      "receita_liquida": 0.0791,
+      "custo_pess": 0.0038,
+      "folga": 0.0754,
+      "passa": true
+    },
+    {
+      "item": "crédito (pacote R$ 29.90) em polimento",
+      "receita_liquida": 0.0791,
+      "custo_pess": 0.0032,
+      "folga": 0.0759,
+      "passa": true
+    },
+    {
+      "item": "anúncio premiado (recompensa)",
+      "receita_liquida": 0.0053,
+      "custo_pess": 0.0,
+      "folga": 0.0053,
+      "passa": true
+    }
+  ],
+  "ranking": [
+    {
+      "id": "H",
+      "codigo_cego": "P-5",
+      "nome": "Híbrida (base B + ideias de A, C e D)",
+      "portoes": {
+        "G1": true,
+        "G2": true,
+        "G3": true
+      },
+      "passa_tudo": true,
+      "notas": {
+        "C1_experiencia_gratis": 7.76,
+        "C2_receita_robustez": 7.01,
+        "C3_clareza": 7.76,
+        "C4_valor_mercado": 8.5,
+        "C5_etica": 8.5,
+        "C6_viabilidade": 6.5
+      },
+      "ponderada": 7.63,
+      "status": "vencedora",
+      "lucro_pessimista_10k": 54,
+      "lucro_base_10k": 3408,
+      "estresse_15pct_aparelho_fraco": -305,
+      "itens_abaixo_do_custo": []
+    },
+    {
+      "id": "D",
+      "codigo_cego": "P-2",
+      "nome": "Educação e família",
+      "portoes": {
+        "G1": true,
+        "G2": true,
+        "G3": false
+      },
+      "passa_tudo": false,
+      "notas": {
+        "C1_experiencia_gratis": 8.45,
+        "C2_receita_robustez": 5.4,
+        "C3_clareza": 6.6,
+        "C4_valor_mercado": 8.0,
+        "C5_etica": 8.5,
+        "C6_viabilidade": 6.0
+      },
+      "ponderada": 7.1,
+      "status": "condicional (reprova no G3)",
+      "lucro_pessimista_10k": -743,
+      "lucro_base_10k": 3044,
+      "estresse_15pct_aparelho_fraco": -1468,
+      "itens_abaixo_do_custo": []
+    },
+    {
+      "id": "B",
+      "codigo_cego": "P-1",
+      "nome": "Minutos e créditos",
+      "portoes": {
+        "G1": true,
+        "G2": true,
+        "G3": false
+      },
+      "passa_tudo": false,
+      "notas": {
+        "C1_experiencia_gratis": 7.06,
+        "C2_receita_robustez": 5.97,
+        "C3_clareza": 7.55,
+        "C4_valor_mercado": 8.0,
+        "C5_etica": 7.0,
+        "C6_viabilidade": 7.0
+      },
+      "ponderada": 6.99,
+      "status": "condicional (reprova no G3)",
+      "lucro_pessimista_10k": -331,
+      "lucro_base_10k": 3242,
+      "estresse_15pct_aparelho_fraco": -815,
+      "itens_abaixo_do_custo": []
+    },
+    {
+      "id": "C",
+      "codigo_cego": "P-4",
+      "nome": "Escada de qualidade",
+      "portoes": {
+        "G1": true,
+        "G2": true,
+        "G3": false
+      },
+      "passa_tudo": false,
+      "notas": {
+        "C1_experiencia_gratis": 6.76,
+        "C2_receita_robustez": 4.85,
+        "C3_clareza": 6.6,
+        "C4_valor_mercado": 7.5,
+        "C5_etica": 8.0,
+        "C6_viabilidade": 6.5
+      },
+      "ponderada": 6.47,
+      "status": "condicional (reprova no G3)",
+      "lucro_pessimista_10k": -1314,
+      "lucro_base_10k": 2952,
+      "estresse_15pct_aparelho_fraco": -1798,
+      "itens_abaixo_do_custo": [
+        "crédito (pacote R$ 6.00) em voz",
+        "crédito (pacote R$ 15.00) em voz",
+        "crédito (pacote R$ 30.00) em voz"
+      ]
+    },
+    {
+      "id": "A",
+      "codigo_cego": "P-3",
+      "nome": "Grátis generoso + Plus",
+      "portoes": {
+        "G1": true,
+        "G2": true,
+        "G3": false
+      },
+      "passa_tudo": false,
+      "notas": {
+        "C1_experiencia_gratis": 7.46,
+        "C2_receita_robustez": 3.23,
+        "C3_clareza": 7.55,
+        "C4_valor_mercado": 8.0,
+        "C5_etica": 8.0,
+        "C6_viabilidade": 6.5
+      },
+      "ponderada": 6.46,
+      "status": "condicional (reprova no G3)",
+      "lucro_pessimista_10k": -2631,
+      "lucro_base_10k": 2236,
+      "estresse_15pct_aparelho_fraco": -3839,
+      "itens_abaixo_do_custo": ["Plus anual", "Família mensal", "Família anual"]
+    }
+  ],
+  "regras_de_agregacao": {
+    "pesos": {
+      "C1": 0.25,
+      "C2": 0.25,
+      "C3": 0.15,
+      "C4": 0.15,
+      "C5": 0.1,
+      "C6": 0.1
+    },
+    "C1": "0,5 mediana dos juízes + 0,5 simulador",
+    "C2": "0,5 + 0,5",
+    "C3": "0,7 juízes + 0,3 simulador",
+    "C4_C6": "mediana",
+    "G3": "lucro pessimista 10k ≥ 0 e nenhum item abaixo do custo",
+    "juizes": "3 (usuários, financeiro, jurídico) via claude -p, cegos"
+  },
+  "migracao": [
+    {
+      "plano": "Premium",
+      "preco": "19,90 / 149,90",
+      "com_v5": "mesmo preço e cotas (garantia premium); sai da venda"
+    },
+    {
+      "plano": "Plus v4",
+      "preco": "14,90 / 149",
+      "com_v5": "mesmo preço e cotas (garantia plus_v4)"
+    },
+    {
+      "plano": "Essencial v3",
+      "preco": "9,90 / 79,90",
+      "com_v5": "mesmo preço e cotas (garantia essencial_v3)"
+    },
+    {
+      "plano": "Ao Vivo",
+      "preco": "39,90",
+      "com_v5": "segue fechado; garantia se existir"
+    },
+    {
+      "plano": "Família v4",
+      "preco": "24,90 / 249",
+      "com_v5": "nunca vendido; passa a 29,90 / 279"
+    },
+    {
+      "plano": "Pro",
+      "preco": "34,90 / 349",
+      "com_v5": "nunca vendido; sai do roteiro (Família no lugar)"
+    }
+  ],
+  "fases": [
+    {
+      "fase": 0,
+      "nome": "Medir antes de cobrar",
+      "flags": ["medicao_de_uso"],
+      "portao": "≥ 200 MAU ou 4 semanas; aparelho fraco que esgota ≤ 10% do MAU; custos medidos ≤ premissa pessimista; lucro pessimista simulado ≥ 0"
+    },
+    {
+      "fase": 1,
+      "nome": "Planos v5, migração, minutos no aparelho, ganhos, modo leve, Família",
+      "flags": ["venda_planos_v5", "minutos_ao_vivo", "ganhos_por_estudo", "venda_familia"],
+      "portao": "≤ 5% dos dias no teto; D7 cai ≤ 2 p.p.; 0 legado com cota menor; conversão ≥ 1,5%; lucro ≥ 0"
+    },
+    {
+      "fase": 2,
+      "nome": "Anúncios só adultos, premiado de minutos, aparelho fraco 1 h, legendas prontas",
+      "flags": [
+        "anuncios",
+        "premiado_minutos",
+        "nuvem_gratuita_alivio",
+        "legendas_prontas_na_nuvem"
+      ],
+      "portao": "eCPM medido; queixas < 1%; 0 anúncio a protegido; grátis ≤ R$ 0,04/MAU; lucro pessimista ≥ 0"
+    },
+    {
+      "fase": 3,
+      "nome": "Créditos de uso (Pix percentual), mesada, anual",
+      "flags": ["creditos_de_uso", "ANUAL_ENABLED"],
+      "portao": "parecer jurídico; taxa Pix ≤ 2%; depois de 30 dias: taxas ≤ 3%, estornos < 2%, custo/crédito ≤ R$ 0,02"
+    }
+  ],
+  "ressalvas": [
+    {
+      "titulo": "Margem pessimista quase zero",
+      "texto": "R$ 54/mês com 10 mil usuários; vira −R$ 305 se 15% tiverem aparelho fraco, plausível no Android de entrada do Brasil.",
+      "mitigacao": "pool do alívio como teto absoluto; portão da Fase 0 (≤ 10%); alavancas da D12"
+    },
+    {
+      "titulo": "Grátis magro no aparelho fraco",
+      "texto": "1 h/mês + 20 min ganhos; 91,5% dos dias passam da franquia; depende de o vídeo ter legenda pronta.",
+      "mitigacao": "legendas prontas, estudo e leitor sem limite, texto claro"
+    },
+    {
+      "titulo": "Meta do dia por acertos, nunca por minutos",
+      "texto": "Se medida por tempo, vira recompensa por tempo de uso (Decreto 12.880, art. 9º). Receita de créditos e eCPM não medidos.",
+      "mitigacao": "missões já são por resultado; teste de varredura; Fase 0 e 2 medem"
+    },
+    {
+      "titulo": "Minutos de tela como prêmio a menor",
+      "texto": "Juiz jurídico: pode ser lido como incentivo a uso prolongado.",
+      "mitigacao": "perfil protegido ganha Seeds, não minutos"
+    },
+    {
+      "titulo": "Premissas não medidas",
+      "texto": "Custo de nuance e polimento pelo preço de lista; voz no teto de US$ 0,22/h; legendas prontas a R$ 0,05 por usuário de aparelho fraco; fatia de aparelho fraco ajustada de 15% para 7,5% antes dos juízes.",
+      "mitigacao": "Fase 0"
+    }
+  ]
+}

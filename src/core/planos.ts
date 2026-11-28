@@ -235,6 +235,29 @@ export interface QuotasDoPlano {
    * `0` = o plano não tem; `null` = sem teto.
    */
   parceiroTokensMes: number | null;
+  /**
+   * A NUVEM POR NÍVEL DA TRADUÇÃO (openspec `economia-de-uso`, D8): os segundos do mês de cada nível (`rapida`, `nuance`,
+   * `polimento`). A soma é o `sttSegundosMes`, que continua sendo o teto total e o que o webhook e o `ia:custo` leem.
+   * `null` = o plano não separa por nível (todos os planos de hoje; os v5 da Fase 1 preenchem).
+   */
+  nuvemPorNivelSegundosMes: NuvemPorNivel | null;
+}
+
+/** Segundos do mês por nível da tradução (`src/core/nivelDeTraducao.ts`), em `nuvemPorNivelSegundosMes`. */
+export interface NuvemPorNivel {
+  rapida: number;
+  nuance: number;
+  polimento: number;
+}
+
+/**
+ * A nuvem por nível bate com o teto total? `null` (o plano não separa) sempre bate; definida, a soma dos três níveis tem de
+ * ser exatamente o `sttSegundosMes`, que é o que o webhook e o `ia:custo` leem.
+ */
+export function nuvemPorNivelConfere(q: Pick<QuotasDoPlano, 'sttSegundosMes' | 'nuvemPorNivelSegundosMes'>): boolean {
+  const n = q.nuvemPorNivelSegundosMes;
+  if (n === null) return true;
+  return q.sttSegundosMes !== null && n.rapida + n.nuance + n.polimento === q.sttSegundosMes;
 }
 
 /**
@@ -534,6 +557,87 @@ export const FLAG_ESTUDO_PALAVRAS_V2 = 'estudo_palavras_v2';
 export const FLAG_CAPTURA_DA_EXTENSAO = 'captura_da_extensao';
 
 /**
+ * A ECONOMIA DE USO (openspec `economia-de-uso`, Fatia 0; decisão em `docs/auditoria/2026-11-28-economia-de-uso/`). Sete flags
+ * NOVAS, todas DESLIGADAS e SEM REGRA DE PLANO (migrações PG 0054 a 0060 e SQLite 0093 a 0099). Nenhum plano de hoje as lê:
+ * com elas desligadas (ou ligadas), `planosAVenda` e `PLAN_MATRIX` respondem como antes. Ligar é ato do dono, fase a fase.
+ *
+ *   medicao_de_uso             Fase 0: o agregado diário da medição (`server/lib/medicaoDeUso.ts`) e o gasto por nível.
+ *   venda_planos_v5            Fase 1: os planos v5 (Essencial, Plus e Família novos), só mensal.
+ *   minutos_ao_vivo            Fase 1: o teto diário do Ao vivo no aparelho do Grátis e o modo leve.
+ *   ganhos_por_estudo          Fase 1: minutos ganhos por resultado de estudo, conferidos no servidor.
+ *   premiado_minutos           Fase 2: o premiado `minutos-20` (+20 min no aparelho), só adulto.
+ *   legendas_prontas_na_nuvem  Fase 2: a legenda que o vídeo já traz, traduzida na nuvem como texto, fora da franquia.
+ *   creditos_de_uso            Fase 3: os pacotes de créditos de uso (Pix percentual) e a mesada do Plus.
+ */
+export const FLAG_MEDICAO_DE_USO = 'medicao_de_uso';
+export const FLAG_VENDA_PLANOS_V5 = 'venda_planos_v5';
+export const FLAG_MINUTOS_AO_VIVO = 'minutos_ao_vivo';
+export const FLAG_GANHOS_POR_ESTUDO = 'ganhos_por_estudo';
+export const FLAG_PREMIADO_MINUTOS = 'premiado_minutos';
+export const FLAG_LEGENDAS_PRONTAS_NA_NUVEM = 'legendas_prontas_na_nuvem';
+export const FLAG_CREDITOS_DE_USO = 'creditos_de_uso';
+
+/** As sete flags da economia de uso, na ordem das migrações. */
+export const FLAGS_DA_ECONOMIA_DE_USO = [
+  FLAG_MEDICAO_DE_USO,
+  FLAG_VENDA_PLANOS_V5,
+  FLAG_MINUTOS_AO_VIVO,
+  FLAG_GANHOS_POR_ESTUDO,
+  FLAG_PREMIADO_MINUTOS,
+  FLAG_LEGENDAS_PRONTAS_NA_NUVEM,
+  FLAG_CREDITOS_DE_USO,
+] as const;
+
+/**
+ * O AO VIVO NO APARELHO DO GRÁTIS (D1): custo zero, então o teto é de produto, não de custo. Renova à meia-noite do fuso gravado.
+ * Os ganhos são por RESULTADO (nenhum mede tempo: Decreto 12.880/2026, art. 9º); no perfil protegido o resultado rende Seeds.
+ * Nada aqui é lido enquanto `minutos_ao_vivo` e `ganhos_por_estudo` estiverem desligadas.
+ */
+export const MINUTOS_AO_VIVO = {
+  tetoDiaGratisMin: 180,
+  /** Soma de todos os ganhos por estudo no dia. */
+  ganhoTetoDiaMin: 60,
+  ganhos: {
+    /** As 3 missões fechadas (`missoes.ts`). */
+    metaDoDia: { min: 30, vezesDia: 1 },
+    /** Rodada com precisão ≥ 80%, conferida nas linhas gravadas. */
+    rodada80: { min: 10, vezesDia: 4 },
+    /** Cada 20 revisões CORRETAS no dia. */
+    revisoes20: { min: 5, vezesDia: 4 },
+  },
+  /** O espaço premiado `minutos-20`, só adulto (flag `premiado_minutos`). */
+  premiado: { min: 20, vezesDia: 3 },
+} as const;
+
+/** O aparelho sem IA local (decidido pelo servidor, `server/lib/nuvemDeAlivio.ts`; D4). */
+export const NUVEM_DO_APARELHO_FRACO = {
+  /** Só a meta do dia rende nuvem. */
+  ganhoPorMetaMin: 2,
+  ganhoTetoMesMin: 20,
+  /** O ganho fica guardado; acima de 60 min não acumula. */
+  saldoGanhoMaxMin: 60,
+} as const;
+
+/** As legendas que o vídeo já traz, traduzidas na nuvem (texto, nunca áudio), fora da franquia (D4). */
+export const LEGENDAS_PRONTAS = { tokensMesPorConta: 60_000, tetoUsdMesPorConta: 0.01 } as const;
+
+/**
+ * OS CRÉDITOS DE USO (D7). 1 crédito = 1 min de nuvem rápida = 10 min de Ao vivo no aparelho além do teto do dia. Identificados
+ * pelo PEDIDO, nunca pelo valor (R$ 14,90 e R$ 29,90 coincidem com mensalidades): nenhum pacote passa por `planoPeloPagamento`.
+ */
+export const CREDITOS_DE_USO = {
+  pacotes: [
+    { sku: 'u60', creditos: 60, precoCentavos: 690 },
+    { sku: 'u150', creditos: 150, precoCentavos: 1490 },
+    { sku: 'u330', creditos: 330, precoCentavos: 2990 },
+  ],
+  creditosPorMinuto: { rapida: 1, nuance: 2, polimento: 4 },
+  minutosNoAparelhoPorCredito: 10,
+  mesadaPlus: 60,
+  diasParaEstorno: 7,
+} as const;
+
+/**
  * As cotas do "Ajustar nível" nos planos pagos (PROVISÓRIAS, a proposta da spec; o dono decide depois de medir o custo por
  * parágrafo). Um ajuste de parágrafo leva ~700 tokens de entrada e ~400 de saída por chamada, no máximo 2 chamadas.
  */
@@ -610,6 +714,7 @@ export const PLAN_MATRIX: Record<PlanoDeAssinatura, DefinicaoDePlano> = {
       assistenteTokensMes: 0,
       parceiroDia: 0,
       parceiroTokensMes: 0,
+      nuvemPorNivelSegundosMes: null,
     },
   },
   essencial: {
@@ -654,6 +759,7 @@ export const PLAN_MATRIX: Record<PlanoDeAssinatura, DefinicaoDePlano> = {
       assistenteTokensMes: 187_500,
       parceiroDia: PARCEIRO_DIA_DOS_PAGOS,
       parceiroTokensMes: 150_000,
+      nuvemPorNivelSegundosMes: null,
     },
   },
   premium: {
@@ -711,6 +817,7 @@ export const PLAN_MATRIX: Record<PlanoDeAssinatura, DefinicaoDePlano> = {
       assistenteTokensMes: 750_000,
       parceiroDia: PARCEIRO_DIA_DOS_PAGOS,
       parceiroTokensMes: 600_000,
+      nuvemPorNivelSegundosMes: null,
     },
   },
   aovivo: {
@@ -759,6 +866,7 @@ export const PLAN_MATRIX: Record<PlanoDeAssinatura, DefinicaoDePlano> = {
       assistenteTokensMes: 1_125_000,
       parceiroDia: PARCEIRO_DIA_DOS_PAGOS,
       parceiroTokensMes: 900_000,
+      nuvemPorNivelSegundosMes: null,
     },
   },
   /* PLUS (planos v4): o plano de entrada pago. Tudo do Premium, menos o intérprete automático (que é do Pro).
@@ -801,6 +909,7 @@ export const PLAN_MATRIX: Record<PlanoDeAssinatura, DefinicaoDePlano> = {
       assistenteTokensMes: 500_000,
       parceiroDia: PARCEIRO_DIA_DOS_PAGOS,
       parceiroTokensMes: 400_000,
+      nuvemPorNivelSegundosMes: null,
     },
   },
   /* FAMÍLIA (planos v4, "em breve"): as capacidades do Plus com 12 h compartilhadas. Só existe como produto
@@ -842,6 +951,7 @@ export const PLAN_MATRIX: Record<PlanoDeAssinatura, DefinicaoDePlano> = {
       assistenteTokensMes: 750_000,
       parceiroDia: PARCEIRO_DIA_DOS_PAGOS,
       parceiroTokensMes: 600_000,
+      nuvemPorNivelSegundosMes: null,
     },
   },
   /* PRO (planos v4, "em breve"; id \`pro4\`, NUNCA \`pro\`, que é o apelido antigo do Premium): 20 h e o intérprete
@@ -883,6 +993,7 @@ export const PLAN_MATRIX: Record<PlanoDeAssinatura, DefinicaoDePlano> = {
       assistenteTokensMes: 750_000,
       parceiroDia: PARCEIRO_DIA_DOS_PAGOS,
       parceiroTokensMes: 600_000,
+      nuvemPorNivelSegundosMes: null,
     },
   },
   selfhost: {
@@ -922,6 +1033,7 @@ export const PLAN_MATRIX: Record<PlanoDeAssinatura, DefinicaoDePlano> = {
       assistenteTokensMes: null,
       parceiroDia: null,
       parceiroTokensMes: null,
+      nuvemPorNivelSegundosMes: null,
     },
   },
 };
@@ -986,6 +1098,7 @@ export const PLANO_CONVIDADO: DefinicaoDePlano = {
     assistenteTokensMes: 0,
     parceiroDia: 0,
     parceiroTokensMes: 0,
+    nuvemPorNivelSegundosMes: null,
   },
 };
 

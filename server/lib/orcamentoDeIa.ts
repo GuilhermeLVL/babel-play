@@ -41,6 +41,7 @@ import {
   precosDeModelosDoEnv,
 } from './config'
 import { criarVigiaDeGasto } from './gastoAnomalo'
+import { type NivelDoGasto, registrarGastoPorNivel } from './gastoPorNivel'
 import { log } from './logger'
 import { pseudonimoDoUsuario } from './pseudonimoDeUsuario'
 import { registrarGastoDaConta } from './tetoUsdDaConta'
@@ -301,6 +302,11 @@ export interface ContextoDoGasto {
   userId?: string
   /** O plano da assinatura (`free|premium|selfhost`, matriz v2). */
   plano?: string
+  /**
+   * O nível da tradução, a voz ou o STT desta chamada, com as unidades cobradas (economia de uso, 1.2). Com a flag
+   * `medicao_de_uso` ligada, o custo soma também em `gasto_de_ia_por_nivel` (`server/lib/gastoPorNivel.ts`).
+   */
+  nivel?: NivelDoGasto
 }
 
 /**
@@ -313,6 +319,7 @@ export async function registrarGastoDeIa(custoUsd: number, contexto: ContextoDoG
   contarCustoPorPlano(contexto.plano, custoUsd)
   if (contexto.userId) await vigiarUsuario(contexto.userId, custoUsd)
   await registrarGastoDaConta(contexto.userId, contexto.plano, custoUsd)
+  if (contexto.nivel) await registrarGastoPorNivel(contexto.nivel, custoUsd)
   try {
     await somarNoPeriodo('mes', mesAtual(), custoUsd, tetoDoMesUsd())
     /* O dia é somado SEMPRE, com ou sem teto: é ele que alimenta `ia_gasto_usd{periodo="dia"}` e o

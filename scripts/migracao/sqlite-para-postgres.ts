@@ -84,6 +84,9 @@ export const TABELAS_SO_DO_POSTGRES: ReadonlySet<string> = new Set([
   'palavras_marcadas',
   // As opções da revisão na conta (cartões, 2.2), migração PG 0035: posteriores à migração.
   'opcoes_da_revisao',
+  // A medição de uso da Fase 0 (economia de uso), migração PG 0061: só contagens agregadas, posteriores à migração.
+  'medicao_de_uso_diaria',
+  'gasto_de_ia_por_nivel',
 ]);
 
 /**

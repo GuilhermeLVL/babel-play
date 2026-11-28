@@ -1,3 +1,7 @@
+> **ABSORVIDA pela change `economia-de-uso` (28/11/2026).** O crédito comprado que esta change previa (razão por eventos, mesada
+> idempotente, estorno por evento inverso) entra lá como "créditos de uso" (D7 do `design.md` dela); o catálogo de enfeite fica
+> fechado para venda (decisão 23a). Não implementar a partir daqui. Arquivar é decisão do dono (tarefa 0.3 de `economia-de-uso`).
+
 ## Why
 
 Visão de longo prazo do dono (31/08): além das assinaturas, vender CRÉDITOS (moeda comprada)

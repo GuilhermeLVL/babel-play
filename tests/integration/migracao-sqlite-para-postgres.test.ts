@@ -306,7 +306,7 @@ describe('migração SQLite → Postgres', () => {
     // Fora da cópia, por um motivo escrito: travas de linha e contadores da admissão de IA não são dado, as
     // exibições do anúncio premiado e as anotações do leitor nasceram depois da migração, o índice das palavras
     // vistas é derivado das falas (refeito por `palavras reindexar`), o cache do parceiro de leitura e as palavras
-    // marcadas são posteriores, e o SQLite não tem nenhuma das sete.
+    // marcadas são posteriores, as contagens da medição de uso (PG 0061) também, e o SQLite não tem nenhuma delas.
     expect([...mig.TABELAS_SO_DO_POSTGRES]).toEqual([
       'travas',
       'admissao_de_ia',
@@ -316,6 +316,8 @@ describe('migração SQLite → Postgres', () => {
       'cache_do_parceiro',
       'palavras_marcadas',
       'opcoes_da_revisao',
+      'medicao_de_uso_diaria',
+      'gasto_de_ia_por_nivel',
     ])
   })
 

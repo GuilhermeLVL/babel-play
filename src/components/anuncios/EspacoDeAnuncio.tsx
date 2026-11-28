@@ -7,6 +7,7 @@ import {
   podeMostrar,
 } from '../../core/anuncios/politicaDeAnuncio';
 import { concluirPremiado, type PremiadoConcluido } from '../../data/rotas/anuncios';
+import { reservarComum } from '../../lib/anuncios/comunsDoDia';
 import { marcarIntersticial, montarPedidoDeAnuncio } from '../../lib/anuncios/pedido';
 import type { ProvedorDeAnuncios } from '../../lib/anuncios/provedor';
 import { onPlanChange } from '../../lib/entitlements';
@@ -126,10 +127,20 @@ function EspacoComProvedor({
   useEffect(() => {
     if (doIntersticial?.pode) marcarIntersticial();
   }, [doIntersticial]);
-  const decisao = doIntersticial ?? podeMostrar(montarPedidoDeAnuncio(espaco, formato));
+  /* O TETO DE COMUNS DO DIA (D5): este espaço, se for comum e a política deixar, reserva uma vaga do dia (2 por dia por
+     pessoa; `comunsDoDia.ts`). Sem vaga, o espaço some. O premiado não conta aqui: tem os tetos do servidor. */
+  const [contado, setContado] = useState(false);
+  const [semVaga, setSemVaga] = useState(false);
+  const decisao = doIntersticial ?? podeMostrar(montarPedidoDeAnuncio(espaco, formato, { jaContado: contado }));
+  const precisaDeVaga = formato !== 'premiado' && decisao.pode && !contado && !semVaga;
+  useEffect(() => {
+    if (!precisaDeVaga) return;
+    if (reservarComum()) setContado(true);
+    else setSemVaga(true);
+  }, [precisaDeVaga]);
   const querConvite = !!provedor.pedeConsentimento && decisao.motivo === 'sem_consentimento' && !jaRespondeu();
   const convidando = useConvite(querConvite);
-  if (!decisao.pode) {
+  if (!decisao.pode || semVaga) {
     return convidando ? <ConsentimentoDeAnuncios /> : null;
   }
   const Desenho = provedor.Espaco;

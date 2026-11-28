@@ -23,6 +23,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { _reiniciarComunsDoDia } from '../src/lib/anuncios/comunsDoDia'
+
 const DIA = 24 * 60 * 60_000
 const ORIGEM = 'https://ads.frasy.com.br'
 
@@ -106,6 +108,7 @@ const preencher = (f: HTMLIFrameElement) =>
   })
 
 beforeEach(() => {
+  _reiniciarComunsDoDia()
   Object.assign(mundo, { flag: false, protegido: false, consentimento: false, contaCriadaEm: null, estado: null })
   proto.credentialless = false // o Chrome expõe a propriedade; o Firefox não
   registrarProvedorDeAnuncios(criarProvedorPorIframe({ origem: ORIGEM }))

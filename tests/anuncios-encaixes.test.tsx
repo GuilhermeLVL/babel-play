@@ -14,6 +14,7 @@ import { act, cleanup, render } from '@testing-library/react'
 import { createElement, type ReactElement } from 'react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { _reiniciarComunsDoDia } from '../src/lib/anuncios/comunsDoDia'
 import { prepararDialogoNoJsdom } from './_dialogoNoJsdom'
 
 const chave = vi.hoisted(() => ({ comEspaco: true, celular: false, protegido: false }))
@@ -398,6 +399,7 @@ async function fotografar(tela: () => ReactElement, comEspaco: boolean) {
 
 beforeAll(prepararDialogoNoJsdom)
 beforeEach(() => {
+  _reiniciarComunsDoDia()
   chave.comEspaco = true
   chave.celular = false
   chave.protegido = false
@@ -697,6 +699,9 @@ describe('a faixa âncora', () => {
     await clicar(primeira.raiz.querySelector('[data-ad="ancora"] .ad-ancora-x'))
     expect(primeira.raiz.querySelector('[data-ad="ancora"], .ad-ancora-espaco')).toBeNull()
     primeira.desmontar()
+    /* O teto de 2 comuns por dia (economia de uso) já foi usado pela primeira visita (faixa e âncora); aqui o que se prova é a
+       memória do "×", então a contagem do dia recomeça. */
+    _reiniciarComunsDoDia()
     const segunda = await fotografar(estatisticas, true)
     expect(segunda.raiz.querySelector('[data-ad="ancora"]')).toBeNull()
     expect(segunda.raiz.querySelector('[data-ad="estat-faixa"]')).not.toBeNull()

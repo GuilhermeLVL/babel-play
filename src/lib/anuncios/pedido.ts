@@ -21,6 +21,7 @@
 import {
   type EspacoDeAnuncio,
   FLAG_ANUNCIOS,
+  FLAG_PREMIADO_MINUTOS,
   type FormatoDeAnuncio,
   IDADE_MINIMA_DA_CONTA_MS,
   type PedidoDeAnuncio,
@@ -36,6 +37,7 @@ import { lerPreferencias } from '../preferencias';
 import { perfilProtegido } from '../protecaoDoMenor';
 import { urlParaEstado } from '../rotas';
 import { capturaAtiva } from '../sessaoDeCaptura';
+import { comunsDoDia } from './comunsDoDia';
 import { provedorDeAnuncios } from './provedor';
 
 /** A mesma chave que a bancada dos Planos documenta (`lib/polimento/planos.ts`). */
@@ -102,10 +104,14 @@ export function marcarIntersticial(agora: number = Date.now()): void {
   }
 }
 
-/** O pedido completo para `podeMostrar`, com o estado de AGORA. */
+/**
+ * O pedido completo para `podeMostrar`, com o estado de AGORA. `jaContado`: este espaço já reservou a vaga de comum de
+ * hoje (`reservarComum`), então a própria vaga não conta contra ele (senão o anúncio sumiria ao ser contado).
+ */
 export function montarPedidoDeAnuncio(
   espaco: EspacoDeAnuncio | string,
   formato: FormatoDeAnuncio | string,
+  { jaContado = false }: { jaContado?: boolean } = {},
 ): PedidoDeAnuncio {
   const agora = Date.now();
   const demonstracao = demonstracaoAtiva();
@@ -129,5 +135,7 @@ export function montarPedidoDeAnuncio(
     consentimento: demonstracao || lerPreferencias().consentimentos.anuncios,
     ultimoIntersticialEm: ultimoIntersticial(),
     agora,
+    comunsHoje: Math.max(0, comunsDoDia(agora) - (jaContado ? 1 : 0)),
+    flagPremiadoMinutosLigada: demonstracao || flagLigada(FLAG_PREMIADO_MINUTOS),
   };
 }

@@ -210,6 +210,7 @@ describe('podeMostrar — listas fechadas', () => {
         'jogar-miniatura',
         'loja-seeds',
         'loja-tema',
+        'minutos-20',
         'nuvem-30',
         'tema-24h',
         'trilha-oferecida',

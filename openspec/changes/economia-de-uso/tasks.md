@@ -1,0 +1,89 @@
+# Tarefas
+
+> **[D]** = ato do dono; **[R]** = aparelho ou dado real. Em toda tarefa: `npm run typecheck`, `npm run lint` e os testes dos arquivos
+> tocados; mexendo em plano, cota ou preço, também `npm run ia:custo` e `tests/planos-matriz.test.ts` (skill `custo-de-ia`). Texto de UI
+> pela skill `copy-br-etica`; `npm run i18n` só no PR de fechamento de cada fase. Migrações PROVISÓRIAS: PG 0049 a 0056, SQLite 0088 a 0095,
+> nesta ordem: medicao_de_uso, venda_planos_v5, minutos_ao_vivo, ganhos_por_estudo, premiado_minutos, legendas_prontas_na_nuvem,
+> garantia_de_legado, creditos_de_uso. Conferir no `pre-envio` se outra frente já as tomou.
+
+## 0. Contrato e decisões (1 PR pequeno, antes das fases)
+
+- [ ] 0.1 Constantes da Fatia 0 do `design.md` em `src/core/planos.ts` (flags, `MINUTOS_AO_VIVO`, `NUVEM_DO_APARELHO_FRACO`, `LEGENDAS_PRONTAS`,
+      `CREDITOS_DE_USO`) e o campo `nuvemPorNivelSegundosMes` (`null` em todos os planos atuais). Verificar: teste de que a soma por nível é igual a
+      `sttSegundosMes` quando definida; teste de que, com as flags desligadas, `planosAVenda` e `PLAN_MATRIX` respondem como hoje.
+- [ ] 0.2 Sete flags novas desligadas, com migrações. Verificar: `npm run migracoes:conferir`; teste de flags.
+- [ ] 0.3 **[D]** Decisões 1 a 4 do `proposal.md` (preços v5 no pedido jurídico único; provedor do Pix; parecer de privacidade; arquivar `economia-de-creditos`).
+
+## 1. Fase 0: medir antes de cobrar
+
+- [ ] 1.1 Agregado diário de `medicao_de_uso` (minutos no aparelho por pessoa-dia, aparelho fraco, franquia, custo por nível), grupos < 5 suprimidos.
+      Verificar: teste do payload (só números e datas); teste de supressão.
+- [ ] 1.2 `gasto_de_ia` separado por nível (`rapida`/`nuance`/`polimento`) e por voz. Verificar: teste de que cada chamada grava o nível.
+- [ ] 1.3 Script `scripts/economia/portao.mjs`, que lê os agregados e roda `scripts/economia/simular.mjs` (com `candidatas/H.json`) com as premissas medidas.
+      Verificar: teste com agregados sintéticos: um caso passa e outro reprova o portão.
+- [ ] 1.4 **[D][R]** Ligar `medicao_de_uso` (depois do parecer) e esperar 4 semanas ou 200 usuários ativos.
+- [ ] 1.5 **[R]** Portão da Fase 0. Verificar, com números no relatório: aparelho fraco que esgota a franquia ≤ 10% do MAU; custo por minuto de nuance
+      ≤ R$ 0,0076 e de polimento ≤ R$ 0,0129; voz ≤ US$ 0,22/h; lucro pessimista com 10 mil ≥ 0. Reprovado: aplicar as alavancas da D12 e repetir.
+
+## 2. Fase 1: planos v5, migração e minutos no aparelho
+
+- [ ] 2.1 Matriz v5 (D8): `essencial`, `plus` e `familia` com os preços e cotas novos; `DEFINICOES_LEGADAS` com as definições antigas congeladas;
+      `pro4` fora de `planosEmBreve`. Verificar: `tests/planos-v5-matriz.test.ts` com a tabela D8 campo a campo.
+- [ ] 2.2 `garantia_de_legado` (migração) e `definicaoEfetiva(plano, garantia)`. Verificar: teste "nenhuma cota encolhe" para cada plano legado,
+      campo a campo; ensaio da migração numa cópia do banco de staging.
+- [ ] 2.3 `VALORES_LEGADOS` em `valoresCobraveis` e `planoPeloPagamento` com a lista de colisões permitidas (R$ 19,90 pela garantia, R$ 12,49).
+      Verificar: `tests/planos-matriz.test.ts` (colisão nova falha); `tests/integration/billing-por-plano.test.ts` com os cenários do requisito "Um valor, um plano".
+- [ ] 2.4 Frase do plano montada a partir das flags. Verificar: teste com `voz_natural` e `creditos_de_uso` ligadas e desligadas.
+- [ ] 2.5 Contador de Ao vivo no aparelho (por dia do fuso gravado, no aparelho) e saldo de ganhos vindo do servidor, atrás de `minutos_ao_vivo`.
+      Verificar: teste com relógio falso (virada à meia-noite, troca de fuso só a cada 24 h); persona de 40 e 90 min sem aviso.
+- [ ] 2.6 Modo leve (D2): troca entre falas, tocar para traduzir no aparelho, painel com as três saídas. Verificar: e2e com áudio falso (intervalo
+      ≤ 1 s, nenhuma rota de nuvem no modo leve); perfil protegido sem crédito nem preço.
+- [ ] 2.7 Ganhos por resultado no servidor (meta, rodada ≥ 80%, 20 revisões), teto de 60/dia, idempotência; Seeds no perfil protegido.
+      Verificar: testes de cada ganho, do teto, do reenvio e da varredura "nada lê duração".
+- [ ] 2.8 Ordem de consumo (D3) com permissão gravada para créditos e queda por `niveisAtendidos`. Verificar: testes dos cenários com e sem permissão.
+- [ ] 2.9 Avisos de 80% e 100% por franquia (`AvisoDoUsoDoDia.tsx`, `GATILHOS_FUNCIONAIS`), sem aviso entre 22h e 8h e sem preço para protegido.
+      Verificar: teste de componente e de horário.
+- [ ] 2.10 Família (D6): até 5 pessoas, pool, teto por menor, resumo semanal agregado, apagar com um toque (`server/routes/responsavel.ts`).
+      Verificar: testes do teto, do payload do resumo (sem texto livre), da sexta pessoa e da exclusão.
+- [ ] 2.11 Oferta única por conta adulta, depois de sessão boa, com 30 dias de silêncio se recusada. Verificar: `tests/ofertas-*.test.ts`.
+- [ ] 2.12 Textos da D11 no catálogo, revisados pela `copy-br-etica`. Verificar: teste das expressões proibidas; `node scripts/i18n/orfas.mjs`.
+- [ ] 2.13 **[D]** Conferir no Asaas os valores v5 no sandbox e que não há cobrança manual em valor fora da tabela D10. Verificar: registro em `docs/LANCAMENTO.md`.
+- [ ] 2.14 **[D][R]** Ligar `venda_planos_v5` (só mensal), `minutos_ao_vivo`, `ganhos_por_estudo` e `venda_familia`.
+- [ ] 2.15 **[R]** Portão da Fase 1 (30 dias). Verificar: ≤ 5% dos dias de Ao vivo grátis no teto; retenção D7 do grátis cai ≤ 2 p.p. contra a Fase 0;
+      0 assinante legado com cota menor (auditoria por consulta só de leitura); conversão de adultos ≥ 1,5%; lucro do mês ≥ 0; 0 cobrança indevida.
+
+## 3. Fase 2: anúncios e aparelho fraco
+
+- [ ] 3.1 Regra 5 da `politicaDeAnuncio`: perfil protegido sem nenhum anúncio (entra já; a flag `anuncios` está desligada). Verificar: `tests/politicaDeAnuncio.test.ts`
+      (menor, idade não conferida, sem conta: todos os formatos negados).
+- [ ] 3.2 Teto de 2 comuns por dia local por adulto. Verificar: teste do terceiro comum.
+- [ ] 3.3 Espaço premiado `minutos-20` atrás de `premiado_minutos` (+20 min, 3 por dia, dentro dos 5, tetos por IP e rede); `nuvem-30` fora dos ativos.
+      Verificar: testes de rota (`server/routes/anuncios.ts`) e de `ESPACOS_PREMIADOS_ATIVOS`.
+- [ ] 3.4 `FRANQUIA_DE_ALIVIO` de 3 h para 1 h (tetos em US$ revistos), ganho de 2 min por meta, saldo de até 60 min, tudo no pool do alívio.
+      Verificar: testes de `nuvemDeAlivio` (franquia, saldo, pool cheio).
+- [ ] 3.5 Legendas prontas na nuvem (`legendas_prontas_na_nuvem`): só texto, nível rápida, cache, teto por conta, no pool do alívio. Verificar: teste de
+      que nenhum áudio sai; teste do contador da franquia inalterado; teste do teto.
+- [ ] 3.6 **[R]** Teste real de anúncio com isolamento (tarefa 1.1 de `anuncios-no-gratis-fechamento`).
+- [ ] 3.7 **[D][R]** Ligar `anuncios`, `premiado_minutos`, `nuvem_gratuita_alivio` e `legendas_prontas_na_nuvem`.
+- [ ] 3.8 **[R]** Portão da Fase 2 (30 dias). Verificar: eCPM comum e premiado medidos (substituem as premissas no simulador); queixas de anúncio < 1%
+      das sessões; 0 exibição a perfil protegido (contador do servidor); custo da nuvem grátis ≤ R$ 0,04 por MAU/mês; lucro pessimista recalculado ≥ 0.
+
+## 4. Fase 3: créditos de uso, mesada e anual
+
+- [ ] 4.1 **[D]** Parecer jurídico (CDC art. 49, Decreto 12.880 art. 9º, ECA Digital) sobre créditos, ganhos e anual, anexado em `docs/`.
+- [ ] 4.2 Pacotes `u60`, `u150` e `u330` no catálogo e no razão; catálogo de enfeite fechado para venda, com saldo antigo preservado.
+      Verificar: testes de `creditsRepo` (compra, débito idempotente, saldo derivado).
+- [ ] 4.3 Adaptador de Pix com taxa percentual em `server/lib/cobranca/` (provedor da decisão 2), com idempotência por evento e conferência de valor contra o pacote.
+      Verificar: testes do webhook (pedido certo, valor errado, repetido); crédito de R$ 14,90 nunca concede plano.
+- [ ] 4.4 Estorno do não usado em 7 dias (evento inverso). Verificar: teste dos cenários de estorno, inclusive depois de 7 dias (recusado e saldo mantido).
+- [ ] 4.5 Débito: 1/min rápida, 2/min nuance, 4/min polimento, 10 min no aparelho por crédito; comprado antes da mesada; voz fora.
+      Verificar: testes de conversão e da ordem; teste "nada abaixo do custo".
+- [ ] 4.6 Mesada de 60 no Plus, idempotente por período. Verificar: teste com webhook repetido.
+- [ ] 4.7 Compra só por adulto; presente do responsável por `autorizarPagamento`. Verificar: 403 para menor; e2e de varredura do perfil protegido.
+- [ ] 4.8 **[D]** Conferir no sandbox a taxa do Pix (≤ 2% do pacote) e ligar `creditos_de_uso`; `ANUAL_ENABLED` só com o parecer.
+- [ ] 4.9 **[R]** Portão de permanência (30 dias). Verificar: taxas ≤ 3% da receita de créditos; estornos < 2%; custo por crédito medido ≤ R$ 0,02.
+
+## 5. Fechamento
+
+- [ ] 5.1 Rodar o simulador com tudo o que foi medido e registrar o resultado no `design.md` (antes e depois).
+- [ ] 5.2 Sincronizar a spec `economia-de-uso`; reconciliar `anuncios-no-gratis` (regra 5) e arquivar `economia-de-creditos`.

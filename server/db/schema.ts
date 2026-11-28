@@ -1093,6 +1093,42 @@ export const gastoDeIa = pgTable('gasto_de_ia', {
 })
 
 /**
+ * O GASTO DE IA POR NÍVEL E POR VOZ (openspec `economia-de-uso`, tarefa 1.2; migração PG 0061). Conta do serviço, como
+ * `gasto_de_ia`: uma linha por (dia UTC, categoria), sem `user_id`. `categoria` é um nível da tradução (`rapida`, `nuance`,
+ * `polimento`), `voz` ou `stt`; `unidades` é tokens (níveis), caracteres (voz) ou segundos faturados (STT). Só escreve com a flag
+ * `medicao_de_uso` ligada. Quem lê e escreve: `server/db/repositories/medicaoDeUso.ts`.
+ */
+export const gastoDeIaPorNivel = pgTable(
+  'gasto_de_ia_por_nivel',
+  {
+    dia: text('dia').notNull(),
+    categoria: text('categoria').notNull(),
+    microUsd: bigint('micro_usd', { mode: 'number' }).notNull().default(0),
+    chamadas: bigint('chamadas', { mode: 'number' }).notNull().default(0),
+    unidades: bigint('unidades', { mode: 'number' }).notNull().default(0),
+    atualizadoEm: bigint('atualizado_em', { mode: 'number' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.dia, t.categoria] })],
+)
+
+/**
+ * A MEDIÇÃO DE USO DA FASE 0 (openspec `economia-de-uso`, tarefa 1.1; migração PG 0061): (dia, dimensão, valor) → quantas
+ * PESSOAS-DIA caíram ali. Sem `user_id` e sem texto livre: o relato de cada pessoa é somado na hora e some (fica fora de
+ * `TABELAS_DO_TITULAR`, como `gasto_de_ia`). A supressão de grupos com menos de 5 é na leitura (`src/core/economia/medicaoDeUso.ts`).
+ */
+export const medicaoDeUsoDiaria = pgTable(
+  'medicao_de_uso_diaria',
+  {
+    dia: text('dia').notNull(),
+    dimensao: text('dimensao').notNull(),
+    valor: text('valor').notNull(),
+    pessoas: bigint('pessoas', { mode: 'number' }).notNull().default(0),
+    atualizadoEm: bigint('atualizado_em', { mode: 'number' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.dia, t.dimensao, t.valor] })],
+)
+
+/**
  * FEATURE FLAGS E CONFIGURAÇÃO REMOTA (Fase 6b; migração 0031) — `docs/flags.md`.
  *
  * Configuração do SERVIÇO, sem `user_id`: fica fora de `TABELAS_DO_TITULAR` como `rank` e

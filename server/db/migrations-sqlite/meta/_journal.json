@@ -638,6 +638,55 @@
       "when": 1794800011017,
       "tag": "0092_flag_captura_da_extensao",
       "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "6",
+      "when": 1794800012017,
+      "tag": "0093_flag_medicao_de_uso",
+      "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "6",
+      "when": 1794800013017,
+      "tag": "0094_flag_venda_planos_v5",
+      "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "6",
+      "when": 1794800014017,
+      "tag": "0095_flag_minutos_ao_vivo",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "6",
+      "when": 1794800015017,
+      "tag": "0096_flag_ganhos_por_estudo",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "6",
+      "when": 1794800016017,
+      "tag": "0097_flag_premiado_minutos",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "6",
+      "when": 1794800017017,
+      "tag": "0098_flag_legendas_prontas_na_nuvem",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "6",
+      "when": 1794800018017,
+      "tag": "0099_flag_creditos_de_uso",
+      "breakpoints": true
     }
   ]
 }

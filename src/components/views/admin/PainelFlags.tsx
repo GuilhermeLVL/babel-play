@@ -55,6 +55,13 @@ const FLAGS_SENSIVEIS = new Set([
   'estudo_revisao_v2',
   'estudo_palavras_v2',
   'captura_da_extensao',
+  'medicao_de_uso',
+  'venda_planos_v5',
+  'minutos_ao_vivo',
+  'ganhos_por_estudo',
+  'premiado_minutos',
+  'legendas_prontas_na_nuvem',
+  'creditos_de_uso',
 ]);
 
 /** As regras da flag em palavras curtas, para ver de relance quem ela alcança. */

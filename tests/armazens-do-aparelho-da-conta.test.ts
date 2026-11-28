@@ -151,6 +151,13 @@ const casos: Caso[] = [
       (await linhasNoBanco('frasy-avatar', 'receitas')) > 0,
     banco: 'frasy-avatar',
   },
+  {
+    conjunto: 'minutos da medição de uso',
+    gravar: async () => {
+      localStorage.setItem('babel.medicao.ao-vivo', '{"2026-11-27":1800000}')
+    },
+    existe: async () => localStorage.getItem('babel.medicao.ao-vivo') !== null,
+  },
 ]
 
 beforeEach(() => {
@@ -174,6 +181,7 @@ describe('os conjuntos cobrem o que a auditoria deixou pendente', () => {
         'desenhos',
         'foto-e-avatar',
         'marcadores-de-gamificacao',
+        'medicao-de-uso',
         'meus-livros',
         'memoria-de-traducao',
       ].sort(),

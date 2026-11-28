@@ -318,6 +318,7 @@ describe('migração SQLite → Postgres', () => {
       'opcoes_da_revisao',
       'medicao_de_uso_diaria',
       'gasto_de_ia_por_nivel',
+      'ganhos_de_minutos',
     ])
   })
 

@@ -69,15 +69,42 @@
 - [x] 2.4 Frase do plano montada a partir das flags. Verificar: teste com `voz_natural` e `creditos_de_uso` ligadas e desligadas.
       Feito (28/11): `fraseDoPlanoV5` em `oQueOPlanoTem.ts` (quatro variantes do Plus, duas da Família; a Família não promete teto por
       menor nem resumo semanal, que são da 2.10) e os itens da vitrine; `tests/planos-v5-matriz.test.ts`.
-- [ ] 2.5 Contador de Ao vivo no aparelho (por dia do fuso gravado, no aparelho) e saldo de ganhos vindo do servidor, atrás de `minutos_ao_vivo`.
+- [x] 2.5 Contador de Ao vivo no aparelho (por dia do fuso gravado, no aparelho) e saldo de ganhos vindo do servidor, atrás de `minutos_ao_vivo`.
       Verificar: teste com relógio falso (virada à meia-noite, troca de fuso só a cada 24 h); persona de 40 e 90 min sem aviso.
-- [ ] 2.6 Modo leve (D2): troca entre falas, tocar para traduzir no aparelho, painel com as três saídas. Verificar: e2e com áudio falso (intervalo
+      Feito (28/11, ramo `eco/minutos`, atrás de `minutos_ao_vivo`): regra pura em `src/core/economia/minutosAoVivo.ts` (dia do fuso
+      gravado por `decidirFuso`, troca de fuso só a cada 24 h, teto 180 min, ganhos do servidor até 60, plano pago e self-host sem
+      teto, perfil protegido sem ganhos); armazém `babel.minutos-ao-vivo` no conjunto `minutos-ao-vivo` da guarda por conta;
+      hook `src/lib/minutosAoVivo/useMinutosAoVivo.ts`; saldo do servidor em `GET /api/me/minutos-ao-vivo` (flag desligada = 404).
+      Com a decisão de 28/11 (sem assinantes) não há garantia de legado: a 2.2 e a parte da 2.3 saíram do escopo.
+      Testes: `tests/economia-minutos-ao-vivo.test.tsx` (relógio falso, virada à meia-noite, fuso, personas de 40 e 90 min),
+      `tests/armazens-do-aparelho-da-conta.test.ts`.
+- [x] 2.6 Modo leve (D2): troca entre falas, tocar para traduzir no aparelho, painel com as três saídas. Verificar: e2e com áudio falso (intervalo
       ≤ 1 s, nenhuma rota de nuvem no modo leve); perfil protegido sem crédito nem preço.
-- [ ] 2.7 Ganhos por resultado no servidor (meta, rodada ≥ 80%, 20 revisões), teto de 60/dia, idempotência; Seeds no perfil protegido.
+      Feito (28/11, atrás de `minutos_ao_vivo`): ao atingir o teto a captura NÃO para; a tradução automática para como no modo
+      `pedir` (`modoLeveDaFala` em `traducaoDaFala.ts`), a troca é entre falas (as que já existiam terminam traduzidas) e o toque
+      traduz só no aparelho (`soAparelho` no gateway: sem nuvem, sem porta de qualidade). Painel `PainelDoModoLeve.tsx` com as
+      saídas esperar, ganhar estudando e créditos (só adulto com `creditos_de_uso`); perfil protegido sem crédito, preço nem minutos.
+      Testes: `tests/economia-modo-leve-traducao.test.ts`, `-gateway.test.ts`, `economia-painel-do-modo-leve.test.tsx` e o e2e
+      `tests/e2e/ao-vivo-modo-leve.e2e.ts` (microfone falso do Chromium; legenda pela bancada `__simFalas`, sem modelos).
+      Fora: o intérprete segue traduzindo tudo; a transcrição na nuvem do alívio (franquia própria) não é cortada pelo modo leve.
+- [x] 2.7 Ganhos por resultado no servidor (meta, rodada ≥ 80%, 20 revisões), teto de 60/dia, idempotência; Seeds no perfil protegido.
       Verificar: testes de cada ganho, do teto, do reenvio e da varredura "nada lê duração".
-- [ ] 2.8 Ordem de consumo (D3) com permissão gravada para créditos e queda por `niveisAtendidos`. Verificar: testes dos cenários com e sem permissão.
-- [ ] 2.9 Avisos de 80% e 100% por franquia (`AvisoDoUsoDoDia.tsx`, `GATILHOS_FUNCIONAIS`), sem aviso entre 22h e 8h e sem preço para protegido.
+      Feito (28/11, atrás de `ganhos_por_estudo`): `src/core/economia/ganhosPorEstudo.ts` + `server/lib/ganhosDeMinutos.ts`; o POST
+      `/api/me/ganhos-de-minutos` não leva ganho nenhum, o servidor apura o dia das linhas gravadas e lança no razão
+      `ganhos_de_minutos` (PG 0064, idempotente por `ganhoId`, teto 60). Perfil protegido: Seeds (`meta:<dia>`, o mesmo id da rota
+      de crédito), nunca minutos. Rodada boa exige 3 respostas no mínimo (a menor rodada de jogo). Testes:
+      `tests/integration/ganhos-de-minutos.test.ts`, `tests/economia-ganhos-por-estudo.test.ts` (inclui a varredura "nada lê duração").
+- [x] 2.8 Ordem de consumo (D3) com permissão gravada para créditos e queda por `niveisAtendidos`. Verificar: testes dos cenários com e sem permissão.
+      Feito em parte (28/11): decisão pura `src/core/economia/ordemDeConsumo.ts` (franquia -> créditos só com permissão -> nível
+      inferior por `niveisAtendidos` -> aparelho; a pergunta única) e permissão gravada (`estado_da_conta.permite_creditos_de_uso`,
+      `GET/PUT /api/me/permissao-de-creditos`, atrás de `creditos_de_uso`, 403 para menor). Testes: `tests/economia-ordem-de-consumo.test.ts`,
+      `tests/integration/ganhos-de-minutos.test.ts`. FALTA ligar a decisão às rotas de IA e à tela da pergunta: dependem das franquias
+      por nível (`nuvemPorNivelSegundosMes`, 2.1) e do débito de créditos (4.5), que ainda não existem.
+- [x] 2.9 Avisos de 80% e 100% por franquia (`AvisoDoUsoDoDia.tsx`, `GATILHOS_FUNCIONAIS`), sem aviso entre 22h e 8h e sem preço para protegido.
       Verificar: teste de componente e de horário.
+      Feito (28/11, atrás de `minutos_ao_vivo`): regra pura `src/core/economia/avisoDeFranquia.ts`, `src/lib/avisoDaFranquia.ts` e
+      `AvisoDaFranquia.tsx` (80% e 100% da nuvem e da IA, uma vez por limiar e mês, nunca 22h-8h, sem preço, plano nem crédito, igual
+      para o perfil protegido). Não passou por `GATILHOS_FUNCIONAIS`: é informação, não oferta. Teste: `tests/economia-avisos-da-franquia.test.tsx`.
 - [ ] 2.10 Família (D6): até 5 pessoas, pool, teto por menor, resumo semanal agregado, apagar com um toque (`server/routes/responsavel.ts`).
       Verificar: testes do teto, do payload do resumo (sem texto livre), da sexta pessoa e da exclusão.
 - [x] 2.11 Oferta única por conta adulta, depois de sessão boa, com 30 dias de silêncio se recusada. Verificar: `tests/ofertas-*.test.ts`.

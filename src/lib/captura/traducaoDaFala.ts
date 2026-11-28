@@ -171,6 +171,12 @@ export interface DepsDaTraducaoDaFala {
   /** Falas deixadas sem tradução, por id: o que "Mostrar tradução" refaz. Sobrevive aos renders. */
   pedidosSobDemandaRef?: RefObject<Map<string, PedidoSobDemanda>>;
   /**
+   * O MODO LEVE do Ao vivo (openspec `economia-de-uso` 2.6): a fala é de depois do teto do dia? Então nenhuma tradução AUTOMÁTICA
+   * (como `pedir`: só quando a pessoa tocar) e a que ela pedir vai SÓ ao tradutor do aparelho, sem nenhuma rota de nuvem. A troca é
+   * entre falas (`falaEmModoLeve`): a que já existia no instante do teto termina traduzida. Ausente = nunca em modo leve.
+   */
+  modoLeveDaFala?: (segId: string) => boolean;
+  /**
    * O tradutor LOCAL não carregou neste aparelho (WASM, memória — `mt.aoFalharCarga`): a tradução que
    * esperava por ele não vem. A tela diz isso UMA vez, com a oferta do tradutor pela internet (sob
    * consentimento, nunca ligado sozinho).
@@ -340,7 +346,8 @@ export function criarTraducaoDaFala(deps: DepsDaTraducaoDaFala) {
        caminho de baixo já não traduz). O final vira "sob demanda" — sem "…", com o pedido guardado
        para "Mostrar tradução" —, invalida a tradução de parcial em voo e conta a economia; o
        parcial só não é pedido, e o balão espera o final. */
-    const modo = deps.modoDeTraducaoRef?.current;
+    const leve = deps.modoLeveDaFala?.(segId) === true;
+    const modo = leve ? 'pedir' : deps.modoDeTraducaoRef?.current;
     if (modo && modo !== 'sempre' && !opts?.pedida) {
       const falada = opts?.falada === true;
       const origemM0 = origemDaFala(srcCode ?? sourceLangRef.current.split('-')[0], idiomaObservadoRef.current, falada);
@@ -586,7 +593,9 @@ export function criarTraducaoDaFala(deps: DepsDaTraducaoDaFala) {
           parcial,
           /* Porta de qualidade do FINAL (harness §5): a tradução local ruim sobe à nuvem — só para
              quem tem o plano (grátis fica com o local; o consentimento o gateway confere). */
-          escalarSeRuim: !parcial && nuvemPrimeiro,
+          escalarSeRuim: !parcial && nuvemPrimeiro && !leve,
+          /* No modo leve a tradução é só do aparelho: o gateway não tenta nenhuma rota de nuvem. */
+          soAparelho: leve,
         })
         .then(({ text: translated, engine, approximate }) => {
           if (settled) return; // timeout já degradou → ignora resposta tardia

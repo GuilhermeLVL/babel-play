@@ -87,6 +87,8 @@ export const TABELAS_SO_DO_POSTGRES: ReadonlySet<string> = new Set([
   // A medição de uso da Fase 0 (economia de uso), migração PG 0061: só contagens agregadas, posteriores à migração.
   'medicao_de_uso_diaria',
   'gasto_de_ia_por_nivel',
+  // O razão dos ganhos de Ao vivo por estudo (economia de uso, 2.7), migração PG 0064: posterior à migração.
+  'ganhos_de_minutos',
 ]);
 
 /**
@@ -101,6 +103,8 @@ export const COLUNAS_SO_DO_POSTGRES: ReadonlySet<string> = new Set([
   'vocab_cards.nota',
   'versoes_de_dados.palavras',
   'vocab_cards.etiquetas',
+  // A permissão de gastar créditos de uso (economia de uso, 2.8), migração PG 0064: posterior à migração.
+  'estado_da_conta.permite_creditos_de_uso',
 ]);
 
 interface Tabela {

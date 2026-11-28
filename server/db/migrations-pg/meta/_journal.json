@@ -421,6 +421,13 @@
       "when": 1795616239198,
       "tag": "0061_medicao_de_uso",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1795902071225,
+      "tag": "0064_ganhos_de_minutos",
+      "breakpoints": true
     }
   ]
 }

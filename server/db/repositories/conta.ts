@@ -31,6 +31,7 @@ import {
   estadoDosAgregados,
   estadoPorItem,
   exerciseResults,
+  ganhosDeMinutos,
   glossario,
   idadesDeclaradas,
   opcoesDaRevisao,
@@ -119,6 +120,8 @@ const TABELAS_DO_TITULAR: ReadonlyArray<readonly [string, any]> = [
   ['convidados', convidados],
   /* Revisão de 27/09 das recompensas v2: o fuso gravado e o aviso do reembolso (migração 0037). */
   ['estadoDaConta', estadoDaConta],
+  /* O razão dos ganhos de Ao vivo por estudo (migração 0064, economia-de-uso 2.7): só o resultado e o minuto creditado. */
+  ['ganhosDeMinutos', ganhosDeMinutos],
   /* D3 da Fase D: o glossário pessoal da Tradução Nuance (migração 0042) — as traduções que a pessoa
      fixou. Sem FOREIGN KEY para ninguém: a posição na lista não importa. */
   ['glossario', glossario],

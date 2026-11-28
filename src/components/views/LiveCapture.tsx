@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
+import { falaEmModoLeve } from '../../core/economia/minutosAoVivo';
 import type { TipoDeAcao } from '../../core/falhas/mensagemDeFalha';
 import { configDoReguladorPara } from '../../core/harness/reguladorDeDesempenho';
 import type { MotivoDaOfertaDeAlivio, SinaisDoAparelhoParaAlivio } from '../../core/nuvemDeAlivio';
@@ -260,6 +261,7 @@ import { cenaDoCartaoAtiva, guardarCenaDoCartao } from '../../lib/cartoes/cenaDo
 import { useFlag } from '../../lib/flags';
 import { estabilizarFalas } from '../../lib/legendas/estabilizarFalas';
 import { useMedicaoDoAoVivo } from '../../lib/medicao/useMedicaoDoAoVivo';
+import { useMinutosAoVivo } from '../../lib/minutosAoVivo/useMinutosAoVivo';
 import { aoMudarEstadoDaTela, estadoDaTela, mudarEstadoDaTela } from '../../lib/polimento/interprete';
 import GuidePanel from '../GuidePanel';
 // Bandeira SVG do idioma (nunca emoji: o Windows renderiza 🇧🇷 como "BR") + o rótulo curto.
@@ -273,6 +275,7 @@ import { ComoRespondoNaPagina } from './captura/assistente/AssistenteNaPagina';
 import { rotuloDaMarca } from './captura/assistente/TextoComMarcas';
 import { useAssistenteAoVivo } from './captura/assistente/useAssistenteAoVivo';
 import AvisoDaCoberturaDoPar from './captura/AvisoDaCoberturaDoPar';
+import AvisoDaFranquia from './captura/AvisoDaFranquia';
 import AvisoDaRedeNoDownload from './captura/AvisoDaRedeNoDownload';
 import AvisoDeFalha from './captura/AvisoDeFalha';
 import AvisoDoTradutorLocal from './captura/AvisoDoTradutorLocal';
@@ -295,6 +298,7 @@ import ModeloNoDispositivo, { type ModeloDaCaptura } from './captura/ModeloNoDis
 import ModoDesempenho from './captura/ModoDesempenho';
 import NuvemDoQuest from './captura/NuvemDoQuest';
 import NuvemPremiadaNaCaptura from './captura/NuvemPremiadaNaCaptura';
+import PainelDoModoLeve from './captura/PainelDoModoLeve';
 import EncerrarNoQuest from './captura/quest/EncerrarNoQuest';
 import HistoricoDoPrototipo from './captura/quest/HistoricoDoPrototipo';
 import ResumoDaSessaoNoQuest from './captura/quest/ResumoDaSessaoNoQuest';
@@ -1089,6 +1093,20 @@ export default function LiveCapture({
   }, [isRecording, pausado]);
   /* A medição de uso (economia de uso, Fase 0): só com a flag `medicao_de_uso`; desligada, não conta nem envia nada. */
   useMedicaoDoAoVivo(isRecording && !pausado);
+  /* O AO VIVO DO DIA (economia de uso, 2.5 e 2.6): só com a flag `minutos_ao_vivo`. Atingido o teto do dia, a captura NÃO para: só a
+     tradução automática para (modo leve) e a que a pessoa pedir vai ao tradutor do aparelho. A troca é entre falas: as que já
+     existiam no instante do teto terminam traduzidas (`falaEmModoLeve`). O intérprete traduz tudo, sempre. */
+  const congeladasDoTetoRef = useRef<ReadonlySet<string> | null>(null);
+  const aoVivoDoDia = useMinutosAoVivo(isRecording && !pausado, {
+    aoAtingirOTeto: () => {
+      congeladasDoTetoRef.current = new Set(speechSegmentsRef.current.map((seg) => seg.id));
+    },
+  });
+  const modoLeveRef = useRef(false);
+  modoLeveRef.current = aoVivoDoDia.modoLeve && !interpreteAberto;
+  useEffect(() => {
+    if (!aoVivoDoDia.modoLeve) congeladasDoTetoRef.current = null;
+  }, [aoVivoDoDia.modoLeve]);
 
   // Stable tracking refs to avoid rapid Web Speech API restarts
   const timerRef = useRef(timer);
@@ -1380,6 +1398,7 @@ export default function LiveCapture({
     modoDeTraducaoRef,
     conhecidasRef,
     pedidosSobDemandaRef,
+    modoLeveDaFala: (segId) => falaEmModoLeve(modoLeveRef.current, congeladasDoTetoRef.current, segId),
     aoFalharOTradutorLocal: () => setTradutorLocalFalhou(true),
     aoTraduzirNoAparelho: () => pacotesNativosRef.current?.tradutor.localAssumiu(),
     nuvemConsentida: consentiuNuvemNaFala,
@@ -2102,7 +2121,11 @@ export default function LiveCapture({
     ) : !isRecording && !abrindoCaptura ? (
       /* O uso justo do DIA perto do fim: um recado só na captura PARADA (nunca durante a captura nem a
          rodada), uma vez por dia — `lib/avisoDoUsoDoDia`. */
-      <AvisoDoUsoDoDia />
+      <>
+        <AvisoDoUsoDoDia />
+        {/* 80% e 100% de cada franquia do mês (economia de uso, 2.9): só com a flag `minutos_ao_vivo`. */}
+        <AvisoDaFranquia />
+      </>
     ) : null;
 
   // Colar imagem (Ctrl+V) como capa enquanto o modal de encerramento está aberto.
@@ -3677,6 +3700,8 @@ export default function LiveCapture({
                 aoFechar={() => setTradutorLocalFalhou(false)}
               />
             )}
+            {/* Depois do teto do dia: a legenda segue, a tradução vem ao tocar, e as três saídas (economia de uso, 2.6). */}
+            {aoVivoDoDia.modoLeve && !interpreteAberto && <PainelDoModoLeve ao={aoVivoDoDia} />}
             {avisoDoFim}
             {avisoDaFalhaDoInicio}
             {avisoDePermissao}

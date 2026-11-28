@@ -360,6 +360,8 @@ export function buildGateway({ profile, cloudConsent }: GatewayDeps) {
            que o refinamento seguinte joga fora. O parcial só usa tradutor LOCAL; o final é quem vai
            ao servidor. */
           const parcial = opts?.parcial === true;
+          /* MODO LEVE do Ao vivo (economia-de-uso 2.6): a tradução pedida pelo toque é SÓ no aparelho, sem custo e sem rota de nuvem. */
+          const soAparelho = opts?.soAparelho === true;
           /** O Tradutor IA do servidor, se estiver na cadeia, fechado e consentido; `null` = não serviu. */
           let tentouNuvem = false;
           const tentarNuvem = async (): Promise<MtResult | null> => {
@@ -388,7 +390,11 @@ export function buildGateway({ profile, cloudConsent }: GatewayDeps) {
              e volta antes de começar a cadeia local. O servidor continua sendo a autoridade: aqui só se
              poupa a pergunta cuja resposta o próprio servidor já deu em `/api/me/entitlements`. */
           const servidorAtendeAFala = (): boolean => getEntitlements().managedCloudLlm || alivioAceito();
-          if (!parcial && ((opts?.falada && servidorAtendeAFala()) || opts?.nuvemPrimeiro || nuvemDoQuestAtiva())) {
+          if (
+            !parcial &&
+            !soAparelho &&
+            ((opts?.falada && servidorAtendeAFala()) || opts?.nuvemPrimeiro || nuvemDoQuestAtiva())
+          ) {
             const r = await tentarNuvem();
             if (r) return r;
           }
@@ -435,7 +441,9 @@ export function buildGateway({ profile, cloudConsent }: GatewayDeps) {
               exigeConsentimento,
               aceita: parcial
                 ? (b) => ehLocal(b) && (b.adapterId !== 'chrome-translator' || nativoCriado(src, tgt))
-                : undefined,
+                : soAparelho
+                  ? ehLocal
+                  : undefined,
             },
           );
           if (!parcial) {
@@ -444,7 +452,7 @@ export function buildGateway({ profile, cloudConsent }: GatewayDeps) {
              fora de [0,5; 2], cópia do original)? Para quem tem direito à nuvem (`escalarSeRuim`, o
              chamador decide pelo plano) e consentiu, ESTE trecho sobe ao Tradutor IA — e só ele.
              Não repete a nuvem que acabou de falhar neste mesmo pedido (`tentouNuvem`). */
-            if (!opts?.escalarSeRuim || tentouNuvem || !MOTORES_LOCAIS_DE_MT.has(r.engine)) return r;
+            if (soAparelho || !opts?.escalarSeRuim || tentouNuvem || !MOTORES_LOCAIS_DE_MT.has(r.engine)) return r;
             if (avaliarTraducaoLocal({ origem: text, traducao: r.text }).veredicto !== 'subir') return r;
             const nuvem = await tentarNuvem();
             if (!nuvem) return r;

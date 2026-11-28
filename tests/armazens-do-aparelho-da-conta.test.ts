@@ -158,6 +158,13 @@ const casos: Caso[] = [
     },
     existe: async () => localStorage.getItem('babel.medicao.ao-vivo') !== null,
   },
+  {
+    conjunto: 'contador de Ao vivo e ganhos do dia',
+    gravar: async () => {
+      localStorage.setItem('babel.minutos-ao-vivo', '{"dia":"2026-11-28","usadoMs":600000}')
+    },
+    existe: async () => localStorage.getItem('babel.minutos-ao-vivo') !== null,
+  },
 ]
 
 beforeEach(() => {
@@ -182,6 +189,7 @@ describe('os conjuntos cobrem o que a auditoria deixou pendente', () => {
         'foto-e-avatar',
         'marcadores-de-gamificacao',
         'medicao-de-uso',
+        'minutos-ao-vivo',
         'meus-livros',
         'memoria-de-traducao',
       ].sort(),

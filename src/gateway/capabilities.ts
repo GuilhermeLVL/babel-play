@@ -37,6 +37,11 @@ export interface MtOptions {
    * Tradutor IA do servidor (com consentimento). Ligado só para quem tem direito à nuvem.
    */
   escalarSeRuim?: boolean;
+  /**
+   * SÓ NO APARELHO (modo leve do Ao vivo, openspec `economia-de-uso` 2.6): nenhum motor que mande o texto a terceiro (servidor,
+   * MyMemory, BYOK) entra na cadeia, e a nuvem nem é tentada. Sem motor local pronto, a tradução falha como qualquer par sem rota.
+   */
+  soAparelho?: boolean;
 }
 
 export interface MtResult {

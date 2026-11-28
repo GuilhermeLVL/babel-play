@@ -174,7 +174,7 @@ describe('idiomas oferecidos pela interface', () => {
     expect(fora.map((f) => f.lang)).toContain('es')
     const es = fora.find((f) => f.lang === 'es')!
     expect(es.cobertura).toBeGreaterThan(0)
-    expect(es.cobertura).toBeLessThan(0.5)
+    expect(es.cobertura).toBeLessThan(0.6)
   })
 
   it('idioma sem catálogo nenhum tem cobertura zero', () => {

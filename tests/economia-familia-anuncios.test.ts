@@ -159,7 +159,7 @@ describe('anúncios comuns: no máximo 2 por dia por pessoa', () => {
       flagPremiadoMinutosLigada: true,
       perfilProtegido: true,
     })
-    expect(podeMostrar(m).motivo).toBe('premiado_so_para_adultos')
+    expect(podeMostrar(m).motivo).toBe('perfil_protegido')
   })
 })
 

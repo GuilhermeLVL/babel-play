@@ -9,7 +9,17 @@ import {
   type PlanoSugerido,
   resolverTextoRemoto,
 } from '../../core/ofertas';
-import { DIAS_DO_TESTE_PREMIUM, ehPlanoPago, PLAN_MATRIX, type PlanoPago, precoDoPlano } from '../../core/planos';
+import { ID_OFERTA_UNICA } from '../../core/ofertaUnica';
+import {
+  definicaoDaV5,
+  DIAS_DO_TESTE_PREMIUM,
+  ehPlanoPago,
+  FLAG_MINUTOS_AO_VIVO,
+  FLAG_VENDA_PLANOS_V5,
+  PLAN_MATRIX,
+  type PlanoPago,
+  precoDoPlano,
+} from '../../core/planos';
 import { diaQueACotaVolta } from '../../lib/diaQueACotaVolta';
 import { getEntitlements, onPlanChange } from '../../lib/entitlements';
 import { ehConfigDeOfertas, useConfigRemota, useFlag } from '../../lib/flags';
@@ -123,13 +133,18 @@ export default function HostDeOfertas({ aoEntrar, aoVerPlanos }: { aoEntrar: () 
   configRef.current = config;
   const atualRef = useRef(atual);
   atualRef.current = atual;
-  const adiado = useRef<{ momento: MomentoDeOferta; fase?: string; ate: number } | null>(null);
+  const adiado = useRef<{ momento: MomentoDeOferta; fase?: string; sessaoBoa: boolean; ate: number } | null>(null);
+  /* A oferta única da v5 (`core/ofertaUnica.ts`): a flag da venda e a dos minutos mudam o que ela diz. */
+  const v5 = useFlag(FLAG_VENDA_PLANOS_V5);
+  const minutosAoVivo = useFlag(FLAG_MINUTOS_AO_VIVO);
+  const ofertaRef = useRef({ v5, minutosAoVivo });
+  ofertaRef.current = { v5, minutosAoVivo };
 
   useEffect(() => {
     iniciarSessaoDeUso();
   }, []);
 
-  const avaliar = useCallback((momento: MomentoDeOferta, fase?: string) => {
+  const avaliar = useCallback((momento: MomentoDeOferta, fase?: string, sessaoBoa = false) => {
     if (atualRef.current) return; // uma oferta por vez
     /* Na bancada (só em desenvolvimento) a oferta pode ser vista como o Grátis a vê: `planoDeProva`. */
     const plano = planoDeProva() ?? planoDaOferta();
@@ -145,9 +160,10 @@ export default function HostDeOfertas({ aoEntrar, aoVerPlanos }: { aoEntrar: () 
       sessao: lerSessao(agora),
       tela: estadoDaTela(),
       agora,
+      ofertaUnica: { ligada: ofertaRef.current.v5, sessaoBoa, comMinutosAoVivo: ofertaRef.current.minutosAoVivo },
     });
     if (decisao.mostrar === false) {
-      if (decisao.adiar) adiado.current = { momento, fase, ate: agora + VALIDADE_DO_ADIADO_MS };
+      if (decisao.adiar) adiado.current = { momento, fase, sessaoBoa, ate: agora + VALIDADE_DO_ADIADO_MS };
       return;
     }
     if (adiado.current?.momento === momento) adiado.current = null;
@@ -168,7 +184,8 @@ export default function HostDeOfertas({ aoEntrar, aoVerPlanos }: { aoEntrar: () 
     const ouvir = (ev: Event) => {
       const d = (ev as CustomEvent<DetalheDaOferta>).detail;
       const fase = typeof d?.contexto?.fase === 'string' ? d.contexto.fase : undefined;
-      if (d && ehMomento(d.momento)) avaliar(d.momento, fase);
+      /* `sessaoBoa` é só RESULTADO (rodada ≥ 80% ou captura com volume de palavras), nunca duração: `core/ofertaUnica.ts`. */
+      if (d && ehMomento(d.momento)) avaliar(d.momento, fase, d.contexto?.sessaoBoa === true);
     };
     window.addEventListener(EVENTO_OFERTA, ouvir);
     return () => window.removeEventListener(EVENTO_OFERTA, ouvir);
@@ -193,7 +210,7 @@ export default function HostDeOfertas({ aoEntrar, aoVerPlanos }: { aoEntrar: () 
         return;
       }
       adiado.current = null;
-      avaliar(a.momento, a.fase);
+      avaliar(a.momento, a.fase, a.sessaoBoa);
     };
     const id = window.setInterval(tentar, INTERVALO_DE_NOVA_TENTATIVA_MS);
     window.addEventListener('babel:rodada-fechou', tentar);
@@ -242,6 +259,8 @@ export default function HostDeOfertas({ aoEntrar, aoVerPlanos }: { aoEntrar: () 
   const agir = () => {
     registrarEventoDeOferta('oferta_clicada', rotulos);
     lembrarAtribuicao(rotulos);
+    /* Quem foi ver os planos pela oferta única não a recebe de novo (a recusa é que volta só em 30 dias). */
+    if (g.id === ID_OFERTA_UNICA) registrarNaoMostrar(g.id);
     fechar();
     if (sugerido === 'conta') {
       aoEntrar();
@@ -272,13 +291,21 @@ export default function HostDeOfertas({ aoEntrar, aoVerPlanos }: { aoEntrar: () 
   const doPlano = (txt: string): string => comNomeDoPlano(txt, planoDoTexto);
   const titulo = doPlano(resolverTextoRemoto(g.titulo, idioma, t));
   /* `{data}` (o fim de cota): o dia em que a cota renova, do `renovaEm` que `verificarCota` acabou de ler. */
-  const texto = doPlano(resolverTextoRemoto(g.texto, idioma, t)).replace('{data}', diaQueACotaVolta());
+  const texto = doPlano(resolverTextoRemoto(g.texto, idioma, t))
+    .replace('{data}', diaQueACotaVolta())
+    /* A oferta única fala do Essencial: o preço e as horas vêm da matriz v5, nunca escritos aqui. */
+    .replace('{preco}', precoDoPlano('essencial') ?? '')
+    .replace('{horas}', String(Math.round(((definicaoDaV5('essencial').quotas.sttSegundosMes ?? 0) / 3600) * 10) / 10));
   /* Quem não tem plano a subir (Premium) vê o consumo, não uma venda. */
   const cta =
     sugerido === 'nenhum' && !informativoDoTeste
       ? t('Ver consumo do mês')
       : doPlano(resolverTextoRemoto(g.cta, idioma, t));
-  const selo = seloDoPlano(sugerido, t, planoDeEntrada);
+  const selo = seloDoPlano(
+    sugerido,
+    t,
+    g.id === ID_OFERTA_UNICA && sugerido === 'premium' ? 'essencial' : planoDeEntrada,
+  );
   const props = {
     /* O fim de sessão traz o livro aberto (`OFERTAS`, `telas.js:480`). */
     icone: momento === 'fim_de_sessao' ? BookOpen : ICONE[momento],

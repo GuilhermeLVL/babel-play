@@ -187,11 +187,11 @@ describe('com um provedor, quem decide é a política', () => {
     expect(screen.getByTestId('anuncio-de-teste').dataset).toMatchObject({ espaco: 'inicio-nativo', formato: 'nativo' })
   })
 
-  it('perfil protegido: o comum o provedor desenha; o premiado, não', () => {
+  it('perfil protegido: nenhum anúncio, nem o comum nem o premiado', () => {
     quemPodeVer()
     Object.assign(mundo, { protegido: true })
     montar()
-    expect(screen.getByTestId('anuncio-de-teste').dataset).toMatchObject({ espaco: 'inicio-nativo', formato: 'nativo' })
+    expect(screen.queryByTestId('anuncio-de-teste')).toBeNull()
     cleanup()
     const { container } = render(<EspacoDeAnuncio espaco="fim-premiado" formato="premiado" />)
     expect(container.innerHTML).toBe('')
@@ -328,7 +328,7 @@ describe('a demonstração (só em desenvolvimento, pela chave local)', () => {
     expect(container.innerHTML).toBe('')
   })
 
-  it('perfil protegido, na demonstração: vê o comum e nunca o premiado', async () => {
+  it('perfil protegido, na demonstração: não vê nenhum anúncio', async () => {
     await comDemonstracao()
     Object.assign(mundo, { protegido: true })
     render(
@@ -338,7 +338,7 @@ describe('a demonstração (só em desenvolvimento, pela chave local)', () => {
         <EspacoDeAnuncio espaco="loja-seeds" formato="premiado" />
       </>,
     )
-    expect(document.querySelector('[data-ad="inicio-nativo"]')).not.toBeNull()
+    expect(document.querySelector('[data-ad="inicio-nativo"]')).toBeNull()
     expect(document.querySelector('[data-ad="fim-premiado"], [data-ad="loja-seeds"]')).toBeNull()
   })
 

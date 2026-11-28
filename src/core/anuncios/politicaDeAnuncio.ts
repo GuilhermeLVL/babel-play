@@ -17,11 +17,11 @@
  *     no lugar que era da "Sugestão para hoje"); um nome de fora, ou um formato que não é o do espaço, não aparece.
  *  3. EDIÇÃO ESTÁTICA: sem anúncio (ali todo mundo é "sem conta"; decisão 13 do design).
  *  4. PLANO com `semAnuncios` (os pagos e o self-host) e o TESTE de 3 dias: nada.
- *  5. PERFIL PROTEGIDO (menor, idade não declarada, sem conta) e PREMIADO: nada. O premiado ("assista e ganhe")
- *     é só para adultos (18+): recompensa por atenção é pressão comercial que o ECA Digital veda ao menor. O
- *     anúncio COMUM (nativo, âncora, intersticial) o perfil protegido vê, com as mesmas regras de todo mundo,
- *     e SEMPRE sem personalização, com o tratamento de idade do Google (`tratamentoDeIdade`; decisão do dono,
- *     25/10/2026, spec `docs/specs/2026-10-25-site-publico-seo-e-anuncios.md`, Tarefa 3).
+ *  5. PERFIL PROTEGIDO (menor, idade não declarada ou não conferida, sem conta): NENHUM anúncio, de nenhum formato (comum ou
+ *     premiado). Openspec `economia-de-uso`, D5 e tarefa 3.1 (28/11/2026): o ECA Digital veda a pressão comercial sobre o menor, e
+ *     o Grátis do menor se sustenta sem anúncio (o Ao vivo no aparelho custa zero). A regra entra já, sem flag própria: a flag
+ *     `anuncios` está desligada. Antes, o anúncio COMUM (sem personalização, com o tratamento de idade do Google) era permitido ao
+ *     perfil protegido; o tratamento de idade abaixo segue como defesa extra, e só o adulto chega até ele.
  *  6. HEADSET: nada neste aparelho. SEM REDE: nada (não há de onde o anúncio vir, e a tela não reserva
  *     lugar para o que não chega).
  *  7. TELA OCUPADA: captura ativa, intérprete aberto ou rodada em andamento. Vale também para o
@@ -134,7 +134,7 @@ export type MotivoDoAnuncio =
   | 'edicao_estatica'
   | 'sem_anuncios_no_plano'
   | 'em_teste'
-  | 'premiado_so_para_adultos'
+  | 'perfil_protegido'
   | 'headset'
   | 'sem_rede'
   | 'captura_ativa'
@@ -171,8 +171,8 @@ export function podeMostrar(p: PedidoDeAnuncio): DecisaoDeAnuncio {
   if (p.semAnuncios) return nega('sem_anuncios_no_plano');
   if (p.emTeste) return nega('em_teste');
 
-  // 5. O premiado é só para adultos: antes do consentimento, que nem se pede por ele ao perfil protegido.
-  if (p.perfilProtegido && p.formato === 'premiado') return nega('premiado_so_para_adultos');
+  // 5. O perfil protegido não vê NENHUM anúncio: antes do consentimento, que nem se pede a ele.
+  if (p.perfilProtegido) return nega('perfil_protegido');
 
   // 6. O aparelho.
   if (p.noHeadset) return nega('headset');

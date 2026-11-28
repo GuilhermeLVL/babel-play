@@ -19,6 +19,7 @@ import { createHash } from 'node:crypto'
 
 import { z } from 'zod'
 
+import type { NivelDaTraducao } from '../../../src/core/nivelDeTraducao'
 import {
   type OpcoesDaNuance,
   REGISTROS_DA_TRADUCAO,
@@ -292,6 +293,7 @@ async function traduzir(
       admissao: admitida.admissao,
       /* A LEGENDA AO VIVO (a rápida) pede o endpoint mais barato que responde a tempo; a nuance, o de sempre. */
       legenda: nivel === 'rapida',
+      nivel,
     })
   } finally {
     await encerrarAdmissao(admitida.admissao)
@@ -316,6 +318,8 @@ async function traduzirAdmitido(
     admissao: AdmissaoDaCascata
     /** A tradução rápida: preço primeiro com teto de latência (`ROTEAMENTO_DA_LEGENDA`). */
     legenda?: boolean
+    /** O nível que a cascata atende (o gasto por nível da medição de uso, `gastoPorNivel.ts`). */
+    nivel: NivelDaTraducao
   },
 ): Promise<ResultadoDaTraducao> {
   const { provedores, messages, maxTokens, falada, consulta } = p
@@ -406,7 +410,11 @@ async function traduzirAdmitido(
     /* O custo da perna que DE FATO respondeu (a reserva, se o primário caiu), pelo preço dela e com o
        cache de prompt — calculado uma vez na cascata (B2 da Fase B). */
     const custo = entregue.custoUsd
-    await registrarGastoDeIa(custo, { userId: ctx.userId, plano: ctx.entitlements.plan })
+    await registrarGastoDeIa(custo, {
+      userId: ctx.userId,
+      plano: ctx.entitlements.plan,
+      nivel: { categoria: p.nivel, unidades: entregue.tokensEntrada + entregue.tokensSaida },
+    })
     await ctx.registrarCusto?.(custo)
     log('info', {
       event: 'mt_translated',

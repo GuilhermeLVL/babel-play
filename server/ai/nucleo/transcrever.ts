@@ -365,7 +365,11 @@ async function transcreverComAPorta(
     const faturados = segundosFaturaveis(audioBuffer, minimoFaturadoDoStt(perna.model, quemCobra))
     const custoUsd = gerenciado ? custoDeStt(perna.model, faturados, quemCobra) : undefined
     if (custoUsd !== undefined) {
-      await registrarGastoDeIa(custoUsd, { userId, plano: gerida?.planoDaAssinatura })
+      await registrarGastoDeIa(custoUsd, {
+        userId,
+        plano: gerida?.planoDaAssinatura,
+        nivel: { categoria: 'stt', unidades: faturados },
+      })
       await gerida?.registrarCusto?.(custoUsd)
     }
     segundosReservados = 0 // consumados junto com a chamada: nada a estornar

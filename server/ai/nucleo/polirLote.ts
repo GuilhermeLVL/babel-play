@@ -405,7 +405,11 @@ async function polirPendentes(
 
     /* O provedor respondeu e cobrou: a cota e o gasto contam o que foi gasto, com ou sem JSON útil. */
     await reserva.consumir(entregue.tokensEntrada + entregue.tokensSaida)
-    await registrarGastoDeIa(entregue.custoUsd, { userId: ctx.userId, plano: plano.plan })
+    await registrarGastoDeIa(entregue.custoUsd, {
+      userId: ctx.userId,
+      plano: plano.plan,
+      nivel: { categoria: 'polimento', unidades: entregue.tokensEntrada + entregue.tokensSaida },
+    })
     await ctx.registrarCusto?.(entregue.custoUsd)
 
     const lidas = lerPolimento(entregue.texto, pendentes)

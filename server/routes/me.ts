@@ -28,6 +28,7 @@ import { getEntitlementsForUser, resolverPlano } from '../lib/entitlements'
 import { erroDeRota } from '../lib/erroDeRota'
 import { estadoDeProtecao, mascararEmail, validarNascimento } from '../lib/idade'
 import { log } from '../lib/logger'
+import { registrarRelatoDoDia } from '../lib/medicaoDeUso'
 import { resumoDoAlivio } from '../lib/nuvemDeAlivio'
 import { portaoDaNuvem } from '../lib/orcamentoDeIa'
 import { responderErro } from '../lib/respostaDeErro'
@@ -97,6 +98,23 @@ meRouter.patch('/', async (req, res) => {
  * nascimento no primeiro acesso com conta (e na próxima entrada das contas antigas) e lê daqui a
  * faixa, se a conta está protegida e se ela precisa do responsável. A régua é `server/lib/idade.ts`.
  */
+/**
+ * O RELATO DO DIA da medição de uso (openspec `economia-de-uso`, 1.1; `server/lib/medicaoDeUso.ts`): só números e a data, somado
+ * em contagens agregadas e esquecido. Flag `medicao_de_uso` desligada: 404, nada é gravado. Repetido: 204 sem somar.
+ */
+meRouter.post('/medicao-do-dia', async (req, res) => {
+  const r = await registrarRelatoDoDia(req, req.body)
+  if (r === 'desligada') {
+    responderErro(res, 404, 'recurso indisponível', 'recurso_indisponivel')
+    return
+  }
+  if (r === 'invalido') {
+    responderErro(res, 400, 'relato fora do contrato (v, dia, minutosAoVivo, aparelhoSemIaLocal)', 'payload_invalido')
+    return
+  }
+  res.status(204).end()
+})
+
 meRouter.get('/idade', async (req, res) => {
   try {
     res.json(await estadoDeProtecao(req.userId))

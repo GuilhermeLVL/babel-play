@@ -118,6 +118,11 @@ export const METRIC_ASSISTENTE_TOKENS_MES = 'assistente_tokens_mes'
  */
 export const METRIC_PARCEIRO_DIA = 'parceiro_dia'
 export const METRIC_PARCEIRO_TOKENS_MES = 'parceiro_tokens_mes'
+/**
+ * A MARCA "JÁ RELATOU ESTE DIA" da medição de uso (openspec `economia-de-uso`, 1.1; `server/lib/medicaoDeUso.ts`): janela do dia
+ * relatado (`AAAA-MM-DD`), teto 1. É a única linha por conta da medição, e sai na poda das janelas diárias.
+ */
+export const METRIC_MEDICAO_RELATO_DIA = 'medicao_relato_dia'
 
 /* ─────────────────────── a poda das janelas diárias (C9, item 9.3) ─────────────────────── */
 
@@ -133,6 +138,7 @@ export const METRICAS_DO_DIA = [
   METRIC_AMOSTRA_POOL_DIA,
   METRIC_ASSISTENTE_DIA,
   METRIC_PARCEIRO_DIA,
+  METRIC_MEDICAO_RELATO_DIA,
 ] as const
 
 /** As métricas com janela de SEMANA (a segunda-feira, `AAAA-MM-DD`): a amostra de resumos do Grátis. */

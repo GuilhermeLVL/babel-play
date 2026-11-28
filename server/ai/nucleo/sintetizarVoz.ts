@@ -437,7 +437,11 @@ async function sintetizar(
     const fornecedor = perna.fornecedor ?? nomeDoProvedor(perna.base)
     const custoUsd = custoDeTts(perna.model, caracteres, { fornecedor, preco: perna.preco })
     entregou = true
-    await registrarGastoDeIa(custoUsd, { userId: ctx.userId, plano: plano.plan })
+    await registrarGastoDeIa(custoUsd, {
+      userId: ctx.userId,
+      plano: plano.plan,
+      nivel: { categoria: 'voz', unidades: caracteres },
+    })
     await ctx.registrarCusto?.(custoUsd)
     observarChamadaDeProvedor({
       provedor: perna.rotulo,

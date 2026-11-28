@@ -17,6 +17,7 @@ import { aplicarEvento, eventoSchema } from '../lib/billingEventos'
 import { lerUltimosErros } from '../lib/diarioDeErros'
 import { definirFlag, ErroDeFlag, listarFlagsCruas } from '../lib/flags'
 import { log } from '../lib/logger'
+import { lerAgregadoDaMedicao } from '../lib/medicaoDeUso'
 import { estadoDoOrcamento } from '../lib/orcamentoDeIa'
 import { pseudonimoDoUsuario } from '../lib/pseudonimoDeUsuario'
 import { requireRole } from '../lib/rbac'
@@ -34,6 +35,15 @@ export const adminRouter = Router()
  */
 adminRouter.get('/ia', requireRole('admin', 'support'), async (_req, res) => {
   res.json(await estadoDoOrcamento())
+})
+/**
+ * A MEDIÇÃO DE USO DA FASE 0 (openspec `economia-de-uso`, 1.1): o agregado dos últimos `?dias=` dias (padrão 28, até 92), só
+ * números e datas, com os grupos de menos de 5 pessoas suprimidos. É o que `scripts/economia/portao.mjs` lê. Com a flag
+ * `medicao_de_uso` desligada nada é gravado, e a leitura sai vazia.
+ */
+adminRouter.get('/medicao-de-uso', requireRole('admin', 'support'), async (req, res) => {
+  const dias = Number(req.query.dias ?? 28)
+  res.json(await lerAgregadoDaMedicao(Number.isFinite(dias) ? dias : 28))
 })
 adminRouter.get('/users', requireRole('admin', 'support'), async (_req, res) => {
   res.json(await usersRepo.list())

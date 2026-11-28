@@ -259,6 +259,7 @@ import { guardarClipeDaFraseSalva } from '../../lib/cartoes/audioDoCartao/daFala
 import { cenaDoCartaoAtiva, guardarCenaDoCartao } from '../../lib/cartoes/cenaDoCartao';
 import { useFlag } from '../../lib/flags';
 import { estabilizarFalas } from '../../lib/legendas/estabilizarFalas';
+import { useMedicaoDoAoVivo } from '../../lib/medicao/useMedicaoDoAoVivo';
 import { aoMudarEstadoDaTela, estadoDaTela, mudarEstadoDaTela } from '../../lib/polimento/interprete';
 import GuidePanel from '../GuidePanel';
 // Bandeira SVG do idioma (nunca emoji: o Windows renderiza 🇧🇷 como "BR") + o rótulo curto.
@@ -1086,6 +1087,8 @@ export default function LiveCapture({
     }
     return () => clearInterval(interval);
   }, [isRecording, pausado]);
+  /* A medição de uso (economia de uso, Fase 0): só com a flag `medicao_de_uso`; desligada, não conta nem envia nada. */
+  useMedicaoDoAoVivo(isRecording && !pausado);
 
   // Stable tracking refs to avoid rapid Web Speech API restarts
   const timerRef = useRef(timer);

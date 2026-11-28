@@ -126,6 +126,9 @@ export const CONJUNTOS: readonly Conjunto[] = [
   /* Os minutos de Ao vivo dos últimos dias que a medição de uso ainda vai relatar (economia de uso, Fase 0,
      `src/lib/medicao/minutosDoDia.ts`): uso da pessoa, então sai ao trocar de conta, para não ser relatado na conta errada. */
   { nome: 'medicao-de-uso', chaves: ['babel.medicao.ao-vivo'], prefixos: [], bancos: [] },
+  /* O contador de Ao vivo do dia, o fuso gravado e os ganhos por estudo do dia (economia de uso, 2.5,
+     `src/lib/minutosAoVivo/`) e os avisos de franquia já mostrados no mês (2.9, `src/lib/avisoDaFranquia.ts`): uso da pessoa, por conta. Sai ao trocar de conta, para a B não herdar o teto (nem os ganhos) da A. */
+  { nome: 'minutos-ao-vivo', chaves: ['babel.minutos-ao-vivo', 'babel.aviso-franquia'], prefixos: [], bancos: [] },
 ];
 
 const fabrica = (): IDBFactory | null => (typeof indexedDB === 'undefined' ? null : indexedDB);

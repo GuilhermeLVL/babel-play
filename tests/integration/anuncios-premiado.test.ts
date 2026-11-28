@@ -145,6 +145,7 @@ describe('os tetos ficam em src/core/planos.ts', () => {
       'tema-24h': 15_000,
       'nuvem-30': 15_000,
       'loja-seeds': 15_000,
+      'minutos-20': 15_000,
     })
   })
 })
@@ -626,5 +627,76 @@ describe('conta com menos de 3 dias', () => {
     const r = await iniciar(t, 'fim-premiado')
     expect(r.status).toBe(403)
     expect((await r.json()).code).toBe('conta_nova')
+  })
+})
+
+describe('minutos-20: +20 min de Ao vivo no aparelho, atrás de `premiado_minutos` (economia de uso, 3.3)', () => {
+  const ligarMinutos = (ligada: boolean) => flags.definirFlag('premiado_minutos', { habilitada: ligada }, 'teste')
+  const minutosDoDia = (t: string) => s.get('/api/anuncios/premiado/minutos-do-dia', t)
+
+  afterEach(async () => {
+    await ligarMinutos(false)
+  })
+
+  it('a flag desligada: o espaço é 400 espaco_inativo e a leitura dos minutos é 404', async () => {
+    await ligarMinutos(false)
+    const t = await tokenAdulto('ad-min-off')
+    const r = await iniciar(t, 'minutos-20')
+    expect(r.status).toBe(400)
+    expect((await r.json()).code).toBe('espaco_inativo')
+    expect((await minutosDoDia(t)).status).toBe(404)
+  })
+
+  it('ligada: conclui, devolve 20 min, e o quarto do dia é 429 teto_do_dia', async () => {
+    await ligarMinutos(true)
+    const t = await tokenAdulto('ad-min-on')
+    expect(await (await minutosDoDia(t)).json()).toEqual({ minutos: 0, exibicoes: 0, restantes: 3 })
+    for (let i = 1; i <= 3; i++) {
+      const r = await concluir(t, await exibicao(t, 'minutos-20'))
+      expect(r.status, `exibição ${i}`).toBe(200)
+      expect(await r.json()).toMatchObject({ espaco: 'minutos-20', recompensa: { tipo: 'minutos', minutos: 20 } })
+    }
+    expect(await (await minutosDoDia(t)).json()).toEqual({ minutos: 60, exibicoes: 3, restantes: 0 })
+    const quarto = await iniciar(t, 'minutos-20')
+    expect(quarto.status).toBe(429)
+    expect((await quarto.json()).code).toBe('teto_do_dia')
+    // Nenhuma Seed sai do minutos-20.
+    expect(await seedsDe('ad-min-on')).toBe(0)
+  })
+
+  it('soma nos 5 premiados do dia: 3 de minutos + 2 do fim bastam, o sexto é recusado', async () => {
+    await ligarMinutos(true)
+    const t = await tokenAdulto('ad-min-cinco')
+    for (let i = 0; i < 3; i++) expect((await concluir(t, await exibicao(t, 'minutos-20'))).status).toBe(200)
+    for (let i = 0; i < 2; i++) expect((await concluir(t, await exibicao(t, 'fim-premiado'))).status).toBe(200)
+    const r = await iniciar(t, 'fim-premiado')
+    expect(r.status).toBe(429)
+    expect((await r.json()).code).toBe('teto_do_dia')
+  })
+
+  it('o perfil protegido não ganha minutos: 403 perfil_protegido', async () => {
+    await ligarMinutos(true)
+    const t = await s.token('crianca-min')
+    await s.put('/api/me/idade', { nascimento: nascidoHa(12) }, t)
+    const r = await iniciar(t, 'minutos-20')
+    expect(r.status).toBe(403)
+    expect((await r.json()).code).toBe('perfil_protegido')
+  })
+
+  it('a conta com menos de 3 dias não recebe (403 conta_nova), como o resto da recompensa', async () => {
+    await ligarMinutos(true)
+    const t = await s.tokenAdulto('ad-min-nova')
+    await contaCriadaHa('ad-min-nova', 1)
+    const r = await iniciar(t, 'minutos-20')
+    expect(r.status).toBe(403)
+    expect((await r.json()).code).toBe('conta_nova')
+  })
+
+  it('nuvem-30 segue inativo mesmo com a flag dos minutos ligada', async () => {
+    await ligarMinutos(true)
+    const t = await tokenAdulto('ad-min-nuvem30')
+    const r = await iniciar(t, 'nuvem-30')
+    expect(r.status).toBe(400)
+    expect((await r.json()).code).toBe('espaco_inativo')
   })
 })

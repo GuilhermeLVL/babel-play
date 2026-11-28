@@ -17,11 +17,11 @@
  *     no lugar que era da "Sugestão para hoje"); um nome de fora, ou um formato que não é o do espaço, não aparece.
  *  3. EDIÇÃO ESTÁTICA: sem anúncio (ali todo mundo é "sem conta"; decisão 13 do design).
  *  4. PLANO com `semAnuncios` (os pagos e o self-host) e o TESTE de 3 dias: nada.
- *  5. PERFIL PROTEGIDO (menor, idade não declarada, sem conta) e PREMIADO: nada. O premiado ("assista e ganhe")
- *     é só para adultos (18+): recompensa por atenção é pressão comercial que o ECA Digital veda ao menor. O
- *     anúncio COMUM (nativo, âncora, intersticial) o perfil protegido vê, com as mesmas regras de todo mundo,
- *     e SEMPRE sem personalização, com o tratamento de idade do Google (`tratamentoDeIdade`; decisão do dono,
- *     25/10/2026, spec `docs/specs/2026-10-25-site-publico-seo-e-anuncios.md`, Tarefa 3).
+ *  5. PERFIL PROTEGIDO (menor, idade não declarada ou não conferida, sem conta): NENHUM anúncio, de nenhum formato (comum ou
+ *     premiado). Openspec `economia-de-uso`, D5 e tarefa 3.1 (28/11/2026): o ECA Digital veda a pressão comercial sobre o menor, e
+ *     o Grátis do menor se sustenta sem anúncio (o Ao vivo no aparelho custa zero). A regra entra já, sem flag própria: a flag
+ *     `anuncios` está desligada. Antes, o anúncio COMUM (sem personalização, com o tratamento de idade do Google) era permitido ao
+ *     perfil protegido; o tratamento de idade abaixo segue como defesa extra, e só o adulto chega até ele.
  *  6. HEADSET: nada neste aparelho. SEM REDE: nada (não há de onde o anúncio vir, e a tela não reserva
  *     lugar para o que não chega).
  *  7. TELA OCUPADA: captura ativa, intérprete aberto ou rodada em andamento. Vale também para o
@@ -29,6 +29,12 @@
  *  8. CONTA com menos de três dias (ou de idade desconhecida): os primeiros dias são sem anúncio.
  *  9. CONSENTIMENTO de anúncios: sem o "sim" próprio, nada.
  * 10. INTERSTICIAL: o último há menos de cinco minutos nega.
+ *
+ * ACRESCENTADAS pela economia de uso (openspec `economia-de-uso`, D5; a ordem das regras acima não muda):
+ *  - TETO DE COMUNS (entre a 9 e a 10): no máximo `LIMITE_DE_COMUNS_POR_DIA` (2) anúncios comuns por dia local por
+ *    pessoa; o terceiro nega (`teto_de_comuns`). O premiado não conta: ele tem os tetos do servidor.
+ *  - O ESPAÇO `minutos-20` (premiado, +20 min de Ao vivo no aparelho) só existe com a flag `premiado_minutos` (logo
+ *    depois da regra 5, `flag_desligada`).
  *
  * O CONSENTIMENTO DO MENOR (LGPD art. 14): é a mesma folha de todo mundo (`ConsentimentoDeAnuncios`), e o "sim"
  * vale só para VER anúncio — nunca para personalizar: a página de anúncios pede a TODOS anúncios não
@@ -38,8 +44,13 @@
  * idade desconhecida é sempre contextual (o tratamento de criança do Google não usa perfil nem histórico).
  */
 
+import { LIMITE_DE_COMUNS_POR_DIA } from '../planos';
+
 /** A chave da flag (`docs/flags.md`, migração 0051). Nasce DESLIGADA. */
 export const FLAG_ANUNCIOS = 'anuncios';
+
+/** A flag do espaço premiado `minutos-20` (migração PG 0058). Nasce DESLIGADA. */
+export const FLAG_PREMIADO_MINUTOS = 'premiado_minutos';
 
 /** Os espaços do protótipo (`ESPACOS` em `anuncios.js:67-82`). Lista FECHADA. */
 export const ESPACOS_DE_ANUNCIO = [
@@ -50,6 +61,7 @@ export const ESPACOS_DE_ANUNCIO = [
   'ajuda-premiada',
   'tema-24h',
   'nuvem-30',
+  'minutos-20',
   'loja-seeds',
   'trilha-oferecida',
   'jogar-miniatura',
@@ -77,6 +89,7 @@ export const FORMATO_DO_ESPACO: Readonly<Record<EspacoDeAnuncio, FormatoDeAnunci
   'ajuda-premiada': 'premiado',
   'tema-24h': 'premiado',
   'nuvem-30': 'premiado',
+  'minutos-20': 'premiado',
   'loja-seeds': 'premiado',
   'trilha-oferecida': 'nativo',
   'jogar-miniatura': 'nativo',
@@ -123,6 +136,13 @@ export interface PedidoDeAnuncio {
   /** O último intersticial mostrado neste aparelho (ms), ou `null`. */
   ultimoIntersticialEm: number | null;
   agora: number;
+  /**
+   * Quantos anúncios COMUNS esta conta já viu no dia local (`src/lib/anuncios/comunsDoDia.ts`). Ausente = 0: quem monta
+   * o pedido sem contar não tem teto, como antes da economia de uso.
+   */
+  comunsHoje?: number;
+  /** A flag `premiado_minutos`, como o servidor a avaliou. Ausente = desligada. */
+  flagPremiadoMinutosLigada?: boolean;
 }
 
 export type MotivoDoAnuncio =
@@ -134,7 +154,7 @@ export type MotivoDoAnuncio =
   | 'edicao_estatica'
   | 'sem_anuncios_no_plano'
   | 'em_teste'
-  | 'premiado_so_para_adultos'
+  | 'perfil_protegido'
   | 'headset'
   | 'sem_rede'
   | 'captura_ativa'
@@ -142,6 +162,7 @@ export type MotivoDoAnuncio =
   | 'rodada_em_andamento'
   | 'conta_nova'
   | 'sem_consentimento'
+  | 'teto_de_comuns'
   | 'intersticial_recente';
 
 export interface DecisaoDeAnuncio {
@@ -171,8 +192,11 @@ export function podeMostrar(p: PedidoDeAnuncio): DecisaoDeAnuncio {
   if (p.semAnuncios) return nega('sem_anuncios_no_plano');
   if (p.emTeste) return nega('em_teste');
 
-  // 5. O premiado é só para adultos: antes do consentimento, que nem se pede por ele ao perfil protegido.
-  if (p.perfilProtegido && p.formato === 'premiado') return nega('premiado_so_para_adultos');
+  // 5. O perfil protegido não vê NENHUM anúncio: antes do consentimento, que nem se pede a ele.
+  if (p.perfilProtegido) return nega('perfil_protegido');
+
+  // 5b. O espaço dos minutos de Ao vivo tem flag própria (depois do perfil: o protegido nunca o vê, com ou sem flag).
+  if (p.espaco === 'minutos-20' && !p.flagPremiadoMinutosLigada) return nega('flag_desligada');
 
   // 6. O aparelho.
   if (p.noHeadset) return nega('headset');
@@ -188,6 +212,9 @@ export function podeMostrar(p: PedidoDeAnuncio): DecisaoDeAnuncio {
 
   // 9. O consentimento próprio.
   if (!p.consentimento) return nega('sem_consentimento');
+
+  // 9b. O teto de comuns do dia (o premiado tem os tetos do servidor).
+  if (p.formato !== 'premiado' && (p.comunsHoje ?? 0) >= LIMITE_DE_COMUNS_POR_DIA) return nega('teto_de_comuns');
 
   // 10. O intervalo do intersticial.
   if (

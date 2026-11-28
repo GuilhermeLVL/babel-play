@@ -72,17 +72,19 @@ describe('os planos pagos saem da matriz', () => {
   it('à venda é o plano pago com TODAS as chaves de venda ligadas', () => {
     // Ligar TUDO liga também as chaves de ENCERRAMENTO (v4), que tiram da venda os planos que elas encerram.
     const encerradores = new Set(PLANOS_PAGOS.flatMap((p) => PLAN_MATRIX[p].encerradoPor ?? []))
+    /* `venda_planos_v5` TROCA a matriz (tests/planos-v5-matriz.test.ts); esta prova é da matriz de hoje, com a v5 desligada. */
+    const SEM_V5 = (chave: string) => chave !== 'venda_planos_v5'
     // Sem as de encerramento: todos os que não dependem delas (os v4 pedem a própria `venda_planos_v4`).
-    expect(planosAVenda((chave) => !encerradores.has(chave))).toEqual(
+    expect(planosAVenda((chave) => !encerradores.has(chave) && SEM_V5(chave))).toEqual(
       PLANOS_PAGOS.filter((p) => !PLAN_MATRIX[p].flagsDeVenda.some((f) => encerradores.has(f))),
     )
-    expect(planosAVenda(() => true)).toEqual(PLANOS_PAGOS.filter((p) => !PLAN_MATRIX[p].encerradoPor))
+    expect(planosAVenda(SEM_V5)).toEqual(PLANOS_PAGOS.filter((p) => !PLAN_MATRIX[p].encerradoPor))
     const semChave = PLANOS_PAGOS.filter((p) => PLAN_MATRIX[p].flagsDeVenda.length === 0)
     expect(planosAVenda(() => false)).toEqual(semChave)
     for (const p of PLANOS_PAGOS) {
       for (const desligada of PLAN_MATRIX[p].flagsDeVenda) {
         expect(
-          planosAVenda((chave) => chave !== desligada),
+          planosAVenda((chave) => chave !== desligada && SEM_V5(chave)),
           `${p} sem ${desligada}`,
         ).not.toContain(p)
       }

@@ -31,6 +31,7 @@ import {
   type RegistroDeOferta,
   SEM_OFERTA,
 } from '../../src/core/ofertas'
+import { ID_OFERTA_UNICA } from '../../src/core/ofertaUnica'
 import { contarEventosDeOferta } from '../http/metricas'
 import { definicoesDasFlags } from '../lib/flags'
 import { log } from '../lib/logger'
@@ -86,8 +87,9 @@ export function validarLoteDeOfertas(corpo: unknown, conhecidos: RotulosConhecid
 
 /** Os ids e variantes que existem agora: os embutidos + os do payload de `oferta_planos`. */
 export async function rotulosConhecidos(): Promise<RotulosConhecidos> {
-  const gatilhos = new Set<string>([...IDS_FUNCIONAIS, SEM_OFERTA])
-  const variantes = new Set<string>(['embutida', 'padrao', SEM_OFERTA])
+  /* A oferta única da v5 (`core/ofertaUnica.ts`) é embutida no código, como os funcionais. */
+  const gatilhos = new Set<string>([...IDS_FUNCIONAIS, ID_OFERTA_UNICA, SEM_OFERTA])
+  const variantes = new Set<string>(['embutida', 'padrao', 'unica_v5', SEM_OFERTA])
   try {
     const def = (await definicoesDasFlags()).find((d) => d.chave === 'oferta_planos')
     const lista = (def?.payload as { gatilhos?: Array<{ id?: unknown; variante?: unknown }> } | undefined)?.gatilhos

@@ -14,6 +14,7 @@ import { act, cleanup, render } from '@testing-library/react'
 import { createElement, type ReactElement } from 'react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { _reiniciarComunsDoDia } from '../src/lib/anuncios/comunsDoDia'
 import { prepararDialogoNoJsdom } from './_dialogoNoJsdom'
 
 const chave = vi.hoisted(() => ({ comEspaco: true, celular: false, protegido: false }))
@@ -69,9 +70,8 @@ const { marcarAjudaEsgotada, rodadaComAjudas } = await import('../src/lib/jogos/
 const { marcarRecompensaAberta } = await import('../src/lib/filaDeRecompensas')
 const { registrarProvedorDeAnuncios, provedorDeAnuncios } = await import('../src/lib/anuncios/provedor')
 const { ligarDemonstracaoDeAnuncios } = await import('../src/components/anuncios/demonstracao/ligar')
-const { FORMATO_DO_ESPACO, INTERVALO_DO_INTERSTICIAL_MS } = await import('../src/core/anuncios/politicaDeAnuncio')
+const { INTERVALO_DO_INTERSTICIAL_MS } = await import('../src/core/anuncios/politicaDeAnuncio')
 const { ESPACOS_PREMIADOS } = await import('../src/core/anuncios/premiado')
-type EspacoDeAnuncioDaPolitica = import('../src/core/anuncios/politicaDeAnuncio').EspacoDeAnuncio
 
 type Progresso = Parameters<typeof InicioDoQuest>[0]['progress']
 type Gravacao = Parameters<typeof BibliotecaDoQuest>[0]['gravacoes'][number]
@@ -398,6 +398,7 @@ async function fotografar(tela: () => ReactElement, comEspaco: boolean) {
 
 beforeAll(prepararDialogoNoJsdom)
 beforeEach(() => {
+  _reiniciarComunsDoDia()
   chave.comEspaco = true
   chave.celular = false
   chave.protegido = false
@@ -567,20 +568,19 @@ describe.each(NOVOS)('espaço $espaco', ({ espaco, tela, preparar, agir }) => {
 
   /* Decisão do dono (25/10/2026): o perfil protegido vê o anúncio COMUM e nunca o premiado. Antes este par de
      testes exigia "nada" em todo espaço; agora exige o comum presente e nenhum premiado (nem a folha por ele). */
-  const ehPremiado = (e: string) => FORMATO_DO_ESPACO[e as EspacoDeAnuncioDaPolitica] === 'premiado'
   const seletorDosPremiados = (atributo: string) => ESPACOS_PREMIADOS.map((e) => `[${atributo}="${e}"]`).join(', ')
 
-  it('perfil protegido, com a demonstração ligada: o comum aparece; premiado, nunca (nem a folha)', async () => {
+  it('perfil protegido, com a demonstração ligada: nenhum anúncio, nem comum nem premiado (nem a folha)', async () => {
     await ligarDemonstracao()
     chave.protegido = true
     const { raiz } = await fotografar(tela, true)
     await agir?.(raiz)
     expect(document.querySelector(seletorDosPremiados('data-ad'))).toBeNull()
     expect(document.querySelector('.consentimento-de-anuncios')).toBeNull()
-    if (!ehPremiado(espaco)) expect(document.querySelector(`[data-ad="${espaco}"]`), espaco).not.toBeNull()
+    expect(document.querySelector(`[data-ad="${espaco}"]`), espaco).toBeNull()
   })
 
-  it('perfil protegido, com um provedor que pede consentimento: o comum aparece; premiado, nunca', async () => {
+  it('perfil protegido, com um provedor que pede consentimento: nenhum anúncio, nem comum nem premiado', async () => {
     pedirDemonstracao()
     registrarProvedorDeAnuncios({ ...PROVEDOR_FALSO, pedeConsentimento: true })
     chave.protegido = true
@@ -588,7 +588,7 @@ describe.each(NOVOS)('espaço $espaco', ({ espaco, tela, preparar, agir }) => {
     await agir?.(raiz)
     expect(document.querySelector(seletorDosPremiados('data-ad-falso'))).toBeNull()
     expect(document.querySelector('.consentimento-de-anuncios')).toBeNull()
-    if (!ehPremiado(espaco)) expect(document.querySelector(`[data-ad-falso="${espaco}"]`), espaco).not.toBeNull()
+    expect(document.querySelector(`[data-ad-falso="${espaco}"]`), espaco).toBeNull()
   })
 })
 
@@ -697,6 +697,9 @@ describe('a faixa âncora', () => {
     await clicar(primeira.raiz.querySelector('[data-ad="ancora"] .ad-ancora-x'))
     expect(primeira.raiz.querySelector('[data-ad="ancora"], .ad-ancora-espaco')).toBeNull()
     primeira.desmontar()
+    /* O teto de 2 comuns por dia (economia de uso) já foi usado pela primeira visita (faixa e âncora); aqui o que se prova é a
+       memória do "×", então a contagem do dia recomeça. */
+    _reiniciarComunsDoDia()
     const segunda = await fotografar(estatisticas, true)
     expect(segunda.raiz.querySelector('[data-ad="ancora"]')).toBeNull()
     expect(segunda.raiz.querySelector('[data-ad="estat-faixa"]')).not.toBeNull()

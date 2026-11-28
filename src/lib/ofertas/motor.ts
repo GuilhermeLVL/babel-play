@@ -36,6 +36,7 @@ import {
   momentoFuncional,
   type PlanoSugerido,
 } from '../../core/ofertas';
+import { gatilhoDaOfertaUnica, ID_OFERTA_UNICA, semSilencio } from '../../core/ofertaUnica';
 
 /** Nenhuma oferta promocional antes disto, contado do início da sessão de uso. */
 export const INICIO_SEM_OFERTA_MS = 3 * 60_000;
@@ -57,6 +58,8 @@ export interface HistoricoDeOfertas {
   naoMostrar: string[];
   /** A última oferta exibida, de qualquer gatilho. */
   ultimaExibicao: number | null;
+  /** A última exibição da OFERTA ÚNICA da v5 (guardada além dos 8 dias das outras: o silêncio é de 30). */
+  ofertaUnicaEm: number | null;
 }
 
 export const HISTORICO_VAZIO: HistoricoDeOfertas = Object.freeze({
@@ -64,6 +67,7 @@ export const HISTORICO_VAZIO: HistoricoDeOfertas = Object.freeze({
   dispensas: {},
   naoMostrar: [],
   ultimaExibicao: null,
+  ofertaUnicaEm: null,
 }) as HistoricoDeOfertas;
 
 /** A sessão de uso (sessionStorage): quando começou e quantas promocionais já apareceram. */
@@ -94,6 +98,12 @@ export interface EntradaDoMotor {
   sessao: SessaoDeUso;
   tela: EstadoDaTela;
   agora: number;
+  /**
+   * A OFERTA ÚNICA da v5 (`core/ofertaUnica.ts`): `ligada` é `venda_planos_v5`; `sessaoBoa` diz que a sessão que acabou deu
+   * resultado (rodada ≥ 80% ou captura com volume de palavras); `comMinutosAoVivo` é `minutos_ao_vivo`, que muda o texto.
+   * Ausente = a oferta única não existe (o motor é o de antes).
+   */
+  ofertaUnica?: { ligada: boolean; sessaoBoa: boolean; comMinutosAoVivo: boolean };
 }
 
 export type MotivoDeRecusa =
@@ -109,7 +119,9 @@ export type MotivoDeRecusa =
   | 'intervalo_global'
   | 'frequencia_dia'
   | 'frequencia_semana'
-  | 'intervalo';
+  | 'intervalo'
+  | 'sessao_nao_foi_boa'
+  | 'silencio_de_30_dias';
 
 export type DecisaoDeOferta =
   | {
@@ -157,6 +169,8 @@ export function bloqueioDeFrequencia(
 
 /** Os gatilhos candidatos do momento: os da flag (ligada) ou, para os funcionais, os embutidos. */
 function candidatos(e: EntradaDoMotor, funcional: boolean): GatilhoDeOferta[] {
+  /* A v5 ligada: no fim de sessão a única oferta é a da v5 (uma por conta; as da flag `oferta_planos` não a atropelam). */
+  if (ehOfertaUnica(e)) return [gatilhoDaOfertaUnica(e.ofertaUnica?.comMinutosAoVivo === true)];
   const doMomento = (g: GatilhoDeOferta) => g.momento === e.momento && (!g.fase || g.fase === e.fase);
   /* O perfil protegido nunca lê o gatilho da flag: ele pode vender até num momento funcional. */
   const daFlag = e.flagLigada && !e.protegido ? e.config.gatilhos.filter(doMomento) : [];
@@ -164,11 +178,15 @@ function candidatos(e: EntradaDoMotor, funcional: boolean): GatilhoDeOferta[] {
   return GATILHOS_FUNCIONAIS.filter(doMomento);
 }
 
+/** É o fim de sessão com a v5 ligada, em que vale a oferta única? */
+const ehOfertaUnica = (e: EntradaDoMotor): boolean => e.ofertaUnica?.ligada === true && e.momento === 'fim_de_sessao';
+
 export function decidirOferta(e: EntradaDoMotor): DecisaoDeOferta {
   const funcional = momentoFuncional(e.momento);
+  const unica = ehOfertaUnica(e);
 
-  // 1. Flag desligada: só os funcionais.
-  if (!funcional && !e.flagLigada) return recusa('flag_desligada');
+  // 1. Flag desligada: só os funcionais (e a oferta única da v5, que tem a flag própria).
+  if (!funcional && !e.flagLigada && !unica) return recusa('flag_desligada');
   // 1b. Perfil protegido: só os funcionais, com o texto embutido (`candidatos`).
   if (!funcional && e.protegido) return recusa('perfil_protegido');
   const todos = candidatos(e, funcional);
@@ -191,6 +209,12 @@ export function decidirOferta(e: EntradaDoMotor): DecisaoDeOferta {
 
   // 4. Tela ocupada: o pedido espera a tela liberar.
   if (e.tela.capturaAtiva || e.tela.jogoAtivo || e.tela.dialogoAberto) return recusa('ocupado', true);
+
+  // 4b. A oferta única da v5: só depois de uma sessão boa, e 30 dias de silêncio depois de aparecer (aceita, o veto acima a cala).
+  if (unica) {
+    if (e.ofertaUnica?.sessaoBoa !== true) return recusa('sessao_nao_foi_boa');
+    if (!semSilencio(e.historico.ofertaUnicaEm, e.agora)) return recusa('silencio_de_30_dias');
+  }
 
   // 5. Teto global das promocionais.
   if (!funcional) {
@@ -229,7 +253,12 @@ function acrescentar(mapa: Record<string, number[]>, id: string, agora: number):
 }
 
 export function comExibicao(h: HistoricoDeOfertas, id: string, agora: number): HistoricoDeOfertas {
-  return { ...h, exibicoes: acrescentar(h.exibicoes, id, agora), ultimaExibicao: agora };
+  return {
+    ...h,
+    exibicoes: acrescentar(h.exibicoes, id, agora),
+    ultimaExibicao: agora,
+    ...(id === ID_OFERTA_UNICA ? { ofertaUnicaEm: agora } : {}),
+  };
 }
 
 export function comDispensa(h: HistoricoDeOfertas, id: string, agora: number): HistoricoDeOfertas {
@@ -257,5 +286,6 @@ export function normalizarHistorico(v: unknown): HistoricoDeOfertas {
     dispensas: mapa(o.dispensas),
     naoMostrar: Array.isArray(o.naoMostrar) ? o.naoMostrar.filter((x): x is string => typeof x === 'string') : [],
     ultimaExibicao: typeof o.ultimaExibicao === 'number' ? o.ultimaExibicao : null,
+    ofertaUnicaEm: typeof o.ofertaUnicaEm === 'number' ? o.ofertaUnicaEm : null,
   };
 }

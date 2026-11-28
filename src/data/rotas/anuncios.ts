@@ -15,7 +15,7 @@ import { apiFetch, lerErro } from '../funil'
 import type { Falha } from './idade'
 
 /**
- * O que o servidor creditou, achatado: `tipo` da recompensa (`seeds`, `nuvem`, `tema-24h`, `ajuda`) com os campos
+ * O que o servidor creditou, achatado: `tipo` da recompensa (`seeds`, `nuvem`, `minutos`, `tema-24h`, `ajuda`) com os campos
  * dela (`seeds`, `segundos`, `ateEm`), o espaço e se já tinha sido creditada antes (`jaCreditado`).
  */
 export type PremiadoConcluido = RecompensaDoPremiado & { jaCreditado: boolean; espaco: EspacoPremiado }
@@ -53,6 +53,24 @@ export async function concluirPremiado(exibicaoId: string): Promise<({ ok: true 
     if (!r.ok) return falha(r)
     const c = (await r.json()) as { jaCreditado: boolean; espaco: EspacoPremiado; recompensa: RecompensaDoPremiado }
     return { ok: true, ...c.recompensa, jaCreditado: c.jaCreditado, espaco: c.espaco }
+  } catch {
+    return semRede()
+  }
+}
+
+/** Os minutos de Ao vivo ganhos hoje com o premiado `minutos-20` (só leitura; o servidor é quem conta). */
+export interface MinutosDoPremiado {
+  minutos: number
+  exibicoes: number
+  restantes: number
+}
+
+/** Lê os minutos ganhos hoje com o `minutos-20`. Com a flag `premiado_minutos` desligada o servidor responde 404. */
+export async function minutosGanhosHoje(): Promise<({ ok: true } & MinutosDoPremiado) | Falha> {
+  try {
+    const r = await apiFetch('/api/anuncios/premiado/minutos-do-dia')
+    if (!r.ok) return falha(r)
+    return { ok: true, ...((await r.json()) as MinutosDoPremiado) }
   } catch {
     return semRede()
   }

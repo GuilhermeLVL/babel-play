@@ -51,11 +51,14 @@ import {
   METRIC_STT_SEGUNDOS_DIA,
 } from '../lib/usageQuota'
 import { excluirContaSchema, parseOr400, perfilPatchSchema } from '../validation'
+import { minutosAoVivoRouter } from './minutosAoVivo'
 // O store de mídia é um só; importar daqui evita uma segunda resolução de `AUDIO_DIR` que
 // poderia divergir da que grava e serve os arquivos.
 import { armazenamentoDeMidia } from './sessions'
 
 export const meRouter = Router()
+/* economia-de-uso: saldo de Ao vivo, ganhos por estudo e permissão de créditos (atrás das flags; desligadas = 404). */
+meRouter.use(minutosAoVivoRouter)
 
 /**
  * QUEM É O USUÁRIO — o dado que a aplicação inteira não tinha.

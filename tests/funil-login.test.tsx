@@ -352,10 +352,12 @@ describe('o plano da intenção chega ao checkout', () => {
     sessionStorage.clear()
     lembrarPlanoDoCheckout('pro')
     expect(sessionStorage.getItem(CHAVE_DO_PLANO_DO_CHECKOUT)).toBe('premium')
-    // Matriz v3, venda fechada: plano que o servidor ainda não vende não abre o checkout.
+    // Matriz v5: o Essencial passa a ser vendável (o servidor ainda decide pela flag), então a intenção é lembrada.
     sessionStorage.clear()
     lembrarPlanoDoCheckout('essencial')
-    expect(sessionStorage.getItem(CHAVE_DO_PLANO_DO_CHECKOUT)).toBeNull()
+    expect(sessionStorage.getItem(CHAVE_DO_PLANO_DO_CHECKOUT)).toBe('essencial')
+    // Plano que nenhuma matriz vende não abre o checkout.
+    sessionStorage.clear()
     lembrarPlanoDoCheckout('aovivo')
     expect(sessionStorage.getItem(CHAVE_DO_PLANO_DO_CHECKOUT)).toBeNull()
   })

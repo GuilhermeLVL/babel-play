@@ -16,15 +16,28 @@ import {
   UserRound,
   X,
 } from 'lucide-react';
-import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import {
   DIAS_DO_TESTE_PREMIUM,
   ehPlanoPago,
+  FLAG_CREDITOS_DE_USO,
   FLAG_IA_DE_ESTUDO,
   FLAG_STT_AO_VIVO,
+  FLAG_VENDA_FAMILIA,
   FLAG_VENDA_PLANOS_V3,
   FLAG_VENDA_PLANOS_V4,
+  FLAG_VENDA_PLANOS_V5,
   PLAN_MATRIX,
   planoDeEntrada,
   planosAVenda,
@@ -115,6 +128,9 @@ import {
   type Sinal,
 } from './planos/quatroPlanos';
 import SuaAssinatura, { type DialogoDaAssinatura, metodoAtual } from './planos/SuaAssinatura';
+
+/* A Família do responsável (economia de uso, 2.10): só com `venda_familia` e fora do JS inicial. */
+const PainelDaFamilia = lazy(() => import('./planos/PainelDaFamilia'));
 
 /**
  * PLANOS E ASSINATURA — o que cada plano dá, quanto do seu já foi usado, e a assinatura inteira:
@@ -269,6 +285,10 @@ export default function Planos({ onEntrar }: { onEntrar?: () => void } = {}) {
   const vendaV3 = useFlag(FLAG_VENDA_PLANOS_V3);
   /* Com a v4 ligada, antes do `/status` chegar (ou se ele falhar) a tela já é a v4: nunca o Premium. */
   const vendaV4 = useFlag(FLAG_VENDA_PLANOS_V4);
+  /* A v5 SUBSTITUI os planos de hoje (Essencial, Plus e Família novos; `core/planos.ts`): quatro cartões, sem linha da Família. */
+  const vendaV5 = useFlag(FLAG_VENDA_PLANOS_V5);
+  const creditosDeUso = useFlag(FLAG_CREDITOS_DE_USO);
+  const familiaLigada = useFlag(FLAG_VENDA_FAMILIA);
   const aoVivoExiste = useFlag(FLAG_STT_AO_VIVO);
   const vozNatural = useFlag(FLAG_VOZ_NATURAL);
   const iaDeEstudo = useFlag(FLAG_IA_DE_ESTUDO);
@@ -282,16 +302,20 @@ export default function Planos({ onEntrar }: { onEntrar?: () => void } = {}) {
         ? vendaV3
         : chave === FLAG_VENDA_PLANOS_V4
           ? vendaV4
-          : chave === FLAG_STT_AO_VIVO && aoVivoExiste,
+          : chave === FLAG_VENDA_PLANOS_V5
+            ? vendaV5
+            : chave === FLAG_STT_AO_VIVO && aoVivoExiste,
     );
   const contaReal = estadoDaConta(meuPlano, status, Date.now(), entitlements.teste);
   /* PLANOS v4: a venda do Plus aberta (o servidor diz pelo `planosAVenda`) muda a tela para Grátis, Plus e
      Pro, com a Família numa linha. Fechada, é a tela de hoje. O Pro e a Família ficam "em breve". */
   const modoV4 = aVenda.includes('plus');
+  const modoV5 = modoV4 && vendaV5;
   const emBreve: readonly PlanoDaTela[] = planosEmBreve(aVenda);
   /* O plano do teste: o que o servidor diz (o gravado, ou o que daria agora); sem ele, o de entrada. */
   const planoDoTesteTela: PlanoPago =
-    status?.teste?.plano ?? planoDeEntrada((chave) => chave === FLAG_VENDA_PLANOS_V4 && modoV4);
+    status?.teste?.plano ??
+    planoDeEntrada((chave) => (chave === FLAG_VENDA_PLANOS_V4 || chave === FLAG_VENDA_PLANOS_V5) && modoV4);
   const conta: Conta = prova.teste
     ? { estado: 'teste', plano: planoDoTesteTela, valeAte: Date.now() + DIAS_DO_TESTE_PREMIUM * 86_400_000 - 60_000 }
     : contaReal;
@@ -316,7 +340,11 @@ export default function Planos({ onEntrar }: { onEntrar?: () => void } = {}) {
       id === 'gratis' ||
       id === meu ||
       /* v4: três cartões (Grátis, Plus, Pro); a Família é a linha abaixo, nunca um cartão. */
-      (modoV4 ? id === 'plus' || id === 'pro4' : aVenda.includes(id)),
+      (modoV5
+        ? aVenda.includes(id) || emBreve.includes(id)
+        : modoV4
+          ? id === 'plus' || id === 'pro4'
+          : aVenda.includes(id)),
   );
   /* O Preciso (Parakeet) no aparelho: a sonda guardada reconhece o Mac Apple e o veto da sentinela o tira. */
   const sondaGuardada = useSondaGuardada();
@@ -525,6 +553,8 @@ export default function Planos({ onEntrar }: { onEntrar?: () => void } = {}) {
     iaDeEstudo,
     preciso,
     v4: modoV4,
+    v5: modoV5,
+    creditosDeUso,
     emBreve,
     anual: anualAVenda,
     protegido: protegidoNaV4,
@@ -1048,7 +1078,7 @@ export default function Planos({ onEntrar }: { onEntrar?: () => void } = {}) {
           </div>
           {/* A Família é uma linha sob o Plus (três cartões, não quatro). Sem preço nem linha para o perfil
               protegido. Sem botão enquanto a venda dela não abre. */}
-          {modoV4 && !protegidoNaV4 && meu !== 'familia' && (
+          {modoV4 && !modoV5 && !protegidoNaV4 && meu !== 'familia' && (
             <section
               className="q-cartao pl-familia"
               data-pl-familia
@@ -1303,6 +1333,11 @@ export default function Planos({ onEntrar }: { onEntrar?: () => void } = {}) {
               aoTentarDeNovo={(f) => window.open(f.link!, '_blank', 'noopener')}
               aoReativar={reativar}
             />
+          )}
+          {assina && familiaLigada && (
+            <Suspense fallback={null}>
+              <PainelDaFamilia />
+            </Suspense>
           )}
         </>
       )}

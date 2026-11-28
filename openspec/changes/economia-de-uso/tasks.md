@@ -5,7 +5,7 @@
 > pela skill `copy-br-etica`; `npm run i18n` só no PR de fechamento de cada fase. Migrações RENUMERADAS em 28/11 (a `main` já ia até PG
 > 0053 e SQLite 0092; a spec citava PG 0049 a 0056 e SQLite 0088 a 0095): as sete flags em PG 0054 a 0060 e SQLite 0093 a 0099, nesta
 > ordem: medicao_de_uso, venda_planos_v5, minutos_ao_vivo, ganhos_por_estudo, premiado_minutos, legendas_prontas_na_nuvem,
-> creditos_de_uso; as tabelas da medição em PG 0061 (só Postgres); `garantia_de_legado` (2.2) reservada para PG 0062 e SQLite 0100.
+> creditos_de_uso; as tabelas da medição em PG 0061 (só Postgres); `garantia_de_legado` (2.2) foi CANCELADA em 28/11 (sem assinantes, ver D9).
 > Conferir no `pre-envio` se outra frente já as tomou.
 
 ## 0. Contrato e decisões (1 PR pequeno, antes das fases)
@@ -52,26 +52,84 @@
 
 ## 2. Fase 1: planos v5, migração e minutos no aparelho
 
-- [ ] 2.1 Matriz v5 (D8): `essencial`, `plus` e `familia` com os preços e cotas novos; `DEFINICOES_LEGADAS` com as definições antigas congeladas;
-      `pro4` fora de `planosEmBreve`. Verificar: `tests/planos-v5-matriz.test.ts` com a tabela D8 campo a campo.
-- [ ] 2.2 `garantia_de_legado` (migração reservada: PG 0062 / SQLite 0100) e `definicaoEfetiva(plano, garantia)`. Verificar: teste "nenhuma cota encolhe" para cada plano legado,
-      campo a campo; ensaio da migração numa cópia do banco de staging.
-- [ ] 2.3 `VALORES_LEGADOS` em `valoresCobraveis` e `planoPeloPagamento` com a lista de colisões permitidas (R$ 19,90 pela garantia, R$ 12,49).
-      Verificar: `tests/planos-matriz.test.ts` (colisão nova falha); `tests/integration/billing-por-plano.test.ts` com os cenários do requisito "Um valor, um plano".
-- [ ] 2.4 Frase do plano montada a partir das flags. Verificar: teste com `voz_natural` e `creditos_de_uso` ligadas e desligadas.
-- [ ] 2.5 Contador de Ao vivo no aparelho (por dia do fuso gravado, no aparelho) e saldo de ganhos vindo do servidor, atrás de `minutos_ao_vivo`.
+- [x] 2.1 Matriz v5 (D8): `essencial`, `plus` e `familia` com os preços e cotas novos; `pro4` fora de `planosEmBreve`. Verificar:
+      `tests/planos-v5-matriz.test.ts` com a tabela D8 campo a campo. (`DEFINICOES_LEGADAS` saiu junto com a garantia: ver 2.2.)
+      Feito (28/11): `MATRIZ_V5` em `planos.ts` e `PLAN_MATRIX` lendo a matriz ativa por `definirMatrizV5` (chave global, ligada pela flag
+      `venda_planos_v5`: servidor em `server/lib/flags.ts`, cliente em `flagsCache.ts`); desligada, campo a campo a de hoje. `planosAVenda`,
+      `planoDoTeste`, `planoDeEntrada`, `planoSemAnuncios` e `menorPrecoDeAssinatura` escolhem a matriz pela flag do chamador. Tela de
+      planos com Grátis, Essencial, Plus e Família (`Planos.tsx`, `quatroPlanos.ts`). `ia:custo --v5` (custo da nuvem por nível,
+      `modeloDeCusto.ts`): margem ≥ 0 nas misturas de 3%, 8% e 15% e em cada plano (`tests/planos-v5-custo.test.ts`). Pendente de decisão:
+      o texto do intérprete automático (`planoDeEntrada.ts`) ainda fala do Pro "em breve".
+- [x] 2.2 ~~`garantia_de_legado` e `definicaoEfetiva`~~ **CANCELADA (28/11, decisão do dono):** o app não foi lançado e não há assinantes (só uma assinatura de
+      teste do dono, cancelada). PG 0062 e SQLite 0100 não foram usadas. Se houver assinante antes de a v5 ligar, a decisão volta ao dono (D9).
+- [x] 2.3 (simplificada) Um valor, um plano: com a v5 ligada, `valoresCobraveis` e `planoPeloPagamento` ignoram o plano que a v5 encerra (Premium, Ao Vivo, Pro),
+      então não há colisão de R$ 19,90 nem de R$ 12,49. Verificar: `tests/planos-v5-matriz.test.ts` (nenhum valor de dois planos) e
+      `tests/integration/billing-planos-v5.test.ts` (webhook: R$ 19,90 é o Plus mesmo com a intenção do Premium; R$ 14,90 e 9,90 já não pagam plano).
+      O webhook lê a flag antes de casar o valor (`garantirMatrizDePlanos`).
+- [x] 2.4 Frase do plano montada a partir das flags. Verificar: teste com `voz_natural` e `creditos_de_uso` ligadas e desligadas.
+      Feito (28/11): `fraseDoPlanoV5` em `oQueOPlanoTem.ts` (quatro variantes do Plus, duas da Família; a Família não promete teto por
+      menor nem resumo semanal, que são da 2.10) e os itens da vitrine; `tests/planos-v5-matriz.test.ts`.
+- [x] 2.5 Contador de Ao vivo no aparelho (por dia do fuso gravado, no aparelho) e saldo de ganhos vindo do servidor, atrás de `minutos_ao_vivo`.
       Verificar: teste com relógio falso (virada à meia-noite, troca de fuso só a cada 24 h); persona de 40 e 90 min sem aviso.
-- [ ] 2.6 Modo leve (D2): troca entre falas, tocar para traduzir no aparelho, painel com as três saídas. Verificar: e2e com áudio falso (intervalo
+      Feito (28/11, ramo `eco/minutos`, atrás de `minutos_ao_vivo`): regra pura em `src/core/economia/minutosAoVivo.ts` (dia do fuso
+      gravado por `decidirFuso`, troca de fuso só a cada 24 h, teto 180 min, ganhos do servidor até 60, plano pago e self-host sem
+      teto, perfil protegido sem ganhos); armazém `babel.minutos-ao-vivo` no conjunto `minutos-ao-vivo` da guarda por conta;
+      hook `src/lib/minutosAoVivo/useMinutosAoVivo.ts`; saldo do servidor em `GET /api/me/minutos-ao-vivo` (flag desligada = 404).
+      Com a decisão de 28/11 (sem assinantes) não há garantia de legado: a 2.2 e a parte da 2.3 saíram do escopo.
+      Testes: `tests/economia-minutos-ao-vivo.test.tsx` (relógio falso, virada à meia-noite, fuso, personas de 40 e 90 min),
+      `tests/armazens-do-aparelho-da-conta.test.ts`.
+- [x] 2.6 Modo leve (D2): troca entre falas, tocar para traduzir no aparelho, painel com as três saídas. Verificar: e2e com áudio falso (intervalo
       ≤ 1 s, nenhuma rota de nuvem no modo leve); perfil protegido sem crédito nem preço.
-- [ ] 2.7 Ganhos por resultado no servidor (meta, rodada ≥ 80%, 20 revisões), teto de 60/dia, idempotência; Seeds no perfil protegido.
+      Feito (28/11, atrás de `minutos_ao_vivo`): ao atingir o teto a captura NÃO para; a tradução automática para como no modo
+      `pedir` (`modoLeveDaFala` em `traducaoDaFala.ts`), a troca é entre falas (as que já existiam terminam traduzidas) e o toque
+      traduz só no aparelho (`soAparelho` no gateway: sem nuvem, sem porta de qualidade). Painel `PainelDoModoLeve.tsx` com as
+      saídas esperar, ganhar estudando e créditos (só adulto com `creditos_de_uso`); perfil protegido sem crédito, preço nem minutos.
+      Testes: `tests/economia-modo-leve-traducao.test.ts`, `-gateway.test.ts`, `economia-painel-do-modo-leve.test.tsx` e o e2e
+      `tests/e2e/ao-vivo-modo-leve.e2e.ts` (microfone falso do Chromium; legenda pela bancada `__simFalas`, sem modelos).
+      Fora: o intérprete segue traduzindo tudo; a transcrição na nuvem do alívio (franquia própria) não é cortada pelo modo leve.
+- [x] 2.7 Ganhos por resultado no servidor (meta, rodada ≥ 80%, 20 revisões), teto de 60/dia, idempotência; Seeds no perfil protegido.
       Verificar: testes de cada ganho, do teto, do reenvio e da varredura "nada lê duração".
-- [ ] 2.8 Ordem de consumo (D3) com permissão gravada para créditos e queda por `niveisAtendidos`. Verificar: testes dos cenários com e sem permissão.
-- [ ] 2.9 Avisos de 80% e 100% por franquia (`AvisoDoUsoDoDia.tsx`, `GATILHOS_FUNCIONAIS`), sem aviso entre 22h e 8h e sem preço para protegido.
+      Feito (28/11, atrás de `ganhos_por_estudo`): `src/core/economia/ganhosPorEstudo.ts` + `server/lib/ganhosDeMinutos.ts`; o POST
+      `/api/me/ganhos-de-minutos` não leva ganho nenhum, o servidor apura o dia das linhas gravadas e lança no razão
+      `ganhos_de_minutos` (PG 0064, idempotente por `ganhoId`, teto 60). Perfil protegido: Seeds (`meta:<dia>`, o mesmo id da rota
+      de crédito), nunca minutos. Rodada boa exige 3 respostas no mínimo (a menor rodada de jogo). Testes:
+      `tests/integration/ganhos-de-minutos.test.ts`, `tests/economia-ganhos-por-estudo.test.ts` (inclui a varredura "nada lê duração").
+- [x] 2.8 Ordem de consumo (D3) com permissão gravada para créditos e queda por `niveisAtendidos`. Verificar: testes dos cenários com e sem permissão.
+      Feito em parte (28/11): decisão pura `src/core/economia/ordemDeConsumo.ts` (franquia -> créditos só com permissão -> nível
+      inferior por `niveisAtendidos` -> aparelho; a pergunta única) e permissão gravada (`estado_da_conta.permite_creditos_de_uso`,
+      `GET/PUT /api/me/permissao-de-creditos`, atrás de `creditos_de_uso`, 403 para menor). Testes: `tests/economia-ordem-de-consumo.test.ts`,
+      `tests/integration/ganhos-de-minutos.test.ts`. FALTA ligar a decisão às rotas de IA e à tela da pergunta: dependem das franquias
+      por nível (`nuvemPorNivelSegundosMes`, 2.1) e do débito de créditos (4.5), que ainda não existem.
+- [x] 2.9 Avisos de 80% e 100% por franquia (`AvisoDoUsoDoDia.tsx`, `GATILHOS_FUNCIONAIS`), sem aviso entre 22h e 8h e sem preço para protegido.
       Verificar: teste de componente e de horário.
-- [ ] 2.10 Família (D6): até 5 pessoas, pool, teto por menor, resumo semanal agregado, apagar com um toque (`server/routes/responsavel.ts`).
+      Feito (28/11, atrás de `minutos_ao_vivo`): regra pura `src/core/economia/avisoDeFranquia.ts`, `src/lib/avisoDaFranquia.ts` e
+      `AvisoDaFranquia.tsx` (80% e 100% da nuvem e da IA, uma vez por limiar e mês, nunca 22h-8h, sem preço, plano nem crédito, igual
+      para o perfil protegido). Não passou por `GATILHOS_FUNCIONAIS`: é informação, não oferta. Teste: `tests/economia-avisos-da-franquia.test.tsx`.
+- [x] 2.10 Família (D6): até 5 pessoas, pool, teto por menor, resumo semanal agregado, apagar com um toque (`server/routes/responsavel.ts`).
       Verificar: testes do teto, do payload do resumo (sem texto livre), da sexta pessoa e da exclusão.
-- [ ] 2.11 Oferta única por conta adulta, depois de sessão boa, com 30 dias de silêncio se recusada. Verificar: `tests/ofertas-*.test.ts`.
-- [ ] 2.12 Textos da D11 no catálogo, revisados pela `copy-br-etica`. Verificar: teste das expressões proibidas; `node scripts/i18n/orfas.mjs`.
+      Feito (28/11, branch `eco/familia-anuncios`), atrás de `venda_familia`: PG 0067 (`familia_membros`, `familia_atividade_dia`, só números, sem
+      texto; entram em `TABELAS_DO_TITULAR`); regras puras em `src/core/familia/familia.ts` (5 pessoas contando o responsável, teto 0 a 120
+      min, padrão 30; semana fechada de segunda a domingo); rotas em `server/routes/responsavel.ts` (`/familia`, `/familia/menores` com PATCH e
+      DELETE, `/familia/resumo-semanal`, `/familia/menores/:id/apagar`, `/familia/relato-do-dia`), todas com Zod `strict`, flag, adulto
+      declarado, plano Família e posse pelo vínculo aceito; teto do menor aplicado na reserva de STT do dia (`server/lib/familiaTeto.ts` em
+      `reservarSegundosDeStt`); tela `PainelDaFamilia` (lazy, em Planos). Testes: `tests/caracterizacao/familia.test.ts` (teto, payload do
+      resumo, sexta pessoa com corrida, exclusão, conta que sai), `tests/economia-familia-anuncios.test.ts`.
+      PULADO (depende de outra frente): o POOL de nuvem do grupo (contadores mensais no id do responsável) e o plano herdado pelo menor
+      dependem da matriz v5 (2.1) e mexem em todos os contadores de `usageQuota.ts`; o aparelho do menor ainda não envia o relato do dia
+      (a fonte dos minutos de Ao vivo é o contador local da 2.5), então o resumo sai zerado até lá; o envio semanal por e-mail não existe
+      (o responsável lê o resumo na tela). "Apagar tudo" é a exclusão da conta do menor (`contaRepo.excluir`): desfaz o vínculo e não remove
+      o login no Supabase.
+- [x] 2.11 Oferta única por conta adulta, depois de sessão boa, com 30 dias de silêncio se recusada. Verificar: `tests/ofertas-*.test.ts`.
+      Feito (28/11): `src/core/ofertaUnica.ts` + motor (`lib/ofertas/motor.ts`) + `HostDeOfertas`; vale com `venda_planos_v5`, só no fim de sessão,
+      sessão boa = resultado (rodada ≥ 80% com 5 itens, ou captura salva com 60 palavras; nunca duração). Silêncio de 30 dias depois de
+      cada exibição; quem foi ver os planos não a recebe mais. Perfil protegido, convidado e pagantes nunca. `tests/ofertas-v5.test.ts`,
+      `tests/seguranca/oferta-nada-le-duracao.test.ts`.
+- [~] 2.12 Textos da D11 no catálogo, revisados pela `copy-br-etica`. Verificar: teste das expressões proibidas; `node scripts/i18n/orfas.mjs`.
+  Parcial (28/11): entraram em en/es/ar os textos que o código já usa (frases dos planos, oferta única, itens da vitrine; 17 chaves, sem
+  urgência nem pressão, `tests/planos-v5-matriz.test.ts` e `tests/ofertas-v5.test.ts`). Os demais da D11 (teto do dia, ganho, premiado,
+  80%/100%, permissão de crédito, voz que acabou, aparelho fraco, pacote, anual, resumo da Família) entram com a tarefa que os usa
+  (2.5, 2.7 a 2.10, 3.x, 4.x), para não deixar chave órfã. Os gerados (`xx.json`, `cobertura.json`) ficam para `npm run i18n` no PR de fechamento.
+  Arabe: revisão por falante nativo pendente.
 - [ ] 2.13 **[D]** Conferir no Asaas os valores v5 no sandbox e que não há cobrança manual em valor fora da tabela D10. Verificar: registro em `docs/LANCAMENTO.md`.
 - [ ] 2.14 **[D][R]** Ligar `venda_planos_v5` (só mensal), `minutos_ao_vivo`, `ganhos_por_estudo` e `venda_familia`.
 - [ ] 2.15 **[R]** Portão da Fase 1 (30 dias). Verificar: ≤ 5% dos dias de Ao vivo grátis no teto; retenção D7 do grátis cai ≤ 2 p.p. contra a Fase 0;
@@ -79,15 +137,32 @@
 
 ## 3. Fase 2: anúncios e aparelho fraco
 
-- [ ] 3.1 Regra 5 da `politicaDeAnuncio`: perfil protegido sem nenhum anúncio (entra já; a flag `anuncios` está desligada). Verificar: `tests/politicaDeAnuncio.test.ts`
+- [x] 3.1 Regra 5 da `politicaDeAnuncio`: perfil protegido sem nenhum anúncio (entra já; a flag `anuncios` está desligada). Verificar: `tests/politicaDeAnuncio.test.ts`
       (menor, idade não conferida, sem conta: todos os formatos negados).
-- [ ] 3.2 Teto de 2 comuns por dia local por adulto. Verificar: teste do terceiro comum.
-- [ ] 3.3 Espaço premiado `minutos-20` atrás de `premiado_minutos` (+20 min, 3 por dia, dentro dos 5, tetos por IP e rede); `nuvem-30` fora dos ativos.
+      Feito (28/11): motivo `perfil_protegido` para todo formato e espaço, antes do consentimento; os testes de tela do protegido
+      (`anuncios-*.test.tsx`, `espacoDeAnuncio.test.tsx`) passaram a exigir "nenhum anúncio".
+- [x] 3.2 Teto de 2 comuns por dia local por adulto. Verificar: teste do terceiro comum.
+      Feito (28/11): `LIMITE_DE_COMUNS_POR_DIA` em `planos.ts`; regra `teto_de_comuns` na `politicaDeAnuncio` (entre as regras 9 e 10); contador por
+      dia local e por conta (`src/lib/anuncios/comunsDoDia.ts`, armazém por conta) com reserva de vaga em `EspacoDeAnuncio`. Testes em
+      `tests/economia-familia-anuncios.test.ts` (terceiro comum, premiado fora da conta, legenda/intérprete/rodada e 3 dias).
+- [x] 3.3 Espaço premiado `minutos-20` atrás de `premiado_minutos` (+20 min, 3 por dia, dentro dos 5, tetos por IP e rede); `nuvem-30` fora dos ativos.
       Verificar: testes de rota (`server/routes/anuncios.ts`) e de `ESPACOS_PREMIADOS_ATIVOS`.
+      Feito (28/11): espaço `minutos-20` (premiado, +20 min de Ao vivo, 3 por dia dentro dos 5 e dos tetos por IP e rede) atrás de `premiado_minutos`
+      (rotas `iniciar`/`concluir` e `GET /premiado/minutos-do-dia`); `nuvem-30` segue fora de `ESPACOS_PREMIADOS_ATIVOS`. Testes:
+      `tests/integration/anuncios-premiado.test.ts`, `tests/caracterizacao/anuncios-minutos.test.ts`. Sem tela que monte o espaço ainda
+      (o painel do modo leve é da 2.6); perfil protegido sem nenhum anúncio é a 3.1, de outra frente.
 - [ ] 3.4 `FRANQUIA_DE_ALIVIO` de 3 h para 1 h (tetos em US$ revistos), ganho de 2 min por meta, saldo de até 60 min, tudo no pool do alívio.
       Verificar: testes de `nuvemDeAlivio` (franquia, saldo, pool cheio).
+      Feito em parte (28/11): `FRANQUIA_DE_ALIVIO` em 1 h (3.600 s, 180.000 tokens, 1.400 chamadas, US$ 0,06); regra pura do ganho (2 min por meta,
+      20 min por mês, saldo de 60 min) e o saldo no servidor, idempotente por dia (`server/lib/alivioExtras.ts`, `ganhoDoAparelhoFraco.ts`).
+      PULADO: ligar o saldo ao teto do alívio (`avaliarAlivio`, `reservarSegundosDeStt`) e chamar `creditarGanhoDeMeta`: a meta do dia
+      conferida no servidor é da 2.7. Sem isso o saldo não vale nada, de propósito (somar sem consumir daria nuvem infinita).
 - [ ] 3.5 Legendas prontas na nuvem (`legendas_prontas_na_nuvem`): só texto, nível rápida, cache, teto por conta, no pool do alívio. Verificar: teste de
       que nenhum áudio sai; teste do contador da franquia inalterado; teste do teto.
+      Feito em parte (28/11): reserva de tokens e dólar por conta (60 mil e US$ 0,01 por mês), pool diário do alívio e estorno em
+      `server/lib/alivioExtras.ts`, sem tocar nenhum contador da franquia (`tests/integration/alivio-extras.test.ts`).
+      PULADO: o modo de legenda pronta em `traduzirNoNivel`/`mtProxy` (cabeçalho, nível rápida, cache e a prova de que nenhum áudio sai):
+      é caminho quente da tradução e pede decisão de como o cliente marca a legenda.
 - [ ] 3.6 **[R]** Teste real de anúncio com isolamento (tarefa 1.1 de `anuncios-no-gratis-fechamento`).
 - [ ] 3.7 **[D][R]** Ligar `anuncios`, `premiado_minutos`, `nuvem_gratuita_alivio` e `legendas_prontas_na_nuvem`.
 - [ ] 3.8 **[R]** Portão da Fase 2 (30 dias). Verificar: eCPM comum e premiado medidos (substituem as premissas no simulador); queixas de anúncio < 1%
@@ -112,3 +187,12 @@
 
 - [ ] 5.1 Rodar o simulador com tudo o que foi medido e registrar o resultado no `design.md` (antes e depois).
 - [ ] 5.2 Sincronizar a spec `economia-de-uso`; reconciliar `anuncios-no-gratis` (regra 5) e arquivar `economia-de-creditos`.
+
+## Notas da branch `eco/familia-anuncios` (decisão do dono de 28/11/2026)
+
+O app ainda não foi lançado e não há assinantes (só uma assinatura de teste, cancelada). Por isso a garantia de legado (2.2, a parte de
+legado da 2.3 e a D9/D10) SAI: os planos v5 substituem os atuais quando `venda_planos_v5` ligar, e com a flag desligada tudo responde como
+hoje. A medição liga junto com o lançamento (não há fase de 4 semanas antes da 1.4). Esta branch usou as flags que já existiam
+(`venda_familia`, `premiado_minutos`, `legendas_prontas_na_nuvem`) e só a faixa PG 0067 (SQLite 0105 a 0107 não usada: a Família é só
+Postgres, como a medição). A queda da `FRANQUIA_DE_ALIVIO` para 1 h entrou direto na constante porque a nuvem do Grátis segue atrás de
+`nuvem_gratuita_alivio` (desligada).

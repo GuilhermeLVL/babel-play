@@ -23,6 +23,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { _reiniciarComunsDoDia } from '../src/lib/anuncios/comunsDoDia'
+
 const DIA = 24 * 60 * 60_000
 const ORIGEM = 'https://ads.frasy.com.br'
 
@@ -106,6 +108,7 @@ const preencher = (f: HTMLIFrameElement) =>
   })
 
 beforeEach(() => {
+  _reiniciarComunsDoDia()
   Object.assign(mundo, { flag: false, protegido: false, consentimento: false, contaCriadaEm: null, estado: null })
   proto.credentialless = false // o Chrome expõe a propriedade; o Firefox não
   registrarProvedorDeAnuncios(criarProvedorPorIframe({ origem: ORIGEM }))
@@ -191,21 +194,21 @@ describe('o provedor real (iframe credentialless)', () => {
     ['servidor antigo, faixa 12-15 (inclui 12)', { faixa: '12-15' }, 'crianca'],
     ['servidor antigo, faixa menor-12', { faixa: 'menor-12' }, 'crianca'],
     ['incoerente: protegido com `nenhum`', { faixa: null, tratamentoDeAnuncio: 'nenhum' }, 'crianca'],
-  ])('perfil protegido, %s: o anúncio comum aparece com tratamento=%s', async (_n, estado, esperado) => {
-    quemPodeVer()
-    mundo.protegido = true
-    mundo.estado = estado
-    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
-    await act(async () => {
-      await Promise.resolve()
-    })
-    const [f] = iframes()
-    expect(f.hasAttribute('credentialless')).toBe(true)
-    const q = new URL(f.src).searchParams
-    expect(q.get('tratamento')).toBe(esperado)
-    expect(q.get('consentimento')).toBe('1')
-    expect(rede).not.toHaveBeenCalled()
-  })
+  ])(
+    'perfil protegido, %s: nenhum anúncio (regra 5), com ou sem tratamento de idade',
+    async (_n, estado, _esperado) => {
+      quemPodeVer()
+      mundo.protegido = true
+      mundo.estado = estado
+      const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+      await act(async () => {
+        await Promise.resolve()
+      })
+      expect(iframes()).toHaveLength(0)
+      expect(container.innerHTML).toBe('')
+      expect(rede).not.toHaveBeenCalled()
+    },
+  )
 
   it('perfil protegido: o premiado nunca aparece (só para adultos), nem o botão', async () => {
     quemPodeVer()

@@ -1,12 +1,12 @@
 /**
  * A NUVEM DE ALÍVIO (A10 do plano "Grátis sem travar") — a REGRA, pura, e a FRANQUIA.
  *
- * O Grátis tem 3 h/mês de nuvem para aparelho fraco, além do aparelho sem limite. Aqui se prende:
+ * O Grátis tem 1 h/mês (era 3 h até 28/11/2026) de nuvem para aparelho fraco, além do aparelho sem limite. Aqui se prende:
  *  - QUEM precisa do alívio (aparelho leve, travamento, sem GPU real) e quem não (o aparelho forte
  *    roda local de graça: oferecer nuvem ali só custaria dinheiro);
  *  - o perfil PROTEGIDO só com a autorização do responsável — a mesma régua da nuvem do resto do
  *    app (`rapidoDoMicPermitido`): vínculo aceito e conta não restrita;
- *  - a FRANQUIA: 10.800 s de STT, e o teto em DÓLAR por conta que garante o aceite (≤ US$ 0,13);
+ *  - a FRANQUIA: 3.600 s de STT, e o teto em DÓLAR por conta que garante o aceite (≤ US$ 0,06);
  *  - o que resta, o pool do dia (≤ 20% do orçamento diário) e a reserva de 80% dos pagantes;
  *  - quando a oferta aparece no cliente.
  */
@@ -25,25 +25,25 @@ import {
 import { FATOR_FATURADO_DO_STT, FRANQUIA_DE_ALIVIO, PLAN_MATRIX } from '../src/core/planos'
 
 describe('franquia de alívio', () => {
-  it('3 h de STT por mês (10.800 s), e o free continua sem cota de nuvem na matriz', () => {
-    expect(FRANQUIA_DE_ALIVIO.sttSegundosMes).toBe(10_800)
+  it('1 h de STT por mês (3.600 s; era 3 h até a decisão de 28/11/2026), e o free continua sem cota de nuvem na matriz', () => {
+    expect(FRANQUIA_DE_ALIVIO.sttSegundosMes).toBe(3_600)
     expect(PLAN_MATRIX.free.quotas.sttSegundosMes).toBe(0)
     expect(PLAN_MATRIX.free.entitlements.managedCloudStt).toBe(false)
   })
 
-  it('o teto em dólar por conta é o aceite do plano: no máximo US$ 0,13 por usuário grátis/mês', () => {
-    expect(FRANQUIA_DE_ALIVIO.tetoUsdMes).toBeLessThanOrEqual(0.13)
+  it('o teto em dólar por conta é o aceite do plano: no máximo US$ 0,06 por usuário grátis/mês', () => {
+    expect(FRANQUIA_DE_ALIVIO.tetoUsdMes).toBeLessThanOrEqual(0.06)
   })
 
-  it('as 3 h de transcrição cabem no teto em dólar com o preço e o fator faturado do código', () => {
+  it('a 1 h de transcrição cabem no teto em dólar com o preço e o fator faturado do código', () => {
     // whisper-large-v3-turbo US$ 0,04/h (`server/lib/orcamentoDeIa.ts`), faturado 1,08× (bancada 2026-09).
     const custo = (FRANQUIA_DE_ALIVIO.sttSegundosMes * FATOR_FATURADO_DO_STT * 0.04) / 3600
     expect(custo).toBeLessThanOrEqual(FRANQUIA_DE_ALIVIO.tetoUsdMes)
   })
 
-  it('tokens e chamadas são tetos de uso justo, com folga para as falas das 3 h', () => {
-    // 10.800 s ÷ 6 s por fala × 2 chamadas (transcrever + traduzir) = 3.600.
-    expect(FRANQUIA_DE_ALIVIO.chamadasMes).toBeGreaterThanOrEqual(3_600)
+  it('tokens e chamadas são tetos de uso justo, com folga para as falas da 1 h', () => {
+    // 3.600 s ÷ 6 s por fala × 2 chamadas (transcrever + traduzir) = 1.200.
+    expect(FRANQUIA_DE_ALIVIO.chamadasMes).toBeGreaterThanOrEqual(1_200)
     expect(FRANQUIA_DE_ALIVIO.tokensMes).toBeGreaterThan(0)
   })
 })
@@ -93,18 +93,18 @@ describe('perfil protegido', () => {
 describe('o que resta da franquia', () => {
   const porSegundo = (0.04 * FATOR_FATURADO_DO_STT) / 3600
 
-  it('sem uso: as 3 h inteiras', () => {
-    expect(segundosRestantesDoAlivio({ sttUsados: 0, gastoUsd: 0, custoPorSegundoUsd: porSegundo })).toBe(10_800)
+  it('sem uso: a 1 h inteira', () => {
+    expect(segundosRestantesDoAlivio({ sttUsados: 0, gastoUsd: 0, custoPorSegundoUsd: porSegundo })).toBe(3_600)
   })
 
   it('os segundos usados descontam', () => {
-    expect(segundosRestantesDoAlivio({ sttUsados: 3_600, gastoUsd: 0, custoPorSegundoUsd: porSegundo })).toBe(7_200)
+    expect(segundosRestantesDoAlivio({ sttUsados: 1_200, gastoUsd: 0, custoPorSegundoUsd: porSegundo })).toBe(2_400)
   })
 
   it('o dólar gasto em TRADUÇÃO também encurta o tempo: o teto em dólar é um só', () => {
-    const r = segundosRestantesDoAlivio({ sttUsados: 0, gastoUsd: 0.065, custoPorSegundoUsd: porSegundo })
-    expect(r).toBeLessThan(10_800)
-    expect(r).toBeGreaterThan(5_000)
+    const r = segundosRestantesDoAlivio({ sttUsados: 0, gastoUsd: 0.03, custoPorSegundoUsd: porSegundo })
+    expect(r).toBeLessThan(3_600)
+    expect(r).toBeGreaterThan(1_500)
   })
 
   it('nunca negativo, e zero com o teto em dólar atingido', () => {

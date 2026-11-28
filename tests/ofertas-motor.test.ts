@@ -320,6 +320,7 @@ describe('histórico', () => {
       dispensas: {},
       naoMostrar: ['b'],
       ultimaExibicao: null,
+      ofertaUnicaEm: null,
     })
   })
 

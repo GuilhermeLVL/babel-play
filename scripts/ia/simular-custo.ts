@@ -10,7 +10,13 @@
  * 5 explicações por dia e 1 resumo por semana, `AMOSTRA_DE_IA`). `--amostra` é a fração dos grátis que usa a amostra INTEIRA no pior
  * caso (hipótese: 0,3); no típico, um terço disso usa metade, no preço esperado. É estimativa: o uso real precisa ser medido.
  */
-import { AMOSTRA_DE_IA, FRANQUIA_DE_ALIVIO, FRANQUIA_DO_TESTE, PLAN_MATRIX } from '../../src/core/planos';
+import {
+  AMOSTRA_DE_IA,
+  definirMatrizV5,
+  FRANQUIA_DE_ALIVIO,
+  FRANQUIA_DO_TESTE,
+  PLAN_MATRIX,
+} from '../../src/core/planos';
 import {
   CAMBIO_BRL_POR_USD,
   custoDaAmostraPorConta,
@@ -31,9 +37,12 @@ const arg = (nome: string, padrao: number): number => {
   return Number.isFinite(v) ? v : padrao;
 };
 
+/* `--v5`: as cotas da matriz v5 (`venda_planos_v5` ligada; openspec `economia-de-uso`). Essencial, Plus e Família novos; o Premium sai da base. */
+const v5 = process.argv.includes('--v5');
+if (v5) definirMatrizV5(true);
 const usuarios = arg('usuarios', 1000);
 const essencial = arg('essencial', 50);
-const premium = arg('premium', 30);
+const premium = arg('premium', v5 ? 0 : 30);
 const testes = arg('testes', 100);
 const uso = arg('uso', 0.7); // fração do teto que o pagante realmente usa
 const cambio = arg('cambio', 5.6);
@@ -126,7 +135,8 @@ console.log(
   `\nMARGEM DO ANUAL POR PLANO (uma conta, cota cheia, pior custo: R$ ${PIOR_CUSTO_BRL_POR_HORA_DE_NUVEM.toFixed(2)}/h de nuvem, câmbio ${CAMBIO_BRL_POR_USD}, taxa do anual ${(TAXA_DO_ANUAL * 100).toFixed(0)}%)`,
 );
 console.log(`plano      anual    líq./mês  nuvem   IA texto  voz     extra   custo/mês  margem/mês  margem/ano`);
-for (const plano of ['plus', 'familia', 'pro4'] as const) {
+const planosPagosDaTabela = v5 ? (['essencial', 'plus', 'familia'] as const) : (['plus', 'familia', 'pro4'] as const);
+for (const plano of planosPagosDaTabela) {
   const m = margemDoAnual(plano);
   console.log(
     `${PLAN_MATRIX[plano].rotulo.padEnd(9)} ${r(m.receitaBrutaAnualBrl)} ${r(m.receitaLiquidaMensalBrl)} ${r(m.nuvemBrl)} ${r(m.iaDeTextoBrl)} ${r(m.vozBrl)} ${r(m.extraBrl)} ${r(m.totalMensalBrl)} ${r(m.margemMensalBrl)} ${r(m.margemAnualBrl)}${m.margemAnualBrl < 0 ? '  <-- NEGATIVA' : ''}`,
@@ -136,12 +146,26 @@ for (const plano of ['plus', 'familia', 'pro4'] as const) {
 console.log(
   '\nASSISTENTE AO VIVO (tokens na tokensMes, já na coluna "IA texto"; teto do dia × 30, limitado pela subcota assistenteTokensMes = 25%)',
 );
-for (const plano of ['plus', 'familia', 'pro4'] as const) {
+for (const plano of planosPagosDaTabela) {
   const a = custoDoAssistenteNoPiorCaso(plano);
   const m = margemDoAnual(plano);
   console.log(
     `${PLAN_MATRIX[plano].rotulo.padEnd(9)} ${a.chamadasMes} chamadas/mês no teto, ${(a.tokensMes / 1e6).toFixed(2)} M tokens (${(a.fracaoDaCota * 100).toFixed(0)}% da cota) = ${r(a.brlMes)}/mês, dentro dos ${r(m.iaDeTextoBrl)} da IA de texto`,
   );
+}
+
+/* A MENSALIDADE v5 (a única à venda no começo): receita líquida do mês (mesma taxa do modelo) contra o custo da cota cheia no pior caso. */
+if (v5) {
+  console.log('\nMARGEM DA MENSALIDADE v5 (uma conta, cota cheia, pior custo)');
+  console.log(`plano      mensal   líq./mês  custo/mês  margem/mês`);
+  for (const plano of planosPagosDaTabela) {
+    const mensal = PLAN_MATRIX[plano].precoMensalBrl as number;
+    const liq = mensal * (1 - TAXA_DO_ANUAL);
+    const c = custoDoPlanoNoPiorCaso(plano).totalMensalBrl;
+    console.log(
+      `${PLAN_MATRIX[plano].rotulo.padEnd(9)} ${r(mensal)} ${r(liq)} ${r(c)} ${r(liq - c)}${liq - c < 0 ? '  <-- NEGATIVA' : ''}`,
+    );
+  }
 }
 
 // A VOZ BOA (MAI-Voice pelo OpenRouter) nos planos de nível boa: fecha a conta no pior caso? (change voz-natural-openrouter)

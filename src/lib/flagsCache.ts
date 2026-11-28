@@ -9,6 +9,7 @@
  * quem já lia `flagLigada`/`flagsAtuais` de lá continua igual.
  */
 import type { FlagAvaliada, FlagsAvaliadas } from '../core/flags';
+import { definirMatrizV5, FLAG_VENDA_PLANOS_V5 } from '../core/planos';
 
 export const CHAVE_DO_CACHE = 'babel.flags';
 
@@ -32,6 +33,10 @@ export function normalizar(v: unknown): FlagsAvaliadas | null {
 
 let estado: FlagsAvaliadas | null = null;
 
+/** A matriz de planos segue a flag `venda_planos_v5` (a v5 substitui os planos de hoje; `core/planos.ts`). */
+const seguirAMatriz = (flags: FlagsAvaliadas | null): void =>
+  definirMatrizV5(flags?.[FLAG_VENDA_PLANOS_V5]?.ligada === true);
+
 function lerCacheDuravel(): FlagsAvaliadas {
   try {
     const bruto = localStorage.getItem(CHAVE_DO_CACHE);
@@ -43,13 +48,17 @@ function lerCacheDuravel(): FlagsAvaliadas {
 
 /** Síncrono: o último valor conhecido (memória → localStorage → vazio). */
 export function flagsAtuais(): FlagsAvaliadas {
-  estado ??= lerCacheDuravel();
+  if (estado === null) {
+    estado = lerCacheDuravel();
+    seguirAMatriz(estado);
+  }
   return estado;
 }
 
 /** Troca o estado em memória (`null` = esquecer; a próxima leitura volta ao `localStorage`). */
 export function definirEstadoDasFlags(novas: FlagsAvaliadas | null): void {
   estado = novas;
+  seguirAMatriz(novas);
 }
 
 export function flag(chave: string): FlagAvaliada | undefined {

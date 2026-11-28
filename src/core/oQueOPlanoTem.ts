@@ -11,7 +11,16 @@
  * Só promete o que existe: item cuja flag está desligada sai com `emBreve` (o app desenha o relógio; o site
  * escreve "em breve").
  */
-import { AMOSTRA_DE_IA, FRANQUIA_DE_ALIVIO, horasDeTranscricao, horasDoUsoJusto, PLAN_MATRIX } from './planos';
+import {
+  AMOSTRA_DE_IA,
+  CREDITOS_DE_USO,
+  definicaoDaV5,
+  FRANQUIA_DE_ALIVIO,
+  horasDeTranscricao,
+  horasDoUsoJusto,
+  PLAN_MATRIX,
+  type PlanoDeAssinatura,
+} from './planos';
 
 /** Uma frase do catálogo e os números que entram nela (`{horas}`, `{n}`…). */
 export interface Frase {
@@ -37,10 +46,12 @@ interface FlagsDaVitrine {
   vozNatural: boolean;
   /** `anuncios`: o Grátis tem anúncio, então "sem anúncios" é um benefício. */
   comAnuncios: boolean;
+  /** `creditos_de_uso`: os créditos existem; sem ela o Plus não promete a mesada (planos v5, D8). */
+  creditosDeUso?: boolean;
 }
 
 /** Os planos da v4 que a vitrine descreve item a item. */
-type PlanoDaVitrine = 'gratis' | 'plus' | 'pro4';
+type PlanoDaVitrine = 'gratis' | 'essencial' | 'plus' | 'familia' | 'pro4';
 
 /** Quantas pessoas cabem na Família ("até 4" da spec dos planos v4). */
 export const PESSOAS_NA_FAMILIA = 4;
@@ -89,8 +100,11 @@ export function itensDaVitrine(id: PlanoDaVitrine, f: FlagsDaVitrine): ItemDoPla
         emBreve: true,
       },
     ];
-  const { entitlements: e, quotas: q } = PLAN_MATRIX.plus;
-  const dia = horasDoUsoJusto('plus');
+  /* O Plus na v4; na v5 também o Essencial e a Família (a matriz ativa responde por cada um). */
+  const plano: 'essencial' | 'plus' | 'familia' = id;
+  const { entitlements: e, quotas: q } = PLAN_MATRIX[plano];
+  const dia = horasDoUsoJusto(plano);
+  const porNivel = q.nuvemPorNivelSegundosMes;
   const voz = e.vozNatural ? q.vozCaracteresMes : null;
   return [
     ...(e.traducaoNuance
@@ -121,15 +135,50 @@ export function itensDaVitrine(id: PlanoDaVitrine, f: FlagsDaVitrine): ItemDoPla
           },
         ]
       : []),
-    {
-      tema: 'nuvem',
-      texto: { texto: '{horas} h de nuvem por mês', valores: { horas: horasDeTranscricao('plus') ?? 0 } },
-      /* O teto do dia vai AO LADO das horas do mês (CDC, art. 6º, III: a limitação não se esconde). */
-      nota: [
-        { texto: 'no nível Precisão, para o áudio difícil' },
-        ...(dia === null ? [] : [{ texto: 'até {dia} h por dia', valores: { dia } }]),
-      ],
-    },
+    ...(plano === 'familia'
+      ? [
+          {
+            tema: 'pessoas',
+            texto: { texto: 'Para até {n} pessoas da casa', valores: { n: PESSOAS_NA_FAMILIA } },
+            nota: [{ texto: 'a nuvem e a voz são divididas entre todos' }],
+          },
+        ]
+      : []),
+    porNivel
+      ? {
+          /* v5: a nuvem é por nível (rápida, nuance, polimento); o teto do dia vai ao lado (CDC, art. 6º, III). */
+          tema: 'nuvem',
+          texto: { texto: '{horas} h de tradução rápida na nuvem por mês', valores: { horas: horas(porNivel.rapida) } },
+          nota: [
+            ...(porNivel.nuance > 0
+              ? [
+                  {
+                    texto: 'e {nuance} h com nuance e {polimento} h de polimento da sessão',
+                    valores: { nuance: horas(porNivel.nuance), polimento: horas(porNivel.polimento) },
+                  },
+                ]
+              : []),
+            ...(dia === null ? [] : [{ texto: 'até {dia} h por dia', valores: { dia } }]),
+          ],
+        }
+      : {
+          tema: 'nuvem',
+          texto: { texto: '{horas} h de nuvem por mês', valores: { horas: horasDeTranscricao(plano) ?? 0 } },
+          /* O teto do dia vai AO LADO das horas do mês (CDC, art. 6º, III: a limitação não se esconde). */
+          nota: [
+            { texto: 'no nível Precisão, para o áudio difícil' },
+            ...(dia === null ? [] : [{ texto: 'até {dia} h por dia', valores: { dia } }]),
+          ],
+        },
+    ...(plano === 'plus' && porNivel && f.creditosDeUso === true
+      ? [
+          {
+            tema: 'creditos',
+            texto: { texto: '{n} créditos de uso por mês', valores: { n: CREDITOS_DE_USO.mesadaPlus } },
+            nota: [{ texto: 'não vencem; você escolhe quando usar' }],
+          },
+        ]
+      : []),
     ...(f.comAnuncios && e.semAnuncios
       ? [
           {
@@ -153,6 +202,78 @@ export function itensDaVitrine(id: PlanoDaVitrine, f: FlagsDaVitrine): ItemDoPla
     },
   ];
 }
+
+/** Horas de voz natural por mês: ~15 caracteres por segundo (D8). */
+const CARACTERES_DE_VOZ_POR_HORA = 54_000;
+
+/**
+ * A FRASE DE CADA PLANO v5, MONTADA PELO QUE ESTÁ LIGADO (openspec `economia-de-uso`, tarefa 2.4, D8): o Plus não promete voz
+ * natural com `voz_natural` desligada, nem créditos com `creditos_de_uso` desligada. Os números são da matriz v5 (nunca escritos
+ * aqui). Uma frase por combinação, para a tradução ficar inteira no catálogo.
+ */
+export function fraseDoPlanoV5(
+  id: 'essencial' | 'plus' | 'familia',
+  f: { vozNatural: boolean; creditosDeUso: boolean },
+): Frase {
+  const q = definicaoDaV5(id).quotas;
+  const n = q.nuvemPorNivelSegundosMes;
+  const rapida = horas(n?.rapida ?? 0);
+  if (id === 'essencial')
+    return {
+      texto: 'Sem anúncios, Ao vivo no aparelho sem limite e {rapida} h por mês de tradução rápida na nuvem.',
+      valores: { rapida },
+    };
+  const valores = {
+    rapida,
+    nuance: horas(n?.nuance ?? 0),
+    polimento: horas(n?.polimento ?? 0),
+    voz: Math.round(((q.vozCaracteresMes ?? 0) / CARACTERES_DE_VOZ_POR_HORA) * 10) / 10,
+    creditos: CREDITOS_DE_USO.mesadaPlus,
+    pessoas: PESSOAS_NA_FAMILIA,
+  };
+  if (id === 'familia')
+    return f.vozNatural
+      ? {
+          texto:
+            'Até {pessoas} pessoas da casa, sem anúncios, com {rapida} h de nuvem rápida, {nuance} h com nuance e {voz} h de voz natural divididas entre todos.',
+          valores,
+        }
+      : {
+          texto:
+            'Até {pessoas} pessoas da casa, sem anúncios, com {rapida} h de nuvem rápida e {nuance} h com nuance divididas entre todos.',
+          valores,
+        };
+  if (f.vozNatural && f.creditosDeUso)
+    return {
+      texto:
+        'Para quem usa muito: {rapida} h de tradução rápida, {nuance} h com nuance (gíria, tom, contexto), {polimento} h de polimento da sessão, {voz} h de voz natural e {creditos} créditos por mês.',
+      valores,
+    };
+  if (f.vozNatural)
+    return {
+      texto:
+        'Para quem usa muito: {rapida} h de tradução rápida, {nuance} h com nuance (gíria, tom, contexto), {polimento} h de polimento da sessão e {voz} h de voz natural por mês.',
+      valores,
+    };
+  if (f.creditosDeUso)
+    return {
+      texto:
+        'Para quem usa muito: {rapida} h de tradução rápida, {nuance} h com nuance (gíria, tom, contexto), {polimento} h de polimento da sessão e {creditos} créditos por mês.',
+      valores,
+    };
+  return {
+    texto:
+      'Para quem usa muito: {rapida} h de tradução rápida, {nuance} h com nuance (gíria, tom, contexto) e {polimento} h de polimento da sessão por mês.',
+    valores,
+  };
+}
+
+/** Os planos que a v5 vende (a vitrine e o site mostram estes, com o Grátis). */
+export const PLANOS_DA_V5: readonly Extract<PlanoDeAssinatura, 'essencial' | 'plus' | 'familia'>[] = [
+  'essencial',
+  'plus',
+  'familia',
+];
 
 /** "Para quem" de cada plano da v4 (o cartão do app e a página pública dizem o mesmo). */
 export const PARA_QUEM_DA_V4 = {

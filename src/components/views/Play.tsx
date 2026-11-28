@@ -119,6 +119,7 @@ import {
 import { previaDaFolha } from '../../core/minigames/previaDaFolha';
 import { type MaterialDaRodada, montarRodada as montarRodadaPura } from '../../core/minigames/rodada';
 import { itensSoRevisao } from '../../core/minigames/soRevisao';
+import { rodadaFoiBoa } from '../../core/ofertaUnica';
 import { ehDificil } from '../../core/selecao/dificil';
 import {
   type AppMetrics,
@@ -743,12 +744,17 @@ export default function Play({
      depois de ter fechado ao menos uma rodada — nunca no meio de uma rodada nem por cima do resumo
      dela. O host ainda aplica flag, frequência e o teto da sessão. */
   const rodadasFechadas = useRef(0);
+  /* A "sessão boa" da oferta única da v5 é RESULTADO (uma rodada com 80% ou mais), nunca duração (`core/ofertaUnica.ts`). */
+  const rodadaBoaFechada = useRef(false);
   useEffect(() => {
-    if (resultado) rodadasFechadas.current += 1;
+    if (!resultado) return;
+    rodadasFechadas.current += 1;
+    if (rodadaFoiBoa(resultado.items)) rodadaBoaFechada.current = true;
   }, [resultado]);
   useEffect(
     () => () => {
-      if (rodadasFechadas.current > 0) dispararOferta('fim_de_sessao', { origem: 'jogo' });
+      if (rodadasFechadas.current > 0)
+        dispararOferta('fim_de_sessao', { origem: 'jogo', sessaoBoa: rodadaBoaFechada.current });
     },
     [],
   );

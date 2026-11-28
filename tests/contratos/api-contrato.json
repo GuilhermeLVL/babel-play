@@ -26,6 +26,7 @@
     "GET /api/anki/decks/:id/estruturas",
     "GET /api/anki/decks/:id/notas",
     "GET /api/anki/imports/:id",
+    "GET /api/anuncios/premiado/minutos-do-dia",
     "GET /api/audio/loopback/stream",
     "GET /api/audio/loopback/support",
     "GET /api/billing/creditos",

@@ -22,6 +22,7 @@ import {
   FORMATO_DO_ESPACO,
   type FormatoDeAnuncio,
 } from '../src/core/anuncios/politicaDeAnuncio'
+import { _reiniciarComunsDoDia } from '../src/lib/anuncios/comunsDoDia'
 import { prepararDialogoNoJsdom } from './_dialogoNoJsdom'
 
 const DIA = 24 * 60 * 60_000
@@ -109,6 +110,7 @@ async function comDemonstracao() {
 
 beforeAll(prepararDialogoNoJsdom)
 beforeEach(() => {
+  _reiniciarComunsDoDia()
   Object.assign(mundo, {
     venda: [],
     flag: false,
@@ -187,11 +189,11 @@ describe('com um provedor, quem decide é a política', () => {
     expect(screen.getByTestId('anuncio-de-teste').dataset).toMatchObject({ espaco: 'inicio-nativo', formato: 'nativo' })
   })
 
-  it('perfil protegido: o comum o provedor desenha; o premiado, não', () => {
+  it('perfil protegido: nenhum anúncio, nem o comum nem o premiado', () => {
     quemPodeVer()
     Object.assign(mundo, { protegido: true })
     montar()
-    expect(screen.getByTestId('anuncio-de-teste').dataset).toMatchObject({ espaco: 'inicio-nativo', formato: 'nativo' })
+    expect(screen.queryByTestId('anuncio-de-teste')).toBeNull()
     cleanup()
     const { container } = render(<EspacoDeAnuncio espaco="fim-premiado" formato="premiado" />)
     expect(container.innerHTML).toBe('')
@@ -284,6 +286,8 @@ describe('a demonstração (só em desenvolvimento, pela chave local)', () => {
   it('os quinze espaços do protótipo têm desenho, cada um marcado com o próprio `data-ad`', async () => {
     await comDemonstracao()
     for (const espaco of ESPACOS_DE_ANUNCIO) {
+      /* Cada espaço é conferido sozinho: o teto de 2 comuns por dia não entra aqui. */
+      _reiniciarComunsDoDia()
       const { container, unmount } = render(<EspacoDeAnuncio espaco={espaco} formato={FORMATO_DO_ESPACO[espaco]} />)
       const alvo = container.querySelector(`[data-ad="${espaco}"]`) ?? document.querySelector(`[data-ad="${espaco}"]`)
       expect(alvo, espaco).not.toBeNull()
@@ -302,7 +306,8 @@ describe('a demonstração (só em desenvolvimento, pela chave local)', () => {
         <EspacoDeAnuncio espaco="loja-seeds" formato="premiado" />
       </>,
     )
-    expect(document.querySelectorAll('[data-ad]')).toHaveLength(5)
+    /* Dos 3 comuns, só 2 aparecem (teto de 2 por dia, economia de uso); os 2 premiados não contam nesse teto. */
+    expect(document.querySelectorAll('[data-ad]')).toHaveLength(4)
     expect(rede).not.toHaveBeenCalled()
     expect(document.querySelector('script[src], iframe, img, link[href^="http"]')).toBeNull()
   })
@@ -328,7 +333,7 @@ describe('a demonstração (só em desenvolvimento, pela chave local)', () => {
     expect(container.innerHTML).toBe('')
   })
 
-  it('perfil protegido, na demonstração: vê o comum e nunca o premiado', async () => {
+  it('perfil protegido, na demonstração: não vê nenhum anúncio', async () => {
     await comDemonstracao()
     Object.assign(mundo, { protegido: true })
     render(
@@ -338,7 +343,7 @@ describe('a demonstração (só em desenvolvimento, pela chave local)', () => {
         <EspacoDeAnuncio espaco="loja-seeds" formato="premiado" />
       </>,
     )
-    expect(document.querySelector('[data-ad="inicio-nativo"]')).not.toBeNull()
+    expect(document.querySelector('[data-ad="inicio-nativo"]')).toBeNull()
     expect(document.querySelector('[data-ad="fim-premiado"], [data-ad="loja-seeds"]')).toBeNull()
   })
 

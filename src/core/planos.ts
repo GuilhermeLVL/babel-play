@@ -675,7 +675,8 @@ export const PARCEIRO_DIA_DOS_PAGOS = 40;
 /** A fração da `tokensMes` que o parceiro de leitura pode usar no mês (`parceiroTokensMes` = 20% em todo plano). */
 export const FRACAO_DA_COTA_DO_PARCEIRO = 0.2;
 
-export const PLAN_MATRIX: Record<PlanoDeAssinatura, DefinicaoDePlano> = {
+/** A matriz de HOJE (v3/v4): a que vale com `venda_planos_v5` desligada. `PLAN_MATRIX` a lê por trás. */
+const MATRIZ_DE_HOJE: Record<PlanoDeAssinatura, DefinicaoDePlano> = {
   free: {
     rotulo: 'Grátis',
     precoMensalBrl: null,
@@ -1039,6 +1040,103 @@ export const PLAN_MATRIX: Record<PlanoDeAssinatura, DefinicaoDePlano> = {
 };
 
 /**
+ * A MATRIZ v5 (openspec `economia-de-uso`, D8; decisão do dono de 28/11/2026: SEM garantia de legado, porque o app não foi
+ * lançado e não há assinantes). Com `venda_planos_v5` ligada, os ids `essencial`, `plus` e `familia` passam a estas definições
+ * (preço e cotas por nível) e Premium, Ao Vivo e Pro saem da venda. O que a D8 não muda (tokens, chamadas, IA de estudo,
+ * assistente, parceiro, ajustes, uso justo do dia) fica no valor atual de cada id.
+ */
+const NUVEM_POR_NIVEL_V5 = {
+  essencial: { rapida: 18_000, nuance: 0, polimento: 0 },
+  plus: { rapida: 54_000, nuance: 18_000, polimento: 3_600 },
+  familia: { rapida: 54_000, nuance: 14_400, polimento: 3_600 },
+} as const satisfies Record<string, NuvemPorNivel>;
+
+/** Soma dos três níveis: o `sttSegundosMes` (o teto total que o webhook e o `ia:custo` leem). */
+const somaDosNiveis = (n: NuvemPorNivel): number => n.rapida + n.nuance + n.polimento;
+
+/** 2 h de voz natural por mês, a ~15 caracteres por segundo (D8). */
+const VOZ_CARACTERES_MES_V5 = 108_000;
+
+const MATRIZ_V5: Record<PlanoDeAssinatura, DefinicaoDePlano> = {
+  ...MATRIZ_DE_HOJE,
+  premium: { ...MATRIZ_DE_HOJE.premium, encerradoPor: [FLAG_VENDA_PLANOS_V4, FLAG_VENDA_PLANOS_V5] },
+  aovivo: { ...MATRIZ_DE_HOJE.aovivo, encerradoPor: [FLAG_VENDA_PLANOS_V4, FLAG_VENDA_PLANOS_V5] },
+  pro4: { ...MATRIZ_DE_HOJE.pro4, encerradoPor: [FLAG_VENDA_PLANOS_V5] },
+  essencial: {
+    ...MATRIZ_DE_HOJE.essencial,
+    precoMensalBrl: 11.9,
+    precoAnualBrl: 99.9,
+    flagsDeVenda: [FLAG_VENDA_PLANOS_V5],
+    /* Fora o `encerradoPor` da v3/v4: o Essencial v5 é o plano de entrada. Sem nuance (a frase só promete a rápida) e sem voz. */
+    encerradoPor: [],
+    entitlements: { ...MATRIZ_DE_HOJE.essencial.entitlements, traducaoNuance: false },
+    quotas: {
+      ...MATRIZ_DE_HOJE.essencial.quotas,
+      sttSegundosMes: somaDosNiveis(NUVEM_POR_NIVEL_V5.essencial),
+      nuvemPorNivelSegundosMes: NUVEM_POR_NIVEL_V5.essencial,
+    },
+  },
+  plus: {
+    ...MATRIZ_DE_HOJE.plus,
+    precoMensalBrl: 19.9,
+    precoAnualBrl: 189.0,
+    flagsDeVenda: [FLAG_VENDA_PLANOS_V5],
+    quotas: {
+      ...MATRIZ_DE_HOJE.plus.quotas,
+      sttSegundosMes: somaDosNiveis(NUVEM_POR_NIVEL_V5.plus),
+      vozCaracteresMes: VOZ_CARACTERES_MES_V5,
+      nuvemPorNivelSegundosMes: NUVEM_POR_NIVEL_V5.plus,
+    },
+  },
+  familia: {
+    ...MATRIZ_DE_HOJE.familia,
+    precoMensalBrl: 29.9,
+    precoAnualBrl: 279.0,
+    flagsDeVenda: [FLAG_VENDA_PLANOS_V5, FLAG_VENDA_FAMILIA],
+    quotas: {
+      ...MATRIZ_DE_HOJE.familia.quotas,
+      sttSegundosMes: somaDosNiveis(NUVEM_POR_NIVEL_V5.familia),
+      vozCaracteresMes: VOZ_CARACTERES_MES_V5,
+      nuvemPorNivelSegundosMes: NUVEM_POR_NIVEL_V5.familia,
+    },
+  },
+};
+
+let v5Ativa = false;
+
+/**
+ * LIGA OU DESLIGA A MATRIZ v5 NESTE PROCESSO (a flag `venda_planos_v5`, lida no servidor do banco e no cliente do cache de flags).
+ * É global de propósito: a v5 SUBSTITUI os planos de hoje para todo mundo, sem regra de porcentagem ou de plano. Desligada
+ * (o estado de fábrica), `PLAN_MATRIX` responde exatamente como antes da change.
+ */
+export function definirMatrizV5(ligada: boolean): void {
+  v5Ativa = ligada;
+}
+
+/** A definição v5 de um plano, venha a flag ligada ou não (a vitrine e os testes comparam as duas matrizes). */
+export const definicaoDaV5 = (plano: PlanoDeAssinatura): DefinicaoDePlano => MATRIZ_V5[plano];
+
+/** A matriz v5 está valendo neste processo? */
+export const matrizV5Ativa = (): boolean => v5Ativa;
+
+/** A matriz de um estado da flag (as funções que recebem `flagLigada` escolhem por ela, não pelo global). */
+const matrizDe = (v5: boolean): Record<PlanoDeAssinatura, DefinicaoDePlano> => (v5 ? MATRIZ_V5 : MATRIZ_DE_HOJE);
+
+/**
+ * A MATRIZ DE PLANOS: cada entrada é lida da matriz ativa (v5 ou a de hoje) a cada acesso, então quem lê `PLAN_MATRIX[plano]`
+ * (rotulo, preço, cotas, capacidades) acompanha a flag sem mudar uma linha. As chaves são as mesmas nas duas.
+ */
+export const PLAN_MATRIX: Record<PlanoDeAssinatura, DefinicaoDePlano> = Object.defineProperties(
+  {} as Record<PlanoDeAssinatura, DefinicaoDePlano>,
+  Object.fromEntries(
+    (Object.keys(MATRIZ_DE_HOJE) as PlanoDeAssinatura[]).map((plano) => [
+      plano,
+      { enumerable: true, get: () => matrizDe(v5Ativa)[plano] },
+    ]),
+  ),
+);
+
+/**
  * O CONVIDADO (Fase 7 — `openspec/audits/2026-09-25-prontidao/fase7-convidado.md`). NÃO é plano de
  * assinatura — ninguém o compra e nenhuma linha de `subscriptions` o concede —, por isso fica FORA
  * de `PLAN_MATRIX` (e de `PLANOS_DE_ASSINATURA`, do admin e do webhook). É o plano que o servidor
@@ -1179,13 +1277,18 @@ export const FATOR_FATURADO_DO_STT = 1.08;
  *
  * O pool DIÁRIO do alívio (teto somando TODOS os grátis, ≤ 20% do orçamento diário de nuvem) e a
  * reserva de 80% para quem paga estão em `src/core/nuvemDeAlivio.ts`.
+ *
+ * DE 3 h PARA 1 h (openspec `economia-de-uso`, D4/3.4, decisão do dono de 28/11/2026: o app ainda não foi lançado e
+ * não há assinante nem usuário Grátis com a franquia antiga): 3.600 s, 180.000 tokens, 1.400 chamadas e US$ 0,06 por
+ * conta/mês. A conta acima (3 h, US$ 0,13) vale como histórico; o dólar continua sendo o teto de verdade. A nuvem do
+ * Grátis segue atrás de `nuvem_gratuita_alivio` (desligada), então nada muda para ninguém até o dono ligá-la.
  */
 export const FRANQUIA_DE_ALIVIO = {
-  sttSegundosMes: 10_800,
-  tokensMes: 540_000,
-  chamadasMes: 4_000,
+  sttSegundosMes: 3_600,
+  tokensMes: 180_000,
+  chamadasMes: 1_400,
   /** Teto de gasto ESTIMADO por conta no mês, em US$ — o aceite do plano. */
-  tetoUsdMes: 0.13,
+  tetoUsdMes: 0.06,
 } as const;
 
 /**
@@ -1269,13 +1372,14 @@ export const IDADE_MINIMA_DA_CONTA_PARA_NUVEM_30_MS = 30 * 86_400_000;
  * o `concluir` o servidor recusa (409 `cedo_demais`).
  */
 export const DURACAO_MINIMA_DA_EXIBICAO_MS: Readonly<
-  Record<'fim-premiado' | 'ajuda-premiada' | 'tema-24h' | 'nuvem-30' | 'loja-seeds', number>
+  Record<'fim-premiado' | 'ajuda-premiada' | 'tema-24h' | 'nuvem-30' | 'loja-seeds' | 'minutos-20', number>
 > = {
   'fim-premiado': 15_000,
   'ajuda-premiada': 15_000,
   'tema-24h': 15_000,
   'nuvem-30': 15_000,
   'loja-seeds': 15_000,
+  'minutos-20': 15_000,
 };
 
 /**
@@ -1355,9 +1459,9 @@ export const PLANOS_PAGOS: readonly PlanoPago[] = PLANOS_DE_ASSINATURA.filter(eh
  * entra o Plus; a Família e o Pro só com as flags próprias (nunca ligadas na etapa 1: "em breve").
  */
 export function planosAVenda(flagLigada: (chave: string) => boolean): PlanoPago[] {
-  return PLANOS_PAGOS.filter(
-    (p) => PLAN_MATRIX[p].flagsDeVenda.every(flagLigada) && !(PLAN_MATRIX[p].encerradoPor ?? []).some(flagLigada),
-  );
+  /* Com `venda_planos_v5` ligada, a matriz é a v5 (essencial, plus e família novos; o resto encerrado por ela). */
+  const m = matrizDe(flagLigada(FLAG_VENDA_PLANOS_V5));
+  return PLANOS_PAGOS.filter((p) => m[p].flagsDeVenda.every(flagLigada) && !(m[p].encerradoPor ?? []).some(flagLigada));
 }
 
 /** Nenhuma chave de venda ligada: a venda dos planos novos fechada, como nasce. */
@@ -1375,7 +1479,7 @@ export const PLANO_DO_TESTE: PlanoPago = 'premium';
  * concessão. `PLANO_DO_TESTE` fica para os chamadores que não leem flags (valor da v3, o de hoje).
  */
 export function planoDoTeste(flagLigada: (chave: string) => boolean): PlanoPago {
-  return flagLigada(FLAG_VENDA_PLANOS_V4) ? 'plus' : PLANO_DO_TESTE;
+  return flagLigada(FLAG_VENDA_PLANOS_V4) || flagLigada(FLAG_VENDA_PLANOS_V5) ? 'plus' : PLANO_DO_TESTE;
 }
 
 /**
@@ -1384,7 +1488,7 @@ export function planoDoTeste(flagLigada: (chave: string) => boolean): PlanoPago 
  * se o teste um dia for de outro plano, as ofertas continuam apontando para o que se vende primeiro.
  */
 export function planoDeEntrada(flagLigada: (chave: string) => boolean): PlanoPago {
-  return flagLigada(FLAG_VENDA_PLANOS_V4) ? 'plus' : PLANO_DO_TESTE;
+  return flagLigada(FLAG_VENDA_PLANOS_V4) || flagLigada(FLAG_VENDA_PLANOS_V5) ? 'plus' : PLANO_DO_TESTE;
 }
 
 /**
@@ -1393,11 +1497,10 @@ export function planoDeEntrada(flagLigada: (chave: string) => boolean): PlanoPag
  * duas. `null` quando nenhum plano à venda tira os anúncios.
  */
 export function planoSemAnuncios(flagLigada: (chave: string) => boolean): PlanoPago | null {
-  const semAnuncios = planosAVenda(flagLigada).filter((p) => PLAN_MATRIX[p].entitlements.semAnuncios);
+  const m = matrizDe(flagLigada(FLAG_VENDA_PLANOS_V5));
+  const semAnuncios = planosAVenda(flagLigada).filter((p) => m[p].entitlements.semAnuncios);
   if (!semAnuncios.length) return null;
-  return semAnuncios.reduce((a, b) =>
-    (PLAN_MATRIX[b].precoMensalBrl as number) < (PLAN_MATRIX[a].precoMensalBrl as number) ? b : a,
-  );
+  return semAnuncios.reduce((a, b) => ((m[b].precoMensalBrl as number) < (m[a].precoMensalBrl as number) ? b : a));
 }
 
 /**
@@ -1407,6 +1510,14 @@ export function planoSemAnuncios(flagLigada: (chave: string) => boolean): PlanoP
  */
 export function planosEmBreve(aVenda: readonly PlanoPago[]): PlanoPago[] {
   if (!aVenda.includes('plus')) return [];
+  /* Na v5 o Pro não é "em breve" (o Família ocupa o lugar dele); só o plano da v5 que a flag própria ainda não abriu. */
+  if (v5Ativa)
+    return PLANOS_PAGOS.filter(
+      (p) =>
+        PLAN_MATRIX[p].flagsDeVenda.includes(FLAG_VENDA_PLANOS_V5) &&
+        !(PLAN_MATRIX[p].encerradoPor ?? []).includes(FLAG_VENDA_PLANOS_V5) &&
+        !aVenda.includes(p),
+    );
   return PLANOS_PAGOS.filter((p) => PLAN_MATRIX[p].flagsDeVenda.includes(FLAG_VENDA_PLANOS_V4) && !aVenda.includes(p));
 }
 
@@ -1427,6 +1538,13 @@ export function planoPagoMaisBarato(): PlanoPago {
    nunca foi implantado, então este sistema não criou assinatura nesses valores; se o dono tiver
    cobrança MANUAL no Asaas num deles, precisa avisar antes de abrir a venda — o webhook dela cairia
    em "sem plano" (ou, a R$ 39,90, concederia o Ao Vivo). */
+
+/**
+ * O plano que a v5 ENCERROU (Premium, Ao Vivo, Pro) não tem valor cobrável com ela ligada: sem assinantes legados (decisão do
+ * dono, 28/11/2026), cada valor pertence a UM plano, e o R$ 19,90 é só do Plus. Desligada a v5, nada muda.
+ */
+const encerradoPelaV5 = (plano: PlanoDeAssinatura): boolean =>
+  v5Ativa && (PLAN_MATRIX[plano].encerradoPor ?? []).includes(FLAG_VENDA_PLANOS_V5);
 
 /* O provedor devolve o valor em ponto flutuante (19.899999…). Meio centavo, e não um: todo preço é
    um número inteiro de centavos, então o ruído do ponto flutuante fica muito abaixo disso — e um
@@ -1472,6 +1590,7 @@ export function planoPeloPagamento(
   if (parcelas > 1 && parcelas !== PARCELAS_DO_ANUAL) return null;
   const candidatos: Array<{ plano: PlanoDeAssinatura; ciclo: CicloDeCobranca }> = [];
   for (const plano of PLANOS_DE_ASSINATURA) {
+    if (encerradoPelaV5(plano)) continue;
     const { precoMensalBrl: mensal, precoAnualBrl: anual } = PLAN_MATRIX[plano];
     if (parcelas > 1) {
       if (anual === null) continue;
@@ -1507,8 +1626,9 @@ export interface ValorCobravel {
  * só a mensalidade.
  */
 export function valoresCobraveis(plano: PlanoDeAssinatura): ValorCobravel[] {
-  const { precoMensalBrl: mensal, precoAnualBrl: anual } = PLAN_MATRIX[plano];
   const lista: ValorCobravel[] = [];
+  if (encerradoPelaV5(plano)) return lista;
+  const { precoMensalBrl: mensal, precoAnualBrl: anual } = PLAN_MATRIX[plano];
   if (mensal !== null) lista.push({ plano, ciclo: 'mensal', valor: mensal, parcelas: 1, oQue: 'mensalidade' });
   if (anual === null) return lista;
   const { padrao, ultima } = valoresDasParcelas(anual, PARCELAS_DO_ANUAL);
@@ -1537,8 +1657,9 @@ export function precoDoPlano(plano: PlanoDeAssinatura): string | null {
  * seria prometer o que não se vende.
  */
 export function menorPrecoDeAssinatura(flagLigada: (chave: string) => boolean = VENDA_FECHADA): string | null {
+  const m = matrizDe(flagLigada(FLAG_VENDA_PLANOS_V5));
   const precos = planosAVenda(flagLigada)
-    .map((p) => PLAN_MATRIX[p].precoMensalBrl)
+    .map((p) => m[p].precoMensalBrl)
     .filter((v): v is number => typeof v === 'number' && v > 0);
   return precos.length
     ? Math.min(...precos)
@@ -1581,3 +1702,25 @@ export function armazenamentoEmTexto(plano: PlanoDeAssinatura): string {
  * Nasce DESLIGADA e sem regra de plano; nenhuma cota. Desligada, o app fica idêntico ao de antes. Ligar é ato do dono.
  */
 export const FLAG_ESTUDO_REVISAO_V2 = 'estudo_revisao_v2';
+
+/**
+ * A FAMÍLIA (openspec `economia-de-uso`, D6/2.10; flag `venda_familia`, `FLAG_VENDA_FAMILIA`): até 5 pessoas CONTANDO o
+ * responsável, o teto diário de nuvem de cada menor definido pelo responsável (padrão 30 min, de 0 a 120) e o resumo
+ * semanal AGREGADO (números, nunca transcrição). A atividade por dia do menor fica `diasDeAtividadeGuardados` dias.
+ * Nada aqui é lido com `venda_familia` desligada.
+ */
+export const FAMILIA = {
+  maxPessoas: 5,
+  tetoPadraoMin: 30,
+  tetoMinimoMin: 0,
+  tetoMaximoMin: 120,
+  diasDeAtividadeGuardados: 14,
+} as const;
+
+/**
+ * OS ANÚNCIOS DA FASE 2 (D5/3.2 e 3.3): no máximo 2 anúncios COMUNS por dia local por adulto (as regras 6 a 10 da política
+ * continuam valendo). O premiado `minutos-20` (+`MINUTOS_AO_VIVO.premiado.min` min de Ao vivo no aparelho,
+ * `MINUTOS_AO_VIVO.premiado.vezesDia` por dia) soma nos 5 premiados do dia e nos tetos por IP e rede acima.
+ */
+export const LIMITE_DE_COMUNS_POR_DIA = 2;
+export const LIMITE_DE_MINUTOS_20_POR_DIA = MINUTOS_AO_VIVO.premiado.vezesDia;

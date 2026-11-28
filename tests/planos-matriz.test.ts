@@ -113,8 +113,12 @@ describe('a matriz v3', () => {
   it('o menor preço anunciado é o do que se vende: R$ 19,90 com a venda fechada, R$ 9,90 aberta (v4 desligada)', () => {
     expect(menorPrecoDeAssinatura()).toBe('19,90')
     // `() => true` ligaria também a v4, que encerra a venda dos v3 (o Plus passa a ser o menor: R$ 14,90).
-    expect(menorPrecoDeAssinatura((chave) => chave !== FLAG_VENDA_PLANOS_V4)).toBe('9,90')
-    expect(menorPrecoDeAssinatura(() => true)).toBe('14,90')
+    expect(menorPrecoDeAssinatura((chave) => chave !== FLAG_VENDA_PLANOS_V4 && chave !== 'venda_planos_v5')).toBe(
+      '9,90',
+    )
+    expect(menorPrecoDeAssinatura((chave) => chave !== 'venda_planos_v5')).toBe('14,90')
+    // Com a v5 ligada (e só ela decide), o menor é o Essencial v5.
+    expect(menorPrecoDeAssinatura(() => true)).toBe('11,90')
     expect(menorPrecoDeAssinatura((chave) => chave === 'stt_ao_vivo')).toBe('19,90')
   })
 
@@ -270,13 +274,13 @@ describe('a matriz v3', () => {
     }
   })
 
-  it('a nuvem de alívio do Grátis fica como está enquanto os anúncios não existem', async () => {
+  it('a nuvem de alívio do Grátis é a de 1 h (decisão de 28/11/2026; era 3 h)', async () => {
     const { FRANQUIA_DE_ALIVIO } = await import('../src/core/planos')
     expect(FRANQUIA_DE_ALIVIO).toEqual({
-      sttSegundosMes: 10_800,
-      tokensMes: 540_000,
-      chamadasMes: 4_000,
-      tetoUsdMes: 0.13,
+      sttSegundosMes: 3_600,
+      tokensMes: 180_000,
+      chamadasMes: 1_400,
+      tetoUsdMes: 0.06,
     })
     expect(PLAN_MATRIX.free.quotas.sttSegundosMes).toBe(0)
   })

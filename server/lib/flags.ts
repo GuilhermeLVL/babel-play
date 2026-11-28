@@ -38,12 +38,14 @@ import {
   PLANOS_DA_FLAG,
   type RegrasDaFlag,
 } from '../../src/core/flags'
+import { FLAG_VENDA_PLANOS_V5 } from '../../src/core/planos'
 import { flagsRepo, type LinhaDeFlag } from '../db/repositories/flags'
 import { estadoDaAbertura } from './abertura'
 import { authRequired } from './auth'
 import { asUserId, donoLocal } from './authContext'
 import { getPlanForUser } from './entitlements'
 import { log } from './logger'
+import { aplicarMatrizDePlanos, esquecerMatrizDePlanos } from './matrizDePlanos'
 import { FORMATO_DE_IDIOMA, ofertasSchema } from './ofertas'
 import { ehWorker } from './runtime'
 import { versaoDoApp } from './versao'
@@ -151,6 +153,8 @@ export async function definicoesDasFlags(agora = Date.now()): Promise<DefinicaoD
     flagsRepo.listar().then((linhas) => {
       const defs = linhas.map(definicaoDaLinha)
       cache = { em: Date.now(), defs }
+      /* A matriz de planos segue a flag `venda_planos_v5` (`matrizDePlanos.ts`). */
+      aplicarMatrizDePlanos(defs.some((d) => d.chave === FLAG_VENDA_PLANOS_V5 && d.habilitada))
       return defs
     })
   if (ehWorker()) return carregar()
@@ -164,6 +168,7 @@ export async function definicoesDasFlags(agora = Date.now()): Promise<DefinicaoD
 /** Esquece o cache — a próxima leitura vai ao banco. Chamado em toda escrita. */
 export function invalidarCacheDeFlags(): void {
   cache = null
+  esquecerMatrizDePlanos()
 }
 
 // ───────────────────────────── contexto e avaliação ─────────────────────────────

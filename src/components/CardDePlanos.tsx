@@ -1,7 +1,7 @@
 import { Sparkles, X } from 'lucide-react';
 import { useState } from 'react';
 
-import { FLAG_VENDA_PLANOS_V4, menorPrecoDeAssinatura } from '../core/planos';
+import { FLAG_VENDA_PLANOS_V4, FLAG_VENDA_PLANOS_V5, menorPrecoDeAssinatura } from '../core/planos';
 import { getEntitlements } from '../lib/entitlements';
 import { useFlag } from '../lib/flags';
 import { t } from '../lib/i18n';
@@ -59,8 +59,11 @@ export default function CardDePlanos({ onVerPlanos }: { onVerPlanos: () => void 
      E ANTES de as flags chegarem não há preço: logo depois de entrar o Início mostrava "a partir de R$ 19,90"
      e trocava para R$ 14,90 quando elas chegavam. Sem saber, o convite fala dos planos sem número. */
   const v4 = useFlag(FLAG_VENDA_PLANOS_V4);
+  const v5 = useFlag(FLAG_VENDA_PLANOS_V5);
   const conhecidas = useFlagsConhecidas();
-  const precoDaMatriz = menorPrecoDeAssinatura((chave) => chave === FLAG_VENDA_PLANOS_V4 && v4);
+  const precoDaMatriz = menorPrecoDeAssinatura(
+    (chave) => (chave === FLAG_VENDA_PLANOS_V4 && v4) || (chave === FLAG_VENDA_PLANOS_V5 && v5),
+  );
   const preco = conhecidas ? precoDaMatriz : null;
   /* Quota de armazenamento estourando (>90%) é o momento em que o upgrade deixa de ser anúncio e
      vira solução — o card fala do problema real mesmo para quem dispensou o anúncio comum. Mas a

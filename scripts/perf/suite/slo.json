@@ -39,7 +39,7 @@
     "comentario": "orçamento de tamanho por usuário pesado em Postgres (openspec modelo-do-aluno-e-dados 2.4b). Medido em 28/11/2026 por scripts/perf/escala/tamanho-por-usuario.mjs (migrações PG reais no PGlite, usuário 'u-p' do semeador: 3.000 cartões, 1.000 revisões, 1.000 exercícios, 20 sessões x 100 falas, com índices e TOAST): 6.437 KB; teto = o medido + 10%. Maiores: vocab_cards 2,3 MB, vocab_occurrences 1,7 MB, versoes_de_dados 0,8 MB. O medido anterior (3,9 MB, SQLite) não vale mais em PG. Agregados e estado por item ainda não entram: o semeador não os deriva."
   },
   "frontend": {
-    "jsInicialGzipMaxKB": 184,
+    "jsInicialGzipMaxKB": 186,
     "cssInicialGzipMaxKB": 55,
     "proibidosNoDist": ["prototipo-*.html", "lucide.min.js"],
     "appMobile": {
@@ -49,6 +49,6 @@
       "medicao": "Lighthouse mobile com --throttling-method=devtools (4G lento: 1,6 Mbps, RTT 150 ms, CPU 4x), mediana de 3 corridas, visitante sem sessão",
       "comentario": "carga-rapida-no-celular (17/11/2026): a auditoria mediu LCP de 7442 ms e 555 KB de JS em produção. Medido no build local servido como o Worker (scripts/perf/app-no-worker-local.mjs). Cobrado por scripts/perf/frontend.mjs --cobrar-app e pelo harness local; não bloqueia PR (workflow lighthouse, manual)"
     },
-    "comentario": "teto = o medido + 10% (gzip nível 6, o do servidor). JS: 195,2 KB na Fase 4 → 215; 163,3 KB depois da auditoria de performance do frontend de 26/09/2026 (servidor em memória sob demanda, núcleo sem efeito colateral) → 180; 180,06 KB com o acesso sem conta v2 (porta, livros, atalho do site; 21/11/2026, o atalho `?entrar=` já sob demanda) → 181; 182,3 KB com a onda 3 do backlog (flags novas em `planos.ts`, armazém do áudio do cartão e medidor da conversa virtual na captura; 25/11/2026) → 184. CSS 49,5 KB → 55. scripts/perf/orcamento-bundle.mjs cobra no job `carga`"
+    "comentario": "teto = o medido + 10% (gzip nível 6, o do servidor). JS: 195,2 KB na Fase 4 → 215; 163,3 KB depois da auditoria de performance do frontend de 26/09/2026 (servidor em memória sob demanda, núcleo sem efeito colateral) → 180; 180,06 KB com o acesso sem conta v2 (porta, livros, atalho do site; 21/11/2026, o atalho `?entrar=` já sob demanda) → 181; 182,3 KB com a onda 3 do backlog (flags novas em `planos.ts`, armazém do áudio do cartão e medidor da conversa virtual na captura; 25/11/2026) → 184; 184,4 KB com a economia de uso, fases 1 e 2 (a matriz v5 e as regras de planos em `planos.ts`, que o app inicial importa; o resto das telas novas está em chunk sob demanda; 28/11/2026) → 186. CSS 49,5 KB → 55. scripts/perf/orcamento-bundle.mjs cobra no job `carga`"
   }
 }

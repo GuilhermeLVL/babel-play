@@ -8,7 +8,13 @@
  * 0,8 KB gzip de um orçamento que o funil deixou com 0,1 KB de folga (30/09/2026). A matriz
  * (`core/planos`) já está no arranque, pelos entitlements: daqui só se usa a régua dela.
  */
-import { FLAG_VENDA_PLANOS_V4, normalizarPlano, type PlanoDeAssinatura, planosAVenda } from '../core/planos';
+import {
+  FLAG_VENDA_PLANOS_V4,
+  FLAG_VENDA_PLANOS_V5,
+  normalizarPlano,
+  type PlanoDeAssinatura,
+  planosAVenda,
+} from '../core/planos';
 
 export const CHAVE_DO_PLANO_DO_CHECKOUT = 'babel.checkout.plano';
 
@@ -24,6 +30,7 @@ export function lembrarPlanoDoCheckout(plano: string | undefined): void {
   const vendaveis: PlanoDeAssinatura[] = [
     ...planosAVenda(() => false),
     ...planosAVenda((chave) => chave === FLAG_VENDA_PLANOS_V4),
+    ...planosAVenda((chave) => chave === FLAG_VENDA_PLANOS_V5 || chave === 'venda_familia'),
   ];
   if (!pago || !vendaveis.includes(pago)) return;
   try {

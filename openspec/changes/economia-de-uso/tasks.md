@@ -5,7 +5,7 @@
 > pela skill `copy-br-etica`; `npm run i18n` só no PR de fechamento de cada fase. Migrações RENUMERADAS em 28/11 (a `main` já ia até PG
 > 0053 e SQLite 0092; a spec citava PG 0049 a 0056 e SQLite 0088 a 0095): as sete flags em PG 0054 a 0060 e SQLite 0093 a 0099, nesta
 > ordem: medicao_de_uso, venda_planos_v5, minutos_ao_vivo, ganhos_por_estudo, premiado_minutos, legendas_prontas_na_nuvem,
-> creditos_de_uso; as tabelas da medição em PG 0061 (só Postgres); `garantia_de_legado` (2.2) reservada para PG 0062 e SQLite 0100.
+> creditos_de_uso; as tabelas da medição em PG 0061 (só Postgres); `garantia_de_legado` (2.2) foi CANCELADA em 28/11 (sem assinantes, ver D9).
 > Conferir no `pre-envio` se outra frente já as tomou.
 
 ## 0. Contrato e decisões (1 PR pequeno, antes das fases)

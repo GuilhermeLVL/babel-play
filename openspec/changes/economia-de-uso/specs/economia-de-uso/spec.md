@@ -47,52 +47,40 @@ O Pro MUST NOT aparecer nem como "em breve".
 - **WHEN** roda `npm run ia:custo` com as misturas de 3%, 8% e 15% de pagantes v5
 - **THEN** a margem no pior caso é ≥ 0 em todas, e nenhum plano v5 (mensal ou anual) tem custo variável com a cota cheia acima da receita líquida
 
-### Requirement: Ninguém que já assina perde nada
+### Requirement: Os planos v5 substituem os atuais
 
-Toda assinatura ativa quando `venda_planos_v5` for ligada SHALL receber `garantia_de_legado` com a definição antiga congelada e MUST manter
-o preço e cada cota e capacidade que tinha, enquanto a assinatura seguir sem troca de plano. Essa conta SHALL ganhar também, sem custo, o
-Ao vivo no aparelho sem teto, o modo leve e os avisos. A troca para um plano v5 SHALL ser sem multa e SHALL avisar, antes de confirmar, o que
-muda.
+Decisão do dono (28/11/2026): o app não foi lançado e não há assinantes, então não há garantia de legado. Com `venda_planos_v5` ligada, os ids
+`essencial`, `plus` e `familia` SHALL ter a definição v5 (preço e cotas da D8), e Premium, Ao Vivo e Pro SHALL sair da venda. Com a flag
+desligada, a matriz MUST ser a de hoje, campo a campo. A flag SHALL valer para todos (sem regra de porcentagem ou de plano).
 
-#### Scenario: Premium renova
+#### Scenario: Flag desligada
 
-- **WHEN** uma conta com `garantia_de_legado = 'premium'` paga R$ 19,90 na renovação
-- **THEN** o webhook concede `premium` com 20 h de nuvem em qualquer nível e 150 mil caracteres de voz, como antes
+- **WHEN** `venda_planos_v5` está desligada
+- **THEN** `PLAN_MATRIX` e `planosAVenda` respondem como antes desta change
 
-#### Scenario: Plus v4 renova
+#### Scenario: Flag ligada
 
-- **WHEN** uma conta com `garantia_de_legado = 'plus_v4'` paga R$ 14,90
-- **THEN** o webhook concede o Plus com as cotas da v4 (8 h, voz de 150 mil caracteres) e nenhum valor muda
-
-#### Scenario: Nenhuma cota encolhe
-
-- **WHEN** um teste compara, para cada plano legado, cada campo de `QuotasDoPlano` e de `EntitlementsDoPlano` da definição efetiva contra a antiga
-- **THEN** nenhum número é menor e nenhuma capacidade passa de `true` para `false`
-
-#### Scenario: Troca para o v5
-
-- **WHEN** a pessoa com garantia escolhe trocar para o Plus v5
-- **THEN** a tela mostra lado a lado o que tem hoje e o que terá, sem multa; depois de confirmar, a garantia é encerrada
+- **WHEN** `venda_planos_v5` está ligada
+- **THEN** `PLAN_MATRIX.essencial`, `.plus` e `.familia` têm os preços e as cotas da D8, e `planosAVenda` devolve só os três
 
 #### Scenario: Assinatura termina
 
-- **WHEN** uma assinatura (legada ou v5) termina
+- **WHEN** uma assinatura termina
 - **THEN** a conta volta ao Grátis com cartões, histórico, Seeds, itens e créditos comprados intactos
 
 ### Requirement: Um valor, um plano
 
-O webhook SHALL identificar o plano pelo valor pago, incluindo os valores legados. As únicas colisões permitidas SHALL ser R$ 19,90 (Premium
-legado e Plus v5, resolvida pela garantia gravada da conta) e R$ 12,49 (já existente). A intenção gravada MUST NOT conceder um plano que
-não está à venda a uma conta sem a garantia correspondente.
+O webhook SHALL identificar o plano pelo valor pago, e cada valor cobrável da matriz ativa SHALL pertencer a um único plano. Com a v5 ligada, o plano
+encerrado pela v5 (Premium, Ao Vivo) MUST NOT ter valor cobrável. A intenção gravada MUST NOT conceder um plano que não está à venda.
 
 #### Scenario: Plus novo a R$ 19,90
 
-- **WHEN** uma conta sem garantia paga R$ 19,90
+- **WHEN** uma conta paga R$ 19,90 com a v5 ligada
 - **THEN** recebe `plus` v5, mesmo que a intenção gravada diga `premium`
 
 #### Scenario: Colisão nova
 
-- **WHEN** alguém acrescenta um preço ou pacote que casa com outro valor cobrável fora da lista de colisões permitidas
+- **WHEN** alguém acrescenta um preço ou pacote que casa com outro valor cobrável da matriz v5
 - **THEN** `tests/planos-matriz.test.ts` falha
 
 ### Requirement: Teto diário do Ao vivo no aparelho

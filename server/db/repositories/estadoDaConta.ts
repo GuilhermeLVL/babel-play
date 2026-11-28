@@ -35,6 +35,27 @@ export const estadoDaContaRepo = {
     return afetadas(r) > 0
   },
 
+  /** A permissão de gastar créditos de uso (economia-de-uso, 2.8): `null` = nunca perguntada. */
+  async permissaoDeCreditos(userId: UserId): Promise<boolean | null> {
+    const rows = await db
+      .select({ v: estadoDaConta.permiteCreditosDeUso })
+      .from(estadoDaConta)
+      .where(eq(estadoDaConta.userId, userId))
+      .limit(1)
+    const v = rows[0]?.v
+    return v === null || v === undefined ? null : Number(v) === 1
+  },
+
+  /** Grava a resposta (sim ou não); a pessoa muda quando quiser, em Ajustes. */
+  async gravarPermissaoDeCreditos(userId: UserId, permite: boolean, agora: number): Promise<void> {
+    await db.execute(sql`
+      INSERT INTO ${estadoDaConta} (user_id, permite_creditos_de_uso, atualizado_em)
+      VALUES (${userId}, ${permite ? 1 : 0}, ${agora})
+      ON CONFLICT (user_id) DO UPDATE SET permite_creditos_de_uso = excluded.permite_creditos_de_uso,
+        atualizado_em = excluded.atualizado_em
+    `)
+  },
+
   /** Marca o aviso do reembolso como entregue — UMA vez por conta. `true` só para quem marcou. */
   async marcarAvisoDeReembolso(userId: UserId, agora: number): Promise<boolean> {
     const r = await db.execute(sql`

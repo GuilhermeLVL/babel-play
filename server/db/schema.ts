@@ -1179,8 +1179,37 @@ export const estadoDaConta = pgTable('estado_da_conta', {
   fuso: text('fuso'),
   fusoDesde: bigint('fuso_desde', { mode: 'number' }),
   avisoReembolsoEm: bigint('aviso_reembolso_em', { mode: 'number' }),
+  /**
+   * A PERMISSÃO DE GASTAR CRÉDITOS DE USO quando a franquia da nuvem acaba (economia-de-uso, 2.8; migração 0064). `null` = nunca
+   * perguntada; 1 = permitiu; 0 = recusou. Só o servidor decide o que ela vale; pedida UMA vez e mudável em Ajustes.
+   */
+  permiteCreditosDeUso: bigint('permite_creditos_de_uso', { mode: 'number' }),
   atualizadoEm: bigint('atualizado_em', { mode: 'number' }).notNull(),
 })
+
+/**
+ * O RAZÃO DOS GANHOS DE AO VIVO POR ESTUDO (economia-de-uso, 2.7; migração 0064). Um evento por ganho (`ganho_id` estável:
+ * `meta:<dia>`, `rodada:<roundId>`, `revisoes:<dia>:<k>`), idempotente por conta: o reenvio não credita de novo. O saldo do dia
+ * é a soma dos eventos do `dia` (no fuso gravado da conta), nunca um campo mutável. É dado do titular (`user_id`). Só RESULTADO
+ * entra aqui: nenhuma coluna guarda duração, tempo de tela ou presença (Decreto 12.880/2026, art. 9º).
+ */
+export const ganhosDeMinutos = pgTable(
+  'ganhos_de_minutos',
+  {
+    id: text('id').primaryKey(),
+    ...meta,
+    ganhoId: text('ganho_id').notNull(),
+    dia: text('dia').notNull(),
+    tipo: text('tipo').notNull(),
+    minutos: bigint('minutos', { mode: 'number' }).notNull(),
+  },
+  (t) => [
+    uniqueIndex('uq_ganhos_de_minutos_user_ganho')
+      .on(t.userId, t.ganhoId)
+      .where(sql`${t.deletedAt} is null`),
+    index('idx_ganhos_de_minutos_user_dia').on(t.userId, t.dia),
+  ],
+)
 
 export const convidados = pgTable(
   'convidados',

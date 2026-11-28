@@ -62,7 +62,7 @@ export const METRIC_ALIVIO_GASTO_MICRO_USD = 'alivio_gasto_micro_usd'
 /** Chave (coluna `user_id`) do pool diário do alívio — soma de todas as contas. */
 export const CHAVE_POOL_DO_ALIVIO = 'pool-alivio'
 /** O pool usa o mesmo nome de métrica do pool gratuito (`convidado.ts`): gasto em microdólares por dia. */
-const METRIC_GASTO_DO_POOL = 'gasto_micro_usd'
+export const METRIC_GASTO_DO_POOL = 'gasto_micro_usd'
 
 const DIA_MS = 86_400_000
 const micro = (usd: number): number => Math.max(0, Math.round(usd * 1_000_000))

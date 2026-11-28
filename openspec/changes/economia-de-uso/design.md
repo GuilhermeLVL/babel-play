@@ -158,42 +158,35 @@ Tokens, chamadas, IA de estudo, assistente, parceiro e ajustes de nível ficam n
 de 2 h/dia) também. Voz: 2 h ≈ 108 mil caracteres (~15 por segundo), US$ 0,43 no teto de US$ 4 por milhão. Depois do teto, a voz do
 aparelho lê, sem parar. O `pro4` sai de `planosEmBreve` (o Família ocupa o lugar dele). O `aovivo` segue com `encerradoPor`.
 
-`venda_planos_v5` encerra a venda da v3 e da v4 (`encerradoPor`) e abre só o mensal. O anual aparece só com `ANUAL_ENABLED`, depois do
+`venda_planos_v5` encerra a venda da v3, da v4 e do Premium (`encerradoPor`) e abre só o mensal. O anual aparece só com `ANUAL_ENABLED`, depois do
 parecer. A frase de cada plano é montada a partir do que está ligado: o Plus não promete voz natural com `voz_natural` desligada, nem
 créditos com `creditos_de_uso` desligada.
 
-## D9. Migração dos planos atuais: ninguém perde nada
+## D9. Planos atuais: SEM garantia de legado (decisão do dono, 28/11/2026)
 
-Garantia de legado: uma coluna nova `garantia_de_legado` na assinatura (reservada: PG 0062 / SQLite 0100), preenchida na migração para toda
-assinatura ATIVA com a definição antiga congelada (`DEFINICOES_LEGADAS` em `planos.ts`). A garantia vale enquanto a assinatura seguir sem
-troca de plano. A conta fica no preço antigo e com as cotas antigas. Ganha do v5 só o que custa zero: Ao vivo no aparelho sem teto,
-modo leve, avisos neutros e ordem de consumo. Pode trocar para um v5 quando quiser: a troca é a de hoje (`troca_de_plano`), sem multa,
-e encerra a garantia, com aviso claro antes de confirmar.
+O app ainda não foi lançado e não há assinantes: só uma assinatura de teste do dono, cancelada. A versão anterior desta seção previa uma
+coluna `garantia_de_legado` com a definição antiga congelada; ela SAIU (tarefa 2.2 cancelada, PG 0062 e SQLite 0100 não são usadas).
 
-| Plano hoje   | Preço que segue      | Situação na produção                     | Com o v5                                                                                                                        |
-| ------------ | -------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Premium      | R$ 19,90 / R$ 149,90 | o único à venda; 1 assinatura, cancelada | garantia `premium`: 20 h em qualquer nível, voz de 150 mil caracteres, mesmo preço. Sai da venda quando `venda_planos_v5` ligar |
-| Plus v4      | R$ 14,90 / R$ 149,00 | atrás de `venda_planos_v4` (desligada)   | garantia `plus_v4`: 8 h, voz de 150 mil caracteres, R$ 14,90. O id `plus` passa à definição v5                                  |
-| Essencial v3 | R$ 9,90 / R$ 79,90   | encerrado pela v4                        | garantia `essencial_v3`: 5 h com nuance, R$ 9,90. O id `essencial` passa à definição v5                                         |
-| Ao Vivo      | R$ 39,90             | nunca vendido                            | garantia `aovivo`, se existir alguma assinatura; segue fechado                                                                  |
-| Família v4   | R$ 24,90 / R$ 249    | em breve, nunca vendido                  | garantia `familia_v4`, se existir; o id `familia` passa a R$ 29,90                                                              |
-| Pro          | R$ 34,90 / R$ 349    | em breve, nunca vendido                  | garantia `pro4`, se existir; sai do roteiro                                                                                     |
-
-Créditos comprados, cartões, histórico, Seeds e itens da loja nunca dependem do plano. Assinatura que termina volta ao Grátis sem perder
-nada disso.
+- Os planos v5 SUBSTITUEM os atuais quando `venda_planos_v5` ligar: os ids `essencial`, `plus` e `familia` passam à definição da D8 (preço e
+  cotas). Com a flag desligada, a matriz é a de hoje, campo a campo.
+- Premium, Ao Vivo e Pro saem da venda (`encerradoPor`) e da tela; o `pro4` sai de `planosEmBreve`.
+- A troca é global: `definirMatrizV5` (em `planos.ts`) liga a matriz v5 a partir da flag, lida do banco no servidor e do cache no cliente.
+  A flag NÃO deve ter regra de porcentagem ou de plano (ela vale para todo mundo); o `docs/flags.md` registra isso.
+- Créditos comprados, cartões, histórico, Seeds e itens da loja nunca dependem do plano. Assinatura que termina volta ao Grátis sem perder nada disso.
+- Se um dia houver assinante antes do lançamento da v5, a decisão volta ao dono: a garantia precisaria ser reaberta.
 
 ## D10. Cobrança: um valor, um plano
 
-`valoresCobraveis` passa a listar também os valores legados (`VALORES_LEGADOS`, mapeados para o id e a garantia). Conferido:
+Sem assinantes legados, `valoresCobraveis` e `planoPeloPagamento` olham só a matriz ativa. Com a v5 ligada, o plano que a v5 encerra
+(Premium, Ao Vivo) NÃO tem valor cobrável, então não há colisão de R$ 19,90 nem de R$ 12,49: cada valor pertence a um plano.
 
-| Valor                                                                | Quem cobra                                            | Resolução                                                                                                                                                 |
-| -------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R$ 19,90 mensal                                                      | Premium legado e Plus v5                              | concede `premium` só se a conta tem `garantia_de_legado = 'premium'`; senão `plus`. A intenção não decide, porque `POST /assinar` só aceita plano à venda |
-| R$ 12,49 (parcela)                                                   | Premium anual e Plus v4 anual (colisão que já existe) | o `preferido` de hoje, restrito às garantias da conta                                                                                                     |
-| R$ 11,90; 99,90 (8,32 / 8,38); 189,00 (15,75); 29,90; 279,00 (23,25) | só v5                                                 | sem colisão com nenhum valor legado nem parcela                                                                                                           |
-| R$ 6,90; 14,90; 29,90 de crédito                                     | pedido de crédito                                     | nunca passa por `planoPeloPagamento` (D7)                                                                                                                 |
+| Valor                                                               | Quem cobra        | Resolução                                                                                                                      |
+| ------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| R$ 11,90; 99,90 (8,32 / 8,38); 19,90; 189,00 (15,75); 29,90; 279,00 | só v5             | um plano cada; o `preferido` nunca decide                                                                                      |
+| R$ 6,90; 14,90; 29,90 de crédito                                    | pedido de crédito | nunca passa por `planoPeloPagamento` (D7); 14,90 e 29,90 coincidem com mensalidade de propósito, a identificação é pelo pedido |
 
-O `tests/planos-matriz.test.ts` ganha a lista de colisões PERMITIDAS (só as duas acima). Qualquer outra faz o teste falhar.
+O `tests/planos-matriz.test.ts` falha para qualquer colisão entre valores cobráveis da matriz v5 (a lista de colisões permitidas da v4,
+R$ 12,49, só vale com a v5 desligada). A assinatura de teste antiga e cancelada do dono não importa.
 
 ## D11. Textos de UI (revisados pela skill `copy-br-etica`)
 
@@ -214,7 +207,6 @@ sessão boa, e só uma vez; recusada, não volta por 30 dias.
 | Pacote de créditos       | "60 créditos por R$ 6,90. Cada crédito vale 1 min de tradução na nuvem ou 10 min a mais de Ao vivo no dia. Não vencem. Se não usar, devolvemos em até 7 dias."                                                                  | (não aparece)                                                                                                               |
 | Oferta (uma vez)         | "Gostou da sessão? Com o Essencial, por R$ 11,90 por mês, o Ao vivo não tem limite e não aparece anúncio. Cancele quando quiser, em dois toques."                                                                               | (não aparece)                                                                                                               |
 | Anual (com parecer)      | "Plus por R$ 189 no ano: pague uma vez e economize cerca de 20%." (Essencial ~30%, Família ~22%)                                                                                                                                | (não aparece)                                                                                                               |
-| Legado                   | "Seu Premium continua como está: mesmo preço, R$ 19,90, e as mesmas horas. Se um dia quiser trocar de plano, a troca é sem multa."                                                                                              | (não aparece)                                                                                                               |
 | Assinatura terminou      | "Sua assinatura terminou. Seus cartões, histórico e créditos continuam aqui."                                                                                                                                                   | (não aparece)                                                                                                               |
 | Resumo da Família        | "Resumo da semana de Ana: 3 h de Ao vivo, 120 revisões, 2 metas do dia. Não guardamos o que foi dito nem o que foi assistido."                                                                                                  | (vai ao responsável)                                                                                                        |
 
@@ -235,7 +227,7 @@ As datas e os números vêm da conta (fuso gravado). O português é a chave do 
 
 Com os números medidos, `scripts/economia/simular.mjs` (com `candidatas/H.json`) roda de novo. Se o lucro pessimista com 10 mil usuários ficar abaixo de 0, a fase
 seguinte não abre. As alavancas, em ordem: (1) pool do alívio menor; (2) franquia do aparelho fraco de 1 h para 45 min; (3) preço do
-Família. Nunca cortar a cota de quem já assina.
+Família. Depois do lançamento, nunca cortar a cota de quem já assina.
 
 ## Regra de publicação da medição (revisão de privacidade de 28/11)
 

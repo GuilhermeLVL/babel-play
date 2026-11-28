@@ -18,6 +18,12 @@ import { AMOSTRA_DE_IA, PLAN_MATRIX, type PlanoDeAssinatura } from '../../src/co
 export const CAMBIO_BRL_POR_USD = 5.6;
 /** Pior custo da hora de legenda na nuvem, em R$ (spec dos planos v4). */
 export const PIOR_CUSTO_BRL_POR_HORA_DE_NUVEM = 0.65;
+/**
+ * O pior custo do MINUTO de nuvem POR NÍVEL da tradução (planos v5, `openspec/changes/economia-de-uso/design.md`, "Contexto"),
+ * em R$: rápida, nuance e polimento. Vale para o plano que separa a nuvem por nível (`nuvemPorNivelSegundosMes`); os demais
+ * seguem o R$ 0,65 por hora.
+ */
+export const PIOR_CUSTO_BRL_POR_MINUTO_POR_NIVEL = { rapida: 0.00542, nuance: 0.00758, polimento: 0.01288 } as const;
 /** Tokens da cota de IA de texto: R$ por milhão. Calibrado no Plus da spec (2 M tokens ≈ R$ 2,80). */
 export const CUSTO_BRL_POR_MILHAO_DE_TOKENS = 1.4;
 /** A voz `basica` (o Kokoro pelo OpenRouter) no PIOR endpoint de retenção zero: o OpenRouter não aceita `order` na voz. */
@@ -47,7 +53,14 @@ export interface CustoDoPlano {
 export function custoDoPlanoNoPiorCaso(plano: PlanoDeAssinatura): CustoDoPlano {
   const q = PLAN_MATRIX[plano].quotas;
   const horasDeNuvem = ((q.sttSegundosMes ?? 0) + (q.sttAoVivoSegundosMes ?? 0)) / 3600;
-  const nuvemBrl = horasDeNuvem * PIOR_CUSTO_BRL_POR_HORA_DE_NUVEM;
+  const porNivel = q.nuvemPorNivelSegundosMes;
+  const nuvemBrl = porNivel
+    ? (porNivel.rapida * PIOR_CUSTO_BRL_POR_MINUTO_POR_NIVEL.rapida +
+        porNivel.nuance * PIOR_CUSTO_BRL_POR_MINUTO_POR_NIVEL.nuance +
+        porNivel.polimento * PIOR_CUSTO_BRL_POR_MINUTO_POR_NIVEL.polimento) /
+        60 +
+      ((q.sttAoVivoSegundosMes ?? 0) / 3600) * PIOR_CUSTO_BRL_POR_HORA_DE_NUVEM
+    : horasDeNuvem * PIOR_CUSTO_BRL_POR_HORA_DE_NUVEM;
   const iaDeTextoBrl = ((q.tokensMes ?? 0) / 1_000_000) * CUSTO_BRL_POR_MILHAO_DE_TOKENS;
   const vozBrl = ((q.vozCaracteresMes ?? 0) / 1_000_000) * USD_POR_MILHAO_DE_CARACTERES_DE_VOZ * CAMBIO_BRL_POR_USD;
   const extraBrl = EXTRA_DO_TUTOR_POR_VOZ_BRL[plano] ?? 0;

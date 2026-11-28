@@ -97,42 +97,36 @@ describe('podeMostrar — a tabela das negativas (uma mudança por linha)', () =
   })
 })
 
-/* Decisão do dono (25/10/2026, spec `2026-10-25-site-publico-seo-e-anuncios.md`, Tarefa 3): a regra antiga
-   "perfil protegido → nada" virou "perfil protegido → anúncio comum sim, premiado nunca". */
-describe('podeMostrar — o perfil protegido (menor, idade não declarada, sem conta)', () => {
-  it('vê o anúncio COMUM (nativo, âncora, faixa) e o intersticial, com as regras de todo mundo', () => {
-    expect(podeMostrar(pedido({ perfilProtegido: true }))).toEqual({ pode: true, motivo: 'pode' })
-    expect(podeMostrar(pedido({ perfilProtegido: true, espaco: 'ancora' }))).toEqual({ pode: true, motivo: 'pode' })
-    expect(podeMostrar(intersticial({ perfilProtegido: true }))).toEqual({ pode: true, motivo: 'pode' })
+/* Regra 5 (openspec `economia-de-uso`, D5 e tarefa 3.1, 28/11/2026): o perfil protegido (menor, idade não declarada ou não
+   conferida, sem conta) NÃO vê nenhum anúncio. A decisão de 25/10/2026 ("anúncio comum sim, premiado nunca") foi substituída. */
+describe('podeMostrar — o perfil protegido (menor, idade não declarada ou não conferida, sem conta)', () => {
+  it('não vê NENHUM formato: nativo, âncora, faixa, intersticial nem premiado, em nenhum espaço', () => {
+    const negado = { pode: false, motivo: 'perfil_protegido' }
+    for (const espaco of ESPACOS_DE_ANUNCIO) {
+      const formato = FORMATO_DO_ESPACO[espaco]
+      expect(podeMostrar(pedido({ perfilProtegido: true, espaco, formato })), espaco).toEqual(negado)
+    }
+    expect(podeMostrar(pedido({ perfilProtegido: true }))).toEqual(negado)
+    expect(podeMostrar(intersticial({ perfilProtegido: true }))).toEqual(negado)
   })
 
-  it('NUNCA vê o premiado ("assista e ganhe" é só para adultos), em nenhum dos espaços premiados', () => {
-    for (const espaco of ESPACOS_DE_ANUNCIO.filter((e) => FORMATO_DO_ESPACO[e] === 'premiado'))
-      expect(podeMostrar(premiado({ espaco, perfilProtegido: true })), espaco).toEqual({
-        pode: false,
-        motivo: 'premiado_so_para_adultos',
-      })
+  it('o adulto continua vendo, com as regras de sempre', () => {
+    expect(podeMostrar(pedido({ perfilProtegido: false }))).toEqual({ pode: true, motivo: 'pode' })
+    expect(podeMostrar(premiado({ perfilProtegido: false }))).toEqual({ pode: true, motivo: 'pode' })
   })
 
-  it('o premiado do protegido é negado antes do consentimento (não se pede consentimento por ele)', () => {
-    expect(podeMostrar(premiado({ perfilProtegido: true, consentimento: false })).motivo).toBe(
-      'premiado_so_para_adultos',
-    )
+  it('a regra do perfil vem antes do consentimento (não se pede consentimento ao perfil protegido)', () => {
+    expect(podeMostrar(pedido({ perfilProtegido: true, consentimento: false })).motivo).toBe('perfil_protegido')
+    expect(podeMostrar(premiado({ perfilProtegido: true, consentimento: false })).motivo).toBe('perfil_protegido')
+    expect(podeMostrar(pedido({ perfilProtegido: true, contaCriadaEm: null })).motivo).toBe('perfil_protegido')
   })
 
-  it('as outras regras continuam valendo para o protegido: consentimento, conta nova, plano, tela ocupada', () => {
-    expect(podeMostrar(pedido({ perfilProtegido: true, consentimento: false })).motivo).toBe('sem_consentimento')
-    expect(podeMostrar(pedido({ perfilProtegido: true, contaCriadaEm: null })).motivo).toBe('conta_nova')
+  it('a flag, a lista fechada, a edição estática e o plano vêm antes e seguem valendo', () => {
+    expect(podeMostrar(pedido({ perfilProtegido: true, flagLigada: false })).motivo).toBe('flag_desligada')
+    expect(podeMostrar(pedido({ perfilProtegido: true, espaco: 'nada' })).motivo).toBe('espaco_desconhecido')
+    expect(podeMostrar(pedido({ perfilProtegido: true, edicaoEstatica: true })).motivo).toBe('edicao_estatica')
     expect(podeMostrar(pedido({ perfilProtegido: true, semAnuncios: true })).motivo).toBe('sem_anuncios_no_plano')
     expect(podeMostrar(pedido({ perfilProtegido: true, emTeste: true })).motivo).toBe('em_teste')
-    expect(
-      podeMostrar(
-        pedido({
-          perfilProtegido: true,
-          tela: { capturaAtiva: true, interpreteAberto: false, rodadaEmAndamento: false },
-        }),
-      ).motivo,
-    ).toBe('captura_ativa')
   })
 })
 
@@ -254,10 +248,8 @@ describe('podeMostrar — a ordem (a flag vem antes de tudo)', () => {
     ).toBe('flag_desligada')
   })
 
-  it('o premiado do perfil protegido é dito antes do consentimento; o comum, não (o menor responde à folha)', () => {
-    expect(podeMostrar(premiado({ perfilProtegido: true, consentimento: false })).motivo).toBe(
-      'premiado_so_para_adultos',
-    )
-    expect(podeMostrar(pedido({ perfilProtegido: true, consentimento: false })).motivo).toBe('sem_consentimento')
+  it('o perfil protegido é dito antes do consentimento, comum ou premiado', () => {
+    expect(podeMostrar(premiado({ perfilProtegido: true, consentimento: false })).motivo).toBe('perfil_protegido')
+    expect(podeMostrar(pedido({ perfilProtegido: true, consentimento: false })).motivo).toBe('perfil_protegido')
   })
 })

@@ -3,6 +3,7 @@ import { type LucideIcon, Monitor, RectangleGoggles, Smartphone } from 'lucide-r
 import {
   EM_BREVE_DA_V4,
   type Frase,
+  fraseDoPlanoV5,
   horasDoAlivioDoGratis,
   itensDaVitrine,
   montarFrase,
@@ -138,6 +139,13 @@ export interface ContextoDosPlanos {
    * (`venda_planos_v4`). Desligada, a tela é a de hoje, sem tirar nem pôr uma palavra.
    */
   v4?: boolean;
+  /**
+   * OS PLANOS v5 (Grátis, Essencial, Plus e Família, cada um um cartão): `venda_planos_v5` ligada. Implica `v4` (a tela de uma
+   * conta nova, sem menor nem preço para o perfil protegido); a Família deixa de ser a linha sob o Plus.
+   */
+  v5?: boolean;
+  /** `creditos_de_uso` ligada: só então a frase do Plus promete os créditos do mês. */
+  creditosDeUso?: boolean;
   /** Os planos que aparecem na tela mas ainda não se vendem ("em breve", sem botão de compra). */
   emBreve?: readonly PlanoDaTela[];
   /** O anual está à venda (`ANUAL_ENABLED`): só então a pergunta do anual existe. */
@@ -167,11 +175,15 @@ function itensProprios(id: PlanoDaTela, c: ContextoDosPlanos): Item[] {
      protótipo não tem esta frase; o número é o da matriz. */
   const porDia = dia === null ? '' : ` · ${t('até {dia} h por dia', { dia: numero(dia) })}`;
   /* A v4 (Grátis, Plus e Pro) sai da fonte única que a página pública também usa (`core/oQueOPlanoTem`). */
-  if (c.v4 === true && (id === 'gratis' || id === 'plus' || id === 'pro4'))
+  if (
+    c.v4 === true &&
+    (id === 'gratis' || id === 'plus' || id === 'pro4' || (c.v5 === true && (id === 'essencial' || id === 'familia')))
+  )
     return itensDaVitrine(id, {
       iaDeEstudo: c.iaDeEstudo === true,
       vozNatural: c.vozNatural === true,
       comAnuncios: c.comAnuncios,
+      creditosDeUso: c.creditosDeUso === true,
     }).map(({ tema, texto, nota, emBreve }) => ({
       tema,
       texto: frase(texto),
@@ -299,24 +311,31 @@ export function cartaoDoPlano(id: PlanoDaTela, c: ContextoDosPlanos): CartaoDoPl
   const base = planoDeBaixo(id, c.visiveis);
   const rotulo: Record<PlanoDaTela, string> = {
     gratis: t('Tudo no aparelho'),
-    essencial: c.comAnuncios ? t('Sem anúncios · Nuance') : t('Nuance'),
+    essencial: c.v5 === true ? t('Sem anúncios') : c.comAnuncios ? t('Sem anúncios · Nuance') : t('Nuance'),
     premium: t('Nuvem · {horas} h', { horas: numero(horasDePrecisao('premium')) }),
     aovivo: t('Texto durante a fala'),
     plus: t('Do que você assiste ao estudo'),
     familia: t('Para até {n} pessoas', { n: PESSOAS_NA_FAMILIA }),
     pro4: t('Falar com um tutor · em breve'),
   };
+  /* v5: a frase de cada plano é montada pelo que está ligado (`fraseDoPlanoV5`), com os números da matriz. */
+  const fraseV5 = (p: 'essencial' | 'plus' | 'familia'): string =>
+    frase(fraseDoPlanoV5(p, { vozNatural: c.vozNatural === true, creditosDeUso: c.creditosDeUso === true }));
   const quem: Record<PlanoDaTela, string> = {
     gratis: t(
       'Para quem está conhecendo, ou tem um computador com placa de vídeo, 8 GB de memória ou Mac com chip Apple.',
     ),
-    essencial: c.comAnuncios
-      ? t('Para o estudante no computador: sem anúncio e com Nuance.')
-      : t('Para o estudante no computador, com Nuance.'),
+    essencial:
+      c.v5 === true
+        ? fraseV5('essencial')
+        : c.comAnuncios
+          ? t('Para o estudante no computador: sem anúncio e com Nuance.')
+          : t('Para o estudante no computador, com Nuance.'),
     premium: t('Para quem depende de nuvem: celular, notebook fraco, Quest.'),
     aovivo: t('Para o intérprete na rua, em viagem, reunião e aula ao vivo.'),
-    plus: t(PARA_QUEM_DA_V4.plus),
-    familia: t('Para a família estudar junta, com o responsável cuidando da conta.'),
+    plus: c.v5 === true ? fraseV5('plus') : t(PARA_QUEM_DA_V4.plus),
+    familia:
+      c.v5 === true ? fraseV5('familia') : t('Para a família estudar junta, com o responsável cuidando da conta.'),
     pro4: t(PARA_QUEM_DA_V4.pro4),
   };
   return {
@@ -340,7 +359,9 @@ export const resumoDoPlano = (id: PlanoPago): string =>
   itensDoCartao(id, {
     visiveis: ['gratis', id],
     comAnuncios: false,
-    v4: definicao(id).flagsDeVenda.includes('venda_planos_v4'),
+    v4:
+      definicao(id).flagsDeVenda.includes('venda_planos_v4') || definicao(id).flagsDeVenda.includes('venda_planos_v5'),
+    v5: definicao(id).flagsDeVenda.includes('venda_planos_v5'),
   })
     .filter((i) => !i.emBreve)
     .map((i) => i.texto)
@@ -589,14 +610,23 @@ function linhasDaComparacaoV4(c: ContextoDosPlanos): [string, Celula[]][] {
     ],
     [t('Legenda bilíngue no aparelho'), por(() => t('sem limite'))],
     [t('Jogos, vocabulário e revisão'), por(() => 1)],
-    [
-      t('Horas de nuvem por mês (Precisão)'),
-      por((id) =>
-        id !== 'gratis'
-          ? h(horasDePrecisao(id))
-          : t('até {horas} h, em aparelho fraco', { horas: numero(horasDoAlivioDoGratis()) }),
-      ),
-    ],
+    c.v5 === true
+      ? [
+          t('Horas de tradução rápida na nuvem por mês'),
+          por((id) =>
+            id !== 'gratis'
+              ? h(horas(definicao(id).quotas.nuvemPorNivelSegundosMes?.rapida ?? 0))
+              : t('até {horas} h, em aparelho fraco', { horas: numero(horasDoAlivioDoGratis()) }),
+          ),
+        ]
+      : [
+          t('Horas de nuvem por mês (Precisão)'),
+          por((id) =>
+            id !== 'gratis'
+              ? h(horasDePrecisao(id))
+              : t('até {horas} h, em aparelho fraco', { horas: numero(horasDoAlivioDoGratis()) }),
+          ),
+        ],
     [t('Nuance, polir a sessão e glossário'), por((id) => (id === 'gratis' ? 0 : tem(id, 'traducaoNuance')))],
     [t('Tutor de IA por texto (iChat)'), por((id) => (id === 'gratis' ? 0 : tem(id, 'managedCloudLlm')))],
     [

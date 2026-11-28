@@ -132,6 +132,7 @@ import Toaster from './components/Toast';
 import Vazio from './components/ui/Vazio';
 import PortaoDoDiario from './components/views/diario/PortaoDoDiario';
 import PortaoDaLeituraAtiva from './components/views/leituraAtiva/PortaoDaLeituraAtiva';
+import { capturaFoiBoa } from './core/ofertaUnica';
 import { FLAG_NAVEGACAO_SIMPLES } from './core/planos';
 import { carregarProtecao, fetchSessions } from './data/api';
 import { lerTokenDoConvite } from './lib/conviteNaUrl';
@@ -388,7 +389,7 @@ export default function App() {
     play('success');
     /* Fim de sessão de estudo (Fase 8): DEPOIS de salvar, nunca durante a captura. O host decide se
        aparece alguma coisa (flag, frequência, 3 minutos de sessão, uma por sessão). */
-    dispararOferta('fim_de_sessao', { origem: 'captura' });
+    dispararOferta('fim_de_sessao', { origem: 'captura', sessaoBoa: capturaFoiBoa(recording.wordCount) });
     if (shouldRedirect) {
       // Sem conta a análise não existe; o destino natural é jogar com o que acabou de ser gravado.
       if (anonimo) {

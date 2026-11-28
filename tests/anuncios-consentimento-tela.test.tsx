@@ -164,16 +164,17 @@ describe('a porta ao lado do anúncio', () => {
     expect(navegarPara).not.toHaveBeenCalled()
   })
 
-  it('perfil protegido: "Não quero anúncios" leva a Ajustes → Privacidade, nunca aos planos', () => {
+  /* Regra 5 (economia-de-uso, 28/11/2026): o perfil protegido não vê nenhum anúncio, nem o espaço, nem a porta. */
+  it('perfil protegido: o espaço nem aparece (nenhum anúncio, nem a porta dos planos)', () => {
     comAnuncioReal()
     mundo.protegido = true
     const aoSemAnuncios = vi.fn()
-    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" aoSemAnuncios={aoSemAnuncios} />)
-    preencher()
-    expect(screen.queryByRole('button', { name: 'Sem anúncios' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Não quero anúncios' }))
-    expect(navegarPara).toHaveBeenCalledWith({ view: 'settings', ajustesAba: 'privacidade' })
-    expect(navegarPara).not.toHaveBeenCalledWith({ view: 'planos' })
+    const { container } = render(
+      <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" aoSemAnuncios={aoSemAnuncios} />,
+    )
+    expect(container.innerHTML).toBe('')
+    expect(document.querySelectorAll('iframe')).toHaveLength(0)
+    expect(navegarPara).not.toHaveBeenCalled()
     expect(aoSemAnuncios).not.toHaveBeenCalled()
   })
 })
@@ -219,14 +220,14 @@ describe('no primeiro espaço elegível', () => {
     expect(container.innerHTML).toBe('')
   })
 
-  it('perfil protegido: o espaço comum convida; o premiado, não', async () => {
+  it('perfil protegido: nem o espaço comum convida (a folha de consentimento não é pedida a ele), nem o premiado', async () => {
     elegivelSemConsentimento()
     mundo.protegido = true
     render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
     await act(async () => {
       await Promise.resolve()
     })
-    expect(screen.getAllByRole('region', { name: 'Anúncios no plano Grátis' })).toHaveLength(1)
+    expect(screen.queryByRole('region', { name: 'Anúncios no plano Grátis' })).toBeNull()
     cleanup()
     const { container } = render(<EspacoDeAnuncio espaco="fim-premiado" formato="premiado" />)
     await act(async () => {

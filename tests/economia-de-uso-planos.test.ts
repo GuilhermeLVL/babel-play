@@ -66,17 +66,20 @@ describe('com as flags novas, nada muda', () => {
     expect(semCampoNovo(PLANO_CONVIDADO)).toEqual(ANTES.PLANO_CONVIDADO)
   })
 
-  it('nenhum plano lê uma flag da economia de uso', () => {
-    for (const chave of FLAGS_DA_ECONOMIA_DE_USO) expect(CHAVES_DE_VENDA, chave).not.toContain(chave)
+  /* `venda_planos_v5` é a ÚNICA flag da economia de uso que mexe em plano (a v5 substitui os de hoje; tests/planos-v5-matriz.test.ts). */
+  it('nenhum plano de hoje lê uma flag da economia de uso além da venda_planos_v5', () => {
+    for (const chave of FLAGS_DA_ECONOMIA_DE_USO.filter((c) => c !== 'venda_planos_v5'))
+      expect(CHAVES_DE_VENDA, chave).not.toContain(chave)
   })
 
-  it('planosAVenda responde igual com as sete desligadas ou ligadas, em toda combinação das chaves de venda de hoje', () => {
+  it('planosAVenda responde igual com as seis flags sem plano desligadas ou ligadas, em toda combinação das chaves de venda de hoje', () => {
     expect(planosAVenda(() => false)).toEqual(['premium'])
     for (let mascara = 0; mascara < 1 << CHAVES_DE_VENDA.length; mascara++) {
       const ligadas = new Set(CHAVES_DE_VENDA.filter((_, i) => mascara & (1 << i)))
       const hoje = planosAVenda((c) => ligadas.has(c))
       const comAsNovas = planosAVenda(
-        (c) => ligadas.has(c) || (FLAGS_DA_ECONOMIA_DE_USO as readonly string[]).includes(c),
+        (c) =>
+          ligadas.has(c) || ((FLAGS_DA_ECONOMIA_DE_USO as readonly string[]).includes(c) && c !== 'venda_planos_v5'),
       )
       expect(comAsNovas, [...ligadas].join(',')).toEqual(hoje)
     }

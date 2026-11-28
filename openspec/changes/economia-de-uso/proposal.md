@@ -72,10 +72,11 @@ Sem validade, saldo no servidor, estorno do que não foi usado em 7 dias. Voz na
   no lugar da tarifa fixa do Asaas de R$ 1,08 a 1,99). Cartão pelo Asaas. Mesada de 60 por mês no Plus.
 - **Família:** até 5 pessoas, pool de nuvem e voz, teto diário de nuvem por menor definido pelo responsável, resumo semanal agregado sem
   transcrição, apagar tudo com um toque.
-- **Planos atuais:** nenhum assinante perde nada. Quem assina Premium (R$ 19,90), Plus v4 (R$ 14,90), Essencial v3 (R$ 9,90) ou qualquer
-  outro plano antigo continua no mesmo preço e com as mesmas cotas enquanto a assinatura seguir. Ganha de graça o que no v5 custa zero
-  (Ao vivo no aparelho sem teto, modo leve, avisos) e pode trocar para um plano v5 quando quiser, sem multa (ver "Migração" no `design.md`).
-  O Pro sai do roteiro (o Família ocupa o lugar dele); o Ao Vivo segue fechado.
+- **Planos atuais (decisão do dono, 28/11/2026):** o app ainda não foi lançado e NÃO há assinantes (só uma assinatura de teste do dono,
+  cancelada). Por isso a "garantia de legado" SAIU desta change (tarefa 2.2 e a coluna `garantia_de_legado`; D9 e D10 do `design.md`):
+  os planos v5 SUBSTITUEM os atuais quando `venda_planos_v5` ligar, com o mesmo id (`essencial`, `plus`, `familia`). Com a flag desligada,
+  tudo responde como hoje. Premium, Ao Vivo e Pro saem da venda e da tela; o Família ocupa o lugar do Pro. A medição liga junto com o
+  lançamento (não há fase de 4 semanas antes).
 
 ### Fases e flags (todas novas nascem DESLIGADAS; ligar é ato do dono)
 
@@ -106,10 +107,10 @@ ligar flag em produção (ato do dono); preço por região.
   responsável; aviso de cota só informativo; retenção zero; Gemini proibido.
 - **Custo:** nuvem grátis com teto em US$ por conta e pool diário ≤ 20% do orçamento (já existe), que segura o estresse de 15% de aparelho
   fraco; cotas só em `src/core/planos.ts`; `npm run ia:custo` precisa fechar com margem ≥ 0 no pior caso nas misturas de 3%, 8% e 15%.
-- **Cobrança:** o webhook identifica o plano pelo valor. Os valores v5 não colidem com nenhum valor legado, exceto R$ 19,90 (Premium legado e
-  Plus v5), resolvido pela garantia de legado gravada na conta (ver `design.md`, D10). Créditos são identificados pelo pedido, nunca pelo valor (R$ 14,90 e R$ 29,90
+- **Cobrança:** o webhook identifica o plano pelo valor. Sem assinantes legados, cada valor cobrável pertence a UM plano: com a v5 ligada,
+  os planos que a v5 encerra (Premium, Ao Vivo) não têm mais valor cobrável, e o R$ 19,90 é só do Plus (ver `design.md`, D10). Créditos são identificados pelo pedido, nunca pelo valor (R$ 14,90 e R$ 29,90
   coincidem com mensalidades).
 - **Migrações (renumeradas em 28/11, a `main` já ia até PG 0053 e SQLite 0092):** as sete flags em PG 0054 a 0060 e SQLite 0093 a
-  0099; as tabelas da medição em PG 0061 (só Postgres); a `garantia_de_legado` (Fase 1) fica reservada para PG 0062 e SQLite 0100.
+  0099; as tabelas da medição em PG 0061 (só Postgres); a faixa PG 0062 a 0063 e SQLite 0100 a 0101 ficou livre (a `garantia_de_legado` foi cancelada em 28/11, sem assinantes).
 - **Texto de UI:** todo texto de plano, cota, oferta e crédito passa pela skill `copy-br-etica`; catálogo novo pelo `npm run i18n` no PR de
   fechamento de cada fase.

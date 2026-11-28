@@ -1114,7 +1114,8 @@ export const gastoDeIaPorNivel = pgTable(
 /**
  * A MEDIÇÃO DE USO DA FASE 0 (openspec `economia-de-uso`, tarefa 1.1; migração PG 0061): (dia, dimensão, valor) → quantas
  * PESSOAS-DIA caíram ali. Sem `user_id` e sem texto livre: o relato de cada pessoa é somado na hora e some (fica fora de
- * `TABELAS_DO_TITULAR`, como `gasto_de_ia`). A supressão de grupos com menos de 5 é na leitura (`src/core/economia/medicaoDeUso.ts`).
+ * `TABELAS_DO_TITULAR`, como `gasto_de_ia`). Sem horário de escrita, de propósito. A leitura publica só blocos de 28 dias, suprimidos e
+ * arredondados (`src/core/economia/medicaoDeUso.ts`).
  */
 export const medicaoDeUsoDiaria = pgTable(
   'medicao_de_uso_diaria',
@@ -1123,7 +1124,6 @@ export const medicaoDeUsoDiaria = pgTable(
     dimensao: text('dimensao').notNull(),
     valor: text('valor').notNull(),
     pessoas: bigint('pessoas', { mode: 'number' }).notNull().default(0),
-    atualizadoEm: bigint('atualizado_em', { mode: 'number' }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.dia, t.dimensao, t.valor] })],
 )

@@ -2,7 +2,8 @@
 -- `user_id` e sem texto livre, como `gasto_de_ia` (conta do serviço, fora de `TABELAS_DO_TITULAR`).
 --   `medicao_de_uso_diaria`: (dia, dimensão, valor) → quantas PESSOAS-DIA caíram ali. O relato de cada pessoa é somado na
 --     hora e some; ninguém é guardado. A dedução de "já relatou hoje" fica em `usage_counters` (métrica do dia, podada em 3 dias).
---     Grupos com menos de 5 pessoas são suprimidos na LEITURA (`src/core/economia/medicaoDeUso.ts`).
+--     SEM coluna de horário: a hora exata da escrita, cruzada com a marca em `usage_counters`, ligaria a conta às células.
+--     A leitura só publica blocos fixos de 28 dias, suprimidos e arredondados (`src/core/economia/medicaoDeUso.ts`).
 --   `gasto_de_ia_por_nivel`: (dia UTC, categoria) → microdólares, chamadas e unidades (tokens, segundos de áudio ou caracteres)
 --     por nível da tradução (`rapida`, `nuance`, `polimento`), voz natural e STT. Sem pessoa nenhuma.
 -- Só escrevem com a flag `medicao_de_uso` ligada (PG 0054); desligada, nada é gravado. Par SQLite: nenhum (só Postgres, como
@@ -14,7 +15,6 @@ CREATE TABLE "medicao_de_uso_diaria" (
 	"dimensao" text NOT NULL,
 	"valor" text NOT NULL,
 	"pessoas" bigint DEFAULT 0 NOT NULL,
-	"atualizado_em" bigint NOT NULL,
 	CONSTRAINT "medicao_de_uso_diaria_dia_dimensao_valor_pk" PRIMARY KEY("dia","dimensao","valor")
 );
 --> statement-breakpoint

@@ -8,14 +8,14 @@
  * 3. Perfil protegido (idade não declarada) entra só na contagem total do dia.
  * 4. Nenhuma linha guarda quem relatou: as tabelas não têm `user_id`, e a única marca por conta é a janela do dia em
  *    `usage_counters`.
- * 5. `GET /api/admin/medicao-de-uso` exige admin ou support e devolve o agregado com os grupos de menos de 5 suprimidos.
+ * 5. `GET /api/admin/medicao-de-uso` exige admin ou support, só aceita `?bloco=N` (28 dias fixos, já fechado) e devolve o
+ *    agregado arredondado a 5, com os grupos de menos de 5 suprimidos e sem detalhe por dia.
  */
 import { sql } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { type AppDeTeste, subirApp } from './_app'
 
-const hoje = () => new Date().toISOString().slice(0, 10)
 const ontem = () => new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)
 const relato = (minutos: number, semIa = false) => ({
   v: 1,
@@ -83,29 +83,43 @@ describe('medição de uso (modo público)', () => {
     expect(c.some((x) => x.valor.startsWith('sem_ia_local'))).toBe(false)
   })
 
-  it('a leitura exige papel e suprime os grupos pequenos', async () => {
+  it('a leitura exige papel, só aceita bloco fixo e não publica o bloco aberto', async () => {
     const comum = await s.tokenAdulto('med-comum', { aal: 'aal2' })
     expect((await s.get('/api/me', comum)).status).toBe(200)
     expect((await s.get('/api/admin/medicao-de-uso')).status).toBe(401)
     expect((await s.get('/api/admin/medicao-de-uso', comum)).status).toBe(403)
-
-    let r = await s.get('/api/admin/medicao-de-uso?dias=7', admin)
-    expect(r.status).toBe(200)
-    let a = (await r.json()) as any
-    expect(a.minimoDoGrupo).toBe(5)
-    expect(a.ate >= hoje()).toBe(true)
-    // 1 adulto e 1 protegido ontem: tudo suprimido.
-    expect(a.dias).toEqual([{ dia: ontem(), total: { adulto: null, protegido: null }, minutos: null, franquia: null }])
-
-    for (let i = 0; i < 6; i++) {
-      const t = await s.tokenAdulto(`med-mais-${i}`)
-      expect((await s.post('/api/me/medicao-do-dia', relato(25), t)).status).toBe(204)
+    // janela de tamanho livre não existe: qualquer outro parâmetro é 400
+    for (const q of ['?dias=7', '?de=2026-11-01&ate=2026-11-28', '?bloco=0&dias=1', '?bloco=-1', '?bloco=abc']) {
+      expect((await s.get(`/api/admin/medicao-de-uso${q}`, admin)).status, q).toBe(400)
     }
-    r = await s.get('/api/admin/medicao-de-uso?dias=7', admin)
-    a = (await r.json()) as any
-    expect(a.dias[0].total.adulto).toBe(7)
-    expect(a.dias[0].minutos['com_ia_local:20-40']).toBe(7)
-    expect(a.resumo.pessoasDiaAdultas).toBe(7)
-    expect(a.resumo.minutosP50).toBeGreaterThanOrEqual(20)
+    // o bloco 0 começa em 30/11/2026 e o corrente nunca é publicado
+    if (Date.now() < Date.parse('2026-12-31T00:00:00Z')) {
+      expect((await s.get('/api/admin/medicao-de-uso', admin)).status).toBe(404)
+      expect((await s.get('/api/admin/medicao-de-uso?bloco=0', admin)).status).toBe(404)
+    }
+  })
+
+  it('bloco fechado: arredondado, suprimido e sem detalhe por dia', async () => {
+    const { lerAgregadoDaMedicao } = await s.load('../../server/lib/medicaoDeUso')
+    for (const [valor, dimensao, pessoas] of [
+      ['adulto', 'total', 23],
+      ['com_ia_local:20-40', 'minutos', 21],
+      ['sem_ia_local:180+', 'minutos', 2],
+      ['sem_ia_local:esgotada', 'franquia', 2],
+      ['protegido', 'total', 3],
+    ] as const) {
+      await db.execute(
+        sql`insert into medicao_de_uso_diaria (dia, dimensao, valor, pessoas) values ('2026-12-05', ${dimensao}, ${valor}, ${pessoas})`,
+      )
+    }
+    expect(await lerAgregadoDaMedicao(0, Date.parse('2026-12-29T12:00:00Z'))).toBeNull() // ainda no prazo do atrasado
+    const a = await lerAgregadoDaMedicao(0, Date.parse('2027-01-02T12:00:00Z'))
+    expect(a).not.toBeNull()
+    expect(a.de).toBe('2026-11-30')
+    expect(a.total).toEqual({ adulto: 25, protegido: null })
+    expect(a.minutos['20-40']).toBeNull() // complementar: 23 − 21 revelaria os 2
+    expect(a.minutos['180+']).toBeNull()
+    expect(a.aparelho.sem_ia_local).toBeNull()
+    expect('dias' in a).toBe(false)
   })
 })

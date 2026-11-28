@@ -237,6 +237,27 @@ Com os números medidos, `scripts/economia/simular.mjs` (com `candidatas/H.json`
 seguinte não abre. As alavancas, em ordem: (1) pool do alívio menor; (2) franquia do aparelho fraco de 1 h para 45 min; (3) preço do
 Família. Nunca cortar a cota de quem já assina.
 
+## Regra de publicação da medição (revisão de privacidade de 28/11)
+
+A primeira versão publicava janelas de tamanho livre (`?dias=`), detalhe por dia e as faixas de minutos e de franquia divididas por
+aparelho. A revisão mostrou três ataques: (1) duas janelas vizinhas subtraídas isolam um dia suprimido; (2) a franquia por aparelho
+somava a mesma margem que os minutos por aparelho, e a diferença revelava a célula suprimida; (3) o resumo da janela contava dias
+suprimidos. A regra que vale (`src/core/economia/medicaoDeUso.ts`, `server/lib/medicaoDeUso.ts`):
+
+- **Guardado:** contagens por dia, sem `user_id` e sem horário de escrita (o horário, cruzado com a marca em `usage_counters`,
+  ligaria a conta às células). A marca "já relatou este dia" vive 3 dias. O relato soma numa instrução só; se a soma falha, a
+  marca é devolvida.
+- **Publicado:** só BLOCOS fixos de 28 dias, alinhados a 30/11/2026, que não se sobrepõem, e só depois de fechados e passado o
+  prazo do relato atrasado (3 dias). Não há janela de tamanho livre nem detalhe por dia: a rota aceita só `?bloco=N` (qualquer
+  outro parâmetro é 400) e o bloco aberto é 404.
+- **Grupos e margens:** os minutos saem por faixa para todos os adultos, sem divisão por aparelho; o aparelho é uma margem à parte;
+  a franquia sai só para o aparelho sem IA local. Cada grupo tem uma margem publicada só.
+- **Supressão e arredondamento:** célula de 1 a 4 pessoas vira `null`; se só uma célula de um grupo ficaria `null`, a menor das
+  outras também fica; toda contagem publicada é arredondada para múltiplo de 5. Perfil protegido só na contagem total.
+- **Resumo:** calculado só com o que foi publicado. Fração de numerador suprimido sai como limite superior (`5 / total`).
+- **Trava:** `tests/seguranca/medicao-janela-fixa.test.ts` falha se uma rota repassar `dias`/`de`/`ate` para a medição ou se
+  alguém além do lib ler as contagens. Mudar a regra é mudar esta seção primeiro.
+
 ## Números de H (simulador, R$/mês)
 
 | Cenário    | 1 mil: receita / lucro | 10 mil: receita / lucro | 100 mil: receita / lucro |

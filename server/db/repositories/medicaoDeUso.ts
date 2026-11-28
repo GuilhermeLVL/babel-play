@@ -18,17 +18,19 @@ export interface LinhaDeGasto {
 }
 
 export const medicaoDeUsoRepo = {
-  /** Soma UMA pessoa em cada célula do dia, numa instrução por célula (upsert atômico). */
-  async somarPessoa(dia: string, celulas: readonly Celula[], agora = Date.now()): Promise<void> {
-    for (const c of celulas) {
-      await db
-        .insert(medicaoDeUsoDiaria)
-        .values({ dia, dimensao: c.dimensao, valor: c.valor, pessoas: 1, atualizadoEm: agora })
-        .onConflictDoUpdate({
-          target: [medicaoDeUsoDiaria.dia, medicaoDeUsoDiaria.dimensao, medicaoDeUsoDiaria.valor],
-          set: { pessoas: sql`${medicaoDeUsoDiaria.pessoas} + 1`, atualizadoEm: agora },
-        })
-    }
+  /**
+   * Soma UMA pessoa em cada célula do dia, numa instrução só (um `INSERT` de várias linhas com `ON CONFLICT`): ou todas as
+   * células do relato somam, ou nenhuma. Sem horário: a tabela não guarda quando a pessoa relatou.
+   */
+  async somarPessoa(dia: string, celulas: readonly Celula[]): Promise<void> {
+    if (celulas.length === 0) return
+    await db
+      .insert(medicaoDeUsoDiaria)
+      .values(celulas.map((c) => ({ dia, dimensao: c.dimensao, valor: c.valor, pessoas: 1 })))
+      .onConflictDoUpdate({
+        target: [medicaoDeUsoDiaria.dia, medicaoDeUsoDiaria.dimensao, medicaoDeUsoDiaria.valor],
+        set: { pessoas: sql`${medicaoDeUsoDiaria.pessoas} + 1` },
+      })
   },
 
   /** As células da janela `[de, ate]` (dias `AAAA-MM-DD`, inclusive). */

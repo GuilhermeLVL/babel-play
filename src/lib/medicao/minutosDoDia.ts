@@ -73,3 +73,12 @@ export function esquecerDia(dia: string, armazem: Storage): void {
   delete mapa[dia];
   gravar(armazem, mapa);
 }
+
+/** Apaga tudo (a flag foi desligada): nenhum minuto fica guardado sem ter para onde ir. */
+export function esquecerTudo(armazem: Storage | null): void {
+  try {
+    armazem?.removeItem(CHAVE_DOS_MINUTOS);
+  } catch {
+    /* sem armazenamento: nada guardado */
+  }
+}

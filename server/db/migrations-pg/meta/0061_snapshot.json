@@ -2433,12 +2433,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
-        },
-        "atualizado_em": {
-          "name": "atualizado_em",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
         }
       },
       "indexes": {},

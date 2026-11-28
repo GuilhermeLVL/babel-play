@@ -123,6 +123,9 @@ export const CONJUNTOS: readonly Conjunto[] = [
     prefixos: ['babel.fotoDoPerfil.', 'frasy.avatar.receita.', 'frasy.avatar.miniatura.', 'frasy.avatar.credito.'],
     bancos: ['frasy-avatar'],
   },
+  /* Os minutos de Ao vivo dos últimos dias que a medição de uso ainda vai relatar (economia de uso, Fase 0,
+     `src/lib/medicao/minutosDoDia.ts`): uso da pessoa, então sai ao trocar de conta, para não ser relatado na conta errada. */
+  { nome: 'medicao-de-uso', chaves: ['babel.medicao.ao-vivo'], prefixos: [], bancos: [] },
 ];
 
 const fabrica = (): IDBFactory | null => (typeof indexedDB === 'undefined' ? null : indexedDB);

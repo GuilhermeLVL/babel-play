@@ -10,16 +10,20 @@
  * `usage_counters` (`METRIC_MEDICAO_RELATO_DIA`), podada com as outras janelas diárias em 3 dias (`podarJanelasDiarias`): é a
  * única marca por conta, e some sozinha. Relato repetido responde 204 sem somar.
  *
- * A LEITURA (`GET /api/admin/medicao-de-uso`, admin/support) devolve `agregadoPublicavel` do core: grupos com menos de 5 pessoas
- * suprimidos, só números e datas. É o que `scripts/economia/portao.mjs` lê.
+ * A LEITURA (`GET /api/admin/medicao-de-uso[?bloco=N]`, admin/support) devolve `agregadoPublicavel` do core para UM bloco fixo
+ * de 28 dias já fechado: sem janela livre, sem detalhe por dia, grupos com menos de 5 suprimidos e contagens arredondadas para
+ * múltiplo de 5 (regra no `design.md` da change). É o que `scripts/economia/portao.mjs` lê.
  */
 import type { Request } from 'express'
 
 import {
   type AgregadoPublicavel,
   agregadoPublicavel,
+  blocoFechado,
   celulasDoRelato,
+  diasDoBloco,
   faixaDaFranquia,
+  ultimoBlocoFechado,
   validarRelatoDoDia,
 } from '../../src/core/economia/medicaoDeUso'
 import { definicaoDoPlano, FLAG_MEDICAO_DE_USO, FRANQUIA_DE_ALIVIO } from '../../src/core/planos'
@@ -30,7 +34,6 @@ import { flagLigada } from './flags'
 import { estadoDeProtecao } from './idade'
 import { currentWindow, METRIC_ALIVIO_STT_SEGUNDOS, METRIC_MEDICAO_RELATO_DIA, METRIC_STT_SEGUNDOS } from './usageQuota'
 
-const DIA_MS = 86_400_000
 const diaUtc = (agora: number): string => new Date(agora).toISOString().slice(0, 10)
 
 /** O resultado do relato, para a rota escolher o status. */
@@ -61,26 +64,34 @@ export async function registrarRelatoDoDia(
   const relato = validarRelatoDoDia(corpo, diaUtc(agora))
   if (!relato) return 'invalido'
   const userId = req.userId
-  /* Uma vez por dia relatado: a reserva com teto 1 é atômica, então dois envios simultâneos somam uma vez só. */
-  if (!(await usageCountersRepo.reserve(userId, METRIC_MEDICAO_RELATO_DIA, relato.dia, 1))) return 'repetido'
+  /* Tudo o que pode falhar na LEITURA vem antes da marca: depois dela só sobra uma instrução de escrita. */
   const protegido = (await estadoDeProtecao(userId, agora)).protegido
   const franquia = protegido ? 'sem_franquia' : await faixaDaFranquiaDaConta(userId)
-  await medicaoDeUsoRepo.somarPessoa(
-    relato.dia,
-    celulasDoRelato(relato, { segmento: protegido ? 'protegido' : 'adulto', franquia }),
-    agora,
-  )
+  const celulas = celulasDoRelato(relato, { segmento: protegido ? 'protegido' : 'adulto', franquia })
+  /* Uma vez por dia relatado: a reserva com teto 1 é atômica, então dois envios simultâneos somam uma vez só. */
+  if (!(await usageCountersRepo.reserve(userId, METRIC_MEDICAO_RELATO_DIA, relato.dia, 1))) return 'repetido'
+  try {
+    await medicaoDeUsoRepo.somarPessoa(relato.dia, celulas)
+  } catch (err) {
+    /* A soma não entrou: devolve a marca, para o próximo envio contar inteiro (e não "repetido" com o dia pela metade). */
+    await usageCountersRepo.refund(userId, METRIC_MEDICAO_RELATO_DIA, relato.dia, 1).catch(() => {})
+    throw err
+  }
   return 'somado'
 }
 
-/** Quantos dias a leitura cobre, no máximo (o portão pede 4 semanas). */
-export const MAX_DIAS_DA_LEITURA = 92
-
-/** A leitura agregada dos últimos `dias` dias UTC (inclusive hoje), já suprimida. */
-export async function lerAgregadoDaMedicao(dias: number, agora = Date.now()): Promise<AgregadoPublicavel> {
-  const n = Math.min(MAX_DIAS_DA_LEITURA, Math.max(1, Math.floor(dias)))
-  const ate = diaUtc(agora + DIA_MS) // o fuso de +14 h já está no dia seguinte
-  const de = diaUtc(agora - (n - 1) * DIA_MS)
+/**
+ * A leitura publicável de UM bloco fixo de 28 dias (`blocoFechado`): o último fechado, se `bloco` não vier. `null` = o bloco não
+ * existe ou ainda não fechou (o bloco corrente nunca é publicado: lê-lo dia a dia seria diferença entre leituras).
+ */
+export async function lerAgregadoDaMedicao(
+  bloco: number | null,
+  agora = Date.now(),
+): Promise<AgregadoPublicavel | null> {
+  const hoje = diaUtc(agora)
+  const indice = bloco ?? ultimoBlocoFechado(hoje)
+  if (indice === null || !blocoFechado(indice, hoje)) return null
+  const { de, ate } = diasDoBloco(indice)
   const [linhas, gasto] = await Promise.all([medicaoDeUsoRepo.celulas(de, ate), medicaoDeUsoRepo.gastos(de, ate)])
-  return agregadoPublicavel({ de, ate, linhas, gasto })
+  return agregadoPublicavel({ bloco: indice, linhas, gasto })
 }

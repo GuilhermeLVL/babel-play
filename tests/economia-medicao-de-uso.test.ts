@@ -1,19 +1,26 @@
 /**
  * A MEDIÇÃO DE USO, LADO PURO (openspec `economia-de-uso`, 1.1; `src/core/economia/medicaoDeUso.ts`): o relato só aceita números e
- * a data; a leitura só devolve números e datas; grupos com menos de 5 pessoas são suprimidos; perfil protegido só na contagem total.
+ * a data; a leitura só devolve números e datas de UM bloco fixo de 28 dias; grupos com menos de 5 pessoas são suprimidos, com
+ * supressão complementar e arredondamento a 5; perfil protegido só na contagem total. Cada ataque da revisão de privacidade
+ * (diferença entre janelas, margens entre dimensões, resumo com dia suprimido) tem um teste.
  */
 import { describe, expect, it } from 'vitest'
 
 import {
   agregadoPublicavel,
+  arredondar,
+  blocoDoDia,
+  blocoFechado,
   celulasDoRelato,
+  DIAS_DO_BLOCO,
+  diasDoBloco,
   faixaDaFranquia,
   faixaDeMinutos,
   type LinhaContada,
   MINIMO_DO_GRUPO,
   percentilDasFaixas,
-  type ResumoDaJanela,
-  suprimir,
+  publicarGrupo,
+  ultimoBlocoFechado,
   validarRelatoDoDia,
 } from '../src/core/economia/medicaoDeUso'
 
@@ -83,66 +90,155 @@ describe('células e faixas', () => {
   })
 })
 
-/** N pessoas adultas no dia, com a faixa de minutos e a da franquia dadas. */
-function adultos(dia: string, n: number, minutos: string, franquia = 'com_ia_local:sem_franquia'): LinhaContada[] {
+/** Uma pessoa-dia adulta com a faixa de minutos e a da franquia, como `celulasDoRelato` grava. */
+function pessoas(
+  dia: string,
+  n: number,
+  aparelho: 'com_ia_local' | 'sem_ia_local',
+  minutos: string,
+  franquia = 'sem_franquia',
+) {
   return [
     { dia, dimensao: 'total', valor: 'adulto', pessoas: n },
-    { dia, dimensao: 'minutos', valor: minutos, pessoas: n },
-    { dia, dimensao: 'franquia', valor: franquia, pessoas: n },
-  ]
+    { dia, dimensao: 'minutos', valor: `${aparelho}:${minutos}`, pessoas: n },
+    { dia, dimensao: 'franquia', valor: `${aparelho}:${franquia}`, pessoas: n },
+  ] satisfies LinhaContada[]
 }
 
-describe('supressão de grupos com menos de 5', () => {
-  it('célula de 1 a 4 vira null, zero fica zero; uma só suprimida leva a menor das outras junto', () => {
-    expect(suprimir({ a: 0, b: 7, c: 9 })).toEqual({ a: 0, b: 7, c: 9 })
-    expect(suprimir({ a: 3, b: 7, c: 9 })).toEqual({ a: null, b: null, c: 9 })
-    expect(suprimir({ a: 3, b: 2, c: 9 })).toEqual({ a: null, b: null, c: 9 })
+const B0 = diasDoBloco(0)
+const dentro = (i: number) => new Date(Date.parse(`${B0.de}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10)
+
+describe('blocos fixos (ataque: diferença entre janelas)', () => {
+  it('blocos de 28 dias alinhados, que não se sobrepõem', () => {
+    expect(DIAS_DO_BLOCO).toBe(28)
+    expect(B0).toEqual({ de: '2026-11-30', ate: '2026-12-27' })
+    expect(diasDoBloco(1).de).toBe('2026-12-28')
+    expect(blocoDoDia('2026-12-27')).toBe(0)
+    expect(blocoDoDia('2026-12-28')).toBe(1)
+  })
+
+  it('só bloco fechado (e passado o prazo do relato atrasado) é publicável; o corrente nunca', () => {
+    expect(blocoFechado(0, '2026-12-27')).toBe(false)
+    expect(blocoFechado(0, '2026-12-30')).toBe(false)
+    expect(blocoFechado(0, '2026-12-31')).toBe(true)
+    expect(blocoFechado(-1, '2027-06-01')).toBe(false)
+    expect(blocoFechado(1.5, '2027-06-01')).toBe(false)
+    expect(ultimoBlocoFechado('2026-12-15')).toBeNull()
+    expect(ultimoBlocoFechado('2027-01-20')).toBe(0)
+    expect(ultimoBlocoFechado('2027-01-28')).toBe(1)
+  })
+
+  it('a leitura não tem detalhe por dia nem campo de janela livre', () => {
+    const a = agregadoPublicavel({ bloco: 0, linhas: pessoas(dentro(3), 40, 'com_ia_local', '20-40'), gasto: [] })
+    expect(Object.keys(a).sort()).toEqual(
+      [
+        'aparelho',
+        'arredondamento',
+        'ate',
+        'bloco',
+        'de',
+        'franquiaSemIaLocal',
+        'gastoPorCategoria',
+        'minimoDoGrupo',
+        'minutos',
+        'resumo',
+        'total',
+        'v',
+      ].sort(),
+    )
+    // linha fora do bloco não entra
+    const fora = agregadoPublicavel({
+      bloco: 0,
+      linhas: pessoas(diasDoBloco(1).de, 40, 'com_ia_local', '20-40'),
+      gasto: [],
+    })
+    expect(fora.total.adulto).toBe(0)
+  })
+})
+
+describe('publicação de um grupo', () => {
+  it('1 a 4 vira null, uma só suprimida leva a menor das outras, e o resto é arredondado a 5', () => {
+    expect(publicarGrupo({ a: 0, b: 7, c: 9 })).toEqual({ a: 0, b: 5, c: 10 })
+    expect(publicarGrupo({ a: 3, b: 7, c: 9 })).toEqual({ a: null, b: null, c: 10 })
+    expect(publicarGrupo({ a: 3, b: 2, c: 9 })).toEqual({ a: null, b: null, c: 10 })
+    expect([0, 2, 3, 7, 8, 12, 13].map(arredondar)).toEqual([0, 0, 5, 5, 10, 10, 15])
     expect(MINIMO_DO_GRUPO).toBe(5)
   })
 
-  it('dia com menos de 5 adultos sai inteiro suprimido; protegido pequeno também', () => {
+  it('bloco com menos de 5 adultos: só os totais, e suprimidos', () => {
     const linhas = [
-      ...adultos('2026-11-27', 4, 'com_ia_local:20-40'),
-      { dia: '2026-11-27', dimensao: 'total', valor: 'protegido', pessoas: 3 },
+      ...pessoas(dentro(1), 4, 'com_ia_local', '20-40'),
+      { dia: dentro(1), dimensao: 'total', valor: 'protegido', pessoas: 3 },
     ]
-    const a = agregadoPublicavel({ de: '2026-11-01', ate: '2026-11-28', linhas, gasto: [] })
-    expect(a.dias).toEqual([
-      { dia: '2026-11-27', total: { adulto: null, protegido: null }, minutos: null, franquia: null },
-    ])
-    expect(a.resumo.pessoasDiaAdultas).toBeNull()
+    const a = agregadoPublicavel({ bloco: 0, linhas, gasto: [] })
+    expect(a.total).toEqual({ adulto: null, protegido: null })
+    expect([a.minutos, a.aparelho, a.franquiaSemIaLocal]).toEqual([null, null, null])
     expect(a.resumo.minutosP50).toBeNull()
   })
+})
 
-  it('dia com adultos suficientes: a faixa pequena e a complementar saem null, o resto aparece', () => {
-    const linhas = [
-      ...adultos('2026-11-27', 20, 'com_ia_local:20-40'),
-      ...adultos('2026-11-27', 8, 'com_ia_local:40-60'),
-      ...adultos('2026-11-27', 2, 'sem_ia_local:180+', 'sem_ia_local:esgotada'),
-    ]
-    const d = agregadoPublicavel({ de: '2026-11-27', ate: '2026-11-27', linhas, gasto: [] }).dias[0]
-    expect(d.total.adulto).toBe(30)
-    expect(d.minutos?.['com_ia_local:20-40']).toBe(20)
-    expect(d.minutos?.['sem_ia_local:180+']).toBeNull()
-    expect(d.minutos?.['com_ia_local:40-60']).toBeNull() // complementar: senão 30 − 20 − 8 revelaria os 2
-    expect(d.minutos?.['com_ia_local:0-10']).toBe(0)
+describe('ataque: margens entre dimensões', () => {
+  /*
+   * O cenário da revisão: com_ia 0-10 = 10, com_ia 10-20 = 3, sem_ia 0-10 = 5, sem_ia 180+ = 1. Antes, a franquia por aparelho
+   * (com = 13, sem = 6) publicava as margens dos minutos por aparelho, e 6 − 5 revelava a única pessoa sem IA local acima de 180.
+   */
+  const linhas = [
+    ...pessoas(dentro(2), 10, 'com_ia_local', '0-10'),
+    ...pessoas(dentro(2), 3, 'com_ia_local', '10-20'),
+    ...pessoas(dentro(2), 5, 'sem_ia_local', '0-10', 'abaixo_de_80'),
+    ...pessoas(dentro(2), 1, 'sem_ia_local', '180+', 'esgotada'),
+  ]
+  const a = agregadoPublicavel({ bloco: 0, linhas, gasto: [] })
+
+  it('os minutos não são divididos por aparelho, e as células pequenas saem null', () => {
+    expect(Object.keys(a.minutos ?? {})).not.toContain('sem_ia_local:180+')
+    expect(a.minutos?.['180+']).toBeNull()
+    expect(a.minutos?.['10-20']).toBeNull()
+    expect(a.franquiaSemIaLocal?.esgotada).toBeNull()
   })
 
-  it('o resumo da janela: percentis do grupo e fração pequena como limite superior', () => {
+  it('nenhuma combinação das margens publicadas fixa a pessoa acima de 180 min', () => {
+    // Todas as tabelas brutas compatíveis com o publicado: cada número n vem de [n − 2, n + 2], cada null de 1 a 4.
+    const faixa = (n: number | null | undefined) =>
+      n === null || n === undefined ? [1, 2, 3, 4] : [n - 2, n - 1, n, n + 1, n + 2].filter((x) => x >= 0)
+    const possiveis = new Set<number>()
+    const m = a.minutos!
+    for (const x0 of faixa(m['0-10']))
+      for (const x1 of faixa(m['10-20']))
+        for (const x180 of faixa(m['180+'])) {
+          const total = x0 + x1 + x180
+          if (!faixa(a.total.adulto).includes(total)) continue
+          for (const sem of faixa(a.aparelho!.sem_ia_local)) {
+            if (!faixa(a.aparelho!.com_ia_local).includes(total - sem)) continue
+            for (const esg of faixa(a.franquiaSemIaLocal!.esgotada))
+              for (const abx of faixa(a.franquiaSemIaLocal!.abaixo_de_80)) if (esg + abx === sem) possiveis.add(x180)
+          }
+        }
+    expect(possiveis.size).toBeGreaterThan(1)
+  })
+})
+
+describe('ataque: resumo com dia suprimido', () => {
+  it('o resumo é feito só com o publicado: os mesmos números, nenhum a mais', () => {
     const linhas = [
-      ...adultos('2026-11-26', 50, 'com_ia_local:10-20'),
-      ...adultos('2026-11-27', 40, 'com_ia_local:40-60'),
-      ...adultos('2026-11-27', 7, 'sem_ia_local:90-120', 'sem_ia_local:abaixo_de_80'),
-      ...adultos('2026-11-27', 3, 'sem_ia_local:180+', 'sem_ia_local:esgotada'),
+      ...pessoas(dentro(0), 50, 'com_ia_local', '10-20'),
+      ...pessoas(dentro(1), 37, 'com_ia_local', '40-60'),
+      ...pessoas(dentro(1), 7, 'sem_ia_local', '90-120', 'abaixo_de_80'),
+      ...pessoas(dentro(2), 3, 'sem_ia_local', '180+', 'esgotada'),
+      { dia: dentro(2), dimensao: 'total', valor: 'protegido', pessoas: 2 },
     ]
-    const r: ResumoDaJanela = agregadoPublicavel({ de: '2026-11-01', ate: '2026-11-28', linhas, gasto: [] }).resumo
-    expect(r.pessoasDiaAdultas).toBe(100)
-    expect(r.minutosP50).toBe(20)
-    expect(r.minutosP90).toBeGreaterThanOrEqual(40)
-    expect(r.fracaoSemIaLocal).toBe(0.1)
-    // 3 pessoas esgotaram: sai o limite superior 5/100, nunca o 3.
-    expect(r.fracaoSemIaLocalComFranquiaEsgotada).toBe(0.05)
-    expect(r.fracaoAcimaDoTeto).toBe(0.05)
-    expect(r.limitesSuperiores).toEqual(['fracaoAcimaDoTeto', 'fracaoSemIaLocalComFranquiaEsgotada'])
+    const a = agregadoPublicavel({ bloco: 0, linhas, gasto: [] })
+    const r = a.resumo
+    expect(r.pessoasDiaAdultas).toBe(a.total.adulto)
+    expect(r.pessoasDiaAdultas).toBe(95) // 97 arredondado
+    expect(r.pessoasDiaProtegidas).toBeNull()
+    expect(r.fracaoSemIaLocal).toBe(Math.round(((a.aparelho!.sem_ia_local as number) / 95) * 10_000) / 10_000)
+    // 3 pessoas esgotaram: sai o limite superior 5/95, nunca o 3.
+    expect(r.fracaoSemIaLocalComFranquiaEsgotada).toBe(Math.round((5 / 95) * 10_000) / 10_000)
+    expect(r.limitesSuperiores).toEqual(
+      expect.arrayContaining(['fracaoAcimaDoTeto', 'fracaoSemIaLocalComFranquiaEsgotada']),
+    )
+    expect(r.minutosP50).toBeGreaterThanOrEqual(10)
   })
 
   it('percentil das faixas interpola dentro da faixa', () => {
@@ -153,7 +249,7 @@ describe('supressão de grupos com menos de 5', () => {
   })
 })
 
-/** Toda folha do objeto: só número, null ou data; as únicas strings fora disso são nomes de campo do próprio resumo. */
+/** Toda folha do objeto. */
 function folhas(v: unknown, caminho = '$'): Array<[string, unknown]> {
   if (Array.isArray(v)) return v.flatMap((x, i) => folhas(x, `${caminho}[${i}]`))
   if (v && typeof v === 'object') return Object.entries(v).flatMap(([k, x]) => folhas(x, `${caminho}.${k}`))
@@ -163,17 +259,18 @@ function folhas(v: unknown, caminho = '$'): Array<[string, unknown]> {
 describe('o payload da leitura: só números e datas', () => {
   it('nenhum texto, idioma ou identificador sai, com dados e gasto', () => {
     const linhas = [
-      ...adultos('2026-11-26', 50, 'com_ia_local:10-20'),
-      ...adultos('2026-11-27', 12, 'sem_ia_local:180+', 'sem_ia_local:esgotada'),
-      { dia: '2026-11-27', dimensao: 'total', valor: 'protegido', pessoas: 9 },
+      ...pessoas(dentro(5), 50, 'com_ia_local', '10-20'),
+      ...pessoas(dentro(6), 12, 'sem_ia_local', '180+', 'esgotada'),
+      { dia: dentro(6), dimensao: 'total', valor: 'protegido', pessoas: 9 },
       // linha estranha (dimensão inventada) é ignorada, não vaza
-      { dia: '2026-11-27', dimensao: 'texto', valor: 'oi mundo', pessoas: 99 },
+      { dia: dentro(6), dimensao: 'texto', valor: 'oi mundo', pessoas: 99 },
     ]
     const gasto = [
-      { categoria: 'nuance', microUsd: 1234, chamadas: 3, unidades: 900 },
-      { categoria: 'inventada', microUsd: 1, chamadas: 1, unidades: 1 },
+      { dia: dentro(6), categoria: 'nuance', microUsd: 1234, chamadas: 3, unidades: 900 },
+      { dia: dentro(6), categoria: 'inventada', microUsd: 1, chamadas: 1, unidades: 1 },
+      { dia: diasDoBloco(1).de, categoria: 'nuance', microUsd: 5, chamadas: 1, unidades: 1 },
     ]
-    const a = agregadoPublicavel({ de: '2026-11-01', ate: '2026-11-28', linhas, gasto })
+    const a = agregadoPublicavel({ bloco: 0, linhas, gasto })
     const DATA = /^\d{4}-\d{2}-\d{2}$/
     const CAMPOS_DO_RESUMO = new Set(Object.keys(a.resumo))
     for (const [caminho, x] of folhas(a)) {
@@ -186,6 +283,6 @@ describe('o payload da leitura: só números e datas', () => {
     expect(JSON.stringify(a)).not.toContain('oi mundo')
     expect(Object.keys(a.gastoPorCategoria)).toEqual(['rapida', 'nuance', 'polimento', 'voz', 'stt'])
     expect(a.gastoPorCategoria.nuance).toEqual({ microUsd: 1234, chamadas: 3, unidades: 900 })
-    expect(a.dias.find((d) => d.dia === '2026-11-27')?.total.protegido).toBe(9)
+    expect(a.total.protegido).toBe(10)
   })
 })

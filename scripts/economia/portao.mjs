@@ -13,9 +13,10 @@
  * Reprovado, o relatório lista as alavancas da D12 do `design.md`, na ordem. Nunca cortar a cota de quem já assina.
  *
  *   node scripts/economia/portao.mjs --agregado medicao.json [--mau 250] [--premissas extra.json] [--json]
- *   FRASY_ADMIN_TOKEN=… node scripts/economia/portao.mjs --de-api https://staging.exemplo [--dias 28]
+ *   FRASY_ADMIN_TOKEN=… node scripts/economia/portao.mjs --de-api https://staging.exemplo [--bloco N]
  *
- * `--de-api` lê `GET <base>/api/admin/medicao-de-uso?dias=N` com o token de admin/support em `FRASY_ADMIN_TOKEN` (o token não é
+ * `--de-api` lê `GET <base>/api/admin/medicao-de-uso[?bloco=N]` (um bloco fixo de 28 dias já fechado; sem `--bloco`, o
+ * último fechado) com o token de admin/support em `FRASY_ADMIN_TOKEN` (o token não é
  * impresso). `--premissas` aceita `{ "dau", "menores", "conv" }` medidos em outro lugar (os agregados que já existem); o que não
  * vier fica na premissa pessimista. Sai com 0 (passa), 1 (reprova) ou 2 (uso errado ou agregado ilegível).
  *
@@ -195,10 +196,11 @@ function argumento(args, nome) {
   return i >= 0 ? args[i + 1] : undefined
 }
 
-async function lerDaApi(base, dias) {
+async function lerDaApi(base, bloco) {
   const token = process.env.FRASY_ADMIN_TOKEN
   if (!token) throw new Error('defina FRASY_ADMIN_TOKEN (token de admin ou support) para usar --de-api')
-  const url = `${base.replace(/\/+$/, '')}/api/admin/medicao-de-uso?dias=${dias}`
+  const sufixo = bloco === undefined ? '' : `?bloco=${encodeURIComponent(bloco)}`
+  const url = `${base.replace(/\/+$/, '')}/api/admin/medicao-de-uso${sufixo}`
   const r = await fetch(url, { headers: { authorization: `Bearer ${token}`, accept: 'application/json' } })
   if (!r.ok) throw new Error(`GET ${url} respondeu ${r.status}`)
   return r.json()
@@ -209,15 +211,13 @@ async function principal(args) {
   const base = argumento(args, '--de-api')
   if (!arquivo && !base) {
     console.error(
-      'uso: portao.mjs --agregado <arquivo.json> | --de-api <url-base> [--dias 28] [--mau N] [--premissas x.json] [--json]',
+      'uso: portao.mjs --agregado <arquivo.json> | --de-api <url-base> [--bloco N] [--mau N] [--premissas x.json] [--json]',
     )
     return 2
   }
   let agregado
   try {
-    agregado = arquivo
-      ? JSON.parse(readFileSync(arquivo, 'utf8'))
-      : await lerDaApi(base, Number(argumento(args, '--dias') ?? 28))
+    agregado = arquivo ? JSON.parse(readFileSync(arquivo, 'utf8')) : await lerDaApi(base, argumento(args, '--bloco'))
   } catch (err) {
     console.error(`agregado ilegível: ${err.message}`)
     return 2

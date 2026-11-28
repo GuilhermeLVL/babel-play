@@ -59,16 +59,15 @@ describe('os minutos do dia no armazenamento', () => {
 })
 
 describe('o hook na captura', () => {
-  it('flag desligada: gravando não conta nada e não envia nada', async () => {
+  it('flag desligada: gravando não conta nem envia nada, e o que sobrou é apagado', async () => {
     somarAoVivo(30 * 60_000, new Date(Date.now() - 86_400_000), localStorage)
-    const antes = localStorage.getItem(CHAVE_DOS_MINUTOS)
     vi.useFakeTimers()
     const { unmount } = renderHook(() => useMedicaoDoAoVivo(true))
     await act(async () => {
       vi.advanceTimersByTime(PASSO_MS * 4)
     })
     unmount()
-    expect(localStorage.getItem(CHAVE_DOS_MINUTOS)).toBe(antes)
+    expect(localStorage.getItem(CHAVE_DOS_MINUTOS)).toBeNull()
     expect(mundo.enviados).toEqual([])
   })
 

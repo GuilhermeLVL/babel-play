@@ -355,6 +355,22 @@ o simulador (`scripts/economia/simular.mjs`) rodado sobre eles.
 - **WHEN** um teste inspeciona o payload da medição
 - **THEN** há só números e datas, sem texto, idioma do conteúdo ou identificador de vídeo
 
+#### Scenario: Grupo pequeno
+
+- **WHEN** uma faixa, um aparelho ou o perfil protegido tem de 1 a 4 pessoas no bloco
+- **THEN** a leitura devolve `null` no lugar do número, e a menor célula do mesmo grupo também, se só uma seria suprimida; o resto
+  sai arredondado para múltiplo de 5
+
+#### Scenario: Janela livre
+
+- **WHEN** alguém pede a leitura com `dias`, `de`, `ate` ou um bloco ainda aberto
+- **THEN** a rota responde 400 (parâmetro) ou 404 (bloco aberto), e nenhum detalhe por dia é publicado
+
+#### Scenario: Flag desligada
+
+- **WHEN** `medicao_de_uso` está desligada
+- **THEN** o app não conta nem envia nada, a rota do relato responde 404 e nenhum custo por nível é gravado
+
 #### Scenario: Portão reprovado
 
 - **WHEN** o simulador com os números medidos dá lucro pessimista < 0 com 10 mil usuários

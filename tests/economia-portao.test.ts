@@ -59,8 +59,9 @@ function agregado(o: {
     v: 1,
     de,
     ate,
+    bloco: 0,
     minimoDoGrupo: 5,
-    dias: [],
+    arredondamento: 5,
     resumo: {
       pessoasDiaAdultas: 4_000,
       pessoasDiaProtegidas: 900,

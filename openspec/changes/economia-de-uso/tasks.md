@@ -2,34 +2,59 @@
 
 > **[D]** = ato do dono; **[R]** = aparelho ou dado real. Em toda tarefa: `npm run typecheck`, `npm run lint` e os testes dos arquivos
 > tocados; mexendo em plano, cota ou preço, também `npm run ia:custo` e `tests/planos-matriz.test.ts` (skill `custo-de-ia`). Texto de UI
-> pela skill `copy-br-etica`; `npm run i18n` só no PR de fechamento de cada fase. Migrações PROVISÓRIAS: PG 0049 a 0056, SQLite 0088 a 0095,
-> nesta ordem: medicao_de_uso, venda_planos_v5, minutos_ao_vivo, ganhos_por_estudo, premiado_minutos, legendas_prontas_na_nuvem,
-> garantia_de_legado, creditos_de_uso. Conferir no `pre-envio` se outra frente já as tomou.
+> pela skill `copy-br-etica`; `npm run i18n` só no PR de fechamento de cada fase. Migrações RENUMERADAS em 28/11 (a `main` já ia até PG
+> 0053 e SQLite 0092; a spec citava PG 0049 a 0056 e SQLite 0088 a 0095): as sete flags em PG 0054 a 0060 e SQLite 0093 a 0099, nesta
+> ordem: medicao_de_uso, venda_planos_v5, minutos_ao_vivo, ganhos_por_estudo, premiado_minutos, legendas_prontas_na_nuvem,
+> creditos_de_uso; as tabelas da medição em PG 0061 (só Postgres); `garantia_de_legado` (2.2) reservada para PG 0062 e SQLite 0100.
+> Conferir no `pre-envio` se outra frente já as tomou.
 
 ## 0. Contrato e decisões (1 PR pequeno, antes das fases)
 
-- [ ] 0.1 Constantes da Fatia 0 do `design.md` em `src/core/planos.ts` (flags, `MINUTOS_AO_VIVO`, `NUVEM_DO_APARELHO_FRACO`, `LEGENDAS_PRONTAS`,
+- [x] 0.1 Constantes da Fatia 0 do `design.md` em `src/core/planos.ts` (flags, `MINUTOS_AO_VIVO`, `NUVEM_DO_APARELHO_FRACO`, `LEGENDAS_PRONTAS`,
       `CREDITOS_DE_USO`) e o campo `nuvemPorNivelSegundosMes` (`null` em todos os planos atuais). Verificar: teste de que a soma por nível é igual a
       `sttSegundosMes` quando definida; teste de que, com as flags desligadas, `planosAVenda` e `PLAN_MATRIX` respondem como hoje.
-- [ ] 0.2 Sete flags novas desligadas, com migrações. Verificar: `npm run migracoes:conferir`; teste de flags.
+      Feito (28/11): constantes e `FLAGS_DA_ECONOMIA_DE_USO` em `planos.ts`, `nuvemPorNivelSegundosMes: null` nos 8 planos e no convidado,
+      `nuvemPorNivelConfere`. `tests/economia-de-uso-planos.test.ts` compara a matriz campo a campo com a de antes
+      (`tests/fixtures/economia/planos-antes-da-economia.json`) e `planosAVenda` em toda combinação das chaves de venda, com as sete
+      desligadas e ligadas. `FRANQUIA_DE_ALIVIO` continua 3 h: a queda para 1 h é a 3.4.
+- [x] 0.2 Sete flags novas desligadas, com migrações. Verificar: `npm run migracoes:conferir`; teste de flags.
+      Feito (28/11): PG 0054 a 0060 e SQLite 0093 a 0099 (semente idempotente, `regras = '{}'`), `PainelFlags` (sensíveis), `docs/flags.md`,
+      baseline do PG (62 flags, 48 tabelas). `tests/economia-de-uso-flags.test.ts`.
 - [ ] 0.3 **[D]** Decisões 1 a 4 do `proposal.md` (preços v5 no pedido jurídico único; provedor do Pix; parecer de privacidade; arquivar `economia-de-creditos`).
+      Aberta: atos do dono. A `economia-de-creditos` já está marcada como absorvida na proposal dela.
 
 ## 1. Fase 0: medir antes de cobrar
 
-- [ ] 1.1 Agregado diário de `medicao_de_uso` (minutos no aparelho por pessoa-dia, aparelho fraco, franquia, custo por nível), grupos < 5 suprimidos.
+- [x] 1.1 Agregado diário de `medicao_de_uso` (minutos no aparelho por pessoa-dia, aparelho fraco, franquia, custo por nível), grupos < 5 suprimidos.
       Verificar: teste do payload (só números e datas); teste de supressão.
-- [ ] 1.2 `gasto_de_ia` separado por nível (`rapida`/`nuance`/`polimento`) e por voz. Verificar: teste de que cada chamada grava o nível.
-- [ ] 1.3 Script `scripts/economia/portao.mjs`, que lê os agregados e roda `scripts/economia/simular.mjs` (com `candidatas/H.json`) com as premissas medidas.
+      Feito (28/11): contrato puro em `src/core/economia/medicaoDeUso.ts`; servidor em `server/lib/medicaoDeUso.ts` (relato em
+      `POST /api/me/medicao-do-dia`, leitura em `GET /api/admin/medicao-de-uso`, tabela `medicao_de_uso_diaria` sem `user_id`, PG 0061);
+      cliente em `src/lib/medicao/` (contador do dia local na captura, envio dos dias que acabaram). Perfil protegido só na contagem total;
+      leitura só por bloco fixo de 28 dias já fechado, arredondada a 5, com supressão complementar e sem detalhe por dia (regra no
+      `design.md`, depois da revisão de privacidade; trava em `tests/seguranca/medicao-janela-fixa.test.ts`); a única marca por conta
+      é a janela do dia em `usage_counters` (`medicao_relato_dia`, podada em 3 dias) e a tabela não guarda horário.
+      Testes: `tests/economia-medicao-de-uso.test.ts`, `tests/caracterizacao/medicao-de-uso.test.ts`, `tests/medicao-minutos-do-dia.test.tsx`.
+      Fora daqui (vem de agregados que já existem e entra no portão por `--premissas`): DAU/MAU, % de menores, conversão.
+- [x] 1.2 `gasto_de_ia` separado por nível (`rapida`/`nuance`/`polimento`) e por voz. Verificar: teste de que cada chamada grava o nível.
+      Feito (28/11): `ContextoDoGasto.nivel` em `registrarGastoDeIa`; `gasto_de_ia_por_nivel` (PG 0061) com microdólares, chamadas e
+      unidades (tokens, caracteres ou segundos faturados) por dia e categoria (também `stt`, para o custo por minuto). Só com a flag
+      ligada (`server/lib/gastoPorNivel.ts`). `tests/integration/gasto-por-nivel.test.ts` (tradução e STT de verdade, e varredura dos
+      quatro pontos que pagam).
+- [x] 1.3 Script `scripts/economia/portao.mjs`, que lê os agregados e roda `scripts/economia/simular.mjs` (com `candidatas/H.json`) com as premissas medidas.
       Verificar: teste com agregados sintéticos: um caso passa e outro reprova o portão.
+      Feito (28/11): `simular.py` portado para `scripts/economia/simular.mjs` (saída idêntica à do Python para H, com o `round` do
+      Python) e `scripts/economia/portao.mjs` (`--agregado` ou `--de-api`; sai 0, 1 ou 2). `tests/economia-portao.test.ts`.
 - [ ] 1.4 **[D][R]** Ligar `medicao_de_uso` (depois do parecer) e esperar 4 semanas ou 200 usuários ativos.
+      Aberta: depende do parecer de privacidade (decisão 3) e de uso real.
 - [ ] 1.5 **[R]** Portão da Fase 0. Verificar, com números no relatório: aparelho fraco que esgota a franquia ≤ 10% do MAU; custo por minuto de nuance
       ≤ R$ 0,0076 e de polimento ≤ R$ 0,0129; voz ≤ US$ 0,22/h; lucro pessimista com 10 mil ≥ 0. Reprovado: aplicar as alavancas da D12 e repetir.
+      Aberta: roda `node scripts/economia/portao.mjs --de-api <base>` depois da 1.4.
 
 ## 2. Fase 1: planos v5, migração e minutos no aparelho
 
 - [ ] 2.1 Matriz v5 (D8): `essencial`, `plus` e `familia` com os preços e cotas novos; `DEFINICOES_LEGADAS` com as definições antigas congeladas;
       `pro4` fora de `planosEmBreve`. Verificar: `tests/planos-v5-matriz.test.ts` com a tabela D8 campo a campo.
-- [ ] 2.2 `garantia_de_legado` (migração) e `definicaoEfetiva(plano, garantia)`. Verificar: teste "nenhuma cota encolhe" para cada plano legado,
+- [ ] 2.2 `garantia_de_legado` (migração reservada: PG 0062 / SQLite 0100) e `definicaoEfetiva(plano, garantia)`. Verificar: teste "nenhuma cota encolhe" para cada plano legado,
       campo a campo; ensaio da migração numa cópia do banco de staging.
 - [ ] 2.3 `VALORES_LEGADOS` em `valoresCobraveis` e `planoPeloPagamento` com a lista de colisões permitidas (R$ 19,90 pela garantia, R$ 12,49).
       Verificar: `tests/planos-matriz.test.ts` (colisão nova falha); `tests/integration/billing-por-plano.test.ts` com os cenários do requisito "Um valor, um plano".

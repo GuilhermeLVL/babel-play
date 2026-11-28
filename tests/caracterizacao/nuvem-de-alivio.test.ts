@@ -6,7 +6,7 @@
  *  - sem o cabeçalho, a conta Grátis continua no 402 de sempre (ninguém gasta a franquia por acaso);
  *  - flag desligada → 503 `alivio_desligado`, e a disponibilidade diz o mesmo;
  *  - ligada: transcrição e tradução passam, e contam nos contadores PRÓPRIOS do alívio (não nos do plano);
- *  - a franquia é por CONTA: segundos e o teto de US$ 0,13 fecham com 402 `quota_exceeded`/`alivio`,
+ *  - a franquia é por CONTA: segundos e o teto de US$ 0,06 fecham com 402 `quota_exceeded`/`alivio`,
  *    e uma conta esgotada não afeta outra;
  *  - o pool do dia (no máximo 20% do orçamento diário) e a reserva de 80% dos pagantes fecham com 503;
  *  - a capacidade também tem a reserva: a faixa `alivio` só usa os 20% de cima do balde;
@@ -228,15 +228,15 @@ describe('ligada: a franquia é da conta, com contadores próprios', () => {
     expect(uso.alivio).toMatchObject({
       disponivel: true,
       motivo: null,
-      restanteSegundos: 10_800,
-      segundosDeAudio: { usado: 0, teto: 10_800 },
-      tokensDeLlm: { usado: 0, teto: 540_000 },
+      restanteSegundos: 3_600,
+      segundosDeAudio: { usado: 0, teto: 3_600 },
+      tokensDeLlm: { usado: 0, teto: 180_000 },
     })
   })
 
   it('segundos esgotados: 402 quota_exceeded com escopo alivio; outra conta não é afetada', async () => {
     const t = await adulto('alivio-cheio')
-    await counters.increment('alivio-cheio', quota.METRIC_ALIVIO_STT_SEGUNDOS, janela(), 10_800)
+    await counters.increment('alivio-cheio', quota.METRIC_ALIVIO_STT_SEGUNDOS, janela(), 3_600)
     const r = await stt(t)
     expect(r.status).toBe(402)
     const corpo = await r.json()
@@ -248,9 +248,9 @@ describe('ligada: a franquia é da conta, com contadores próprios', () => {
     expect((await stt(outra)).status).toBe(200)
   })
 
-  it('o teto em dólar da conta (US$ 0,13) fecha o alívio, qualquer que seja a mistura', async () => {
+  it('o teto em dólar da conta (US$ 0,06) fecha o alívio, qualquer que seja a mistura', async () => {
     const t = await adulto('alivio-dolar')
-    await counters.increment('alivio-dolar', alivio.METRIC_ALIVIO_GASTO_MICRO_USD, janela(), 130_000)
+    await counters.increment('alivio-dolar', alivio.METRIC_ALIVIO_GASTO_MICRO_USD, janela(), 60_000)
     const r = await mt(t)
     expect(r.status).toBe(402)
     expect((await r.json()).detalhes).toEqual({ escopo: 'alivio' })
@@ -260,11 +260,11 @@ describe('ligada: a franquia é da conta, com contadores próprios', () => {
 
   it('a tradução gasta do mesmo dólar: o "restam" encolhe', async () => {
     const t = await adulto('alivio-restam')
-    await counters.increment('alivio-restam', alivio.METRIC_ALIVIO_GASTO_MICRO_USD, janela(), 65_000)
+    await counters.increment('alivio-restam', alivio.METRIC_ALIVIO_GASTO_MICRO_USD, janela(), 30_000)
     const uso = await (await s.get('/api/me/uso', t)).json()
     expect(uso.alivio.disponivel).toBe(true)
-    expect(uso.alivio.restanteSegundos).toBeLessThan(10_800)
-    expect(uso.alivio.restanteSegundos).toBeGreaterThan(5_000)
+    expect(uso.alivio.restanteSegundos).toBeLessThan(3_600)
+    expect(uso.alivio.restanteSegundos).toBeGreaterThan(1_500)
   })
 })
 

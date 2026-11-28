@@ -56,11 +56,17 @@ import { randomBytes } from 'node:crypto'
 import { Router } from 'express'
 import { z } from 'zod'
 
-import { FLAG_ANUNCIOS, IDADE_MINIMA_DA_CONTA_MS } from '../../src/core/anuncios/politicaDeAnuncio'
+import {
+  FLAG_ANUNCIOS,
+  FLAG_PREMIADO_MINUTOS,
+  IDADE_MINIMA_DA_CONTA_MS,
+} from '../../src/core/anuncios/politicaDeAnuncio'
 import {
   ehEspacoPremiado,
+  ESPACO_DOS_MINUTOS,
   type EspacoPremiado,
   ESPACOS_PREMIADOS_ATIVOS,
+  minutosGanhosNoDia,
   PRAZO_DA_EXIBICAO_MS,
   type RecompensaDoPremiado,
   recompensaDoPremiado,
@@ -69,6 +75,7 @@ import { FLAG_NUVEM_GRATUITA_ALIVIO } from '../../src/core/nuvemDeAlivio'
 import {
   DURACAO_MINIMA_DA_EXIBICAO_MS,
   IDADE_MINIMA_DA_CONTA_PARA_NUVEM_30_MS,
+  LIMITE_DE_MINUTOS_20_POR_DIA,
   LIMITE_DE_NUVEM_30_POR_DIA,
   LIMITE_DE_NUVEM_30_POR_MES,
   LIMITE_DE_PREMIADOS_PENDENTES,
@@ -110,7 +117,11 @@ const MENSAGENS = {
 
 /** O espaço que dá nuvem, e o teto dele por pessoa no dia. */
 const ESPACO_DE_NUVEM = 'nuvem-30'
-const LIMITE_POR_ESPACO: Readonly<Record<string, number>> = { [ESPACO_DE_NUVEM]: LIMITE_DE_NUVEM_30_POR_DIA }
+/* `minutos-20`: 3 por dia (`MINUTOS_AO_VIVO.premiado`), DENTRO dos 5 do dia e dos tetos por IP e rede. */
+const LIMITE_POR_ESPACO: Readonly<Record<string, number>> = {
+  [ESPACO_DE_NUVEM]: LIMITE_DE_NUVEM_30_POR_DIA,
+  [ESPACO_DOS_MINUTOS]: LIMITE_DE_MINUTOS_20_POR_DIA,
+}
 /** E no mês UTC. */
 const LIMITE_POR_ESPACO_NO_MES: Readonly<Record<string, number>> = { [ESPACO_DE_NUVEM]: LIMITE_DE_NUVEM_30_POR_MES }
 
@@ -126,8 +137,14 @@ export function definirEspacosAtivosParaTestes(lista: readonly EspacoPremiado[] 
   ativosDeTeste = lista ? new Set(lista) : null
 }
 
-const espacoAtivo = (espaco: string): boolean =>
-  ativosDeTeste ? ativosDeTeste.has(espaco) : (ESPACOS_PREMIADOS_ATIVOS as readonly string[]).includes(espaco)
+/**
+ * O espaço está ativo? Os de `ESPACOS_PREMIADOS_ATIVOS`, e o `minutos-20` SÓ com a flag `premiado_minutos` (`minutosLigado`,
+ * avaliada pela rota para o pedido). O `nuvem-30` nunca entra: a lista do core não o tem, e a flag não o alcança.
+ */
+const espacoAtivo = (espaco: string, comMinutos = false): boolean =>
+  ativosDeTeste
+    ? ativosDeTeste.has(espaco) && (espaco !== ESPACO_DOS_MINUTOS || comMinutos)
+    : (ESPACOS_PREMIADOS_ATIVOS as readonly string[]).includes(espaco) || (espaco === ESPACO_DOS_MINUTOS && comMinutos)
 
 /**
  * A conta tem a idade mínima do espaço? 3 dias (a da política), e 30 no `nuvem-30`. Sem linha em `users`, a idade
@@ -145,6 +162,9 @@ async function contaComIdadeMinima(
 
 /** A nuvem do Grátis está ligada para este pedido? Sem ela, o `nuvem-30` não tem o que entregar. */
 const alivioLigado = (req: import('express').Request) => flagLigada(req, FLAG_NUVEM_GRATUITA_ALIVIO)
+
+/** A flag `premiado_minutos` está ligada para este pedido? Sem ela, o `minutos-20` não existe. */
+const minutosLigado = (req: import('express').Request) => flagLigada(req, FLAG_PREMIADO_MINUTOS)
 
 /**
  * As portas comuns às duas pontas: a flag, o perfil e o plano. Respondeu, devolve `false`. O convidado é "sem
@@ -177,7 +197,7 @@ anunciosRouter.post('/premiado/iniciar', async (req, res) => {
   if (!corpo) return
   try {
     if (!(await portasDoPremiado(req, res))) return
-    if (!espacoAtivo(corpo.espaco)) {
+    if (!espacoAtivo(corpo.espaco, await minutosLigado(req))) {
       responderErro(res, 400, MENSAGENS.inativo, 'espaco_inativo')
       return
     }
@@ -229,6 +249,7 @@ anunciosRouter.post('/premiado/concluir', async (req, res) => {
     if (!(await portasDoPremiado(req, res))) return
     const agora = Date.now()
     const bloqueados: ReadonlySet<string> = (await alivioLigado(req)) ? new Set() : new Set([ESPACO_DE_NUVEM])
+    const minutosAtivos = await minutosLigado(req)
     /* A vaga do IP e da rede ANTES da conclusão (reserva atômica): quem perde a corrida não conclui. Só para
        exibição PENDENTE: a já concluída por esta conta (a resposta se perdeu, ou o crédito falhou com 500) vai
        direto ao `ja-creditada`, que completa o crédito idempotente sem gastar o teto — mesmo com o IP em 15/15 e
@@ -250,7 +271,7 @@ anunciosRouter.post('/premiado/concluir', async (req, res) => {
         tetoGlobal: TETO_GLOBAL_DE_PREMIADOS_POR_DIA,
         limitePorEspaco: LIMITE_POR_ESPACO,
         limitePorEspacoNoMes: LIMITE_POR_ESPACO_NO_MES,
-        espacoAtivo,
+        espacoAtivo: (espaco) => espacoAtivo(espaco, minutosAtivos),
         espacosBloqueados: bloqueados,
       })
     } catch (err) {
@@ -305,6 +326,32 @@ anunciosRouter.post('/premiado/concluir', async (req, res) => {
       })
     }
     res.json({ jaCreditado: r.tipo === 'ja-creditada', espaco, recompensa })
+  } catch (err) {
+    erro500(req, res, err)
+  }
+})
+
+/**
+ * OS MINUTOS DE AO VIVO GANHOS HOJE COM O PREMIADO (`minutos-20`; economia de uso, D1/D5). O contador do Ao vivo mora no
+ * aparelho, mas o GANHO é do servidor (o cliente nunca diz o que ganhou): a conta é das exibições `minutos-20` CONCLUÍDAS
+ * no dia UTC, vezes 20, dentro de 3 por dia. Mesmas portas do premiado (flag `anuncios`, adulto declarado, plano sem
+ * anúncios fora) e a flag `premiado_minutos`; desligada, 404 como o resto do premiado. Só leitura.
+ *
+ *   GET /premiado/minutos-do-dia → { minutos, exibicoes, restantes }
+ */
+anunciosRouter.get('/premiado/minutos-do-dia', async (req, res) => {
+  try {
+    if (!(await portasDoPremiado(req, res))) return
+    if (!(await minutosLigado(req))) {
+      responderErro(res, 404, MENSAGENS.desligados, 'anuncios_desligados')
+      return
+    }
+    const { doEspaco } = await anunciosPremiadosRepo.concluidasNoDia(req.userId, diaUtc(Date.now()), ESPACO_DOS_MINUTOS)
+    res.json({
+      minutos: minutosGanhosNoDia(doEspaco),
+      exibicoes: doEspaco,
+      restantes: Math.max(0, LIMITE_DE_MINUTOS_20_POR_DIA - doEspaco),
+    })
   } catch (err) {
     erro500(req, res, err)
   }

@@ -114,6 +114,11 @@ const PREMIO_DA_NUVEM: PremioDeExemplo = {
   premio: '30 min de nuvem',
   marca: FONES,
 };
+const PREMIO_DOS_MINUTOS: PremioDeExemplo = {
+  frase: 'ganhar 20 minutos de Ao vivo',
+  premio: '20 min de Ao vivo',
+  marca: FONES,
+};
 
 /** Os premiados vistos nesta carga da página (a nota "Hoje: N de 5"). Só enfeite: nada é contado de verdade. */
 let vistos = 0;
@@ -679,6 +684,17 @@ export default function EspacoDeDemonstracao({ espaco, aoSemAnuncios, aoFechar }
         icone={<Play aria-hidden />}
         chamada="Gostou do tema?"
         texto="Veja um anúncio de até 30 s e use este tema por 24 h, sem gastar Seeds."
+        aoSemAnuncios={aoSemAnuncios}
+      />
+    );
+  if (espaco === 'minutos-20')
+    return (
+      <FaixaPremiada
+        espaco="minutos-20"
+        premio={PREMIO_DOS_MINUTOS}
+        icone={<Clock aria-hidden />}
+        chamada="Ganhe 20 min de Ao vivo."
+        texto="Veja um anúncio de até 30 s e ganhe mais 20 minutos de Ao vivo no aparelho hoje. É opcional."
         aoSemAnuncios={aoSemAnuncios}
       />
     );

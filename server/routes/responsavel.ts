@@ -13,16 +13,27 @@
 import { Router } from 'express'
 import { z } from 'zod'
 
+import { LIMITES_DO_RELATO, vagasNaFamilia } from '../../src/core/familia/familia'
+import { FAMILIA, FLAG_VENDA_FAMILIA } from '../../src/core/planos'
+import { contaRepo } from '../db/repositories/conta'
+import { familiaRepo } from '../db/repositories/familia'
 import { idadesRepo } from '../db/repositories/idades'
+import { subscriptionsRepo } from '../db/repositories/subscriptions'
 import { usersRepo } from '../db/repositories/users'
 import { vinculosRepo } from '../db/repositories/vinculos'
 import { emailDaRequisicao } from '../lib/auth'
 import { asUserId } from '../lib/authContext'
 import { textoParaFaixa, VERSAO_DO_CONSENTIMENTO } from '../lib/consentimentoDoResponsavel'
 import { erroDeRota } from '../lib/erroDeRota'
+import { menoresDoGrupo, MENSAGENS_DA_FAMILIA, podeGerirFamilia, resumoDaSemana } from '../lib/familia'
+import { flagLigada } from '../lib/flags'
 import { ehAdultoDeclarado, faixaEtaria } from '../lib/idade'
 import { log } from '../lib/logger'
 import { responderErro } from '../lib/respostaDeErro'
+import { semTeto } from '../lib/tetoDoR2'
+import { janelaDoDia } from '../lib/usageQuota'
+import { parseOr400 } from '../validation'
+import { armazenamentoDeMidia } from './sessions'
 
 export const responsavelRouter = Router()
 
@@ -183,5 +194,219 @@ responsavelRouter.get('/vinculados', async (req, res) => {
     res
       .status(500)
       .json({ error: erroDeRota(err, { status: 500, event: 'responsavel_error', requestId: req.requestId }) })
+  }
+})
+
+/* ──────────────── A FAMÍLIA (openspec `economia-de-uso`, D6/2.10; atrás da flag `venda_familia`) ────────────────
+ *
+ * O responsável com o plano Família monta o grupo (até 5 pessoas contando ele), define o teto diário de nuvem de cada
+ * menor (padrão 30 min), lê o resumo semanal AGREGADO e pode apagar tudo de um menor com um toque. Todas as rotas passam
+ * por `podeGerirFamilia` (flag, adulto declarado e plano Família) e só mexem em menores cujo VÍNCULO o responsável
+ * aceitou: a posse é conferida em cada uma (`vinculosRepo.ehResponsavelDe`), nunca pelo id que vem no corpo ou na URL.
+ * O relato do dia é do APARELHO DO MENOR e vem por `POST /familia/relato-do-dia`.
+ */
+
+const menorIdSchema = z.string().min(1).max(128)
+const tetoSchema = z.number().int().min(FAMILIA.tetoMinimoMin).max(FAMILIA.tetoMaximoMin)
+const incluirSchema = z.object({ menorId: menorIdSchema, tetoNuvemMin: tetoSchema.optional() }).strict()
+const tetoDoMenorSchema = z.object({ tetoNuvemMin: tetoSchema }).strict()
+const apagarSchema = z.object({ confirmar: z.literal(true) }).strict()
+const relatoSchema = z
+  .object({
+    dia: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    aoVivoMin: z.number().int().min(0).max(LIMITES_DO_RELATO.aoVivoMin),
+    revisoes: z.number().int().min(0).max(LIMITES_DO_RELATO.revisoes),
+    metas: z.number().int().min(0).max(LIMITES_DO_RELATO.metas),
+  })
+  .strict()
+
+const erro500DaFamilia = (req: import('express').Request, res: import('express').Response, err: unknown) =>
+  res
+    .status(500)
+    .json({ error: erroDeRota(err, { status: 500, event: 'responsavel_familia_error', requestId: req.requestId }) })
+
+/** O menor da URL é do grupo deste responsável (e o vínculo segue aceito)? Responde o erro e devolve `null` se não. */
+async function menorDoGrupoOuErro(
+  req: import('express').Request,
+  res: import('express').Response,
+  menorId: unknown,
+): Promise<ReturnType<typeof asUserId> | null> {
+  const id = menorIdSchema.safeParse(menorId)
+  if (!id.success) {
+    responderErro(res, 400, 'menor inválido', 'menor_invalido')
+    return null
+  }
+  const menor = asUserId(id.data)
+  if (!(await vinculosRepo.ehResponsavelDe(req.userId, menor)) || !(await familiaRepo.doGrupo(req.userId, menor))) {
+    /* Mesma resposta para "não é seu" e "não existe": nada de sondar contas alheias. */
+    responderErro(res, 404, MENSAGENS_DA_FAMILIA.naoEstaNoGrupo, 'fora_da_familia')
+    return null
+  }
+  return menor
+}
+
+/** O grupo: as regras, as vagas e cada menor com o teto e o que a nuvem de hoje já gastou. */
+responsavelRouter.get('/familia', async (req, res) => {
+  try {
+    if (!(await podeGerirFamilia(req, res))) return
+    const menores = await menoresDoGrupo(req.userId)
+    res.json({
+      maxPessoas: FAMILIA.maxPessoas,
+      tetoPadraoMin: FAMILIA.tetoPadraoMin,
+      tetoMaximoMin: FAMILIA.tetoMaximoMin,
+      vagas: vagasNaFamilia(menores.length),
+      menores,
+    })
+  } catch (err) {
+    erro500DaFamilia(req, res, err)
+  }
+})
+
+/** Põe um menor vinculado no grupo. A sexta pessoa é 409 `grupo_cheio`. */
+responsavelRouter.post('/familia/menores', async (req, res) => {
+  const corpo = parseOr400(incluirSchema, req.body, res)
+  if (!corpo) return
+  try {
+    if (!(await podeGerirFamilia(req, res))) return
+    const menor = asUserId(corpo.menorId)
+    if (!(await vinculosRepo.ehResponsavelDe(req.userId, menor))) {
+      responderErro(res, 403, MENSAGENS_DA_FAMILIA.semVinculo, 'sem_vinculo')
+      return
+    }
+    const r = await familiaRepo.incluir(req.userId, menor, corpo.tetoNuvemMin ?? FAMILIA.tetoPadraoMin)
+    if (r === 'grupo_cheio') {
+      responderErro(res, 409, MENSAGENS_DA_FAMILIA.grupoCheio, 'grupo_cheio')
+      return
+    }
+    if (r === 'em_outro_grupo') {
+      responderErro(res, 409, MENSAGENS_DA_FAMILIA.emOutroGrupo, 'em_outro_grupo')
+      return
+    }
+    res.status(r === 'incluido' ? 201 : 200).json({ ok: true, menores: await menoresDoGrupo(req.userId) })
+  } catch (err) {
+    erro500DaFamilia(req, res, err)
+  }
+})
+
+/** O teto diário de nuvem do menor (0 a 120 min). */
+responsavelRouter.patch('/familia/menores/:menorId', async (req, res) => {
+  const corpo = parseOr400(tetoDoMenorSchema, req.body, res)
+  if (!corpo) return
+  try {
+    if (!(await podeGerirFamilia(req, res))) return
+    const menor = await menorDoGrupoOuErro(req, res, req.params.menorId)
+    if (!menor) return
+    if (!(await familiaRepo.definirTeto(req.userId, menor, corpo.tetoNuvemMin))) {
+      responderErro(res, 404, MENSAGENS_DA_FAMILIA.naoEstaNoGrupo, 'fora_da_familia')
+      return
+    }
+    res.json({ ok: true, menores: await menoresDoGrupo(req.userId) })
+  } catch (err) {
+    erro500DaFamilia(req, res, err)
+  }
+})
+
+/** Tira o menor do grupo (o vínculo com o responsável continua) e apaga as contagens dele. */
+responsavelRouter.delete('/familia/menores/:menorId', async (req, res) => {
+  try {
+    if (!(await podeGerirFamilia(req, res))) return
+    const menor = await menorDoGrupoOuErro(req, res, req.params.menorId)
+    if (!menor) return
+    await familiaRepo.remover(req.userId, menor)
+    res.json({ ok: true, menores: await menoresDoGrupo(req.userId) })
+  } catch (err) {
+    erro500DaFamilia(req, res, err)
+  }
+})
+
+/**
+ * O RESUMO DA SEMANA que acabou (segunda a domingo): minutos de Ao vivo, revisões e metas do dia de cada menor. Só números
+ * e o nome que o responsável já conhece: nenhuma transcrição, palavra, nome de vídeo ou texto livre.
+ */
+responsavelRouter.get('/familia/resumo-semanal', async (req, res) => {
+  try {
+    if (!(await podeGerirFamilia(req, res))) return
+    res.json(await resumoDaSemana(req.userId))
+  } catch (err) {
+    erro500DaFamilia(req, res, err)
+  }
+})
+
+/**
+ * APAGAR TUDO DE UM MENOR, COM UM TOQUE (`{ "confirmar": true }`): é a exclusão da conta do menor (todas as tabelas com
+ * os dados dele e os arquivos de mídia, o mesmo `contaRepo.excluir` do `DELETE /api/me`), que também desfaz o vínculo e
+ * a linha dele no grupo. O LOGIN do menor continua existindo (ao entrar, nasce uma conta vazia e restrita, sem nuvem
+ * até um novo convite). Recusa com 409 `assinatura_ativa` se o menor tem uma assinatura com cobrança no provedor: cancelar
+ * é do fluxo de assinatura, nunca um efeito colateral aqui. Só o responsável vinculado e com a Família; nunca outro.
+ */
+responsavelRouter.post('/familia/menores/:menorId/apagar', async (req, res) => {
+  const corpo = parseOr400(apagarSchema, req.body, res)
+  if (!corpo) return
+  try {
+    if (!(await podeGerirFamilia(req, res))) return
+    const menor = await menorDoGrupoOuErro(req, res, req.params.menorId)
+    if (!menor) return
+    const sub = await subscriptionsRepo.getActive(menor)
+    if (sub?.providerSubscriptionId || sub?.providerInstallmentId) {
+      responderErro(
+        res,
+        409,
+        'este menor tem uma assinatura com cobrança ativa; cancele a assinatura antes de apagar os dados',
+        'assinatura_ativa',
+      )
+      return
+    }
+    const arquivos = await contaRepo.midia(menor)
+    const falhas: string[] = []
+    for (const nome of arquivos) {
+      try {
+        await semTeto(armazenamentoDeMidia()).remover(nome)
+      } catch {
+        falhas.push(nome)
+      }
+    }
+    const relatorio = await contaRepo.excluir(menor)
+    log('info', { event: 'familia_menor_apagado', total: relatorio.totalDeLinhas, requestId: req.requestId })
+    if (falhas.length) {
+      res.status(500).json({
+        ok: false,
+        error: `os dados foram apagados, mas ${falhas.length} arquivo(s) de mídia não puderam ser removidos`,
+        code: 'midia_nao_apagada',
+      })
+      return
+    }
+    res.json({ ok: true, apagado: true, menores: await menoresDoGrupo(req.userId) })
+  } catch (err) {
+    erro500DaFamilia(req, res, err)
+  }
+})
+
+/**
+ * O RELATO DO DIA, do APARELHO DO MENOR: só três contagens (minutos de Ao vivo, revisões e metas do dia fechadas) e a data
+ * (de hoje até 7 dias atrás, no dia local do servidor). Quem não está num grupo recebe 204 e nada é gravado. Com a flag
+ * `venda_familia` desligada, 404. Sem texto: o `strict()` do esquema recusa qualquer campo a mais.
+ */
+responsavelRouter.post('/familia/relato-do-dia', async (req, res) => {
+  const corpo = parseOr400(relatoSchema, req.body, res)
+  if (!corpo) return
+  try {
+    if (!(await flagLigada(req, FLAG_VENDA_FAMILIA))) {
+      responderErro(res, 404, MENSAGENS_DA_FAMILIA.indisponivel, 'familia_indisponivel')
+      return
+    }
+    if (!(await familiaRepo.doMembro(req.userId))) {
+      res.status(204).end()
+      return
+    }
+    const hoje = await janelaDoDia(req.userId)
+    const maisVelho = new Date(Date.parse(`${hoje}T00:00:00Z`) - 7 * 86_400_000).toISOString().slice(0, 10)
+    if (corpo.dia > hoje || corpo.dia < maisVelho) {
+      responderErro(res, 400, 'a data do relato está fora do prazo', 'dia_fora_do_prazo')
+      return
+    }
+    await familiaRepo.relatar(req.userId, corpo, FAMILIA.diasDeAtividadeGuardados)
+    res.status(204).end()
+  } catch (err) {
+    erro500DaFamilia(req, res, err)
   }
 })

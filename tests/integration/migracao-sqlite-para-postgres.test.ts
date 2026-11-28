@@ -319,6 +319,8 @@ describe('migração SQLite → Postgres', () => {
       'medicao_de_uso_diaria',
       'gasto_de_ia_por_nivel',
       'ganhos_de_minutos',
+      'familia_membros',
+      'familia_atividade_dia',
     ])
   })
 

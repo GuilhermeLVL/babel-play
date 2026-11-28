@@ -89,6 +89,9 @@ export const TABELAS_SO_DO_POSTGRES: ReadonlySet<string> = new Set([
   'gasto_de_ia_por_nivel',
   // O razão dos ganhos de Ao vivo por estudo (economia de uso, 2.7), migração PG 0064: posterior à migração.
   'ganhos_de_minutos',
+  // A Família (economia de uso, tarefa 2.10), migração PG 0067: o grupo do responsável e três contagens por dia do menor.
+  'familia_membros',
+  'familia_atividade_dia',
 ]);
 
 /**

@@ -32,6 +32,7 @@ import { DIAS_DO_PERIODO_ANUAL, DIAS_DO_PERIODO_MENSAL } from './billingEventos'
 import { segundosDeBonusDoAlivio } from './bonusDeNuvemDoPremiado'
 import { memoDoRequest } from './contextoDeConvidado'
 import { getPlanForUser, periodoPagoEmVigor, resolverPlano } from './entitlements'
+import { tetoDoDiaDoMenorEmSegundos } from './familiaTeto'
 import { fusoGravado } from './fusoDoUsuario'
 import { log } from './logger'
 
@@ -554,12 +555,15 @@ export async function reservarSegundosDeStt(
       return cabe ? { cabe: true, dia: null } : { cabe: false, recusa: 'mes' }
     }
     const { plano, emTeste } = await planoETeste(userId)
+    /* O MENOR DA FAMÍLIA tem o teto diário que o responsável definiu (padrão 30 min; `familiaTeto.ts`), por cima do uso
+       justo do plano: vale o menor dos dois. Quem não está num grupo recebe `Infinity` e nada muda. */
+    const capDia = Math.min(capSegundosDoDia(plano), await tetoDoDiaDoMenorEmSegundos(userId))
     return await reservarNoMesENoDia(
       userId,
       METRIC_STT_SEGUNDOS,
       capSegundosParaPlano(plano, emTeste),
       METRIC_STT_SEGUNDOS_DIA,
-      capSegundosDoDia(plano),
+      capDia,
       segundos,
     )
   } catch (err) {

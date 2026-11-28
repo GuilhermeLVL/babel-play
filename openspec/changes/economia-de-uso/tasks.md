@@ -105,8 +105,20 @@
       Feito (28/11, atrás de `minutos_ao_vivo`): regra pura `src/core/economia/avisoDeFranquia.ts`, `src/lib/avisoDaFranquia.ts` e
       `AvisoDaFranquia.tsx` (80% e 100% da nuvem e da IA, uma vez por limiar e mês, nunca 22h-8h, sem preço, plano nem crédito, igual
       para o perfil protegido). Não passou por `GATILHOS_FUNCIONAIS`: é informação, não oferta. Teste: `tests/economia-avisos-da-franquia.test.tsx`.
-- [ ] 2.10 Família (D6): até 5 pessoas, pool, teto por menor, resumo semanal agregado, apagar com um toque (`server/routes/responsavel.ts`).
+- [x] 2.10 Família (D6): até 5 pessoas, pool, teto por menor, resumo semanal agregado, apagar com um toque (`server/routes/responsavel.ts`).
       Verificar: testes do teto, do payload do resumo (sem texto livre), da sexta pessoa e da exclusão.
+      Feito (28/11, branch `eco/familia-anuncios`), atrás de `venda_familia`: PG 0067 (`familia_membros`, `familia_atividade_dia`, só números, sem
+      texto; entram em `TABELAS_DO_TITULAR`); regras puras em `src/core/familia/familia.ts` (5 pessoas contando o responsável, teto 0 a 120
+      min, padrão 30; semana fechada de segunda a domingo); rotas em `server/routes/responsavel.ts` (`/familia`, `/familia/menores` com PATCH e
+      DELETE, `/familia/resumo-semanal`, `/familia/menores/:id/apagar`, `/familia/relato-do-dia`), todas com Zod `strict`, flag, adulto
+      declarado, plano Família e posse pelo vínculo aceito; teto do menor aplicado na reserva de STT do dia (`server/lib/familiaTeto.ts` em
+      `reservarSegundosDeStt`); tela `PainelDaFamilia` (lazy, em Planos). Testes: `tests/caracterizacao/familia.test.ts` (teto, payload do
+      resumo, sexta pessoa com corrida, exclusão, conta que sai), `tests/economia-familia-anuncios.test.ts`.
+      PULADO (depende de outra frente): o POOL de nuvem do grupo (contadores mensais no id do responsável) e o plano herdado pelo menor
+      dependem da matriz v5 (2.1) e mexem em todos os contadores de `usageQuota.ts`; o aparelho do menor ainda não envia o relato do dia
+      (a fonte dos minutos de Ao vivo é o contador local da 2.5), então o resumo sai zerado até lá; o envio semanal por e-mail não existe
+      (o responsável lê o resumo na tela). "Apagar tudo" é a exclusão da conta do menor (`contaRepo.excluir`): desfaz o vínculo e não remove
+      o login no Supabase.
 - [x] 2.11 Oferta única por conta adulta, depois de sessão boa, com 30 dias de silêncio se recusada. Verificar: `tests/ofertas-*.test.ts`.
       Feito (28/11): `src/core/ofertaUnica.ts` + motor (`lib/ofertas/motor.ts`) + `HostDeOfertas`; vale com `venda_planos_v5`, só no fim de sessão,
       sessão boa = resultado (rodada ≥ 80% com 5 itens, ou captura salva com 60 palavras; nunca duração). Silêncio de 30 dias depois de
@@ -129,13 +141,28 @@
       (menor, idade não conferida, sem conta: todos os formatos negados).
       Feito (28/11): motivo `perfil_protegido` para todo formato e espaço, antes do consentimento; os testes de tela do protegido
       (`anuncios-*.test.tsx`, `espacoDeAnuncio.test.tsx`) passaram a exigir "nenhum anúncio".
-- [ ] 3.2 Teto de 2 comuns por dia local por adulto. Verificar: teste do terceiro comum.
-- [ ] 3.3 Espaço premiado `minutos-20` atrás de `premiado_minutos` (+20 min, 3 por dia, dentro dos 5, tetos por IP e rede); `nuvem-30` fora dos ativos.
+- [x] 3.2 Teto de 2 comuns por dia local por adulto. Verificar: teste do terceiro comum.
+      Feito (28/11): `LIMITE_DE_COMUNS_POR_DIA` em `planos.ts`; regra `teto_de_comuns` na `politicaDeAnuncio` (entre as regras 9 e 10); contador por
+      dia local e por conta (`src/lib/anuncios/comunsDoDia.ts`, armazém por conta) com reserva de vaga em `EspacoDeAnuncio`. Testes em
+      `tests/economia-familia-anuncios.test.ts` (terceiro comum, premiado fora da conta, legenda/intérprete/rodada e 3 dias).
+- [x] 3.3 Espaço premiado `minutos-20` atrás de `premiado_minutos` (+20 min, 3 por dia, dentro dos 5, tetos por IP e rede); `nuvem-30` fora dos ativos.
       Verificar: testes de rota (`server/routes/anuncios.ts`) e de `ESPACOS_PREMIADOS_ATIVOS`.
+      Feito (28/11): espaço `minutos-20` (premiado, +20 min de Ao vivo, 3 por dia dentro dos 5 e dos tetos por IP e rede) atrás de `premiado_minutos`
+      (rotas `iniciar`/`concluir` e `GET /premiado/minutos-do-dia`); `nuvem-30` segue fora de `ESPACOS_PREMIADOS_ATIVOS`. Testes:
+      `tests/integration/anuncios-premiado.test.ts`, `tests/caracterizacao/anuncios-minutos.test.ts`. Sem tela que monte o espaço ainda
+      (o painel do modo leve é da 2.6); perfil protegido sem nenhum anúncio é a 3.1, de outra frente.
 - [ ] 3.4 `FRANQUIA_DE_ALIVIO` de 3 h para 1 h (tetos em US$ revistos), ganho de 2 min por meta, saldo de até 60 min, tudo no pool do alívio.
       Verificar: testes de `nuvemDeAlivio` (franquia, saldo, pool cheio).
+      Feito em parte (28/11): `FRANQUIA_DE_ALIVIO` em 1 h (3.600 s, 180.000 tokens, 1.400 chamadas, US$ 0,06); regra pura do ganho (2 min por meta,
+      20 min por mês, saldo de 60 min) e o saldo no servidor, idempotente por dia (`server/lib/alivioExtras.ts`, `ganhoDoAparelhoFraco.ts`).
+      PULADO: ligar o saldo ao teto do alívio (`avaliarAlivio`, `reservarSegundosDeStt`) e chamar `creditarGanhoDeMeta`: a meta do dia
+      conferida no servidor é da 2.7. Sem isso o saldo não vale nada, de propósito (somar sem consumir daria nuvem infinita).
 - [ ] 3.5 Legendas prontas na nuvem (`legendas_prontas_na_nuvem`): só texto, nível rápida, cache, teto por conta, no pool do alívio. Verificar: teste de
       que nenhum áudio sai; teste do contador da franquia inalterado; teste do teto.
+      Feito em parte (28/11): reserva de tokens e dólar por conta (60 mil e US$ 0,01 por mês), pool diário do alívio e estorno em
+      `server/lib/alivioExtras.ts`, sem tocar nenhum contador da franquia (`tests/integration/alivio-extras.test.ts`).
+      PULADO: o modo de legenda pronta em `traduzirNoNivel`/`mtProxy` (cabeçalho, nível rápida, cache e a prova de que nenhum áudio sai):
+      é caminho quente da tradução e pede decisão de como o cliente marca a legenda.
 - [ ] 3.6 **[R]** Teste real de anúncio com isolamento (tarefa 1.1 de `anuncios-no-gratis-fechamento`).
 - [ ] 3.7 **[D][R]** Ligar `anuncios`, `premiado_minutos`, `nuvem_gratuita_alivio` e `legendas_prontas_na_nuvem`.
 - [ ] 3.8 **[R]** Portão da Fase 2 (30 dias). Verificar: eCPM comum e premiado medidos (substituem as premissas no simulador); queixas de anúncio < 1%
@@ -160,3 +187,12 @@
 
 - [ ] 5.1 Rodar o simulador com tudo o que foi medido e registrar o resultado no `design.md` (antes e depois).
 - [ ] 5.2 Sincronizar a spec `economia-de-uso`; reconciliar `anuncios-no-gratis` (regra 5) e arquivar `economia-de-creditos`.
+
+## Notas da branch `eco/familia-anuncios` (decisão do dono de 28/11/2026)
+
+O app ainda não foi lançado e não há assinantes (só uma assinatura de teste, cancelada). Por isso a garantia de legado (2.2, a parte de
+legado da 2.3 e a D9/D10) SAI: os planos v5 substituem os atuais quando `venda_planos_v5` ligar, e com a flag desligada tudo responde como
+hoje. A medição liga junto com o lançamento (não há fase de 4 semanas antes da 1.4). Esta branch usou as flags que já existiam
+(`venda_familia`, `premiado_minutos`, `legendas_prontas_na_nuvem`) e só a faixa PG 0067 (SQLite 0105 a 0107 não usada: a Família é só
+Postgres, como a medição). A queda da `FRANQUIA_DE_ALIVIO` para 1 h entrou direto na constante porque a nuvem do Grátis segue atrás de
+`nuvem_gratuita_alivio` (desligada).

@@ -1620,3 +1620,42 @@ export const opcoesDaRevisao = pgTable('opcoes_da_revisao', {
   botoes: bigint('botoes', { mode: 'number' }).notNull(),
   atualizadoEm: bigint('atualizado_em', { mode: 'number' }).notNull(),
 })
+
+/**
+ * A FAMÍLIA (openspec `economia-de-uso`, tarefa 2.10; migração PG 0067): uma linha por MENOR que o responsável pôs no
+ * grupo. `userId` é o RESPONSÁVEL (o titular do grupo: sai com a conta dele) e `membroUserId` é o menor (o vínculo
+ * aceito em `vinculos_de_responsavel` continua sendo o que prova a autoridade). O grupo tem no máximo
+ * `FAMILIA.maxPessoas` pessoas contando o responsável; cada menor tem um teto diário de nuvem em minutos, definido
+ * pelo responsável (padrão 30, de 0 a 120). Sem texto livre: só ids e um número.
+ */
+export const familiaMembros = pgTable(
+  'familia_membros',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    membroUserId: text('membro_user_id').notNull(),
+    tetoNuvemMin: bigint('teto_nuvem_min', { mode: 'number' }).notNull().default(30),
+    createdAt: bigint('created_at', { mode: 'number' }).notNull(),
+    updatedAt: bigint('updated_at', { mode: 'number' }).notNull(),
+  },
+  (t) => [uniqueIndex('uq_familia_membro').on(t.membroUserId), index('idx_familia_responsavel').on(t.userId)],
+)
+
+/**
+ * A ATIVIDADE DO DIA de um menor da Família (tarefa 2.10; migração PG 0067): só TRÊS CONTAGENS por dia (minutos de
+ * Ao vivo, revisões e metas do dia fechadas), enviadas pelo aparelho do menor. É o que alimenta o resumo semanal do
+ * responsável. Sem transcrição, sem palavra, sem nome de vídeo: a tabela não tem coluna de texto. `userId` é o MENOR
+ * (titular: sai com a conta dele); a linha mais velha que `FAMILIA.diasDeAtividadeGuardados` é apagada a cada relato.
+ */
+export const familiaAtividadeDia = pgTable(
+  'familia_atividade_dia',
+  {
+    userId: text('user_id').notNull(),
+    dia: text('dia').notNull(),
+    aoVivoMin: bigint('ao_vivo_min', { mode: 'number' }).notNull().default(0),
+    revisoes: bigint('revisoes', { mode: 'number' }).notNull().default(0),
+    metas: bigint('metas', { mode: 'number' }).notNull().default(0),
+    atualizadoEm: bigint('atualizado_em', { mode: 'number' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.dia] })],
+)

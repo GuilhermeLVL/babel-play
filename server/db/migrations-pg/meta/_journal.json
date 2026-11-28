@@ -428,6 +428,13 @@
       "when": 1795902071225,
       "tag": "0064_ganhos_de_minutos",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1795902072225,
+      "tag": "0067_familia",
+      "breakpoints": true
     }
   ]
 }

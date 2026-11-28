@@ -116,13 +116,13 @@ describe('o título e o período', () => {
 })
 
 describe('as duas colunas', () => {
-  it('Grátis: "Tradução rápida ao vivo", o aparelho sem limite e 3 h por mês de nuvem para aparelho fraco', async () => {
+  it('Grátis: "Tradução rápida ao vivo", o aparelho sem limite e 1 h por mês de nuvem para aparelho fraco', async () => {
     montarMocks()
     await abrirPlanos()
     const texto = cartao('gratis').textContent ?? ''
     expect(texto).toContain('Tradução rápida ao vivo')
     expect(texto).toMatch(/no aparelho, sem limite/)
-    expect(texto).toMatch(/até 3 h por mês, para aparelho fraco/)
+    expect(texto).toMatch(/até 1 h por mês, para aparelho fraco/)
   })
 
   it('Premium: a Nuance com outras formas, formal ou informal, as horas de nuvem, o intérprete automático e a voz neural', async () => {

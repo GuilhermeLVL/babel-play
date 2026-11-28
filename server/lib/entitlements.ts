@@ -22,6 +22,7 @@ import { authRequired } from './auth'
 import type { UserId } from './authContext'
 import { ehConvidadoNoContexto, memoDoRequest } from './contextoDeConvidado'
 import { log } from './logger'
+import { garantirMatrizDePlanos } from './matrizDePlanos'
 import { planoDoTesteGravado, testeAtivoDe } from './testePremium'
 
 /* O shape é o da MATRIZ, mais o plano: um entitlement novo (`traducaoNuance`, `vozNatural` na matriz
@@ -71,8 +72,8 @@ export interface PlanoResolvido {
 
 /** O plano EFETIVO do usuário, resolvido no servidor, com a origem do Premium de teste. */
 export async function resolverPlano(userId: UserId): Promise<PlanoResolvido> {
-  /* A matriz de planos segue a flag `venda_planos_v5`: lida (cache de 30 s) antes de qualquer cota. Import dinâmico: `flags` importa este módulo. */
-  await (await import('./flags')).garantirMatrizDePlanos()
+  /* A matriz de planos segue a flag `venda_planos_v5`: lida (cache de 30 s) antes de qualquer cota. */
+  await garantirMatrizDePlanos()
   // 0) Self-host/local (AUTH_REQUIRED desligada): a IA gerenciada usa a chave do PRÓPRIO usuário
   //    (o GROQ_API_KEY do .env dele) — não há custo nosso, nada a gatear. Sempre 'selfhost'.
   if (!authRequired()) return { plano: 'selfhost', teste: null }

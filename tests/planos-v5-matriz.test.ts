@@ -2,6 +2,8 @@
  * A MATRIZ v5 (openspec `economia-de-uso`, D8; tarefas 2.1, 2.3 e 2.4). Decisão do dono de 28/11/2026: sem assinantes, sem garantia
  * de legado; com `venda_planos_v5` ligada os ids `essencial`, `plus` e `familia` passam à definição v5.
  */
+import { readFileSync } from 'node:fs'
+
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { fraseDoPlanoV5, itensDaVitrine } from '../src/core/oQueOPlanoTem'
@@ -205,5 +207,43 @@ describe('a frase do plano segue as flags (2.4)', () => {
     expect(itensDaVitrine('plus', { ...f, creditosDeUso: true }).map((i) => i.tema)).toContain('creditos')
     const nuvem = itensDaVitrine('plus', f).find((i) => i.tema === 'nuvem')
     expect(nuvem?.texto.valores).toEqual({ horas: 15 })
+  })
+})
+
+describe('os textos novos (2.12, copy-br-etica)', () => {
+  const PROIBIDAS = [
+    'só hoje',
+    'últim',
+    'corra',
+    'não perca',
+    'expira',
+    'vai perder',
+    'agora ou nunca',
+    'oferta limitada',
+  ]
+  const combinacoes = [
+    { vozNatural: true, creditosDeUso: true },
+    { vozNatural: true, creditosDeUso: false },
+    { vozNatural: false, creditosDeUso: true },
+    { vozNatural: false, creditosDeUso: false },
+  ]
+  const frases = (['essencial', 'plus', 'familia'] as const).flatMap((id) =>
+    combinacoes.map((f) => fraseDoPlanoV5(id, f).texto),
+  )
+
+  it('nenhuma frase de plano tem urgência, pressão ou medo de perder', () => {
+    for (const texto of frases)
+      for (const p of PROIBIDAS) expect(texto.toLowerCase(), `${p} em "${texto}"`).not.toContain(p)
+  })
+
+  it('toda frase nova está nos catálogos en, es e ar, com os mesmos marcadores', () => {
+    const marcadores = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
+    for (const lingua of ['en', 'es', 'ar']) {
+      const catalogo = JSON.parse(readFileSync(`public/i18n/${lingua}.json`, 'utf8')) as Record<string, string>
+      for (const texto of new Set(frases)) {
+        expect(catalogo[texto], `${lingua}: "${texto}"`).toBeTruthy()
+        expect(marcadores(catalogo[texto]), `${lingua}: marcadores de "${texto}"`).toEqual(marcadores(texto))
+      }
+    }
   })
 })

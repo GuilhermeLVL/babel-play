@@ -281,3 +281,20 @@ A migração é aditiva. `DROP TABLE flags` remove tudo: `/api/flags` passa a re
 cliente segue com o último valor conhecido (ou, sem ele, tudo desligado e os padrões embutidos).
 Hoje nenhuma tela lê as flags semeadas; quando a Fase 8 passar a ler `vender_planos`, um `DROP`
 esconderia a venda — reverta junto o código que a lê.
+
+## `venda_planos_v5`: a v5 substitui os planos de hoje (28/11/2026)
+
+Decisão do dono: o app não foi lançado e não há assinantes, então não existe garantia de legado (a tarefa 2.2 da change
+`economia-de-uso` foi cancelada). Esta nota atualiza a linha da flag acima, que ainda diz que nenhum plano a lê.
+
+- **Ligada:** `PLAN_MATRIX` passa a responder pela matriz v5 (`essencial` 11,90, `plus` 19,90 e `familia` 29,90, cotas por nível),
+  `planosAVenda` devolve só esses três (a Família ainda pede `venda_familia`), Premium, Ao Vivo e Pro saem da venda e do valor
+  cobrável (R$ 19,90 é só do Plus) e o `pro4` sai de `planosEmBreve`. O teste de 3 dias e a oferta de entrada passam a ser o Plus.
+- **Desligada (o estado de fábrica):** tudo como antes.
+- **É uma chave GLOBAL do processo** (`definirMatrizV5`, em `src/core/planos.ts`): vale a flag `habilitada`, sem olhar regra de
+  porcentagem, de plano ou de id. Não use regras nela. O servidor a lê do banco (cache de 30 s, `garantirMatrizDePlanos`) e o cliente
+  do cache de flags.
+- **Ligar é ato do dono**, depois de conferir os valores v5 no Asaas (tarefa 2.13). Com ela ligada, `oferta única` (uma por conta
+  adulta, depois de sessão boa, 30 dias de silêncio) passa a existir no fim de sessão.
+- **`anuncios`:** a regra 5 da `politicaDeAnuncio` agora nega TODO formato ao perfil protegido (menor, idade não declarada ou não
+  conferida, sem conta), sem flag própria.

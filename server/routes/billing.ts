@@ -63,6 +63,7 @@ import { flagLigada } from '../lib/flags'
 import { ehAdultoDeclarado } from '../lib/idade'
 import { criarLimitadorDeFalhas } from '../lib/limitadorDeFalhas'
 import { log } from '../lib/logger'
+import { garantirMatrizDePlanos } from '../lib/matrizDePlanos'
 import { METRIC_RATELIMIT_AUTH } from '../lib/rateLimitStore'
 import { responderErro } from '../lib/respostaDeErro'
 import {
@@ -1225,6 +1226,8 @@ asaasWebhookRouter.post('/', async (req, res) => {
     res.status(401).json({ error: 'token inválido' })
     return
   }
+  /* O valor pago decide o plano (`planoPeloPagamento`), e os valores seguem a matriz ativa: a flag `venda_planos_v5` é lida antes. */
+  await garantirMatrizDePlanos()
 
   const parsed = eventoSchema.safeParse(req.body ?? {})
   if (!parsed.success) {

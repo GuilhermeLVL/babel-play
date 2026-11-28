@@ -52,13 +52,23 @@
 
 ## 2. Fase 1: planos v5, migração e minutos no aparelho
 
-- [ ] 2.1 Matriz v5 (D8): `essencial`, `plus` e `familia` com os preços e cotas novos; `DEFINICOES_LEGADAS` com as definições antigas congeladas;
-      `pro4` fora de `planosEmBreve`. Verificar: `tests/planos-v5-matriz.test.ts` com a tabela D8 campo a campo.
-- [ ] 2.2 `garantia_de_legado` (migração reservada: PG 0062 / SQLite 0100) e `definicaoEfetiva(plano, garantia)`. Verificar: teste "nenhuma cota encolhe" para cada plano legado,
-      campo a campo; ensaio da migração numa cópia do banco de staging.
-- [ ] 2.3 `VALORES_LEGADOS` em `valoresCobraveis` e `planoPeloPagamento` com a lista de colisões permitidas (R$ 19,90 pela garantia, R$ 12,49).
-      Verificar: `tests/planos-matriz.test.ts` (colisão nova falha); `tests/integration/billing-por-plano.test.ts` com os cenários do requisito "Um valor, um plano".
-- [ ] 2.4 Frase do plano montada a partir das flags. Verificar: teste com `voz_natural` e `creditos_de_uso` ligadas e desligadas.
+- [x] 2.1 Matriz v5 (D8): `essencial`, `plus` e `familia` com os preços e cotas novos; `pro4` fora de `planosEmBreve`. Verificar:
+      `tests/planos-v5-matriz.test.ts` com a tabela D8 campo a campo. (`DEFINICOES_LEGADAS` saiu junto com a garantia: ver 2.2.)
+      Feito (28/11): `MATRIZ_V5` em `planos.ts` e `PLAN_MATRIX` lendo a matriz ativa por `definirMatrizV5` (chave global, ligada pela flag
+      `venda_planos_v5`: servidor em `server/lib/flags.ts`, cliente em `flagsCache.ts`); desligada, campo a campo a de hoje. `planosAVenda`,
+      `planoDoTeste`, `planoDeEntrada`, `planoSemAnuncios` e `menorPrecoDeAssinatura` escolhem a matriz pela flag do chamador. Tela de
+      planos com Grátis, Essencial, Plus e Família (`Planos.tsx`, `quatroPlanos.ts`). `ia:custo --v5` (custo da nuvem por nível,
+      `modeloDeCusto.ts`): margem ≥ 0 nas misturas de 3%, 8% e 15% e em cada plano (`tests/planos-v5-custo.test.ts`). Pendente de decisão:
+      o texto do intérprete automático (`planoDeEntrada.ts`) ainda fala do Pro "em breve".
+- [x] 2.2 ~~`garantia_de_legado` e `definicaoEfetiva`~~ **CANCELADA (28/11, decisão do dono):** o app não foi lançado e não há assinantes (só uma assinatura de
+      teste do dono, cancelada). PG 0062 e SQLite 0100 não foram usadas. Se houver assinante antes de a v5 ligar, a decisão volta ao dono (D9).
+- [x] 2.3 (simplificada) Um valor, um plano: com a v5 ligada, `valoresCobraveis` e `planoPeloPagamento` ignoram o plano que a v5 encerra (Premium, Ao Vivo, Pro),
+      então não há colisão de R$ 19,90 nem de R$ 12,49. Verificar: `tests/planos-v5-matriz.test.ts` (nenhum valor de dois planos) e
+      `tests/integration/billing-planos-v5.test.ts` (webhook: R$ 19,90 é o Plus mesmo com a intenção do Premium; R$ 14,90 e 9,90 já não pagam plano).
+      O webhook lê a flag antes de casar o valor (`garantirMatrizDePlanos`).
+- [x] 2.4 Frase do plano montada a partir das flags. Verificar: teste com `voz_natural` e `creditos_de_uso` ligadas e desligadas.
+      Feito (28/11): `fraseDoPlanoV5` em `oQueOPlanoTem.ts` (quatro variantes do Plus, duas da Família; a Família não promete teto por
+      menor nem resumo semanal, que são da 2.10) e os itens da vitrine; `tests/planos-v5-matriz.test.ts`.
 - [ ] 2.5 Contador de Ao vivo no aparelho (por dia do fuso gravado, no aparelho) e saldo de ganhos vindo do servidor, atrás de `minutos_ao_vivo`.
       Verificar: teste com relógio falso (virada à meia-noite, troca de fuso só a cada 24 h); persona de 40 e 90 min sem aviso.
 - [ ] 2.6 Modo leve (D2): troca entre falas, tocar para traduzir no aparelho, painel com as três saídas. Verificar: e2e com áudio falso (intervalo
@@ -70,8 +80,17 @@
       Verificar: teste de componente e de horário.
 - [ ] 2.10 Família (D6): até 5 pessoas, pool, teto por menor, resumo semanal agregado, apagar com um toque (`server/routes/responsavel.ts`).
       Verificar: testes do teto, do payload do resumo (sem texto livre), da sexta pessoa e da exclusão.
-- [ ] 2.11 Oferta única por conta adulta, depois de sessão boa, com 30 dias de silêncio se recusada. Verificar: `tests/ofertas-*.test.ts`.
-- [ ] 2.12 Textos da D11 no catálogo, revisados pela `copy-br-etica`. Verificar: teste das expressões proibidas; `node scripts/i18n/orfas.mjs`.
+- [x] 2.11 Oferta única por conta adulta, depois de sessão boa, com 30 dias de silêncio se recusada. Verificar: `tests/ofertas-*.test.ts`.
+      Feito (28/11): `src/core/ofertaUnica.ts` + motor (`lib/ofertas/motor.ts`) + `HostDeOfertas`; vale com `venda_planos_v5`, só no fim de sessão,
+      sessão boa = resultado (rodada ≥ 80% com 5 itens, ou captura salva com 60 palavras; nunca duração). Silêncio de 30 dias depois de
+      cada exibição; quem foi ver os planos não a recebe mais. Perfil protegido, convidado e pagantes nunca. `tests/ofertas-v5.test.ts`,
+      `tests/seguranca/oferta-nada-le-duracao.test.ts`.
+- [~] 2.12 Textos da D11 no catálogo, revisados pela `copy-br-etica`. Verificar: teste das expressões proibidas; `node scripts/i18n/orfas.mjs`.
+  Parcial (28/11): entraram em en/es/ar os textos que o código já usa (frases dos planos, oferta única, itens da vitrine; 17 chaves, sem
+  urgência nem pressão, `tests/planos-v5-matriz.test.ts` e `tests/ofertas-v5.test.ts`). Os demais da D11 (teto do dia, ganho, premiado,
+  80%/100%, permissão de crédito, voz que acabou, aparelho fraco, pacote, anual, resumo da Família) entram com a tarefa que os usa
+  (2.5, 2.7 a 2.10, 3.x, 4.x), para não deixar chave órfã. Os gerados (`xx.json`, `cobertura.json`) ficam para `npm run i18n` no PR de fechamento.
+  Arabe: revisão por falante nativo pendente.
 - [ ] 2.13 **[D]** Conferir no Asaas os valores v5 no sandbox e que não há cobrança manual em valor fora da tabela D10. Verificar: registro em `docs/LANCAMENTO.md`.
 - [ ] 2.14 **[D][R]** Ligar `venda_planos_v5` (só mensal), `minutos_ao_vivo`, `ganhos_por_estudo` e `venda_familia`.
 - [ ] 2.15 **[R]** Portão da Fase 1 (30 dias). Verificar: ≤ 5% dos dias de Ao vivo grátis no teto; retenção D7 do grátis cai ≤ 2 p.p. contra a Fase 0;
@@ -79,8 +98,10 @@
 
 ## 3. Fase 2: anúncios e aparelho fraco
 
-- [ ] 3.1 Regra 5 da `politicaDeAnuncio`: perfil protegido sem nenhum anúncio (entra já; a flag `anuncios` está desligada). Verificar: `tests/politicaDeAnuncio.test.ts`
+- [x] 3.1 Regra 5 da `politicaDeAnuncio`: perfil protegido sem nenhum anúncio (entra já; a flag `anuncios` está desligada). Verificar: `tests/politicaDeAnuncio.test.ts`
       (menor, idade não conferida, sem conta: todos os formatos negados).
+      Feito (28/11): motivo `perfil_protegido` para todo formato e espaço, antes do consentimento; os testes de tela do protegido
+      (`anuncios-*.test.tsx`, `espacoDeAnuncio.test.tsx`) passaram a exigir "nenhum anúncio".
 - [ ] 3.2 Teto de 2 comuns por dia local por adulto. Verificar: teste do terceiro comum.
 - [ ] 3.3 Espaço premiado `minutos-20` atrás de `premiado_minutos` (+20 min, 3 por dia, dentro dos 5, tetos por IP e rede); `nuvem-30` fora dos ativos.
       Verificar: testes de rota (`server/routes/anuncios.ts`) e de `ESPACOS_PREMIADOS_ATIVOS`.

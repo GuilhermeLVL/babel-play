@@ -38,13 +38,14 @@ import {
   PLANOS_DA_FLAG,
   type RegrasDaFlag,
 } from '../../src/core/flags'
-import { definirMatrizV5,FLAG_VENDA_PLANOS_V5 } from '../../src/core/planos'
+import { FLAG_VENDA_PLANOS_V5 } from '../../src/core/planos'
 import { flagsRepo, type LinhaDeFlag } from '../db/repositories/flags'
 import { estadoDaAbertura } from './abertura'
 import { authRequired } from './auth'
 import { asUserId, donoLocal } from './authContext'
 import { getPlanForUser } from './entitlements'
 import { log } from './logger'
+import { aplicarMatrizDePlanos, esquecerMatrizDePlanos } from './matrizDePlanos'
 import { FORMATO_DE_IDIOMA, ofertasSchema } from './ofertas'
 import { ehWorker } from './runtime'
 import { versaoDoApp } from './versao'
@@ -152,7 +153,8 @@ export async function definicoesDasFlags(agora = Date.now()): Promise<DefinicaoD
     flagsRepo.listar().then((linhas) => {
       const defs = linhas.map(definicaoDaLinha)
       cache = { em: Date.now(), defs }
-      aplicarMatrizDePlanos(defs)
+      /* A matriz de planos segue a flag `venda_planos_v5` (`matrizDePlanos.ts`). */
+      aplicarMatrizDePlanos(defs.some((d) => d.chave === FLAG_VENDA_PLANOS_V5 && d.habilitada))
       return defs
     })
   if (ehWorker()) return carregar()
@@ -163,28 +165,10 @@ export async function definicoesDasFlags(agora = Date.now()): Promise<DefinicaoD
   return emVoo
 }
 
-/**
- * A MATRIZ DE PLANOS SEGUE A FLAG `venda_planos_v5` (openspec `economia-de-uso`, D9: a v5 substitui os planos de hoje). É uma chave
- * GLOBAL do processo (`definirMatrizV5`): vale a flag habilitada, sem olhar regra de porcentagem ou de plano. Atualizada toda vez
- * que as definições são lidas do banco (cache de 30 s) e antes de resolver o plano (`garantirMatrizDePlanos`).
- */
-function aplicarMatrizDePlanos(defs: readonly DefinicaoDeFlag[]): void {
-  const noDev = flagsLigadasNoDev().has(FLAG_VENDA_PLANOS_V5)
-  definirMatrizV5(noDev || defs.some((d) => d.chave === FLAG_VENDA_PLANOS_V5 && d.habilitada))
-}
-
-/** Lê as flags (do cache, se fresco) para que a matriz de planos esteja certa antes de quem lê cotas. Nunca lança. */
-export async function garantirMatrizDePlanos(): Promise<void> {
-  try {
-    await definicoesDasFlags()
-  } catch {
-    /* banco fora: a matriz fica como está (a de hoje, no estado de fábrica) */
-  }
-}
-
 /** Esquece o cache — a próxima leitura vai ao banco. Chamado em toda escrita. */
 export function invalidarCacheDeFlags(): void {
   cache = null
+  esquecerMatrizDePlanos()
 }
 
 // ───────────────────────────── contexto e avaliação ─────────────────────────────

@@ -210,6 +210,23 @@ describe('IDOR — usuario B contra os recursos de A', () => {
        a Tradução Nuance, e A é Grátis aqui. O marcador vai na TRADUÇÃO, o campo que volta no corpo. */
     const { glossarioRepo } = await s.load('../../server/db/repositories/glossario')
     let contadorDeGlossario = 0
+    /** Um menor vinculado a A e já no grupo da Família dela (a flag e o plano Família de A e de B ligados). */
+    const novoMenorDaFamilia = async (): Promise<string> => {
+      const { flags } = { flags: await s.load('../../server/lib/flags') }
+      const { vinculosRepo } = await s.load('../../server/db/repositories/vinculos')
+      const { subscriptionsRepo } = await s.load('../../server/db/repositories/subscriptions')
+      await flags.definirFlag('venda_familia', { habilitada: true }, 'teste')
+      for (const u of ['usuario-a', 'usuario-b'])
+        await subscriptionsRepo.upsert(u, { plan: 'familia', status: 'active' })
+      const menor = `menor-idor-${++contadorDeMenores}`
+      const { token } = await vinculosRepo.convidar(menor, 'mae@exemplo.com')
+      await vinculosRepo.aceitar(token, { responsavelUserId: 'usuario-a', nomeDoResponsavel: 'A', consentimento: null })
+      await familiaRepo.incluir('usuario-a', menor, 30)
+      return menor
+    }
+    let contadorDeMenores = 0
+    const familiaRepo = (await s.load('../../server/db/repositories/familia')).familiaRepo
+
     const novaEntradaDoGlossario = async (): Promise<string> => {
       const n = ++contadorDeGlossario
       const r = await glossarioRepo.gravar(
@@ -446,6 +463,31 @@ describe('IDOR — usuario B contra os recursos de A', () => {
       'DELETE /api/ai/credentials/:id': async () => {
         const id = await novaCredencial()
         return { caminho: `/api/ai/credentials/${id}`, aindaExiste: credencialExiste(id) }
+      },
+      /* A FAMÍLIA (economia de uso, 2.10): A é responsável com o plano Família e um menor vinculado já no grupo dela.
+         B TAMBÉM tem a flag e o plano, de propósito: só a posse (grupo e vínculo de A) o impede. */
+      'PATCH /api/responsavel/familia/menores/:menorId': async () => {
+        const menor = await novoMenorDaFamilia()
+        return {
+          caminho: `/api/responsavel/familia/menores/${menor}`,
+          corpo: { tetoNuvemMin: 0 },
+          aindaExiste: async () => (await familiaRepo.doGrupo('usuario-a', menor))?.tetoNuvemMin === 30,
+        }
+      },
+      'DELETE /api/responsavel/familia/menores/:menorId': async () => {
+        const menor = await novoMenorDaFamilia()
+        return {
+          caminho: `/api/responsavel/familia/menores/${menor}`,
+          aindaExiste: async () => (await familiaRepo.doGrupo('usuario-a', menor)) !== null,
+        }
+      },
+      'POST /api/responsavel/familia/menores/:menorId/apagar': async () => {
+        const menor = await novoMenorDaFamilia()
+        return {
+          caminho: `/api/responsavel/familia/menores/${menor}/apagar`,
+          corpo: { confirmar: true },
+          aindaExiste: async () => (await familiaRepo.doGrupo('usuario-a', menor)) !== null,
+        }
       },
       'DELETE /api/ai/glossario/:id': async () => {
         const id = await novaEntradaDoGlossario()

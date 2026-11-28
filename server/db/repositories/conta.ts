@@ -31,6 +31,8 @@ import {
   estadoDosAgregados,
   estadoPorItem,
   exerciseResults,
+  familiaAtividadeDia,
+  familiaMembros,
   glossario,
   idadesDeclaradas,
   opcoesDaRevisao,
@@ -135,6 +137,10 @@ const TABELAS_DO_TITULAR: ReadonlyArray<readonly [string, any]> = [
   ['palavrasMarcadas', palavrasMarcadas],
   /* As opções da revisão na conta (migração 0035, provisória): limites diários, ordem, tipo e meta de retenção. */
   ['opcoesDaRevisao', opcoesDaRevisao],
+  /* A Família (migração PG 0067): o grupo do RESPONSÁVEL (`user_id` dele) e as três contagens por dia do MENOR. Sem
+     FOREIGN KEY. A linha do menor no grupo de OUTRA pessoa (`membro_user_id`) sai em `excluir`, à parte. */
+  ['familiaMembros', familiaMembros],
+  ['familiaAtividadeDia', familiaAtividadeDia],
   /* A contabilidade derivada (versões dos dados, agregados diários e estado por item): sem FOREIGN
      KEY para ninguém, mas com o id do titular. Por ÚLTIMO, depois das tabelas brutas, porque os
      gatilhos delas mexem nestas a cada DELETE. Os DELETEs incondicionais em `excluir` (depois do
@@ -329,6 +335,15 @@ export const contaRepo = {
     const refs = await refsDeSegredo(userId)
     const linhasPorTabela: Record<string, number> = {}
     const instrucoes: InstrucaoDeBatch[] = []
+
+    /* A FAMÍLIA, ANTES do laço: o RESPONSÁVEL que sai leva as contagens dos menores do grupo (que ficariam soltas) e
+       isto precisa ler o grupo antes de o laço apagá-lo; o MENOR que sai apaga a própria linha no grupo de OUTRA
+       pessoa (`membro_user_id`). Sem FOREIGN KEY: a ordem só importa por causa da leitura. */
+    instrucoes.push((tx) =>
+      tx.execute(sql`DELETE FROM familia_atividade_dia WHERE user_id IN
+        (SELECT membro_user_id FROM familia_membros WHERE user_id = ${userId})`),
+    )
+    instrucoes.push((tx) => tx.execute(sql`DELETE FROM familia_membros WHERE membro_user_id = ${userId}`))
 
     for (const [nome, tabela] of TABELAS_DO_TITULAR) {
       const chaves = chavesDoTitular(nome, userId)

@@ -1179,13 +1179,18 @@ export const FATOR_FATURADO_DO_STT = 1.08;
  *
  * O pool DIÁRIO do alívio (teto somando TODOS os grátis, ≤ 20% do orçamento diário de nuvem) e a
  * reserva de 80% para quem paga estão em `src/core/nuvemDeAlivio.ts`.
+ *
+ * DE 3 h PARA 1 h (openspec `economia-de-uso`, D4/3.4, decisão do dono de 28/11/2026: o app ainda não foi lançado e
+ * não há assinante nem usuário Grátis com a franquia antiga): 3.600 s, 180.000 tokens, 1.400 chamadas e US$ 0,06 por
+ * conta/mês. A conta acima (3 h, US$ 0,13) vale como histórico; o dólar continua sendo o teto de verdade. A nuvem do
+ * Grátis segue atrás de `nuvem_gratuita_alivio` (desligada), então nada muda para ninguém até o dono ligá-la.
  */
 export const FRANQUIA_DE_ALIVIO = {
-  sttSegundosMes: 10_800,
-  tokensMes: 540_000,
-  chamadasMes: 4_000,
+  sttSegundosMes: 3_600,
+  tokensMes: 180_000,
+  chamadasMes: 1_400,
   /** Teto de gasto ESTIMADO por conta no mês, em US$ — o aceite do plano. */
-  tetoUsdMes: 0.13,
+  tetoUsdMes: 0.06,
 } as const;
 
 /**
@@ -1269,13 +1274,14 @@ export const IDADE_MINIMA_DA_CONTA_PARA_NUVEM_30_MS = 30 * 86_400_000;
  * o `concluir` o servidor recusa (409 `cedo_demais`).
  */
 export const DURACAO_MINIMA_DA_EXIBICAO_MS: Readonly<
-  Record<'fim-premiado' | 'ajuda-premiada' | 'tema-24h' | 'nuvem-30' | 'loja-seeds', number>
+  Record<'fim-premiado' | 'ajuda-premiada' | 'tema-24h' | 'nuvem-30' | 'loja-seeds' | 'minutos-20', number>
 > = {
   'fim-premiado': 15_000,
   'ajuda-premiada': 15_000,
   'tema-24h': 15_000,
   'nuvem-30': 15_000,
   'loja-seeds': 15_000,
+  'minutos-20': 15_000,
 };
 
 /**
@@ -1581,3 +1587,25 @@ export function armazenamentoEmTexto(plano: PlanoDeAssinatura): string {
  * Nasce DESLIGADA e sem regra de plano; nenhuma cota. Desligada, o app fica idêntico ao de antes. Ligar é ato do dono.
  */
 export const FLAG_ESTUDO_REVISAO_V2 = 'estudo_revisao_v2';
+
+/**
+ * A FAMÍLIA (openspec `economia-de-uso`, D6/2.10; flag `venda_familia`, `FLAG_VENDA_FAMILIA`): até 5 pessoas CONTANDO o
+ * responsável, o teto diário de nuvem de cada menor definido pelo responsável (padrão 30 min, de 0 a 120) e o resumo
+ * semanal AGREGADO (números, nunca transcrição). A atividade por dia do menor fica `diasDeAtividadeGuardados` dias.
+ * Nada aqui é lido com `venda_familia` desligada.
+ */
+export const FAMILIA = {
+  maxPessoas: 5,
+  tetoPadraoMin: 30,
+  tetoMinimoMin: 0,
+  tetoMaximoMin: 120,
+  diasDeAtividadeGuardados: 14,
+} as const;
+
+/**
+ * OS ANÚNCIOS DA FASE 2 (D5/3.2 e 3.3): no máximo 2 anúncios COMUNS por dia local por adulto (as regras 6 a 10 da política
+ * continuam valendo). O premiado `minutos-20` (+`MINUTOS_AO_VIVO.premiado.min` min de Ao vivo no aparelho,
+ * `MINUTOS_AO_VIVO.premiado.vezesDia` por dia) soma nos 5 premiados do dia e nos tetos por IP e rede acima.
+ */
+export const LIMITE_DE_COMUNS_POR_DIA = 2;
+export const LIMITE_DE_MINUTOS_20_POR_DIA = MINUTOS_AO_VIVO.premiado.vezesDia;

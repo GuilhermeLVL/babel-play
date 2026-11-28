@@ -87,6 +87,9 @@ export const TABELAS_SO_DO_POSTGRES: ReadonlySet<string> = new Set([
   // A medição de uso da Fase 0 (economia de uso), migração PG 0061: só contagens agregadas, posteriores à migração.
   'medicao_de_uso_diaria',
   'gasto_de_ia_por_nivel',
+  // A Família (economia de uso, tarefa 2.10), migração PG 0067: o grupo do responsável e três contagens por dia do menor.
+  'familia_membros',
+  'familia_atividade_dia',
 ]);
 
 /**

@@ -421,6 +421,13 @@
       "when": 1795616239198,
       "tag": "0061_medicao_de_uso",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1795616240198,
+      "tag": "0067_familia",
+      "breakpoints": true
     }
   ]
 }

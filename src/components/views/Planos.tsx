@@ -16,13 +16,24 @@ import {
   UserRound,
   X,
 } from 'lucide-react';
-import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import {
   DIAS_DO_TESTE_PREMIUM,
   ehPlanoPago,
   FLAG_IA_DE_ESTUDO,
   FLAG_STT_AO_VIVO,
+  FLAG_VENDA_FAMILIA,
   FLAG_VENDA_PLANOS_V3,
   FLAG_VENDA_PLANOS_V4,
   PLAN_MATRIX,
@@ -115,6 +126,9 @@ import {
   type Sinal,
 } from './planos/quatroPlanos';
 import SuaAssinatura, { type DialogoDaAssinatura, metodoAtual } from './planos/SuaAssinatura';
+
+/* A Família do responsável (economia de uso, 2.10): só com `venda_familia` e fora do JS inicial. */
+const PainelDaFamilia = lazy(() => import('./planos/PainelDaFamilia'));
 
 /**
  * PLANOS E ASSINATURA — o que cada plano dá, quanto do seu já foi usado, e a assinatura inteira:
@@ -269,6 +283,7 @@ export default function Planos({ onEntrar }: { onEntrar?: () => void } = {}) {
   const vendaV3 = useFlag(FLAG_VENDA_PLANOS_V3);
   /* Com a v4 ligada, antes do `/status` chegar (ou se ele falhar) a tela já é a v4: nunca o Premium. */
   const vendaV4 = useFlag(FLAG_VENDA_PLANOS_V4);
+  const familiaLigada = useFlag(FLAG_VENDA_FAMILIA);
   const aoVivoExiste = useFlag(FLAG_STT_AO_VIVO);
   const vozNatural = useFlag(FLAG_VOZ_NATURAL);
   const iaDeEstudo = useFlag(FLAG_IA_DE_ESTUDO);
@@ -1303,6 +1318,11 @@ export default function Planos({ onEntrar }: { onEntrar?: () => void } = {}) {
               aoTentarDeNovo={(f) => window.open(f.link!, '_blank', 'noopener')}
               aoReativar={reativar}
             />
+          )}
+          {assina && familiaLigada && (
+            <Suspense fallback={null}>
+              <PainelDaFamilia />
+            </Suspense>
           )}
         </>
       )}

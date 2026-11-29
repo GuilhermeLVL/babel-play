@@ -1,3 +1,5 @@
+> **ARQUIVADA em 29/11/2026** (backlog `bk/conteudo`). As tarefas VELHAS 4.2 e 4.3 foram ENCERRADAS (a medição não reproduziu a disputa; ver `openspec/audits/2026-11-17-traducao-sem-rota-medicao.md`). A 5.2 foi movida para `traducao-local-por-direcao` 4.5; 5.3, 6.3 e 6.4 seguem como pendência do dono/aparelho real em `docs/pendencias-do-dono.md`.
+
 ## 1. Cobertura e rota pelo inglês
 
 - [x] 1.1 Criar `src/core/traducao/coberturaNoAparelho.ts` (pura: par + `{ nativo, nuvemAutorizada, bergamotNoCdn }` → rota e MB). Verificar: `tests/coberturaNoAparelho.test.ts` com a matriz de 20 pares entre {pt, es, fr, it, de} (nenhum `sem-rota`) e o hindi→pt (`sem-rota`).
@@ -29,9 +31,9 @@
 
 - [x] 4.1 Marcas `performance.mark` na carga do STT, na carga do MT e na fila do worker de tradução, expostas ao harness. Verificar: as marcas aparecem em `resultado.json` de `celular/medir-celular.mjs`.
   - Elas aparecem na cópia da bancada usada na medição. O `medir-celular.mjs` versionado em `reports/` não foi alterado.
-- [ ] 4.2 (VELHA: recomendo encerrar) Medir 5 pares de sessões com ordem alternada (`celular/rodar-visitante.sh` + `celular/latencias.mjs`) e registrar a causa em `openspec/audits/`. Verificar: relatório com p50/p95 por sessão e a causa sustentada pelas marcas.
+- [x] 4.2 (ENCERRADA em 29/11: sem causa reproduzida) Medir 5 pares de sessões com ordem alternada (`celular/rodar-visitante.sh` + `celular/latencias.mjs`) e registrar a causa em `openspec/audits/`. Verificar: relatório com p50/p95 por sessão e a causa sustentada pelas marcas.
   - Parcial. Foram 4 pares de sessões contra o build local (3 no iPhone, 1 no Pixel), sem a alternância de 5 pares. As marcas mostram as cargas do STT e do MT em série e a fila do worker ≤ 1: a disputa não se reproduziu. Relatório em `openspec/audits/2026-11-17-traducao-sem-rota-medicao.md`.
-- [ ] 4.3 (VELHA: depende da 4.2) Aplicar a correção que a medição apontar (adiar o `preload` do MT até o STT estar pronto, ou serializar as cargas sem isolamento). Verificar: p50 da 2ª sessão no máximo 1,2× o da 1ª e máximo abaixo de 8 s, nos dois aparelhos.
+- [x] 4.3 (ENCERRADA em 29/11: dependia da 4.2) Aplicar a correção que a medição apontar (adiar o `preload` do MT até o STT estar pronto, ou serializar as cargas sem isolamento). Verificar: p50 da 2ª sessão no máximo 1,2× o da 1ª e máximo abaixo de 8 s, nos dois aparelhos.
   - Não aplicada, porque a medição não apontou causa. No build local a 2ª sessão ficou em 0,96× (iPhone) e 0,95× (Pixel) da 1ª, com máximos de 7,1 s e 6,7 s.
 - [x] 4.4 `oferecerNativoOuNuvem`: mostrar o aviso sempre que for registrado. Verificar: teste do regulador (log e aviso andam juntos).
 

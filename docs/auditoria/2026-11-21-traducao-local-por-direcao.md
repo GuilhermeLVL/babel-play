@@ -75,3 +75,11 @@ Latência por frase no Node (bancada): Bergamot p50 34 ms × opus-mt p50 205 ms 
 2. Recrutar ≥ 2 avaliadores brasileiros e rodar o teste cego com o material gerado (4.3).
 3. Autorizar a troca/construção do runtime (5.1) e o COMET.
 4. Aparelhos reais (5.5) antes de qualquer afirmação de celular.
+
+## Atualização de 29/11/2026 (backlog `bk/conteudo`)
+
+Nada novo foi medido: o que sobrava depende de baixar corpus ou modelo novo, de pessoas ou de aparelho real, e o fechamento do backlog é local e de graça.
+
+- **Veredito do en→pt**: segue `nao-avaliado` (o teste cego pt-BR foi ADIADO, decisão assumida c). Com isso o en→pt fica no opus-mt com o alvo `pt_br`. Reverter é trocar `vereditoPorDirecao.json`.
+- **Não rodado e por quê**: COMET (instalar `unbabel-comet` e baixar ~2,3 GB); FLEURS fr/de/it (`baixar-bancada.py`, corpus); download frio e quente por par (os pares X→en não estão no R2); `juiz-traducao.mjs` (não está no repositório); A/B de runtime 0.4.9 × WASM novo (5.1 e 5.2 FORA); 5.3 e 4.1 (sessão de bancada única); 5.5 (aparelho real).
+- **Documentos**: `docs/LANCAMENTO.md` (passo 8) e `docs/alternativas-de-custo-e-eficiencia.md` (prioridade 1) atualizados com o estado e o portão da flag.

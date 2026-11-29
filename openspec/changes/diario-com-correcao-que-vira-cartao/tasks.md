@@ -58,9 +58,10 @@ Legenda: **[D]** depende do dono; **[R]** pede aparelho real. A mais arriscada (
 - [x] 4.2 "Isto estava certo" (descarta o ponto, sem cartão) e exportar o diário em `.txt`.
       Verificar: teste de componente; o `.txt` é gerado no navegador, sem rede.
       Feito: "Isto estava certo" (some o ponto e registra no histórico local) e "Exportar o diário (.txt)", gerado no navegador.
-- [ ] 4.3 O cartão aparece na revisão com a origem "do diário" e o verso com a dica.
+- [x] 4.3 O cartão aparece na revisão com a origem "do diário" e o verso com a dica.
       Verificar: teste de componente do verso (`revisao/pecas.tsx`).
-      ABERTA: o verso do cartão leva o exemplo e a dica (testado em `diario-tela.test.tsx`), mas falta o teste de componente do verso em `revisao/pecas.tsx` com a etiqueta "do diário".
+      Feito 29/11 (bk/midia): peça `OrigemDoDiario` em `revisao/enxuta/pecas.tsx` (selo "Do seu diário" só com a etiqueta `do-diário`), usada no verso de `RevisaoDoQuest.tsx`;
+      o verso (`translation`) já traz "exemplo corrigido — dica". Teste: `tests/revisao-origem-do-diario.test.tsx` (com e sem etiqueta; verso com exemplo e dica).
 
 ## 5. Fechar
 

@@ -55,7 +55,7 @@ import type { CenaDoCartao } from '../../../../lib/revisao/cena';
 import type { VocabCard } from '../../../../types';
 import FraseComLacuna from '../../../FraseComLacuna';
 import { Dialogo, fecharDialogoDe } from '../../../ui';
-import { Cena, Eq, FraseMarcada } from '../enxuta/pecas';
+import { Cena, Eq, FraseMarcada, OrigemDoDiario } from '../enxuta/pecas';
 
 /**
  * A REVISÃO NO META QUEST (maquete aprovada pelo dono em 01/10/2026, tela 8; segunda rodada: todos os
@@ -1056,6 +1056,7 @@ export function RodadaDoQuest({
                 {cena && <Cena cena={cena} aoAbrirSessao={aoAbrirSessao} cartaoId={cartao.id} />}
                 <div className="cx-resposta-texto">
                   <b>{cartao.translation || '—'}</b>
+                  <OrigemDoDiario etiquetas={cartao.etiquetas} />
                   {traducaoDaFrase && <p className="ct-trad-da-frase">“{traducaoDaFrase}”</p>}
                   {cartao.explanation && <p>{cartao.explanation}</p>}
                 </div>

@@ -26,9 +26,23 @@ function arquivosDeCodigo(dir, fora = []) {
   return fora
 }
 
-const codigo = arquivosDeCodigo(join(RAIZ, 'src'))
-  .map((f) => readFileSync(f, 'utf8'))
-  .join('\n')
+/* Tabelas de TEXTO em JSON que o código traduz no ponto de uso com `t(variavel)` (os textos dos jogos,
+   extraídos do protótipo): a frase está no JSON, não num `t('...')`. Entram na busca pelos valores,
+   já sem o escape do JSON (aspas dentro do HTML). */
+const TABELAS_DE_TEXTO = [join(RAIZ, 'src', 'data', 'polimento', 'jogos-textos.json')]
+function textosDeUmJson(valor, fora = []) {
+  if (typeof valor === 'string') fora.push(valor)
+  else if (Array.isArray(valor)) for (const v of valor) textosDeUmJson(v, fora)
+  else if (valor && typeof valor === 'object') for (const v of Object.values(valor)) textosDeUmJson(v, fora)
+  return fora
+}
+
+const codigo = [
+  ...arquivosDeCodigo(join(RAIZ, 'src')).map((f) => readFileSync(f, 'utf8')),
+  ...TABELAS_DE_TEXTO.filter((f) => existsSync(f)).map((f) =>
+    textosDeUmJson(JSON.parse(readFileSync(f, 'utf8'))).join('\n'),
+  ),
+].join('\n')
 
 /* As chaves aparecem como `t('...')`, `t("...")` ou dentro de tabelas de rótulo que o ponto de uso
    traduz. Procurar a FRASE no código, e não só o `t(`, é o que permite migrar uma tabela sem

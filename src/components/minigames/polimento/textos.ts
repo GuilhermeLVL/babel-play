@@ -10,6 +10,7 @@ import type { MinigameId } from '@core';
 
 import type { NivelDoJogo } from '../../../core/minigames/regras';
 import dados from '../../../data/polimento/jogos-textos.json';
+import { idiomaDaInterface, t } from '../../../lib/i18n';
 
 export interface AjudaNoTexto {
   nome: string;
@@ -36,8 +37,35 @@ export interface TextosDoJogo {
 
 const TEXTOS = dados as unknown as Record<MinigameId, TextosDoJogo>;
 
+/**
+ * Os textos para MOSTRAR: a chave do catálogo é o português do protótipo, então cada campo passa por `t()`.
+ * `ajudas[].nome` e `.resto` ficam como vieram: `vezesDaAjuda` e o ícone da ajuda leem o português; quem
+ * mostra o nome traduz na hora (`t(a.nome)`). Guardado por idioma: o catálogo é o mesmo até a próxima troca.
+ */
+const VISTOS = new Map<string, TextosDoJogo>();
+
+function traduzido(jogo: MinigameId, base: TextosDoJogo): TextosDoJogo {
+  const chave = `${idiomaDaInterface()}:${jogo}`;
+  let v = VISTOS.get(chave);
+  if (!v) {
+    v = {
+      ...base,
+      titulo: t(base.titulo),
+      instr: t(base.instr),
+      treina: t(base.treina),
+      passos: base.passos.map((x) => t(x)),
+      niveis: base.niveis.map(([n, x]) => [n, t(x)]),
+      ajudas: base.ajudas.map((a) => ({ ...a, txt: a.txt ? t(a.txt) : a.txt, custo: t(a.custo) })),
+      paragrafos: base.paragrafos.map((x) => t(x)),
+    };
+    VISTOS.set(chave, v);
+  }
+  return v;
+}
+
 export function textosDoJogo(jogo: MinigameId): TextosDoJogo | null {
-  return TEXTOS[jogo] ?? null;
+  const base = TEXTOS[jogo];
+  return base ? traduzido(jogo, base) : null;
 }
 
 /** O jogo tem níveis no protótipo (`DIF`, `jogos4.js:30-46`): 16 dos 18. */
@@ -107,7 +135,7 @@ const CURTO: Record<MinigameId, string> = {
   paresMinimos: 'Pares de sons',
 };
 
-export const nomeCurtoDoJogo = (jogo: MinigameId): string => CURTO[jogo] ?? jogo;
+export const nomeCurtoDoJogo = (jogo: MinigameId): string => (CURTO[jogo] ? t(CURTO[jogo]) : jogo);
 
 /**
  * Os jogos que vêm depois deste, na ordem do protótipo e dando a volta (`jogos.js:308`). A tela de fim
@@ -143,7 +171,12 @@ const UNIDADE: Record<MinigameId, string> = {
   paresMinimos: 'pares',
 };
 
+/** A unidade em português, que é a chave do catálogo; quem mostra passa por `contagemDoPlacar` ou `t()`. */
 export const unidadeDoPlacar = (jogo: MinigameId): string => UNIDADE[jogo] ?? 'palavras';
+
+/** "3 de 8 palavras": o rótulo do placar, com a unidade traduzida. `unidade` é uma das de `UNIDADE`. */
+export const contagemDoPlacar = (feitos: number, total: number, unidade: string): string =>
+  t('{feitos} de {total} {unidade}', { feitos, total, unidade: t(unidade) });
 
 /**
  * A sobrancelha da partida como o protótipo a escreve: "Rodada · 8 bolas", "Escada · 3 palavras",
@@ -151,5 +184,6 @@ export const unidadeDoPlacar = (jogo: MinigameId): string => UNIDADE[jogo] ?? 'p
  */
 export function sobrancelhaNoDesenho(jogo: MinigameId, quantos: number, reserva: string): string {
   const molde = TEXTOS[jogo]?.rodada;
-  return molde ? molde.replace(/\d+/, String(quantos)) : reserva;
+  /* O molde traduzido guarda o mesmo número do original: é ele que `quantos` troca. */
+  return molde ? t(molde).replace(/\d+/, String(quantos)) : reserva;
 }

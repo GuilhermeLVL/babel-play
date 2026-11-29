@@ -15,7 +15,7 @@ import { useAtalhosDasAlternativas } from '../casca/atalhos';
 import { useRodada } from '../casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from '../casca/HudDaRodada';
 import { falarNoJogo as falar, useVozNoJogo } from '../noQuest';
-import { textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
+import { contagemDoPlacar, textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
 
 /**
  * VITENDAWILI — a cena do protótipo (`jogos2.js:378-427`, `jogos.css:96-98`): a frase grande com um traço
@@ -236,7 +236,7 @@ export default function VitendawiliDoPrototipo({ items, onFinish, onExit }: Prop
         pontos={placar.pontos}
         sequencia={s.seq}
         acertos={placar.acertos}
-        rotulo={`${feitos} de ${fr.length} ${unidadeDoPlacar('vitendawili')}`}
+        rotulo={contagemDoPlacar(feitos, fr.length, unidadeDoPlacar('vitendawili'))}
         progresso={feitos / Math.max(1, fr.length)}
         ajudas={
           <>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { jogoTemVerResposta, SEGUNDOS_A_MAIS as SEGUNDOS, vezesDaAjuda } from '../../../core/minigames/regras';
+import { t } from '../../../lib/i18n';
 import { marcarAjudaEsgotada, rodadaComAjudas } from '../../../lib/jogos/ajudaEsgotada';
 import { useNivelDoJogo } from '../../../lib/jogos/nivelDoJogo';
 import { flutuar } from '../../../lib/polimento/jogos';
@@ -108,7 +109,7 @@ export default function AjudasGerais({
         palco &&
         createPortal(
           <div className="pj-resp" role="status" key={aVista.chave}>
-            Resposta: <b>{aVista.texto}</b>
+            {t('Resposta:')} <b>{aVista.texto}</b>
           </div>,
           palco,
         )}

@@ -177,7 +177,7 @@ export default function CascaDaRodada({
       return;
     }
     entradaDeCamera(palcoRef.current);
-    void contagem321('Vai!', palcoRef.current).then(() => {
+    void contagem321(t('Vai!'), palcoRef.current).then(() => {
       if (vivo) setPronto(true);
     });
     return () => {
@@ -193,7 +193,7 @@ export default function CascaDaRodada({
     if (mudouONivel) return onRecomecar();
     if (!eraPrimeira || pronto) return;
     if (jogo !== 'blitz') return setPronto(true);
-    void contagem321('Vai!', palcoRef.current).then(() => setPronto(true));
+    void contagem321(t('Vai!'), palcoRef.current).then(() => setPronto(true));
   };
 
   const pausar = useCallback(() => setPasso('menu'), []);
@@ -235,10 +235,14 @@ export default function CascaDaRodada({
     <Contexto.Provider value={estado}>
       <Tela largura="larga">
         <CabecalhoDeTela
-          voltar={{ rotulo: 'Jogar', aoClicar: () => (acabou ? onSair() : setPasso('sair')) }}
+          voltar={{ rotulo: t('Jogar'), aoClicar: () => (acabou ? onSair() : setPasso('sair')) }}
           sobrancelha={
             <>
-              {sobrancelhaNoDesenho(jogo, quantosNaSobrancelha(jogo, nivel, total), `Rodada · ${total} ${unidade}`)}
+              {sobrancelhaNoDesenho(
+                jogo,
+                quantosNaSobrancelha(jogo, nivel, total),
+                t('Rodada · {total} {unidade}', { total, unidade: t(unidade) }),
+              )}
               {/* `aoMostrar.partida` de `fontes.js:289-294`: de onde vêm as palavras desta rodada. */}
               {conteudo && (
                 <span className="fx-na-partida" title={t('O conteúdo desta rodada')}>
@@ -262,7 +266,7 @@ export default function CascaDaRodada({
                   className="btn btn-outline peq pj-nivel"
                   data-pj="nivel"
                   data-nivel={nivel}
-                  aria-label={`Nível de dificuldade: ${nomeDoNivel(nivel)}. Toque para trocar`}
+                  aria-label={t('Nível de dificuldade: {nivel}. Toque para trocar', { nivel: nomeDoNivel(nivel) })}
                   onClick={() => setOnb({ pagina: 2, primeira: false })}
                 >
                   <Gauge aria-hidden /> {nomeDoNivel(nivel)}
@@ -272,10 +276,10 @@ export default function CascaDaRodada({
                 type="button"
                 className="btn btn-outline peq"
                 data-pj="como"
-                aria-label="Como se joga"
+                aria-label={t('Como se joga')}
                 onClick={() => setOnb({ pagina: 0, primeira: false })}
               >
-                <CircleHelp aria-hidden /> Como se joga
+                <CircleHelp aria-hidden /> {t('Como se joga')}
               </button>
               <button type="button" className="btn btn-outline peq" data-acao="recomecar" onClick={onRecomecar}>
                 <RotateCcw aria-hidden /> Recomeçar

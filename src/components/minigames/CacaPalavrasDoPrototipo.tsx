@@ -16,7 +16,7 @@ import AjudasGerais from './casca/AjudasGerais';
 import { useRodada } from './casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from './casca/HudDaRodada';
 import { falarNoJogo as falar } from './noQuest';
-import { textosDoJogo } from './polimento/textos';
+import { contagemDoPlacar, textosDoJogo } from './polimento/textos';
 
 /**
  * CAÇA-PALAVRAS — o tabuleiro do protótipo (`jogos.js:534-637`): a grade à esquerda, a lista de
@@ -188,7 +188,7 @@ export default function CacaPalavrasDoPrototipo({ items, onFinish }: Props) {
       setSequencia(0);
       sentir('erro', 'error');
       tremer(grade.current);
-      flutuar(celula(era[era.length - 1]), 'Tente de novo', 'erro');
+      flutuar(celula(era[era.length - 1]), t('Tente de novo'), 'erro');
     }
   };
   const soltar = () => {
@@ -274,7 +274,7 @@ export default function CacaPalavrasDoPrototipo({ items, onFinish }: Props) {
     if (!it) return;
     const pontas = [it.cel[0], it.cel[it.cel.length - 1]];
     setDica((d) => [...d, ...pontas]);
-    flutuar(celula(pontas[0]), 'achei as pontas', '');
+    flutuar(celula(pontas[0]), t('achei as pontas'), '');
     depois(4000, () => setDica((d) => d.filter((c) => !pontas.includes(c))));
     setRadares((n) => n - 1);
   };
@@ -292,7 +292,7 @@ export default function CacaPalavrasDoPrototipo({ items, onFinish }: Props) {
         pontos={placar.pontos}
         sequencia={sequencia}
         acertos={achadas.size}
-        rotulo={`${achadas.size} de ${jog.length} palavras`}
+        rotulo={contagemDoPlacar(achadas.size, jog.length, 'palavras')}
         progresso={achadas.size / Math.max(1, jog.length)}
         ajudas={
           <>
@@ -378,7 +378,7 @@ export default function CacaPalavrasDoPrototipo({ items, onFinish }: Props) {
             })}
           </div>
           <div>
-            <span className="label-mono">Ache a palavra que significa:</span>
+            <span className="label-mono">{t('Ache a palavra que significa:')}</span>
             <ul className="pistas">
               {jog.map((it, k) => (
                 <li key={it.i} data-k={k} className={achadas.has(it.i) ? 'feita' : undefined}>

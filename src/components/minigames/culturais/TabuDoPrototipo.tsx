@@ -14,7 +14,7 @@ import AjudasGerais from '../casca/AjudasGerais';
 import { useAtalhosDasAlternativas } from '../casca/atalhos';
 import { useRodada } from '../casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from '../casca/HudDaRodada';
-import { textosDoJogo } from '../polimento/textos';
+import { contagemDoPlacar, textosDoJogo } from '../polimento/textos';
 
 /**
  * TABU — a cena do protótipo (`jogos2.js:526-576`, `jogos.css:110-115`): a definição num cartão, com os
@@ -221,7 +221,7 @@ export default function TabuDoPrototipo({ items, onFinish, onExit }: Props) {
         pontos={placar.pontos}
         sequencia={seq}
         acertos={placar.acertos}
-        rotulo={`${feitos} de ${cartas.length} cartas`}
+        rotulo={contagemDoPlacar(feitos, cartas.length, 'cartas')}
         tempo={resto / 1000}
         progresso={resto / Math.max(1, total)}
         feito={feitos / Math.max(1, cartas.length)}

@@ -9,6 +9,7 @@ import { celebrar } from '../../../lib/comemoracao';
 /* Direto do arquivo, e não do índice: a constante não tem DOM nem áudio. */
 import { EVENTO_DA_JOGADA } from '../../../lib/comemoracao/intensidade';
 import { eventosCondicionais } from '../../../lib/eventosDeJogo';
+import { t } from '../../../lib/i18n';
 import { executarEfeito } from '../../../lib/juice';
 import { contar, MOLA, polido } from '../../../lib/polimento/base';
 import {
@@ -184,9 +185,9 @@ export default function HudDaRodada({
      da rodada e, nos jogos com relógio, a barra do tempo logo abaixo. */
   const daRodada = Math.round(Math.max(0, Math.min(1, comTempo ? (feito ?? 0) : progresso)) * 100);
   return (
-    <div className="hud" role="group" aria-label="Placar da rodada" data-tour={tour}>
+    <div className="hud" role="group" aria-label={t('Placar da rodada')} data-tour={tour}>
       <div className="hud-bloco">
-        <small>Pontos</small>
+        <small>{t('Pontos')}</small>
         <b ref={ptsRef} className="tn" data-pj="pontos">
           {mostrados}
         </b>
@@ -205,7 +206,7 @@ export default function HudDaRodada({
         <div
           className="hud-progresso pj-progresso"
           role="progressbar"
-          aria-label="Progresso da rodada"
+          aria-label={t('Progresso da rodada')}
           aria-valuenow={daRodada}
           aria-valuemax={100}
         >
@@ -223,12 +224,12 @@ export default function HudDaRodada({
       <span
         ref={comboRef}
         className={`combo ${mult > 1 ? 'quente' : ''}`}
-        aria-label={`Multiplicador ${mult}, ${sequencia} seguidas`}
+        aria-label={t('Multiplicador {mult}, {sequencia} seguidas', { mult, sequencia })}
       >
         {/* A ordem e o `em` sempre presente são os de `pjHud` (`jogos.js:188`). */}
         <small>×</small>
         {mult}
-        <em>{sequencia > 1 ? `${sequencia} seguidas` : ''}</em>
+        <em>{sequencia > 1 ? t('{sequencia} seguidas', { sequencia }) : ''}</em>
         {mult > 1 && <Flame className="combo-chama" aria-hidden />}
       </span>
     </div>
@@ -284,11 +285,11 @@ export function BotaoDeAjuda({
       type="button"
       className="btn btn-outline peq ajuda-jogo"
       disabled={disabled || resta === 0}
-      title={title ?? rotulo}
+      title={t(title ?? rotulo)}
       onClick={onClick}
       {...resto}
     >
-      <Icone aria-hidden /> {rotulo}
+      <Icone aria-hidden /> {t(rotulo)}
       {resta !== undefined && <span className="n">{resta}</span>}
     </button>
   );

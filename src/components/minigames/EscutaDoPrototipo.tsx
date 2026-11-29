@@ -14,7 +14,7 @@ import { useAtalhosDasAlternativas } from './casca/atalhos';
 import { useRodada } from './casca/CascaDaRodada';
 import HudDaRodada, { usePlacarDaRodada } from './casca/HudDaRodada';
 import { SemVozNoQuest, useVozNoJogo } from './noQuest';
-import { textosDoJogo } from './polimento/textos';
+import { contagemDoPlacar, textosDoJogo } from './polimento/textos';
 
 /**
  * QUAL FOI A FALA? — a cena do protótipo (`jogos2.js:647-689`, `jogos.css:86-93`): o botão grande de
@@ -195,7 +195,7 @@ export default function EscutaDoPrototipo({ rodadas, audioUrl, onFinish }: Props
         pontos={placar.pontos}
         sequencia={seq}
         acertos={placar.acertos}
-        rotulo={`${feitos} de ${rodadas.length} falas`}
+        rotulo={contagemDoPlacar(feitos, rodadas.length, 'falas')}
         progresso={feitos / Math.max(1, rodadas.length)}
         ajudas={
           <AjudasGerais

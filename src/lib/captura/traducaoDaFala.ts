@@ -8,6 +8,7 @@
 import { ehCancelamento, soFaltaCarregar } from '@core';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 
+import { traducaoNaNuvemPrimeiro } from '../../core/rota/politicaDeRota';
 import { traducaoIncremental } from '../../core/traducao/traducaoIncremental';
 import { ChromeTranslatorMt } from '../../gateway/adapters/chromeTranslator';
 import { capMetrics } from '../../gateway/capture/captureMetrics';
@@ -16,7 +17,6 @@ import { getEntitlements } from '../entitlements';
 import { baseLang, langLabel, mtCoverage } from '../languages';
 import { OrdemDasTraducoes } from '../ordemDaTraducao';
 import type { PerfilAdaptativoDeIdioma } from '../perfilDeIdioma';
-// Fala do MIC em português → português claro antes de traduzir (vícios, contrações, gíria).
 import { LIMIAR_APROXIMADA, LIMIAR_APROXIMADA_NUVEM } from '../traducao/memoriaAproximada';
 import {
   type ArmazemDeTraducoes,
@@ -26,6 +26,9 @@ import {
 } from '../traducao/memoriaDeTraducao';
 import { buscarNaMemoria, memoriaPadrao } from '../traducao/memoriaEmCamadas';
 import { chaveNormalizada, prepararFala } from '../traducao/prepararFala';
+// Fala do MIC em português → português claro antes de traduzir (vícios, contrações, gíria).
+import { rotaInteligenteLigada } from './conferenciaDaRota';
+import { testeSemInternetAtivo } from './testeSemInternet';
 import {
   clog,
   ehMotivoSemTraducao,
@@ -510,7 +513,14 @@ export function criarTraducaoDaFala(deps: DepsDaTraducaoDaFala) {
     }
     /* Quem paga pela nuvem manda também o áudio do SISTEMA primeiro ao LLM do servidor (Fase 2 do
        lançamento); a fala do microfone já ia. Sem o plano, a cascata local de sempre. */
-    const nuvemPrimeiro = getEntitlements().managedCloudLlm;
+    const direitos = getEntitlements();
+    /* A POLÍTICA VALENDO (flag `rota_inteligente`): a nuvem só vai primeiro para quem tem a precisão por padrão (a mesma
+       regra de `decidirMt`); para o resto ela é o último recurso da cascata. Desligada, é o de sempre. */
+    const politicaMt = rotaInteligenteLigada();
+    const testeSemRede = testeSemInternetAtivo();
+    const nuvemPrimeiro =
+      !testeSemRede && direitos.managedCloudLlm && traducaoNaNuvemPrimeiro(politicaMt, direitos.managedCloudStt, false);
+    const semNuvemPrimeiro = politicaMt && !traducaoNaNuvemPrimeiro(politicaMt, direitos.managedCloudStt, false);
 
     const traduzir = () => {
       const mtT0 = performance.now();
@@ -588,14 +598,15 @@ export function criarTraducaoDaFala(deps: DepsDaTraducaoDaFala) {
           falada: opts?.falada === true,
           contexto,
           nuvemPrimeiro,
+          ...(semNuvemPrimeiro ? { semNuvemPrimeiro: true } : {}),
           // Parcial é descartável e só local: o gateway não o manda à nuvem, e o tradutor local o põe
           // atrás do final e o interrompe quando o final chega.
           parcial,
           /* Porta de qualidade do FINAL (harness §5): a tradução local ruim sobe à nuvem — só para
              quem tem o plano (grátis fica com o local; o consentimento o gateway confere). */
-          escalarSeRuim: !parcial && nuvemPrimeiro && !leve,
+          escalarSeRuim: !parcial && nuvemPrimeiro && !leve && !testeSemRede,
           /* No modo leve a tradução é só do aparelho: o gateway não tenta nenhuma rota de nuvem. */
-          soAparelho: leve,
+          soAparelho: leve || testeSemRede,
         })
         .then(({ text: translated, engine, approximate }) => {
           if (settled) return; // timeout já degradou → ignora resposta tardia

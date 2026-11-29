@@ -1795,3 +1795,11 @@ export const LIMITE_DE_MINUTOS_20_POR_DIA = MINUTOS_AO_VIVO.premiado.vezesDia;
  * efeito por palavra por dia, e a dificuldade automática mira 85% de acerto. Só cliente. Nasce DESLIGADA e sem regra de plano.
  */
 export const FLAG_JOGOS_DO_ALUNO_V2 = 'jogos_do_aluno_v2';
+
+/**
+ * A ROTA INTELIGENTE VALENDO (openspec `rota-inteligente-valendo` 1.1; migrações PG 0091 e SQLite 0121): a política de rota
+ * (`src/core/rota/politicaDeRota.ts`) deixa de rodar só em sombra e DECIDE a transcrição (`pipelineDeFala`), a tradução
+ * (`traducaoDaFala`, quem vai à nuvem primeiro) e o selo. Só cliente. Nasce DESLIGADA e sem regra de plano; desligada = a rota de
+ * hoje, sem divergência. Perfil protegido e privado seguem só no aparelho em qualquer estado. Ligar por percentual é ato do dono.
+ */
+export const FLAG_ROTA_INTELIGENTE = 'rota_inteligente';

@@ -15,10 +15,11 @@
  * política já diz "aparelho" com o motivo. Qualquer outra é defeito de um dos dois lados.
  */
 import { gpuRealDaRota } from '../../core/nuvemDeAlivio';
-import { FLAG_ROTEADOR_ADAPTATIVO_SOMBRA } from '../../core/planos';
+import { FLAG_ROTA_INTELIGENTE, FLAG_ROTEADOR_ADAPTATIVO_SOMBRA } from '../../core/planos';
 import { decidirRota, paraRotaDoStt, type PedidoDeRota } from '../../core/rota/politicaDeRota';
 import {
   type DispositivoDaRota,
+  nomeLegivelDoModelo,
   smallComGpuProvada,
   type SttQuality,
   type SttRoute,
@@ -204,5 +205,53 @@ export async function prepararSombraDoRoteador(pedido: PedidoDeRota): Promise<Al
     return criarAlimentadorDaSombra(pedido);
   } catch {
     return null;
+  }
+}
+
+/** A flag `rota_inteligente` está ligada para esta pessoa? Nunca lança: sem resposta, é a rota de hoje. */
+export function rotaInteligenteLigada(): boolean {
+  try {
+    return flagLigada(FLAG_ROTA_INTELIGENTE);
+  } catch {
+    return false;
+  }
+}
+
+/** O mesmo pedido, com a política VALENDO (`estado.politicaLigada`). Não altera o recebido. */
+export function comPoliticaValendo(pedido: PedidoDeRota): PedidoDeRota {
+  return { ...pedido, estado: { ...pedido.estado, politicaLigada: true } };
+}
+
+/**
+ * A POLÍTICA DECIDE (flag `rota_inteligente` ligada, openspec `rota-inteligente-valendo` 1.2): a rota do modelo de transcrição
+ * passa a ser a da `decidirRota` com a política valendo, no lugar da do `routeStt`. Guarda: a nuvem só sai da política se o
+ * `decidirRota` a deixou (consentimento, perfil, plano, cota, edição estática), a mesma guarda da sombra. Os campos que a
+ * política não conhece (`parakeetDisponivelParaBaixar`) ficam como o `routeStt` os deu; o `nuvemNoAudioDificil` só continua
+ * quando a decisão é o Parakeet no aparelho com a nuvem reservada para o áudio difícil (a regra do "aparelho primeiro", que a
+ * política reconhece). Pura; nunca lança (qualquer erro devolve a rota de hoje).
+ */
+export function aplicarPoliticaNaRota(efetiva: SttRoute, pedido: PedidoDeRota): SttRoute {
+  try {
+    const decisao = decidirRota(comPoliticaValendo(pedido));
+    const nova = paraRotaDoStt(decisao);
+    const parakeetComNuvemNoDificil =
+      !nova.preferCloud &&
+      decisao.reservas.some((r) => r.motivo === 'audio-dificil') &&
+      efetiva.nuvemNoAudioDificil === true;
+    const { nuvemNoAudioDificil: _antes, ...resto } = efetiva;
+    void _antes;
+    return {
+      ...resto,
+      preferCloud: nova.preferCloud,
+      localModel: nova.localModel,
+      dtype: nova.dtype,
+      device: nova.device,
+      label: nova.preferCloud
+        ? 'nuvem (large-v3-turbo) · reserva local'
+        : `local · ${nomeLegivelDoModelo(nova.localModel)}${parakeetComNuvemNoDificil ? ' · nuvem para o áudio difícil' : ''}`,
+      ...(parakeetComNuvemNoDificil ? { nuvemNoAudioDificil: true } : {}),
+    };
+  } catch {
+    return efetiva;
   }
 }

@@ -39,9 +39,9 @@
       Verificar: teste unitário com `setSinkId` simulado: escolhe o dispositivo, toca o tom, e cai para a saída padrão se o dispositivo some.
 - [x] 3.2 (Onda 3: `src/lib/voz/dispositivoVirtual.ts`, `FolhaDaSaidaParaChamada.tsx` aberta pelo botão da `FolhaDaConversaVirtual` só com a chave ligada; teste `tests/folhaDaSaidaParaChamada.test.tsx`; textos nos catálogos en/es/ar; o app não presume o teste: "Usar esta saída" só depois de "Sim, ouviram". A saída confirmada ainda não roteia nada: é a 3.3.) Detecção de dispositivo virtual por nome e folha com guia de instalação, escolha da saída, teste e confirmação.
       Verificar: teste de componente com `enumerateDevices` simulado (com e sem "CABLE"/"BlackHole"); textos em `t()` e nos quatro catálogos (`npm run i18n`).
-- [ ] 3.3 Roteamento da leitura de "Você" para a saída escolhida, com "ouvir também aqui" desligado por padrão e aviso quando só há a voz do aparelho.
+- [x] (29/11, bk/rota: `src/lib/voz/leituraParaChamada.ts`, `tests/leituraParaChamada.test.ts`, `tests/conversaVirtualSaida.test.tsx`; só provado com saída falsa, o áudio real é o spike 2.1 [R]) 3.3 Roteamento da leitura de "Você" para a saída escolhida, com "ouvir também aqui" desligado por padrão e aviso quando só há a voz do aparelho.
       Verificar: teste do pipeline: com saída escolhida, a fala sai só nela; sem voz roteável, o aviso aparece e a conversa segue só com legenda.
-- [ ] 3.4 Chave `babel.interprete.virtualSaida` (desligada até o portão) e queda para só local em qualquer falha.
+- [x] (29/11, bk/rota: o módulo é `import()` sob demanda, provado com a chave desligada; queda para o aparelho em `setSinkId` recusado, dispositivo que some e áudio que não toca) 3.4 Chave `babel.interprete.virtualSaida` (desligada até o portão) e queda para só local em qualquer falha.
       Verificar: teste: chave desligada não carrega o módulo (chunk sob demanda) e qualquer erro de `setSinkId` volta a leitura ao aparelho sem travar a conversa.
 
 ## 4. Verificação

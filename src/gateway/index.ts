@@ -393,7 +393,9 @@ export function buildGateway({ profile, cloudConsent }: GatewayDeps) {
           if (
             !parcial &&
             !soAparelho &&
-            ((opts?.falada && servidorAtendeAFala()) || opts?.nuvemPrimeiro || nuvemDoQuestAtiva())
+            ((opts?.falada && servidorAtendeAFala() && !opts?.semNuvemPrimeiro) ||
+              opts?.nuvemPrimeiro ||
+              nuvemDoQuestAtiva())
           ) {
             const r = await tentarNuvem();
             if (r) return r;

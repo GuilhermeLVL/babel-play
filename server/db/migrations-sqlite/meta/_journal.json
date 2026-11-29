@@ -708,6 +708,13 @@
       "when": 1794800021017,
       "tag": "0102_bandeira_e_baralho_pessoal",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "6",
+      "when": 1794800022017,
+      "tag": "0121_flag_rota_inteligente",
+      "breakpoints": true
     }
   ]
 }

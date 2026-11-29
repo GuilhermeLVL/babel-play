@@ -22,6 +22,7 @@ import {
   boolean,
   doublePrecision,
   index,
+  integer,
   pgTable,
   primaryKey,
   smallint,
@@ -209,6 +210,14 @@ export const vocabCards = pgTable(
      * o baralho pessoal é uma camada a mais, por cima.
      */
     baralhoPessoal: text('baralho_pessoal'),
+    /**
+     * O CLIPE DA FALA NA CONTA (openspec `cartao-com-audio-do-trecho` 3.1; migração PG 0095; flag `cartao_com_audio`): o nome do objeto
+     * no armazenamento de mídia (`clipe-<id>.ogg`), a duração e os bytes RESERVADOS na cota (devolvidos por inteiro ao apagar). Só o adulto
+     * declarado com conta que escolheu "Na minha conta" tem isto; o padrão é o clipe só no aparelho. Nulo = sem clipe na conta.
+     */
+    audioChave: text('audio_chave'),
+    audioDurMs: integer('audio_dur_ms'),
+    audioBytes: integer('audio_bytes'),
   },
   (t) => [
     /* UNIQUE que destrava o upsert atômico. Parcial (`deleted_at is null`) porque um cartão

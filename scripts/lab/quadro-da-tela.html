@@ -1,0 +1,244 @@
+<!doctype html>
+<!--
+  LABORATÓRIO DO QUADRO DA TELA (openspec `cartao-com-captura-de-tela`, tarefa 1.1). FORA DO APP: página solta, sem build,
+  sem rede, sem dependência. Para abrir: `npx serve scripts/lab` (ou `python3 -m http.server -d scripts/lab 3341`) e
+  abrir http://localhost:3341/quadro-da-tela.html no Chrome (getDisplayMedia exige contexto seguro: localhost vale).
+
+  O QUE MEDE (a mesma técnica de `src/gateway/capture/quadroDaTela.ts`): com a faixa de vídeo do compartilhamento já
+  viva no mínimo (640x360, 1 quadro/s), 20 vezes: sobe a resolução com `applyConstraints`, espera um quadro novo, desenha
+  num canvas de 480 px, codifica em WebP q 0,6 e volta ao mínimo. Imprime a tabela (tempo total, tempo de cada etapa e
+  bytes) e o veredito contra a régua da tarefa: p95 < 120 ms por quadro e <= 40 KB por quadro de 480 px.
+  Também anota se `applyConstraints` falhou ou se o navegador REABRIU o seletor (a faixa mudou de id ou terminou):
+  esse navegador entra no design como "sem a função".
+
+  NADA É ENVIADO A LUGAR NENHUM e nada fica gravado: os quadros ficam em memória e saem da página ao fechá-la.
+  Rodar em navegador real é a tarefa 1.2 [R] (Firefox, Safari, Quest); este arquivo é só o instrumento.
+-->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Laboratório: quadro da tela</title>
+    <style>
+      body {
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+        margin: 24px auto;
+        max-width: 860px;
+        padding: 0 16px;
+        color: #1b1b1f;
+      }
+      button {
+        font: inherit;
+        padding: 8px 14px;
+        margin-right: 8px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 16px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        border-bottom: 1px solid #ddd;
+        padding: 4px 8px;
+        text-align: right;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      .ok {
+        color: #0a7a2f;
+        font-weight: 600;
+      }
+      .ruim {
+        color: #b00020;
+        font-weight: 600;
+      }
+      pre {
+        background: #f4f4f6;
+        padding: 12px;
+        overflow: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Quadro da tela: laboratório</h1>
+    <p>
+      Clique em <b>Compartilhar e medir</b>, escolha uma janela ou a tela e aguarde os 20 quadros. Nada sai desta
+      página.
+    </p>
+    <button id="iniciar" type="button">Compartilhar e medir</button>
+    <button id="parar" type="button" disabled>Parar</button>
+    <p id="estado" role="status"></p>
+    <table id="tabela" hidden>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>subir (ms)</th>
+          <th>quadro novo (ms)</th>
+          <th>desenho (ms)</th>
+          <th>WebP (ms)</th>
+          <th>total (ms)</th>
+          <th>bytes</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <pre id="resumo" hidden></pre>
+    <script>
+      const QUADROS = 20;
+      const LARGURA = 480;
+      const MINIMAS = { frameRate: { max: 1 }, width: { max: 640 }, height: { max: 360 } };
+      const SUBIDA = { frameRate: { max: 5 }, width: { max: 960 }, height: { max: 540 } };
+      const META_P95_MS = 120;
+      const META_BYTES = 40 * 1024;
+
+      const $ = (id) => document.getElementById(id);
+      let fluxo = null;
+
+      const agora = () => performance.now();
+      const percentil = (v, p) => {
+        const o = [...v].sort((a, b) => a - b);
+        return o[Math.min(o.length - 1, Math.ceil((p / 100) * o.length) - 1)];
+      };
+      const celula = (n) => `<td>${typeof n === 'number' ? n.toFixed(1) : n}</td>`;
+
+      function quadroNovo(video) {
+        return new Promise((ok) => {
+          const limite = setTimeout(() => ok(false), 1500);
+          const pronto = () => {
+            clearTimeout(limite);
+            ok(true);
+          };
+          if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(pronto);
+          else setTimeout(pronto, 300);
+        });
+      }
+
+      const codificar = (canvas) => new Promise((ok) => canvas.toBlob((b) => ok(b), 'image/webp', 0.6));
+
+      async function medir() {
+        $('iniciar').disabled = true;
+        $('parar').disabled = false;
+        $('estado').textContent = 'Aguardando a escolha do compartilhamento…';
+        const linhas = [];
+        const avisos = [];
+        try {
+          fluxo = await navigator.mediaDevices.getDisplayMedia({ video: MINIMAS, audio: false });
+          const trilha = fluxo.getVideoTracks()[0];
+          if (!trilha) throw new Error('o compartilhamento não trouxe faixa de vídeo');
+          const idInicial = trilha.id;
+          await trilha
+            .applyConstraints(MINIMAS)
+            .catch(() => avisos.push('applyConstraints(mínimas) falhou ao começar'));
+          const video = document.createElement('video');
+          video.muted = true;
+          video.playsInline = true;
+          video.srcObject = new MediaStream([trilha]);
+          await video.play();
+
+          for (let i = 1; i <= QUADROS; i++) {
+            if (trilha.readyState === 'ended') {
+              avisos.push(`a faixa terminou no quadro ${i}: o navegador reabriu ou encerrou o compartilhamento`);
+              break;
+            }
+            $('estado').textContent = `Medindo o quadro ${i} de ${QUADROS}…`;
+            const t0 = agora();
+            let subiu = true;
+            try {
+              await trilha.applyConstraints(SUBIDA);
+            } catch (e) {
+              subiu = false;
+              avisos.push(`quadro ${i}: applyConstraints(subida) falhou: ${e && e.name}`);
+            }
+            const t1 = agora();
+            const veioQuadro = await quadroNovo(video);
+            const t2 = agora();
+            const w = video.videoWidth;
+            const h = video.videoHeight;
+            const escala = Math.min(1, LARGURA / w);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(w * escala));
+            canvas.height = Math.max(1, Math.round(h * escala));
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            const t3 = agora();
+            const blob = await codificar(canvas);
+            const t4 = agora();
+            await trilha.applyConstraints(MINIMAS).catch(() => avisos.push(`quadro ${i}: voltar ao mínimo falhou`));
+            if (trilha.id !== idInicial) avisos.push(`quadro ${i}: a faixa mudou de id (o seletor foi reaberto?)`);
+            if (!veioQuadro) avisos.push(`quadro ${i}: nenhum quadro novo em 1,5 s`);
+            if (!blob || blob.type !== 'image/webp')
+              avisos.push(`quadro ${i}: o navegador não codificou WebP (${blob && blob.type})`);
+            linhas.push({
+              i,
+              subir: t1 - t0,
+              novo: t2 - t1,
+              desenho: t3 - t2,
+              webp: t4 - t3,
+              total: t4 - t0,
+              bytes: blob ? blob.size : 0,
+              subiu,
+            });
+            await new Promise((r) => setTimeout(r, 250));
+          }
+        } catch (e) {
+          avisos.push(`erro: ${e && e.name}: ${e && e.message}`);
+        } finally {
+          if (fluxo) fluxo.getTracks().forEach((t) => t.stop());
+          fluxo = null;
+          $('iniciar').disabled = false;
+          $('parar').disabled = true;
+        }
+        mostrar(linhas, avisos);
+      }
+
+      function mostrar(linhas, avisos) {
+        $('tabela').hidden = false;
+        $('tabela').querySelector('tbody').innerHTML = linhas
+          .map(
+            (l) =>
+              `<tr>${celula(l.i)}${celula(l.subir)}${celula(l.novo)}${celula(l.desenho)}${celula(l.webp)}${celula(l.total)}${celula(l.bytes)}</tr>`,
+          )
+          .join('');
+        const resumo = [`navegador: ${navigator.userAgent}`, `quadros medidos: ${linhas.length} de ${QUADROS}`];
+        if (linhas.length) {
+          // O tempo de "quadro novo" é espera do navegador (1 quadro/s no mínimo); a régua do app cobre o que o app controla.
+          const proprios = linhas.map((l) => l.subir + l.desenho + l.webp);
+          const p95 = percentil(proprios, 95);
+          const p95Total = percentil(
+            linhas.map((l) => l.total),
+            95,
+          );
+          const maxBytes = Math.max(...linhas.map((l) => l.bytes));
+          const mediana = percentil(
+            linhas.map((l) => l.bytes),
+            50,
+          );
+          resumo.push(
+            `p95 (subir + desenho + WebP): ${p95.toFixed(1)} ms  -> ${p95 < META_P95_MS ? 'OK' : 'ACIMA'} (meta < ${META_P95_MS} ms)`,
+            `p95 do total com a espera do quadro novo: ${p95Total.toFixed(1)} ms (informativo)`,
+            `bytes: mediana ${mediana}, máximo ${maxBytes}  -> ${maxBytes <= META_BYTES ? 'OK' : 'ACIMA'} (meta <= ${META_BYTES})`,
+          );
+        }
+        resumo.push(
+          avisos.length
+            ? `AVISOS:\n  - ${avisos.join('\n  - ')}`
+            : 'sem avisos: applyConstraints não reabriu o seletor',
+        );
+        const el = $('resumo');
+        el.hidden = false;
+        el.textContent = resumo.join('\n');
+        $('estado').textContent = 'Pronto. Copie o resumo para a tabela de navegador x resultado (tarefa 1.2).';
+      }
+
+      $('iniciar').addEventListener('click', () => void medir());
+      $('parar').addEventListener('click', () => {
+        if (fluxo) fluxo.getTracks().forEach((t) => t.stop());
+      });
+    </script>
+  </body>
+</html>

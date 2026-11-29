@@ -1484,6 +1484,95 @@ export const vocabRepo = {
     return r[0]
   },
 
+  /**
+   * O CLIPE DE ÁUDIO NA CONTA (openspec `cartao-com-audio-do-trecho` 3.1). Tudo com posse por `user_id`; cartão alheio ou removido
+   * devolve `undefined` (a rota responde 404 igual nos dois casos, para não confirmar que o id existe).
+   */
+  async clipeDoCartao(
+    userId: UserId,
+    id: string,
+  ): Promise<{ id: string; chave: string | null; durMs: number | null; bytes: number | null } | undefined> {
+    const r = await db
+      .select({
+        id: vocabCards.id,
+        chave: vocabCards.audioChave,
+        durMs: vocabCards.audioDurMs,
+        bytes: vocabCards.audioBytes,
+      })
+      .from(vocabCards)
+      .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), isNull(vocabCards.deletedAt)))
+      .limit(1)
+    return r[0]
+  },
+
+  /** Grava (ou troca) o clipe do cartão. `false` = o cartão não é desta pessoa ou foi removido. */
+  async gravarClipe(
+    userId: UserId,
+    id: string,
+    clipe: { chave: string; durMs: number; bytes: number },
+  ): Promise<boolean> {
+    const r = await db
+      .update(vocabCards)
+      .set({ audioChave: clipe.chave, audioDurMs: clipe.durMs, audioBytes: clipe.bytes, updatedAt: Date.now() })
+      .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), isNull(vocabCards.deletedAt)))
+      .returning({ id: vocabCards.id })
+    return r.length > 0
+  },
+
+  /**
+   * O clipe gravado no cartão, VIVO OU REMOVIDO (soft delete): o objeto no armazenamento é dado do titular e sai junto com o cartão,
+   * então a exclusão precisa achá-lo mesmo depois de o cartão sumir da lista.
+   */
+  async clipeGravado(userId: UserId, id: string): Promise<{ chave: string; bytes: number } | undefined> {
+    const r = await db
+      .select({ chave: vocabCards.audioChave, bytes: vocabCards.audioBytes })
+      .from(vocabCards)
+      .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), sql`${vocabCards.audioChave} IS NOT NULL`))
+      .limit(1)
+    return r[0]?.chave ? { chave: r[0].chave, bytes: r[0].bytes ?? 0 } : undefined
+  },
+
+  /** Tira o clipe do registro do cartão, SÓ se ele ainda aponta para `chave` (uma troca concorrente não é desfeita). */
+  async limparClipe(userId: UserId, id: string, chave: string): Promise<void> {
+    await db
+      .update(vocabCards)
+      .set({ audioChave: null, audioDurMs: null, audioBytes: null, updatedAt: Date.now() })
+      .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), eq(vocabCards.audioChave, chave)))
+  },
+
+  /** A soma dos bytes reservados pelos clipes da conta (para o teto de clipes por conta). Inclui os de cartão removido ainda não apagado. */
+  async bytesDeClipes(userId: UserId): Promise<number> {
+    const r = await db
+      .select({ total: sql<number>`coalesce(sum(${vocabCards.audioBytes}), 0)::bigint` })
+      .from(vocabCards)
+      .where(and(eq(vocabCards.userId, userId), sql`${vocabCards.audioChave} IS NOT NULL`))
+    return Number(r[0]?.total ?? 0)
+  },
+
+  /** Os cartões com clipe de uma sessão (a sessão de origem): o que sai junto quando ela é excluída. Inclui os já removidos. */
+  async cartoesComClipeDaSessao(userId: UserId, sessionId: string): Promise<string[]> {
+    const r = await db
+      .select({ id: vocabCards.id })
+      .from(vocabCards)
+      .where(
+        and(
+          eq(vocabCards.userId, userId),
+          eq(vocabCards.sessionId, sessionId),
+          sql`${vocabCards.audioChave} IS NOT NULL`,
+        ),
+      )
+    return r.map((x) => x.id)
+  },
+
+  /** Todos os clipes da conta (nome e bytes), com ou sem cartão removido: a exclusão da conta e a reconciliação da cota leem daqui. */
+  async clipesDaConta(userId: UserId): Promise<Array<{ id: string; chave: string; bytes: number }>> {
+    const r = await db
+      .select({ id: vocabCards.id, chave: vocabCards.audioChave, bytes: vocabCards.audioBytes })
+      .from(vocabCards)
+      .where(and(eq(vocabCards.userId, userId), sql`${vocabCards.audioChave} IS NOT NULL`))
+    return r.flatMap((x) => (x.chave ? [{ id: x.id, chave: x.chave, bytes: x.bytes ?? 0 }] : []))
+  },
+
   /** A BANDEIRA do cartão (`PUT /api/vocab/:id/bandeira`): 1 a 7, ou `null` para tirar. Cartão alheio: `undefined` (404). */
   async salvarBandeira(
     userId: UserId,

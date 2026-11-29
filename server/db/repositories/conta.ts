@@ -8,7 +8,7 @@
  * `profiles` entra apenas pelas linhas do usuário — as builtin têm `user_id` NULL e são globais
  * (mesma exceção documentada em `tenancy.ts`); um filtro por `user_id` já as preserva.
  */
-import { eq, getTableColumns, inArray, is, sql } from 'drizzle-orm'
+import { and, eq, getTableColumns, inArray, is, sql } from 'drizzle-orm'
 import { PgTable } from 'drizzle-orm/pg-core'
 
 import type { UserId } from '../../lib/authContext'
@@ -274,6 +274,15 @@ function arquivosEmMeta(linhas: { meta: string | null }[]): string[] {
   return [...new Set(nomes)]
 }
 
+/** Os nomes dos clipes dos cartões do titular (inclusive de cartão já removido: o objeto continua lá até sair). */
+async function clipesDosCartoes(userId: UserId): Promise<string[]> {
+  const r = await db
+    .select({ chave: vocabCards.audioChave })
+    .from(vocabCards)
+    .where(and(eq(vocabCards.userId, userId), sql`${vocabCards.audioChave} IS NOT NULL`))
+  return r.flatMap((x) => (x.chave ? [x.chave] : []))
+}
+
 export const contaRepo = {
   /**
    * Os arquivos de mídia do titular. Sem filtro de `deleted_at`: uma sessão soft-deletada cujo
@@ -281,7 +290,7 @@ export const contaRepo = {
    */
   async midia(userId: UserId): Promise<string[]> {
     const linhas = await db.select({ meta: sessions.meta }).from(sessions).where(eq(sessions.userId, userId))
-    return arquivosEmMeta(linhas)
+    return [...arquivosEmMeta(linhas), ...(await clipesDosCartoes(userId))]
   },
 
   /**
@@ -324,7 +333,14 @@ export const contaRepo = {
       userId,
       usuario: conta[0] ?? null,
       dados,
-      arquivosDeMidia: arquivosEmMeta((dados.sessions ?? []) as { meta: string | null }[]),
+      /* Os clipes de áudio dos cartões na conta (openspec `cartao-com-audio-do-trecho` 3.2) entram pelo NOME; o binário é
+         `GET /api/vocab/:id/audio`, como o áudio da sessão. */
+      arquivosDeMidia: [
+        ...arquivosEmMeta((dados.sessions ?? []) as { meta: string | null }[]),
+        ...((dados.vocabCards as { audioChave?: string | null }[] | undefined) ?? []).flatMap((c) =>
+          c.audioChave ? [c.audioChave] : [],
+        ),
+      ],
     }
   },
 

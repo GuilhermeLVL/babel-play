@@ -11,6 +11,8 @@ Legenda: **[D]** depende do dono; **[R]** pede aparelho ou navegador real. A mai
       desenhar, codificar WebP e voltar; imprime tempo e bytes de 20 quadros.
       Verificar: abrir a página no Chrome e ver a tabela; p95 < 120 ms e <= 40 KB por quadro de 480 px.
       Aberta: [B] fica para a sessão de bancada única (depois da Onda 4); não rodada aqui.
+      29/11 (bk/midia): a página `scripts/lab/quadro-da-tela.html` FOI ESCRITA (20 quadros, tabela de tempos e bytes, veredito contra a régua, anota se o
+      `applyConstraints` reabriu o seletor; sintaxe conferida com `node --check`). Falta ABRI-LA num Chrome com compartilhamento real e colar o resultado.
 - [ ] 1.2 **[R]** Repetir no Firefox, Safari desktop e Quest; anotar onde `applyConstraints` reabre o seletor ou falha.
       Verificar: tabela navegador x resultado em `docs/auditoria/`; navegador que falha entra no `design.md` como "sem a função".
       Aberta: precisa de Firefox, Safari e Quest reais.
@@ -52,12 +54,16 @@ Legenda: **[D]** depende do dono; **[R]** pede aparelho ou navegador real. A mai
 
 ## 4. Exportar e provar
 
-- [ ] 4.1 `.apkg` com `<img>` e mídia somente se "Levar as imagens" estiver marcado (padrão desmarcado).
+- [x] 4.1 `.apkg` com `<img>` e mídia somente se "Levar as imagens" estiver marcado (padrão desmarcado).
       Verificar: `tests/harness/lerApkgNode.ts` relê dois arquivos (marcado e não marcado).
-      Aberta: fora desta entrega; hoje nada exporta a cena, o que equivale ao padrão "Levar as imagens" desmarcado.
-- [ ] 4.2 E2E Playwright: fluxo completo e asserção de que nenhuma requisição leva imagem.
+      Feito 29/11 (bk/midia): `montarApkg` aceita `imagem` por cartão (`<img src="frasy-cena-N.ext">` no campo Frase, arquivo no zip e no mapa `media`); a tela de
+      exportar do vocabulário ganhou "Levar as imagens" (DESMARCADO, e só aparece com `cartao_com_cena` ligada e fora do perfil protegido);
+      `lib/cartoes/midiaParaExportar.ts` lê só do armazém local e só do que foi marcado. Testes: `tests/anki-exportacao-midia.test.ts` (relê dois arquivos, marcado e não marcado, pelo leitor).
+- [x] 4.2 E2E Playwright: fluxo completo e asserção de que nenhuma requisição leva imagem.
       Verificar: `npx playwright test` do novo arquivo passa; o relatório de rede tem zero corpo de imagem.
-      Aberta: [R] o Playwright não faz compartilhamento de tela real; fica para a rodada em navegador real. A ausência de rota de imagem já é testada em `tests/cena-do-cartao.test.ts`.
+      Feito 29/11 (bk/midia) como TESTE VITEST, não Playwright (o Playwright não faz compartilhamento de tela real): `tests/cena-do-cartao-sem-rede.test.tsx` roda a folha e o
+      armazém REAIS (só o canvas é falso) com `fetch`, XHR, `sendBeacon`, `WebSocket` e `EventSource` vigiados: zero chamadas no fluxo cobrir, Guardar, abrir e exportar (com e sem a caixa).
+      O e2e com compartilhamento real segue [R]. A ausência de rota de imagem continua em `tests/cena-do-cartao.test.ts`.
 - [ ] 4.3 **[D]** Linha no ROPA e decisão sobre 16-17 anos (a recomendação é manter fora).
       Verificar: linha presente; decisão datada em `docs/pendencias-do-dono.md`.
       Aberta: depende do dono.

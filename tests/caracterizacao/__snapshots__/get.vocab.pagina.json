@@ -4,6 +4,9 @@
     "itens": [
       {
         "addedAt": "number",
+        "audioBytes": "null",
+        "audioChave": "null",
+        "audioDurMs": "null",
         "back": "string",
         "bandeira": "null",
         "baralhoPessoal": "null",

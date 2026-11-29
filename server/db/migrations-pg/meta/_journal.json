@@ -498,6 +498,13 @@
       "when": 1795917621418,
       "tag": "0094_flag_interprete_ao_vivo",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1795917614418,
+      "tag": "0095_audio_do_cartao",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "status": 200,
+  "forma": {
+    "bytes": "number",
+    "durMs": "number",
+    "ok": "boolean"
+  }
+}

@@ -22,6 +22,7 @@ import { and, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm'
 import { PLANO_FAMILIA, type PlanoEfetivo, quotasQueNaoMudam } from '../../src/core/planos'
 import { db, emTransacao, type ExecutorDb, linhas, linhasAfetadas, travarGlobal, travarUsuario } from '../db/db'
 import { sessionsRepo } from '../db/repositories/sessions'
+import { vocabRepo } from '../db/repositories/vocab'
 import { usageCounters, users } from '../db/schema'
 import { armazenamentoDoAmbiente, armazenamentoExterno, NomeDeArquivoInvalido } from './armazenamento'
 import type { UserId } from './authContext'
@@ -101,6 +102,16 @@ export async function somarBytesEmDisco(userId: UserId, audioDir = diretorioDeAu
        reconciliação, e a pessoa ganharia cota que não tem. */
     try {
       total += (await store.tamanho(nome)) ?? 0
+    } catch (err) {
+      if (err instanceof NomeDeArquivoInvalido) continue
+      throw err
+    }
+  }
+  /* Os clipes de áudio dos cartões na conta (openspec `cartao-com-audio-do-trecho`) ocupam o MESMO armazenamento: sem eles a
+     reconciliação subcontaria e a pessoa ganharia cota que não tem. */
+  for (const c of await vocabRepo.clipesDaConta(userId)) {
+    try {
+      total += (await store.tamanho(c.chave)) ?? 0
     } catch (err) {
       if (err instanceof NomeDeArquivoInvalido) continue
       throw err

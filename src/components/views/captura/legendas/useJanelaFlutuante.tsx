@@ -12,6 +12,7 @@ import {
 import { ABERTURA_DO_ESTUDO } from '../../../../core/legendas/legendaEstudo';
 import type { Etiquetador } from '../../../../lib/etiquetas/indiceDeEtiquetas';
 import { t } from '../../../../lib/i18n';
+import { limparHistorico, registrarNoHistorico } from '../../../../lib/legendas/historicoDaSessao';
 import {
   abrirJanelaDocumento,
   type CaminhoDaJanela,
@@ -138,6 +139,19 @@ export function useJanelaFlutuante(o: Opcoes) {
   /* Com a flag, o código da v2 baixa logo (a janela abre sem esperar a rede no gesto). */
   useEffect(() => {
     if (v2) void carregarLegendaEstudo().catch(() => undefined);
+  }, [v2]);
+  /* O HISTÓRICO DA SESSÃO (v2): cada fala que fecha entra; uma captura NOVA e sair da tela da captura apagam. Só no aparelho. */
+  useEffect(() => {
+    if (v2) registrarNoHistorico(o.falas);
+  }, [v2, o.falas]);
+  const gravavaAntes = useRef(!!o.gravando);
+  useEffect(() => {
+    if (v2 && o.gravando && !gravavaAntes.current) limparHistorico();
+    gravavaAntes.current = !!o.gravando;
+  }, [v2, o.gravando]);
+  useEffect(() => {
+    if (!v2) return;
+    return () => limparHistorico();
   }, [v2]);
   const [janela, setJanela] = useState<Window | null>(null);
   const [formato, setFormato] = useState<Formato>('legenda');

@@ -561,9 +561,455 @@
   max-width: 180px;
 }
 
+/* ══ A V2 PREMIUM (29/11/2026): tema, modos pelo formato, faixa, histórico, ajuda e estados ══════════════════════════ */
+
+/* ── O TEMA escolhido no "Mais" (sem `data-tema` = segue o app, que segue o sistema). Os tokens do tema Babel, com o
+      `--ink-faint` e o `--accent-ink` do claro já no AA (o do protótipo media 3,55:1). ── */
+.le-raiz[data-tema='claro'] {
+  color-scheme: light;
+  --canvas: #e6e2d6;
+  --surface: #f5f2ea;
+  --surface-hover: #ebe7db;
+  --ink: #26241f;
+  --ink-muted: #5e5a50;
+  --ink-faint: #696459;
+  --accent: #f04e23;
+  --accent-soft: #fbddd3;
+  --accent-ink: #a82e0d;
+  --good: #3e6b44;
+  --warn: #c98a12;
+  --border-subtle: #c6bfac;
+  --le-borda: #c6bfac;
+  --le-trad: color-mix(in srgb, #a82e0d 78%, #26241f);
+}
+.le-raiz[data-tema='escuro'] {
+  color-scheme: dark;
+  --canvas: #17130f;
+  --surface: #211c17;
+  --surface-hover: #2b251f;
+  --ink: #f3ece0;
+  --ink-muted: #b5aa98;
+  --ink-faint: #978c7a;
+  --accent: #ff6b3d;
+  --accent-soft: #3b2219;
+  --accent-ink: #ff8c66;
+  --good: #6dbe6f;
+  --warn: #e3a43a;
+  --border-subtle: #3a3229;
+  --le-borda: #3a3229;
+  --le-trad: color-mix(in srgb, #ff6b3d 45%, #f3ece0);
+}
+
+/* ── O FUNDO dentro do app (por cima da página): a opacidade escolhida no "Mais". Na PiP é sempre 1 (a janela do sistema é
+      opaca: transparência lá só mostraria o fundo da própria janela). ── */
+.le-raiz[data-encaixe='painel'],
+.le-raiz[data-encaixe='celular'] {
+  background: color-mix(in srgb, var(--canvas) calc(var(--le-fundo-alfa, 1) * 100%), transparent);
+}
+.le-raiz[data-encaixe='painel'] .le-topo,
+.le-raiz[data-encaixe='celular'] .le-topo {
+  background: color-mix(in srgb, var(--surface) calc(var(--le-fundo-alfa, 1) * 100%), transparent);
+}
+.le-painel.no-celular {
+  background: transparent;
+}
+
+/* ── O ESTADO no topo: sem som ou captura parada, o ponto apaga (forma: anel); voltando no histórico, quadrado. ── */
+.le-raiz[data-estado='quieto'] .le-estado::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--ink-faint);
+}
+.le-raiz[data-estado='pausa'] .le-estado::before {
+  border-radius: 1px;
+  background: var(--ink-faint);
+}
+
+/* ── "Só a tradução": ela vira o texto principal (a letra e a cor do original). ── */
+.le-t.so-traducao {
+  margin-top: 0;
+  font: 550 var(--le-o) / 1.42 var(--font-body);
+  color: var(--ink);
+}
+
+/* ── No alto da lista: o resto da sessão está no histórico ── */
+.le-ver-historico {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px auto 2px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--le-borda);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-muted);
+  font: 600 12px var(--font-body) !important;
+  cursor: pointer;
+}
+.le-ver-historico:hover {
+  color: var(--ink);
+  background: var(--surface-hover);
+}
+.le-ver-historico svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ── A FAIXA (baixa e larga): só a fala em exibição, letra grande, centrada como a legenda da TV ── */
+.le-raiz[data-modo='faixa'] {
+  --le-alvo: 32px;
+  grid-template-rows: minmax(0, 1fr);
+}
+.le-faixa {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 6px 16px;
+  overflow: hidden;
+}
+/* Com o estado à vista (pausada, sem som, N atrás), ele ganha a faixa da esquerda: nunca por cima do texto. */
+.le-raiz[data-modo='faixa']:not([data-estado='vivo']) .le-faixa {
+  padding-left: 120px;
+}
+.le-faixa-falas,
+.le-faixa-vazia {
+  flex: 1;
+  min-width: 0;
+}
+.le-faixa-vazia .leg-vazio {
+  justify-content: center;
+  padding: 0;
+}
+.le-faixa-o,
+.le-faixa-t {
+  margin: 0;
+  height: 1.25em;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: var(--le-faixa);
+  line-height: 1.25;
+  text-align: center;
+  scroll-behavior: smooth;
+}
+.le-faixa-o {
+  font-weight: 600;
+  font-family: var(--font-body);
+  color: var(--ink);
+}
+.le-faixa-t {
+  font-weight: 500;
+  font-family: var(--font-body);
+  color: var(--le-trad);
+}
+/* Uma linha só (só a tradução, ou só o original): ela é a fala, na cor da tinta. */
+.le-faixa-falas > :only-child {
+  color: var(--ink);
+  font-weight: 600;
+}
+.le-faixa .le-prov {
+  font-style: italic;
+  opacity: 0.62;
+}
+.le-faixa-estado {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  max-width: 104px;
+  padding: 3px 9px;
+  border: 1px solid var(--le-borda);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink-muted);
+  font: 600 11.5px/1.3 var(--font-body);
+  text-align: center;
+}
+
+/* ── A PÍLULA dos controles da faixa: aparece ao mexer o mouse (ou com o foco nela) e some sozinha. ── */
+.le-pilula {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - 16px);
+  padding: 3px;
+  border: 1px solid var(--le-borda);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 8px 26px rgb(0 0 0 / 0.28);
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.le-pilula[data-visivel],
+.le-pilula:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+.le-pilula .le-ic {
+  border-radius: 999px;
+}
+.le-aovivo {
+  min-height: var(--le-alvo);
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--canvas) !important;
+  font: 700 12px var(--font-body) !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* Na faixa o menu ocupa a altura que houver (a janela tenta crescer; se não crescer, ele rola). */
+.le-raiz[data-modo='faixa'] .le-menu {
+  top: 4px;
+  bottom: 4px;
+  max-height: none;
+}
+
+/* ── O menu "Mais": o que mostrar, o tema e o fundo ── */
+.le-segmentos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.le-segmentos legend {
+  float: left;
+  width: 100%;
+  padding: 2px 4px 4px;
+  font: 600 12px var(--font-body);
+  color: var(--ink-muted);
+}
+.le-segmentos button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--le-borda);
+  border-radius: 8px;
+  background: transparent;
+  font: 600 12px var(--font-body) !important;
+  cursor: pointer;
+}
+.le-segmentos button:hover {
+  background: var(--surface-hover);
+}
+.le-segmentos button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink) !important;
+}
+.le-menu-fundo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  font: 600 13px var(--font-body);
+}
+.le-menu-fundo input {
+  flex: 1;
+  min-width: 0;
+}
+.le-menu-fundo output {
+  min-width: 38px;
+  text-align: right;
+  font: 600 12px var(--font-mono);
+  color: var(--ink-muted);
+}
+.le-raiz kbd {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: auto;
+  padding: 1px 5px;
+  border: 1px solid var(--le-borda);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--canvas);
+  color: var(--ink-muted);
+  font: 600 11px/1.4 var(--font-mono);
+  text-align: center;
+}
+
+/* ── O HISTÓRICO DA SESSÃO e a AJUDA: por cima de tudo, dentro da janela (a legenda segue ao vivo por baixo) ── */
+.le-historico,
+.le-ajuda {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  background: var(--canvas);
+}
+.le-ajuda {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.le-hist-topo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 4px 4px 12px;
+  border-bottom: 1px solid var(--le-borda);
+  background: var(--surface);
+}
+.le-hist-topo h2 {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 700 13px var(--font-body);
+}
+.le-hist-conta {
+  flex: none;
+  font: 500 12px var(--font-body);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.le-hist-tudo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--le-borda);
+  border-radius: 999px;
+  background: transparent;
+  font: 600 12px var(--font-body) !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.le-hist-tudo:hover {
+  background: var(--surface-hover);
+}
+.le-hist-tudo svg {
+  width: 14px;
+  height: 14px;
+}
+.le-hist-busca {
+  position: relative;
+  display: block;
+  margin: 8px 10px 4px;
+}
+.le-hist-busca svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  transform: translateY(-50%);
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+.le-hist-busca input {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px 0 32px;
+  border: 1px solid var(--le-borda);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 13.5px var(--font-body);
+}
+.le-hist-busca input::placeholder {
+  color: var(--ink-faint);
+}
+.le-historico > .le-nada {
+  padding: 8px 14px;
+}
+.le-hist-lista {
+  min-height: 0;
+  margin: 0;
+  padding: 0 6px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.le-hist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--le-borda) 60%, transparent);
+}
+.le-hist-item:last-child {
+  border-bottom: 0;
+}
+.le-hist-texto {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+.le-hist-texto:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+.le-hist-texto:disabled {
+  cursor: default;
+}
+.le-hist-meta {
+  font: 600 10.5px var(--font-mono);
+  color: var(--ink-faint);
+}
+.le-hist-o {
+  overflow-wrap: anywhere;
+  font: 550 14px/1.4 var(--font-body);
+  color: var(--ink);
+}
+.le-hist-t {
+  overflow-wrap: anywhere;
+  font: 450 13.5px/1.4 var(--font-body);
+  color: var(--le-trad);
+}
+.le-ajuda dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 12px 14px;
+  overflow-y: auto;
+  font: 500 13px/1.4 var(--font-body);
+}
+.le-ajuda dt {
+  white-space: nowrap;
+}
+.le-ajuda dd {
+  margin: 0;
+  color: var(--ink-muted);
+}
+.le-ajuda kbd {
+  margin-left: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .le-lista {
+  .le-lista,
+  .le-faixa-o,
+  .le-faixa-t {
     scroll-behavior: auto;
+  }
+  .le-pilula {
+    transition: none;
   }
 }
 @media (forced-colors: active) {

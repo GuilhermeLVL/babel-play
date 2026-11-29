@@ -140,3 +140,19 @@ describe('legenda_flutuante_v2 ligada', () => {
     expect(caixa.querySelector('.le-raiz')?.getAttribute('data-encaixe')).toBe('painel')
   })
 })
+
+describe('histórico da sessão no useJanelaFlutuante (v2)', () => {
+  it('é desta captura: a sessão RETOMADA não traz as falas de antes; parar apaga', async () => {
+    const { lerHistorico, _reiniciarHistoricoParaTestes } = await import('../src/lib/legendas/historicoDaSessao')
+    _reiniciarHistoricoParaTestes()
+    const velha = { ...FALA, id: 'velha', original: 'From the last session.' }
+    const nova = { ...FALA, id: 'nova', original: 'From this one.' }
+    const o = { ...base, v2: true, falas: [velha], gravando: false }
+    const { rerender } = renderHook((p: typeof o) => useJanelaFlutuante(p), { initialProps: o })
+    rerender({ ...o, gravando: true })
+    rerender({ ...o, gravando: true, falas: [velha, nova] })
+    expect(lerHistorico().map((f) => f.id)).toEqual(['nova'])
+    rerender({ ...o, gravando: false, falas: [velha, nova] })
+    expect(lerHistorico()).toEqual([])
+  })
+})

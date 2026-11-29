@@ -624,6 +624,11 @@
   background: var(--ink-faint);
 }
 
+/* ── O ALTO (retrato estreito): a legenda das marcas não cabe ao lado dos botões; as marcas seguem nas palavras. ── */
+.le-raiz[data-modo='alto'] .le-legenda {
+  display: none;
+}
+
 /* ── "Só a tradução": ela vira o texto principal (a letra e a cor do original). ── */
 .le-t.so-traducao {
   margin-top: 0;

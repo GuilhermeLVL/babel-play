@@ -190,13 +190,28 @@ export function prepararJanela(win: Window, origem: Document = document): () => 
   doc.documentElement.style.overflow = 'hidden';
 
   const obs = new MutationObserver((mudancas) => {
+    /* Uma folha MOVIDA (a camada do polimento põe a folha nova antes dela) sai e entra no mesmo lote: a cópia que já existe
+       só muda de lugar. Descartar e recriar levaria um <link> recém-movido (com o `sheet` ainda nulo) de volta à rede. */
+    const sairam = new Set<Node>();
+    const entraram: Node[] = [];
     for (const m of mudancas) {
-      if (m.target === origem.head) {
-        /* Primeiro as que saíram: uma folha MOVIDA (a camada do polimento reordena) sai e entra no lugar novo. */
-        m.removedNodes.forEach(descartar);
-        m.addedNodes.forEach(copiar);
-        continue;
-      }
+      if (m.target !== origem.head) continue;
+      m.removedNodes.forEach((n) => sairam.add(n));
+      m.addedNodes.forEach((n) => entraram.push(n));
+    }
+    for (const no of entraram) {
+      const copia = copias.get(no);
+      if (copia && no.parentNode === origem.head) {
+        sairam.delete(no);
+        copia.remove();
+        posicionar(no, copia);
+      } else copiar(no);
+    }
+    sairam.forEach((no) => {
+      if (no.parentNode !== origem.head) descartar(no);
+    });
+    for (const m of mudancas) {
+      if (m.target === origem.head) continue;
       /* O texto de um <style> trocou (HMR): a cópia acompanha. */
       const estilo = (m.target.nodeType === Node.TEXT_NODE ? m.target.parentNode : m.target) as Node | null;
       if (!estilo || !ehFolha(estilo)) continue;

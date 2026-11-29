@@ -64,3 +64,45 @@ Tokens do app (`--canvas`, `--surface`, `--ink`, `--accent`, `--good`, `--warn`,
   do texto (S1-2).
 - **Trocar `LegendasFlutuantes` por dentro, com `if (v2)`**: misturaria os dois desenhos num arquivo de 880 linhas e levaria o
   código novo para o pacote da v1; um componente à parte, sob demanda, deixa a flag desligada idêntica e o JS inicial no teto.
+
+## V2 premium (29/11/2026)
+
+### Causa raiz da janela sem estilo
+
+No build de produção o CSS são `<link rel="stylesheet">`; `prepararJanela` copiava o `<link>`, e a PiP (um `about:blank`)
+tinha de BAIXAR cada folha. Pedido que não completa = janela crua ("Times", fundo branco, a captura do dono). Reproduzido na
+bancada: com a interceptação de rede do Playwright ligada, os pedidos da PiP ficam presos e a janela sai exatamente assim; no
+dev o CSS é `<style>` do Vite e o `<iframe>` simulado não dependia de rede, por isso os testes passavam. Correção: as regras
+que a página JÁ carregou vão como `<style>` (com os `url()` absolutos pela URL da folha), na mesma ordem da cascata; a folha
+que chega depois (o chunk da v2, HMR) entra quando carrega (até lá, um `<link>` provisório); as `FontFace` carregadas vão
+para o `document.fonts` da janela.
+
+### Modos pelo formato (`modoDaJanela`)
+
+| Modo       | Quando                                 | Desenho                                                                                                                                                                                 |
+| ---------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `faixa`    | altura ≤ 120, ou ≤ 200 e 5× mais larga | só a fala em exibição, letra que cabe na altura (`letraDaFaixa`), original e tradução numa linha cada (só a tradução abaixo de 76 px); pílula de controles que aparece ao mexer o mouse |
+| `alto`     | largura < 520 e altura ≥ 1,25×         | lista inteira numa coluna, gaveta, sem a legenda das marcas                                                                                                                             |
+| `compacto` | o P                                    | a fala atual e a anterior                                                                                                                                                               |
+| `medio`    | o M                                    | a lista com gaveta                                                                                                                                                                      |
+| `completo` | o G                                    | a lista e a coluna de palavras                                                                                                                                                          |
+
+Na faixa a fala só cede o lugar depois do `tempoDeLeitura` (1,5 s + 55 ms/caractere, 2–9 s, contado da última mudança do
+texto ou da tradução); o mouse por cima e a pausa seguram; com 3+ falas esperando, pula para a penúltima. A fala que não foi
+vista crescendo e não cabe pagina linha a linha (legenda de TV). ← e → navegam pelo histórico; "Ao vivo" e End voltam.
+
+### Histórico da sessão (`lib/legendas/historicoDaSessao.ts`)
+
+Todas as falas fechadas desta captura, na memória e numa chave nos CONJUNTOS por conta, para sobreviver a um recarregar.
+Fail-closed: cada gravação confere o dono (marcador da conta) de quando as falas entraram; sem dono nada vai ao aparelho;
+guardado de outro dono, sem dono ou com mais de 12 h é apagado ao ler; `EVENTO_DE_ARMAZENS_LIMPOS` e `storage` de outra aba
+esquecem a memória e o relógio. Apagado quando a captura começa ou termina e ao sair da tela. Abre por cima (H, botão na
+grande, primeiro item do "Mais", pílula da faixa) com busca sem acento e copiar; na faixa a janela cresce no clique e volta ao
+fechar. Tocar numa fala a mostra na legenda.
+
+### Tema, o que mostrar e extras
+
+`data-tema` claro/escuro com os tokens Babel em AA (sem atributo = segue o app). "Mostrar": os dois, original, tradução (T).
+Letra separada para a faixa. Opacidade do fundo só dentro do app (a janela do sistema é opaca). Estado honesto: "Captura
+parada", "Sem som há N s" (a partir de 30 s, de 10 em 10). Ajuda dos atalhos (?). Fica de fora: posição da janela (a API da
+Document PiP não deixa escolher; o Chrome lembra) e transparência real na PiP.

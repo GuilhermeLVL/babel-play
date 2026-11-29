@@ -614,7 +614,7 @@ export default function LegendaEstudo({
       faixaRef.current?.navegar(tecla === 'ArrowLeft' ? -1 : 1);
     else if ((tecla === 'h' || tecla === 'H') && !sobreposicao) abrirSobreposicao('historico');
     else if (tecla === '?' && !sobreposicao) abrirSobreposicao('ajuda');
-    else if (tecla === 't' || tecla === 'T')
+    else if ((tecla === 't' || tecla === 'T') && !sobreposicao)
       mudarPrefs({ mostrar: MOSTRAR[(MOSTRAR.indexOf(prefs.mostrar) + 1) % MOSTRAR.length] });
     else if (tecla === 'Escape') {
       if (sobreposicao) {
@@ -866,11 +866,7 @@ export default function LegendaEstudo({
             aoMudarNavegacao={setNavFaixa}
             vazio={vazio}
           />
-          {tipoDoEstado !== 'vivo' && (
-            <span className="le-faixa-estado" role="status">
-              {estado}
-            </span>
-          )}
+          {tipoDoEstado !== 'vivo' && <span className="le-faixa-estado">{estado}</span>}
           <div
             className="le-pilula"
             role="toolbar"
@@ -916,9 +912,7 @@ export default function LegendaEstudo({
       ) : (
         <>
           <div className="le-topo" role="toolbar" aria-label={t('Controles da legenda')}>
-            <span className="le-estado" role="status">
-              {estado}
-            </span>
+            <span className="le-estado">{estado}</span>
             {/* O aviso do salvar ocupa o lugar da legenda das marcas, no topo: nunca por cima do texto. */}
             {aviso ? (
               <span className="le-aviso" title={aviso}>

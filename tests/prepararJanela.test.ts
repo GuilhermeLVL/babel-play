@@ -114,4 +114,19 @@ describe('prepararJanela: o CSS vai como texto, sem a janela baixar nada', () =>
       'src: url("https://x.dev/assets/f.woff2")',
     )
   })
+
+  it('a folha MOVIDA (a camada do polimento reordena) muda de lugar sem voltar à rede', async () => {
+    const a = linkCarregado('/assets/a.css', ['.a { order: 1; }'])
+    const b = linkCarregado('/assets/b.css', ['.b { order: 2; }'])
+    document.head.append(a, b)
+    const win = janelaFalsa()
+    const parar = prepararJanela(win)
+    /* No meio da mudança o navegador ainda não tem o `sheet` do nó movido. */
+    Object.defineProperty(b, 'sheet', { configurable: true, get: () => null })
+    a.before(b)
+    await esperar()
+    expect(win.document.head.querySelector('link')).toBeNull()
+    expect(textoDosEstilos(win.document).replace(/\s+/g, ' ')).toMatch(/order: 2.*order: 1/)
+    parar()
+  })
 })

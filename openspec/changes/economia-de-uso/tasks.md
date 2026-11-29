@@ -121,6 +121,12 @@
       (a fonte dos minutos de Ao vivo é o contador local da 2.5), então o resumo sai zerado até lá; o envio semanal por e-mail não existe
       (o responsável lê o resumo na tela). "Apagar tudo" é a exclusão da conta do menor (`contaRepo.excluir`): desfaz o vínculo e não remove
       o login no Supabase.
+      **Fechado em 29/11 (`bk/planos`):** o POOL e o plano herdado entraram. O menor do grupo sem plano pago nem teste próprio resolve
+      `familia` (`responsavelDoPool` em `entitlements.ts`, só com o plano do responsável em vigor e a autoridade reconferida), e o MÊS
+      de STT (trechos e ao vivo), tokens, voz e chamadas vai para o contador do responsável (`contaDoPool` em `usageQuota.ts`); o dia
+      e o teto do menor seguem por pessoa. Com o plano vencido o responsável ainda vê o grupo, baixa o teto e tira o menor (só o que
+      reduz acesso: `podeGerirFamilia(..., { semPlano: true })`). `tests/caracterizacao/familia-pool.test.ts`. Segue sem o relato do
+      aparelho do menor e sem e-mail semanal. Decisões P4 a P6 em `docs/backlog/decisoes-assumidas-2026-11-29.md`.
 - [x] 2.11 Oferta única por conta adulta, depois de sessão boa, com 30 dias de silêncio se recusada. Verificar: `tests/ofertas-*.test.ts`.
       Feito (28/11): `src/core/ofertaUnica.ts` + motor (`lib/ofertas/motor.ts`) + `HostDeOfertas`; vale com `venda_planos_v5`, só no fim de sessão,
       sessão boa = resultado (rodada ≥ 80% com 5 itens, ou captura salva com 60 palavras; nunca duração). Silêncio de 30 dias depois de
@@ -159,12 +165,16 @@
       20 min por mês, saldo de 60 min) e o saldo no servidor, idempotente por dia (`server/lib/alivioExtras.ts`, `ganhoDoAparelhoFraco.ts`).
       PULADO: ligar o saldo ao teto do alívio (`avaliarAlivio`, `reservarSegundosDeStt`) e chamar `creditarGanhoDeMeta`: a meta do dia
       conferida no servidor é da 2.7. Sem isso o saldo não vale nada, de propósito (somar sem consumir daria nuvem infinita).
-- [ ] 3.5 Legendas prontas na nuvem (`legendas_prontas_na_nuvem`): só texto, nível rápida, cache, teto por conta, no pool do alívio. Verificar: teste de
-      que nenhum áudio sai; teste do contador da franquia inalterado; teste do teto.
-      Feito em parte (28/11): reserva de tokens e dólar por conta (60 mil e US$ 0,01 por mês), pool diário do alívio e estorno em
-      `server/lib/alivioExtras.ts`, sem tocar nenhum contador da franquia (`tests/integration/alivio-extras.test.ts`).
-      PULADO: o modo de legenda pronta em `traduzirNoNivel`/`mtProxy` (cabeçalho, nível rápida, cache e a prova de que nenhum áudio sai):
-      é caminho quente da tradução e pede decisão de como o cliente marca a legenda.
+- [~] 3.5 Legendas prontas na nuvem (`legendas_prontas_na_nuvem`): só texto, nível rápida, cache, teto por conta, no pool do alívio. Verificar: teste de
+  que nenhum áudio sai; teste do contador da franquia inalterado; teste do teto.
+  Feito em parte (28/11): reserva de tokens e dólar por conta (60 mil e US$ 0,01 por mês), pool diário do alívio e estorno em
+  `server/lib/alivioExtras.ts`, sem tocar nenhum contador da franquia (`tests/integration/alivio-extras.test.ts`).
+  **Feito em 29/11 (`bk/planos`):** o modo de legenda pronta em `traduzirNoNivel`/`mtProxy`. O cliente marca `legendaPronta: true` no
+  corpo (`MtOptions.legendaPronta`, `ServerLlmMt`); o servidor só a aceita para a conta Grátis, flag ligada, texto escrito e fora do
+  alívio, força o nível rápida, usa o cache, reserva no teto próprio (`reservarLegendaPronta`) e nunca toca a franquia.
+  `tests/integration/legendas-prontas-mt.test.ts` (nenhum áudio no pedido, contadores da franquia inalterados, teto, estorno,
+  onde a marca NÃO vale), `tests/economia-legenda-pronta-cliente.test.ts`. FALTA: a tela de pré-tradução mandar a marca (hoje usa só
+  o tradutor local) e a decisão do dono sobre isso; sem isso a flag ligada não muda nada na prática.
 - [ ] 3.6 **[R]** Teste real de anúncio com isolamento (tarefa 1.1 de `anuncios-no-gratis-fechamento`).
 - [ ] 3.7 **[D][R]** Ligar `anuncios`, `premiado_minutos`, `nuvem_gratuita_alivio` e `legendas_prontas_na_nuvem`.
 - [ ] 3.8 **[R]** Portão da Fase 2 (30 dias). Verificar: eCPM comum e premiado medidos (substituem as premissas no simulador); queixas de anúncio < 1%
@@ -184,6 +194,13 @@
 - [ ] 4.7 Compra só por adulto; presente do responsável por `autorizarPagamento`. Verificar: 403 para menor; e2e de varredura do perfil protegido.
 - [ ] 4.8 **[D]** Conferir no sandbox a taxa do Pix (≤ 2% do pacote) e ligar `creditos_de_uso`; `ANUAL_ENABLED` só com o parecer.
 - [ ] 4.9 **[R]** Portão de permanência (30 dias). Verificar: taxas ≤ 3% da receita de créditos; estornos < 2%; custo por crédito medido ≤ R$ 0,02.
+
+> **Anual (D8) e concessão manual, 29/11 (`bk/planos`):** o anual 99,90 / 189 / 279 já estava na matriz v5 e atrás de `ANUAL_ENABLED`
+> (`billing.ts`, webhook por valor e 12x); entraram só os testes do Essencial e da Família (`tests/integration/billing-planos-v5.test.ts`).
+> A concessão manual do admin (`PATCH /api/admin/users/:id/plan` e `conta plano <id> <plano> [atual|v5]`) passou a gravar
+> `matriz_do_plano`: a versão dita ou a da flag `venda_planos_v5` avaliada para a conta que recebe (`versaoDaMatrizDaConta`).
+> **Temporada 2 "Aurora"** (01/12 a 30/12/2026): em `TEMPORADAS`, trilhas e itens em `catalogoTemporada.ts`; `npm run temporada:conferir -- t2`
+> só confere (não há tabela: aplicar é publicar o build).
 
 ## 5. Fechamento
 

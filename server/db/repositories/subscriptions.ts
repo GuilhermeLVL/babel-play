@@ -59,8 +59,10 @@ export interface SubscriptionPatch {
  * limitando o acesso pelo fim antigo. Os ids do provedor ficam: o cancelamento e as faturas da
  * assinatura real, se houver, continuam sabendo onde perguntar.
  */
-export function concessaoDoOperador(plan: Plan): SubscriptionPatch {
-  return { plan, status: 'active', currentPeriodEnd: null, cancelAtPeriodEnd: 0 }
+export function concessaoDoOperador(plan: Plan, matriz: VersaoDaMatriz): SubscriptionPatch {
+  /* A VERSÃO DA MATRIZ É OBRIGATÓRIA: a concessão vale pelas cotas da versão em que foi dada (`matriz_do_plano`), e nunca fica
+     "sem versão" para ser lida como `atual` por acidente. */
+  return { plan, status: 'active', currentPeriodEnd: null, cancelAtPeriodEnd: 0, matrizDoPlano: matriz }
 }
 
 /**

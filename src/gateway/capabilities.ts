@@ -28,6 +28,12 @@ export interface MtOptions {
   /** Últimas falas da conversa, para pronome/tempo/referente. */
   contexto?: ReadonlyArray<string>;
   /**
+   * LEGENDA PRONTA: o texto é uma linha de legenda que o vídeo já traz (faixa importada ou legenda do conteúdo), não uma fala
+   * captada. O servidor a traduz como texto no nível rápida, fora da franquia, com teto próprio (`legendas_prontas_na_nuvem`).
+   * É um PEDIDO: só vale para a conta Grátis com a flag ligada, e nunca com `falada`.
+   */
+  legendaPronta?: boolean;
+  /**
    * Tradução de um PARCIAL da legenda ao vivo: descartável. O tradutor local a põe atrás das
    * traduções de final e a interrompe (`ChamadaCancelada`) quando um final chega.
    */

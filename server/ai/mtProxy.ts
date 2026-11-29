@@ -3,6 +3,7 @@ import type { Request, Response } from 'express'
 import { abrirPortaGratuita } from '../lib/convidado'
 import { getEntitlements } from '../lib/entitlements'
 import { erroDeRota } from '../lib/erroDeRota'
+import { flagLigada } from '../lib/flags'
 import { sinalDoCliente } from './cancelamento'
 import { lerPedidoDeTraducao, type ResultadoDaTraducao, traduzirNoNivel } from './nucleo/traduzirNoNivel'
 import { responderRecusa } from './respostaDoNucleo'
@@ -93,6 +94,7 @@ async function traduzir(req: Request, res: Response, rastro: RastroDeIa): Promis
       modo: gratuita.alivio === true ? 'alivio' : 'plano',
       canal: 'app',
       perfilProtegido: null,
+      flagLigada: (chave) => flagLigada(req, chave),
       registrarCusto: (usd) => gratuita.registrarCusto(usd),
       /* Quem fecha a conexão aborta a chamada ao provedor e recebe a cota de volta (A7). */
       sinal: sinalDoCliente(res),

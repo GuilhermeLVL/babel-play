@@ -90,7 +90,8 @@ describe('as portas', () => {
 
   it('sem o plano Família: 403 sem_plano_familia; sem token: 401', async () => {
     const t = await s.tokenAdulto('fam-sem-plano')
-    const r = await s.get(F, t)
+    // O resumo e a inclusão de menor AUMENTAM acesso e seguem exigindo o plano (o que REDUZ está em `familia-pool.test.ts`).
+    const r = await s.get(`${F}/resumo-semanal`, t)
     expect(r.status).toBe(403)
     expect((await r.json()).code).toBe('sem_plano_familia')
     expect((await s.get(F)).status).toBe(401)

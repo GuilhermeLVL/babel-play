@@ -77,7 +77,8 @@ describe('fora das datas', () => {
   })
 
   it('relógio DEPOIS do fim da última temporada: a faixa existe e diz que ainda não tem data (sem temporada nova inventada)', () => {
-    const depois = new Date('2026-11-26T12:00:00-03:00')
+    // Depois da T2 (a última, termina em 30/12/2026): nenhuma temporada nova é inventada.
+    const depois = new Date('2026-12-31T12:00:00-03:00')
     vi.setSystemTime(depois)
     expect(temporadaAtual(depois)).toBeNull()
     expect(proximaTemporada(depois)).toBeNull()

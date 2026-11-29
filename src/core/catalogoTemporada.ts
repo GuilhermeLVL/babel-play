@@ -19,10 +19,12 @@ import type { ItemDaLoja, Raridade } from './tiposDaLoja';
 /** O preço de volta, por raridade — dentro das faixas calibradas da Loja com Seeds. */
 const PRECO_DE_VOLTA: Record<Raridade, number> = { comum: 400, raro: 1100, epico: 2800, lendario: 5200 };
 
-const daT1 = (raridade: Raridade) => ({
+const daTemporada = (temporada: string, raridade: Raridade) => ({
   raridade,
-  origemTemporada: { temporada: 't1', precoSeedsDepois: PRECO_DE_VOLTA[raridade] },
+  origemTemporada: { temporada, precoSeedsDepois: PRECO_DE_VOLTA[raridade] },
 });
+const daT1 = (raridade: Raridade) => daTemporada('t1', raridade);
+const daT2 = (raridade: Raridade) => daTemporada('t2', raridade);
 
 const slug = (nome: string) =>
   nome
@@ -116,4 +118,98 @@ export const PERFIL_GRATIS_DA_T1: ItemDaLoja[] = [
   },
 ];
 
-export const CATALOGO_DA_TEMPORADA: ItemDaLoja[] = [...PERFIL_GRATIS_DA_T1, ...TITULOS_DA_T1, ...MOLDURAS_DA_T1];
+/* ── A TEMPORADA 2 "AURORA" (01/12/2026, 30 dias; decisão assumida de 29/11, `docs/backlog/decisoes-assumidas-2026-11-29.md`) ──
+ * Mesmo desenho da T1, sem arte nova: título e moldura são dado + posse. O tema é a luz do céu (alvorada, aurora, eclipse),
+ * a continuação natural do céu da T1. As peças grandes (tema, legenda e cartão) ficam para quando houver arte: a trilha grátis
+ * da T2 entrega Seeds e três peças de perfil. */
+
+const FENOMENOS = [
+  'Alvorada',
+  'Crepúsculo',
+  'Zênite',
+  'Solstício',
+  'Equinócio',
+  'Eclipse',
+  'Penumbra',
+  'Meridiano',
+  'Horizonte',
+  'Cometa',
+  'Meteoro',
+  'Nebulosa',
+  'Quasar',
+  'Pulsar',
+  'Supernova',
+] as const;
+
+const LUZES = [
+  'Aurora Boreal',
+  'Aurora Austral',
+  'Halo',
+  'Coroa Solar',
+  'Prisma',
+  'Arco-íris',
+  'Cintilação',
+  'Brilho',
+  'Faísca',
+  'Lume',
+  'Clarão',
+  'Fulgor',
+  'Esplendor',
+  'Radiância',
+  'Luz Zodiacal',
+] as const;
+
+export const TITULOS_DA_T2: ItemDaLoja[] = FENOMENOS.map((nome, i) => ({
+  id: `titulo-t2-${slug(nome)}`,
+  tipo: 'titulo',
+  alvo: `t2-${slug(nome)}`,
+  nome,
+  desc: 'Título de perfil da Temporada 2, trilha de assinante.',
+  ...daT2(raridadeDaCasa(2 * i + 1)),
+}));
+
+export const MOLDURAS_DA_T2: ItemDaLoja[] = LUZES.map((nome, i) => ({
+  id: `moldura-t2-${slug(nome)}`,
+  tipo: 'moldura',
+  alvo: `t2-${slug(nome)}`,
+  nome: `Moldura ${nome}`,
+  desc: 'Moldura de perfil da Temporada 2, trilha de assinante.',
+  ...daT2(raridadeDaCasa(2 * i + 2)),
+}));
+
+/** As três peças de perfil da trilha grátis da T2: título (casa 10), moldura (casa 20) e o título-marco (casa 30). */
+export const PERFIL_GRATIS_DA_T2: ItemDaLoja[] = [
+  {
+    id: 'titulo-t2-madrugada',
+    tipo: 'titulo',
+    alvo: 't2-madrugada',
+    nome: 'Madrugada',
+    desc: 'Título de perfil da Temporada 2, trilha grátis.',
+    ...daT2('comum'),
+  },
+  {
+    id: 'moldura-t2-cintilante',
+    tipo: 'moldura',
+    alvo: 't2-cintilante',
+    nome: 'Moldura Cintilante',
+    desc: 'Moldura de perfil da Temporada 2, trilha grátis.',
+    ...daT2('raro'),
+  },
+  {
+    id: 'titulo-t2-aurora',
+    tipo: 'titulo',
+    alvo: 't2-aurora',
+    nome: 'Aurora',
+    desc: 'Título de perfil da Temporada 2, o marco da trilha grátis.',
+    ...daT2('epico'),
+  },
+];
+
+export const CATALOGO_DA_TEMPORADA: ItemDaLoja[] = [
+  ...PERFIL_GRATIS_DA_T1,
+  ...TITULOS_DA_T1,
+  ...MOLDURAS_DA_T1,
+  ...PERFIL_GRATIS_DA_T2,
+  ...TITULOS_DA_T2,
+  ...MOLDURAS_DA_T2,
+];

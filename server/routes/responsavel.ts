@@ -258,9 +258,11 @@ async function menorDoGrupoOuErro(
 /** O grupo: as regras, as vagas e cada menor com o teto e o que a nuvem de hoje já gastou. */
 responsavelRouter.get('/familia', async (req, res) => {
   try {
-    if (!(await podeGerirFamilia(req, res))) return
+    const portas = await podeGerirFamilia(req, res, { semPlano: true })
+    if (!portas) return
     const menores = await menoresDoGrupo(req.userId)
     res.json({
+      planoVigente: portas.planoVigente,
       maxPessoas: FAMILIA.maxPessoas,
       tetoPadraoMin: FAMILIA.tetoPadraoMin,
       tetoMaximoMin: FAMILIA.tetoMaximoMin,
@@ -305,9 +307,18 @@ responsavelRouter.patch('/familia/menores/:menorId', async (req, res) => {
   const corpo = parseOr400(tetoDoMenorSchema, req.body, res)
   if (!corpo) return
   try {
-    if (!(await podeGerirFamilia(req, res))) return
+    const portas = await podeGerirFamilia(req, res, { semPlano: true })
+    if (!portas) return
     const menor = await menorDoGrupoOuErro(req, res, req.params.menorId)
     if (!menor) return
+    /* Plano vencido: só REDUZIR o teto (nunca subir): o responsável tira acesso sem precisar pagar. */
+    if (!portas.planoVigente) {
+      const atual = await familiaRepo.doGrupo(req.userId, menor)
+      if (!atual || corpo.tetoNuvemMin > Number(atual.tetoNuvemMin)) {
+        responderErro(res, 403, MENSAGENS_DA_FAMILIA.semPlano, 'sem_plano_familia')
+        return
+      }
+    }
     if (!(await familiaRepo.definirTeto(req.userId, menor, corpo.tetoNuvemMin))) {
       responderErro(res, 404, MENSAGENS_DA_FAMILIA.naoEstaNoGrupo, 'fora_da_familia')
       return
@@ -321,7 +332,8 @@ responsavelRouter.patch('/familia/menores/:menorId', async (req, res) => {
 /** Tira o menor do grupo (o vínculo com o responsável continua) e apaga as contagens dele. */
 responsavelRouter.delete('/familia/menores/:menorId', async (req, res) => {
   try {
-    if (!(await podeGerirFamilia(req, res))) return
+    /* Tirar do grupo reduz acesso: vale também com o plano vencido. */
+    if (!(await podeGerirFamilia(req, res, { semPlano: true }))) return
     const menor = await menorDoGrupoOuErro(req, res, req.params.menorId)
     if (!menor) return
     await familiaRepo.remover(req.userId, menor)

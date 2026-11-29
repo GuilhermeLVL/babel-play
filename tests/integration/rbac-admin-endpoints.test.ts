@@ -106,6 +106,18 @@ describe('SaaS Fatia 2 — endpoints admin cross-tenant', () => {
     expect((await call(ADMIN, 'GET', '/api/admin/users/naoexiste')).status).toBe(404)
   })
 
+  it('conceder plano grava a versão da matriz (dita pelo admin, ou a da conta que recebe)', async () => {
+    const { subscriptionsRepo } = (await h.load('../../server/db/repositories/subscriptions')) as any
+    const matriz = async () => (await subscriptionsRepo.getActive(asUserId('alice'))).matrizDoPlano
+    expect((await call(ADMIN, 'PATCH', '/api/admin/users/alice/plan', { plan: 'premium' })).status).toBe(200)
+    expect(await matriz()).toBe('atual')
+    expect((await call(ADMIN, 'PATCH', '/api/admin/users/alice/plan', { plan: 'plus', matriz: 'v5' })).status).toBe(200)
+    expect(await matriz()).toBe('v5')
+    // Versão que não existe é 400 e a concessão anterior fica como estava.
+    expect((await call(ADMIN, 'PATCH', '/api/admin/users/alice/plan', { plan: 'plus', matriz: 'v9' })).status).toBe(400)
+    expect(await matriz()).toBe('v5')
+  })
+
   it('PATCH em id inexistente → 404 (não cria conta-fantasma nem pré-atribui admin)', async () => {
     expect((await call(ADMIN, 'PATCH', '/api/admin/users/fantasma', { role: 'admin' })).status).toBe(404)
     expect((await call(ADMIN, 'PATCH', '/api/admin/users/fantasma/plan', { plan: 'pro' })).status).toBe(404)

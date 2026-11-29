@@ -1,3 +1,5 @@
+> **ARQUIVADA em 29/11/2026** (backlog `bk/conteudo`). Descartada em 25/11 (opção c da 2.4); as tarefas abertas ficam como registro, sem execução. Reabrir só com decisão do dono.
+
 > **DESCARTADA em 25/11/2026** (decisão assumida: recomendação, 25/11). A tarefa 2.4 foi decidida: opção (c), arquivar. As demais
 > ficam como registro, sem execução; nada aqui roda sem o dono reabrir a change.
 

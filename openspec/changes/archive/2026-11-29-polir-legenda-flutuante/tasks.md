@@ -1,3 +1,5 @@
+> **ARQUIVADA em 29/11/2026** (backlog `bk/conteudo`). SUBSTITUÍDA por `legenda-flutuante-v2`. A única tarefa aberta (3.2, conferir a Document PiP no Chrome real, [D][R]) passa para a v2 e para o dono; o que esta change entregou segue valendo.
+
 ## 1. Núcleo e janela
 
 - [x] 1.1 `core/legendas/janelaFlutuante`: `ALTURA_COMPACTA`, `tamanhoDeAbertura`, `rotuloDaEscuta`, `suavizarNivel`. Verificar: `npx vitest run tests/janelaFlutuante.test.ts`.

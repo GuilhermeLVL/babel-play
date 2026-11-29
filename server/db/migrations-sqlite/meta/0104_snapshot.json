@@ -2,7 +2,7 @@
   "version": "6",
   "dialect": "sqlite",
   "id": "c314ffbe-cfd8-4f42-aaf7-eb7020617741",
-  "prevId": "6a9b4144-13c2-4595-bec0-268378bf1d29",
+  "prevId": "e8123ded-9ef7-4a86-a84a-2219852b0117",
   "tables": {
     "anki_decks": {
       "name": "anki_decks",

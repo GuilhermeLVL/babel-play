@@ -421,6 +421,11 @@ export interface PagamentoAsaas {
   billingType?: string
   /** Cobrança REMOVIDA (o Asaas marca, não apaga). É o que confirma um `PAYMENT_DELETED`. */
   deleted?: boolean
+  /**
+   * Os estornos da cobrança, quando o Asaas os lista no pagamento (o estorno PARCIAL pode manter o status `RECEIVED`). Lido só
+   * para decidir se o estorno pedido pela pessoa saiu; formato a conferir no sandbox (decisão assumida S3).
+   */
+  refunds?: Array<{ status?: string; value?: number }> | null
 }
 
 /**

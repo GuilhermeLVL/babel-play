@@ -11,7 +11,7 @@
  */
 import { randomUUID } from 'node:crypto'
 
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm'
 
 import {
   creditosDevidos,
@@ -39,6 +39,44 @@ const n = (v: unknown): number => Number(v ?? 0)
 
 /** As chaves exatas das linhas de um gasto (uma por origem): nada de `LIKE`, que trataria `%` e `_` do id como curinga. */
 const chavesDoGasto = (spendId: string): string[] => [`d:${spendId}:comprado`, `d:${spendId}:mesada`]
+
+/**
+ * AS DUAS IDENTIDADES DO ESTORNO (revisão de segurança da onda A, 29/11/2026). O estorno/chargeback do PROVEDOR grava
+ * `estorno:<pedido>`; o estorno PEDIDO PELA PESSOA (o não usado, até 7 dias) grava `estorno-da-pessoa:<pedido>`. Antes os dois
+ * dividiam a chave, e a compensação da pessoa (`desfazerEstorno`, quando o Asaas recusa) apagava o estorno do provedor e
+ * devolvia o pedido a `pago`: o dinheiro fora e o crédito de volta.
+ */
+export const chaveDoEstornoDoProvedor = (pedidoId: string): string => `estorno:${pedidoId}`
+export const chaveDoEstornoDaPessoa = (pedidoId: string): string => `estorno-da-pessoa:${pedidoId}`
+/** O provedor devolveu o dinheiro de um pedido que a pessoa já tinha estornado: a marca (0 crédito) que trava a compensação. */
+export const TIPO_MARCA_DO_PROVEDOR = 'marca_do_provedor'
+
+/** O pedido RELIDO dentro da transação, com a linha travada: toda decisão de cobrança lê o status aqui, nunca antes. */
+async function pedidoTravado(ex: ExecutorDb, pedidoId: string): Promise<PedidoDeUso | null> {
+  const rows = await ex
+    .select()
+    .from(usoCreditosPedidos)
+    .where(eq(usoCreditosPedidos.id, pedidoId))
+    .limit(1)
+    .for('update')
+  return rows[0] ?? null
+}
+
+/** O provedor já devolveu o dinheiro deste pedido (estorno ou chargeback registrado, valendo)? */
+async function provedorDevolveu(ex: ExecutorDb, userId: string, pedidoId: string): Promise<boolean> {
+  const rows = await ex
+    .select({ id: usoCreditosEventos.id })
+    .from(usoCreditosEventos)
+    .where(
+      and(
+        eq(usoCreditosEventos.userId, userId),
+        eq(usoCreditosEventos.chave, chaveDoEstornoDoProvedor(pedidoId)),
+        isNull(usoCreditosEventos.deletedAt),
+      ),
+    )
+    .limit(1)
+  return rows.length > 0
+}
 
 async function saldoNoExecutor(ex: ExecutorDb, userId: string): Promise<SaldoDeUso> {
   const rows = await ex
@@ -165,23 +203,32 @@ export const usoCreditosRepo = {
    * `valorPagoCentavos` vem do Asaas (a leitura autoritativa que o webhook já faz), não do payload.
    */
   async confirmarPedido(providerPaymentId: string, valorPagoCentavos: number): Promise<ResultadoDaConfirmacao> {
+    /* A leitura de fora só ACHA o pedido (e a conta, para a trava). O status é RELIDO dentro da transação, depois da trava do
+       usuário e com a linha travada (revisão de segurança da onda A: o status lido fora decidia o ramo, e um estorno/remoção
+       que chegasse entre a leitura e a transação era respondido como "já confirmado"). */
     const achado = await this.pedidoPorPagamento(providerPaymentId)
     if (!achado) return { estado: 'desconhecido' }
-    if (achado.status === 'pago') return { estado: 'ja-confirmado', pedido: achado }
-    if (achado.status !== 'pendente') return { estado: 'nao-pendente', pedido: achado }
-    if (Math.round(valorPagoCentavos) !== achado.valorCentavos) return { estado: 'valor-divergente', pedido: achado }
     const userId = achado.userId as string
     return emTransacao(async (tx) => {
       await travarUsuario(tx, userId)
+      const atual = await pedidoTravado(tx, achado.id)
+      if (!atual || atual.deletedAt != null) return { estado: 'desconhecido' as const }
+      if (atual.status === 'pago') return { estado: 'ja-confirmado' as const, pedido: atual }
+      if (atual.status !== 'pendente') return { estado: 'nao-pendente' as const, pedido: atual }
+      if (Math.round(valorPagoCentavos) !== atual.valorCentavos)
+        return { estado: 'valor-divergente' as const, pedido: atual }
       const agora = Date.now()
       const atualizadas = await tx
         .update(usoCreditosPedidos)
         .set({ status: 'pago', paidAt: agora, updatedAt: agora })
-        .where(and(eq(usoCreditosPedidos.id, achado.id), eq(usoCreditosPedidos.status, 'pendente')))
+        .where(and(eq(usoCreditosPedidos.id, atual.id), eq(usoCreditosPedidos.status, 'pendente')))
         .returning()
+      /* Com a linha travada não há corrida; se ainda assim o UPDATE não mudou nada, nada é creditado e o ramo é o do status real. */
       if (atualizadas.length === 0) {
-        const atual = await tx.select().from(usoCreditosPedidos).where(eq(usoCreditosPedidos.id, achado.id)).limit(1)
-        return { estado: 'ja-confirmado' as const, pedido: atual[0] ?? achado }
+        const depois = await pedidoTravado(tx, atual.id)
+        return depois?.status === 'pago'
+          ? { estado: 'ja-confirmado' as const, pedido: depois }
+          : { estado: 'nao-pendente' as const, pedido: depois ?? atual }
       }
       await inserirEvento(
         tx,
@@ -189,9 +236,9 @@ export const usoCreditosRepo = {
         {
           tipo: 'compra',
           origem: 'comprado',
-          creditos: achado.creditos,
-          chave: `compra:${achado.id}`,
-          pedidoId: achado.id,
+          creditos: atual.creditos,
+          chave: `compra:${atual.id}`,
+          pedidoId: atual.id,
         },
         agora,
       )
@@ -200,9 +247,10 @@ export const usoCreditosRepo = {
   },
 
   /**
-   * ESTORNO/CHARGEBACK/REMOÇÃO vindos do provedor: o pedido pago devolve TODO o que concedeu (evento inverso, nunca DELETE); o
-   * pendente só é cancelado. Idempotente: a chave `estorno:<pedido>` é a mesma do estorno pedido pela pessoa, então os dois
-   * caminhos nunca descontam em dobro. O saldo pode ficar abaixo do que já foi gasto: a tela mostra o piso em zero.
+   * ESTORNO/CHARGEBACK/REMOÇÃO vindos do provedor: o pedido pago devolve TODO o que concedeu (evento inverso `estorno:<pedido>`,
+   * nunca DELETE); o pendente só é cancelado. O pedido que a PESSOA já estornou (status `estornado`) não desconta de novo, mas
+   * ganha a marca do provedor (`estorno:<pedido>` com 0 crédito): é ela que impede `desfazerEstorno` de devolver o pedido a
+   * `pago` depois de o dinheiro ter saído. Idempotente pela chave. O status é relido sob a trava, dentro da transação.
    */
   async devolverPedidoDoProvedor(providerPaymentId: string): Promise<'aplicado' | 'ja-aplicado' | 'desconhecido'> {
     const achado = await this.pedidoPorPagamento(providerPaymentId)
@@ -210,28 +258,48 @@ export const usoCreditosRepo = {
     const userId = achado.userId as string
     return emTransacao(async (tx) => {
       await travarUsuario(tx, userId)
+      const atual = await pedidoTravado(tx, achado.id)
+      if (!atual) return 'desconhecido' as const
       const agora = Date.now()
-      if (achado.status === 'pendente') {
-        await tx
+      if (atual.status === 'pendente') {
+        const mudou = await tx
           .update(usoCreditosPedidos)
           .set({ status: 'cancelado', updatedAt: agora })
-          .where(and(eq(usoCreditosPedidos.id, achado.id), eq(usoCreditosPedidos.status, 'pendente')))
-        return 'aplicado' as const
+          .where(and(eq(usoCreditosPedidos.id, atual.id), eq(usoCreditosPedidos.status, 'pendente')))
+          .returning({ id: usoCreditosPedidos.id })
+        return mudou.length > 0 ? ('aplicado' as const) : ('ja-aplicado' as const)
       }
-      if (achado.status !== 'pago') return 'ja-aplicado' as const
-      await tx
+      if (atual.status === 'estornado') {
+        const marcou = await inserirEvento(
+          tx,
+          userId,
+          {
+            tipo: TIPO_MARCA_DO_PROVEDOR,
+            origem: 'comprado',
+            creditos: 0,
+            chave: chaveDoEstornoDoProvedor(atual.id),
+            pedidoId: atual.id,
+          },
+          agora,
+        )
+        return marcou ? ('aplicado' as const) : ('ja-aplicado' as const)
+      }
+      if (atual.status !== 'pago') return 'ja-aplicado' as const
+      const mudou = await tx
         .update(usoCreditosPedidos)
         .set({ status: 'estornado', updatedAt: agora })
-        .where(and(eq(usoCreditosPedidos.id, achado.id), eq(usoCreditosPedidos.status, 'pago')))
+        .where(and(eq(usoCreditosPedidos.id, atual.id), eq(usoCreditosPedidos.status, 'pago')))
+        .returning({ id: usoCreditosPedidos.id })
+      if (mudou.length === 0) return 'ja-aplicado' as const
       const novo = await inserirEvento(
         tx,
         userId,
         {
           tipo: 'estorno',
           origem: 'comprado',
-          creditos: -achado.creditos,
-          chave: `estorno:${achado.id}`,
-          pedidoId: achado.id,
+          creditos: -atual.creditos,
+          chave: chaveDoEstornoDoProvedor(atual.id),
+          pedidoId: atual.id,
         },
         agora,
       )
@@ -249,7 +317,13 @@ export const usoCreditosRepo = {
     return db
       .select()
       .from(usoCreditosEventos)
-      .where(and(eq(usoCreditosEventos.userId, userId), isNull(usoCreditosEventos.deletedAt)))
+      .where(
+        and(
+          eq(usoCreditosEventos.userId, userId),
+          isNull(usoCreditosEventos.deletedAt),
+          ne(usoCreditosEventos.tipo, TIPO_MARCA_DO_PROVEDOR),
+        ),
+      )
       .orderBy(desc(usoCreditosEventos.createdAt), desc(usoCreditosEventos.id))
       .limit(limite)
   },
@@ -394,39 +468,66 @@ export const usoCreditosRepo = {
         agora,
       )
       if (calculo.ok === false) return calculo
-      await tx
+      const mudou = await tx
         .update(usoCreditosPedidos)
         .set({ status: 'estornado', updatedAt: agora })
-        .where(and(eq(usoCreditosPedidos.id, pedidoId), eq(usoCreditosPedidos.status, 'pago')))
+        .where(
+          and(
+            eq(usoCreditosPedidos.id, pedidoId),
+            eq(usoCreditosPedidos.userId, userId),
+            eq(usoCreditosPedidos.status, 'pago'),
+          ),
+        )
+        .returning({ id: usoCreditosPedidos.id })
+      /* O pedido saiu de `pago` (o provedor estornou no meio): nada a devolver por aqui. */
+      if (mudou.length === 0) return { ok: false as const, motivo: 'desconhecido' as const }
       const gravou = await inserirEvento(
         tx,
         userId,
-        { tipo: 'estorno', origem: 'comprado', creditos: -calculo.creditos, chave: `estorno:${pedidoId}`, pedidoId },
+        {
+          tipo: 'estorno',
+          origem: 'comprado',
+          creditos: -calculo.creditos,
+          chave: chaveDoEstornoDaPessoa(pedidoId),
+          pedidoId,
+        },
         agora,
       )
-      /* A chave já existia (estorno do provedor no meio): desfaz tudo, nada foi devolvido por aqui. */
+      /* A chave já existia: desfaz tudo (a transação inteira), nada foi devolvido por aqui. */
       if (!gravou) throw new Error('estorno já registrado para este pedido')
       return calculo
     })
   },
 
   /**
-   * O provedor recusou o estorno: o pedido volta a `pago` e o evento, que nunca chegou a valer (o dinheiro não saiu), sai do
-   * razão (`deleted_at`, que também libera a chave para uma nova tentativa). Só desfaz o estorno que ELE reservou.
+   * O provedor RECUSOU o estorno pedido pela pessoa (e a releitura no Asaas confirmou que o dinheiro não saiu): o evento
+   * `estorno-da-pessoa:<pedido>`, que nunca chegou a valer, sai do razão (`deleted_at`, que também libera a chave para uma nova
+   * tentativa) e o pedido volta a `pago`. NUNCA desfaz o estorno/chargeback do PROVEDOR: se a marca `estorno:<pedido>` existe, o
+   * dinheiro saiu, e o pedido continua `estornado`. O status é relido sob a trava, dentro da transação.
    */
-  async desfazerEstorno(userId: UserId, pedidoId: string, agora = Date.now()): Promise<void> {
-    await emTransacao(async (tx) => {
+  async desfazerEstorno(
+    userId: UserId,
+    pedidoId: string,
+    agora = Date.now(),
+  ): Promise<'desfeito' | 'provedor-devolveu' | 'nada-a-desfazer'> {
+    return emTransacao(async (tx) => {
       await travarUsuario(tx, userId)
-      await tx
+      const atual = await pedidoTravado(tx, pedidoId)
+      if (!atual || atual.userId !== userId || atual.status !== 'estornado') return 'nada-a-desfazer' as const
+      if (await provedorDevolveu(tx, userId, pedidoId)) return 'provedor-devolveu' as const
+      const apagados = await tx
         .update(usoCreditosEventos)
         .set({ deletedAt: agora, updatedAt: agora })
         .where(
           and(
             eq(usoCreditosEventos.userId, userId),
-            eq(usoCreditosEventos.chave, `estorno:${pedidoId}`),
+            eq(usoCreditosEventos.chave, chaveDoEstornoDaPessoa(pedidoId)),
             isNull(usoCreditosEventos.deletedAt),
           ),
         )
+        .returning({ id: usoCreditosEventos.id })
+      /* Sem o estorno da pessoa valendo, não há o que compensar: o pedido não volta a `pago`. */
+      if (apagados.length === 0) return 'nada-a-desfazer' as const
       await tx
         .update(usoCreditosPedidos)
         .set({ status: 'pago', updatedAt: agora })
@@ -437,6 +538,7 @@ export const usoCreditosRepo = {
             eq(usoCreditosPedidos.status, 'estornado'),
           ),
         )
+      return 'desfeito' as const
     })
   },
 }

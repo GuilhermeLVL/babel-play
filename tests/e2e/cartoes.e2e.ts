@@ -312,11 +312,17 @@ test.describe('Cartões: trazer do Anki', () => {
 
     const depois = await baralhos()
     expect(depois.length, 'o servidor deveria ter o baralho trazido').toBeGreaterThan(0)
-    if (antes.length > 0)
-      expect(
-        depois.map((b) => b.nome).sort(),
-        'reimportar o mesmo arquivo atualiza o baralho, sem criar outro',
-      ).toEqual(antes.map((b) => b.nome).sort())
+    /* O que `antes` tinha continua lá, intacto, e este arquivo trouxe NO MÁXIMO um baralho novo: se outra suíte já o
+       tinha trazido (`baralhos`, `facetas`), a reimportação atualiza sem criar outro; se não, entra um só. A
+       comparação antiga exigia a lista IGUAL à de antes e quebrava quando a suíte anterior (`anki-corrigir-campos`)
+       deixava no mesmo banco um baralho que não era este (sobrava `baralho-moderno`, o que é correto). */
+    const nomesAntes = antes.map((b) => b.nome)
+    const nomesDepois = depois.map((b) => b.nome)
+    for (const nome of nomesAntes) expect(nomesDepois, `o baralho "${nome}" deveria continuar`).toContain(nome)
+    expect(new Set(nomesDepois).size, 'nenhum nome de baralho duplicado').toBe(nomesDepois.length)
+    const novos = nomesDepois.filter((n) => !nomesAntes.includes(n))
+    expect(novos.length, 'reimportar o mesmo arquivo atualiza o baralho, sem criar outro').toBeLessThanOrEqual(1)
+    for (const n of novos) expect(n).toMatch(/baralho-moderno/)
     if (ramo === 'ativar')
       expect(
         depois.some((b) => b.ativas > 0),

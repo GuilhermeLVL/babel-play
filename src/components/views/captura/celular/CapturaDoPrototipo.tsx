@@ -99,7 +99,7 @@ export default function CapturaDoPrototipo({
   /** Abre ou fecha as legendas flutuantes. Ausente = sem o botão (onde não há janela flutuante). */
   aoFlutuante?: () => void;
   /** A legenda flutuante está aberta, e o que o botão diz antes de tentar (qual janela este navegador dá). */
-  flutuante?: { aberta: boolean; dica: string };
+  flutuante?: { aberta: boolean; dica: string; fica?: boolean };
   letra: { menor: () => void; maior: () => void; noMinimo: boolean; noMaximo: boolean };
   /** A legenda ao vivo (`HistoricoDoPrototipo`), usada enquanto grava. */
   legenda: ReactNode;
@@ -349,13 +349,19 @@ export default function CapturaDoPrototipo({
         {aoFlutuante && (
           <button
             type="button"
-            className="q-ctl"
+            /* Com a legenda v2 o botão fica também na tela estreita (`q-fica`): lá a legenda vive dentro do app. */
+            className={flutuante?.fica ? 'q-ctl q-fica' : 'q-ctl'}
             data-px="flutuante"
             aria-pressed={flutuante?.aberta}
             title={flutuante?.dica}
             onClick={aoFlutuante}
           >
-            <PictureInPicture2 aria-hidden /> {t('Legendas flutuantes')}
+            <PictureInPicture2 aria-hidden />{' '}
+            {flutuante?.fica ? (
+              <span className="q-flutuante-t">{t('Legendas flutuantes')}</span>
+            ) : (
+              t('Legendas flutuantes')
+            )}
           </button>
         )}
         <span className="q-espaco" />

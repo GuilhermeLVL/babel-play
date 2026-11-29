@@ -129,6 +129,9 @@ export const CONJUNTOS: readonly Conjunto[] = [
   /* O contador de Ao vivo do dia, o fuso gravado e os ganhos por estudo do dia (economia de uso, 2.5,
      `src/lib/minutosAoVivo/`) e os avisos de franquia já mostrados no mês (2.9, `src/lib/avisoDaFranquia.ts`): uso da pessoa, por conta. Sai ao trocar de conta, para a B não herdar o teto (nem os ganhos) da A. */
   { nome: 'minutos-ao-vivo', chaves: ['babel.minutos-ao-vivo', 'babel.aviso-franquia'], prefixos: [], bancos: [] },
+  /* A letra escolhida na legenda flutuante v2 (openspec `legenda-flutuante-v2`, `src/lib/legendas/preferenciasDaLegendaEstudo.ts`):
+     é preferência, mas a change pede armazém por conta para toda preferência local nova, então sai ao trocar de conta. */
+  { nome: 'legenda-flutuante-v2', chaves: ['frasy.legendaFlutuanteV2'], prefixos: [], bancos: [] },
 ];
 
 const fabrica = (): IDBFactory | null => (typeof indexedDB === 'undefined' ? null : indexedDB);

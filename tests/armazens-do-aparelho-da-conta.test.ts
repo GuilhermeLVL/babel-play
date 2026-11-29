@@ -165,6 +165,13 @@ const casos: Caso[] = [
     },
     existe: async () => localStorage.getItem('babel.minutos-ao-vivo') !== null,
   },
+  {
+    conjunto: 'letra da legenda flutuante v2',
+    gravar: async () => {
+      localStorage.setItem('frasy.legendaFlutuanteV2', '{"escala":1.2}')
+    },
+    existe: async () => localStorage.getItem('frasy.legendaFlutuanteV2') !== null,
+  },
 ]
 
 beforeEach(() => {
@@ -192,6 +199,7 @@ describe('os conjuntos cobrem o que a auditoria deixou pendente', () => {
         'minutos-ao-vivo',
         'meus-livros',
         'memoria-de-traducao',
+        'legenda-flutuante-v2',
       ].sort(),
     )
   })

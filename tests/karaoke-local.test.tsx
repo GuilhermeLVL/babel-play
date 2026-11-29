@@ -41,7 +41,10 @@ vi.mock('../src/components/minigames/casca/HudDaRodada', () => ({
   usePlacarDaRodada: () => [{ pontos: 0, acertos: 0 }, () => ({ ganho: 0 })],
 }))
 vi.mock('../src/components/minigames/noQuest', () => ({ SemVozNoQuest: () => null, useVozNoJogo: () => false }))
-vi.mock('../src/components/minigames/polimento/textos', () => ({ textosDoJogo: () => null }))
+vi.mock('../src/components/minigames/polimento/textos', async (original) => ({
+  ...(await original<typeof import('../src/components/minigames/polimento/textos')>()),
+  textosDoJogo: () => null,
+}))
 
 const { default: Karaoke } = await import('../src/components/minigames/KaraokeDoPrototipo')
 

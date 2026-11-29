@@ -149,7 +149,13 @@ export default function ColecaoDoPrototipo({
             </div>
             {emProva ? (
               <div className="q-acoes">
-                <button type="button" className="q-ctl" data-px-tema={theme} onClick={() => aoProvar(theme)}>
+                <button
+                  type="button"
+                  className="q-ctl"
+                  data-px-tema={theme}
+                  title={t('Voltar ao {tema}', { tema: nomeDe(theme) })}
+                  onClick={() => aoProvar(theme)}
+                >
                   {t('Voltar ao {tema}', { tema: nomeDe(theme) })}
                 </button>
                 {provado && provado.origem === 'seu' ? (

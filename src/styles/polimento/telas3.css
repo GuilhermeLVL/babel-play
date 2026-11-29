@@ -165,10 +165,31 @@ html[data-px='on'] .px-player {
 html .q-palco.px-personalizar {
   display: flex !important;
   flex-direction: column !important;
+  /* Provar um tema troca a fonte enquanto a revelação em círculo roda; a ancoragem de rolagem do navegador
+     "compensava" um passo intermediário dessa troca e deixava a rolagem 3 px fora do lugar (no fim da página).
+     O layout desta tela não muda com o tema, então não há o que compensar: a rolagem fica onde a pessoa deixou. */
+  overflow-anchor: none;
 }
 html .q-palco.px-personalizar > * {
   flex: 0 0 auto;
   min-height: auto;
+}
+/* O cabeçalho ocupa a largura do palco. Com a largura do conteúdo (o palco alinha em `start`), o cabeçalho
+   (`flex-wrap`) quebrava as Seeds para baixo do título ou não, conforme a fonte de títulos do tema: provar o
+   Fliperama encolhia o cabeçalho 60 px e a rolagem pulava (bug do dono, 29/11/2026). */
+html .q-palco.px-personalizar > .q-cab {
+  align-self: stretch;
+  flex-wrap: nowrap;
+}
+/* E o título fica numa linha: no celular, "Personalizar" em Silkscreen não cabia ao lado das Seeds e as empurrava
+   para uma segunda linha. */
+html .q-palco.px-personalizar > .q-cab h1 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* folga para as descendentes, que `overflow: hidden` cortaria (a linha é 1.05), sem mudar a altura */
+  padding-bottom: 4px;
+  margin-bottom: -4px;
 }
 /* Player próprio do protótipo: uma linha só (a classe real .qs-player espera outra marcação). */
 .px-player {

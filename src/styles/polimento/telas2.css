@@ -193,8 +193,14 @@ html[data-px='on'] .px-int .int-status:not(:empty)::before {
 }
 
 /* ---- Personalizar: ateliê ------------------------------------------------------ */
+/* A LARGURA DO ATELIÊ VEM DO PALCO, NUNCA DO CONTEÚDO. O palco do Personalizar alinha os blocos em `start`
+   (`questPersonalizar.css`), e sem largura escrita o ateliê tinha a largura do texto: a fonte de títulos de
+   cada tema (Archivo, Inter, Baloo 2, Silkscreen…) mudava essa largura, e provar um tema passava a grade de 3
+   para 4 ou 5 colunas, encolhia a vitrine e fazia a rolagem pular (bug do dono, 29/11/2026). O teto é a
+   largura que o desenho aprovado tinha no tema padrão. */
 .px-atelie {
   display: grid;
+  width: min(100%, 66rem);
   grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.4fr);
   gap: 20px;
   align-items: start;
@@ -272,15 +278,53 @@ html[data-px='on'] .px-int .int-status:not(:empty)::before {
   border-radius: 99px;
   background: linear-gradient(90deg, var(--q-acento-2, var(--accent)), var(--accent));
 }
+/* O PÉ DA VITRINE TEM ALTURA FIXA: o nome numa linha e, embaixo, uma faixa de 60 px que leva o "Equipado" ou, em
+   prévia, "Voltar" e o caminho para o tema. Antes os botões quebravam em duas linhas só na prévia, e a vitrine
+   crescia 140 px a cada toque (no celular, empurrando a grade de temas para baixo). Os botões ficam numa linha:
+   o "Voltar ao …" encolhe com reticências; o caminho para o tema, não. */
+.px-vitrine > .q-rotulo {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .px-vitrine-pe {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 60px;
   align-items: center;
-  justify-content: space-between;
+  justify-items: start;
   gap: 12px;
-  flex-wrap: wrap;
+}
+.px-vitrine-pe > div {
+  max-width: 100%;
 }
 .px-vitrine-pe b {
-  font: 800 20px/1.1 var(--font-display, inherit);
+  display: block;
+  font: 800 20px/22px var(--font-display, inherit);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.px-vitrine-pe > .q-acoes {
+  max-width: 100%;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.px-vitrine-pe > .q-acoes > .q-ctl {
+  display: inline-block;
+  min-width: 0;
+  height: 60px;
+  padding: 0 16px;
+  font-size: 15px;
+  line-height: 56px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 1 auto;
+}
+.px-vitrine-pe > .q-acoes > .q-ctl.pri {
+  flex-shrink: 0;
+  max-width: 100%;
 }
 .px-vitrine-pe .q-rotulo {
   margin: 0 0 2px;
@@ -289,6 +333,21 @@ html[data-px='on'] .px-int .int-status:not(:empty)::before {
   width: 14px;
   height: 14px;
   vertical-align: -2px;
+}
+/* A FONTE DE TEXTO TAMBÉM É DO TEMA (a do sistema no Notion, larga no Linux): o que fica ACIMA da grade tem altura
+   reservada. A legenda da vitrine fica numa linha; a frase dos temas, em duas (reticências se não couber). */
+.px-vitrine-leg > * {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.px-temas > header p {
+  line-height: 22px;
+  height: 44px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .px-temas-grade {
   display: grid;
@@ -299,11 +358,24 @@ html[data-px='on'] .px-int .int-status:not(:empty)::before {
   padding: 12px;
   gap: 8px;
 }
+/* O nome vem na fonte de títulos do tema na tela, e ela muda a cada prova: duas linhas reservadas (e no
+   máximo duas) para a altura do cartão não depender da fonte. A origem fica numa linha só, de altura fixa. */
 .px-tema b {
   font-size: 16px;
+  line-height: 18px;
+  height: 36px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .px-tema .q-d {
   font-size: 13px;
+  line-height: 18px;
+  height: 18px;
+  overflow: hidden;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 6px;

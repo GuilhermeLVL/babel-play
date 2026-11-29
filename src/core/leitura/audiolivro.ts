@@ -43,6 +43,8 @@ export interface ManifestoDeAudio {
   classificacao: string;
   formato: { codec: 'opus' | 'aac'; kbps: number; canais: 1 };
   elenco?: boolean;
+  /** Com `elenco: true`: personagem da ficha ⇒ voz do motor que a fala no áudio gravado (as faixas de timbre). */
+  vozesDoElenco?: Record<string, string>;
 }
 
 const HEX_DO_HASH = 16;
@@ -148,6 +150,7 @@ const CAMPOS_DO_MANIFESTO = new Set([
   'classificacao',
   'formato',
   'elenco',
+  'vozesDoElenco',
 ]);
 const CAMPOS_DO_CAPITULO = new Set(['nn', 'duracaoS', 'bytes', 'sha256', 'frases', 'hashDasFrases']);
 const CAMPOS_DO_FORMATO = new Set(['codec', 'kbps', 'canais']);
@@ -206,6 +209,11 @@ export function validarManifesto(bruto: unknown, livroId: string): Resultado {
   if (bruto.livroId !== livroId) return nao('livroId não confere');
   if (bruto.rotulo !== 'voz sintetizada') return nao('rotulo diferente de "voz sintetizada"');
   if (bruto.elenco !== undefined && typeof bruto.elenco !== 'boolean') return nao('elenco inválido');
+  if (bruto.vozesDoElenco !== undefined) {
+    const v = bruto.vozesDoElenco;
+    if (bruto.elenco !== true || !ehObjeto(v) || !Object.values(v).every((x) => typeof x === 'string' && x))
+      return nao('vozesDoElenco inválido');
+  }
   const f = bruto.formato;
   if (!ehObjeto(f)) return nao('formato inválido');
   const extraF = desconhecido(f, CAMPOS_DO_FORMATO);

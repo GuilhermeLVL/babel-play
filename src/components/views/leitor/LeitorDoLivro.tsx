@@ -40,12 +40,14 @@ import {
 } from '../../../core/leitura/ferramentasDeIa';
 import type { OrigemDaSelecao } from '../../../core/leitura/leituraAssistida';
 import { type ModoDaNarracao, MODOS_DA_NARRACAO, mostraConviteDaVozNatural } from '../../../core/leitura/narracao';
+import { decidirNuvemDoLivro } from '../../../core/leitura/nuvemDoLivro';
 import { CORES_DOS_TEMAS } from '../../../core/leitura/perfilDeLeitura';
 import type { Retangulo } from '../../../core/leitura/posicaoDoCartao';
 import { ancorar } from '../../../core/leitura/reancorar';
 import { type ContextoDaPalavra, formaDeConsulta } from '../../../core/leitura/sentidoNoContexto';
 import {
   FLAG_AUDIOLIVROS,
+  FLAG_AUDIOLIVROS_NUVEM,
   FLAG_FRASE_POR_FRASE,
   FLAG_IA_AJUSTAR_NIVEL,
   FLAG_LEITOR_DESTAQUE_VOCAB,
@@ -74,6 +76,12 @@ import { baseLang, toBcp47 } from '../../../lib/languages';
 import { type AcaoDoAtalho, acaoDoAtalho } from '../../../lib/leitor/atalhos';
 import { audiolivroDoLivro } from '../../../lib/leitor/audiolivroDoLivro';
 import { barramentoDaSelecao, montarTrecho } from '../../../lib/leitor/barramentoDaSelecao';
+import {
+  consentirNuvemNoLivro,
+  consentiuNuvemNoLivro,
+  EVENTO_DO_CONSENTIMENTO_DA_NUVEM,
+  revogarNuvemNoLivro,
+} from '../../../lib/leitor/consentimentoDaNuvem';
 import { dicaDoElencoJaVista, marcarDicaDoElencoVista } from '../../../lib/leitor/dicaDoElenco';
 import type { Localizacao } from '../../../lib/leitor/foliate/view.js';
 import { lerEmVozAlta } from '../../../lib/leitor/lerEmVoz';
@@ -445,6 +453,24 @@ export default function LeitorDoLivro({
   const selecaoFirme = useFlag(FLAG_LEITOR_SELECAO_FIRME);
   const selecaoFirmeRef = useRef(false);
   selecaoFirmeRef.current = selecaoFirme;
+  /* A NUVEM DE VOZ E O LIVRO DA PESSOA (flag `audiolivros_nuvem`): com a flag ligada, nenhuma frase de livro trazido
+     sai do aparelho sem o consentimento POR LIVRO, e nunca no perfil protegido (`core/leitura/nuvemDoLivro.ts`).
+     Lido por ref na hora de falar: a decisão muda sem recriar o narrador. */
+  const nuvemDoLivroLigada = useFlag(FLAG_AUDIOLIVROS_NUVEM);
+  const [, setVersaoDoConsentimento] = useState(0);
+  useEffect(() => {
+    const refazer = () => setVersaoDoConsentimento((v) => v + 1);
+    window.addEventListener(EVENTO_DO_CONSENTIMENTO_DA_NUVEM, refazer);
+    return () => window.removeEventListener(EVENTO_DO_CONSENTIMENTO_DA_NUVEM, refazer);
+  }, []);
+  const nuvemDoLivro = decidirNuvemDoLivro({
+    origem: guardado?.origem,
+    flagNuvemDoLivro: nuvemDoLivroLigada,
+    protegido: perfilProtegido(),
+    consentiuNesteLivro: consentiuNuvemNoLivro(livroId),
+  });
+  const nuvemDoLivroRef = useRef(nuvemDoLivro);
+  nuvemDoLivroRef.current = nuvemDoLivro;
   const audioGravadoRef = useRef<AudioGravadoDoLivro | null>(null);
   useEffect(() => {
     let vivo = true;
@@ -631,7 +657,10 @@ export default function LeitorDoLivro({
         return d && d.confidence >= 0.6 && texto.trim().split(/\s+/).length >= 4 ? d.lang : null;
       },
       escolheuNuvem: (idioma) => vozEmUso(idioma) === VOZ_DA_NUVEM,
-      nuvemLiberada: () => ({ temDireito: getEntitlements().vozNatural, flagLigada: flagLigada(FLAG_VOZ_NATURAL) }),
+      nuvemLiberada: () => ({
+        temDireito: getEntitlements().vozNatural && nuvemDoLivroRef.current.permitido,
+        flagLigada: flagLigada(FLAG_VOZ_NATURAL),
+      }),
       aoMudar: setVistaNarrador,
       elenco: () => elencoRef.current.config(),
       envolverMotor: (m) => ponte.envolver(m),
@@ -1494,6 +1523,20 @@ export default function LeitorDoLivro({
                   }}
                   aoEscolherVoz={() => narradorRef.current?.reiniciarFrase()}
                   aoConhecerPlanos={aoConhecerPlanos}
+                  consentimentoDaNuvem={
+                    vozDaNuvemDisponivel() && nuvemDoLivro.situacao !== 'nao-se-aplica'
+                      ? {
+                          situacao: nuvemDoLivro.situacao,
+                          aoUsar: () => {
+                            if (consentirNuvemNoLivro(livroId)) narradorRef.current?.reiniciarFrase();
+                          },
+                          aoManter: () => {
+                            revogarNuvemNoLivro(livroId);
+                            narradorRef.current?.reiniciarFrase();
+                          },
+                        }
+                      : undefined
+                  }
                 />
               )}
               {painel === 'narracao' && !elencoNoTopo && painelDoElenco}

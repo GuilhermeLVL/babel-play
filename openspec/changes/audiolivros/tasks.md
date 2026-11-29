@@ -41,14 +41,14 @@
 
 ## 4. F3 Elenco
 
-- [ ] 4.1 `scripts/livros/gerar-elenco.mjs` offline (`claude -p` ou `agy -p`, nunca créditos de API). Não existe ainda.
+- [x] 4.1 (29/11: `scripts/livros/gerar-elenco.mjs` pronto, testado com modelo falso; nenhuma chamada real feita) `scripts/livros/gerar-elenco.mjs` offline (`claude -p` ou `agy -p`, nunca créditos de API). Não existe ainda.
       Verificar: arquivos de elenco válidos em `validarMarcacaoDaIa`; nenhuma chamada paga no log.
-- [ ] 4.2 Gold set (≥ 200 falas pt; 100 es e en). Verificar: ≥ 90% de acerto nas explícitas e ≥ 75% nas implícitas; abaixo disso o livro fica só com narrador.
-- [ ] 4.3 Faixas de timbre no lote e uso da flag `audiolivros_elenco`. Verificar: ouvintes distinguem ≥ 80% dos personagens (portão da spec 6.4, item 4).
+- [ ] 4.2 (PARCIAL 29/11: o portão está pronto, `avaliarElencoContraOuro` e `gerar-elenco.mjs --ouro`, e reprova por amostra: o ouro tem 26 falas de personagem por idioma; falta anotar 200 pt e 100 es e en à mão, decisão B4) Gold set (≥ 200 falas pt; 100 es e en). Verificar: ≥ 90% de acerto nas explícitas e ≥ 75% nas implícitas; abaixo disso o livro fica só com narrador.
+- [ ] 4.3 (PARCIAL 29/11: código pronto e testado, `faixasDeTimbre`, `gerar-livro.mjs --elenco --portao`, voz `<voz>-elenco` e a flag no cliente; falta a escuta cega do dono, [R]) Faixas de timbre no lote e uso da flag `audiolivros_elenco`. Verificar: ouvintes distinguem ≥ 80% dos personagens (portão da spec 6.4, item 4).
 
 ## 5. F4 Livro do usuário e nuvem do plano pago
 
-- [ ] 5.1 Consentimento por livro e uso da flag `audiolivros_nuvem`. Verificar: e2e com rede vazia: nenhum texto sai sem consentimento.
+- [ ] 5.1 (PARCIAL 29/11: decisão pura, armazém por conta, painel e fiação no leitor, testados em jsdom; falta o e2e com rede vazia, decisão B1) Consentimento por livro e uso da flag `audiolivros_nuvem`. Verificar: e2e com rede vazia: nenhum texto sai sem consentimento.
 - [ ] 5.2 Queda para voz do aparelho em 402, 429 e 503 e desconto de `vozCaracteresMes` e `vozCaracteresDia`.
       Verificar: testes de rota e de cota; teto ≤ US$ 0,60 por mês no plano com `vozNatural` (hoje o Plus, 150 mil caracteres por mês), declarado antes de ligar.
 - [ ] 5.3 Perfil de menor sem a opção. Verificar: teste de perfil protegido (a opção não renderiza, sem requisição ao servidor).

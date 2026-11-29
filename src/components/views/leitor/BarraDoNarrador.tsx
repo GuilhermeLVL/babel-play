@@ -380,6 +380,7 @@ export function PainelDaNarracao({
   aoEscolherVoz,
   aoConhecerPlanos,
   audioDoCapitulo,
+  consentimentoDaNuvem,
 }: {
   modo: ModoDaNarracao;
   seguir: boolean;
@@ -397,6 +398,11 @@ export function PainelDaNarracao({
   aoConhecerPlanos?: () => void;
   /** O áudio gravado do capítulo (o "Baixar este capítulo"), só com o áudio pré-gerado em uso. */
   audioDoCapitulo?: ReactNode;
+  /**
+   * O CONSENTIMENTO POR LIVRO da voz natural (flag `audiolivros_nuvem`), só para o livro DA PESSOA e fora do perfil
+   * protegido. Ausente = não se aplica. Enquanto estiver `pedir`, nada do livro sai do aparelho.
+   */
+  consentimentoDaNuvem?: { situacao: 'pedir' | 'dado'; aoUsar: () => void; aoManter: () => void };
 }) {
   const idiomas = [
     idiomaDoLivro,
@@ -552,6 +558,45 @@ export function PainelDaNarracao({
         </section>
       ))}
 
+      {consentimentoDaNuvem?.situacao === 'pedir' && (
+        <fieldset className="leitor-grupo" data-testid="consentimento-da-nuvem">
+          <legend>{t('Voz natural neste livro')}</legend>
+          <p className="leitor-apoio">
+            {t(
+              'Para usar a voz natural, as frases que você ouvir serão enviadas ao nosso servidor de voz só durante a leitura. Não guardamos o texto nem o áudio. Se preferir, use a voz do seu aparelho: o livro não sai dele.',
+            )}
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary leitor-alvo"
+            data-testid="consentimento-usar"
+            onClick={consentimentoDaNuvem.aoUsar}
+          >
+            {t('Usar voz natural')}
+          </button>{' '}
+          <button
+            type="button"
+            className="btn btn-outline leitor-alvo"
+            data-testid="consentimento-manter"
+            onClick={consentimentoDaNuvem.aoManter}
+          >
+            {t('Manter no aparelho')}
+          </button>
+        </fieldset>
+      )}
+      {consentimentoDaNuvem?.situacao === 'dado' && (
+        <p className="leitor-apoio" data-testid="consentimento-dado">
+          {t('A voz natural está liberada neste livro.')}{' '}
+          <button
+            type="button"
+            className="btn btn-outline leitor-alvo"
+            data-testid="consentimento-manter"
+            onClick={consentimentoDaNuvem.aoManter}
+          >
+            {t('Manter no aparelho')}
+          </button>
+        </p>
+      )}
       <p className="leitor-apoio">{t('A voz do aparelho é grátis e funciona sem internet.')}</p>
       {convite && aoConhecerPlanos && (
         <div className="leitor-convite" data-testid="convite-voz-natural">

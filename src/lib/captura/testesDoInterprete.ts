@@ -70,6 +70,29 @@ export function detectarIdiomaNaVirtual(): boolean {
   }
 }
 
+/**
+ * A SAÍDA PARA A CHAMADA (`interprete-conversa-virtual`, Fase 5): a chave `babel.interprete.virtualSaida`
+ * NASCE DESLIGADA e só o valor `sim` liga, neste aparelho. Fica de fora de `CHAVES_DE_TESTE` (que nascem
+ * ligadas) até o spike com Meet e Zoom passar o portão. Sem armazenamento, fica desligada.
+ */
+const CHAVE_VIRTUAL_SAIDA = 'babel.interprete.virtualSaida';
+
+export function saidaParaChamadaLigada(): boolean {
+  try {
+    return localStorage.getItem(CHAVE_VIRTUAL_SAIDA) === 'sim';
+  } catch {
+    return false;
+  }
+}
+
+export function gravarSaidaParaChamada(ligada: boolean): void {
+  try {
+    localStorage.setItem(CHAVE_VIRTUAL_SAIDA, ligada ? 'sim' : 'nao');
+  } catch {
+    /* sem armazenamento: continua desligada */
+  }
+}
+
 export function gravarDetectarIdiomaNaVirtual(ligado: boolean): void {
   try {
     localStorage.setItem(CHAVE_DETECTAR_NA_VIRTUAL, ligado ? 'sim' : 'nao');

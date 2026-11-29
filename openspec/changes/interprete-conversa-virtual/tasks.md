@@ -11,6 +11,7 @@
 - [x] 1.3 As duas fontes abrem ao começar (`micNoInicio`). Feito: `tests/salvarSessaoInterprete.test.ts`.
 - [x] 1.4 Captura de "Eles" aberta de dentro do toque, com o botão "Compartilhar áudio". Feito: `src/lib/captura/fontesDeAudio.ts`, `src/gateway/capture/systemAudio.ts`.
 - [ ] 1.5 Ducking do original e pausa de "Eles" durante a leitura. Hoje vale o anti-eco (a fala que começa durante a voz é pulada).
+      — **Onda 3 (29/11/2026), parte feita:** `src/lib/captura/duckingDoOriginal.ts` (ducking por `GainNode` com contagem de leituras sobrepostas e pausa de "Eles" com a cauda de eco de 800 ms, sem efeito com `restrictOwnAudio`), com `tests/duckingDoOriginal.test.ts`. NÃO está ligado à captura: o original hoje toca nativamente, e passá-lo por um `GainNode` (aba com `suppressLocalAudioPlayback`) só se decide com o spike 2.1 [R]. Segue aberta.
       Só faz sentido com a Fase 5 (a leitura de "Você" na chamada). Verificar: teste do pipeline: com a leitura ligada em aba com áudio, o volume do original cai
       e volta ao fim; medido no spike 2.1.
 - [x] 1.6 Tela `ConversaVirtual.tsx` (bolhas, silenciar, só legenda por padrão, corrigir, guardar, exportar). Feito: `tests/conversaVirtual.test.tsx`.
@@ -27,16 +28,16 @@
 
 - [ ] 2.1 **[R]** Spike descartável tocando a tradução por `setSinkId` no VB-Cable (Windows) e no BlackHole (macOS); medir eco, atraso e
       inteligibilidade com Meet e Zoom. Verificar: 10 chamadas de 2 min por combinação, números em tabela (eco sim/não, p50 do fim da fala até o som, nota de 1 a 5).
-- [ ] 2.2 Escrever `docs/auditoria/eval/conversa-virtual-saida.md` com os números e a decisão do portão (sem eco, p50 ≤ 3 s, teste cego).
+- [ ] 2.2 (Onda 3: pulada. Os números do relatório vêm do spike 2.1 [R], que não rodou; um relatório offline não teria eco nem atraso reais para decidir o portão.) Escrever `docs/auditoria/eval/conversa-virtual-saida.md` com os números e a decisão do portão (sem eco, p50 ≤ 3 s, teste cego).
       Verificar: o arquivo existe e a decisão do portão está dita ("passa" ou "reprova") com o número que a justifica.
 - [ ] 2.3 **[D]** Decidir a voz roteável do Grátis. Candidatas medidas: Kitten (`voz-natural-no-aparelho-kitten`) e Supertonic, ambas geram PCM que
       o app pode mandar por `AudioContext.setSinkId`; a voz nativa do navegador (Web Speech) NÃO é roteável. Verificar: tabela peso, RTF e nota de escuta de cada candidata, no mesmo aparelho do spike.
 
 ## 3. Fase 5 — saída para a chamada (só se o portão passar)
 
-- [ ] 3.1 `src/lib/voz/saidaParaChamada.ts` (`AudioContext` com `setSinkId`, áudio da voz do app, tom de teste).
+- [x] 3.1 (Onda 3: `tests/saidaParaChamada.test.ts`; módulo em chunk sob demanda, atrás de `babel.interprete.virtualSaida`, que nasce desligada) `src/lib/voz/saidaParaChamada.ts` (`AudioContext` com `setSinkId`, áudio da voz do app, tom de teste).
       Verificar: teste unitário com `setSinkId` simulado: escolhe o dispositivo, toca o tom, e cai para a saída padrão se o dispositivo some.
-- [ ] 3.2 Detecção de dispositivo virtual por nome e folha com guia de instalação, escolha da saída, teste e confirmação.
+- [x] 3.2 (Onda 3: `src/lib/voz/dispositivoVirtual.ts`, `FolhaDaSaidaParaChamada.tsx` aberta pelo botão da `FolhaDaConversaVirtual` só com a chave ligada; teste `tests/folhaDaSaidaParaChamada.test.tsx`; textos nos catálogos en/es/ar; o app não presume o teste: "Usar esta saída" só depois de "Sim, ouviram". A saída confirmada ainda não roteia nada: é a 3.3.) Detecção de dispositivo virtual por nome e folha com guia de instalação, escolha da saída, teste e confirmação.
       Verificar: teste de componente com `enumerateDevices` simulado (com e sem "CABLE"/"BlackHole"); textos em `t()` e nos quatro catálogos (`npm run i18n`).
 - [ ] 3.3 Roteamento da leitura de "Você" para a saída escolhida, com "ouvir também aqui" desligado por padrão e aviso quando só há a voz do aparelho.
       Verificar: teste do pipeline: com saída escolhida, a fala sai só nela; sem voz roteável, o aviso aparece e a conversa segue só com legenda.

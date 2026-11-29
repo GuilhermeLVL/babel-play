@@ -2,10 +2,14 @@
 import '../../../../styles/capturaNoCelular.css';
 import '../../../../styles/exportacao.css';
 
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 
+import { saidaParaChamadaLigada } from '../../../../lib/captura/testesDoInterprete';
 import { t } from '../../../../lib/i18n';
 import FolhaDeBaixo from '../celular/FolhaDeBaixo';
+
+/* Sob demanda: só baixa com a chave `virtualSaida` ligada e a pessoa abrindo o guia. */
+const FolhaDaSaidaParaChamada = lazy(() => import('./FolhaDaSaidaParaChamada'));
 
 /**
  * A FOLHA DA CONVERSA VIRTUAL — o que o botão "Virtual" da conversa abre, por cima dela (antes levava
@@ -32,6 +36,10 @@ export default function FolhaDaConversaVirtual({
   const depois = useRef<(() => void) | null>(null);
   const [aceitou, setAceitou] = useState(false);
   const [deFone, setDeFone] = useState(false);
+  /* Fase 5 (chave `virtualSaida`, desligada): o guia da saída para a chamada e a saída já confirmada. */
+  const comSaida = saidaParaChamadaLigada();
+  const [guiaAberto, setGuiaAberto] = useState(false);
+  const [saidaConfirmada, setSaidaConfirmada] = useState(false);
   /* O foco vai para a folha, não para a primeira caixa (`focarFolha()` de `anuncios.js:574`). */
   useEffect(() => {
     const d = folha.current;
@@ -97,6 +105,26 @@ export default function FolhaDaConversaVirtual({
             </label>
           </li>
         </ul>
+        {comSaida ? (
+          <>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => setGuiaAberto(true)}
+              data-testid="abrir-saida-para-chamada"
+            >
+              {saidaConfirmada ? t('Saída para a chamada: confirmada') : t('Enviar a minha tradução à chamada')}
+            </button>
+            {guiaAberto ? (
+              <Suspense fallback={null}>
+                <FolhaDaSaidaParaChamada
+                  aoConfirmar={() => setSaidaConfirmada(true)}
+                  aoFechar={() => setGuiaAberto(false)}
+                />
+              </Suspense>
+            ) : null}
+          </>
+        ) : null}
         <div className="ad-confirma-pe">
           <button type="button" className="btn btn-outline" onClick={() => fecharE(null)}>
             {t('Agora não')}

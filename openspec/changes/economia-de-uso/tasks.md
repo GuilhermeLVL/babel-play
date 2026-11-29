@@ -130,6 +130,10 @@
       e o teto do menor seguem por pessoa. Com o plano vencido o responsável ainda vê o grupo, baixa o teto e tira o menor (só o que
       reduz acesso: `podeGerirFamilia(..., { semPlano: true })`). `tests/caracterizacao/familia-pool.test.ts`. Segue sem o relato do
       aparelho do menor e sem e-mail semanal. Decisões P4 a P6 em `docs/backlog/decisoes-assumidas-2026-11-29.md`.
+      **Revisão de segurança (29/11, `bk/seguranca-a`):** o pool passou a cobrir TODA cota mensal do plano (explicações, resumos,
+      escritas, ajustes, subcotas de tokens do assistente e do parceiro, franquia por nível, teto em US$ da conta) e o armazenamento
+      (teto sobre a soma do grupo); a herança inteira só vale com `venda_familia` ligada PARA O RESPONSÁVEL (decisões S4 e S5).
+      `tests/caracterizacao/familia-pool-todas-as-metricas.test.ts` enumera os campos `*Mes` da matriz.
 - [x] 2.11 Oferta única por conta adulta, depois de sessão boa, com 30 dias de silêncio se recusada. Verificar: `tests/ofertas-*.test.ts`.
       Feito (28/11): `src/core/ofertaUnica.ts` + motor (`lib/ofertas/motor.ts`) + `HostDeOfertas`; vale com `venda_planos_v5`, só no fim de sessão,
       sessão boa = resultado (rodada ≥ 80% com 5 itens, ou captura salva com 60 palavras; nunca duração). Silêncio de 30 dias depois de
@@ -209,6 +213,10 @@
       Feito (29/11): `estornoDoPedido` (core, FIFO sobre o saldo comprado, dinheiro proporcional), `POST /api/billing/uso-creditos/estornar` (razão
       primeiro, Asaas depois, compensação se o Asaas recusar) e o estorno/chargeback do provedor, que reusa a mesma chave de idempotência. Testes:
       `tests/economia-creditos-de-uso.test.ts` (7 dias, no dia 7 vale, parcial, FIFO) e o de integração.
+      **Revisão de segurança (29/11, `bk/seguranca-a`):** o estorno da pessoa ganhou chave própria (`estorno-da-pessoa:<pedido>`), a
+      compensação nunca desfaz estorno/chargeback do provedor e só acontece depois de o Asaas confirmar o pagamento recebido e sem
+      estorno (senão 409 `estorno_em_analise`); as decisões de cobrança releem o pedido com `FOR UPDATE` na transação (decisões S1 a S3).
+      `tests/integration/creditos-de-uso-estorno-seguro.test.ts` e a regra estática `tests/seguranca/regras-de-cobranca.test.ts`.
 - [x] 4.5 Débito: 1/min rápida, 2/min nuance, 4/min polimento, 10 min no aparelho por crédito; comprado antes da mesada; voz fora.
       Verificar: testes de conversão e da ordem; teste "nada abaixo do custo".
       Feito em parte (29/11): débito por nível com acúmulo de segundos e teto do acumulado (`creditosDevidos`), comprado antes da mesada,

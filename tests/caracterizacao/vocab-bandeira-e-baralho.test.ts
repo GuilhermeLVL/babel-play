@@ -67,7 +67,6 @@ describe('bandeira e baralho pessoal', () => {
     expect(
       (await s.post('/api/vocab/lote', { acao: 'mover', ids: [deAna[0].id], baralho: 'Viagem' }, ana)).status,
     ).toBe(404)
-    expect((await s.get('/api/vocab/baralhos-pessoais', ana)).status).toBe(404)
     const c = (await ler(ana)).find((x) => x.id === deAna[0].id)
     expect(c?.bandeira ?? null).toBeNull()
     expect(c?.baralhoPessoal ?? null).toBeNull()
@@ -105,10 +104,6 @@ describe('bandeira e baralho pessoal', () => {
         .map((c) => c.id)
         .sort(),
     ).toEqual([...ids].sort())
-    const lista = (await (await s.get('/api/vocab/baralhos-pessoais', ana)).json()) as {
-      baralhos: { nome: string; cartoes: number }[]
-    }
-    expect(lista.baralhos).toEqual([{ nome: 'Viagem 2027', cartoes: 2 }])
     expect((await s.post('/api/vocab/lote', { acao: 'mover', ids: [ids[0]], baralho: null }, ana)).status).toBe(200)
     expect((await ler(ana)).find((c) => c.id === ids[0])?.baralhoPessoal ?? null).toBeNull()
   })

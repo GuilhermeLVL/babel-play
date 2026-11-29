@@ -147,6 +147,7 @@
     "PUT /api/me/idade",
     "PUT /api/sessions/:id/utterances",
     "PUT /api/settings",
+    "PUT /api/vocab/:id/bandeira",
     "PUT /api/vocab/:id/etiquetas",
     "PUT /api/vocab/:id/nota",
     "PUT /api/vocab/marcadas",

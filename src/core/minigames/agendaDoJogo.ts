@@ -12,7 +12,7 @@
  *
  * Puro: sem rede, sem DOM, sem relógio (o dia entra por argumento).
  */
-import { type MinigameId,MINIGAMES } from './types';
+import { type MinigameId, MINIGAMES } from './types';
 
 /** Os jogos em que a pessoa ESCREVE a palavra a partir da tradução, sem alternativas: Termo, Tênis e Choseong. */
 export const RECORDACAO_LIVRE: ReadonlySet<MinigameId> = new Set<MinigameId>(['termo', 'tenis', 'choseong']);

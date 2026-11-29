@@ -714,18 +714,6 @@ vocabRouter.put('/:id/bandeira', async (req, res) => {
   }
 })
 
-/** Os baralhos pessoais em uso (openspec `cartoes` 6.2b), atrás da flag `estudo_palavras_v2` (desligada: 404). */
-vocabRouter.get('/baralhos-pessoais', async (req, res) => {
-  if (!(await flagLigada(req, FLAG_ESTUDO_PALAVRAS_V2))) return res.status(404).json({ error: 'não encontrado' })
-  try {
-    res.json({ baralhos: await vocabRepo.baralhosPessoaisEmUso(req.userId) })
-  } catch (err) {
-    res.status(500).json({
-      error: erroDeRota(err, { status: 500, event: 'vocab_route_error', route: req.path, requestId: req.requestId }),
-    })
-  }
-})
-
 /** As etiquetas em uso na conta, com a contagem de cartões: a sugestão do detalhe e o filtro do catálogo. */
 vocabRouter.get('/etiquetas', async (req, res) => {
   try {

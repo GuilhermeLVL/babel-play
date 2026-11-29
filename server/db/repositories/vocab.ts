@@ -1498,16 +1498,6 @@ export const vocabRepo = {
     return r[0]
   },
 
-  /** Os baralhos pessoais em uso, com a contagem de cartões (os maiores primeiro). */
-  async baralhosPessoaisEmUso(userId: UserId): Promise<Array<{ nome: string; cartoes: number }>> {
-    const r = linhas<{ nome: string; cartoes: number }>(
-      await db.execute(sql`SELECT min(baralho_pessoal) AS nome, count(*)::int AS cartoes
-        FROM vocab_cards WHERE user_id = ${userId} AND deleted_at IS NULL AND baralho_pessoal IS NOT NULL
-        GROUP BY lower(baralho_pessoal) ORDER BY count(*) DESC, min(baralho_pessoal) ASC LIMIT 100`),
-    )
-    return r.map((l) => ({ nome: String(l.nome), cartoes: Number(l.cartoes) }))
-  },
-
   /**
    * A AÇÃO EM LOTE (`POST /api/vocab/lote`, openspec `cartoes` 6.2b): suspender, retomar ou etiquetar até 50 cartões numa
    * transação. TUDO OU NADA e sem vazar: se algum id não é da conta (ou foi apagado), nada muda e o retorno é `null`, o mesmo

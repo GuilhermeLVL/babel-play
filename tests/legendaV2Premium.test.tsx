@@ -23,7 +23,7 @@ import {
   tamanhoDoModo,
   tempoDeLeitura,
 } from '../src/core/legendas/legendaEstudo'
-import { CONJUNTOS } from '../src/lib/armazensDoAparelhoDaConta'
+import { CHAVE_DO_DONO, CONJUNTOS, EVENTO_DE_ARMAZENS_LIMPOS } from '../src/lib/armazensDoAparelhoDaConta'
 import {
   _reiniciarHistoricoParaTestes,
   CHAVE_DO_HISTORICO,
@@ -145,29 +145,89 @@ describe('histórico da sessão: só no aparelho, apagado com a sessão', () => 
     expect(falaCombina({ original: 'Anything' }, '  ')).toBe(true)
   })
 
-  it('guarda as falas fechadas (com a tradução que chega depois), nunca o parcial', () => {
+  it('guarda as falas fechadas (com a tradução que chega depois), nunca o parcial, com o dono delas', () => {
     vi.useFakeTimers()
+    localStorage.setItem(CHAVE_DO_DONO, 'conta-a')
     registrarNoHistorico([fala('1', 'Hello there'), fala('2', 'Still talk', '', { parcial: true })])
     registrarNoHistorico([fala('1', 'Hello there', 'Olá')])
     expect(lerHistorico().map((f) => [f.id, f.traducao])).toEqual([['1', 'Olá']])
     vi.advanceTimersByTime(1000)
-    expect(JSON.parse(localStorage.getItem(CHAVE_DO_HISTORICO)!).falas).toHaveLength(1)
+    const guardado = JSON.parse(localStorage.getItem(CHAVE_DO_HISTORICO)!)
+    expect(guardado.falas).toHaveLength(1)
+    expect(guardado.dono).toBe('conta-a')
     limparHistorico()
     expect(lerHistorico()).toEqual([])
     expect(localStorage.getItem(CHAVE_DO_HISTORICO)).toBeNull()
   })
-  it('um histórico velho (mais de 12 h) é de outra sessão: some ao ler', () => {
-    localStorage.setItem(
-      CHAVE_DO_HISTORICO,
-      JSON.stringify({
-        v: 1,
-        em: Date.now() - VALIDADE_DO_HISTORICO_MS - 1,
-        falas: [{ id: 'x', original: 'Old', traducao: '', em: 1 }],
-      }),
-    )
+
+  it('TROCA DE CONTA com a gravação pendente: o relógio não regrava a conversa da anterior, e a memória esquece', () => {
+    vi.useFakeTimers()
+    localStorage.setItem(CHAVE_DO_DONO, 'conta-a')
+    registrarNoHistorico([fala('1', 'Conversa da A', 'Da A')])
+    /* A guarda apagou o conjunto e marcou a conta B (sem o evento chegar a este módulo ainda). */
+    localStorage.removeItem(CHAVE_DO_HISTORICO)
+    localStorage.setItem(CHAVE_DO_DONO, 'conta-b')
+    vi.advanceTimersByTime(1000)
+    expect(localStorage.getItem(CHAVE_DO_HISTORICO)).toBeNull()
     expect(lerHistorico()).toEqual([])
+  })
+
+  it('a guarda dos armazéns limpou (sair, excluir a conta): memória e relógio pendente vão junto', () => {
+    vi.useFakeTimers()
+    localStorage.setItem(CHAVE_DO_DONO, 'conta-a')
+    registrarNoHistorico([fala('1', 'Conversa da A')])
+    window.dispatchEvent(new Event(EVENTO_DE_ARMAZENS_LIMPOS))
+    expect(lerHistorico()).toEqual([])
+    vi.advanceTimersByTime(1000)
     expect(localStorage.getItem(CHAVE_DO_HISTORICO)).toBeNull()
   })
+
+  it('OUTRA ABA trocou de conta ou apagou o histórico (evento storage): esta aba esquece', () => {
+    vi.useFakeTimers()
+    localStorage.setItem(CHAVE_DO_DONO, 'conta-a')
+    registrarNoHistorico([fala('1', 'Conversa da A')])
+    window.dispatchEvent(new StorageEvent('storage', { key: CHAVE_DO_DONO, newValue: 'conta-b' }))
+    expect(lerHistorico()).toEqual([])
+    registrarNoHistorico([fala('2', 'De novo')])
+    window.dispatchEvent(new StorageEvent('storage', { key: CHAVE_DO_HISTORICO, newValue: null }))
+    expect(lerHistorico()).toEqual([])
+  })
+
+  it('fail-closed: sem dono conhecido nada vai ao aparelho; guardado de outro dono, sem dono ou velho é apagado ao ler', () => {
+    vi.useFakeTimers()
+    registrarNoHistorico([fala('1', 'Sem dono')])
+    vi.advanceTimersByTime(1000)
+    expect(localStorage.getItem(CHAVE_DO_HISTORICO)).toBeNull()
+    expect(lerHistorico()).toHaveLength(1)
+
+    const guardar = (extra: Record<string, unknown>) =>
+      localStorage.setItem(
+        CHAVE_DO_HISTORICO,
+        JSON.stringify({
+          v: 2,
+          em: Date.now(),
+          dono: 'conta-a',
+          falas: [{ id: 'x', original: 'Da A', traducao: '', em: 1 }],
+          ...extra,
+        }),
+      )
+    localStorage.setItem(CHAVE_DO_DONO, 'conta-b')
+    for (const extra of [
+      {},
+      { dono: undefined },
+      { dono: 'conta-b', em: Date.now() - VALIDADE_DO_HISTORICO_MS - 1 },
+      { v: 1 },
+    ]) {
+      _reiniciarHistoricoParaTestes()
+      guardar(extra)
+      expect(lerHistorico(), JSON.stringify(extra)).toEqual([])
+      expect(localStorage.getItem(CHAVE_DO_HISTORICO)).toBeNull()
+    }
+    _reiniciarHistoricoParaTestes()
+    guardar({ dono: 'conta-b' })
+    expect(lerHistorico().map((f) => f.original)).toEqual(['Da A'])
+  })
+
   it('a chave do histórico e a das preferências moram num armazém POR CONTA (saem ao trocar de conta)', () => {
     const chaves = CONJUNTOS.flatMap((c) => c.chaves)
     expect(chaves).toContain(CHAVE_DO_HISTORICO)

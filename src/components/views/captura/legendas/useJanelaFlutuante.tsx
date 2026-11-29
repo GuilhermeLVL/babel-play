@@ -140,13 +140,14 @@ export function useJanelaFlutuante(o: Opcoes) {
   useEffect(() => {
     if (v2) void carregarLegendaEstudo().catch(() => undefined);
   }, [v2]);
-  /* O HISTÓRICO DA SESSÃO (v2): cada fala que fecha entra; uma captura NOVA e sair da tela da captura apagam. Só no aparelho. */
+  /* O HISTÓRICO DA SESSÃO (v2): cada fala que fecha entra; a captura COMEÇAR ou TERMINAR e sair da tela da captura apagam
+     (é da sessão, e só no aparelho). Fora da captura, nada entra. */
   useEffect(() => {
-    if (v2) registrarNoHistorico(o.falas);
-  }, [v2, o.falas]);
+    if (v2 && o.gravando) registrarNoHistorico(o.falas);
+  }, [v2, o.gravando, o.falas]);
   const gravavaAntes = useRef(!!o.gravando);
   useEffect(() => {
-    if (v2 && o.gravando && !gravavaAntes.current) limparHistorico();
+    if (v2 && !!o.gravando !== gravavaAntes.current) limparHistorico();
     gravavaAntes.current = !!o.gravando;
   }, [v2, o.gravando]);
   useEffect(() => {

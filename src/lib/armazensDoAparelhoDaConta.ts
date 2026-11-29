@@ -370,3 +370,9 @@ export async function apagarDadosDoVisitante(): Promise<void> {
 
 /** Só para testes. */
 export const _lerMarcador = lerMarcador;
+
+/**
+ * De quem é o conjunto agora (o marcador: id da conta, `anonimo` ou `selfhost`; `null` = ainda não se sabe). Para quem guarda
+ * dado da conta com atraso (um relógio de gravação) conferir, na hora de gravar, que a conta não mudou.
+ */
+export const donoDoConjunto = (): string | null => lerMarcador();

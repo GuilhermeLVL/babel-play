@@ -15,6 +15,7 @@ import {
   nuvemDoQuestAtiva,
 } from '../../lib/nuvemDoQuest';
 import { sinalizarRecusaLida } from '../../lib/ofertas/eventos';
+import { registrarPerguntaDeCreditos } from '../../lib/perguntaDeCreditos';
 import { registrarRecusaDoUsoJusto } from '../../lib/usoJustoDoDia';
 import { filtrarAlucinacao } from '../alucinacao';
 import { audioParaStt } from '../audio/opusDoStt';
@@ -221,6 +222,8 @@ export class GroqWhisperStt implements SttProvider {
          pausa pelo `Retry-After`, com o teto que reavalia); aqui só sai o aviso funcional, uma vez por
          dia. Nenhuma oferta: o 429 não é momento de venda (`momentoDaRecusa`). */
       registrarRecusaDoUsoJusto(res.status, corpo);
+      /* A franquia acabou e há créditos sem resposta de permissão: a captura parada pergunta UMA vez (`PerguntaDeCreditos`). */
+      registrarPerguntaDeCreditos(res.status, corpo);
       /* O STATUS, o CÓDIGO e a ESPERA vão no erro, e não só na mensagem: quem chama decide por eles
          (a importação espera o `Retry-After` do 429 `nuvem_ocupada` e volta à nuvem; o resto de
          402/429/501/503 recusa a nuvem no arquivo). */

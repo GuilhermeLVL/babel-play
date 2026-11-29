@@ -304,6 +304,7 @@ import ModoDesempenho from './captura/ModoDesempenho';
 import NuvemDoQuest from './captura/NuvemDoQuest';
 import NuvemPremiadaNaCaptura from './captura/NuvemPremiadaNaCaptura';
 import PainelDoModoLeve from './captura/PainelDoModoLeve';
+import PerguntaDeCreditos from './captura/PerguntaDeCreditos';
 import EncerrarNoQuest from './captura/quest/EncerrarNoQuest';
 import HistoricoDoPrototipo from './captura/quest/HistoricoDoPrototipo';
 import ResumoDaSessaoNoQuest from './captura/quest/ResumoDaSessaoNoQuest';
@@ -2130,6 +2131,8 @@ export default function LiveCapture({
         <AvisoDoUsoDoDia />
         {/* 80% e 100% de cada franquia do mês (economia de uso, 2.9): só com a flag `minutos_ao_vivo`. */}
         <AvisoDaFranquia />
+        {/* A pergunta única dos créditos de uso (2.8): só depois de o servidor pedir, e só com `creditos_de_uso`. */}
+        <PerguntaDeCreditos />
       </>
     ) : null;
 

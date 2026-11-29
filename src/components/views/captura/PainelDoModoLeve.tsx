@@ -65,11 +65,7 @@ export default function PainelDoModoLeve({ ao }: { ao: AoVivoNaTela }) {
               {t('Créditos: cada crédito vale {min} min de Ao vivo a mais no dia.', {
                 min: String(CREDITOS_DE_USO.minutosNoAparelhoPorCredito),
               })}{' '}
-              <button
-                type="button"
-                className="btn btn-outline peq"
-                onClick={() => navegarPara({ view: 'loja', lojaTab: 'loja' })}
-              >
+              <button type="button" className="btn btn-outline peq" onClick={() => navegarPara({ view: 'planos' })}>
                 {t('Ver créditos')}
               </button>
             </li>

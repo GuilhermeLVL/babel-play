@@ -1,5 +1,5 @@
 > **Economia de uso:** minutos de Ao vivo no aparelho como moeda grátis, ganhos por resultado de estudo, modo leve depois do teto,
-> créditos de uso (Pix com taxa percentual), anúncios só para adultos e três assinaturas (Essencial, Plus, Família). É a candidata
+> créditos de uso (Pix e cartão pelo Asaas), anúncios só para adultos e três assinaturas (Essencial, Plus, Família). É a candidata
 > **H** do julgamento de 28/11/2026, a única que passou nos três portões da régua (nota 7,63). Régua, ranking, candidata e números
 > para a página: `docs/auditoria/2026-11-28-economia-de-uso/` (`regua.md`, `ranking.md`, `H.json`, `final.json`). Simulador:
 > `scripts/economia/simular.mjs` (porte do `simular.py` do julgamento, mesmos números).
@@ -68,8 +68,10 @@ Sem validade, saldo no servidor, estorno do que não foi usado em 7 dias. Voz na
 - **Anúncios:** só para adulto com idade conferida. No máximo 2 comuns por dia, nunca durante a legenda ou a rodada. Premiado sempre
   opcional, até 3 por dia: +20 min no aparelho ou +10 Seeds. `nuvem-30` não é ativado. Perfil protegido (menor, idade não conferida,
   sem conta) não vê nenhum anúncio, nem comum.
-- **Créditos de uso:** pacotes novos sobre o razão que já existe. Pix por provedor de taxa percentual (Mercado Pago 0,99% ou Stripe 1,19%,
-  no lugar da tarifa fixa do Asaas de R$ 1,08 a 1,99). Cartão pelo Asaas. Mesada de 60 por mês no Plus.
+- **Créditos de uso:** pacotes novos num razão por eventos próprio (`uso_creditos_pedidos` e `uso_creditos_eventos`), separado da moeda de
+  enfeite. Pix e cartão, sempre pelo ASAAS (decisão assumida em 29/11/2026, que troca o Mercado Pago e o Stripe; ver `docs/backlog/decisoes-assumidas-2026-11-29.md`).
+  Taxa registrada: a tarifa FIXA do Asaas no Pix (R$ 1,08 a 1,99 por cobrança, o pior caso usado nas contas da D7), que pesa 29% do pacote de
+  R$ 6,90, 13% do de R$ 14,90 e 6% do de R$ 29,90; a taxa do cartão é a do contrato. Mesada de 60 por mês no Plus.
 - **Família:** até 5 pessoas, pool de nuvem e voz, teto diário de nuvem por menor definido pelo responsável, resumo semanal agregado sem
   transcrição, apagar tudo com um toque.
 - **Planos atuais (decisão do dono, 28/11/2026):** o app ainda não foi lançado e NÃO há assinantes (só uma assinatura de teste do dono,
@@ -80,12 +82,12 @@ Sem validade, saldo no servidor, estorno do que não foi usado em 7 dias. Voz na
 
 ### Fases e flags (todas novas nascem DESLIGADAS; ligar é ato do dono)
 
-| Fase | O quê                                                                                               | Flags                                                                                                   | Portão para a próxima                                                                                                                                                                                         |
-| ---- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0    | Medir antes de cobrar (agregado, depois do parecer de privacidade)                                  | `medicao_de_uso`                                                                                        | ≥ 200 usuários ativos ou 4 semanas; aparelho fraco que esgota a franquia ≤ 10% do MAU; custo medido de nuance, polimento e voz ≤ premissa pessimista; o simulador com números medidos dá lucro pessimista ≥ 0 |
-| 1    | Planos v5 (só mensal), migração, minutos no aparelho, ganhos por estudo, modo leve, avisos, Família | `venda_planos_v5`, `minutos_ao_vivo`, `ganhos_por_estudo` (+ `venda_familia`, que já existe)            | ≤ 5% dos dias de Ao vivo grátis no teto; retenção D7 do grátis cai ≤ 2 p.p. contra a Fase 0; 0 assinante legado com cota menor; conversão de adultos ≥ 1,5%; lucro do mês ≥ 0                                 |
-| 2    | Anúncios (só adultos), premiado de minutos, aparelho fraco com 1 h, legendas prontas na nuvem       | `premiado_minutos`, `legendas_prontas_na_nuvem` (+ `anuncios`, `nuvem_gratuita_alivio`, que já existem) | eCPM medido; queixas de anúncio < 1% das sessões; 0 exibição a perfil protegido; custo do grátis ≤ R$ 0,04 por MAU/mês; lucro pessimista recalculado ≥ 0                                                      |
-| 3    | Créditos de uso (Pix percentual), mesada do Plus, anual                                             | `creditos_de_uso` (+ `ANUAL_ENABLED`, que já existe)                                                    | Abrir: parecer jurídico (CDC, decreto, ECA Digital) anexado; taxa do Pix ≤ 2% conferida em sandbox. Manter (30 dias): taxas ≤ 3% da receita de créditos; estornos < 2%; custo por crédito medido ≤ R$ 0,02    |
+| Fase | O quê                                                                                               | Flags                                                                                                   | Portão para a próxima                                                                                                                                                                                                                                                         |
+| ---- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Medir antes de cobrar (agregado, depois do parecer de privacidade)                                  | `medicao_de_uso`                                                                                        | ≥ 200 usuários ativos ou 4 semanas; aparelho fraco que esgota a franquia ≤ 10% do MAU; custo medido de nuance, polimento e voz ≤ premissa pessimista; o simulador com números medidos dá lucro pessimista ≥ 0                                                                 |
+| 1    | Planos v5 (só mensal), migração, minutos no aparelho, ganhos por estudo, modo leve, avisos, Família | `venda_planos_v5`, `minutos_ao_vivo`, `ganhos_por_estudo` (+ `venda_familia`, que já existe)            | ≤ 5% dos dias de Ao vivo grátis no teto; retenção D7 do grátis cai ≤ 2 p.p. contra a Fase 0; 0 assinante legado com cota menor; conversão de adultos ≥ 1,5%; lucro do mês ≥ 0                                                                                                 |
+| 2    | Anúncios (só adultos), premiado de minutos, aparelho fraco com 1 h, legendas prontas na nuvem       | `premiado_minutos`, `legendas_prontas_na_nuvem` (+ `anuncios`, `nuvem_gratuita_alivio`, que já existem) | eCPM medido; queixas de anúncio < 1% das sessões; 0 exibição a perfil protegido; custo do grátis ≤ R$ 0,04 por MAU/mês; lucro pessimista recalculado ≥ 0                                                                                                                      |
+| 3    | Créditos de uso (Pix e cartão pelo Asaas), mesada do Plus, anual                                    | `creditos_de_uso` (+ `ANUAL_ENABLED`, que já existe)                                                    | Abrir: parecer jurídico (CDC, decreto, ECA Digital) anexado; taxa do Pix e do cartão conferida em sandbox e registrada. Manter (30 dias): margem líquida por crédito (já descontada a taxa fixa) ≥ 10 vezes o custo medido; estornos < 2%; custo por crédito medido ≤ R$ 0,02 |
 
 ## Fora do escopo
 
@@ -97,7 +99,8 @@ ligar flag em produção (ato do dono); preço por região.
 
 1. **Preços v5** (Essencial R$ 11,90, Plus R$ 19,90, Família R$ 29,90). Substituem a "opção B" (Plus R$ 14,90 de entrada). A régua veio da
    delegação do dono, mas preço é ato dele e entra no pedido jurídico único (decisão 6).
-2. **Provedor do Pix com taxa percentual** (Mercado Pago ou Stripe). Rec.: Mercado Pago (0,99%, sem convite).
+2. ~~Provedor do Pix com taxa percentual~~ **Decidido (delegação, 29/11/2026): tudo pelo Asaas** (Pix e cartão). A taxa fixa do Pix pesa
+   no pacote pequeno; se o dono quiser um provedor de taxa percentual no futuro, a mudança é um adaptador novo atrás da mesma tabela de pedidos.
 3. **Parecer de privacidade** (decisão 5) antes da `medicao_de_uso`.
 4. **Arquivar `economia-de-creditos`** (decisão 23a) e registrar que esta change a substitui no que é crédito de uso.
 

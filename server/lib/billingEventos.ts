@@ -32,6 +32,7 @@ import {
 import { billingEventsRepo } from '../db/repositories/billingEvents'
 import { creditsRepo } from '../db/repositories/credits'
 import { type Subscription, subscriptionsRepo } from '../db/repositories/subscriptions'
+import { usoCreditosRepo } from '../db/repositories/usoCreditos'
 import {
   asaasConfigurado,
   type AssinaturaDetalhadaAsaas,
@@ -312,6 +313,18 @@ export async function aplicarEvento(
        * R$ 9,90 em moeda daria um plano de R$ 9,90/mês de graça.
        */
       if (!vSub && vId) {
+        /* CRÉDITOS DE USO (economia-de-uso, D7): o pedido é achado pelo ID DO PAGAMENTO, nunca pelo valor (R$ 14,90 e 29,90 coincidem
+           com mensalidades) e o valor pago é conferido contra o pedido. Vale com a flag desligada: o dinheiro já entrou. */
+        const uso = await usoCreditosRepo.confirmarPedido(vId, Math.round((vValor ?? 0) * 100))
+        if (uso.estado === 'confirmado' || uso.estado === 'ja-confirmado') {
+          log('info', { event: 'billing_credito_de_uso_confirmado', requestId })
+          return { estado: 'aplicado', motivo: null }
+        }
+        if (uso.estado === 'valor-divergente' || uso.estado === 'nao-pendente')
+          return {
+            estado: 'nao-aplicado',
+            motivo: `credito-de-uso: pagamento ${vId} não confere com o pedido (${uso.estado}); nada foi creditado`,
+          }
         const compra = await creditsRepo.confirmarPagamento(vId)
         if (compra) {
           log('info', { event: 'billing_credito_confirmado', requestId })
@@ -543,6 +556,7 @@ export async function aplicarEvento(
         }
       }
       await creditsRepo.cancelarCompra(id)
+      await usoCreditosRepo.devolverPedidoDoProvedor(id)
       return { estado: 'aplicado', motivo: null }
     }
     case 'ESTORNO_ARREPENDIMENTO': {
@@ -745,6 +759,7 @@ async function aplicarDinheiroDevolvido(
   if ('estado' in p) return p
   if (!p.assinatura && !p.parcelamento && p.id) {
     await creditsRepo.cancelarCompra(p.id)
+    await usoCreditosRepo.devolverPedidoDoProvedor(p.id)
     return { estado: 'aplicado', motivo: null }
   }
   const semRevogar = (porque: string): ResultadoDoEvento =>

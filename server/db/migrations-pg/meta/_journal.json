@@ -449,6 +449,13 @@
       "when": 1795917609418,
       "tag": "0069_matriz_por_conta",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1795917610418,
+      "tag": "0080_creditos_de_uso",
+      "breakpoints": true
     }
   ]
 }

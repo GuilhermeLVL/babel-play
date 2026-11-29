@@ -1217,6 +1217,63 @@ export const ganhosDeMinutos = pgTable(
   ],
 )
 
+/**
+ * OS PEDIDOS DE CRÉDITOS DE USO (economia-de-uso, fase 3; migração 0080). Um pedido por cobrança avulsa do Asaas (Pix ou cartão):
+ * nasce `pendente` e só o webhook confirmado o passa a `pago` (e lança a compra no razão). Identificado pelo id do pagamento, nunca
+ * pelo valor (R$ 14,90 e R$ 29,90 coincidem com mensalidades). Sem CPF nem dado de cartão: isso fica no provedor.
+ */
+export const usoCreditosPedidos = pgTable(
+  'uso_creditos_pedidos',
+  {
+    id: text('id').primaryKey(),
+    ...meta,
+    sku: text('sku').notNull(),
+    creditos: bigint('creditos', { mode: 'number' }).notNull(),
+    valorCentavos: bigint('valor_centavos', { mode: 'number' }).notNull(),
+    /** 'pix' | 'cartao' | 'indefinida' (o pagador escolhe no link do Asaas). */
+    forma: text('forma').notNull().default('indefinida'),
+    providerPaymentId: text('provider_payment_id').notNull(),
+    /** 'pendente' | 'pago' | 'estornado' | 'cancelado'. */
+    status: text('status').notNull().default('pendente'),
+    paidAt: bigint('paid_at', { mode: 'number' }),
+  },
+  (t) => [
+    uniqueIndex('uq_uso_creditos_pedidos_payment')
+      .on(t.providerPaymentId)
+      .where(sql`${t.deletedAt} is null`),
+    index('idx_uso_creditos_pedidos_user').on(t.userId),
+  ],
+)
+
+/**
+ * O RAZÃO DOS CRÉDITOS DE USO (economia-de-uso, D7; migração 0080): eventos, nunca saldo mutável. `creditos` tem sinal (compra e
+ * mesada somam; débito e estorno subtraem; devolução por falha soma de volta). `origem` separa o comprado (que tem estorno) da
+ * mesada do Plus (que é a última a ser gasta). `chave` é a idempotência por conta. `segundos` e `nivel` só existem nos débitos de
+ * nuvem (a conta do custo por crédito); nenhuma coluna guarda presença nem tempo de tela.
+ */
+export const usoCreditosEventos = pgTable(
+  'uso_creditos_eventos',
+  {
+    id: text('id').primaryKey(),
+    ...meta,
+    /** 'compra' | 'mesada' | 'debito' | 'devolucao' | 'estorno'. */
+    tipo: text('tipo').notNull(),
+    /** 'comprado' | 'mesada'. */
+    origem: text('origem').notNull(),
+    creditos: bigint('creditos', { mode: 'number' }).notNull(),
+    chave: text('chave').notNull(),
+    pedidoId: text('pedido_id'),
+    nivel: text('nivel'),
+    segundos: bigint('segundos', { mode: 'number' }),
+  },
+  (t) => [
+    uniqueIndex('uq_uso_creditos_eventos_user_chave')
+      .on(t.userId, t.chave)
+      .where(sql`${t.deletedAt} is null`),
+    index('idx_uso_creditos_eventos_user').on(t.userId, t.createdAt),
+  ],
+)
+
 export const convidados = pgTable(
   'convidados',
   {

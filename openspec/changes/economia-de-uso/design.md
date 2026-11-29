@@ -128,11 +128,14 @@ Mudanças na `politicaDeAnuncio` (a ordem das regras não muda):
 
 ## D7. Créditos de uso
 
-- **Razão:** os pacotes `u60`, `u150` e `u330` entram no mesmo razão por eventos (`credit_purchases`, débito idempotente por `spendId`).
-  O saldo é derivado dos eventos, nunca guardado como campo mutável. O catálogo de enfeite (`c100`, `c300`, `c700`) fica fechado para
+- **Razão (implementado em 29/11/2026):** os pacotes `u60`, `u150` e `u330` têm razão PRÓPRIO por eventos (`uso_creditos_pedidos` e
+  `uso_creditos_eventos`, PG 0080), e não o `credit_purchases`: a unidade é outra (minuto de nuvem, não enfeite) e as duas moedas nunca se
+  somam. Débito idempotente por `spendId`, devolução quando a nuvem não responde, estorno e mesada são eventos. O saldo é derivado dos
+  eventos, nunca guardado como campo mutável. O catálogo de enfeite (`c100`, `c300`, `c700`) fica fechado para
   venda (decisão 23a), e quem tem saldo dele continua usando.
-- **Pagamento:** Pix por provedor de taxa percentual (Mercado Pago 0,99%, decisão do dono) num adaptador novo em `server/lib/cobranca/`,
-  com a mesma idempotência por evento do webhook do Asaas. Cartão pelo Asaas.
+- **Pagamento (revisto em 29/11/2026): SEMPRE pelo Asaas**, Pix e cartão, pagamento único (`criarCobrancaAvulsa` com `billingType` PIX ou
+  CREDIT_CARD). Reusa o webhook atual e a idempotência por evento. Não há adaptador de outro provedor. A taxa registrada é a tarifa fixa
+  do Asaas no Pix (R$ 1,08 a 1,99 por cobrança, o pior caso da conta abaixo); a do cartão é a do contrato (a conferir no sandbox, 4.8).
 - **Identificação pelo pedido, nunca pelo valor.** Os pacotes de R$ 14,90 e R$ 29,90 coincidem com mensalidades (Plus v4 e Família v5).
   O webhook de crédito casa pelo id do pedido em `credit_purchases` e confere o valor contra o pacote. Um pagamento de crédito nunca passa
   por `planoPeloPagamento`.
@@ -142,7 +145,7 @@ Mudanças na `politicaDeAnuncio` (a ordem das regras não muda):
   ser gasta: o comprado sai antes, porque é o que tem estorno.
 - **Voz natural** não se compra com crédito (C reprovou por vendê-la abaixo do custo).
 - **Folga por crédito** (pessimista, Pix do Asaas, o pior caso): receita líquida de R$ 0,075 a 0,080, custo de R$ 0,0054 (rápida), 0,0038
-  (nuance) e 0,0032 (polimento). Com Pix a 0,99%, a receita líquida sobe para ~R$ 0,107.
+  (nuance) e 0,0032 (polimento). Esse pior caso é o ÚNICO: o Pix fixo do Asaas custa até R$ 1,99 por cobrança (R$ 4,91 líquidos no `u60`).
 
 ## D8. Planos v5
 

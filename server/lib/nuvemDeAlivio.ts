@@ -19,7 +19,7 @@
  *      plano). Esgotada, 402 `quota_exceeded` com `escopo: 'alivio'`: o cliente mostra o aviso
  *      FUNCIONAL de fim de cota, nunca uma oferta promocional. Tokens e chamadas são conferidos na
  *      reserva (`usageQuota.ts`, modo `alivio`).
- *   4. POOL DO DIA do alívio (somando todas as contas; no máximo 20% do orçamento diário) e a
+ *   4. POOL DO DIA do alívio (somando todas as contas; no máximo 15% do orçamento diário) e a
  *      RESERVA DOS PAGANTES (o gasto de todo mundo a 80% do teto do dia ou do mês fecha o alívio).
  *      Esgotado, 503 `pool_de_alivio_esgotado`, com `Retry-After` até 00:00 UTC.
  *
@@ -216,7 +216,7 @@ export async function avaliarAlivio(req: Request, agora = Date.now()): Promise<V
     }
   }
 
-  /* 4) O pool do dia (≤ 20% do orçamento diário) e a reserva de 80% dos pagantes. */
+  /* 4) O pool do dia (≤ 15% do orçamento diário) e a reserva de 80% dos pagantes. */
   const reserva = reservaDosPagantesAtingida({
     gastoDiaUsd: (gastoGlobalDoDia?.microUsd ?? 0) / 1_000_000,
     tetoDiaUsd: tetoDoDiaUsd(),

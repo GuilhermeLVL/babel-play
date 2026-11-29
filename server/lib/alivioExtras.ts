@@ -8,7 +8,7 @@
  *     tempo de uso.
  *  2. AS LEGENDAS PRONTAS NA NUVEM (flag `legendas_prontas_na_nuvem`): a legenda que o vídeo já traz, traduzida como TEXTO no
  *     nível `rapida`, FORA da franquia (nenhum contador da franquia muda), com teto por conta (60 mil tokens e US$ 0,01 por
- *     mês) e dentro do POOL DIÁRIO do alívio (≤ 20% do orçamento do dia): com o pool cheio, nada sai. Aqui só ficam as
+ *     mês) e dentro do POOL DIÁRIO do alívio (≤ 15% do orçamento do dia): com o pool cheio, nada sai. Aqui só ficam as
  *     reservas e o registro de custo; nenhum áudio passa por este arquivo.
  *
  * Folha: só repositório e core. Leitura que falha LANÇA (falha fechada, como as cotas).

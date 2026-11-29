@@ -59,8 +59,11 @@ export const PESSOAS_NA_FAMILIA = 4;
 /** Horas com uma casa decimal, como a tela mostra. */
 const horas = (segundos: number | null): number => (segundos === null ? 0 : Math.round((segundos / 3600) * 10) / 10);
 
-/** As horas de nuvem do Grátis para aparelho fraco (a franquia de alívio). */
-export const horasDoAlivioDoGratis = (): number => horas(FRANQUIA_DE_ALIVIO.sttSegundosMes);
+/**
+ * As horas de nuvem do Grátis para aparelho fraco (a franquia de alívio), com DUAS casas: os 45 min viram "0,75 h", e a uma casa
+ * da tela virariam "0,8 h", mais do que a pessoa tem.
+ */
+export const horasDoAlivioDoGratis = (): number => Math.round((FRANQUIA_DE_ALIVIO.sttSegundosMes / 3600) * 100) / 100;
 
 export function itensDaVitrine(id: PlanoDaVitrine, f: FlagsDaVitrine): ItemDoPlano[] {
   if (id === 'gratis')

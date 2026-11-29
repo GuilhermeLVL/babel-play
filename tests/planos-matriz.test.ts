@@ -276,13 +276,13 @@ describe('a matriz v3', () => {
     }
   })
 
-  it('a nuvem de alívio do Grátis é a de 1 h (decisão de 28/11/2026; era 3 h)', async () => {
+  it('a nuvem de alívio do Grátis é a de 45 min (decisão assumida de 29/11/2026; era 1 h, e 3 h até 28/11/2026)', async () => {
     const { FRANQUIA_DE_ALIVIO } = await import('../src/core/planos')
     expect(FRANQUIA_DE_ALIVIO).toEqual({
-      sttSegundosMes: 3_600,
-      tokensMes: 180_000,
-      chamadasMes: 1_400,
-      tetoUsdMes: 0.06,
+      sttSegundosMes: 2_700,
+      tokensMes: 135_000,
+      chamadasMes: 1_050,
+      tetoUsdMes: 0.045,
     })
     expect(PLAN_MATRIX.free.quotas.sttSegundosMes).toBe(0)
   })

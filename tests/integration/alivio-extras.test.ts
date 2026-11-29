@@ -1,7 +1,7 @@
 /**
  * OS EXTRAS DO ALÍVIO DO APARELHO FRACO (openspec `economia-de-uso`, D4; tarefas 3.4 e 3.5), no servidor de verdade.
  *
- *  - A franquia do aparelho fraco é de 1 h por mês (3.600 s, 180.000 tokens, 1.400 chamadas, US$ 0,06).
+ *  - A franquia do aparelho fraco é de 45 min por mês (2.700 s, 135.000 tokens, 1.050 chamadas, US$ 0,045; era 1 h até 29/11/2026).
  *  - O ganho por meta: 2 min, UMA meta por dia (reenvio não credita), até 20 min por mês, saldo de no máximo 60 min; o consumo
  *    é uma reserva atômica contra o creditado.
  *  - As legendas prontas: só texto (nenhum áudio, nenhum contador da franquia muda), teto de 60 mil tokens e US$ 0,01 por conta
@@ -34,13 +34,13 @@ afterAll(async () => {
   await s.encerrar()
 })
 
-describe('a franquia do aparelho fraco é de 1 h', () => {
-  it('os números da decisão de 28/11 (D4)', () => {
+describe('a franquia do aparelho fraco é de 45 min', () => {
+  it('os números da decisão de 28/11 (D4), reduzidos a 45/60 em 29/11 (sem Família)', () => {
     expect(FRANQUIA_DE_ALIVIO).toEqual({
-      sttSegundosMes: 3_600,
-      tokensMes: 180_000,
-      chamadasMes: 1_400,
-      tetoUsdMes: 0.06,
+      sttSegundosMes: 2_700,
+      tokensMes: 135_000,
+      chamadasMes: 1_050,
+      tetoUsdMes: 0.045,
     })
     expect(NUVEM_DO_APARELHO_FRACO).toEqual({ ganhoPorMetaMin: 2, ganhoTetoMesMin: 20, saldoGanhoMaxMin: 60 })
   })

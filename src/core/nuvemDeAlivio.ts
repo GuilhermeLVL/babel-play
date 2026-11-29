@@ -56,6 +56,12 @@ export function ehRecusaDoAlivio(code: unknown): boolean {
  */
 export const FRACAO_DO_ALIVIO_NO_ORCAMENTO = 0.2;
 
+/**
+ * O POOL DO DIA do alívio, como fração do orçamento diário: 20% × 45/60 = 15%, proporcional à franquia por conta (1 h para 45 min em
+ * 29/11/2026, `FRANQUIA_DE_ALIVIO`). A reserva dos pagantes (o alívio fecha com o gasto de todos a 80%) não muda.
+ */
+export const FRACAO_DO_POOL_DO_ALIVIO = FRACAO_DO_ALIVIO_NO_ORCAMENTO * (45 / 60);
+
 /** Abaixo disto de franquia não vale oferecer: a nuvem acabaria antes de a pessoa sentir a diferença. */
 export const RESTANTE_MINIMO_PARA_OFERECER_S = 60;
 
@@ -141,8 +147,8 @@ export function segundosRestantesDoAlivio(o: {
 }
 
 /**
- * O POOL DO DIA do alívio, em US$ — o teto somando TODOS os grátis. Nunca passa de 20% do orçamento
- * diário de nuvem (a reserva de 80% dos pagantes). Sem teto diário configurado, a referência é o
+ * O POOL DO DIA do alívio, em US$ — o teto somando TODOS os grátis. Nunca passa de 15% do orçamento
+ * diário de nuvem (`FRACAO_DO_POOL_DO_ALIVIO`, dentro da reserva de 80% dos pagantes). Sem teto diário configurado, a referência é o
  * mensal ÷ 30. `poolConfiguradoUsd` (`ALIVIO_POOL_USD_DIA`) só pode BAIXAR o pool: um erro de
  * digitação não abre a nuvem além da reserva.
  */
@@ -156,7 +162,7 @@ export function poolDoAlivioUsd(o: {
     : Number.isFinite(o.tetoMesUsd)
       ? o.tetoMesUsd / 30
       : Infinity;
-  const teto = FRACAO_DO_ALIVIO_NO_ORCAMENTO * referencia;
+  const teto = FRACAO_DO_POOL_DO_ALIVIO * referencia;
   return o.poolConfiguradoUsd === null ? teto : Math.min(Math.max(0, o.poolConfiguradoUsd), teto);
 }
 

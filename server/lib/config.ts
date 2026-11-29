@@ -208,7 +208,7 @@ export const VARIAVEIS: readonly VariavelDeclarada[] = [
     exigencia: 'opcional',
     criticidade: 'degrada-capacidade',
     paraQue:
-      'pool DIÁRIO da nuvem de alívio do Grátis (A10), em US$, somando todas as contas. Só BAIXA o pool: ele nunca passa de 20% do orçamento diário (AI_BUDGET_USD_DAY, ou AI_BUDGET_USD_MONTH ÷ 30), a reserva de 80% de quem paga. Ausente: os 20%',
+      'pool DIÁRIO da nuvem de alívio do Grátis (A10), em US$, somando todas as contas. Só BAIXA o pool: ele nunca passa de 15% do orçamento diário (AI_BUDGET_USD_DAY, ou AI_BUDGET_USD_MONTH ÷ 30; proporcional à franquia de 45 min), dentro da reserva de 80% de quem paga. Ausente: os 15%',
   },
   {
     nome: 'ALIVIO_TETO_USD_MES',
@@ -1715,9 +1715,9 @@ export function parametrosDoPoolGratuito(env: NodeJS.ProcessEnv = process.env): 
 
 /**
  * Os parâmetros da nuvem de alívio (`server/lib/nuvemDeAlivio.ts`). Os segundos, tokens e chamadas
- * da franquia vêm da matriz (`FRANQUIA_DE_ALIVIO`): são a PROMESSA que a tela escreve ("3 h") e
+ * da franquia vêm da matriz (`FRANQUIA_DE_ALIVIO`): são a PROMESSA que a tela escreve ("0,75 h") e
  * mudam por código. O dinheiro é do operador: o teto por conta (`ALIVIO_TETO_USD_MES`) e o pool do
- * dia (`ALIVIO_POOL_USD_DIA`, `null` = os 20% do orçamento diário — ver `poolDoAlivioUsd`).
+ * dia (`ALIVIO_POOL_USD_DIA`, `null` = os 15% do orçamento diário — ver `poolDoAlivioUsd`).
  */
 export function parametrosDoAlivio(env: NodeJS.ProcessEnv = process.env): {
   tetoUsdMes: number

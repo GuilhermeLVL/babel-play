@@ -1,0 +1,167 @@
+{
+  "id": "H-sem-familia",
+  "nome": "Híbrida H sem o plano Família (lançamento), aparelho fraco com 45 min",
+  "resumo": "Base da B (minutos de Ao vivo local como moeda de recompensa, modo leve com 3 saídas, créditos sem validade, 3 assinaturas). De A: nuvem ganha por resultado e guardada como saldo, mas só para aparelho sem IA local. De C: queda automática de nível e avisos neutros a 80%/100%, voz natural com teto (2 h) e queda para a voz do sistema. De D: Família com teto por menor e relatório sem transcrição, nenhum anúncio para menor nem para quem não tem idade conferida, oferta uma vez só e só a adulto. Ajustes para o G3: Família no lugar do Pro, franquia de aparelho fraco menor (45 min, decidida em 29/11/2026 para o G3 sem Família) mas com legendas prontas grátis, voz com teto, preços de entrada e Família um degrau acima.",
+  "origem": {
+    "base": "B",
+    "de_A": [
+      "nuvem ganha por resultado, acumulada como saldo para o dia que o aparelho não der conta"
+    ],
+    "de_C": [
+      "ordem de consumo: franquia, créditos, nível inferior, local; avisos neutros a 80% e 100% com data de renovação",
+      "teto de voz natural e queda para a voz do sistema"
+    ],
+    "de_D": [
+      "Família com teto diário por menor, relatório semanal sem transcrição",
+      "nenhum anúncio para menor; oferta uma única vez, discreta, só adulto"
+    ]
+  },
+  "planos": [
+    {
+      "nome": "Essencial",
+      "mensal": 11.9,
+      "anual": 99.9,
+      "frase": "Sem anúncios, Ao vivo no aparelho sem limite e 5 h por mês de tradução rápida na nuvem.",
+      "local_min_dia": null,
+      "nuvem_h_mes": {
+        "rapida": 5,
+        "nuance": 0,
+        "polimento": 0
+      },
+      "voz_natural": false,
+      "anuncios": false,
+      "creditos_mes": 0
+    },
+    {
+      "nome": "Plus",
+      "mensal": 19.9,
+      "anual": 189,
+      "frase": "Para quem usa muito: 15 h de tradução rápida, 5 h com nuance (gíria, tom, contexto), 1 h de polimento da sessão, 2 h de voz natural e 60 créditos por mês.",
+      "local_min_dia": null,
+      "nuvem_h_mes": {
+        "rapida": 15,
+        "nuance": 5,
+        "polimento": 1
+      },
+      "voz_natural": true,
+      "voz_h_mes_max": 2,
+      "anuncios": false,
+      "creditos_mes": 60
+    }
+  ],
+  "gratis": {
+    "local_min_dia": 180,
+    "ganho_estudo_max_dia": 60,
+    "premiado": {
+      "recompensa": "+20 min de Ao vivo local ou +10 Seeds (sem nuvem)",
+      "max_dia": 3,
+      "so_adultos": true
+    },
+    "comum_max_dia": 2,
+    "nuvem_aparelho_fraco_h_mes": 0.75,
+    "estudo": "cartões, jogos e leitor sem limite e sem anúncio no meio",
+    "aparelho_fraco": "45 min/mês de tradução rápida na nuvem + até 2 min/dia ganhos por resultado (teto 20 min/mês), guardados como saldo; e legendas prontas do vídeo (quando o conteúdo já tem legenda) traduzidas de graça, sem gastar a franquia"
+  },
+  "ganhos_por_estudo": [
+    {
+      "resultado": "Meta do dia cumprida",
+      "recompensa": "+30 min de Ao vivo local (aparelho fraco: +2 min de nuvem rápida)"
+    },
+    {
+      "resultado": "Rodada de jogo com 80% ou mais",
+      "recompensa": "+10 min locais"
+    },
+    {
+      "resultado": "Cada 20 revisões corretas",
+      "recompensa": "+5 min locais"
+    },
+    {
+      "resultado": "Teto do dia",
+      "recompensa": "60 min locais ganhos por estudo; nada por tempo de tela ou presença"
+    }
+  ],
+  "creditos": {
+    "pacotes": [
+      {
+        "preco": 6.9,
+        "creditos": 60
+      },
+      {
+        "preco": 14.9,
+        "creditos": 150
+      },
+      {
+        "preco": 29.9,
+        "creditos": 330
+      }
+    ],
+    "min_local_por_credito": 10,
+    "min_nuvem_por_credito": 1,
+    "obs": "1 crédito = 1 min de nuvem rápida = 10 min de Ao vivo local além do teto do dia; nuance 2 créditos/min, polimento 4 créditos/min. Voz natural não é vendida em crédito. Sem validade, saldo no servidor e sempre visível, estorno do não usado em 7 dias, Pix e cartão, só adulto compra."
+  },
+  "menores": [
+    "Menor nunca compra nem vê preço, plano, paywall ou oferta; quem compra é o responsável (Família ou presente de créditos).",
+    "Menor não vê nenhum anúncio (nem comum, nem premiado); quem ainda não teve a idade conferida também não vê anúncio.",
+    "Ganhos por estudo só por resultado conferido no servidor, nunca por tempo de uso ou presença (Decreto 12.880, art. 9º); sem sequência que pune, sem caixa de recompensa.",
+    "Família: o responsável define o teto diário de nuvem de cada menor, recebe relatório semanal agregado (sem transcrição) e pode apagar tudo; retenção zero preservada; Gemini proibido.",
+    "Aviso de cota para menor é só informativo (o que continua grátis), sem apelo de compra."
+  ],
+  "nunca_inutilizavel": [
+    "Grátis: Ao vivo no aparelho até 180 min/dia (a persona de 40 e de 90 min cabe sem nenhuma ação), com no máximo 2 anúncios comuns impostos por dia para adultos e premiado sempre opcional.",
+    "Estudar (cartões, jogos, leitor) nunca tem cota nem anúncio no meio.",
+    "Aparelho sem IA local: 45 min/mês de nuvem rápida + até 20 min/mês ganhos estudando, mais legendas prontas traduzidas de graça; depois, estudo e leitor seguem inteiros.",
+    "Saldo acabou: ordem franquia, créditos, nível inferior (polimento, nuance, rápida), local; aviso neutro a 80% e 100% com a data de renovação; no local, depois do teto do dia, o Ao vivo segue em modo leve (transcrição no aparelho, tradução ao tocar) com 3 saídas: esperar, ganhar estudando, créditos (adulto).",
+    "Voz natural acabou: usa a voz do sistema; nada para.",
+    "Assinatura vencida volta ao Grátis sem perder cartões, histórico nem créditos comprados."
+  ],
+  "premissas_conversao": {
+    "pessimista": {
+      "assinantes_pct_adultos": 0.015,
+      "compra_creditos_pct_adultos_gratis": 0.005
+    },
+    "base": {
+      "assinantes_pct_adultos": 0.03,
+      "compra_creditos_pct_adultos_gratis": 0.01
+    },
+    "otimista": {
+      "assinantes_pct_adultos": 0.05,
+      "compra_creditos_pct_adultos_gratis": 0.02
+    },
+    "mix_por_cenario": {
+      "pessimista": {
+        "essencial": 0.55,
+        "plus": 0.45
+      },
+      "base": {
+        "essencial": 0.4833,
+        "plus": 0.5167
+      },
+      "otimista": {
+        "essencial": 0.4667,
+        "plus": 0.5333
+      }
+    },
+    "pct_anual": 0.35,
+    "obs_sem_familia": "Família fora do lançamento (venda_familia desligada). A fatia dela no mix foi redistribuída de forma conservadora: 2/3 para o Essencial (o mais barato) e 1/3 para o Plus; a conversão total de assinantes ficou igual."
+  },
+  "simulador": {
+    "menor_comum_max": 0,
+    "ganho_nuvem_min_dia": 2,
+    "ganho_nuvem_teto_mes": 20,
+    "ganho_nuvem_so_aparelho_fraco": true,
+    "custo_extra_fraco_rs_mes": 0.05,
+    "familia_por_pessoa": false,
+    "conversoes": {
+      "rapida": 1,
+      "nuance": 0.5,
+      "polimento": 0.25
+    },
+    "ganhos_locais": [
+      ["meta do dia", 30, 1],
+      ["rodada >=80%", 10, 4],
+      ["20 revisões certas", 5, 4]
+    ],
+    "ganho_local_teto_dia": 60,
+    "premiado_min_local": 20
+  }
+}

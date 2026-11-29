@@ -277,6 +277,12 @@ Com os números medidos, `scripts/economia/simular.mjs` (com `candidatas/H.json`
 seguinte não abre. As alavancas, em ordem: (1) pool do alívio menor; (2) franquia do aparelho fraco de 1 h para 45 min; (3) preço do
 Família. Depois do lançamento, nunca cortar a cota de quem já assina.
 
+Sem o plano Família no lançamento (29/11/2026, decisão delegada pelo dono; E1 em `docs/backlog/decisoes-assumidas-2026-11-29.md`), a H
+reprovava o G3 (-R$ 51 no pessimista de 10 mil). Aplicada a alavanca (2): a franquia do aparelho fraco caiu de 1 h para 45 min
+(`FRANQUIA_DE_ALIVIO`: 2.700 s, US$ 0,045) e o pool do dia do alívio, proporcional, de 20% para 15% do orçamento diário; a reserva de 80%
+dos pagantes não muda. Com `candidatas/H-sem-familia.json`, o pessimista de 10 mil fica em +R$ 10 e o G3 passa. Onde o texto acima diz
+"1 h" para o aparelho fraco, vale 45 min.
+
 ## Regra de publicação da medição (revisão de privacidade de 28/11)
 
 A primeira versão publicava janelas de tamanho livre (`?dias=`), detalhe por dia e as faixas de minutos e de franquia divididas por

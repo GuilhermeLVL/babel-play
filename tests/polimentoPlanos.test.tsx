@@ -182,7 +182,7 @@ describe('Planos: só aparece o que está à venda', () => {
       'Legenda bilíngue no aparelho, sem limite',
       'Tradução rápida ao vivo',
       'Jogos, vocabulário e revisão',
-      `Nuvem: até ${horasDoAlivio()} h por mês, para aparelho fraco, quando disponível`,
+      `Nuvem: até ${String(horasDoAlivio()).replace('.', ',')} h por mês, para aparelho fraco, quando disponível`,
     ])
     fireEvent.click(botao('Continuar grátis'))
     expect(nav.navegarPara).toHaveBeenCalledWith({ view: 'hub' })
@@ -272,7 +272,7 @@ describe('Planos: os números vêm da matriz', () => {
       'Por ano',
     ])
     expect(celulasDe('Horas de nuvem por mês (Precisão)')).toEqual([
-      `até ${horasDoAlivio()} h, em aparelho fraco`,
+      `até ${String(horasDoAlivio()).replace('.', ',')} h, em aparelho fraco`,
       `${horasDeTranscricao('essencial')} h`,
       `${horasDeTranscricao('premium')} h`,
       `${horasDeTranscricao('aovivo')} h`,

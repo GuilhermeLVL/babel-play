@@ -37,11 +37,11 @@
     "restanteSegundos": 0,
     "segundosDeAudio": {
       "usado": 0,
-      "teto": 3600
+      "teto": 2700
     },
     "tokensDeLlm": {
       "usado": 0,
-      "teto": 180000
+      "teto": 135000
     }
   },
   "hoje": null

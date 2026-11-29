@@ -1339,13 +1339,19 @@ export const FATOR_FATURADO_DO_STT = 1.08;
  * não há assinante nem usuário Grátis com a franquia antiga): 3.600 s, 180.000 tokens, 1.400 chamadas e US$ 0,06 por
  * conta/mês. A conta acima (3 h, US$ 0,13) vale como histórico; o dólar continua sendo o teto de verdade. A nuvem do
  * Grátis segue atrás de `nuvem_gratuita_alivio` (desligada), então nada muda para ninguém até o dono ligá-la.
+ *
+ * DE 1 h PARA 45 min (decisão assumida em 29/11/2026, frente `bk/seguranca-b`, E1 de `docs/backlog/decisoes-assumidas-2026-11-29.md`;
+ * o dono delegou a escolha): sem o plano Família no lançamento, o G3 pessimista com 10 mil MAU dava -R$ 51/mês; com 45 min dá +R$ 10
+ * (`scripts/economia/candidatas/H-sem-familia.json`, `tests/economia-sem-familia.test.ts`). Só quem tem aparelho SEM IA local é
+ * tocado; o aparelho capaz segue com o Ao vivo no aparelho (180 min/dia) e os ganhos iguais. Tudo proporcional (× 45/60): 2.700 s,
+ * 135.000 tokens, 1.050 chamadas (900 falas de 6 s × 2, com folga) e US$ 0,045. O pool do dia acompanha (`FRACAO_DO_POOL_DO_ALIVIO`).
  */
 export const FRANQUIA_DE_ALIVIO = {
-  sttSegundosMes: 3_600,
-  tokensMes: 180_000,
-  chamadasMes: 1_400,
+  sttSegundosMes: 2_700,
+  tokensMes: 135_000,
+  chamadasMes: 1_050,
   /** Teto de gasto ESTIMADO por conta no mês, em US$ — o aceite do plano. */
-  tetoUsdMes: 0.06,
+  tetoUsdMes: 0.045,
 } as const;
 
 /**

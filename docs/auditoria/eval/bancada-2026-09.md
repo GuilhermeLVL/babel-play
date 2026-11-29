@@ -184,3 +184,17 @@ Com limiar 0,9 em en: 24–31% de falsos "completa", 85% das completas reconheci
 - **Fala de conversa de verdade** (o FLEURS é lido e curto). O Smart Turn foi treinado em conversa; a medida aqui provavelmente subestima o modelo em en. Um áudio de entrevista ou vídeo do YouTube é o teste que falta.
 - ko e fr (o modelo cobre; não há corpus aqui) e limiares 0,9 em es, zh, ja.
 - O tempo da inferência em WebGPU/WASM com várias threads, e no aparelho do dono.
+
+## Linha de base do intérprete (fim da fala até a voz), 29/11/2026
+
+Registro da tarefa 1.3 de `interprete-fim-de-fala-inteligente`: o ponto de partida contra o qual o fim de fala inteligente é medido. Nada foi medido de novo nesta rodada (sem créditos de API e sem o corpus no disco); o que segue junta as medidas já feitas acima.
+
+| Etapa (nuvem, silêncio fixo de 800 ms)    | p50         | p95                  | Origem                                                                 |
+| ----------------------------------------- | ----------- | -------------------- | ---------------------------------------------------------------------- |
+| Espera do VAD depois da última palavra    | 748–940 ms  | n/d                  | bancada B acima (fixo; 748 ms em pt, es, zh, ja; 940 ms em en)         |
+| Transcrição (Groq turbo, fala de ~12,7 s) | 0,37 s      | 1,66 s               | seção "Latência"                                                       |
+| Tradução (gpt-oss-120b)                   | 0,72 s      | 1,45 s               | seção "Latência"                                                       |
+| **Soma até a legenda traduzida**          | **≈ 1,9 s** | **≤ 3,9 s** (limite) | 0,8 + 0,37 + 0,72; no p95 é a soma dos p95, um teto, não o p95 da soma |
+| Início da voz (fila + síntese)            | não medido  | não medido           | só o medidor do app (`tempoAteAVoz`, `/diagnostico`)                   |
+
+Como ler: o VAD entra com a espera NOMINAL de 800 ms (a mesma convenção do medidor do app), o p95 da soma é um limite superior e a meta do plano (`tts_inicio` ≤ 2,5 s no p50) só se confere com a voz, que esta tabela não cobre. O número que vale como linha de base de produto é o p50/p95 por motor que o próprio app guarda ao fechar o intérprete e mostra em `/diagnostico`, e ele só existe com uso real [R]. O portão do fim de fala (p50 ≥ 400 ms menor) compara contra a coluna "Espera p50 fixo" da seção anterior.

@@ -99,7 +99,7 @@ e a política de rota (`rota_inteligente`), ambas em modo sombra. Ligá-las é o
 
 ## 3. Prioridades
 
-1. **Bergamot para X→inglês** (impacto: −70% de download, 5–10× mais rápido, +7,9 de chrF++ no teste; implementado; depende de o dono publicar no R2, e da bancada completa).
+1. **Bergamot para X→inglês** (impacto: −70% de download, 5–10× mais rápido, +7,9 de chrF++ no teste; implementado; depende de o dono publicar no R2, e da bancada completa). _Estado em 29/11/2026:_ código e flag `traducao_local_por_direcao` prontos e desligados; falta aprovar a licença por par, publicar no R2 e a sessão de bancada única (COMET, FLEURS fr/de/it, teste cego pt-BR e aparelho real). Ver `docs/auditoria/2026-11-21-traducao-local-por-direcao.md`.
 2. **Ligar a porta de qualidade e a política de rota** (nuvem só quando o aparelho falha): é a única alavanca que corta de verdade as horas de nuvem.
 3. **Medir** o acerto do cache de tradução e a taxa de escalonamento, antes de qualquer outra coisa.
 4. SenseVoice-Small para CJK no grátis (testar com fala real); normalização do chinês (aprovar a dependência).

@@ -105,6 +105,10 @@ de custo por assinante está em `scripts/custo/modelo.mjs` (`node scripts/custo/
    (a raiz do bucket, **sem** sufixo). Sem a variável o app segue como antes: só pt→en, embutido no `dist`; com ela,
    ja/ko/zh/es/fr/de/it/ru/ar/cs/fi/hu/nl/pl/th→inglês (e `X→pt` pelo inglês, nos que o opus-mt já cobria) passam a
    usar o Bergamot, com o opus-mt de reserva. Rode `--seco` antes para ver a lista sem enviar nada.
+   **Só com a flag `traducao_local_por_direcao` ligada** (nasce desligada; desligada, o app só atende pt→en e o runtime é o 0.4.9, mesmo com a
+   variável definida). O script recusa par com `aprovadoPeloDono: false` em `modelosDoBergamot.json`: a licença de cada par (pesos MPL-2.0;
+   corpora "não informada") é decisão do dono, par a par (es, fr, it e de primeiro). en→pt segue no opus-mt até o teste cego pt-BR dar
+   `aprovado` (`src/core/traducao/vereditoPorDirecao.json`, hoje `nao-avaliado`). Nada de celular antes do portão 4 (aparelho real).
    (Opcional) O runtime do ONNX no mesmo bucket: `npx tsx scripts/modelos/publicar-no-r2.ts --prefixo=ort/1.26.0`
    (mesmas credenciais) e, no build, `VITE_ORT_WASM_URL=https://modelos.<domínio>/ort/1.26.0/`. Sem ela, sai de `/`.
 9. A WAF, a regra de rate limit e o cabeçalho de origem ficam para o passo 9 (precisam do app no ar).

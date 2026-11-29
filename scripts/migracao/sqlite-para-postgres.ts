@@ -108,6 +108,10 @@ export const COLUNAS_SO_DO_POSTGRES: ReadonlySet<string> = new Set([
   'vocab_cards.etiquetas',
   // A permissão de gastar créditos de uso (economia de uso, 2.8), migração PG 0064: posterior à migração.
   'estado_da_conta.permite_creditos_de_uso',
+  // A versão da matriz por conta (revisão de segurança da economia de uso), migração PG 0068: posterior à migração.
+  'subscriptions.matriz_da_cobranca',
+  'subscriptions.matriz_do_plano',
+  'testes_premium.matriz',
 ]);
 
 interface Tabela {

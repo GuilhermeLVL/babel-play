@@ -9,7 +9,7 @@
  * quem já lia `flagLigada`/`flagsAtuais` de lá continua igual.
  */
 import type { FlagAvaliada, FlagsAvaliadas } from '../core/flags';
-import { definirMatrizV5, FLAG_VENDA_PLANOS_V5 } from '../core/planos';
+import { definirMatrizDaVitrine, FLAG_VENDA_PLANOS_V5, versaoPelaFlag } from '../core/planos';
 
 export const CHAVE_DO_CACHE = 'babel.flags';
 
@@ -33,9 +33,12 @@ export function normalizar(v: unknown): FlagsAvaliadas | null {
 
 let estado: FlagsAvaliadas | null = null;
 
-/** A matriz de planos segue a flag `venda_planos_v5` (a v5 substitui os planos de hoje; `core/planos.ts`). */
+/**
+ * A TELA segue a flag `venda_planos_v5` como o servidor a avaliou PARA ESTA CONTA (`GET /api/flags`). É só a vitrine: preço
+ * cobrado, cota e webhook são decididos no servidor com a versão explícita (`core/planos.ts`, `matrizDe`).
+ */
 const seguirAMatriz = (flags: FlagsAvaliadas | null): void =>
-  definirMatrizV5(flags?.[FLAG_VENDA_PLANOS_V5]?.ligada === true);
+  definirMatrizDaVitrine(versaoPelaFlag(flags?.[FLAG_VENDA_PLANOS_V5]?.ligada === true));
 
 function lerCacheDuravel(): FlagsAvaliadas {
   try {

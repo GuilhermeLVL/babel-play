@@ -21,7 +21,7 @@
  * O que ele faz é o que faltava: DECLARAR o contrato, CONFERIR no boot, e servir as duas leituras
  * que estavam dentro de handler.
  */
-import { FRANQUIA_DE_ALIVIO, PLAN_MATRIX } from '../../src/core/planos'
+import { FRANQUIA_DE_ALIVIO, PLANOS_DE_ASSINATURA } from '../../src/core/planos'
 import { authRequired } from './auth'
 import { registrarFalhaDeBoot, registrarSucessoDeBoot } from './bootStatus'
 import { log } from './logger'
@@ -97,8 +97,8 @@ export interface VariavelDeclarada {
  * definida num deploy antigo precisa conferir o numero. As `PRO_*` continuam sem leitura.
  */
 const SUFIXOS_POR_PLANO: ReadonlyArray<{ sufixo: string; paraQue: string }> = [
-  { sufixo: 'STORAGE_MB', paraQue: 'teto de armazenamento do plano, em MB (override da PLAN_MATRIX)' },
-  { sufixo: 'MONTHLY_MANAGED_CALLS', paraQue: 'cota mensal de chamadas gerenciadas do plano (default da PLAN_MATRIX)' },
+  { sufixo: 'STORAGE_MB', paraQue: 'teto de armazenamento do plano, em MB (override da matriz)' },
+  { sufixo: 'MONTHLY_MANAGED_CALLS', paraQue: 'cota mensal de chamadas gerenciadas do plano (default da matriz)' },
   { sufixo: 'MONTHLY_STT_SECONDS', paraQue: 'teto mensal de segundos de STT do plano' },
   /* A NUVEM AO VIVO (planos v3): o contador próprio (`stt_live_seconds`), somado ao de trechos. Só vale
      para plano com `sttAoVivo` na matriz; nos outros o teto é 0 e a variável é o único jeito de abri-lo. */
@@ -128,7 +128,7 @@ const SUFIXOS_POR_PLANO: ReadonlyArray<{ sufixo: string; paraQue: string }> = [
 
 /* O `convidado` (Fase 7) não está na matriz de assinatura, mas as cotas dele passam pelas MESMAS
    funções (`usageQuota.ts`/`storageQuota.ts`), que montam `CONVIDADO_*` em tempo de execução. */
-export const VARIAVEIS_POR_PLANO: readonly VariavelDeclarada[] = [...Object.keys(PLAN_MATRIX), 'convidado'].flatMap(
+export const VARIAVEIS_POR_PLANO: readonly VariavelDeclarada[] = [...PLANOS_DE_ASSINATURA, 'convidado'].flatMap(
   (plano) =>
     SUFIXOS_POR_PLANO.map(({ sufixo, paraQue }) => ({
       nome: `${plano.toUpperCase()}_${sufixo}`,

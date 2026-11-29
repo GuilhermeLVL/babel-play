@@ -6,7 +6,7 @@
  *   2. ADULTO declarado (18+), nunca o perfil protegido → 403 `so_responsavel_adulto`;
  *   3. PLANO Família em vigor na conta do responsável (o plano EFETIVO resolvido no servidor, nunca o que o cliente diz)
  *      → 403 `sem_plano_familia`.
- * Depois delas, cada menor só entra se o VÍNCULO com o responsável foi ACEITO (`vinculosRepo.ehResponsavelDe`: ECA Digital
+ * Depois delas, cada menor só entra se o VÍNCULO com o responsável foi ACEITO e é o ATUAL (`responsavelVigente`: ECA Digital
  * art. 24, e o consentimento específico de menor de 12) e se há vaga (5 pessoas contando o responsável).
  *
  * O RESUMO SEMANAL é montado só com os números que o aparelho do menor relatou (`familia_atividade_dia`) e o nome que o
@@ -27,6 +27,7 @@ import { usageCountersRepo } from '../db/repositories/usageCounters'
 import { usersRepo } from '../db/repositories/users'
 import { asUserId, type UserId } from './authContext'
 import { getPlanForUser } from './entitlements'
+import { membroVigente } from './familiaTeto'
 import { flagLigada } from './flags'
 import { ehAdultoDeclarado } from './idade'
 import { responderErro } from './respostaDeErro'
@@ -59,6 +60,16 @@ export async function podeGerirFamilia(req: Request, res: Response): Promise<boo
   return true
 }
 
+/** Os membros do grupo que AINDA são dele (menores, com o vínculo atual dele); quem não é mais sai do grupo aqui. */
+async function membrosVigentes(responsavel: UserId): Promise<MembroDaFamilia[]> {
+  const vigentes: MembroDaFamilia[] = []
+  for (const m of await familiaRepo.membros(responsavel)) {
+    const v = await membroVigente(m)
+    if (v) vigentes.push(v)
+  }
+  return vigentes
+}
+
 /** Um menor do grupo como o responsável o vê: número e nome, nada mais. */
 export interface MenorDoGrupo {
   menorId: string
@@ -70,7 +81,7 @@ export interface MenorDoGrupo {
 
 /** Os menores do grupo, com o que a nuvem de HOJE já gastou (o contador de STT do dia do próprio menor). */
 export async function menoresDoGrupo(responsavel: UserId, membros?: MembroDaFamilia[]): Promise<MenorDoGrupo[]> {
-  const linhas = membros ?? (await familiaRepo.membros(responsavel))
+  const linhas = membros ?? (await membrosVigentes(responsavel))
   const saida: MenorDoGrupo[] = []
   for (const m of linhas) {
     const menor = asUserId(m.membroUserId)
@@ -95,7 +106,7 @@ export async function menoresDoGrupo(responsavel: UserId, membros?: MembroDaFami
 export async function resumoDaSemana(responsavel: UserId): Promise<ResumoSemanal> {
   const hoje = await janelaDoDia(responsavel)
   const semana = semanaFechadaAte(hoje)
-  const membros = await familiaRepo.membros(responsavel)
+  const membros = await membrosVigentes(responsavel)
   const ids = membros.map((m) => asUserId(m.membroUserId))
   const dias = await familiaRepo.atividade(ids, semana.de, semana.ate)
   const menores = await Promise.all(

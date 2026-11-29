@@ -8,7 +8,7 @@
  * A mesma régua de `acessoDaEscrita` da Leitura ativa, com uma diferença: o perfil protegido NUNCA tem a IA do diário
  * na v1 (a Leitura ativa tem), até `filtro-tutor-menores` 4.3/4.4 e a rodada de risco (decisão do dono).
  */
-import { definicaoDoPlano } from '../../core/planos';
+import { quotasQueNaoMudam } from '../../core/planos';
 import { getEntitlements } from '../entitlements';
 import { estadoDeIdentidade } from '../identidade';
 import { estadoDaProtecao } from '../protecaoDoMenor';
@@ -22,6 +22,6 @@ export function acessoDoDiario(protegido: boolean): AcessoDoDiario {
   const temConta = identidade === 'conta' || identidade === 'selfhost';
   if (!temConta || estadoDaProtecao()?.restrita === true) return 'restrito';
   if (e.teste) return 'conferir';
-  const escritas = definicaoDoPlano(e.plan === 'anonimo' ? 'convidado' : e.plan).quotas.escritasMes;
+  const escritas = quotasQueNaoMudam(e.plan === 'anonimo' ? 'convidado' : e.plan).escritasMes;
   return escritas === null || escritas > 0 ? 'retorno' : 'conferir';
 }

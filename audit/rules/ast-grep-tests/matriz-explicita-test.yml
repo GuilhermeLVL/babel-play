@@ -1,0 +1,14 @@
+id: matriz-explicita
+valid:
+  - 'const pago = planoPeloPagamento(valor, versao)'
+  - "const pago = planoPeloPagamento(valor, 'atual', { parcelas: 12 })"
+  - 'valoresCobraveis(plano, versao)'
+  - 'planosEmBreve(aVenda, versao)'
+  - 'definicaoDoPlano(plano, r.matriz)'
+  - 'planoPagoMaisBarato(versao)'
+invalid:
+  - 'const pago = planoPeloPagamento(valor)'
+  - 'valoresCobraveis(plano)'
+  - 'planosEmBreve(aVenda)'
+  - 'definicaoDoPlano(plano)'
+  - 'planoPagoMaisBarato()'

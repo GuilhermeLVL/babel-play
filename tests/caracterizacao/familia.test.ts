@@ -22,6 +22,7 @@ let subs: any
 let quota: any
 let familiaRepo: any
 let contaRepo: any
+let idadesRepo: any
 let client: { execute: (q: string | { sql: string; args?: unknown[] }) => Promise<{ rows: any[] }> }
 
 const F = '/api/responsavel/familia'
@@ -60,6 +61,7 @@ beforeAll(async () => {
   quota = await s.load('../../server/lib/usageQuota')
   familiaRepo = (await s.load('../../server/db/repositories/familia')).familiaRepo
   contaRepo = (await s.load('../../server/db/repositories/conta')).contaRepo
+  idadesRepo = (await s.load('../../server/db/repositories/idades')).idadesRepo
   const { clienteSql } = await import('../harness/clienteSql')
   client = clienteSql(await s.load('../../server/db/db'))
 })
@@ -131,17 +133,18 @@ describe('o grupo: até 5 pessoas contando o responsável', () => {
     expect(rs.filter((r) => r.status === 409)).toHaveLength(2)
   })
 
-  it('o menor já no grupo de outra pessoa: 409 em_outro_grupo', async () => {
+  it('o vínculo mudou de mãos: quem aceitou por último inclui; o antigo perde o menor', async () => {
     const t1 = await responsavelComFamilia('fam-pai-a')
     const t2 = await responsavelComFamilia('fam-pai-b')
     await menorVinculado('fam-compartilhado', 'fam-pai-a')
-    // Os dois responsáveis têm vínculo aceito com o mesmo menor (um convite novo, aceito pelo segundo).
+    expect((await incluir(t1, 'fam-compartilhado')).status).toBe(201)
+    // Um convite novo, aceito pelo segundo responsável: o vínculo ATUAL passa a ser dele.
     const { token } = await vinculos.convidar('fam-compartilhado', 'pai-b@exemplo.com')
     await vinculos.aceitar(token, { responsavelUserId: 'fam-pai-b', nomeDoResponsavel: 'B', consentimento: null })
-    expect((await incluir(t1, 'fam-compartilhado')).status).toBe(201)
-    const r = await incluir(t2, 'fam-compartilhado')
-    expect(r.status).toBe(409)
-    expect((await r.json()).code).toBe('em_outro_grupo')
+    expect(await vinculos.ehResponsavelDe('fam-pai-a', 'fam-compartilhado')).toBe(false)
+    expect((await incluir(t2, 'fam-compartilhado')).status).toBe(201)
+    expect((await (await s.get(F, t1)).json()).menores).toEqual([])
+    expect((await (await s.get(F, t2)).json()).menores).toHaveLength(1)
   })
 
   it('o corpo é validado (Zod, strict): campo a mais e teto fora da faixa são 400', async () => {
@@ -234,7 +237,8 @@ describe('o resumo semanal agregado', () => {
     await menorVinculado('fam-relato-m', 'fam-relato')
     await incluir(t, 'fam-relato-m')
     const tm = await s.token('fam-relato-m')
-    const hoje = new Date().toISOString().slice(0, 10)
+    /* O dia LOCAL da conta (o mesmo que a rota usa), não o UTC: entre 21h e 0h em São Paulo os dois diferem. */
+    const hoje = await quota.janelaDoDia('fam-relato-m')
     const bom = { dia: hoje, aoVivoMin: 20, revisoes: 12, metas: 1 }
     expect((await s.post(`${F}/relato-do-dia`, bom, tm)).status).toBe(204)
     for (const ruim of [
@@ -357,5 +361,149 @@ describe('a conta que sai leva o grupo', () => {
         )
       ).rows[0].n,
     ).toBe(0)
+  })
+})
+
+/* ─────────── revisão de segurança de 28/11/2026: a autoridade é reconferida (achado 4) e o teto vale em todo STT (achado 5) ─────────── */
+
+describe('a autoridade do responsável é reconferida a cada ação', () => {
+  const contaExiste = async (id: string) =>
+    (await client.execute({ sql: 'SELECT count(*)::int AS n FROM users WHERE id = ?', args: [id] })).rows[0].n
+  const noGrupo = async (id: string) =>
+    (
+      await client.execute({
+        sql: 'SELECT count(*)::int AS n FROM familia_membros WHERE membro_user_id = ?',
+        args: [id],
+      })
+    ).rows[0].n
+
+  it('o alvo fez 18 anos: definir teto e apagar são 404 sem efeito, ele sai do grupo e o teto não vale mais', async () => {
+    const t = await responsavelComFamilia('fam-18')
+    await menorVinculado('fam-18-m', 'fam-18')
+    // 17 anos ao entrar no grupo...
+    const dezessete = new Date(Date.now() - 17.5 * 365.25 * 86_400_000).toISOString().slice(0, 10)
+    expect(await idadesRepo.declarar('fam-18-m', dezessete)).toBe('gravada')
+    expect((await incluir(t, 'fam-18-m', { tetoNuvemMin: 10 })).status).toBe(201)
+    await subs.upsert('fam-18-m', { plan: 'premium', status: 'active' })
+    expect((await quota.reservarSegundosDeStt('fam-18-m', 601)).cabe).toBe(false)
+    // ...e o aniversário de 18 chegou (a mesma data, um ano antes: o relógio do teste não anda).
+    const dezoito = new Date(Date.now() - 18.5 * 365.25 * 86_400_000).toISOString().slice(0, 10)
+    await client.execute({
+      sql: 'UPDATE idades_declaradas SET nascimento = ? WHERE user_id = ?',
+      args: [dezoito, 'fam-18-m'],
+    })
+    const teto = await s.patch(`${F}/menores/fam-18-m`, { tetoNuvemMin: 0 }, t)
+    expect(teto.status).toBe(404)
+    const apagar = await s.post(`${F}/menores/fam-18-m/apagar`, { confirmar: true }, t)
+    expect(apagar.status).toBe(404)
+    expect(await contaExiste('fam-18-m')).toBe(1)
+    expect(await noGrupo('fam-18-m')).toBe(0)
+    // O teto de 10 min não vale mais: 20 min passam (só o uso justo do plano).
+    expect((await quota.reservarSegundosDeStt('fam-18-m', 1200)).cabe).toBe(true)
+  })
+
+  it('o vínculo foi substituído: o responsável antigo não define teto nem apaga, e o menor sai do grupo dele', async () => {
+    const t = await responsavelComFamilia('fam-velho')
+    await responsavelComFamilia('fam-novo')
+    await menorVinculado('fam-troca-m', 'fam-velho')
+    expect((await incluir(t, 'fam-troca-m', { tetoNuvemMin: 10 })).status).toBe(201)
+    const { token } = await vinculos.convidar('fam-troca-m', 'novo@exemplo.com')
+    await vinculos.aceitar(token, { responsavelUserId: 'fam-novo', nomeDoResponsavel: 'Novo', consentimento: null })
+    expect((await s.patch(`${F}/menores/fam-troca-m`, { tetoNuvemMin: 0 }, t)).status).toBe(404)
+    expect((await s.post(`${F}/menores/fam-troca-m/apagar`, { confirmar: true }, t)).status).toBe(404)
+    expect((await s.del(`${F}/menores/fam-troca-m`, t)).status).toBe(404)
+    expect(await contaExiste('fam-troca-m')).toBe(1)
+    expect(await noGrupo('fam-troca-m')).toBe(0)
+    // Nem o teto antigo vale: o menor não está mais no grupo de ninguém.
+    await subs.upsert('fam-troca-m', { plan: 'premium', status: 'active' })
+    expect((await quota.reservarSegundosDeStt('fam-troca-m', 1200)).cabe).toBe(true)
+  })
+
+  it('o teto de quem saiu do grupo pelo vínculo trocado deixa de valer já na reserva (sem passar pelas rotas)', async () => {
+    const t = await responsavelComFamilia('fam-velho2')
+    await menorVinculado('fam-troca2-m', 'fam-velho2')
+    expect((await incluir(t, 'fam-troca2-m', { tetoNuvemMin: 0 })).status).toBe(201)
+    await subs.upsert('fam-troca2-m', { plan: 'premium', status: 'active' })
+    expect((await quota.reservarSegundosDeStt('fam-troca2-m', 1)).cabe).toBe(false)
+    const { token } = await vinculos.convidar('fam-troca2-m', 'novo2@exemplo.com')
+    await vinculos.aceitar(token, { responsavelUserId: 'fam-novo2', nomeDoResponsavel: 'Novo', consentimento: null })
+    expect((await quota.reservarSegundosDeStt('fam-troca2-m', 60)).cabe).toBe(true)
+    expect(await noGrupo('fam-troca2-m')).toBe(0)
+  })
+})
+
+describe('o relato do dia só grava com a Família em vigor', () => {
+  it('o responsável perdeu o plano Família: o relato do menor é 204 e nada é gravado (o grupo fica)', async () => {
+    const t = await responsavelComFamilia('fam-sem-plano-agora')
+    await menorVinculado('fam-sem-plano-m', 'fam-sem-plano-agora')
+    expect((await incluir(t, 'fam-sem-plano-m')).status).toBe(201)
+    await subs.upsert('fam-sem-plano-agora', { plan: 'free', status: 'canceled', currentPeriodEnd: Date.now() - 1000 })
+    const tm = await s.token('fam-sem-plano-m')
+    const hoje = await quota.janelaDoDia('fam-sem-plano-m')
+    expect((await s.post(`${F}/relato-do-dia`, { dia: hoje, aoVivoMin: 5, revisoes: 1, metas: 0 }, tm)).status).toBe(
+      204,
+    )
+    const n = await client.execute(
+      `SELECT count(*)::int AS n FROM familia_atividade_dia WHERE user_id = 'fam-sem-plano-m'`,
+    )
+    expect(n.rows[0].n).toBe(0)
+    const g = await client.execute(
+      `SELECT count(*)::int AS n FROM familia_membros WHERE membro_user_id = 'fam-sem-plano-m'`,
+    )
+    expect(g.rows[0].n).toBe(1)
+  })
+})
+
+describe('o teto do dia do menor vale em todo caminho de STT', () => {
+  it('ao vivo: para no teto, num contador do dia compartilhado com os trechos, que o resumo do responsável lê', async () => {
+    const t = await responsavelComFamilia('fam-aovivo')
+    await menorVinculado('fam-aovivo-m', 'fam-aovivo')
+    expect((await incluir(t, 'fam-aovivo-m')).status).toBe(201) // 30 min
+    await subs.upsert('fam-aovivo-m', { plan: 'aovivo', status: 'active' })
+    const a = await quota.reservarSegundosDeStt('fam-aovivo-m', 1200, 'plano', 'aovivo')
+    expect(a.cabe).toBe(true)
+    // Os trechos dividem o MESMO dia: 10 min de trechos fecham os 30.
+    expect((await quota.reservarSegundosDeStt('fam-aovivo-m', 600)).cabe).toBe(true)
+    expect(await quota.reservarSegundosDeStt('fam-aovivo-m', 1, 'plano', 'aovivo')).toMatchObject({
+      cabe: false,
+      recusa: 'dia',
+    })
+    const grupo = await (await s.get(F, t)).json()
+    expect(grupo.menores[0]).toMatchObject({ menorId: 'fam-aovivo-m', nuvemHojeMin: 30, nuvemRestanteHojeMin: 0 })
+    // O estorno do ao vivo devolve o dia também.
+    if (a.cabe) await quota.estornarSegundosDeStt('fam-aovivo-m', 1200, 'plano', a.dia, 'aovivo')
+    expect((await quota.reservarSegundosDeStt('fam-aovivo-m', 600, 'plano', 'aovivo')).cabe).toBe(true)
+  })
+
+  it('ao vivo com teto 0: recusa direto, sem contar nada', async () => {
+    const t = await responsavelComFamilia('fam-aovivo0')
+    await menorVinculado('fam-aovivo0-m', 'fam-aovivo0')
+    expect((await incluir(t, 'fam-aovivo0-m', { tetoNuvemMin: 0 })).status).toBe(201)
+    await subs.upsert('fam-aovivo0-m', { plan: 'aovivo', status: 'active' })
+    expect(await quota.reservarSegundosDeStt('fam-aovivo0-m', 1, 'plano', 'aovivo')).toMatchObject({
+      cabe: false,
+      recusa: 'dia',
+    })
+    const { rows } = await client.execute(
+      `SELECT count(*)::int AS n FROM usage_counters WHERE user_id = 'fam-aovivo0-m'`,
+    )
+    expect(rows[0].n).toBe(0)
+  })
+
+  it('alívio (Grátis no aparelho fraco): também para no teto do menor', async () => {
+    const t = await responsavelComFamilia('fam-alivio')
+    await menorVinculado('fam-alivio-m', 'fam-alivio')
+    expect((await incluir(t, 'fam-alivio-m', { tetoNuvemMin: 10 })).status).toBe(201)
+    expect((await quota.reservarSegundosDeStt('fam-alivio-m', 600, 'alivio')).cabe).toBe(true)
+    expect(await quota.reservarSegundosDeStt('fam-alivio-m', 1, 'alivio')).toMatchObject({ cabe: false, recusa: 'dia' })
+  })
+
+  it('fora da Família, o ao vivo não toca o contador do dia (como antes)', async () => {
+    await s.tokenAdulto('fam-aovivo-solto')
+    await subs.upsert('fam-aovivo-solto', { plan: 'aovivo', status: 'active' })
+    expect(await quota.reservarSegundosDeStt('fam-aovivo-solto', 3600, 'plano', 'aovivo')).toEqual({
+      cabe: true,
+      dia: null,
+    })
   })
 })

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import type { FatosDasFerramentas } from '../../../core/leitura/ferramentasDeIa';
-import { definicaoDoPlano, FLAG_IA_DE_ESTUDO, FLAG_PARCEIRO_DE_LEITURA } from '../../../core/planos';
+import { FLAG_IA_DE_ESTUDO, FLAG_PARCEIRO_DE_LEITURA, quotasQueNaoMudam } from '../../../core/planos';
 import { getEntitlements, onPlanChange } from '../../../lib/entitlements';
 import { useFlag } from '../../../lib/flags';
 import { aoMudarIdentidade, estadoDeIdentidade } from '../../../lib/identidade';
@@ -33,7 +33,7 @@ export function useFatosDasFerramentas(cotaEsgotada: FatosDasFerramentas['cotaEs
 
   const e = getEntitlements();
   /* O cliente sabe o PLANO; as cotas dele moram na matriz (`planos.ts`). Sem conta (`anonimo`) vale o convidado. */
-  const quotas = definicaoDoPlano(e.plan === 'anonimo' ? 'convidado' : e.plan).quotas;
+  const quotas = quotasQueNaoMudam(e.plan === 'anonimo' ? 'convidado' : e.plan);
   const identidade = estadoDeIdentidade();
   return {
     iaDeEstudoLigada,

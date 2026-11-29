@@ -1,0 +1,20 @@
+id: matriz-explicita
+language: TypeScript
+severity: error
+message: >-
+  Função de dinheiro/cota da matriz de planos chamada SEM a versão da matriz. O preço que o webhook casa,
+  os valores cobráveis e as cotas dependem da versão (`'atual' | 'v5'`): no checkout ela é a flag avaliada
+  para o pedido, no webhook a gravada no checkout (`matriz_da_cobranca`), nas cotas a do plano concedido.
+  Nada de matriz global (revisão de segurança de 28/11/2026; design.md da change `economia-de-uso`).
+files:
+  - 'server/**/*.ts'
+  - 'src/**/*.ts'
+  - 'src/**/*.tsx'
+  - 'server.ts'
+rule:
+  any:
+    - pattern: planoPeloPagamento($A)
+    - pattern: valoresCobraveis($A)
+    - pattern: planosEmBreve($A)
+    - pattern: definicaoDoPlano($A)
+    - pattern: planoPagoMaisBarato()

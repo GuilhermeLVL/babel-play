@@ -42,6 +42,7 @@ import {
   planoDeEntrada,
   planosAVenda,
   planosEmBreve,
+  versaoPelaFlag,
 } from '../../core/planos';
 import { FLAG_VOZ_NATURAL } from '../../core/vozNatural';
 import { ID_DO_PARAKEET } from '../../gateway/adapters/parakeetModelo';
@@ -311,7 +312,7 @@ export default function Planos({ onEntrar }: { onEntrar?: () => void } = {}) {
      Pro, com a Família numa linha. Fechada, é a tela de hoje. O Pro e a Família ficam "em breve". */
   const modoV4 = aVenda.includes('plus');
   const modoV5 = modoV4 && vendaV5;
-  const emBreve: readonly PlanoDaTela[] = planosEmBreve(aVenda);
+  const emBreve: readonly PlanoDaTela[] = planosEmBreve(aVenda, versaoPelaFlag(vendaV5));
   /* O plano do teste: o que o servidor diz (o gravado, ou o que daria agora); sem ele, o de entrada. */
   const planoDoTesteTela: PlanoPago =
     status?.teste?.plano ??

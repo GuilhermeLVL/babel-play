@@ -30,7 +30,12 @@ vi.mock('../../server/lib/entitlements', async (original) => {
   return {
     ...real,
     getEntitlements: (plano: Parameters<typeof real.getEntitlements>[0]) => {
-      const e = real.getEntitlements(plano)
+      const e = real.getEntitlements(plano, 'atual')
+      return forja.semNuance ? { ...e, traducaoNuance: false } : e
+    },
+    /* A rota de alternativas lê pelo usuário (`getEntitlementsForUser`, com a versão da matriz do plano). */
+    getEntitlementsForUser: async (userId: Parameters<typeof real.getEntitlementsForUser>[0]) => {
+      const e = await real.getEntitlementsForUser(userId)
       return forja.semNuance ? { ...e, traducaoNuance: false } : e
     },
   }

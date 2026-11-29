@@ -15,7 +15,7 @@
 import type { Request, Response } from 'express'
 
 import { type EntradaDoGlossario, glossarioRepo } from '../db/repositories/glossario'
-import { getEntitlements, getPlanForUser } from '../lib/entitlements'
+import { getEntitlementsForUser } from '../lib/entitlements'
 import { erroDeRota } from '../lib/erroDeRota'
 import { responderErro } from '../lib/respostaDeErro'
 import { idParamSchema } from '../validation'
@@ -42,7 +42,7 @@ export async function gravarNoGlossario(req: Request, res: Response): Promise<vo
   /* FAIL-CLOSED como o `/mt`: erro ao ler o plano é 502, nunca uma gravação que passou direto. */
   let nuance: boolean
   try {
-    nuance = getEntitlements(await getPlanForUser(req.userId)).traducaoNuance === true
+    nuance = (await getEntitlementsForUser(req.userId)).traducaoNuance === true
   } catch (err) {
     res.status(502).json({ error: `falha ao checar o plano: ${erroDeRota(err, { event: 'glossario_erro' })}` })
     return

@@ -24,8 +24,10 @@ import { vinculosRepo } from '../db/repositories/vinculos'
 import { emailDaRequisicao } from '../lib/auth'
 import { asUserId } from '../lib/authContext'
 import { textoParaFaixa, VERSAO_DO_CONSENTIMENTO } from '../lib/consentimentoDoResponsavel'
+import { getPlanForUser } from '../lib/entitlements'
 import { erroDeRota } from '../lib/erroDeRota'
 import { menoresDoGrupo, MENSAGENS_DA_FAMILIA, podeGerirFamilia, resumoDaSemana } from '../lib/familia'
+import { membroVigente, responsavelVigente } from '../lib/familiaTeto'
 import { flagLigada } from '../lib/flags'
 import { ehAdultoDeclarado, faixaEtaria } from '../lib/idade'
 import { log } from '../lib/logger'
@@ -169,6 +171,10 @@ responsavelRouter.post('/aceitar', async (req, res) => {
       responderErro(res, 410, 'este convite acabou de ser usado ou expirou', 'convite_usado')
       return
     }
+    /* O VÍNCULO MUDOU DE MÃOS: se o menor estava na Família de OUTRO responsável, sai dela agora (a linha e as contagens). O
+       responsável antigo perde a autoridade na hora, não na próxima leitura. */
+    const noGrupo = await familiaRepo.doMembro(menorId)
+    if (noGrupo && noGrupo.userId !== req.userId) await familiaRepo.remover(asUserId(noGrupo.userId), menorId)
     log('info', { event: 'responsavel_vinculado', requestId: req.requestId })
     res.json({ ok: true, nomeDoMenor: menor?.displayName ?? null, menorId })
   } catch (err) {
@@ -202,7 +208,8 @@ responsavelRouter.get('/vinculados', async (req, res) => {
  * O responsável com o plano Família monta o grupo (até 5 pessoas contando ele), define o teto diário de nuvem de cada
  * menor (padrão 30 min), lê o resumo semanal AGREGADO e pode apagar tudo de um menor com um toque. Todas as rotas passam
  * por `podeGerirFamilia` (flag, adulto declarado e plano Família) e só mexem em menores cujo VÍNCULO o responsável
- * aceitou: a posse é conferida em cada uma (`vinculosRepo.ehResponsavelDe`), nunca pelo id que vem no corpo ou na URL.
+ * aceitou: a posse é conferida em cada uma (`responsavelVigente`/`membroVigente`: ainda menor E vínculo aceito ATUAL dele),
+ * nunca pelo id que vem no corpo ou na URL.
  * O relato do dia é do APARELHO DO MENOR e vem por `POST /familia/relato-do-dia`.
  */
 
@@ -237,7 +244,10 @@ async function menorDoGrupoOuErro(
     return null
   }
   const menor = asUserId(id.data)
-  if (!(await vinculosRepo.ehResponsavelDe(req.userId, menor)) || !(await familiaRepo.doGrupo(req.userId, menor))) {
+  /* A AUTORIDADE É RECONFERIDA EM CADA AÇÃO (revisão de segurança de 28/11/2026): a linha do grupo existe E o alvo ainda é menor
+     E o vínculo aceito ATUAL dele é deste responsável (`membroVigente`, que apaga a linha de quem fez 18 ou trocou de
+     responsável). */
+  if (!(await membroVigente(await familiaRepo.doGrupo(req.userId, menor)))) {
     /* Mesma resposta para "não é seu" e "não existe": nada de sondar contas alheias. */
     responderErro(res, 404, MENSAGENS_DA_FAMILIA.naoEstaNoGrupo, 'fora_da_familia')
     return null
@@ -269,10 +279,12 @@ responsavelRouter.post('/familia/menores', async (req, res) => {
   try {
     if (!(await podeGerirFamilia(req, res))) return
     const menor = asUserId(corpo.menorId)
-    if (!(await vinculosRepo.ehResponsavelDe(req.userId, menor))) {
+    if (!(await responsavelVigente(req.userId, menor))) {
       responderErro(res, 403, MENSAGENS_DA_FAMILIA.semVinculo, 'sem_vinculo')
       return
     }
+    /* A linha que sobrou de um responsável ANTIGO (o vínculo mudou de mãos) sai antes: ela não dá mais autoridade a ninguém. */
+    await membroVigente(await familiaRepo.doMembro(menor))
     const r = await familiaRepo.incluir(req.userId, menor, corpo.tetoNuvemMin ?? FAMILIA.tetoPadraoMin)
     if (r === 'grupo_cheio') {
       responderErro(res, 409, MENSAGENS_DA_FAMILIA.grupoCheio, 'grupo_cheio')
@@ -394,7 +406,10 @@ responsavelRouter.post('/familia/relato-do-dia', async (req, res) => {
       responderErro(res, 404, MENSAGENS_DA_FAMILIA.indisponivel, 'familia_indisponivel')
       return
     }
-    if (!(await familiaRepo.doMembro(req.userId))) {
+    /* Só grava enquanto o grupo tem finalidade: o menor ainda é do responsável (`membroVigente`) E o responsável ainda tem o
+       plano Família em vigor. Plano cancelado ou vencido: nada é gravado (LGPD, necessidade), mas o grupo não é desfeito. */
+    const linha = await membroVigente(await familiaRepo.doMembro(req.userId))
+    if (!linha || (await getPlanForUser(asUserId(linha.userId))) !== 'familia') {
       res.status(204).end()
       return
     }

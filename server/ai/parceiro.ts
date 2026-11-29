@@ -52,7 +52,7 @@ async function atender(req: Request, res: Response, rastro: RastroDeIa): Promise
   let emTeste: boolean
   try {
     const resolvido = await resolverPlano(req.userId)
-    entitlements = getEntitlements(resolvido.plano)
+    entitlements = getEntitlements(resolvido.plano, resolvido.matriz)
     emTeste = resolvido.teste !== null
   } catch (err) {
     res

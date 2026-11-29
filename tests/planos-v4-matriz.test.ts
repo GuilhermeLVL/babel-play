@@ -35,21 +35,21 @@ describe('(a) os 6 valores cobráveis da v4 identificam o plano', () => {
   ]
   it.each(casos)('%s: mensal e anual', (plano, mensal, anual) => {
     expect(PLAN_MATRIX[plano]).toMatchObject({ precoMensalBrl: mensal, precoAnualBrl: anual })
-    expect(planoPeloPagamento(mensal)).toEqual({ plano, ciclo: 'mensal' })
-    expect(planoPeloPagamento(anual)).toEqual({ plano, ciclo: 'anual' })
+    expect(planoPeloPagamento(mensal, 'atual')).toEqual({ plano, ciclo: 'mensal' })
+    expect(planoPeloPagamento(anual, 'atual')).toEqual({ plano, ciclo: 'anual' })
   })
 
   it('o anual é 10 mensalidades e as parcelas do 12x também identificam', () => {
     for (const [plano, mensal, anual] of casos) {
       expect(anual).toBeCloseTo(mensal * 10, 5)
-      const parcelas = valoresCobraveis(plano).filter((v) => v.parcelas === PARCELAS_DO_ANUAL)
+      const parcelas = valoresCobraveis(plano, 'atual').filter((v) => v.parcelas === PARCELAS_DO_ANUAL)
       expect(parcelas).toHaveLength(2)
     }
     // Família e Pro não têm parcela em comum com ninguém.
-    expect(planoPeloPagamento(20.75, { parcelas: 12 })).toEqual({ plano: 'familia', ciclo: 'anual' })
-    expect(planoPeloPagamento(29.08, { parcelas: 12 })).toEqual({ plano: 'pro4', ciclo: 'anual' })
-    expect(planoPeloPagamento(29.12, { parcelas: 12 })).toEqual({ plano: 'pro4', ciclo: 'anual' })
-    expect(planoPeloPagamento(12.41, { parcelas: 12 })).toEqual({ plano: 'plus', ciclo: 'anual' })
+    expect(planoPeloPagamento(20.75, 'atual', { parcelas: 12 })).toEqual({ plano: 'familia', ciclo: 'anual' })
+    expect(planoPeloPagamento(29.08, 'atual', { parcelas: 12 })).toEqual({ plano: 'pro4', ciclo: 'anual' })
+    expect(planoPeloPagamento(29.12, 'atual', { parcelas: 12 })).toEqual({ plano: 'pro4', ciclo: 'anual' })
+    expect(planoPeloPagamento(12.41, 'atual', { parcelas: 12 })).toEqual({ plano: 'plus', ciclo: 'anual' })
   })
 
   it('o id é `pro4`, nunca `pro` (alias legado do Premium)', () => {
@@ -82,7 +82,7 @@ describe('(b) planosAVenda com a v4', () => {
   it('o plano encerrado continua sendo plano válido (quem já o tem o mantém)', () => {
     for (const p of ['essencial', 'premium', 'aovivo'] as const) {
       expect(PLAN_MATRIX[p].encerradoPor).toEqual([FLAG_VENDA_PLANOS_V4])
-      expect(planoPeloPagamento(PLAN_MATRIX[p].precoMensalBrl as number)?.plano).toBe(p)
+      expect(planoPeloPagamento(PLAN_MATRIX[p].precoMensalBrl as number, 'atual')?.plano).toBe(p)
     }
     expect(PLAN_MATRIX.plus.encerradoPor).toBeUndefined()
   })
@@ -90,29 +90,35 @@ describe('(b) planosAVenda com a v4', () => {
 
 describe('(c) a parcela 12,49 é de dois planos', () => {
   it('sem preferido é ambígua (null); com preferido, vai para o preferido', () => {
-    expect(planoPeloPagamento(12.49, { parcelas: 12 })).toBeNull()
-    expect(planoPeloPagamento(12.49, { parcelas: 12, preferido: null })).toBeNull()
-    expect(planoPeloPagamento(12.49, { parcelas: 12, preferido: 'plus' })).toEqual({ plano: 'plus', ciclo: 'anual' })
-    expect(planoPeloPagamento(12.49, { parcelas: 12, preferido: 'premium' })).toEqual({
+    expect(planoPeloPagamento(12.49, 'atual', { parcelas: 12 })).toBeNull()
+    expect(planoPeloPagamento(12.49, 'atual', { parcelas: 12, preferido: null })).toBeNull()
+    expect(planoPeloPagamento(12.49, 'atual', { parcelas: 12, preferido: 'plus' })).toEqual({
+      plano: 'plus',
+      ciclo: 'anual',
+    })
+    expect(planoPeloPagamento(12.49, 'atual', { parcelas: 12, preferido: 'premium' })).toEqual({
       plano: 'premium',
       ciclo: 'anual',
     })
   })
 
   it('preferido que NÃO está entre os candidatos não decide: ambíguo continua null', () => {
-    expect(planoPeloPagamento(12.49, { parcelas: 12, preferido: 'familia' })).toBeNull()
-    expect(planoPeloPagamento(12.49, { parcelas: 12, preferido: 'essencial' })).toBeNull()
+    expect(planoPeloPagamento(12.49, 'atual', { parcelas: 12, preferido: 'familia' })).toBeNull()
+    expect(planoPeloPagamento(12.49, 'atual', { parcelas: 12, preferido: 'essencial' })).toBeNull()
   })
 
   it('valor de um plano só ignora o preferido (o dinheiro decide, não a intenção)', () => {
-    expect(planoPeloPagamento(14.9, { preferido: 'premium' })).toEqual({ plano: 'plus', ciclo: 'mensal' })
-    expect(planoPeloPagamento(12.51, { parcelas: 12, preferido: 'plus' })).toEqual({ plano: 'premium', ciclo: 'anual' })
+    expect(planoPeloPagamento(14.9, 'atual', { preferido: 'premium' })).toEqual({ plano: 'plus', ciclo: 'mensal' })
+    expect(planoPeloPagamento(12.51, 'atual', { parcelas: 12, preferido: 'plus' })).toEqual({
+      plano: 'premium',
+      ciclo: 'anual',
+    })
   })
 })
 
 describe('(d) nenhuma colisão de valor além da conhecida', () => {
   it('TODOS os valores cobráveis de todos os planos pagos: só a parcela 12,49 de Plus × Premium repete', () => {
-    const todos = PLANOS_PAGOS.flatMap((p) => valoresCobraveis(p))
+    const todos = PLANOS_PAGOS.flatMap((p) => valoresCobraveis(p, 'atual'))
     // 6 mensalidades (essencial, premium, aovivo, plus, familia, pro4) + 5 anuais × 3 (ano, parcela, última).
     expect(todos).toHaveLength(6 + 5 * 3)
     const porCentavos = new Map<number, string[]>()
@@ -130,8 +136,11 @@ describe('(d) nenhuma colisão de valor além da conhecida', () => {
 
   it('cada valor cobrável identifica o plano e o ciclo dele (com o plano como preferido)', () => {
     for (const p of PLANOS_PAGOS) {
-      for (const v of valoresCobraveis(p)) {
-        expect(planoPeloPagamento(v.valor, { parcelas: v.parcelas, preferido: p }), `${v.oQue} do ${p}`).toEqual({
+      for (const v of valoresCobraveis(p, 'atual')) {
+        expect(
+          planoPeloPagamento(v.valor, 'atual', { parcelas: v.parcelas, preferido: p }),
+          `${v.oQue} do ${p}`,
+        ).toEqual({
           plano: p,
           ciclo: v.ciclo,
         })

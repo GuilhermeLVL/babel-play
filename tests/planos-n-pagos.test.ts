@@ -97,7 +97,7 @@ describe('os planos pagos saem da matriz', () => {
 
   it('o mais barato é o de menor mensalidade', () => {
     const menor = Math.min(...PLANOS_PAGOS.map((p) => PLAN_MATRIX[p].precoMensalBrl as number))
-    expect(PLAN_MATRIX[planoPagoMaisBarato()].precoMensalBrl).toBe(menor)
+    expect(PLAN_MATRIX[planoPagoMaisBarato('atual')].precoMensalBrl).toBe(menor)
   })
 })
 

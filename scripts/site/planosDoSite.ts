@@ -26,7 +26,9 @@ import {
 import {
   DIAS_DO_TESTE_PREMIUM,
   FLAG_IA_DE_ESTUDO,
+  FLAG_VENDA_PLANOS_V5,
   FRANQUIA_DO_TESTE,
+  matrizDe,
   PLAN_MATRIX,
   type PlanoPago,
   armazenamentoEmTexto,
@@ -35,6 +37,7 @@ import {
   planoDoTeste,
   planosAVenda,
   planosEmBreve,
+  versaoPelaFlag,
 } from '../../src/core/planos';
 import { escaparHtml } from './markdown';
 
@@ -127,11 +130,14 @@ export function planosDoSite(flags: Set<string>, anualAVenda = false): PlanosDoS
   const aVenda = planosAVenda(ligada);
   const teste = planoDoTeste(ligada);
   const v4 = aVenda.includes('plus');
+  /* A matriz que as flags do build escolhem (nunca a vitrine global do navegador). */
+  const versao = versaoPelaFlag(ligada(FLAG_VENDA_PLANOS_V5));
+  const m = matrizDe(versao);
   return {
     anualAVenda,
     aVenda: aVenda.map((id) => {
-      const { rotulo, precoMensalBrl } = PLAN_MATRIX[id];
-      const precoAnualBrl = anualAVenda ? PLAN_MATRIX[id].precoAnualBrl : null;
+      const { rotulo, precoMensalBrl } = m[id];
+      const precoAnualBrl = anualAVenda ? m[id].precoAnualBrl : null;
       const mensal = precoMensalBrl as number;
       return {
         id,
@@ -142,13 +148,13 @@ export function planosDoSite(flags: Set<string>, anualAVenda = false): PlanosDoS
         quem:
           id === 'plus'
             ? PARA_QUEM_DA_V4.plus
-            : PLAN_MATRIX[id].entitlements.managedCloudStt
+            : m[id].entitlements.managedCloudStt
               ? 'Tudo do Grátis, com a nuvem junto.'
               : '',
         beneficios: beneficios(id, flags),
       };
     }),
-    emBreve: planosEmBreve(aVenda)
+    emBreve: planosEmBreve(aVenda, versao)
       .filter((id): id is 'familia' | 'pro4' => id === 'familia' || id === 'pro4')
       .map((id) => ({
         rotulo: PLAN_MATRIX[id].rotulo,

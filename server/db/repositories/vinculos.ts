@@ -174,22 +174,14 @@ export const vinculosRepo = {
     return rows[0] ?? null
   },
 
-  /** O responsável `resp` está vinculado (aceito, vivo) ao menor `menor`? */
+  /**
+   * O responsável `resp` é o do vínculo aceito ATUAL do menor (o mais recente, `aceitoDoMenor`)? Revisão de segurança de 28/11/2026:
+   * antes bastava QUALQUER vínculo aceito e não revogado, e quem teve o vínculo substituído por um convite mais novo aceito por
+   * outra pessoa continuava com autoridade sobre o menor. Quem também precisa de "ainda é menor" usa `responsavelVigente`
+   * (`server/lib/familiaTeto.ts`).
+   */
   async ehResponsavelDe(resp: UserId, menor: UserId): Promise<boolean> {
-    const rows = await db
-      .select({ id: vinculosDeResponsavel.id })
-      .from(vinculosDeResponsavel)
-      .where(
-        and(
-          eq(vinculosDeResponsavel.userId, menor),
-          eq(vinculosDeResponsavel.responsavelUserId, resp),
-          isNotNull(vinculosDeResponsavel.usadoEm),
-          isNull(vinculosDeResponsavel.revogadoEm),
-          isNull(vinculosDeResponsavel.deletedAt),
-        ),
-      )
-      .limit(1)
-    return rows.length > 0
+    return (await this.aceitoDoMenor(menor))?.responsavelUserId === resp
   },
 
   /** Os menores vinculados a este responsável — só o que a tela dele mostra. */

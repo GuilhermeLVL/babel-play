@@ -54,8 +54,9 @@
 
 - [x] 2.1 Matriz v5 (D8): `essencial`, `plus` e `familia` com os preços e cotas novos; `pro4` fora de `planosEmBreve`. Verificar:
       `tests/planos-v5-matriz.test.ts` com a tabela D8 campo a campo. (`DEFINICOES_LEGADAS` saiu junto com a garantia: ver 2.2.)
-      Feito (28/11): `MATRIZ_V5` em `planos.ts` e `PLAN_MATRIX` lendo a matriz ativa por `definirMatrizV5` (chave global, ligada pela flag
-      `venda_planos_v5`: servidor em `server/lib/flags.ts`, cliente em `flagsCache.ts`); desligada, campo a campo a de hoje. `planosAVenda`,
+      Feito (28/11): `MATRIZ_V5` em `planos.ts`; desligada, campo a campo a de hoje. **Revisto no mesmo dia (revisão de segurança):** a
+      chave global `definirMatrizV5` saiu; a versão da matriz é por pedido e gravada (`matrizDe(versao)`; design.md, "Regras da matriz por
+      pedido"). O cliente só a usa na vitrine (`definirMatrizDaVitrine`, em `flagsCache.ts`). `planosAVenda`,
       `planoDoTeste`, `planoDeEntrada`, `planoSemAnuncios` e `menorPrecoDeAssinatura` escolhem a matriz pela flag do chamador. Tela de
       planos com Grátis, Essencial, Plus e Família (`Planos.tsx`, `quatroPlanos.ts`). `ia:custo --v5` (custo da nuvem por nível,
       `modeloDeCusto.ts`): margem ≥ 0 nas misturas de 3%, 8% e 15% e em cada plano (`tests/planos-v5-custo.test.ts`). Pendente de decisão:
@@ -65,7 +66,8 @@
 - [x] 2.3 (simplificada) Um valor, um plano: com a v5 ligada, `valoresCobraveis` e `planoPeloPagamento` ignoram o plano que a v5 encerra (Premium, Ao Vivo, Pro),
       então não há colisão de R$ 19,90 nem de R$ 12,49. Verificar: `tests/planos-v5-matriz.test.ts` (nenhum valor de dois planos) e
       `tests/integration/billing-planos-v5.test.ts` (webhook: R$ 19,90 é o Plus mesmo com a intenção do Premium; R$ 14,90 e 9,90 já não pagam plano).
-      O webhook lê a flag antes de casar o valor (`garantirMatrizDePlanos`).
+      O webhook casa o valor na versão da matriz GRAVADA no checkout (`matriz_da_cobranca`, PG 0068), nunca na flag de agora
+      (`tests/integration/matriz-por-pedido.test.ts`).
 - [x] 2.4 Frase do plano montada a partir das flags. Verificar: teste com `voz_natural` e `creditos_de_uso` ligadas e desligadas.
       Feito (28/11): `fraseDoPlanoV5` em `oQueOPlanoTem.ts` (quatro variantes do Plus, duas da Família; a Família não promete teto por
       menor nem resumo semanal, que são da 2.10) e os itens da vitrine; `tests/planos-v5-matriz.test.ts`.

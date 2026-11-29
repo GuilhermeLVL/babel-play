@@ -24,7 +24,7 @@
  * QUEM NÃO TEM: o convidado (sem conta, sem aferição de idade) e qualquer plano com a cota zerada que não seja o
  * Grátis recebem `sem_plano`. O self-host (`null` na matriz) não conta nada.
  */
-import { AMOSTRA_DE_IA, definicaoDoPlano, type PlanoEfetivo } from '../../src/core/planos'
+import { AMOSTRA_DE_IA, type PlanoEfetivo, quotasQueNaoMudam } from '../../src/core/planos'
 import { usageCountersRepo } from '../db/repositories/usageCounters'
 import { asUserId, type UserId } from './authContext'
 import { log } from './logger'
@@ -133,7 +133,7 @@ export async function reservarUsoDeEstudo(
 ): Promise<ResultadoDaReservaDeEstudo> {
   try {
     if (plano === 'free') return await reservarNaAmostra(userId, tipo)
-    const teto = definicaoDoPlano(plano).quotas[QUOTA_DO_TIPO[tipo]]
+    const teto = quotasQueNaoMudam(plano)[QUOTA_DO_TIPO[tipo]]
     if (teto === null)
       return { ok: true, origem: 'plano', restanteNaAmostra: null, metrica: null, janela: null, janelaDoPool: null }
     if (!(teto > 0)) return { ok: false, motivo: 'sem_plano' }
@@ -159,7 +159,7 @@ export async function reservarEscrita(
   plano: PlanoEfetivo,
   emTeste: boolean,
 ): Promise<ResultadoDaReservaDeEstudo> {
-  const teto = definicaoDoPlano(plano).quotas.escritasMes
+  const teto = quotasQueNaoMudam(plano).escritasMes
   if (plano === 'free' || emTeste || (teto !== null && !(teto > 0))) return { ok: false, motivo: 'sem_plano' }
   if (teto === null)
     return { ok: true, origem: 'plano', restanteNaAmostra: null, metrica: null, janela: null, janelaDoPool: null }

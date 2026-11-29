@@ -25,13 +25,15 @@ import {
   FRANQUIA_DO_TESTE,
   type NivelDaNuvem,
   type PlanoEfetivo,
+  quotasQueNaoMudam,
+  type VersaoDaMatriz,
 } from '../../src/core/planos'
 import { usageCountersRepo } from '../db/repositories/usageCounters'
 import type { UserId } from './authContext'
 import { DIAS_DO_PERIODO_ANUAL, DIAS_DO_PERIODO_MENSAL } from './billingEventos'
 import { segundosDeBonusDoAlivio } from './bonusDeNuvemDoPremiado'
 import { memoDoRequest } from './contextoDeConvidado'
-import { getPlanForUser, periodoPagoEmVigor, resolverPlano } from './entitlements'
+import { periodoPagoEmVigor, resolverPlano } from './entitlements'
 import { tetoDoDiaDoMenorEmSegundos } from './familiaTeto'
 import { fusoGravado } from './fusoDoUsuario'
 import { log } from './logger'
@@ -348,10 +350,10 @@ function tetoComEnv(padrao: number | null, envNome: string): number {
 const doTeste = (capDoPlano: number, capDoTeste: number, emTeste: boolean): number =>
   emTeste ? Math.min(capDoPlano, capDoTeste) : capDoPlano
 
-/** O plano E se a conta está no teste — UMA resolução (memorizada por requisição), como `getPlanForUser`. */
-async function planoETeste(userId: UserId): Promise<{ plano: PlanoEfetivo; emTeste: boolean }> {
+/** O plano, se a conta está no teste e a VERSÃO DA MATRIZ do plano concedido — UMA resolução (memorizada por requisição). */
+async function planoETeste(userId: UserId): Promise<{ plano: PlanoEfetivo; emTeste: boolean; matriz: VersaoDaMatriz }> {
   const r = await resolverPlano(userId)
-  return { plano: r.plano, emTeste: r.teste !== null }
+  return { plano: r.plano, emTeste: r.teste !== null, matriz: r.matriz }
 }
 
 /** Env de quota por plano: `PREMIUM_MONTHLY_MANAGED_CALLS`, `FREE_STORAGE_MB`… (geradas da matriz, `config.ts`). */
@@ -375,7 +377,7 @@ const envDoPlano = (plan: PlanoEfetivo, sufixo: string): string => `${plan.toUpp
  */
 export function capForPlan(plan: PlanoEfetivo, emTeste = false): number {
   return doTeste(
-    tetoComEnv(definicaoDoPlano(plan).quotas.chamadasMes, envDoPlano(plan, 'MONTHLY_MANAGED_CALLS')),
+    tetoComEnv(quotasQueNaoMudam(plan).chamadasMes, envDoPlano(plan, 'MONTHLY_MANAGED_CALLS')),
     FRANQUIA_DO_TESTE.chamadasMes,
     emTeste,
   )
@@ -443,9 +445,9 @@ export async function refundManagedCall(userId: UserId, modo: ModoDaCota = 'plan
  * que protege a FATURA como um todo é o orçamento global (`orcamentoDeIa.ts`), que conta os
  * segundos faturados.
  */
-export function capSegundosParaPlano(plan: PlanoEfetivo, emTeste = false): number {
+export function capSegundosParaPlano(plan: PlanoEfetivo, emTeste: boolean, matriz: VersaoDaMatriz): number {
   return doTeste(
-    tetoComEnv(definicaoDoPlano(plan).quotas.sttSegundosMes, envDoPlano(plan, 'MONTHLY_STT_SECONDS')),
+    tetoComEnv(definicaoDoPlano(plan, matriz).quotas.sttSegundosMes, envDoPlano(plan, 'MONTHLY_STT_SECONDS')),
     FRANQUIA_DO_TESTE.sttSegundosMes,
     emTeste,
   )
@@ -456,17 +458,17 @@ export function capSegundosParaPlano(plan: PlanoEfetivo, emTeste = false): numbe
  * não tem o nível, ∞ no selfhost) e `<PLANO>_MONTHLY_STT_LIVE_SECONDS` sobrepõe.
  */
 export function capSegundosAoVivoParaPlano(plan: PlanoEfetivo): number {
-  return tetoComEnv(definicaoDoPlano(plan).quotas.sttAoVivoSegundosMes, envDoPlano(plan, 'MONTHLY_STT_LIVE_SECONDS'))
+  return tetoComEnv(quotasQueNaoMudam(plan).sttAoVivoSegundosMes, envDoPlano(plan, 'MONTHLY_STT_LIVE_SECONDS'))
 }
 
 /** Teto DIÁRIO de segundos de STT (o uso justo). `<PLANO>_DAILY_STT_SECONDS` sobrepõe; ∞ = sem teto no dia. */
 export function capSegundosDoDia(plan: PlanoEfetivo): number {
-  return tetoComEnv(definicaoDoPlano(plan).quotas.sttSegundosDia, envDoPlano(plan, 'DAILY_STT_SECONDS'))
+  return tetoComEnv(quotasQueNaoMudam(plan).sttSegundosDia, envDoPlano(plan, 'DAILY_STT_SECONDS'))
 }
 
 /** Teto DIÁRIO de tokens de LLM (o uso justo). `<PLANO>_DAILY_LLM_TOKENS` sobrepõe; ∞ = sem teto no dia. */
 export function capTokensDoDia(plan: PlanoEfetivo): number {
-  return tetoComEnv(definicaoDoPlano(plan).quotas.tokensDia, envDoPlano(plan, 'DAILY_LLM_TOKENS'))
+  return tetoComEnv(quotasQueNaoMudam(plan).tokensDia, envDoPlano(plan, 'DAILY_LLM_TOKENS'))
 }
 
 /**
@@ -486,8 +488,9 @@ async function reservarNoMesENoDia(
   metricaDia: string,
   capDia: number,
   quantidade: number,
+  janelaDoMes?: string,
 ): Promise<ReservaDaCota> {
-  const janela = await janelaDaCota(userId)
+  const janela = janelaDoMes ?? (await janelaDaCota(userId))
   if (!(await usageCountersRepo.reserve(userId, metricaMes, janela, capMes, quantidade))) {
     return { cabe: false, recusa: 'mes' }
   }
@@ -532,36 +535,42 @@ export async function reservarSegundosDeStt(
   nivel: NivelDaNuvem = 'trechos',
 ): Promise<ReservaDaCota> {
   try {
+    /* O TETO DO DIA DO MENOR DA FAMÍLIA (padrão 30 min; `familiaTeto.ts`) vale em TODO caminho de STT — trechos, ao vivo e
+       alívio —, num contador do dia COMPARTILHADO pelos níveis (`METRIC_STT_SEGUNDOS_DIA`, o mesmo que o resumo do
+       responsável lê em `nuvemHojeMin`). Teto 0 recusa sem tocar em contador nenhum. Quem não está num grupo recebe
+       `Infinity` e nada muda. (Revisão de segurança de 28/11: o ramo ao vivo não aplicava o teto.) */
+    const tetoDoMenor = await tetoDoDiaDoMenorEmSegundos(userId)
+    if (tetoDoMenor <= 0) return { cabe: false, recusa: 'dia' }
     if (nivel === 'aovivo') {
       if (modo === 'alivio') return { cabe: false, recusa: 'mes' }
-      const cabe = await usageCountersRepo.reserve(
+      const { plano } = await planoETeste(userId)
+      return await reservarNoMesENoDiaDoMenor(
         userId,
         METRIC_STT_AO_VIVO_SEGUNDOS,
         await janelaDaCota(userId),
-        capSegundosAoVivoParaPlano(await getPlanForUser(userId)),
+        capSegundosAoVivoParaPlano(plano),
+        tetoDoMenor,
         segundos,
       )
-      return cabe ? { cabe: true, dia: null } : { cabe: false, recusa: 'mes' }
     }
     if (modo === 'alivio') {
       /* A franquia do mês mais os 30 min de cada anúncio premiado `nuvem-30` concluído no mês. */
-      const cabe = await usageCountersRepo.reserve(
+      return await reservarNoMesENoDiaDoMenor(
         userId,
         METRICA.segundos.alivio,
         currentWindow(),
         FRANQUIA_DE_ALIVIO.sttSegundosMes + (await segundosDeBonusDoAlivio(userId)),
+        tetoDoMenor,
         segundos,
       )
-      return cabe ? { cabe: true, dia: null } : { cabe: false, recusa: 'mes' }
     }
-    const { plano, emTeste } = await planoETeste(userId)
-    /* O MENOR DA FAMÍLIA tem o teto diário que o responsável definiu (padrão 30 min; `familiaTeto.ts`), por cima do uso
-       justo do plano: vale o menor dos dois. Quem não está num grupo recebe `Infinity` e nada muda. */
-    const capDia = Math.min(capSegundosDoDia(plano), await tetoDoDiaDoMenorEmSegundos(userId))
+    const { plano, emTeste, matriz } = await planoETeste(userId)
+    /* Nos trechos o dia já é contado (o uso justo do plano): vale o menor entre ele e o teto do menor. */
+    const capDia = Math.min(capSegundosDoDia(plano), tetoDoMenor)
     return await reservarNoMesENoDia(
       userId,
       METRIC_STT_SEGUNDOS,
-      capSegundosParaPlano(plano, emTeste),
+      capSegundosParaPlano(plano, emTeste, matriz),
       METRIC_STT_SEGUNDOS_DIA,
       capDia,
       segundos,
@@ -569,6 +578,26 @@ export async function reservarSegundosDeStt(
   } catch (err) {
     falharFechado('quota_seconds_failed_closed', err)
   }
+}
+
+/**
+ * O MÊS DO NÍVEL (ao vivo, ou a franquia do alívio) e, SÓ PARA O MENOR DA FAMÍLIA, o dia compartilhado: a reserva do mês e
+ * depois a do teto do dia do menor no `METRIC_STT_SEGUNDOS_DIA`. Fora da Família (`tetoDoMenor` infinito) o dia não é tocado,
+ * como antes. Se o dia recusa ou cai, o mês volta (`reservarNoMesENoDia`).
+ */
+async function reservarNoMesENoDiaDoMenor(
+  userId: UserId,
+  metricaMes: string,
+  janelaMes: string,
+  capMes: number,
+  tetoDoMenor: number,
+  segundos: number,
+): Promise<ReservaDaCota> {
+  if (!Number.isFinite(tetoDoMenor)) {
+    const cabe = await usageCountersRepo.reserve(userId, metricaMes, janelaMes, capMes, segundos)
+    return cabe ? { cabe: true, dia: null } : { cabe: false, recusa: 'mes' }
+  }
+  return reservarNoMesENoDia(userId, metricaMes, capMes, METRIC_STT_SEGUNDOS_DIA, tetoDoMenor, segundos, janelaMes)
 }
 
 /**
@@ -587,11 +616,14 @@ export async function estornarSegundosDeStt(
     if (nivel === 'aovivo') {
       if (modo === 'plano') {
         await usageCountersRepo.refund(userId, METRIC_STT_AO_VIVO_SEGUNDOS, await janelaDaCota(userId), segundos)
+        /* O dia compartilhado do menor da Família, quando a reserva caiu nele. */
+        if (dia) await usageCountersRepo.refund(userId, METRIC_STT_SEGUNDOS_DIA, dia, segundos)
       }
       return
     }
     await usageCountersRepo.refund(userId, METRICA.segundos[modo], await janelaDoModo(userId, modo), segundos)
-    if (dia && modo === 'plano') await usageCountersRepo.refund(userId, METRIC_STT_SEGUNDOS_DIA, dia, segundos)
+    /* O dia: o uso justo do plano, ou (no alívio) o dia compartilhado do menor da Família, quando a reserva caiu nele. */
+    if (dia) await usageCountersRepo.refund(userId, METRIC_STT_SEGUNDOS_DIA, dia, segundos)
   } catch (err) {
     log('warn', { event: 'quota_seconds_refund_failed', error: String(err).slice(0, 120) })
   }
@@ -606,7 +638,7 @@ export async function estornarSegundosDeStt(
  */
 export function capTokensParaPlano(plan: PlanoEfetivo, emTeste = false): number {
   return doTeste(
-    tetoComEnv(definicaoDoPlano(plan).quotas.tokensMes, envDoPlano(plan, 'MONTHLY_LLM_TOKENS')),
+    tetoComEnv(quotasQueNaoMudam(plan).tokensMes, envDoPlano(plan, 'MONTHLY_LLM_TOKENS')),
     FRANQUIA_DO_TESTE.tokensMes,
     emTeste,
   )
@@ -686,9 +718,9 @@ export async function acertarTokensDeLlm(
 }
 
 /** Teto MENSAL de caracteres da voz natural. `<PLANO>_MONTHLY_TTS_CHARS` sobrepõe; ∞ = sem teto. */
-export function capCaracteresDeVozParaPlano(plan: PlanoEfetivo, emTeste = false): number {
+export function capCaracteresDeVozParaPlano(plan: PlanoEfetivo, emTeste: boolean, matriz: VersaoDaMatriz): number {
   return doTeste(
-    tetoComEnv(definicaoDoPlano(plan).quotas.vozCaracteresMes, envDoPlano(plan, 'MONTHLY_TTS_CHARS')),
+    tetoComEnv(definicaoDoPlano(plan, matriz).quotas.vozCaracteresMes, envDoPlano(plan, 'MONTHLY_TTS_CHARS')),
     FRANQUIA_DO_TESTE.vozCaracteresMes,
     emTeste,
   )
@@ -696,7 +728,7 @@ export function capCaracteresDeVozParaPlano(plan: PlanoEfetivo, emTeste = false)
 
 /** Teto DIÁRIO (o uso justo) de caracteres da voz natural. `<PLANO>_DAILY_TTS_CHARS` sobrepõe; ∞ = sem teto no dia. */
 export function capCaracteresDeVozDoDia(plan: PlanoEfetivo): number {
-  return tetoComEnv(definicaoDoPlano(plan).quotas.vozCaracteresDia, envDoPlano(plan, 'DAILY_TTS_CHARS'))
+  return tetoComEnv(quotasQueNaoMudam(plan).vozCaracteresDia, envDoPlano(plan, 'DAILY_TTS_CHARS'))
 }
 
 /**
@@ -707,11 +739,11 @@ export function capCaracteresDeVozDoDia(plan: PlanoEfetivo): number {
 export async function reservarCaracteresDeVoz(userId: UserId, caracteres: number): Promise<ReservaDaCota> {
   const quantidade = Math.max(1, Math.round(caracteres))
   try {
-    const { plano, emTeste } = await planoETeste(userId)
+    const { plano, emTeste, matriz } = await planoETeste(userId)
     return await reservarNoMesENoDia(
       userId,
       METRIC_TTS_CARACTERES,
-      capCaracteresDeVozParaPlano(plano, emTeste),
+      capCaracteresDeVozParaPlano(plano, emTeste, matriz),
       METRIC_TTS_CARACTERES_DIA,
       capCaracteresDeVozDoDia(plano),
       quantidade,

@@ -675,7 +675,7 @@ export const PARCEIRO_DIA_DOS_PAGOS = 40;
 /** A fração da `tokensMes` que o parceiro de leitura pode usar no mês (`parceiroTokensMes` = 20% em todo plano). */
 export const FRACAO_DA_COTA_DO_PARCEIRO = 0.2;
 
-/** A matriz de HOJE (v3/v4): a que vale com `venda_planos_v5` desligada. `PLAN_MATRIX` a lê por trás. */
+/** A matriz de HOJE (v3/v4): a versão `atual`, a que vale com `venda_planos_v5` desligada (`matrizDe`). */
 const MATRIZ_DE_HOJE: Record<PlanoDeAssinatura, DefinicaoDePlano> = {
   free: {
     rotulo: 'Grátis',
@@ -1102,39 +1102,85 @@ const MATRIZ_V5: Record<PlanoDeAssinatura, DefinicaoDePlano> = {
   },
 };
 
-let v5Ativa = false;
-
 /**
- * LIGA OU DESLIGA A MATRIZ v5 NESTE PROCESSO (a flag `venda_planos_v5`, lida no servidor do banco e no cliente do cache de flags).
- * É global de propósito: a v5 SUBSTITUI os planos de hoje para todo mundo, sem regra de porcentagem ou de plano. Desligada
- * (o estado de fábrica), `PLAN_MATRIX` responde exatamente como antes da change.
+ * A VERSÃO DA MATRIZ (revisão de segurança de 28/11/2026): `atual` (v3/v4, a de fábrica) ou `v5` (`venda_planos_v5`). NÃO há
+ * mais matriz global do processo no servidor: quem calcula preço, cota, checkout ou webhook RECEBE a versão como parâmetro.
+ *  - Checkout e troca: a flag avaliada PARA O PEDIDO (`server/lib/matrizDePlanos.ts`, que falha fechado se não conseguir ler).
+ *  - Webhook: a versão GRAVADA no checkout (`subscriptions.matriz_da_cobranca`), nunca a flag de agora.
+ *  - Cotas: a versão do plano CONCEDIDO (`subscriptions.matriz_do_plano`, gravada pelo webhook; `testes_premium.matriz` no teste).
+ * Ligar a flag para uma conta (regra de `ids`/`percentual`/`planos`) muda só o que aquela conta compra.
  */
-export function definirMatrizV5(ligada: boolean): void {
-  v5Ativa = ligada;
+export const VERSOES_DA_MATRIZ = ['atual', 'v5'] as const;
+export type VersaoDaMatriz = (typeof VERSOES_DA_MATRIZ)[number];
+
+export const ehVersaoDaMatriz = (v: unknown): v is VersaoDaMatriz =>
+  typeof v === 'string' && (VERSOES_DA_MATRIZ as readonly string[]).includes(v);
+
+/** A versão de uma coluna gravada: ausente (linha de antes da coluna) é `atual`; texto desconhecido é `null` (quem lê decide). */
+export function lerVersaoDaMatriz(v: unknown): VersaoDaMatriz | null {
+  if (v === null || v === undefined) return 'atual';
+  return ehVersaoDaMatriz(v) ? v : null;
 }
 
-/** A definição v5 de um plano, venha a flag ligada ou não (a vitrine e os testes comparam as duas matrizes). */
+/** A versão que um estado da flag `venda_planos_v5` escolhe. */
+export const versaoPelaFlag = (v5Ligada: boolean): VersaoDaMatriz => (v5Ligada ? 'v5' : 'atual');
+
+/** A matriz de uma versão. Pura: nenhuma leitura de estado. */
+export const matrizDe = (versao: VersaoDaMatriz): Readonly<Record<PlanoDeAssinatura, DefinicaoDePlano>> =>
+  versao === 'v5' ? MATRIZ_V5 : MATRIZ_DE_HOJE;
+
+/** A definição v5 de um plano (a vitrine e os testes comparam as duas matrizes). */
 export const definicaoDaV5 = (plano: PlanoDeAssinatura): DefinicaoDePlano => MATRIZ_V5[plano];
 
-/** A matriz v5 está valendo neste processo? */
-export const matrizV5Ativa = (): boolean => v5Ativa;
-
-/** A matriz de um estado da flag (as funções que recebem `flagLigada` escolhem por ela, não pelo global). */
-const matrizDe = (v5: boolean): Record<PlanoDeAssinatura, DefinicaoDePlano> => (v5 ? MATRIZ_V5 : MATRIZ_DE_HOJE);
+/** O nome do plano na tela. É o mesmo nas duas versões (`tests/planos-matriz-explicita.test.ts` cobra). */
+export const rotuloDoPlano = (plano: PlanoDeAssinatura): string => MATRIZ_DE_HOJE[plano].rotulo;
 
 /**
- * A MATRIZ DE PLANOS: cada entrada é lida da matriz ativa (v5 ou a de hoje) a cada acesso, então quem lê `PLAN_MATRIX[plano]`
- * (rotulo, preço, cotas, capacidades) acompanha a flag sem mudar uma linha. As chaves são as mesmas nas duas.
+ * A VITRINE DO NAVEGADOR (só o cliente): a versão que a TELA mostra, tirada do cache de `GET /api/flags` — que o servidor já
+ * avaliou PARA ESTA CONTA. No navegador o processo é de uma pessoa só, então guardar a versão aqui não mistura contas. NO SERVIDOR
+ * ISTO NUNCA É CHAMADO (`tests/seguranca/matriz-explicita.test.ts` falha se `server/` ou `worker.ts` importar
+ * `definirMatrizDaVitrine`, `matrizDaVitrine` ou `PLAN_MATRIX`): lá ela fica `atual` para sempre, e nada que decide dinheiro,
+ * cota ou autorização a lê.
+ */
+let versaoDaVitrine: VersaoDaMatriz = 'atual';
+
+export function definirMatrizDaVitrine(versao: VersaoDaMatriz): void {
+  versaoDaVitrine = versao;
+}
+
+/** A versão que a tela está mostrando (só o cliente). */
+export const matrizDaVitrine = (): VersaoDaMatriz => versaoDaVitrine;
+
+/**
+ * A MATRIZ DA TELA: cada entrada é lida da versão da vitrine a cada acesso, então o componente que lê `PLAN_MATRIX[plano]`
+ * (rótulo, preço, cotas) acompanha a flag da conta. SÓ APRESENTAÇÃO: o servidor usa `matrizDe(versao)`.
  */
 export const PLAN_MATRIX: Record<PlanoDeAssinatura, DefinicaoDePlano> = Object.defineProperties(
   {} as Record<PlanoDeAssinatura, DefinicaoDePlano>,
   Object.fromEntries(
     (Object.keys(MATRIZ_DE_HOJE) as PlanoDeAssinatura[]).map((plano) => [
       plano,
-      { enumerable: true, get: () => matrizDe(v5Ativa)[plano] },
+      { enumerable: true, get: () => matrizDe(versaoDaVitrine)[plano] },
     ]),
   ),
 );
+
+/**
+ * AS COTAS QUE NÃO MUDAM COM A VERSÃO: tudo menos os três campos que a v5 redefine (`sttSegundosMes`, `vozCaracteresMes`,
+ * `nuvemPorNivelSegundosMes`). Quem só lê estas (escritas, parceiro, assistente, chamadas, tokens, uso justo do dia, armazenamento)
+ * não precisa da versão; o TIPO impede ler um dos três por aqui. `tests/planos-matriz-explicita.test.ts` confere que as duas
+ * matrizes concordam em todo o resto.
+ */
+export type QuotasQueNaoMudam = Omit<QuotasDoPlano, 'sttSegundosMes' | 'vozCaracteresMes' | 'nuvemPorNivelSegundosMes'>;
+export const CAMPOS_QUE_MUDAM_COM_A_VERSAO = [
+  'sttSegundosMes',
+  'vozCaracteresMes',
+  'nuvemPorNivelSegundosMes',
+] as const;
+
+export function quotasQueNaoMudam(plano: PlanoEfetivo): QuotasQueNaoMudam {
+  return plano === 'convidado' ? PLANO_CONVIDADO.quotas : MATRIZ_DE_HOJE[plano].quotas;
+}
 
 /**
  * O CONVIDADO (Fase 7 — `openspec/audits/2026-09-25-prontidao/fase7-convidado.md`). NÃO é plano de
@@ -1412,13 +1458,16 @@ export const FRANQUIA_DO_TESTE = {
 /** O plano EFETIVO que o servidor resolve: um de assinatura, ou `convidado` (anônimo com JWT). */
 export type PlanoEfetivo = PlanoDeAssinatura | 'convidado';
 
-/** A definição de qualquer plano efetivo — a matriz para os de assinatura, `PLANO_CONVIDADO` para o convidado. */
-export function definicaoDoPlano(plano: PlanoEfetivo): DefinicaoDePlano {
-  return plano === 'convidado' ? PLANO_CONVIDADO : PLAN_MATRIX[plano];
+/**
+ * A definição de qualquer plano efetivo NUMA VERSÃO da matriz — a matriz para os de assinatura, `PLANO_CONVIDADO` para o
+ * convidado. A versão é OBRIGATÓRIA: no servidor ela vem do plano resolvido (`resolverPlano(...).matriz`); no cliente, da vitrine.
+ */
+export function definicaoDoPlano(plano: PlanoEfetivo, versao: VersaoDaMatriz): DefinicaoDePlano {
+  return plano === 'convidado' ? PLANO_CONVIDADO : matrizDe(versao)[plano];
 }
 
 /** A lista derivada — o que substitui as cinco cópias manuais. */
-export const PLANOS_DE_ASSINATURA = Object.keys(PLAN_MATRIX) as readonly PlanoDeAssinatura[];
+export const PLANOS_DE_ASSINATURA = Object.keys(MATRIZ_DE_HOJE) as readonly PlanoDeAssinatura[];
 
 /** ESTRITO: só o nome ATUAL é plano de assinatura. Quem aceita nome antigo chama `normalizarPlano`. */
 export const ehPlanoDeAssinatura = (v: unknown): v is PlanoDeAssinatura =>
@@ -1445,8 +1494,9 @@ export function normalizarPlano(v: unknown): PlanoDeAssinatura | null {
 export type PlanoPago = Exclude<PlanoDeAssinatura, 'free' | 'selfhost'>;
 
 /** O plano é vendável (tem preço)? */
+/* Quem tem preço é o mesmo nas duas versões (`tests/planos-matriz-explicita.test.ts`): lido da matriz fixa. */
 export const ehPlanoPago = (p: unknown): p is PlanoPago =>
-  ehPlanoDeAssinatura(p) && PLAN_MATRIX[p].precoMensalBrl !== null;
+  ehPlanoDeAssinatura(p) && MATRIZ_DE_HOJE[p].precoMensalBrl !== null;
 
 /** Os planos pagos, na ordem da matriz. */
 export const PLANOS_PAGOS: readonly PlanoPago[] = PLANOS_DE_ASSINATURA.filter(ehPlanoPago);
@@ -1460,7 +1510,7 @@ export const PLANOS_PAGOS: readonly PlanoPago[] = PLANOS_DE_ASSINATURA.filter(eh
  */
 export function planosAVenda(flagLigada: (chave: string) => boolean): PlanoPago[] {
   /* Com `venda_planos_v5` ligada, a matriz é a v5 (essencial, plus e família novos; o resto encerrado por ela). */
-  const m = matrizDe(flagLigada(FLAG_VENDA_PLANOS_V5));
+  const m = matrizDe(versaoPelaFlag(flagLigada(FLAG_VENDA_PLANOS_V5)));
   return PLANOS_PAGOS.filter((p) => m[p].flagsDeVenda.every(flagLigada) && !(m[p].encerradoPor ?? []).some(flagLigada));
 }
 
@@ -1497,7 +1547,7 @@ export function planoDeEntrada(flagLigada: (chave: string) => boolean): PlanoPag
  * duas. `null` quando nenhum plano à venda tira os anúncios.
  */
 export function planoSemAnuncios(flagLigada: (chave: string) => boolean): PlanoPago | null {
-  const m = matrizDe(flagLigada(FLAG_VENDA_PLANOS_V5));
+  const m = matrizDe(versaoPelaFlag(flagLigada(FLAG_VENDA_PLANOS_V5)));
   const semAnuncios = planosAVenda(flagLigada).filter((p) => m[p].entitlements.semAnuncios);
   if (!semAnuncios.length) return null;
   return semAnuncios.reduce((a, b) => ((m[b].precoMensalBrl as number) < (m[a].precoMensalBrl as number) ? b : a));
@@ -1508,17 +1558,18 @@ export function planoSemAnuncios(flagLigada: (chave: string) => boolean): PlanoP
  * ainda não estão à venda (Família e Pro, cujas chaves próprias seguem desligadas). Sem a v4 ligada
  * (`aVenda` sem o Plus), a lista é vazia: a tela de hoje não anuncia nada que não vende.
  */
-export function planosEmBreve(aVenda: readonly PlanoPago[]): PlanoPago[] {
+export function planosEmBreve(aVenda: readonly PlanoPago[], versao: VersaoDaMatriz): PlanoPago[] {
   if (!aVenda.includes('plus')) return [];
+  const m = matrizDe(versao);
   /* Na v5 o Pro não é "em breve" (o Família ocupa o lugar dele); só o plano da v5 que a flag própria ainda não abriu. */
-  if (v5Ativa)
+  if (versao === 'v5')
     return PLANOS_PAGOS.filter(
       (p) =>
-        PLAN_MATRIX[p].flagsDeVenda.includes(FLAG_VENDA_PLANOS_V5) &&
-        !(PLAN_MATRIX[p].encerradoPor ?? []).includes(FLAG_VENDA_PLANOS_V5) &&
+        m[p].flagsDeVenda.includes(FLAG_VENDA_PLANOS_V5) &&
+        !(m[p].encerradoPor ?? []).includes(FLAG_VENDA_PLANOS_V5) &&
         !aVenda.includes(p),
     );
-  return PLANOS_PAGOS.filter((p) => PLAN_MATRIX[p].flagsDeVenda.includes(FLAG_VENDA_PLANOS_V4) && !aVenda.includes(p));
+  return PLANOS_PAGOS.filter((p) => m[p].flagsDeVenda.includes(FLAG_VENDA_PLANOS_V4) && !aVenda.includes(p));
 }
 
 /**
@@ -1526,10 +1577,10 @@ export function planosEmBreve(aVenda: readonly PlanoPago[]): PlanoPago[] {
  * sem valor E sem intenção gravada: sem saber quanto entrou, o que se dá é o mínimo que qualquer
  * pagamento de plano paga — nunca o mais caro por omissão.
  */
-export function planoPagoMaisBarato(): PlanoPago {
-  return PLANOS_PAGOS.reduce((a, b) =>
-    (PLAN_MATRIX[b].precoMensalBrl as number) < (PLAN_MATRIX[a].precoMensalBrl as number) ? b : a,
-  );
+export function planoPagoMaisBarato(versao: VersaoDaMatriz): PlanoPago {
+  const m = matrizDe(versao);
+  const vendaveis = PLANOS_PAGOS.filter((p) => !encerradoPelaV5(p, versao));
+  return vendaveis.reduce((a, b) => ((m[b].precoMensalBrl as number) < (m[a].precoMensalBrl as number) ? b : a));
 }
 
 /* NÃO HÁ MAIS PREÇOS LEGADOS (matriz v3, `design.md` §11, item 3). A v2 lia R$ 39,90 como "o Pro
@@ -1543,8 +1594,9 @@ export function planoPagoMaisBarato(): PlanoPago {
  * O plano que a v5 ENCERROU (Premium, Ao Vivo, Pro) não tem valor cobrável com ela ligada: sem assinantes legados (decisão do
  * dono, 28/11/2026), cada valor pertence a UM plano, e o R$ 19,90 é só do Plus. Desligada a v5, nada muda.
  */
-const encerradoPelaV5 = (plano: PlanoDeAssinatura): boolean =>
-  v5Ativa && (PLAN_MATRIX[plano].encerradoPor ?? []).includes(FLAG_VENDA_PLANOS_V5);
+function encerradoPelaV5(plano: PlanoDeAssinatura, versao: VersaoDaMatriz): boolean {
+  return versao === 'v5' && (MATRIZ_V5[plano].encerradoPor ?? []).includes(FLAG_VENDA_PLANOS_V5);
+}
 
 /* O provedor devolve o valor em ponto flutuante (19.899999…). Meio centavo, e não um: todo preço é
    um número inteiro de centavos, então o ruído do ponto flutuante fica muito abaixo disso — e um
@@ -1583,6 +1635,7 @@ export function valoresDasParcelas(total: number, parcelas: number): { padrao: n
  */
 export function planoPeloPagamento(
   valor: number | undefined,
+  versao: VersaoDaMatriz,
   opcoes: { parcelas?: number; preferido?: PlanoPago | null } = {},
 ): { plano: PlanoDeAssinatura; ciclo: CicloDeCobranca } | null {
   if (typeof valor !== 'number' || !Number.isFinite(valor) || valor <= 0) return null;
@@ -1590,8 +1643,8 @@ export function planoPeloPagamento(
   if (parcelas > 1 && parcelas !== PARCELAS_DO_ANUAL) return null;
   const candidatos: Array<{ plano: PlanoDeAssinatura; ciclo: CicloDeCobranca }> = [];
   for (const plano of PLANOS_DE_ASSINATURA) {
-    if (encerradoPelaV5(plano)) continue;
-    const { precoMensalBrl: mensal, precoAnualBrl: anual } = PLAN_MATRIX[plano];
+    if (encerradoPelaV5(plano, versao)) continue;
+    const { precoMensalBrl: mensal, precoAnualBrl: anual } = matrizDe(versao)[plano];
     if (parcelas > 1) {
       if (anual === null) continue;
       const { padrao, ultima } = valoresDasParcelas(anual, parcelas);
@@ -1625,10 +1678,10 @@ export interface ValorCobravel {
  * nenhum valor novo colide com outro plano. Plano sem preço (Grátis, self-host) devolve `[]`; sem anual (Ao Vivo),
  * só a mensalidade.
  */
-export function valoresCobraveis(plano: PlanoDeAssinatura): ValorCobravel[] {
+export function valoresCobraveis(plano: PlanoDeAssinatura, versao: VersaoDaMatriz): ValorCobravel[] {
   const lista: ValorCobravel[] = [];
-  if (encerradoPelaV5(plano)) return lista;
-  const { precoMensalBrl: mensal, precoAnualBrl: anual } = PLAN_MATRIX[plano];
+  if (encerradoPelaV5(plano, versao)) return lista;
+  const { precoMensalBrl: mensal, precoAnualBrl: anual } = matrizDe(versao)[plano];
   if (mensal !== null) lista.push({ plano, ciclo: 'mensal', valor: mensal, parcelas: 1, oQue: 'mensalidade' });
   if (anual === null) return lista;
   const { padrao, ultima } = valoresDasParcelas(anual, PARCELAS_DO_ANUAL);
@@ -1657,7 +1710,7 @@ export function precoDoPlano(plano: PlanoDeAssinatura): string | null {
  * seria prometer o que não se vende.
  */
 export function menorPrecoDeAssinatura(flagLigada: (chave: string) => boolean = VENDA_FECHADA): string | null {
-  const m = matrizDe(flagLigada(FLAG_VENDA_PLANOS_V5));
+  const m = matrizDe(versaoPelaFlag(flagLigada(FLAG_VENDA_PLANOS_V5)));
   const precos = planosAVenda(flagLigada)
     .map((p) => m[p].precoMensalBrl)
     .filter((v): v is number => typeof v === 'number' && v > 0);

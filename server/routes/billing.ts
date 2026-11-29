@@ -24,19 +24,22 @@ import {
   ehPlanoPago,
   FLAG_VENDA_PLANOS_V4,
   FLAG_VENDA_PLANOS_V5,
+  matrizDe,
   normalizarPlano,
   PARCELAS_DO_ANUAL,
-  PLAN_MATRIX,
   planoDoTeste,
   type PlanoPago,
   PLANOS_PAGOS,
   planosAVenda,
+  rotuloDoPlano,
+  type VersaoDaMatriz,
+  versaoPelaFlag,
+  VERSOES_DA_MATRIZ,
 } from '../../src/core/planos'
 import { billingEventsRepo } from '../db/repositories/billingEvents'
 import { creditsRepo } from '../db/repositories/credits'
 import { subscriptionsRepo } from '../db/repositories/subscriptions'
 import { type TestePremium, testesPremiumRepo } from '../db/repositories/testesPremium'
-import { vinculosRepo } from '../db/repositories/vinculos'
 import { MENSAGEM_ANUAL_INDISPONIVEL, MENSAGEM_CHECKOUT_DESLIGADO } from '../lib/abertura'
 import {
   alterarValorDaAssinatura,
@@ -59,11 +62,12 @@ import { memoDoRequest } from '../lib/contextoDeConvidado'
 import { emailDescartavel } from '../lib/dominiosDescartaveis'
 import { encerrarAssinatura } from '../lib/encerramentoDeAssinatura'
 import { erroDeRota } from '../lib/erroDeRota'
-import { flagLigada } from '../lib/flags'
+import { responsavelVigente } from '../lib/familiaTeto'
+import { flagLigada, flagLigadaOuFalha } from '../lib/flags'
 import { ehAdultoDeclarado } from '../lib/idade'
 import { criarLimitadorDeFalhas } from '../lib/limitadorDeFalhas'
 import { log } from '../lib/logger'
-import { garantirMatrizDePlanos } from '../lib/matrizDePlanos'
+import { MatrizIndisponivel, versaoGravada } from '../lib/matrizDePlanos'
 import { METRIC_RATELIMIT_AUTH } from '../lib/rateLimitStore'
 import { responderErro } from '../lib/respostaDeErro'
 import {
@@ -193,7 +197,8 @@ async function autorizarPagamento(
   if (await recusouPerfilProtegido(req, res)) return null
   if (!paraUsuario || paraUsuario === req.userId) return req.userId
   const menor = asUserId(paraUsuario)
-  if (!(await vinculosRepo.ehResponsavelDe(req.userId, menor))) {
+  /* A AUTORIDADE É RECONFERIDA AGORA: o alvo ainda é menor e o vínculo aceito ATUAL dele é deste responsável. */
+  if (!(await responsavelVigente(req.userId, menor))) {
     responderErro(res, 403, 'você não está vinculado como responsável por esta conta', 'sem_vinculo')
     return null
   }
@@ -210,17 +215,49 @@ async function autorizarPagamento(
  * venda aberta, não depende disto.
  */
 async function planosAVendaPara(req: import('express').Request): Promise<PlanoPago[]> {
-  /* As chaves que ABREM (`flagsDeVenda`) e as que ENCERRAM (`encerradoPor`, planos v4: a `venda_planos_v4`
-     fecha o Essencial, o Premium e o Ao Vivo) — avaliadas uma vez cada para este pedido. */
+  return (await vendaDoPedido(req, false)).aVenda
+}
+
+/**
+ * A VENDA DESTE PEDIDO: os planos à venda E a versão da matriz em que eles se vendem, das MESMAS leituras de flag (revisão de
+ * segurança de 28/11/2026: a versão é por pedido, nunca global). As chaves que ABREM (`flagsDeVenda`) e as que ENCERRAM
+ * (`encerradoPor`) das duas versões, avaliadas uma vez cada.
+ *
+ * `estrito` (o `/assinar` e o `/trocar`, que cobram): a leitura de flag que falha LANÇA `MatrizIndisponivel` — a rota responde 503
+ * e nada é cobrado. Sem `estrito` (a tela de status), a falha vale "desligada", como sempre.
+ */
+async function vendaDoPedido(
+  req: import('express').Request,
+  estrito: boolean,
+): Promise<{ aVenda: PlanoPago[]; versao: VersaoDaMatriz }> {
   const chaves = [
     ...new Set([
       FLAG_VENDA_PLANOS_V5,
-      ...PLANOS_PAGOS.flatMap((p) => [...PLAN_MATRIX[p].flagsDeVenda, ...(PLAN_MATRIX[p].encerradoPor ?? [])]),
+      ...VERSOES_DA_MATRIZ.flatMap((v) =>
+        PLANOS_PAGOS.flatMap((p) => [...matrizDe(v)[p].flagsDeVenda, ...(matrizDe(v)[p].encerradoPor ?? [])]),
+      ),
     ]),
   ]
   const ligadas = new Set<string>()
-  for (const chave of chaves) if (await flagLigada(req, chave)) ligadas.add(chave)
-  return planosAVenda((chave) => ligadas.has(chave))
+  try {
+    for (const chave of chaves) if (await (estrito ? flagLigadaOuFalha : flagLigada)(req, chave)) ligadas.add(chave)
+  } catch (err) {
+    throw new MatrizIndisponivel(err)
+  }
+  return {
+    aVenda: planosAVenda((chave) => ligadas.has(chave)),
+    versao: versaoPelaFlag(ligadas.has(FLAG_VENDA_PLANOS_V5)),
+  }
+}
+
+/** A venda não pôde ser decidida (flags ilegíveis): 503, sem cobrar nem gravar nada. */
+function matrizIndisponivel(res: import('express').Response): void {
+  responderErro(
+    res,
+    503,
+    'não foi possível confirmar os planos à venda agora; tente de novo em instantes',
+    'matriz_indisponivel',
+  )
 }
 
 /**
@@ -228,9 +265,30 @@ async function planosAVendaPara(req: import('express').Request): Promise<PlanoPa
  * ligada, o Premium sem ela. Avaliado no início do teste e GRAVADO (`testes_premium.plano`).
  */
 async function planoDoTesteParaOPedido(req: import('express').Request): Promise<PlanoPago> {
-  const v4 = await flagLigada(req, FLAG_VENDA_PLANOS_V4)
-  const v5 = await flagLigada(req, FLAG_VENDA_PLANOS_V5)
-  return planoDoTeste((chave) => (chave === FLAG_VENDA_PLANOS_V4 && v4) || (chave === FLAG_VENDA_PLANOS_V5 && v5))
+  return (await testeDoPedido(req, false)).plano
+}
+
+/**
+ * O PLANO E A VERSÃO DA MATRIZ do teste para este pedido, das mesmas leituras. `estrito` (o início do teste, que GRAVA os dois):
+ * a leitura que falha lança `MatrizIndisponivel`.
+ */
+async function testeDoPedido(
+  req: import('express').Request,
+  estrito: boolean,
+): Promise<{ plano: PlanoPago; versao: VersaoDaMatriz }> {
+  const ler = estrito ? flagLigadaOuFalha : flagLigada
+  let v4: boolean
+  let v5: boolean
+  try {
+    v4 = await ler(req, FLAG_VENDA_PLANOS_V4)
+    v5 = await ler(req, FLAG_VENDA_PLANOS_V5)
+  } catch (err) {
+    throw new MatrizIndisponivel(err)
+  }
+  return {
+    plano: planoDoTeste((chave) => (chave === FLAG_VENDA_PLANOS_V4 && v4) || (chave === FLAG_VENDA_PLANOS_V5 && v5)),
+    versao: versaoPelaFlag(v5),
+  }
 }
 
 /**
@@ -398,11 +456,22 @@ billingRouter.post('/assinar', async (req, res) => {
     return
   }
   /* VENDA FECHADA (planos v3): o plano existe na matriz, mas as chaves da venda dele estão desligadas.
-     Recusado AQUI, antes de qualquer conversa com o Asaas e sem gravar intenção. */
-  if (!(await planosAVendaPara(req)).includes(plano)) {
+     Recusado AQUI, antes de qualquer conversa com o Asaas e sem gravar intenção. A VERSÃO DA MATRIZ (o preço) é a deste
+     pedido, lida das mesmas flags e gravada com a intenção (`matrizDaCobranca`); flag ilegível = 503, nada é cobrado. */
+  let venda: Awaited<ReturnType<typeof vendaDoPedido>>
+  try {
+    venda = await vendaDoPedido(req, true)
+  } catch (err) {
+    if (!(err instanceof MatrizIndisponivel)) throw err
+    log('warn', { event: 'billing_matriz_indisponivel', route: '/api/billing/assinar', requestId: req.requestId })
+    matrizIndisponivel(res)
+    return
+  }
+  if (!venda.aVenda.includes(plano)) {
     responderErro(res, 503, 'este plano ainda não está à venda', 'plano_indisponivel')
     return
   }
+  const versao = venda.versao
   const { ciclo, meio } = dados
   /* `ANUAL_ENABLED=0` (o MVP vende só o mensal até o jurídico validar os Termos §3–§4): o anual, à
      vista ou em 12x, é recusado AQUI, antes de qualquer conversa com o Asaas. Só a venda nova fecha —
@@ -428,7 +497,7 @@ billingRouter.post('/assinar', async (req, res) => {
     res.status(400).json({ error: 'o parcelamento em 12x é só do plano anual' })
     return
   }
-  const preco = ciclo === 'anual' ? PLAN_MATRIX[plano].precoAnualBrl : PLAN_MATRIX[plano].precoMensalBrl
+  const preco = ciclo === 'anual' ? matrizDe(versao)[plano].precoAnualBrl : matrizDe(versao)[plano].precoMensalBrl
   if (preco === null) {
     res.status(400).json({ error: 'este plano não é vendável neste ciclo' })
     return
@@ -441,7 +510,7 @@ billingRouter.post('/assinar', async (req, res) => {
       /* O NOME DO PLANO QUE ESTÁ PAGO (planos v3): com três planos pagos, "já tem o Premium" mentia para
          quem paga o Essencial ou o Ao Vivo. Linha com nome fora da matriz cai no genérico. */
       const planoPago = normalizarPlano(atual?.plan)
-      const qual = ehPlanoPago(planoPago) ? `o ${PLAN_MATRIX[planoPago].rotulo}` : 'um plano'
+      const qual = ehPlanoPago(planoPago) ? `o ${rotuloDoPlano(planoPago)}` : 'um plano'
       responderErro(
         res,
         409,
@@ -452,7 +521,7 @@ billingRouter.post('/assinar', async (req, res) => {
     }
     const clienteId =
       atual?.providerCustomerId ?? (await criarCliente(destino, dados.nome, dados.cpfCnpj, dados.email)).id
-    const descricao = `Frasy ${PLAN_MATRIX[plano].rotulo}${ciclo === 'anual' ? ' anual' : ''}`
+    const descricao = `Frasy ${rotuloDoPlano(plano)}${ciclo === 'anual' ? ' anual' : ''}`
 
     /* A COBRANÇA NO ASAAS: a assinatura recorrente (mensal ou `YEARLY`) ou o parcelamento do 12x no
        cartão. Cada uma devolve o link da 1ª fatura por um caminho — e a linha guarda SÓ o id do fluxo
@@ -496,6 +565,7 @@ billingRouter.post('/assinar', async (req, res) => {
             cancelAtPeriodEnd: 0,
             planoDaCobranca: plano,
             cicloDaCobranca: ciclo,
+            matrizDaCobranca: versao,
           }
         : {
             provider: 'asaas',
@@ -507,6 +577,7 @@ billingRouter.post('/assinar', async (req, res) => {
             status: 'trialing',
             planoDaCobranca: plano,
             cicloDaCobranca: ciclo,
+            matrizDaCobranca: versao,
           },
     )
 
@@ -538,11 +609,11 @@ const cancelarTrocaSchema = trocarSchema.pick({ paraUsuario: true })
 const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/
 
 /** O nome da assinatura no Asaas (a fatura do pagador), o mesmo de `/assinar` no mensal. */
-const descricaoDoMensal = (plano: PlanoPago): string => `Frasy ${PLAN_MATRIX[plano].rotulo}`
+const descricaoDoMensal = (plano: PlanoPago): string => `Frasy ${rotuloDoPlano(plano)}`
 
-/** A mensalidade de um plano pago. Todo plano pago tem uma (`ehPlanoPago`); o `throw` é só o tipo. */
-function mensalidadeDe(plano: PlanoPago): number {
-  const preco = PLAN_MATRIX[plano].precoMensalBrl
+/** A mensalidade de um plano pago NUMA VERSÃO da matriz. Todo plano pago tem uma (`ehPlanoPago`); o `throw` é só o tipo. */
+function mensalidadeDe(plano: PlanoPago, versao: VersaoDaMatriz): number {
+  const preco = matrizDe(versao)[plano].precoMensalBrl
   if (preco === null) throw new Error(`plano ${plano} sem preço mensal`)
   return preco
 }
@@ -676,8 +747,30 @@ billingRouter.post('/trocar', async (req, res) => {
     }
     /* VENDA FECHADA: o mesmo 503 de `/assinar`, antes de qualquer conversa com o Asaas e sem gravar
        intenção. Vem depois do "mesmo plano" porque pedir o plano que já se tem não é uma compra. */
-    if (!(await planosAVendaPara(req)).includes(plano)) {
+    let venda: Awaited<ReturnType<typeof vendaDoPedido>>
+    try {
+      venda = await vendaDoPedido(req, true)
+    } catch (err) {
+      if (!(err instanceof MatrizIndisponivel)) throw err
+      log('warn', { event: 'billing_matriz_indisponivel', route: '/api/billing/trocar', requestId: req.requestId })
+      matrizIndisponivel(res)
+      return
+    }
+    if (!venda.aVenda.includes(plano)) {
       responderErro(res, 503, 'este plano ainda não está à venda', 'plano_indisponivel')
+      return
+    }
+    /* A TROCA FICA NA MATRIZ DA COBRANÇA (revisão de segurança de 28/11/2026): o webhook lê o valor novo pela versão gravada
+       no checkout, então trocar para um preço de OUTRA versão deixaria o pagamento sem plano. Quem mudou de matriz assina de
+       novo no fim do período. */
+    const versaoDaCobranca = versaoGravada(sub.matrizDaCobranca)
+    if (versaoDaCobranca !== venda.versao) {
+      responderErro(
+        res,
+        409,
+        'os planos mudaram desde a sua assinatura; para ir para um plano novo, assine-o quando o período atual acabar',
+        'troca_entre_matrizes',
+      )
       return
     }
     // A MESMA troca pedida de novo (dois toques, a resposta que se perdeu): nada a refazer.
@@ -693,7 +786,7 @@ billingRouter.post('/trocar', async (req, res) => {
 
     const assinatura = await alterarValorDaAssinatura(
       sub.providerSubscriptionId,
-      mensalidadeDe(plano),
+      mensalidadeDe(plano, venda.versao),
       descricaoDoMensal(plano),
     )
     const aPartirDe = await primeiroVencimentoNoValorNovo(sub.providerSubscriptionId, assinatura.nextDueDate)
@@ -732,10 +825,12 @@ billingRouter.post('/trocar/cancelar', async (req, res) => {
     const planoAtual = normalizarPlano(sub.plan)
     /* Sem assinatura no provedor ou sem plano pago na linha não há valor para onde voltar (o
        repositório já apaga a troca quando a assinatura acaba; isto é só o resto): limpa a intenção. */
-    if (sub.providerSubscriptionId && ehPlanoPago(planoAtual)) {
+    /* Volta ao preço do plano atual NA MATRIZ DA COBRANÇA (a gravada no checkout); ilegível, não há valor seguro para voltar. */
+    const versaoDaCobranca = versaoGravada(sub.matrizDaCobranca)
+    if (sub.providerSubscriptionId && ehPlanoPago(planoAtual) && versaoDaCobranca) {
       await alterarValorDaAssinatura(
         sub.providerSubscriptionId,
-        mensalidadeDe(planoAtual),
+        mensalidadeDe(planoAtual, versaoDaCobranca),
         descricaoDoMensal(planoAtual),
       )
     }
@@ -851,7 +946,7 @@ billingRouter.post('/teste', async (req, res) => {
   }
   if (req.convidado) {
     const plano = await planoDoTesteParaOPedido(req)
-    responderErro(res, 403, `crie uma conta para testar o ${PLAN_MATRIX[plano].rotulo}`, 'exige_conta')
+    responderErro(res, 403, `crie uma conta para testar o ${rotuloDoPlano(plano)}`, 'exige_conta')
     return
   }
   if (!checkoutLigado()) {
@@ -878,7 +973,7 @@ billingRouter.post('/teste', async (req, res) => {
   let origem: OrigemDaMarca = 'conta'
   if (dados.paraUsuario && dados.paraUsuario !== req.userId) {
     const menor = asUserId(dados.paraUsuario)
-    if (!(await vinculosRepo.ehResponsavelDe(req.userId, menor))) {
+    if (!(await responsavelVigente(req.userId, menor))) {
       responderErro(res, 403, 'você não está vinculado como responsável por esta conta', 'sem_vinculo')
       return
     }
@@ -899,7 +994,7 @@ billingRouter.post('/teste', async (req, res) => {
       })
     /* O nome do plano na mensagem é o do teste que ela usou (o gravado), ou o que daria agora. */
     const nomeDoTeste = async (t: TestePremium | null): Promise<string> =>
-      PLAN_MATRIX[t ? planoDoTesteGravado(t) : await planoDoTesteParaOPedido(req)].rotulo
+      rotuloDoPlano(t ? planoDoTesteGravado(t) : await planoDoTesteParaOPedido(req))
     const usado = async (t: TestePremium | null) =>
       responderErro(res, 409, `o teste do ${await nomeDoTeste(t)} já foi usado por esta pessoa`, 'teste_ja_usado')
 
@@ -913,7 +1008,7 @@ billingRouter.post('/teste', async (req, res) => {
       responderErro(
         res,
         409,
-        `esta conta já tem (ou já teve) o ${PLAN_MATRIX[await planoDoTesteParaOPedido(req)].rotulo}`,
+        `esta conta já tem (ou já teve) o ${rotuloDoPlano(await planoDoTesteParaOPedido(req))}`,
         'ja_assinante',
       )
       return
@@ -973,9 +1068,10 @@ billingRouter.post('/teste', async (req, res) => {
     try {
       /* O PLANO DO TESTE é decidido AGORA e gravado (planos v4): ligar ou desligar a v4 depois não muda o
          teste de quem já começou. A flag é avaliada para quem PEDE (o responsável, quando ativa pelo menor). */
-      const plano = await planoDoTesteParaOPedido(req)
+      /* E A VERSÃO DA MATRIZ do plano do teste, gravada junto (as cotas do teste saem dela). Flag ilegível: 503 abaixo. */
+      const { plano, versao } = await testeDoPedido(req, true)
       const agora = Date.now()
-      r = await testesPremiumRepo.iniciar(destino, marca, agora, agora + DURACAO_DO_TESTE_MS, plano)
+      r = await testesPremiumRepo.iniciar(destino, marca, agora, agora + DURACAO_DO_TESTE_MS, plano, versao)
       comecou = r.tipo === 'iniciado'
     } finally {
       if (!comecou)
@@ -1001,6 +1097,10 @@ billingRouter.post('/teste', async (req, res) => {
     if (agoraExiste && testeAtivo(agoraExiste)) jaAtivo(agoraExiste)
     else await usado(agoraExiste ?? null)
   } catch (err) {
+    if (err instanceof MatrizIndisponivel) {
+      matrizIndisponivel(res)
+      return
+    }
     res.status(500).json({ error: erroDeRota(err, { status: 500, event: 'billing_teste_error' }) })
   }
 })
@@ -1098,7 +1198,7 @@ billingRouter.get('/faturas', async (req, res) => {
   try {
     const plano = normalizarPlano(sub.plan)
     const ciclo = parcelado ? 'anual em 12x' : sub.ciclo === 'anual' ? 'anual' : 'mensal'
-    const descricao = plano ? `${PLAN_MATRIX[plano].rotulo} · ${ciclo}` : 'Assinatura'
+    const descricao = plano ? `${rotuloDoPlano(plano)} · ${ciclo}` : 'Assinatura'
     const cobrancas = parcelado
       ? await listarCobrancasDoParcelamento(sub.providerInstallmentId as string)
       : await listarCobrancasDaAssinatura(sub.providerSubscriptionId as string)
@@ -1226,8 +1326,8 @@ asaasWebhookRouter.post('/', async (req, res) => {
     res.status(401).json({ error: 'token inválido' })
     return
   }
-  /* O valor pago decide o plano (`planoPeloPagamento`), e os valores seguem a matriz ativa: a flag `venda_planos_v5` é lida antes. */
-  await garantirMatrizDePlanos()
+  /* O valor pago decide o plano (`planoPeloPagamento`) NA VERSÃO DA MATRIZ GRAVADA NO CHECKOUT (`matrizDaCobranca`,
+     `billingEventos.ts`): o webhook não lê a flag `venda_planos_v5` nem estado global nenhum. Banco fora = 500 e o Asaas reenvia. */
 
   const parsed = eventoSchema.safeParse(req.body ?? {})
   if (!parsed.success) {

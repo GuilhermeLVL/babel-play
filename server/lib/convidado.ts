@@ -38,7 +38,14 @@ import { createHmac } from 'node:crypto'
 import type { NextFunction, Request, Response } from 'express'
 import { ipKeyGenerator } from 'express-rate-limit'
 
-import { LIMITES_DO_CONVIDADO, normalizarPlano, PLAN_MATRIX, type PlanoEfetivo } from '../../src/core/planos'
+import {
+  LIMITES_DO_CONVIDADO,
+  matrizDe,
+  normalizarPlano,
+  type PlanoEfetivo,
+  type VersaoDaMatriz,
+  VERSOES_DA_MATRIZ,
+} from '../../src/core/planos'
 import { convidadosRepo } from '../db/repositories/convidados'
 import { gastoDeIaRepo } from '../db/repositories/gastoDeIa'
 import { subscriptionsRepo } from '../db/repositories/subscriptions'
@@ -110,6 +117,11 @@ const IMPOSTO = 0.06
 const CAMBIO_BRL_POR_USD = 5.6
 let receitaEmCache: { valor: number; ate: number } | null = null
 
+const menorPreco = (precos: Array<number | null>): number | null => {
+  const validos = precos.filter((p): p is number => typeof p === 'number')
+  return validos.length ? Math.min(...validos) : null
+}
+
 /** A receita LÍQUIDA do mês em US$, a partir das assinaturas ativas (cache de 10 min). */
 async function receitaLiquidaDoMesUsd(agora: number): Promise<number> {
   if (receitaEmCache && receitaEmCache.ate > agora) return receitaEmCache.valor
@@ -120,7 +132,9 @@ async function receitaLiquidaDoMesUsd(agora: number): Promise<number> {
        preço do Premium — o pool erra para MENOS, que é o lado seguro de um orçamento gratuito. */
     const plano = normalizarPlano(plan)
     if (!plano) continue
-    const { precoMensalBrl, precoAnualBrl } = PLAN_MATRIX[plano]
+    /* O MENOR preço do plano entre as versões da matriz (a contagem não separa por versão): o pool erra para menos. */
+    const precoMensalBrl = menorPreco(VERSOES_DA_MATRIZ.map((v) => matrizDe(v)[plano].precoMensalBrl))
+    const precoAnualBrl = menorPreco(VERSOES_DA_MATRIZ.map((v) => matrizDe(v)[plano].precoAnualBrl))
     /* O anual rende por mês a 12ª parte do ano líquido — uma taxa fixa por ano, não por mês. */
     if (ciclo === 'anual' && precoAnualBrl) brl += (n * Math.max(0, precoAnualBrl * (1 - IMPOSTO) - TAXA_FIXA_BRL)) / 12
     else if (precoMensalBrl) brl += n * Math.max(0, precoMensalBrl * (1 - IMPOSTO) - TAXA_FIXA_BRL)
@@ -160,6 +174,8 @@ function contadorIndisponivel(res: Response, err: unknown): void {
 export interface PortaGratuita {
   /** O plano resolvido (um só `resolverPlano` por request). */
   plano: PlanoEfetivo
+  /** A versão da matriz do plano resolvido (`resolverPlano(...).matriz`): os entitlements saem dela. */
+  matriz: VersaoDaMatriz
   /**
    * O Premium é o do TESTE de 3 dias (C6): os entitlements são os do Premium, mas a admissão da nuvem
    * trata a conta como grátis (`planoDeAdmissao(..., teste = true)`) — quem ainda não paga não disputa
@@ -190,15 +206,18 @@ export async function abrirPortaGratuita(
 ): Promise<PortaGratuita | null> {
   let plano: PlanoEfetivo
   let teste: boolean
+  let matriz: VersaoDaMatriz
   try {
     const resolvido = await resolverPlano(req.userId)
     plano = resolvido.plano
     teste = resolvido.teste !== null
+    matriz = resolvido.matriz
   } catch (err) {
     contadorIndisponivel(res, err)
     return null
   }
-  if (plano !== 'convidado' && plano !== 'free') return { plano, teste, registrarCusto: semNada, estornar: semNada }
+  if (plano !== 'convidado' && plano !== 'free')
+    return { plano, matriz, teste, registrarCusto: semNada, estornar: semNada }
 
   const agora = relogio()
   const hoje = dia(agora)
@@ -256,7 +275,7 @@ export async function abrirPortaGratuita(
     if (plano !== 'convidado') {
       /* O alívio é só transcrição e tradução da captura; o tutor segue a regra do plano. */
       if (!(plano === 'free' && recurso !== 'tutor' && pedeAlivio(req)))
-        return { plano, registrarCusto: (usd) => somarGasto(usd, { agora }), estornar: semNada }
+        return { plano, matriz, registrarCusto: (usd) => somarGasto(usd, { agora }), estornar: semNada }
       /* A NUVEM DE ALÍVIO (A10): flag, perfil protegido, franquia do mês, pool do dia e reserva. */
       const veredicto = await avaliarAlivio(req, agora)
       if (veredicto.ok === false) {
@@ -266,6 +285,7 @@ export async function abrirPortaGratuita(
       const conta = req.userId
       return {
         plano,
+        matriz,
         alivio: true,
         registrarCusto: async (usd) => {
           await somarGasto(usd, { agora })
@@ -313,6 +333,7 @@ export async function abrirPortaGratuita(
     const userId = req.userId
     return {
       plano,
+      matriz,
       registrarCusto: (usd) => somarGasto(usd, { agora, userId, chaveIp }),
       estornar: async () => {
         if (!reservouTutor) return

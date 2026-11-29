@@ -293,9 +293,13 @@ Decisão do dono: o app não foi lançado e não há assinantes, então não exi
   `planosAVenda` devolve só esses três (a Família ainda pede `venda_familia`), Premium, Ao Vivo e Pro saem da venda e do valor
   cobrável (R$ 19,90 é só do Plus) e o `pro4` sai de `planosEmBreve`. O teste de 3 dias e a oferta de entrada passam a ser o Plus.
 - **Desligada (o estado de fábrica):** tudo como antes.
-- **É uma chave GLOBAL do processo** (`definirMatrizV5`, em `src/core/planos.ts`): vale a flag `habilitada`, sem olhar regra de
-  porcentagem, de plano ou de id. Não use regras nela. O servidor a lê do banco (cache de 30 s, `garantirMatrizDePlanos`) e o cliente
-  do cache de flags.
+- **NÃO é mais global (revisão de segurança de 28/11/2026).** A versão da matriz (`atual` | `v5`) é decidida POR PEDIDO: o checkout
+  (`/assinar`, `/trocar`, o início do teste) avalia a flag com as regras dela para quem pede e GRAVA a versão
+  (`subscriptions.matriz_da_cobranca`, `testes_premium.matriz`, PG 0068); o webhook lê o valor pago pela versão gravada no checkout
+  (nunca pela flag de agora) e grava a do plano concedido (`matriz_do_plano`), que é a que as cotas leem. Então regras de `ids`,
+  `percentual` e `planos` funcionam: ligar para uma conta muda só o que ELA compra. Flag ilegível no checkout = 503
+  `matriz_indisponivel` (falha fechada). O cliente só usa a flag (já avaliada para a conta) para a VITRINE (`definirMatrizDaVitrine`).
+  `design.md` da change, seção "Regras da matriz por pedido".
 - **Ligar é ato do dono**, depois de conferir os valores v5 no Asaas (tarefa 2.13). Com ela ligada, `oferta única` (uma por conta
   adulta, depois de sessão boa, 30 dias de silêncio) passa a existir no fim de sessão.
 - **`anuncios`:** a regra 5 da `politicaDeAnuncio` agora nega TODO formato ao perfil protegido (menor, idade não declarada ou não

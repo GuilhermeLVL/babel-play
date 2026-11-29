@@ -19,7 +19,7 @@ import path from 'node:path'
 
 import { and, eq, isNull, lte, or, sql } from 'drizzle-orm'
 
-import { definicaoDoPlano, type PlanoEfetivo } from '../../src/core/planos'
+import { type PlanoEfetivo, quotasQueNaoMudam } from '../../src/core/planos'
 import { db, emTransacao, type ExecutorDb, linhas, linhasAfetadas, travarGlobal, travarUsuario } from '../db/db'
 import { sessionsRepo } from '../db/repositories/sessions'
 import { usageCounters, users } from '../db/schema'
@@ -43,7 +43,7 @@ function envMb(nome: string, padrao: number): number {
 
 /** Teto em BYTES por plano — default da MATRIZ, override por env (`PREMIUM_STORAGE_MB`, `FREE_STORAGE_MB`…). */
 export function capDeArmazenamento(plan: PlanoEfetivo): number {
-  const padraoMb = definicaoDoPlano(plan).quotas.armazenamentoMb
+  const padraoMb = quotasQueNaoMudam(plan).armazenamentoMb
   if (padraoMb === null) return Infinity
   return Math.floor(envMb(`${plan.toUpperCase()}_STORAGE_MB`, padraoMb) * MB)
 }

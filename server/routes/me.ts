@@ -518,7 +518,7 @@ meRouter.get('/uso', async (req, res) => {
       restante: Number.isFinite(teto) ? Math.max(0, teto - usado) : null,
     })
     const porNivel: Record<NivelDaNuvem, ReturnType<typeof doNivel>> = {
-      trechos: doNivel(segundos, capSegundosParaPlano(plano, emTeste)),
+      trechos: doNivel(segundos, capSegundosParaPlano(plano, emTeste, resolvido.matriz)),
       aovivo: doNivel(aoVivo, capSegundosAoVivoParaPlano(plano)),
     }
     res.json({
@@ -526,7 +526,7 @@ meRouter.get('/uso', async (req, res) => {
       janela,
       renovaEm,
       chamadas: { usado: chamadas, teto: finito(capForPlan(plano, emTeste)) },
-      segundosDeAudio: { usado: segundos, teto: finito(capSegundosParaPlano(plano, emTeste)) },
+      segundosDeAudio: { usado: segundos, teto: finito(capSegundosParaPlano(plano, emTeste, resolvido.matriz)) },
       porNivel,
       // Tokens viraram TETO na Fase 2 do lançamento: reservados antes da chamada, acertados depois.
       tokensDeLlm: { usado: tokens, teto: finito(capTokensParaPlano(plano, emTeste)) },

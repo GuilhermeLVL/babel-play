@@ -55,7 +55,7 @@ async function pedir(req: Request, res: Response, rastro: RastroDeIa): Promise<v
   let emTeste: boolean
   try {
     const resolvido = await resolverPlano(req.userId)
-    entitlements = getEntitlements(resolvido.plano)
+    entitlements = getEntitlements(resolvido.plano, resolvido.matriz)
     emTeste = resolvido.teste !== null
   } catch (err) {
     res.status(502).json({ error: `falha ao checar o plano: ${erroDeRota(err, { event: 'ajustar_nivel_erro' })}` })

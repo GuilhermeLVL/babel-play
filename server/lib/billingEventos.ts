@@ -17,15 +17,17 @@ import { z } from 'zod'
 import {
   type CicloDeCobranca,
   ehPlanoPago,
+  lerVersaoDaMatriz,
+  matrizDe,
   normalizarPlano,
   PARCELAS_DO_ANUAL,
-  PLAN_MATRIX,
   type PlanoDeAssinatura,
   type PlanoPago,
   planoPagoMaisBarato,
   planoPeloPagamento,
   PLANOS_PAGOS,
   valoresCobraveis,
+  type VersaoDaMatriz,
 } from '../../src/core/planos'
 import { billingEventsRepo } from '../db/repositories/billingEvents'
 import { creditsRepo } from '../db/repositories/credits'
@@ -320,17 +322,27 @@ export async function aplicarEvento(
       }
 
       const atual = await subscriptionsRepo.getActive(userIdEfetivo)
+      /* A VERSÃO DA MATRIZ É A DO CHECKOUT (revisão de segurança de 28/11/2026): `/assinar` grava `matrizDaCobranca` com o
+         `planoDaCobranca`, e o valor pago é lido contra ELA — nunca contra a flag `venda_planos_v5` de agora (que pode ter mudado
+         entre o checkout e o pagamento, ou valer só para outra conta). Linha de antes da 0068: `atual`. Versão ilegível: pendente. */
+      const versao = versaoDaCobranca(atual)
+      if (!versao) {
+        return {
+          estado: 'nao-aplicado',
+          motivo: 'matriz-desconhecida: a cobrança registrada tem uma versão de matriz ilegível',
+        }
+      }
       /* O PLANO E O CICLO SAEM DO VALOR (matriz v3): cada mensalidade e cada anual da matriz é de um
          plano só (R$ 9,90 o Essencial, R$ 19,90 o Premium, R$ 39,90 o Ao Vivo; o anual só existe no Essencial
          e no Premium, o Ao Vivo não tem preço anual), e os
          preços da v2 não pagam mais nada (`src/core/planos.ts`). O ramo do parcelamento (`parcelas`,
          a parcela do 12x) é `aplicarParcela`. */
-      const pago = planoPeloPagamento(vValor)
+      const pago = planoPeloPagamento(vValor, versao)
       const planoPago = pago?.plano ?? null
       /* VALOR AMBÍGUO (planos v4): um valor que pagasse mais de um plano numa cobrança única não cai na intenção
          nem no plano mais barato — fica pendente. Hoje nenhuma mensalidade ou anual da matriz colide
          (`tests/planos-v4-matriz.test.ts`); a guarda existe para o dia em que um preço novo colidir. */
-      const ambiguos = pago ? [] : candidatosDoValor(vValor, 1)
+      const ambiguos = pago ? [] : candidatosDoValor(vValor, 1, versao)
       if (ambiguos.length > 1) {
         log('warn', { event: 'billing_valor_ambiguo', error: `R$ ${vValor}`, requestId })
         return {
@@ -348,7 +360,7 @@ export async function aplicarEvento(
          cobrança, mais cara (o Premium antigo de quem assinou o Plus). */
       const destaCobranca = planoDestaAssinatura(atual, vSub)
       const planoDaIntencao: PlanoDeAssinatura =
-        destaCobranca ?? (ehPlanoPago(planoGravado) ? planoGravado : planoPagoMaisBarato())
+        destaCobranca ?? (ehPlanoPago(planoGravado) ? planoGravado : planoPagoMaisBarato(versao))
       /* O CICLO DA COBRANÇA registrada vem de `cicloDaCobranca` (gravado por `/assinar` com o id), e não de `ciclo`, que
          é o do período CONCEDIDO e não muda quando a pessoa assina outro ciclo numa linha existente. Linha de antes da
          0019 (ou pagamento de outra assinatura): `ciclo`, como sempre. */
@@ -382,7 +394,7 @@ export async function aplicarEvento(
       if (!pago && typeof vValor === 'number') {
         const candidatos: PlanoPago[] = destaCobranca ? [destaCobranca] : []
         if (destaCobranca && cicloDaIntencao === 'mensal' && ehPlanoPago(trocaPedida)) candidatos.push(trocaPedida)
-        foraDaMatriz = maisCaroCoberto(candidatos, vValor, cicloDaIntencao)
+        foraDaMatriz = maisCaroCoberto(candidatos, vValor, cicloDaIntencao, versao)
         if (!foraDaMatriz) {
           log('warn', { event: 'billing_valor_fora_da_matriz', error: `R$ ${vValor}`, requestId })
           return {
@@ -440,6 +452,8 @@ export async function aplicarEvento(
       }
       await subscriptionsRepo.upsert(userIdEfetivo, {
         plan: plano,
+        /* As cotas do plano concedido saem da MESMA versão que leu o valor pago. */
+        matrizDoPlano: versao,
         status: 'active',
         ciclo: vale.ciclo,
         currentPeriodEnd: vale.fim,
@@ -813,7 +827,9 @@ function cobrancaForaDoPeriodoEmVigor(atual: Subscription, p: PagamentoConferido
   }
   if (atual.currentPeriodEnd == null) return null
   const cicloDaLinha = atual.cicloDaCobranca ?? atual.ciclo
-  const ciclo = planoPeloPagamento(p.valor)?.ciclo ?? (cicloDaLinha === 'anual' ? 'anual' : 'mensal')
+  const ciclo =
+    planoPeloPagamento(p.valor, versaoDaCobranca(atual) ?? 'atual')?.ciclo ??
+    (cicloDaLinha === 'anual' ? 'anual' : 'mensal')
   const fimDela = vencimento + (ciclo === 'anual' ? DIAS_DO_PERIODO_ANUAL : DIAS_DO_PERIODO_MENSAL) * DIA_MS
   if (atual.currentPeriodEnd <= fimDela + folga) return null
   return `pagamento ${p.id ?? '?'} (vencimento ${p.vencimento}) cobria até ${new Date(fimDela).toISOString().slice(0, 10)}; o período em vigor vai até ${new Date(atual.currentPeriodEnd).toISOString().slice(0, 10)}, pago depois — mantido`
@@ -848,7 +864,15 @@ async function aplicarParcela(
   },
 ): Promise<ResultadoDoEvento> {
   const atual = await subscriptionsRepo.getActive(userId)
-  const pago = planoPeloPagamento(p.valor, {
+  /* A versão da matriz do checkout, como na assinatura (`versaoDaCobranca`). */
+  const versao = versaoDaCobranca(atual)
+  if (!versao) {
+    return {
+      estado: 'nao-aplicado',
+      motivo: 'matriz-desconhecida: a cobrança registrada tem uma versão de matriz ilegível',
+    }
+  }
+  const pago = planoPeloPagamento(p.valor, versao, {
     parcelas: PARCELAS_DO_ANUAL,
     preferido: planoDesteParcelamento(atual, p.parcelamento),
   })
@@ -856,12 +880,12 @@ async function aplicarParcela(
     /* Valor que é parcela de MAIS DE UM plano (R$ 12,49: a última do Plus e a padrão do Premium) sem vínculo
        confiável com o plano deste parcelamento: não se concede por palpite — nem o mais barato. Fica
        pendente para o admin, com o porquê. */
-    const ambigua = candidatosDoValor(p.valor, PARCELAS_DO_ANUAL).length > 1
+    const ambigua = candidatosDoValor(p.valor, PARCELAS_DO_ANUAL, versao).length > 1
     if (ambigua) log('warn', { event: 'billing_parcela_ambigua', error: `${p.parcelamento}`, requestId: p.requestId })
     return {
       estado: 'nao-aplicado',
       motivo: ambigua
-        ? `parcela-desconhecida: R$ ${p.valor} é parcela do anual de ${candidatosDoValor(p.valor, PARCELAS_DO_ANUAL).join(' e ')}, e o parcelamento ${p.parcelamento} não tem plano registrado que desempate`
+        ? `parcela-desconhecida: R$ ${p.valor} é parcela do anual de ${candidatosDoValor(p.valor, PARCELAS_DO_ANUAL, versao).join(' e ')}, e o parcelamento ${p.parcelamento} não tem plano registrado que desempate`
         : `parcela-desconhecida: R$ ${p.valor} do parcelamento ${p.parcelamento} não é parcela do anual`,
     }
   }
@@ -888,6 +912,7 @@ async function aplicarParcela(
   }
   await subscriptionsRepo.upsert(userId, {
     plan: pago.plano,
+    matrizDoPlano: versao,
     status: 'active',
     ciclo: vale.ciclo,
     provider: 'asaas',
@@ -941,10 +966,11 @@ function maisCaroCoberto(
   candidatos: readonly PlanoPago[],
   valor: number,
   ciclo: CicloDeCobranca,
+  versao: VersaoDaMatriz,
 ): { plano: PlanoPago; ciclo: CicloDeCobranca } | null {
   let melhor: { plano: PlanoPago; preco: number } | null = null
   for (const plano of candidatos) {
-    const { precoMensalBrl: mensal, precoAnualBrl: anual } = PLAN_MATRIX[plano]
+    const { precoMensalBrl: mensal, precoAnualBrl: anual } = matrizDe(versao)[plano]
     const preco = ciclo === 'anual' ? anual : mensal
     if (preco === null || valor + 0.005 < preco) continue
     if (!melhor || preco > melhor.preco) melhor = { plano, preco }
@@ -966,9 +992,17 @@ const PAGAMENTO_JA_DESFEITO: ReadonlySet<string> = new Set([
  * Os planos que este valor paga, numa cobrança única (`parcelas` 1: mensalidade ou ano à vista) ou como parcela
  * do 12x (`PARCELAS_DO_ANUAL`). Mais de um = AMBÍGUO, e o webhook não concede por palpite.
  */
-function candidatosDoValor(valor: number | undefined, parcelas: number): PlanoPago[] {
+function candidatosDoValor(valor: number | undefined, parcelas: number, versao: VersaoDaMatriz): PlanoPago[] {
   if (typeof valor !== 'number') return []
   return PLANOS_PAGOS.filter((plano) =>
-    valoresCobraveis(plano).some((v) => v.parcelas === parcelas && Math.abs(v.valor - valor) < 0.005),
+    valoresCobraveis(plano, versao).some((v) => v.parcelas === parcelas && Math.abs(v.valor - valor) < 0.005),
   )
+}
+
+/**
+ * A VERSÃO DA MATRIZ DA COBRANÇA REGISTRADA (migração 0068): a que `/assinar` gravou com o `planoDaCobranca`. Sem linha, ou linha
+ * de antes da coluna: `atual` (a única que existia). Texto ilegível: `null`, e quem concede fica pendente.
+ */
+function versaoDaCobranca(atual: Subscription | null): VersaoDaMatriz | null {
+  return lerVersaoDaMatriz(atual?.matrizDaCobranca)
 }

@@ -46,6 +46,7 @@ import { ancorar } from '../../../core/leitura/reancorar';
 import { type ContextoDaPalavra, formaDeConsulta } from '../../../core/leitura/sentidoNoContexto';
 import {
   FLAG_AUDIOLIVROS,
+  FLAG_FRASE_POR_FRASE,
   FLAG_IA_AJUSTAR_NIVEL,
   FLAG_LEITOR_DESTAQUE_VOCAB,
   FLAG_LEITOR_MODO_TRADUCAO,
@@ -438,6 +439,8 @@ export default function LeitorDoLivro({
   /* O AUDIOLIVRO PRÉ-GERADO (flag `audiolivros`): só para livro do catálogo com áudio publicado e visível para quem lê
      (`audiolivroDoLivro`). Desligada a flag, nada é lido nem baixado; o narrador lê com a voz do aparelho. */
   const audiolivrosLigados = useFlag(FLAG_AUDIOLIVROS);
+  /* FRASE POR FRASE no audiolivro (openspec `repetir-e-pausar-por-frase` 5.2): só com `audiolivros` E `frase_por_frase`. */
+  const frasePorFraseLigada = useFlag(FLAG_FRASE_POR_FRASE);
   /* SELEÇÃO FIRME (openspec `leitura-assistida`, Fatia A): lida na hora do gesto, por ref, porque o documento do capítulo guarda o fechamento. */
   const selecaoFirme = useFlag(FLAG_LEITOR_SELECAO_FIRME);
   const selecaoFirmeRef = useRef(false);
@@ -1688,6 +1691,7 @@ export default function LeitorDoLivro({
             abrirPainel('narracao');
           }}
           aoParar={fecharNarracao}
+          frasePorFrase={audiolivrosLigados && frasePorFraseLigada}
           convite={
             convidarVoz ? (
               <ConviteDaVozNoAparelho

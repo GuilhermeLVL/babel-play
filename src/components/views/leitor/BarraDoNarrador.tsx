@@ -33,6 +33,7 @@ import type { Narrador, VistaDoNarrador } from '../../../lib/leitor/narrador';
 import { gravarMeuEstilo, lerMeuEstilo } from '../../../lib/leitor/preferenciasDaNarracao';
 import SeletorDeVoz from '../../voz/SeletorDeVoz';
 import ChipVozSintetizada from './ChipVozSintetizada';
+import FraseNoAudiolivro from './FraseNoAudiolivro';
 
 /** Os rótulos dizem o que cada modo faz (NAR02), os mesmos modos da Leitura. */
 export const ROTULO_DO_MODO: Record<ModoDaNarracao, { nome: string; explica: string }> = {
@@ -139,6 +140,7 @@ export default function BarraDoNarrador({
   aoAjustes,
   aoParar,
   convite,
+  frasePorFrase = false,
 }: {
   vista: VistaDoNarrador;
   narrador: Narrador | null;
@@ -148,6 +150,8 @@ export default function BarraDoNarrador({
   aoParar: () => void;
   /** O convite da voz no aparelho (primeiro contato), desenhado no topo da barra, sem pausar a leitura. */
   convite?: ReactNode;
+  /** `audiolivros` e `frase_por_frase` ligadas: o controle "Frase por frase" aparece com o áudio gravado tocando. */
+  frasePorFrase?: boolean;
 }) {
   const tocando = vista.fase === 'tocando' || vista.fase === 'virando';
   const ativa = vista.fase !== 'parada';
@@ -297,6 +301,7 @@ export default function BarraDoNarrador({
           )}
         </select>
       </label>
+      {frasePorFrase && vista.gravado && <FraseNoAudiolivro narrador={narrador} />}
       <button
         type="button"
         className="leitor-botao"

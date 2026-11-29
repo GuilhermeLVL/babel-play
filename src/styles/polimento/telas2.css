@@ -334,6 +334,21 @@ html[data-px='on'] .px-int .int-status:not(:empty)::before {
   height: 14px;
   vertical-align: -2px;
 }
+/* A FONTE DE TEXTO TAMBÉM É DO TEMA (a do sistema no Notion, larga no Linux): o que fica ACIMA da grade tem altura
+   reservada. A legenda da vitrine fica numa linha; a frase dos temas, em duas (reticências se não couber). */
+.px-vitrine-leg > * {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.px-temas > header p {
+  line-height: 22px;
+  height: 44px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
 .px-temas-grade {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));

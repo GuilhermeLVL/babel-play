@@ -11,7 +11,8 @@
  * O instante de cada palavra vem da duração do prefixo sintetizado (fim da k-ésima palavra = duração, sem silêncio final,
  * da frase com as k primeiras palavras): uma estimativa, melhor que proporção de letras.
  *
- * Uso: `npx tsx scripts/eval-fala/leitura-voz-simulacao.ts [--pasta <dir>] [--textos 0,2,5,8,11]`
+ * Uso: `npx tsx scripts/eval-fala/leitura-voz-simulacao.ts [--pasta <dir>] [--textos 0,2,5,8,11] [--modelo moonshine-tiny]
+ * [--cadencias '0,5 s;0,7 s']` (as fatias podem rodar em processos paralelos; a tabela sai por fatia).
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -27,6 +28,8 @@ const arg = (nome: string, padrao: string) => {
 };
 const PASTA = arg('pasta', '/tmp/leitura-sim');
 const TEXTOS = arg('textos', '0,2,5,8,11').split(',').map(Number);
+const SO_MODELO = arg('modelo', '');
+const SO_CADENCIAS = arg('cadencias', '');
 mkdirSync(PASTA, { recursive: true });
 
 let semente = 20261129;
@@ -254,10 +257,10 @@ async function main() {
   );
   linhas.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   const bruto: unknown[] = [];
-  for (const m of MODELOS) {
+  for (const m of MODELOS.filter((x) => !SO_MODELO || x.id === SO_MODELO)) {
     console.error(`carregando ${m.id}...`);
     const asr = await carregar(m);
-    for (const c of cadencias) {
+    for (const c of cadencias.filter((x) => !SO_CADENCIAS || SO_CADENCIAS.split(';').includes(x.rotulo))) {
       const inteiros: Resultado[] = [];
       const pulados: Resultado[] = [];
       for (const t of textos) {
@@ -277,7 +280,10 @@ async function main() {
     }
   }
   console.log(linhas.join('\n'));
-  writeFileSync(path.join(PASTA, 'resultado.json'), JSON.stringify(bruto, null, 1));
+  writeFileSync(
+    path.join(PASTA, `resultado-${SO_MODELO || 'todos'}-${SO_CADENCIAS || 'todas'}.json`),
+    JSON.stringify(bruto, null, 1),
+  );
 }
 
 await main();

@@ -6,8 +6,8 @@
 ## 1. O mais arriscado primeiro: o corte confiável
 
 - [x] 1.1 Ensaio puro de tempos: `src/core/learning/temposDaFrase.ts` (`temposUsaveis(falas)`: monotônico, 0,5 a 15 s por frase) e teste sobre as sessões e legendas de exemplo. Verificar: `npx vitest run tests/tempos-da-frase.test.ts` com um caso bom e um ruim por fixture. Feito em `tests/tempos-da-frase.test.ts` (caso bom e ruim por critério; a fixture é sintética, sem sessão real do repositório).
-- [ ] 1.2 Triagem do desvio de pausa em Chromium com áudio fake (10 frases), com o critério p95 <= 150 ms escrito antes de rodar. Verificar: relatório com p50/p95 em `docs/auditoria/`.
-  - ABERTA: precisa de Chromium e áudio fake (medição); a bancada não foi rodada nesta onda, por instrução. O ensaio puro (1.1) já cobre os critérios de tempo.
+- [x] 1.2 Triagem do desvio de pausa em Chromium com áudio fake (10 frases), com o critério p95 <= 150 ms escrito antes de rodar. Verificar: relatório com p50/p95 em `docs/auditoria/`.
+  - FEITA (29/11): régua escrita antes (`docs/auditoria/2026-11-29-frase-por-frase-desvio-reguas.md`), medida por `scripts/eval-fala/desvio-de-pausa.mjs` (Chromium, tom sintético, 27 pausas): p50 -31 ms, p95 -25 ms, máximo -24 ms, nenhuma pausa antes do fim; passa (`docs/auditoria/2026-11-29-frase-por-frase-desvio.md`). Não mede a latência de saída do aparelho (1.3 [R]).
 - [ ] 1.3 **[R]** Rodada do desvio em Safari/iOS, Chrome Android e Quest (20 frases, uma rodada, com pré-voo). Verificar: matriz preenchida; se o Safari passar de 300 ms, voltar ao design (parar um quadro antes do fim).
   - ABERTA **[R]**: aparelho real (Safari/iOS, Chrome Android, Quest).
 
@@ -32,12 +32,12 @@
 ## 5. Audiolivro
 
 - [x] 5.1 No `reprodutor.ts`, modo "uma frase por vez" com `t0/t1`: `tocarDe(i)` e pausa no `t1`. Verificar: teste do reprodutor com `criarAudio` e `agendar` falsos. Feito: `definirFrasePorFrase` e `aoPararNoFim` em `reprodutor.ts` (`tests/audiolivro-frase-por-frase.test.ts`).
-- [ ] 5.2 Controle no leitor de audiolivro, só com `audiolivros` e `frase_por_frase` ligadas. Verificar: teste de componente com as quatro combinações de flag.
-  - ABERTA: falta o controle no leitor de audiolivro (precisa ligar `narrador.ts` e a UI do leitor). Fica para a onda do audiolivro por causa do conflito em `src/lib/leitor/` e `docs/flags.md` (plano de execução: uma change por vez ali).
+- [x] 5.2 Controle no leitor de audiolivro, só com `audiolivros` e `frase_por_frase` ligadas. Verificar: teste de componente com as quatro combinações de flag.
+  - FEITA (29/11): `Narrador.definirFrasePorFrase` entrega a configuração ao reprodutor a cada frase tocada (vale com o áudio gravado e o kill-switch `audiolivros` ligado; `aoPararNoFim` pausa o narrador sem perder o lugar, e "Próxima frase" + Ouvir seguem dali); controle `FraseNoAudiolivro` na `BarraDoNarrador`, só com `audiolivros` E `frase_por_frase` ligadas e o áudio gravado tocando (`LeitorDoLivro`); escolha por aparelho, a mesma chave da sessão. Nenhuma flag nova. Testes: `tests/barra-do-narrador.test.tsx` (flags e áudio em todas as combinações), `tests/audiolivro-narrador.test.ts`. Última frase do capítulo para (regra da máquina): o capítulo seguinte é por "Próximo capítulo".
 
 ## 6. Fechamento
 
-- [ ] 6.1 E2E `tests/e2e/frase-por-frase.e2e.ts`: flag por `page.route('**/api/flags')`, sessão com áudio fake, repete 2x, pausa, segue. Verificar: `npx playwright test tests/e2e/frase-por-frase.e2e.ts`.
-  - ABERTA: o e2e não foi escrito nem rodado nesta onda (sem bancada). A cobertura de unidade e componente está nos testes citados acima.
+- [x] 6.1 E2E `tests/e2e/frase-por-frase.e2e.ts`: flag por `page.route('**/api/flags')`, sessão com áudio fake, repete 2x, pausa, segue. Verificar: `npx playwright test tests/e2e/frase-por-frase.e2e.ts`.
+  - FEITA (29/11): `tests/e2e/frase-por-frase.e2e.ts` (desktop-1280, porta 3311): com a flag, repete a fala 1 duas vezes, mostra "Sua vez" com o áudio parado e segue para a fala 2; sem a flag, o player é o de sempre. A parte "Repetir em voz alta com Web Speech falso" da 4.1 segue só em componente.
 - [ ] 6.2 **[R]** Conferência manual de 20 frases em aparelho real e **[D]** decisão de ligar a flag (staging primeiro, depois produção). Verificar: registro com data em `docs/pendencias-do-dono.md`.
   - ABERTA **[R][D]**: conferência em 20 frases em aparelho real e a decisão de ligar a flag (staging primeiro) são do dono. Flag `frase_por_frase` nasce DESLIGADA.

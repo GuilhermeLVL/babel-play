@@ -14,7 +14,7 @@
  * Folha: só repositório e core. Leitura que falha LANÇA (falha fechada, como as cotas).
  */
 import { segundosDeGanhoPorMeta } from '../../src/core/economia/ganhoDoAparelhoFraco'
-import { LEGENDAS_PRONTAS } from '../../src/core/planos'
+import { LEGENDAS_PRONTAS, NUVEM_DO_APARELHO_FRACO } from '../../src/core/planos'
 import { usageCountersRepo } from '../db/repositories/usageCounters'
 import { asUserId, type UserId } from './authContext'
 import { CHAVE_POOL_DO_ALIVIO, METRIC_GASTO_DO_POOL, poolDoAlivioDoDiaUsd } from './nuvemDeAlivio'
@@ -55,7 +55,10 @@ export async function creditarGanhoDeMeta(userId: UserId, diaLocal: string, agor
   ])
   const seg = segundosDeGanhoPorMeta({ ganhoDoMesSeg, saldoSeg })
   if (seg <= 0) return 0
-  await usageCountersRepo.increment(userId, METRIC_GANHO_DO_MES_SEG, mes, seg)
+  /* O TETO DO MÊS é decidido na MESMA instrução que soma (revisão de segurança da onda A, 29/11/2026): metas de dias diferentes
+     chegando juntas liam o mesmo `ganhoDoMesSeg` e creditavam todas, passando dos 20 min. Quem perde a corrida não credita. */
+  const tetoDoMes = NUVEM_DO_APARELHO_FRACO.ganhoTetoMesMin * 60
+  if (!(await usageCountersRepo.reserve(userId, METRIC_GANHO_DO_MES_SEG, mes, tetoDoMes, seg))) return 0
   await usageCountersRepo.increment(userId, METRIC_GANHO_CREDITADO_SEG, JANELA_DO_SALDO, seg)
   return seg
 }
@@ -66,7 +69,8 @@ export async function consumirGanho(userId: UserId, segundos: number): Promise<b
   return usageCountersRepo.reserve(userId, METRIC_GANHO_CONSUMIDO_SEG, JANELA_DO_SALDO, creditado, segundos)
 }
 
-export type ReservaDaLegendaPronta = { cabe: true } | { cabe: false; recusa: 'tokens' | 'usd' | 'pool' }
+/** A reserva feita leva o MÊS em que foi contada: a devolução e o acerto voltam para ele, mesmo que o mês vire no meio. */
+export type ReservaDaLegendaPronta = { cabe: true; mes: string } | { cabe: false; recusa: 'tokens' | 'usd' | 'pool' }
 
 /** O pool diário do alívio já foi todo gasto? (O mesmo teto da franquia: legendas prontas, franquia e ganhos somam nele.) */
 export async function poolDoAlivioEsgotado(agora = Date.now()): Promise<boolean> {
@@ -102,12 +106,12 @@ export async function reservarLegendaPronta(
   ) {
     return { cabe: false, recusa: 'tokens' }
   }
-  return { cabe: true }
+  return { cabe: true, mes }
 }
 
-/** Devolve os tokens de uma reserva que não virou tradução (o provedor falhou). */
-export async function estornarLegendaPronta(userId: UserId, tokens: number, agora = Date.now()): Promise<void> {
-  await usageCountersRepo.refund(userId, METRIC_LEGENDA_PRONTA_TOKENS, mesDe(agora), tokens)
+/** Devolve os tokens de uma reserva que não virou tradução (o provedor falhou), no MÊS DA RESERVA (`reserva.mes`). */
+export async function estornarLegendaPronta(userId: UserId, tokens: number, mes: string): Promise<void> {
+  await usageCountersRepo.refund(userId, METRIC_LEGENDA_PRONTA_TOKENS, mes, tokens)
 }
 
 /** Acerta a reserva pelo número REAL de tokens do provedor: devolve o que sobrou ou soma o que passou. */
@@ -115,12 +119,11 @@ export async function acertarLegendaPronta(
   userId: UserId,
   reservados: number,
   reais: number,
-  agora = Date.now(),
+  mes: string,
 ): Promise<void> {
   const diferenca = Math.round(reservados) - Math.round(Number.isFinite(reais) ? Math.max(0, reais) : 0)
-  if (diferenca > 0) await usageCountersRepo.refund(userId, METRIC_LEGENDA_PRONTA_TOKENS, mesDe(agora), diferenca)
-  else if (diferenca < 0)
-    await usageCountersRepo.increment(userId, METRIC_LEGENDA_PRONTA_TOKENS, mesDe(agora), -diferenca)
+  if (diferenca > 0) await usageCountersRepo.refund(userId, METRIC_LEGENDA_PRONTA_TOKENS, mes, diferenca)
+  else if (diferenca < 0) await usageCountersRepo.increment(userId, METRIC_LEGENDA_PRONTA_TOKENS, mes, -diferenca)
 }
 
 /** Soma o custo ESTIMADO (US$) de uma legenda pronta entregue: na conta (teto do mês) e no pool do dia do alívio. */

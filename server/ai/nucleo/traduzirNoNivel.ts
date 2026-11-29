@@ -501,12 +501,12 @@ async function reservarDaLegendaPronta(
     async consumir(reais) {
       if (!pendente) return
       pendente = false
-      await acertarLegendaPronta(userId, tokens, reais)
+      await acertarLegendaPronta(userId, tokens, reais, r.mes)
     },
     async estornar() {
       if (!pendente) return
       pendente = false
-      await estornarLegendaPronta(userId, tokens)
+      await estornarLegendaPronta(userId, tokens, r.mes)
     },
   }
 }

@@ -1536,7 +1536,9 @@ export const vocabRepo = {
         const nome = acao.baralho == null ? null : normalizarNomeDeBaralho(acao.baralho)
         if (acao.baralho != null && nome === null) return { erro: 'baralho' as const }
         if (nome !== null) {
-          /* O teto de baralhos distintos: um nome novo só entra se ainda couber. */
+          /* O teto de baralhos distintos: um nome novo só entra se ainda couber. A contagem e o UPDATE correm sob a trava da conta
+             (revisão de segurança da onda A): dois "mover" com nomes novos ao mesmo tempo liam a mesma contagem e passavam do teto. */
+          await travarUsuario(tx, userId)
           const [{ n, existe }] = linhas<{ n: number; existe: boolean | null }>(
             await tx.execute(sql`SELECT count(DISTINCT lower(baralho_pessoal))::int AS n,
               bool_or(lower(baralho_pessoal) = lower(${nome})) AS existe

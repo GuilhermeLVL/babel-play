@@ -59,9 +59,10 @@ import {
   type TratamentoDeIdade,
   TRATAMENTOS_DE_IDADE,
 } from '../../../core/anuncios/politicaDeAnuncio';
-import { ehEspacoPremiado, ESPACOS_PREMIADOS_ATIVOS } from '../../../core/anuncios/premiado';
-import { DURACAO_MINIMA_DA_EXIBICAO_MS } from '../../../core/planos';
+import { ehEspacoPremiado, ESPACO_DOS_MINUTOS, ESPACOS_PREMIADOS_ATIVOS } from '../../../core/anuncios/premiado';
+import { DURACAO_MINIMA_DA_EXIBICAO_MS, FLAG_PREMIADO_MINUTOS } from '../../../core/planos';
 import type { PremiadoConcluido } from '../../../data/rotas/anuncios';
+import { flagLigada } from '../../flagsCache';
 import { t } from '../../i18n';
 import { lerPreferencias } from '../../preferencias';
 import { estadoDaProtecao, perfilProtegido } from '../../protecaoDoMenor';
@@ -224,6 +225,8 @@ function textoDaRecompensa(c: PremiadoConcluido): string {
       return t('Tema liberado por 24 horas.');
     case 'nuvem':
       return t('Recompensa registrada: +{n} min de nuvem neste mês.', { n: Math.round(c.segundos / 60) });
+    case 'minutos':
+      return t('Recompensa registrada: +{n} min de Ao vivo hoje.', { n: c.minutos });
     default:
       return t('Recompensa registrada.');
   }
@@ -406,7 +409,12 @@ function EspacoPorIframe(props: PropsDoEspacoDeAnuncio & { cfg: ConfigDoIframe }
   if (props.formato === 'premiado' && perfilProtegido()) return null;
   if (!suportaCredentialless()) return null;
   /* R39: premiado que o servidor ainda não abre não aparece no provedor real. */
-  if (props.formato === 'premiado' && !(ESPACOS_PREMIADOS_ATIVOS as readonly string[]).includes(props.espaco))
+  if (
+    props.formato === 'premiado' &&
+    !(ESPACOS_PREMIADOS_ATIVOS as readonly string[]).includes(props.espaco) &&
+    /* O `minutos-20` é ativo só com a flag `premiado_minutos` (o servidor a confere de novo no `iniciar`). */
+    !(props.espaco === ESPACO_DOS_MINUTOS && flagLigada(FLAG_PREMIADO_MINUTOS))
+  )
     return null;
   return props.formato === 'premiado' ? <Premiado {...props} /> : <Nativo {...props} />;
 }

@@ -908,7 +908,7 @@
 .le-hist-busca {
   position: relative;
   display: block;
-  margin: 8px 10px 4px;
+  margin: 8px 10px 8px;
 }
 .le-hist-busca svg {
   position: absolute;
@@ -939,7 +939,7 @@
 .le-hist-lista {
   min-height: 0;
   margin: 0;
-  padding: 0 6px 10px;
+  padding: 6px 6px 10px;
   overflow-y: auto;
   overscroll-behavior: contain;
   list-style: none;

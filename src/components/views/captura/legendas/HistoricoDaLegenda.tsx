@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { falaCombina } from '../../../../core/legendas/legendaEstudo';
 import { t, tp } from '../../../../lib/i18n';
 import { direcaoDoTexto } from '../../../../lib/languages';
+import { horaDaFala } from '../../../../lib/legendas/horaDaFala';
 import { TextoComOcultas } from './TextoComOcultas';
 
 export interface FalaNoHistorico {
@@ -18,9 +19,6 @@ export interface FalaNoHistorico {
 
 /** Quantas falas a lista desenha de uma vez (as mais recentes; a busca procura em todas). */
 const DESENHADAS = 300;
-
-const hora = (ms: number | undefined) =>
-  ms ? new Date(ms).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
 
 /**
  * O HISTÓRICO DA SESSÃO dentro da janela: todas as falas fechadas desta captura (a mais recente embaixo, como a legenda), com
@@ -118,7 +116,7 @@ export default function HistoricoDaLegenda({
                 title={aoMostrar ? t('Mostrar na legenda') : undefined}
               >
                 <span className="le-hist-meta">
-                  {hora(f.em)}
+                  {horaDaFala(f.em)}
                   {f.quem ? ` · ${f.quem}` : ''}
                 </span>
                 <span

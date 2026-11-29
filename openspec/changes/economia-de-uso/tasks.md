@@ -195,7 +195,7 @@
 - [x] 4.2 Pacotes `u60`, `u150` e `u330` no catálogo e no razão; catálogo de enfeite fechado para venda, com saldo antigo preservado.
       Verificar: testes de `creditsRepo` (compra, débito idempotente, saldo derivado).
       Feito (29/11, branch `bk/creditos`, atrás de `creditos_de_uso`): regras puras em `src/core/economia/creditosDeUso.ts`; razão PRÓPRIO por
-      eventos (`uso_creditos_pedidos` e `uso_creditos_eventos`, PG 0080, `server/db/repositories/usoCreditos.ts`), e não o `credit_purchases`
+      eventos (`uso_creditos_pedidos` e `uso_creditos_eventos`, PG 0070, `server/db/repositories/usoCreditos.ts`), e não o `credit_purchases`
       (unidade diferente; ver `docs/backlog/decisoes-assumidas-2026-11-29.md`, C3). O catálogo de enfeite (`c100`...) segue como estava, sem
       mudança. Testes: `tests/integration/creditos-de-uso.test.ts`, `tests/economia-creditos-de-uso.test.ts`.
 - [x] 4.3 Adaptador de Pix com taxa percentual em `server/lib/cobranca/` (provedor da decisão 2), com idempotência por evento e conferência de valor

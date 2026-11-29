@@ -424,6 +424,26 @@ describe('IDOR — usuario B contra os recursos de A', () => {
           },
         }
       },
+      /* A bandeira (flag `estudo_revisao_v2`): flag ligada para todos, de propósito, para que só a posse impeça B. O perfil do
+         Mapeador (`/api/anki/perfis/:hash`) não entra na matriz do censo; o isolamento dele está em
+         `caracterizacao/anki-perfis-na-conta.test.ts`. */
+      'PUT /api/vocab/:id/bandeira': async () => {
+        const { flags } = { flags: await s.load('../../server/lib/flags') }
+        await flags.definirFlag('estudo_revisao_v2', { habilitada: true }, 'teste')
+        const id = await novoCartao('cedar')
+        await s.put(`/api/vocab/${id}/bandeira`, { bandeira: 3 }, ta)
+        return {
+          caminho: `/api/vocab/${id}/bandeira`,
+          corpo: { bandeira: 6 },
+          aindaExiste: async () => {
+            const lista = (await (await s.get('/api/vocab', ta)).json()) as Array<{
+              id: string
+              bandeira: number | null
+            }>
+            return lista.find((c) => c.id === id)?.bandeira === 3
+          },
+        }
+      },
       'DELETE /api/vocab/:id': async () => {
         const id = await novoCartao('lantern')
         return { caminho: `/api/vocab/${id}`, aindaExiste: cartaoExiste(id) }

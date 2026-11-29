@@ -3,6 +3,7 @@ import {
   BookOpen,
   CircleCheck,
   Download,
+  FolderInput,
   GraduationCap,
   type LucideIcon,
   Pause,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
+import { baralhosEmUso, normalizarNomeDeBaralho } from '../../../core/palavras/baralhosPessoais';
 import { etiquetasDepoisDoLote } from '../../../core/palavras/lote';
 import { FLAG_ESTUDO_PALAVRAS_V2 } from '../../../core/planos';
 import { updateCard } from '../../../data/api';
@@ -121,6 +123,9 @@ export default function Palavras({
   const [etiqueta, setEtiqueta] = useState<string | null>(null);
   const [etiquetando, setEtiquetando] = useState(false);
   const [novaEtiqueta, setNovaEtiqueta] = useState('');
+  /* "Mover" para um baralho pessoal (29/11/2026): um nome que a pessoa escolhe, por cima da origem do cartão. */
+  const [movendo, setMovendo] = useState(false);
+  const [nomeDoBaralho, setNomeDoBaralho] = useState('');
   const [estado, setEstado] = useState<Estado>('todos');
   const [ordem, setOrdem] = useState<Ordem>('vence');
   const [busca, setBusca] = useState('');
@@ -325,6 +330,34 @@ export default function Palavras({
     setEtiquetando(false);
     sairDaSelecao();
   };
+  const mover = async (tirar = false) => {
+    const nome = tirar ? null : normalizarNomeDeBaralho(nomeDoBaralho);
+    const ids = [...marcados];
+    if ((!tirar && !nome) || !ids.length || ocupado) return;
+    setOcupado(true);
+    const r = await aplicarEmLote(ids, { acao: 'mover', baralho: nome }).catch(() => null);
+    setOcupado(false);
+    if (!r?.ok) {
+      return toast.error(
+        r && r.motivo === 'invalido'
+          ? t('Esse nome de baralho não serve, ou você já tem baralhos demais.')
+          : t('Não deu para mover as palavras.'),
+      );
+    }
+    const alvo = new Set(ids);
+    aoMudar(cartoes.filter((c) => alvo.has(c.id)).map((c) => ({ ...c, baralhoPessoal: nome })));
+    sentir('sucesso');
+    toast.ok(
+      nome
+        ? tp(r.alterados, '{n} palavra movida.', '{n} palavras movidas.', { n: numero(r.alterados) })
+        : tp(r.alterados, '{n} palavra saiu do baralho.', '{n} palavras saíram do baralho.', {
+            n: numero(r.alterados),
+          }),
+    );
+    setNomeDoBaralho('');
+    setMovendo(false);
+    sairDaSelecao();
+  };
   const praticar = () => {
     const ids = [...marcados];
     if (!ids.length) return;
@@ -333,6 +366,7 @@ export default function Palavras({
 
   const tituloDaSessao = useMemo(() => new Map(sessoes.map((s) => [s.id, s.title])), [sessoes]);
   const origem = (c: VocabCard): [LucideIcon, string] => {
+    if (v2 && c.baralhoPessoal) return [FolderInput, c.baralhoPessoal];
     if (c.sourceSessionId)
       return [AudioLines, tituloDaSessao.get(c.sourceSessionId) || c.sourceSessionTitle || t('Sessão')];
     if (c.daAnki) return [WalletCards, t('Anki')];
@@ -643,6 +677,18 @@ export default function Palavras({
                 <Tag aria-hidden /> {t('Etiquetar')}
               </button>
             )}
+            {v2 && (
+              <button
+                type="button"
+                className="q-ctl"
+                data-ct-massa="mover"
+                disabled={!n || ocupado}
+                aria-expanded={movendo}
+                onClick={() => setMovendo((v) => !v)}
+              >
+                <FolderInput aria-hidden /> {t('Mover')}
+              </button>
+            )}
             <button type="button" className="q-ctl" data-ct-massa="praticar" disabled={!n} onClick={praticar}>
               <Sparkles aria-hidden /> {t('Praticar')}
             </button>
@@ -665,6 +711,44 @@ export default function Palavras({
               <X aria-hidden />
               <span>{t('Cancelar')}</span>
             </button>
+            {v2 && movendo && (
+              <form
+                className="ct-etiquetar"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void mover();
+                }}
+              >
+                <label className="sr" htmlFor="ct-nome-do-baralho">
+                  {t('Baralho para as selecionadas')}
+                </label>
+                <input
+                  id="ct-nome-do-baralho"
+                  type="text"
+                  maxLength={40}
+                  autoComplete="off"
+                  list="ct-baralhos-pessoais"
+                  placeholder={t('ex.: viagem')}
+                  value={nomeDoBaralho}
+                  onChange={(e) => setNomeDoBaralho(e.target.value)}
+                />
+                <datalist id="ct-baralhos-pessoais">
+                  {baralhosEmUso(cartoes).map((b) => (
+                    <option key={b.nome} value={b.nome} />
+                  ))}
+                </datalist>
+                <button
+                  type="submit"
+                  className="q-ctl pri"
+                  disabled={!normalizarNomeDeBaralho(nomeDoBaralho) || ocupado}
+                >
+                  {t('Mover')}
+                </button>
+                <button type="button" className="q-ctl" disabled={ocupado} onClick={() => void mover(true)}>
+                  {t('Tirar do baralho')}
+                </button>
+              </form>
+            )}
             {v2 && etiquetando && (
               <form
                 className="ct-etiquetar"

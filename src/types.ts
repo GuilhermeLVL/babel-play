@@ -162,6 +162,10 @@ export interface VocabCard {
   lastSeenAt?: number | null;
   /** As etiquetas do usuário neste cartão (minúsculas, até 10). Ausente em cartão local ou de servidor antigo. */
   etiquetas?: string[];
+  /** A bandeira do cartão (1 a 7), ou nula. Só com a flag `estudo_revisao_v2`; sem efeito na agenda. */
+  bandeira?: number | null;
+  /** O baralho pessoal em que a pessoa pôs o cartão (flag `estudo_palavras_v2`). */
+  baralhoPessoal?: string | null;
   exerciseFormat?: ExerciseFormat;
 }
 

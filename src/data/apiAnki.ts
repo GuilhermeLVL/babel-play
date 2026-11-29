@@ -333,3 +333,33 @@ export async function fecharImportAnki(importId: string): Promise<FechamentoDeIm
   })
   return jsonOuErro<FechamentoDeImport>(res, 'não consegui concluir a importação')
 }
+
+// ───────────── perfis de mapeamento na conta (openspec `motor-anki-mapeador` 3.3; flag `anki_mapeador`) ─────────────
+
+export interface PerfilDeMapeamentoNaConta {
+  estruturaHash: string;
+  papeis: PapelNaImportacao[];
+  atualizadoEm: number;
+}
+
+/** Os perfis da conta. Flag desligada no servidor = 404, que aqui vira lista vazia (o aparelho segue sozinho). */
+export async function listarPerfisDaConta(): Promise<PerfilDeMapeamentoNaConta[]> {
+  const res = await apiFetch('/api/anki/perfis');
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error(`não consegui ler os perfis de mapeamento (HTTP ${res.status})`);
+  return ((await res.json()) as { perfis: PerfilDeMapeamentoNaConta[] }).perfis;
+}
+
+export async function gravarPerfilNaConta(hash: string, papeis: PapelNaImportacao[]): Promise<void> {
+  const res = await apiFetch(`/api/anki/perfis/${encodeURIComponent(hash)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ papeis }),
+  });
+  if (!res.ok && res.status !== 404) throw new Error(`não consegui guardar o perfil (HTTP ${res.status})`);
+}
+
+export async function apagarPerfilDaConta(hash: string): Promise<void> {
+  const res = await apiFetch(`/api/anki/perfis/${encodeURIComponent(hash)}`, { method: 'DELETE' });
+  if (!res.ok && res.status !== 404) throw new Error(`não consegui esquecer o perfil (HTTP ${res.status})`);
+}

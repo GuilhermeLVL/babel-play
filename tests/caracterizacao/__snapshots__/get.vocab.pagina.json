@@ -5,6 +5,8 @@
       {
         "addedAt": "number",
         "back": "string",
+        "bandeira": "null",
+        "baralhoPessoal": "null",
         "box": "number",
         "cefrConfidence": "number",
         "cefrLevel": "null|string",

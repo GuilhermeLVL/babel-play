@@ -129,7 +129,7 @@ Mudanças na `politicaDeAnuncio` (a ordem das regras não muda):
 ## D7. Créditos de uso
 
 - **Razão (implementado em 29/11/2026):** os pacotes `u60`, `u150` e `u330` têm razão PRÓPRIO por eventos (`uso_creditos_pedidos` e
-  `uso_creditos_eventos`, PG 0080), e não o `credit_purchases`: a unidade é outra (minuto de nuvem, não enfeite) e as duas moedas nunca se
+  `uso_creditos_eventos`, PG 0070), e não o `credit_purchases`: a unidade é outra (minuto de nuvem, não enfeite) e as duas moedas nunca se
   somam. Débito idempotente por `spendId`, devolução quando a nuvem não responde, estorno e mesada são eventos. O saldo é derivado dos
   eventos, nunca guardado como campo mutável. O catálogo de enfeite (`c100`, `c300`, `c700`) fica fechado para
   venda (decisão 23a), e quem tem saldo dele continua usando.

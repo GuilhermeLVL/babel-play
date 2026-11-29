@@ -21,6 +21,7 @@ import {
   ankiDecks,
   ankiImports,
   ankiNotes,
+  ankiPerfisDeMapeamento,
   anotacoesDeLeitura,
   anunciosPremiados,
   billingEvents,
@@ -126,7 +127,7 @@ const TABELAS_DO_TITULAR: ReadonlyArray<readonly [string, any]> = [
   ['estadoDaConta', estadoDaConta],
   /* O razão dos ganhos de Ao vivo por estudo (migração 0064, economia-de-uso 2.7): só o resultado e o minuto creditado. */
   ['ganhosDeMinutos', ganhosDeMinutos],
-  /* Os créditos de uso (migração 0080, economia-de-uso fase 3): pedidos e razão por eventos. Do titular; saem com a conta. */
+  /* Os créditos de uso (migração 0070, economia-de-uso fase 3): pedidos e razão por eventos. Do titular; saem com a conta. */
   ['usoCreditosPedidos', usoCreditosPedidos],
   ['usoCreditosEventos', usoCreditosEventos],
   /* D3 da Fase D: o glossário pessoal da Tradução Nuance (migração 0042) — as traduções que a pessoa
@@ -149,6 +150,8 @@ const TABELAS_DO_TITULAR: ReadonlyArray<readonly [string, any]> = [
      FOREIGN KEY. A linha do menor no grupo de OUTRA pessoa (`membro_user_id`) sai em `excluir`, à parte. */
   ['familiaMembros', familiaMembros],
   ['familiaAtividadeDia', familiaAtividadeDia],
+  /* Os perfis de mapeamento do Anki na conta (migração PG 0072): hash da estrutura e papéis, nenhum conteúdo de nota. */
+  ['ankiPerfisDeMapeamento', ankiPerfisDeMapeamento],
   /* A contabilidade derivada (versões dos dados, agregados diários e estado por item): sem FOREIGN
      KEY para ninguém, mas com o id do titular. Por ÚLTIMO, depois das tabelas brutas, porque os
      gatilhos delas mexem nestas a cada DELETE. Os DELETEs incondicionais em `excluir` (depois do

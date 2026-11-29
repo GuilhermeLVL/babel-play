@@ -24,6 +24,7 @@ import {
   index,
   pgTable,
   primaryKey,
+  smallint,
   text,
   unique,
   uniqueIndex,
@@ -197,6 +198,17 @@ export const vocabCards = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
+    /**
+     * A BANDEIRA do cartão (openspec `cartoes` 3.6; migração PG 0073; flag `estudo_revisao_v2`): uma cor de 1 a 7 que a pessoa
+     * põe para se lembrar de algo. Nula = sem bandeira. Só marca: não muda agenda, fila nem jogo.
+     */
+    bandeira: smallint('bandeira'),
+    /**
+     * O BARALHO PESSOAL (openspec `cartoes` 6.2b "mover"; migração PG 0073; flag `estudo_palavras_v2`): o nome que a pessoa deu a
+     * um grupo seu (até 40 caracteres). Nulo = sem baralho pessoal. A ORIGEM do cartão (idioma, sessão, Anki, Trilha) não muda:
+     * o baralho pessoal é uma camada a mais, por cima.
+     */
+    baralhoPessoal: text('baralho_pessoal'),
   },
   (t) => [
     /* UNIQUE que destrava o upsert atômico. Parcial (`deleted_at is null`) porque um cartão
@@ -1218,7 +1230,7 @@ export const ganhosDeMinutos = pgTable(
 )
 
 /**
- * OS PEDIDOS DE CRÉDITOS DE USO (economia-de-uso, fase 3; migração 0080). Um pedido por cobrança avulsa do Asaas (Pix ou cartão):
+ * OS PEDIDOS DE CRÉDITOS DE USO (economia-de-uso, fase 3; migração 0070). Um pedido por cobrança avulsa do Asaas (Pix ou cartão):
  * nasce `pendente` e só o webhook confirmado o passa a `pago` (e lança a compra no razão). Identificado pelo id do pagamento, nunca
  * pelo valor (R$ 14,90 e R$ 29,90 coincidem com mensalidades). Sem CPF nem dado de cartão: isso fica no provedor.
  */
@@ -1246,7 +1258,7 @@ export const usoCreditosPedidos = pgTable(
 )
 
 /**
- * O RAZÃO DOS CRÉDITOS DE USO (economia-de-uso, D7; migração 0080): eventos, nunca saldo mutável. `creditos` tem sinal (compra e
+ * O RAZÃO DOS CRÉDITOS DE USO (economia-de-uso, D7; migração 0070): eventos, nunca saldo mutável. `creditos` tem sinal (compra e
  * mesada somam; débito e estorno subtraem; devolução por falha soma de volta). `origem` separa o comprado (que tem estorno) da
  * mesada do Plus (que é a última a ser gasta). `chave` é a idempotência por conta. `segundos` e `nivel` só existem nos débitos de
  * nuvem (a conta do custo por crédito); nenhuma coluna guarda presença nem tempo de tela.
@@ -1723,4 +1735,22 @@ export const familiaAtividadeDia = pgTable(
     atualizadoEm: bigint('atualizado_em', { mode: 'number' }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.dia] })],
+)
+
+/**
+ * OS PERFIS DE MAPEAMENTO DO ANKI NA CONTA (openspec `motor-anki-mapeador` 3.3; migração PG 0072; decisão assumida em 29/11/2026,
+ * flag `anki_mapeador`): `hash da estrutura -> papel de cada campo`, para o mapeamento confirmado seguir a pessoa entre aparelhos.
+ * SÓ nomes de papel e o hash (16 hexadecimais): nenhum conteúdo de nota, nenhum nome de baralho. `userId` é o titular (sai com a
+ * conta e entra na exportação). Chave: `(user_id, estrutura_hash)`. Há um teto de perfis por conta.
+ */
+export const ankiPerfisDeMapeamento = pgTable(
+  'anki_perfis_de_mapeamento',
+  {
+    userId: text('user_id').notNull(),
+    estruturaHash: text('estrutura_hash').notNull(),
+    /** Os papéis por índice de campo (JSON em texto; validado por Zod na entrada e na saída). */
+    papeis: text('papeis').notNull(),
+    atualizadoEm: bigint('atualizado_em', { mode: 'number' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.estruturaHash] })],
 )

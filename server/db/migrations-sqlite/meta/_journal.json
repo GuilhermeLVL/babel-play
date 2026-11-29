@@ -694,6 +694,20 @@
       "when": 1794800019017,
       "tag": "0100_flag_legenda_flutuante_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "6",
+      "when": 1794800020017,
+      "tag": "0101_flag_jogos_do_aluno_v2",
+      "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "6",
+      "when": 1794800021017,
+      "tag": "0102_bandeira_e_baralho_pessoal",
+      "breakpoints": true
     }
   ]
 }

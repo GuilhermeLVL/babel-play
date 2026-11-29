@@ -3,7 +3,7 @@ import { Router } from 'express'
 
 import { DIAS_DO_CALENDARIO } from '../../src/core/learning/resumoDosCartoes'
 import type { Grade } from '../../src/core/learning/scheduler'
-import { FLAG_ESTUDO_PALAVRAS_V2 } from '../../src/core/planos'
+import { FLAG_ESTUDO_PALAVRAS_V2, FLAG_ESTUDO_REVISAO_V2 } from '../../src/core/planos'
 import { chaveDaPalavraNaVersao } from '../../src/core/texto/palavra'
 import { MAX_ETIQUETAS, normalizarEtiqueta, normalizarEtiquetas } from '../../src/core/vocabulario/etiquetasDoUsuario'
 import { TETO_DE_MARCADAS } from '../../src/core/vocabulario/marcadas'
@@ -23,6 +23,7 @@ import { flagLigada } from '../lib/flags'
 import { log } from '../lib/logger'
 import { versaoDaChaveDedup } from '../lib/versaoDaChaveDedup'
 import {
+  bandeiraDoCartaoSchema,
   bulkAddCardsSchema,
   desfazerRevisaoSchema,
   etiquetasDoCartaoSchema,
@@ -677,8 +678,35 @@ vocabRouter.post('/lote', async (req, res) => {
   try {
     const r = await vocabRepo.aplicarLote(req.userId, body.ids, body)
     if (!r) return res.status(404).json({ error: 'card não encontrado' })
-    if ('erro' in r) return res.status(400).json({ error: 'etiqueta inválida ou mais de 10 etiquetas num cartão' })
+    if ('erro' in r)
+      return res.status(400).json({
+        error:
+          r.erro === 'baralho'
+            ? 'nome de baralho inválido ou baralhos demais'
+            : 'etiqueta inválida ou mais de 10 etiquetas num cartão',
+      })
     res.json(r)
+  } catch (err) {
+    res.status(500).json({
+      error: erroDeRota(err, { status: 500, event: 'vocab_route_error', route: req.path, requestId: req.requestId }),
+    })
+  }
+})
+
+/**
+ * A BANDEIRA do cartão (openspec `cartoes` 3.6), atrás da flag `estudo_revisao_v2` (desligada: 404). `{ bandeira: 1..7 | null }`.
+ * Só marca: não toca em agenda. Cartão de outra conta: 404.
+ */
+vocabRouter.put('/:id/bandeira', async (req, res) => {
+  if (!(await flagLigada(req, FLAG_ESTUDO_REVISAO_V2))) return res.status(404).json({ error: 'não encontrado' })
+  const p = parseOr400(idParamSchema, req.params, res)
+  if (!p) return
+  const body = parseOr400(bandeiraDoCartaoSchema, req.body, res)
+  if (!body) return
+  try {
+    const salvo = await vocabRepo.salvarBandeira(req.userId, p.id, body.bandeira)
+    if (!salvo) return res.status(404).json({ error: 'card não encontrado' })
+    res.json(salvo)
   } catch (err) {
     res.status(500).json({
       error: erroDeRota(err, { status: 500, event: 'vocab_route_error', route: req.path, requestId: req.requestId }),

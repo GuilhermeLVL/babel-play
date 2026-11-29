@@ -12,6 +12,7 @@
 import { type EstruturaLida, type LeituraAnki, type NotaAnki, type PapelNaImportacao, TETOS_DA_NOTA } from '../core/anki';
 import { lerBaralhoNoNavegador } from '../lib/anki/lerBaralho';
 import { lerPerfis, salvarPerfil } from '../lib/anki/perfisDeMapeamento';
+import { enviarPerfisParaConta, trazerPerfisDaConta } from '../lib/anki/perfisNaConta';
 import { abrirImportAnki, enviarNotasDoImport, fecharImportAnki, LimiteDeLotes, notaParaOFio } from './apiAnki';
 
 /** O saldo do import, como o fechamento o devolve — o import já aconteceu quando isto chega. */
@@ -137,6 +138,7 @@ export async function lerBaralhoParaImportar(
     aoProgredir?.({ etapa: 'lendo', feitas: p.notas ?? 0, total: p.total ?? 0 });
   if (!mapeador) return { arquivo, leitura: await lerBaralhoNoNavegador(arquivo, progresso) };
   let conferidoAgora = false;
+  await trazerPerfisDaConta(); // sem conta ou com a rota desligada: nada muda
   const perfis = lerPerfis();
   let leitura = await lerBaralhoNoNavegador(arquivo, progresso, { perfis });
   const pendentes = (leitura.estruturas ?? []).filter((e) => e.precisaDeConferencia);
@@ -146,6 +148,7 @@ export async function lerBaralhoParaImportar(
     // Reler com o mapeamento escolhido: notas que o palpite descartou (o 4000EW perdeu 3.871 de 3.871) voltam a existir.
     leitura = await lerBaralhoNoNavegador(arquivo, progresso, { perfis, manuais: escolhas });
     for (const [hash, papeis] of Object.entries(escolhas)) salvarPerfil(hash, papeis);
+    void enviarPerfisParaConta(escolhas);
     conferidoAgora = true;
   }
   return { arquivo, leitura, comMapeador: true, conferidoAgora };

@@ -1,5 +1,5 @@
 /**
- * O RAZÃO DOS CRÉDITOS DE USO (migração 0080; openspec `economia-de-uso`, D7). Separado de `credits.ts` (a moeda de ENFEITE, `c100`...):
+ * O RAZÃO DOS CRÉDITOS DE USO (migração 0070; openspec `economia-de-uso`, D7). Separado de `credits.ts` (a moeda de ENFEITE, `c100`...):
  * a unidade aqui é minuto de nuvem, e as duas nunca se somam.
  *
  * REGRAS QUE VALEM MAIS QUE O CÓDIGO:

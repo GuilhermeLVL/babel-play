@@ -3,6 +3,8 @@
   "forma": {
     "addedAt": "number",
     "back": "string",
+    "bandeira": "null",
+    "baralhoPessoal": "null",
     "baralhosAnki": [],
     "box": "number",
     "cefrConfidence": "number",

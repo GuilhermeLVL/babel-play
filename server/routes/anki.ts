@@ -40,6 +40,7 @@ import {
   parseOr400,
 } from '../validation'
 import { ankiImportsRouter } from './ankiImports'
+import { ankiPerfisRouter } from './ankiPerfis'
 
 export const ankiRouter = Router()
 
@@ -308,3 +309,4 @@ ankiRouter.get('/imports/:id', async (req, res) => {
    conta liberada, montados em `server/http/app.ts`). Fora do `expensiveLimiter`: um import de 50.000
    notas são 100 lotes, e o teto dele é o da própria rota (500 por lote, 50.000 por import). */
 ankiRouter.use(ankiImportsRouter)
+ankiRouter.use(ankiPerfisRouter)

@@ -12,7 +12,7 @@
 import type { Request } from 'express'
 
 import { FLAG_VENDA_PLANOS_V5, lerVersaoDaMatriz, type VersaoDaMatriz, versaoPelaFlag } from '../../src/core/planos'
-import { flagLigadaOuFalha } from './flags'
+import { flagLigadaOuFalha, flagLigadaParaContaOuFalha } from './flags'
 
 /** A flag `venda_planos_v5` não pôde ser lida: quem vende ou cobra para (503), em vez de adivinhar a matriz. */
 export class MatrizIndisponivel extends Error {
@@ -26,6 +26,20 @@ export class MatrizIndisponivel extends Error {
 export async function versaoDaMatrizDoPedido(req: Request): Promise<VersaoDaMatriz> {
   try {
     return versaoPelaFlag(await flagLigadaOuFalha(req, FLAG_VENDA_PLANOS_V5))
+  } catch (err) {
+    throw new MatrizIndisponivel(err)
+  }
+}
+
+/**
+ * A versão da matriz de uma CONCESSÃO MANUAL do operador (`PATCH /api/admin/users/:id/plan`, `conta plano`): a flag avaliada para a
+ * CONTA que recebe (modo estrito, sem cabeçalho de cliente), nunca a do operador. É gravada em `matriz_do_plano` para que as cotas
+ * da concessão não mudem quando a flag mudar. A leitura que falha LANÇA `MatrizIndisponivel`: o operador tenta de novo, ou diz a
+ * versão (`matriz`), e nada é concedido às cegas.
+ */
+export async function versaoDaMatrizDaConta(userId: string): Promise<VersaoDaMatriz> {
+  try {
+    return versaoPelaFlag(await flagLigadaParaContaOuFalha(userId, FLAG_VENDA_PLANOS_V5))
   } catch (err) {
     throw new MatrizIndisponivel(err)
   }

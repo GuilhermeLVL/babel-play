@@ -6,7 +6,12 @@
 import { Router } from 'express'
 import { z } from 'zod'
 
-import { normalizarPlano, type PlanoDeAssinatura, PLANOS_DE_ASSINATURA } from '../../src/core/planos'
+import {
+  normalizarPlano,
+  type PlanoDeAssinatura,
+  PLANOS_DE_ASSINATURA,
+  type VersaoDaMatriz,
+} from '../../src/core/planos'
 import { billingEventsRepo } from '../db/repositories/billingEvents'
 import { calibracaoDoUsuario } from '../db/repositories/calibracao'
 import { resumoDoDono } from '../db/repositories/resumo'
@@ -17,6 +22,7 @@ import { aplicarEvento, eventoSchema } from '../lib/billingEventos'
 import { lerUltimosErros } from '../lib/diarioDeErros'
 import { definirFlag, ErroDeFlag, listarFlagsCruas } from '../lib/flags'
 import { log } from '../lib/logger'
+import { MatrizIndisponivel, versaoDaMatrizDaConta } from '../lib/matrizDePlanos'
 import { lerAgregadoDaMedicao } from '../lib/medicaoDeUso'
 import { estadoDoOrcamento } from '../lib/orcamentoDeIa'
 import { pseudonimoDoUsuario } from '../lib/pseudonimoDeUsuario'
@@ -146,6 +152,8 @@ const planSchema = z
       (v) => normalizarPlano(v) ?? v,
       z.enum(PLANOS_DE_ASSINATURA as unknown as [PlanoDeAssinatura, ...PlanoDeAssinatura[]]),
     ),
+    /* A versão da matriz da concessão. Sem ela, vale a da conta que recebe (`versaoDaMatrizDaConta`). */
+    matriz: z.enum(['atual', 'v5']).optional(),
   })
   .strip()
 
@@ -163,13 +171,24 @@ adminRouter.patch('/users/:id/plan', requireRole('admin'), async (req, res) => {
     res.status(404).json({ error: 'usuário não encontrado' })
     return
   }
+  let matriz: VersaoDaMatriz
+  try {
+    matriz = parsed.data.matriz ?? (await versaoDaMatrizDaConta(target))
+  } catch (err) {
+    if (!(err instanceof MatrizIndisponivel)) throw err
+    res
+      .status(503)
+      .json({ error: 'a matriz de planos não pôde ser decidida; diga a versão em "matriz" ou tente de novo' })
+    return
+  }
   log('info', {
     event: 'admin_plano_concedido',
     usuario: await pseudonimoDoUsuario(req.userId),
     alvo: await pseudonimoDoUsuario(target),
     plano: parsed.data.plan,
+    situacao: `matriz_${matriz}`,
   })
-  res.json(await subscriptionsRepo.upsert(target, concessaoDoOperador(parsed.data.plan)))
+  res.json(await subscriptionsRepo.upsert(target, concessaoDoOperador(parsed.data.plan, matriz)))
 })
 
 /**

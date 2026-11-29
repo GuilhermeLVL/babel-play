@@ -60,10 +60,23 @@ describe('as datas', () => {
     expect(temporadaAtual(brasilia('2026-11-26T00:00:00'))).toBeNull()
   })
 
-  it('a próxima temporada: antes da T1 é a T1; depois da última, nenhuma', () => {
+  it('a próxima temporada: antes da T1 é a T1; durante a T1 é a T2; depois da última, nenhuma', () => {
     expect(proximaTemporada(brasilia('2026-09-27T12:00:00'))?.id).toBe('t1')
-    expect(proximaTemporada(brasilia('2026-10-10T12:00:00'))).toBeNull()
+    expect(proximaTemporada(brasilia('2026-10-10T12:00:00'))?.id).toBe('t2')
     expect(proximaTemporada(brasilia('2026-12-01T12:00:00'))).toBeNull()
+    expect(proximaTemporada(brasilia('2026-12-31T12:00:00'))).toBeNull()
+  })
+
+  it('a Temporada 2 "Aurora" é 01/12/2026 a 30/12/2026: 30 dias, 30 níveis, sem sobrepor a T1', () => {
+    const T2 = TEMPORADAS[1]
+    expect(T2).toMatchObject({ id: 't2', numero: 2, inicio: '2026-12-01', fim: '2026-12-30', niveis: 30 })
+    const { inicio, fim } = limitesDaTemporada(T2)
+    expect(Math.round((fim - inicio) / 86_400_000)).toBe(30)
+    expect(inicio).toBeGreaterThan(limitesDaTemporada(T1).fim)
+    expect(temporadaAtual(brasilia('2026-11-30T23:59:59'))).toBeNull()
+    expect(temporadaAtual(brasilia('2026-12-01T00:00:00'))?.id).toBe('t2')
+    expect(temporadaAtual(brasilia('2026-12-30T23:59:59'))?.id).toBe('t2')
+    expect(temporadaAtual(brasilia('2026-12-31T00:00:00'))).toBeNull()
   })
 })
 
@@ -130,15 +143,18 @@ describe('as duas trilhas', () => {
 
   it('todo item de temporada cai em exatamente uma casa, e toda casa aponta para item do catálogo', () => {
     const vistos = new Map<string, number>()
-    for (const trilha of ['gratis', 'assinante'] as const) {
-      for (let n = 1; n <= 30; n++) {
-        const r = recompensaDaTrilha(n, trilha)
-        if (ehItem(r)) {
-          expect(
-            CATALOGO_DA_LOJA.some((i) => i.id === r.id),
-            r.id,
-          ).toBe(true)
-          vistos.set(r.id, (vistos.get(r.id) ?? 0) + 1)
+    for (const temporada of ['t1', 't2']) {
+      for (const trilha of ['gratis', 'assinante'] as const) {
+        for (let n = 1; n <= 30; n++) {
+          const r = recompensaDaTrilha(n, trilha, temporada)
+          if (ehItem(r)) {
+            expect(
+              CATALOGO_DA_LOJA.some((i) => i.id === r.id),
+              r.id,
+            ).toBe(true)
+            expect(r.origemTemporada?.temporada, r.id).toBe(temporada)
+            vistos.set(r.id, (vistos.get(r.id) ?? 0) + 1)
+          }
         }
       }
     }
@@ -162,6 +178,18 @@ describe('as duas trilhas', () => {
     const total = totalDeSeedsDaTrilhaGratis()
     expect(total).toBeGreaterThanOrEqual(900)
     expect(total).toBeLessThanOrEqual(1200)
+  })
+
+  it('T2 (30 dias): grátis em todo nível par, assinante em todo nível (nunca Seeds), Seeds travadas em 570 (≈ 19/dia)', () => {
+    for (let n = 1; n <= 30; n++) {
+      const g = recompensaDaTrilha(n, 'gratis', 't2')
+      if (n % 2) expect(g, `grátis ${n}`).toBeNull()
+      else expect(g, `grátis ${n}`).not.toBeNull()
+      expect(ehItem(recompensaDaTrilha(n, 'assinante', 't2')), `assinante ${n}`).toBe(true)
+    }
+    expect(totalDeSeedsDaTrilhaGratis('t2')).toBe(570)
+    expect((recompensaDaTrilha(30, 'gratis', 't2') as ItemDaLoja).id).toBe('titulo-t2-aurora')
+    expect(recompensaDaTrilha(1, 'gratis', 't3')).toBeNull()
   })
 })
 

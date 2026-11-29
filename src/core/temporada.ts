@@ -1,4 +1,4 @@
-import { MOLDURAS_DA_T1, TITULOS_DA_T1 } from './catalogoTemporada';
+import { MOLDURAS_DA_T1, MOLDURAS_DA_T2, TITULOS_DA_T1, TITULOS_DA_T2 } from './catalogoTemporada';
 import type { LinhasDoHistorico } from './learning/historicoDeXp';
 import { sessaoRendeXp, xpDeEventos } from './learning/xp';
 import { CATALOGO_DA_LOJA } from './loja';
@@ -44,6 +44,10 @@ export interface Temporada {
 
 export const TEMPORADAS: readonly Temporada[] = [
   { id: 't1', numero: 1, nome: 'Observatório', inicio: '2026-10-01', fim: '2026-11-25', niveis: 30 },
+  /* A T2 (decisão assumida de 29/11): 30 dias, de 01/12 a 30/12/2026. Sem tabela nem flag: a temporada é código + data, e o
+     crédito dela só passa com XP DENTRO da janela, então antes de 01/12 nada é creditável e a tela (atrás de
+     `recompensas_v2`) só a anuncia como a próxima. Para tirá-la, é só remover esta linha. */
+  { id: 't2', numero: 2, nome: 'Aurora', inicio: '2026-12-01', fim: '2026-12-30', niveis: 30 },
 ];
 
 export const NIVEIS_DA_TEMPORADA = 30;
@@ -147,16 +151,54 @@ function trilhaDeAssinanteT1(nivel: number): ItemDaLoja | undefined {
   return nivel % 2 ? TITULOS_DA_T1[(nivel - 1) / 2] : MOLDURAS_DA_T1[nivel / 2 - 1];
 }
 
+/* A TRILHA GRÁTIS DA T2 (30 dias): três peças de perfil (10, 20 e o marco 30) e Seeds nos outros doze níveis pares,
+ * 20 a 75 de 5 em 5 = 570 Seeds (≈ 19/dia, o mesmo ritmo da T1 num mês). `tests/temporada.test.ts` trava o total. */
+const TRILHA_GRATIS_T2: Readonly<Record<number, string | { seeds: number }>> = {
+  2: { seeds: 20 },
+  4: { seeds: 25 },
+  6: { seeds: 30 },
+  8: { seeds: 35 },
+  10: 'titulo-t2-madrugada',
+  12: { seeds: 40 },
+  14: { seeds: 45 },
+  16: { seeds: 50 },
+  18: { seeds: 55 },
+  20: 'moldura-t2-cintilante',
+  22: { seeds: 60 },
+  24: { seeds: 65 },
+  26: { seeds: 70 },
+  28: { seeds: 75 },
+  30: 'titulo-t2-aurora',
+};
+
+function trilhaDeAssinanteT2(nivel: number): ItemDaLoja | undefined {
+  return nivel % 2 ? TITULOS_DA_T2[(nivel - 1) / 2] : MOLDURAS_DA_T2[nivel / 2 - 1];
+}
+
 const itemPorId = (id: string) => CATALOGO_DA_LOJA.find((i) => i.id === id);
+
+const TRILHAS_POR_TEMPORADA: Readonly<
+  Record<
+    string,
+    {
+      gratis: Readonly<Record<number, string | { seeds: number }>>;
+      assinante: (nivel: number) => ItemDaLoja | undefined;
+    }
+  >
+> = {
+  t1: { gratis: TRILHA_GRATIS_T1, assinante: trilhaDeAssinanteT1 },
+  t2: { gratis: TRILHA_GRATIS_T2, assinante: trilhaDeAssinanteT2 },
+};
 
 /**
  * O que a casa `nivel` da trilha entrega: um item, Seeds, ou nada (casa ímpar da grátis). A
- * temporada padrão é a T1 — a única que existe.
+ * temporada padrão é a T1.
  */
 export function recompensaDaTrilha(nivel: number, trilha: Trilha, temporadaId = 't1'): RecompensaDaTrilha | null {
-  if (temporadaId !== 't1' || !Number.isInteger(nivel) || nivel < 1 || nivel > NIVEIS_DA_TEMPORADA) return null;
-  if (trilha === 'assinante') return trilhaDeAssinanteT1(nivel) ?? null;
-  const casa = TRILHA_GRATIS_T1[nivel];
+  const trilhas = TRILHAS_POR_TEMPORADA[temporadaId];
+  if (!trilhas || !Number.isInteger(nivel) || nivel < 1 || nivel > NIVEIS_DA_TEMPORADA) return null;
+  if (trilha === 'assinante') return trilhas.assinante(nivel) ?? null;
+  const casa = trilhas.gratis[nivel];
   if (casa === undefined) return null;
   return typeof casa === 'string' ? (itemPorId(casa) ?? null) : casa;
 }

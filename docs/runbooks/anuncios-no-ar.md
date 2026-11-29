@@ -21,8 +21,8 @@ propósito.
    - nativos, tamanhos `300x250` e `fluid`: `frasy-inicio-nativo`, `frasy-bib-infeed`, `frasy-fim-bloco`,
      `frasy-trilha-oferecida`, `frasy-jogar-miniatura`, `frasy-jogar-faixa`, `frasy-loja-tema`, `frasy-ancora`,
      `frasy-estat-faixa`;
-   - premiados (formato "Rewarded", fora da página): `frasy-fim-premiado`, `frasy-loja-seeds` (os outros premiados o
-     provedor real esconde, R39).
+   - premiados (formato "Rewarded", fora da página): `frasy-fim-premiado`, `frasy-loja-seeds` e, só se a flag
+     `premiado_minutos` for ligada, `frasy-minutos-20` (+20 min de Ao vivo; os outros premiados o provedor real esconde, R39).
 4. Passar ao Claude **só o código da rede** (não é segredo: vai a todo navegador no `config.js`).
 
 ## No dia (Claude, do checkout da `main` atualizada, com o `wrangler` logado na conta do dono)

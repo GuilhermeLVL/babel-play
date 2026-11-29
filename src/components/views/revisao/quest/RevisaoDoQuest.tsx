@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from 'react';
 
+import { useRevisaoEmCurso } from '../../../../lib/anuncios/pausas';
 import { t, tp } from '../../../../lib/i18n';
 import {
   andarBarra,
@@ -598,6 +599,8 @@ export function RodadaDoQuest({
   aoVoltar: () => void;
   children?: ReactNode;
 }) {
+  /* A sessão está na tela: nenhum anúncio até o fim dela (política de anúncios, `revisao_em_andamento`). */
+  useRevisaoEmCurso();
   const raiz = useRef<HTMLDivElement>(null);
   const saindo = useRef(false);
   const barraAntes = useRef((indice / Math.max(1, total)) * 100);

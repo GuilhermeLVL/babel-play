@@ -32,6 +32,7 @@ import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { FLAG_AVATAR_3D, FLAG_DIARIO, FLAG_NAVEGACAO_SIMPLES } from '../../../core/planos';
 import { tetoAnonimoDa } from '../../../core/tetoAnonimo';
 import type { AppMetrics } from '../../../data/api';
+import { useVoltouAoInicio } from '../../../lib/anuncios/pausas';
 import { abrirMeuAvatar } from '../../../lib/avatar/descoberta';
 import { contagemDaFonte, type Conteudo } from '../../../lib/conteudo/estado';
 import { useConteudo } from '../../../lib/conteudo/loja';
@@ -50,6 +51,7 @@ import type { DerivedProgress } from '../../../lib/progress';
 import { perfilProtegido } from '../../../lib/protecaoDoMenor';
 import type { Recording } from '../../../types';
 import EspacoDeAnuncio from '../../anuncios/EspacoDeAnuncio';
+import OfertaDeMinutosPremiados from '../../anuncios/OfertaDeMinutosPremiados';
 import AtalhoDoAvatarNoInicio from '../../avatar/AtalhoDoAvatarNoInicio';
 import CardDePlanos from '../../CardDePlanos';
 import AvisoDeConta from '../../conta/AvisoDeConta';
@@ -214,6 +216,8 @@ export default function InicioDoQuest({
   carregandoSessoes = false,
   missoesPendentes = false,
 }: InicioDoQuestProps) {
+  /* "Volta ao Início" é pausa natural para o anúncio comum; a primeira abertura da página não é volta. */
+  const voltouAoInicio = useVoltouAoInicio();
   const avatarLigado = useFlag(FLAG_AVATAR_3D);
   const diarioLigado = useFlag(FLAG_DIARIO);
   /* "O Início é o menu": a grade de destinos toma o lugar dos caminhos, da linha do progresso, da de Livros, do selo e do
@@ -624,7 +628,14 @@ export default function InicioDoQuest({
       {/* O ESPAÇO DE ANÚNCIO DO INÍCIO (flag `anuncios`, desligada de fábrica; sem provedor não desenha
           nada). No protótipo é o último cartão de uma seção "Para continuar", que o app não tem: o espaço
           fica onde ela ficaria, no fim da tela, abaixo das três ações, das missões e das sessões. */}
-      <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" aoSemAnuncios={() => onChangeView('planos')} />
+      {/* O premiado dos minutos de Ao vivo (flag `premiado_minutos`, desligada): escolha, nunca pressão; só adulto do Grátis. */}
+      {!semConta && <OfertaDeMinutosPremiados />}
+      <EspacoDeAnuncio
+        espaco="inicio-nativo"
+        formato="nativo"
+        pausa={voltouAoInicio ? 'volta_ao_inicio' : undefined}
+        aoSemAnuncios={() => onChangeView('planos')}
+      />
     </div>
   );
 }

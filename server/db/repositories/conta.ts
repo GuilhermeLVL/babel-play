@@ -21,6 +21,7 @@ import {
   ankiDecks,
   ankiImports,
   ankiNotes,
+  ankiPerfisDeMapeamento,
   anotacoesDeLeitura,
   anunciosPremiados,
   billingEvents,
@@ -144,6 +145,8 @@ const TABELAS_DO_TITULAR: ReadonlyArray<readonly [string, any]> = [
      FOREIGN KEY. A linha do menor no grupo de OUTRA pessoa (`membro_user_id`) sai em `excluir`, à parte. */
   ['familiaMembros', familiaMembros],
   ['familiaAtividadeDia', familiaAtividadeDia],
+  /* Os perfis de mapeamento do Anki na conta (migração PG 0090): hash da estrutura e papéis, nenhum conteúdo de nota. */
+  ['ankiPerfisDeMapeamento', ankiPerfisDeMapeamento],
   /* A contabilidade derivada (versões dos dados, agregados diários e estado por item): sem FOREIGN
      KEY para ninguém, mas com o id do titular. Por ÚLTIMO, depois das tabelas brutas, porque os
      gatilhos delas mexem nestas a cada DELETE. Os DELETEs incondicionais em `excluir` (depois do

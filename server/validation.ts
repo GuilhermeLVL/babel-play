@@ -1021,3 +1021,10 @@ export function parseOr400<T>(schema: z.ZodType<T>, body: unknown, res: Response
   res.status(400).json({ error: r.error })
   return null
 }
+
+/**
+ * `PUT /api/anki/perfis/:hash` (openspec `motor-anki-mapeador` 3.3): o perfil de mapeamento na conta. O hash é o da estrutura
+ * (16 hexadecimais, o mesmo de `hashDaEstrutura`); os papéis são os mesmos do remapear, de 2 a 200 campos.
+ */
+export const ankiPerfilHashParamSchema = z.object({ hash: z.string().regex(/^[0-9a-f]{16}$/) }).strip()
+export const ankiPerfilSchema = z.object({ papeis: z.array(z.enum(PAPEIS_DO_REMAPEAR)).min(2).max(200) }).strip()

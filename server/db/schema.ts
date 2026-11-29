@@ -1667,3 +1667,21 @@ export const familiaAtividadeDia = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.dia] })],
 )
+
+/**
+ * OS PERFIS DE MAPEAMENTO DO ANKI NA CONTA (openspec `motor-anki-mapeador` 3.3; migração PG 0090; decisão assumida em 29/11/2026,
+ * flag `anki_mapeador`): `hash da estrutura -> papel de cada campo`, para o mapeamento confirmado seguir a pessoa entre aparelhos.
+ * SÓ nomes de papel e o hash (16 hexadecimais): nenhum conteúdo de nota, nenhum nome de baralho. `userId` é o titular (sai com a
+ * conta e entra na exportação). Chave: `(user_id, estrutura_hash)`. Há um teto de perfis por conta.
+ */
+export const ankiPerfisDeMapeamento = pgTable(
+  'anki_perfis_de_mapeamento',
+  {
+    userId: text('user_id').notNull(),
+    estruturaHash: text('estrutura_hash').notNull(),
+    /** Os papéis por índice de campo (JSON em texto; validado por Zod na entrada e na saída). */
+    papeis: text('papeis').notNull(),
+    atualizadoEm: bigint('atualizado_em', { mode: 'number' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.estruturaHash] })],
+)

@@ -456,6 +456,13 @@
       "when": 1795917610418,
       "tag": "0089_flag_jogos_do_aluno_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1795978979937,
+      "tag": "0090_anki_perfis_de_mapeamento",
+      "breakpoints": true
     }
   ]
 }

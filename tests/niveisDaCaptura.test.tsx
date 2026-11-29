@@ -505,6 +505,23 @@ describe('a folha "Como isto funciona"', () => {
     expect(screen.getByTestId('folha-do-cadeado')).toBeTruthy()
   })
 
+  it('"Testar sem internet": liga o teste (a captura passa a ler sem rede), diz o que muda e desliga', async () => {
+    const { definirTesteSemInternet, testeSemInternetAtivo, semRedeAgora } = await import(
+      '../src/lib/captura/testeSemInternet'
+    )
+    render(<Tela ambiente={{ capacidades: COM_NUVEM }} selo={seloDaFala(PREVISTO_NA_NUVEM)} />)
+    const como = abrir()
+    expect(semRedeAgora()).toBe(false)
+    fireEvent.click(como.getByRole('button', { name: 'Testar sem internet' }))
+    expect(testeSemInternetAtivo()).toBe(true)
+    expect(semRedeAgora()).toBe(true)
+    expect(como.getByText(/Teste ligado: a legenda e a tradução ficam só neste aparelho/)).toBeTruthy()
+    fireEvent.click(como.getByRole('button', { name: 'Voltar à internet' }))
+    expect(testeSemInternetAtivo()).toBe(false)
+    expect(semRedeAgora()).toBe(false)
+    definirTesteSemInternet(false)
+  })
+
   it('"Voltar à escolha automática" grava `auto`; já no automático, o botão fica desligado', () => {
     const gravar = vi.fn()
     const { rerender } = render(

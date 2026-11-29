@@ -140,6 +140,7 @@ import { criarPalavraDaFala } from '../../lib/captura/palavraDaFala';
 import { temParcialVivo } from '../../lib/captura/parcialVivo';
 // Pipeline de fala: VAD → STT → diarização → emissão, e a preparação dos modelos locais.
 import { criarPipelineDeFala, type EnunciadoPendente, soltarOuvintesDaCaptura } from '../../lib/captura/pipelineDeFala';
+import { preCarregarACaptura } from '../../lib/captura/preCargaDaCaptura';
 import { lerRascunhos } from '../../lib/captura/rascunhoDaCaptura';
 import { criarReguladorDaCaptura, type ReguladorDaCaptura } from '../../lib/captura/reguladorDaCaptura';
 import { criarSalvarSessao, type EstadoDaIdentificacaoDeVoz } from '../../lib/captura/salvarSessao';
@@ -149,7 +150,7 @@ import { vetarSeCaiuComOModelo } from '../../lib/captura/sentinelaDoModelo';
 // tradução é decidida pelo idioma DA PALAVRA (não pelo par da sessão).
 import { telaAcesaSuportada, usePreferenciaDeTelaAcesa, useTelaAcesa } from '../../lib/captura/telaAcesa';
 // Relógio da sessão + pipeline de MT (retradução de degradados incluída).
-import { chaveLigada, detectarIdiomaNaVirtual } from '../../lib/captura/testesDoInterprete';
+import { chaveLigada, detectarIdiomaNaVirtual, saidaParaChamadaLigada } from '../../lib/captura/testesDoInterprete';
 // Tipos e helpers de fala + o logger da captura (`lib/captura/tiposDaFala.ts`).
 import {
   type CaptureScenario,
@@ -366,6 +367,17 @@ export default function LiveCapture({
     () => aoUsoJustoDoDia(() => setFeedbackMsg(t('A nuvem descansa até amanhã; a legenda segue no aparelho.'))),
     [setFeedbackMsg],
   );
+  /* PRÉ-CARGA DOS CHUNKS da captura (modelos-confiaveis-e-offline 4.1): com a tela aberta e internet, o que o "Iniciar" pede
+     já fica no cache; no ocioso, para não disputar a banda com a tela. */
+  useEffect(() => {
+    const iniciar = () => void preCarregarACaptura();
+    const ocioso = 'requestIdleCallback' in window;
+    const id = ocioso ? window.requestIdleCallback(iniciar, { timeout: 5000 }) : window.setTimeout(iniciar, 2000);
+    return () => {
+      if (ocioso) window.cancelIdleCallback(id);
+      else window.clearTimeout(id);
+    };
+  }, []);
   // Diagnóstico de captura do áudio do sistema (botão "Testar").
   const [probe, setProbe] = useState<SystemAudioProbe | null>(null);
   const [probing, setProbing] = useState(false);
@@ -889,6 +901,8 @@ export default function LiveCapture({
   const [virtualAberta, setVirtualAberta] = useState(false);
   const interpreteVirtualRef = useRef(false);
   const virtualComMicRef = useRef(false);
+  /** A saída da chamada que a pessoa confirmou na folha (`''` = nenhuma; só vale com a chave `virtualSaida`). */
+  const [saidaDaChamada, setSaidaDaChamada] = useState('');
   /* "Detectar idioma" na conversa virtual (a tela o liga e desliga; o pipeline lê a cada fala). */
   const virtualDetectaRef = useRef(detectarIdiomaNaVirtual());
   const ponteDoInterpreteRef = useRef<PonteDoInterprete | null>(null);
@@ -3092,10 +3106,11 @@ export default function LiveCapture({
     if (isRecordingRef.current) setIsRecording(true);
   };
   /** A entrada da conversa virtual (já com o aviso aceito na folha dela): a mesma folha do início, se houver o que decidir. */
-  const entrarNaConversaVirtual = ({ comMicrofone }: { comMicrofone: boolean }) => {
+  const entrarNaConversaVirtual = ({ comMicrofone, saida }: { comMicrofone: boolean; saida?: string }) => {
     if (abrindoCaptura || isRecordingRef.current || !interpretePossivel) return;
     if (tetoAtingido && !resumeId) return avisarTeto();
     virtualComMicRef.current = comMicrofone;
+    setSaidaDaChamada(saidaParaChamadaLigada() ? (saida ?? '') : '');
     acaoDoInicioRef.current = 'virtual';
     const passo = planoDoInicio(escolhaDoMic, { micEnabled: comMicrofone, systemEnabled: true }, true);
     if (passo.tipo === 'folha') {
@@ -4727,6 +4742,7 @@ export default function LiveCapture({
             abrirSistema={() => void handleStartSystemCapture()}
             alternarMicrofone={alternarMicrofone}
             vozNaturalDisponivel={temVozDaNuvem() && flagLigada(FLAG_VOZ_NATURAL)}
+            saidaParaChamada={saidaDaChamada || undefined}
             velocidade={ttsSpeed}
             abrindo={micAbrindo}
             aviso={avisoDoPreparo(modelPrep)}

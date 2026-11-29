@@ -29,6 +29,7 @@ function saidaFalsa(sobre: Partial<SaidaParaChamada> = {}): SaidaParaChamada {
     tocarTom: vi.fn(async () => true),
     tocarPcm: vi.fn(async () => true),
     tocarBytes: vi.fn(async () => true),
+    parar: vi.fn(),
     aoMudarAsSaidas: vi.fn(),
     encerrar: vi.fn(async () => {}),
     ...sobre,

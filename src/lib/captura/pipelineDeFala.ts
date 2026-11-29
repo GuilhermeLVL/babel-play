@@ -92,10 +92,13 @@ import { classificarVazamento, type Intervalo } from '../vazamento';
 import { setterNoQuadro } from './agendarNoQuadro';
 import { guardarAudioDaFala } from './audioDasFalas';
 import {
+  aplicarPoliticaNaRota,
+  comPoliticaValendo,
   conferirRotaDoStt,
   type EntradaDaConferencia,
   montarPedidoDeRota,
   prepararSombraDoRoteador,
+  rotaInteligenteLigada,
 } from './conferenciaDaRota';
 import { converterEscritaChinesa, escritaDoIdioma, prepararEscritaChinesa } from './escritaChinesa';
 import { CADENCIA_DE_GRAVACAO, gravadorDeHipoteses } from './gravadorDeHipoteses';
@@ -106,6 +109,7 @@ import { direcaoDoLado as direcaoDeUmLado } from './interprete';
 import type { PistasDoIdioma } from './interpreteAutomatico';
 import { umModeloDeCadaVez } from './memoriaDosModelos';
 import { disponibilidadeDaSondaParaIdioma, escolherMotorDoMic, webSpeechBipaAoReligar } from './motorDoMicrofone';
+import { criarCorretorDeNomes } from './nomesDaSessao';
 import { oferecerNoFimDaEscada } from './ofertaDoFimDaEscada';
 import { nuvemDoSttDisponivel } from './ofertaDoPreciso';
 import { preparoConcluido, semPacotePendente } from './pacotesNativos';
@@ -122,6 +126,7 @@ import { previstosDoSelo } from './seloDaFala';
 import { vetarSeCaiuComOModelo } from './sentinelaDoModelo';
 import type { AlimentadorDaSombra } from './sombraDaRota';
 import { chaveLigada } from './testesDoInterprete';
+import { semRedeAgora, testeSemInternetAtivo } from './testeSemInternet';
 import {
   type CaptureScenario,
   clog,
@@ -530,6 +535,8 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
    * flag desligada. Só REGISTRA o que o roteador decidiria; nada na captura lê o resultado, a rota real não muda.
    */
   const sombraDoRoteador: { alimentar: AlimentadorDaSombra | null } = { alimentar: null };
+  /** Os nomes que a conversa escreveu (`nomesDaSessao.ts`): corrigem a grafia da fala final só com a flag `rota_inteligente`. */
+  const nomesDaConversa = criarCorretorDeNomes();
   /** O modo da histerese mudou: o gateway troca quem vai primeiro, e o selo e o rótulo acompanham. */
   const aplicarModoDoAudio = (): void => {
     const modo = audioDificil.estado.modo;
@@ -1324,7 +1331,8 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
           return nuvem;
         })
         .then(({ text, engine, language, confiancaDoIdioma, alucinacaoDescartada, idiomaConferido }) => {
-          const clean = naEscritaEscolhida((text ?? '').trim(), language, hint);
+          const dita = naEscritaEscolhida((text ?? '').trim(), language, hint);
+          const clean = rotaInteligenteLigada() ? nomesDaConversa.corrigir(dita) : dita;
           if (!clean && alucinacaoDescartada) {
             capMetrics.alucinacao();
             capMetrics.falhaDaLegenda(uttId); // descartada pelo filtro: fora do percentil, conta em `falhas`
@@ -1936,7 +1944,7 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
     let previstosSemParakeet: DecisaoDeRota[] = [];
     try {
       const protegido = perfilProtegido();
-      const pedidoDoSelo = montarPedidoDeRota(entradaDaPolitica, {
+      let pedidoDoSelo = montarPedidoDeRota(entradaDaPolitica, {
         /* "Aparelho" (`lib/escolhaDoProcessamento`) vale como sem nuvem: o selo diz o aparelho. */
         consentiuNuvem: consentiuNuvemNaFala(),
         consentiuNavegador: consentiuReconhecimentoDoNavegador(),
@@ -1950,7 +1958,7 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
       });
       const opcoesDoSelo = {
         soMicrofone: entradaDaPolitica.soMicrofone,
-        semRede: typeof navigator !== 'undefined' && navigator.onLine === false,
+        semRede: semRedeAgora(),
         micNoNavegador:
           micEnabled && !micVaiAoWhisper
             ? {
@@ -1960,10 +1968,17 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
               }
             : null,
       };
+      /* A ROTA INTELIGENTE VALENDO (flag `rota_inteligente`, desligada por padrão): a política decide a transcrição e o
+         selo. Desligada, nada disto roda e a rota é a do `routeStt`, como sempre. */
+      const pedidoDaSombra = pedidoDoSelo; // a sombra do roteador mede a política DESLIGADA, com a flag como estiver
+      if (rotaInteligenteLigada()) {
+        pedidoDoSelo = comPoliticaValendo(pedidoDoSelo);
+        route = aplicarPoliticaNaRota(route, pedidoDoSelo);
+      }
       previstos = previstosDoSelo(pedidoDoSelo, opcoesDoSelo);
       // Sombra do roteador adaptativo: assíncrona e à parte; falhar não muda a rota nem a captura.
       sombraDoRoteador.alimentar = null;
-      void prepararSombraDoRoteador(pedidoDoSelo).then((f) => {
+      void prepararSombraDoRoteador(pedidoDaSombra).then((f) => {
         sombraDoRoteador.alimentar = f;
       });
       if (route.nuvemNoAudioDificil) {
@@ -1982,6 +1997,12 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
       }
     } catch (erro) {
       clog('selo da fala: previsto indisponível', String(erro));
+    }
+    /* "TESTAR SEM INTERNET" (`testeSemInternet.ts`): a nuvem não é preferida. Só restringe a rota. */
+    if (testeSemInternetAtivo()) {
+      const { nuvemNoAudioDificil: _nuvem, ...semNuvem } = route;
+      void _nuvem;
+      route = { ...semNuvem, preferCloud: false };
     }
     /* MODELO PROIBIDO NESTE APARELHO (a GPU caiu com ele — `proibirModelo`, pelo regulador): a rota
        desce a escada até um que não foi vetado. Sem nenhum livre, fica o menor. */

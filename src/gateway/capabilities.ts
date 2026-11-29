@@ -25,6 +25,11 @@ export interface MtOptions {
    * sistema). Ligado para plano com `managedCloudLlm`; o prompt continua o de texto fiel.
    */
   nuvemPrimeiro?: boolean;
+  /**
+   * A política de rota valendo (flag `rota_inteligente`) decidiu que a nuvem NÃO vai primeiro para esta pessoa: nem a fala do
+   * microfone (`falada`) abre pelo Tradutor IA. A cascata local segue e a nuvem fica de último recurso. Só RESTRINGE a nuvem.
+   */
+  semNuvemPrimeiro?: boolean;
   /** Últimas falas da conversa, para pronome/tempo/referente. */
   contexto?: ReadonlyArray<string>;
   /**

@@ -15,7 +15,11 @@ import {
 import { direcaoDoLado, type IdiomasDoInterprete } from '../../../../lib/captura/interprete';
 import { ESTADO_DO_AUTOMATICO } from '../../../../lib/captura/interpreteAutomatico';
 import { useFalasDoEstadoComParcialVivo } from '../../../../lib/captura/parcialVivo';
-import { detectarIdiomaNaVirtual, gravarDetectarIdiomaNaVirtual } from '../../../../lib/captura/testesDoInterprete';
+import {
+  detectarIdiomaNaVirtual,
+  gravarDetectarIdiomaNaVirtual,
+  saidaParaChamadaLigada,
+} from '../../../../lib/captura/testesDoInterprete';
 import type { LadoDoInterprete } from '../../../../lib/captura/tiposDaFala';
 import type { TraducaoFinal } from '../../../../lib/captura/traducaoDaFala';
 import { data, t } from '../../../../lib/i18n';
@@ -25,6 +29,7 @@ import { mudarEstadoDaTela } from '../../../../lib/polimento/interprete';
 import { motorDaFala } from '../../../../lib/tts';
 import { ladosDaVoz } from '../../../../lib/voz/catalogoDeVozes';
 import { criarFilaDeFala, type FilaDeFala } from '../../../../lib/voz/filaDeFala';
+import type { LeituraParaChamada } from '../../../../lib/voz/leituraParaChamada';
 import { criarMotorPorPreferencia } from '../../../../lib/voz/motorPorPreferencia';
 import { criarVozDaNuvem, destravarVozDaNuvem, type VozDaNuvem } from '../../../../lib/voz/vozDaNuvem';
 import ConversaDoPrototipo, { type FraseDaMetade, type MetadeDaConversa } from './ConversaDoPrototipo';
@@ -69,6 +74,7 @@ export default function ConversaVirtual({
   abrirSistema,
   alternarMicrofone,
   vozNaturalDisponivel,
+  saidaParaChamada,
   velocidade,
   abrindo,
   aviso,
@@ -87,6 +93,11 @@ export default function ConversaVirtual({
   /** Liga ou silencia o microfone sem fechar a conversa. */
   alternarMicrofone: (ligar: boolean) => void;
   vozNaturalDisponivel: boolean;
+  /**
+   * A saída da chamada que a pessoa confirmou (o microfone virtual). Só vale com a chave `virtualSaida` ligada: a tradução do
+   * que ela fala é lida nela, com a voz natural, e não nos alto-falantes. Ausente = a conversa de sempre.
+   */
+  saidaParaChamada?: string;
   velocidade?: number;
   abrindo?: boolean;
   aviso?: string | null;
@@ -162,6 +173,44 @@ export default function ConversaVirtual({
     };
   }, [vozNaturalDisponivel]);
 
+  /* A SAÍDA PARA A CHAMADA (chave `virtualSaida`, desligada; tarefas 3.3 e 3.4): a leitura de "Você" vai ao microfone virtual.
+     O módulo é de chunk sob demanda: com a chave desligada, ou sem saída confirmada, nem é baixado. */
+  const saidaAtiva = !!saidaParaChamada && saidaParaChamadaLigada();
+  /** Só a voz natural do app é roteável: a do aparelho não escolhe a saída. */
+  const semVozRoteavel = saidaAtiva && !vozNaturalDisponivel;
+  const [avisoDaSaida, setAvisoDaSaida] = useState<string | null>(null);
+  /** "Ouvir também aqui": o que se envia à chamada também toca nos alto-falantes. Desligado por padrão. */
+  const [ouvirAqui, setOuvirAqui] = useState(false);
+  const ouvirAquiRef = useRef(false);
+  ouvirAquiRef.current = ouvirAqui;
+  const leituraRef = useRef<LeituraParaChamada | null>(null);
+  useEffect(() => {
+    if (!saidaAtiva || !saidaParaChamada || !vozNaturalDisponivel) return;
+    let vivo = true;
+    let leitura: LeituraParaChamada | null = null;
+    void import('../../../../lib/voz/leituraParaChamada')
+      .then(({ criarLeituraParaChamada }) => {
+        if (!vivo) return;
+        leitura = criarLeituraParaChamada({
+          deviceId: saidaParaChamada,
+          vozNaturalDisponivel: true,
+          ouvirAqui: () => ouvirAquiRef.current,
+          lerNoAparelho: (item) => {
+            filaRef.current?.enfileirar({ ...item, lado: 'meu' });
+          },
+          aoCair: () =>
+            setAvisoDaSaida(t('A saída da chamada falhou. A sua tradução passa a tocar só neste aparelho.')),
+        });
+        leituraRef.current = leitura;
+      })
+      .catch(() => setAvisoDaSaida(t('A saída da chamada falhou. A sua tradução passa a tocar só neste aparelho.')));
+    return () => {
+      vivo = false;
+      leituraRef.current = null;
+      void leitura?.encerrar();
+    };
+  }, [saidaAtiva, saidaParaChamada, vozNaturalDisponivel]);
+
   /* DETECTAR IDIOMA: do computador podem vir idiomas diferentes; cada fala é medida e a minha resposta vai para o
      idioma de quem falou por último. Ligado por padrão; desligado, valem os dois idiomas escolhidos. */
   const [detectar, setDetectar] = useState(detectarIdiomaNaVirtual);
@@ -178,6 +227,17 @@ export default function ConversaVirtual({
      do computador. */
   useEffect(() => {
     const aoTraduzirFinal = (final: TraducaoFinal) => {
+      /* "Você" para a chamada: a tradução da MINHA fala, no idioma da outra pessoa, na saída escolhida (3.3). Sem saída ativa
+         a leitura nunca existe (`leituraRef` nulo), e a conversa segue só com legenda. */
+      if (final.segId.startsWith('mic-')) {
+        if (final.resultado !== 'traduzida' || !final.traducao.trim()) return;
+        leituraRef.current?.ler({
+          id: final.segId,
+          texto: final.traducao,
+          lang: final.para ? toBcp47(final.para) : falaDe('outro'),
+        });
+        return;
+      }
       if (!lerRef.current || !final.segId.startsWith('sys-')) return;
       if (final.resultado !== 'traduzida' || !final.traducao.trim()) return;
       filaRef.current?.enfileirar({ id: final.segId, texto: final.traducao, lang: falaDe('meu'), lado: 'outro' });
@@ -375,6 +435,18 @@ export default function ConversaVirtual({
           ligado: lerEmVozAlta,
           aoTocar: alternarLeitura,
         },
+        ...(saidaAtiva && !semVozRoteavel
+          ? [
+              {
+                id: 'ouvir-tambem-aqui',
+                icone: ouvirAqui ? Volume2 : VolumeX,
+                rotulo: ouvirAqui ? t('Ouvindo também aqui') : t('Só na chamada'),
+                rotuloParaLeitor: t('Ouvir também aqui a tradução enviada à chamada'),
+                ligado: ouvirAqui,
+                aoTocar: () => setOuvirAqui((v) => !v),
+              },
+            ]
+          : []),
       ]}
       lista={{
         aberta: lista,
@@ -427,6 +499,9 @@ export default function ConversaVirtual({
       vozes={{ lados: ladosDaVoz(idiomas) }}
       aviso={
         aviso ||
+        (semVozRoteavel
+          ? t('A voz do aparelho não pode ser enviada à chamada. A conversa segue só com legenda.')
+          : avisoDaSaida) ||
         (tetoDaVoz
           ? t('A voz acabou por agora. A conversa segue só com legenda.')
           : t('{n} min de conversa', { n: minutos }))
@@ -435,7 +510,10 @@ export default function ConversaVirtual({
       aoRepetir={() => {
         if (ultimaDoOutro?.traducao.trim()) ouvirTrecho(ultimaDoOutro.traducao, idiomaDaTraducao(ultimaDoOutro));
       }}
-      aoPararVoz={() => filaRef.current?.parar()}
+      aoPararVoz={() => {
+        filaRef.current?.parar();
+        leituraRef.current?.parar();
+      }}
       aoSair={aoSair}
       emDialogo
       testid="conversa-virtual"

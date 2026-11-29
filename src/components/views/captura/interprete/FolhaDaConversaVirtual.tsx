@@ -28,7 +28,7 @@ export default function FolhaDaConversaVirtual({
   aoFechar,
 }: {
   /** Chamado depois de a folha fechar, ainda dentro do toque: o seletor da aba ou tela exige o gesto. */
-  aoComecar: (opcoes: { comMicrofone: boolean }) => void;
+  aoComecar: (opcoes: { comMicrofone: boolean; saida?: string }) => void;
   aoFechar: () => void;
 }) {
   const folha = useRef<HTMLDialogElement>(null);
@@ -39,7 +39,8 @@ export default function FolhaDaConversaVirtual({
   /* Fase 5 (chave `virtualSaida`, desligada): o guia da saída para a chamada e a saída já confirmada. */
   const comSaida = saidaParaChamadaLigada();
   const [guiaAberto, setGuiaAberto] = useState(false);
-  const [saidaConfirmada, setSaidaConfirmada] = useState(false);
+  /** O dispositivo que a pessoa confirmou ter ouvido do outro lado (`''` = nenhum). */
+  const [saidaConfirmada, setSaidaConfirmada] = useState('');
   /* O foco vai para a folha, não para a primeira caixa (`focarFolha()` de `anuncios.js:574`). */
   useEffect(() => {
     const d = folha.current;
@@ -113,12 +114,12 @@ export default function FolhaDaConversaVirtual({
               onClick={() => setGuiaAberto(true)}
               data-testid="abrir-saida-para-chamada"
             >
-              {saidaConfirmada ? t('Saída para a chamada: confirmada') : t('Enviar a minha tradução à chamada')}
+              {saidaConfirmada !== '' ? t('Saída para a chamada: confirmada') : t('Enviar a minha tradução à chamada')}
             </button>
             {guiaAberto ? (
               <Suspense fallback={null}>
                 <FolhaDaSaidaParaChamada
-                  aoConfirmar={() => setSaidaConfirmada(true)}
+                  aoConfirmar={(deviceId) => setSaidaConfirmada(deviceId)}
                   aoFechar={() => setGuiaAberto(false)}
                 />
               </Suspense>
@@ -133,7 +134,11 @@ export default function FolhaDaConversaVirtual({
             type="button"
             className="btn btn-solid"
             disabled={!aceitou}
-            onClick={() => fecharE(() => aoComecar({ comMicrofone: deFone }))}
+            onClick={() =>
+              fecharE(() =>
+                aoComecar({ comMicrofone: deFone, ...(comSaida && saidaConfirmada ? { saida: saidaConfirmada } : {}) }),
+              )
+            }
             data-testid="comecar-conversa-virtual"
           >
             {t('Começar conversa virtual')}

@@ -15,7 +15,7 @@
  * [--cadencias '0,5 s;0,7 s']` (as fatias podem rodar em processos paralelos; a tabela sai por fatia).
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { aplicarParcial, criarAlinhador, type EstadoDoAlinhador } from '../../src/core/leitura/alinhadorDeLeitura';
@@ -59,18 +59,22 @@ function lerWav16k(arquivo: string): Float32Array {
 const chaveArq = (s: string) => Buffer.from(s).toString('base64url').slice(0, 80);
 function tts(texto: string, voz = 'Samantha', ritmo = 160): Float32Array {
   const arq = path.join(PASTA, `${voz}-${ritmo}-${chaveArq(texto)}.wav`);
-  if (!existsSync(arq))
+  if (!existsSync(arq)) {
+    /* Atômico: fatias em paralelo não podem ler um WAV pela metade. */
+    const tmp = `${arq}.${process.pid}.tmp.wav`;
     execFileSync('say', [
       '-v',
       voz,
       '-r',
       String(ritmo),
       '-o',
-      arq,
+      tmp,
       '--file-format=WAVE',
       `--data-format=LEI16@${FS}`,
       texto,
     ]);
+    renameSync(tmp, arq);
+  }
   return lerWav16k(arq);
 }
 const rmsDe = (x: Float32Array) => {

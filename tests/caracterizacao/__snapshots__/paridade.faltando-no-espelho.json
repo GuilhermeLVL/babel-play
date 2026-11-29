@@ -70,6 +70,9 @@
     },
     "faltamNoEspelho": [
       ".itens[].addedAt",
+      ".itens[].audioBytes",
+      ".itens[].audioChave",
+      ".itens[].audioDurMs",
       ".itens[].bandeira",
       ".itens[].baralhoPessoal",
       ".itens[].cefrSource",

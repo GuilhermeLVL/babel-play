@@ -41,21 +41,30 @@ Legenda: **[D]** depende do dono; **[R]** pede aparelho real. A mais arriscada v
 
 > Decisão assumida (recomendação 1 de `docs/backlog/decisoes-do-dono.md` e retenção zero no servidor, 25/11): esta entrega é SÓ LOCAL. A seção 3 não foi implementada; fica como alternativa futura se o dono quiser o clipe entre aparelhos. 3.1 e 3.2 abertas por decisão, não por falta de tempo.
 
-- [ ] 3.1 Migração aditiva `audio_chave`, `audio_dur_ms` em `vocab_cards` (PG e SQLite) e rotas `PUT/GET/DELETE
+- [x] 3.1 Migração aditiva `audio_chave`, `audio_dur_ms` em `vocab_cards` (PG e SQLite) e rotas `PUT/GET/DELETE
 /api/vocab/:id/audio` com escopo por `UserId`, teto por clipe e por conta, `reservarArmazenamento`.
       Verificar: teste de integração (outra conta recebe 404; perfil protegido recebe 403; teto excedido recebe 413).
-- [ ] 3.2 Exclusão: excluir cartão, sessão e conta apagam o objeto no R2; a exportação de dados inclui os clipes
+      Feito 29/11 (bk/midia), atrás de `cartao_com_audio`, só adulto declarado com conta, opt-in "Guardar também na minha conta" (decisão M1 em `docs/backlog/decisoes-assumidas-2026-11-29.md`).
+      Migração PG 0095 / SQLite 0125 (`audio_chave`, `audio_dur_ms` e `audio_bytes`, esta para devolver à cota exatamente o reservado). Rotas `PUT/GET/DELETE /api/vocab/:id/audio` e
+      `DELETE /api/vocab/audio` em `routes/vocab.ts`; tetos em `server/lib/clipeDoCartao.ts` (512 KB por clipe, Ogg/WAV por magic bytes, 200 MB por conta, mais a cota do plano). Consumidor: adaptador
+      "conta" em `lib/cartoes/audioDoCartao` (`guardarClipeDoCartao` envia, `abrirClipeDoCartao` baixa e guarda no aparelho) e o interruptor em Ajustes. Testes: `tests/integration/audio-do-cartao-conta.test.ts`
+      (flag desligada 404; menor 403 sem reservar; outra conta 404; 400/413; delta de cota; troca ogg<->wav; 507; cascata; apagar todos).
+- [x] 3.2 Exclusão: excluir cartão, sessão e conta apagam o objeto no R2; a exportação de dados inclui os clipes
       (`exclusao-e-exportacao-completas`).
       Verificar: teste de exclusão completa lista o objeto antes e confere que sumiu.
+      Feito 29/11 (bk/midia): `DELETE /api/vocab/:id`, `DELETE /api/sessions/:id` (cartões com `session_id` dela), `DELETE /api/me` (via `contaRepo.midia`) e "Apagar todos os áudios" apagam o OBJETO e só então devolvem a cota;
+      falha ao remover é dita (500) e a linha continua apontando para o objeto. A exportação traz o nome em `arquivosDeMidia` e as colunas em `dados.vocabCards`. A reconciliação de cota soma os clipes.
 - [ ] 3.3 **[D]** Linha nova no ROPA (`docs/lgpd/ropa.csv`) e parecer sobre voz de terceiros.
       Aberta [D]. Exportação e exclusão com o armazém local: o clipe NUNCA vai ao servidor, então `GET /api/me/exportar` e "Excluir conta" não o veem nem precisam vê-lo (não há o que listar no servidor). Cobertura que o código dá: apagar o cartão apaga o clipe (`deleteCard`), trocar de identidade apaga tudo (`aoMudarIdentidade`) e "Apagar todos os áudios" nos Ajustes. Lacuna a decidir pelo jurídico: "Excluir conta" feita DE OUTRO aparelho não apaga o clipe deste (o servidor não sabe dele); o limite é o teto de 200 MB e o botão de Ajustes. Se o parecer exigir a exportação do clipe, a saída é um botão local "Baixar meus áudios" (não feito). A linha do ROPA deve dizer: armazenamento só no dispositivo, sem operador, art. 7º V, retenção enquanto o cartão existir.
       Verificar: a linha existe e o teste que lê o ROPA passa.
 
 ## 4. Exportar e recuperar
 
-- [ ] 4.1 (aberta: fora do recorte local desta entrega; decisão 19 do dono recomenda áudio do baralho só por TTS) `.apkg` com `[sound:]` e mídia quando há clipe (`lib/anki/montarApkg.ts`).
+- [x] 4.1 (decisão 19 do dono recomenda áudio do baralho só por TTS; por isso o clipe só vai com a caixa marcada) `.apkg` com `[sound:]` e mídia quando há clipe (`lib/anki/montarApkg.ts`).
       Verificar: `tests/harness/lerApkgNode.ts` relê o arquivo e acha o áudio.
-- [x] 4.2 "Guardar o áudio deste cartão" para cartões antigos cuja sessão tem áudio.
+      Feito 29/11 (bk/midia): `[sound:frasy-clipe-N.ext]` no campo Frase, arquivo no zip e no mapa `media`; "Levar o áudio" na exportação do vocabulário, DESMARCADO de fábrica e só com `cartao_com_audio` ligada e destino diferente de "Não guardar".
+      Teste: `tests/anki-exportacao-midia.test.ts`. Abrir no Anki e no AnkiDroid segue em 4.3 [R].
+- [x] 4.2 "Guardar o áudio deste cartão" para cartões antigos cuja sessão tem áudio. (29/11: já estava feito; com "Na minha conta" o clipe cortado também sobe, porque passa por `guardarClipeDoCartao`.)
       Feito 27/11, SÓ LOCAL: `lib/cartoes/audioDoCartao/daSessao.ts` (baixa a sessão pelo `urlDeAudio`, corta o trecho da fala, guarda pelo mesmo armazém por conta; sem chave de armazenamento nova) e botão na `GavetaDaPalavra` (`GuardarAudioDoCartao.tsx`, só com a flag e "Só neste aparelho"). Sessão sem áudio: aviso no lugar do botão. Teste: `tests/audio-do-cartao-da-sessao.test.tsx`.
       Verificar: teste cobre o recorte do áudio da sessão e o aviso quando a sessão não tem áudio.
 - [ ] 4.3 **[R]** Abrir o `.apkg` exportado no Anki desktop e no AnkiDroid e tocar o clipe.

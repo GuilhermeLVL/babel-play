@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 
 import { FLAG_CARTAO_COM_AUDIO } from '../../../core/planos';
-import { gravarDestinoDoAudio, lerDestinoDoAudio } from '../../../lib/cartoes/audioDoCartao';
+import {
+  apagarTodosOsClipes,
+  gravarDestinoDoAudio,
+  lerDestinoDoAudio,
+  podeGuardarNaConta,
+} from '../../../lib/cartoes/audioDoCartao';
 import { armazemDeAudioDoCartao } from '../../../lib/cartoes/audioDoCartao/armazem';
 import { useFlag } from '../../../lib/flags';
 import { t } from '../../../lib/i18n';
@@ -10,8 +15,9 @@ import { toast } from '../../Toast';
 /**
  * AJUSTES → PRIVACIDADE → "ÁUDIO DOS CARTÕES" (openspec `cartao-com-audio-do-trecho`, tarefa 2.5; flag `cartao_com_audio`).
  *
- * Duas escolhas, "Só neste aparelho" (padrão) e "Não guardar". Não existe "Na minha conta": o clipe nunca sobe ao servidor
- * (retenção zero), então o perfil protegido e o adulto veem a mesma tela. Com a flag desligada, a seção não aparece.
+ * O interruptor "Guardar neste aparelho" (padrão ligado) e, SÓ para o adulto declarado com conta, o segundo "Guardar também na minha
+ * conta" (padrão desligado; o clipe vira um anexo do cartão e conta no armazenamento do plano). O perfil protegido nunca vê o segundo.
+ * Com a flag desligada, a seção não aparece.
  */
 const formatar = (bytes: number): string =>
   bytes < 1024 * 1024
@@ -20,7 +26,10 @@ const formatar = (bytes: number): string =>
 
 export default function AudioDosCartoes() {
   const ligada = useFlag(FLAG_CARTAO_COM_AUDIO);
-  const [guardar, setGuardar] = useState(() => lerDestinoDoAudio() === 'aparelho');
+  const [destino, setDestino] = useState(() => lerDestinoDoAudio());
+  const guardar = destino !== 'nao';
+  const naConta = destino === 'conta';
+  const podeConta = ligada && podeGuardarNaConta();
   const [uso, setUso] = useState<{ clipes: number; bytes: number } | null>(null);
 
   useEffect(() => {
@@ -36,16 +45,24 @@ export default function AudioDosCartoes() {
 
   if (!ligada) return null;
 
-  const alternar = () => {
-    const novo = !guardar;
-    gravarDestinoDoAudio(novo ? 'aparelho' : 'nao');
-    setGuardar(novo);
+  const trocar = (novo: ReturnType<typeof lerDestinoDoAudio>) => {
+    gravarDestinoDoAudio(novo);
+    setDestino(novo);
   };
+  const alternar = () => trocar(guardar ? 'nao' : 'aparelho');
+  const alternarConta = () => trocar(naConta ? 'aparelho' : 'conta');
 
   const apagar = async () => {
-    await armazemDeAudioDoCartao().apagarTudo();
+    const contaLimpa = await apagarTodosOsClipes();
     setUso({ clipes: 0, bytes: 0 });
-    toast.ok(t('Os áudios dos cartões foram apagados deste aparelho.'));
+    if (contaLimpa) {
+      toast.ok(
+        destino === 'conta'
+          ? t('Os áudios dos cartões foram apagados deste aparelho e da sua conta.')
+          : t('Os áudios dos cartões foram apagados deste aparelho.'),
+      );
+    } else
+      toast.warn(t('Os áudios saíram deste aparelho, mas não consegui apagar os da sua conta agora. Tente de novo.'));
   };
 
   return (
@@ -75,6 +92,27 @@ export default function AudioDosCartoes() {
             onClick={alternar}
           />
         </div>
+        {podeConta && guardar && (
+          <div className="q-ajuste">
+            <div>
+              <b>{t('Guardar também na minha conta')}</b>
+              <small>
+                {t(
+                  'Assim o áudio acompanha o cartão em outros aparelhos. Fica só na sua conta, conta no seu armazenamento e não vai para a IA. Some quando você apaga o cartão ou a conta.',
+                )}
+              </small>
+            </div>
+            <button
+              type="button"
+              className="q-interruptor"
+              role="switch"
+              aria-checked={naConta}
+              aria-label={t('Guardar também na minha conta')}
+              data-testid="audio-na-conta"
+              onClick={alternarConta}
+            />
+          </div>
+        )}
         <div className="q-ajuste">
           <div>
             <b>{t('Apagar todos os áudios')}</b>

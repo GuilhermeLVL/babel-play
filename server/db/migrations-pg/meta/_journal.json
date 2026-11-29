@@ -477,6 +477,13 @@
       "when": 1795917613418,
       "tag": "0073_bandeira_e_baralho_pessoal",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1795917614418,
+      "tag": "0095_audio_do_cartao",
+      "breakpoints": true
     }
   ]
 }

@@ -176,6 +176,33 @@ test('Document PiP de verdade: com estilo, modos pelo formato, histórico e tema
   await expect(historico).toBeVisible()
   await expect(historico.getByRole('listitem')).toHaveCount(FRASES.length)
   await foto(pip, 'historico-escuro')
+  /* Com o histórico aberto, em todo formato: nenhum controle (copiar, fechar, copiar tudo, busca) por cima de outro nem da caixa de busca. */
+  for (const [nome, l, a] of MODOS) {
+    await pip.setViewportSize({ width: l, height: a })
+    await expect(historico, `${nome}: histórico aberto`).toBeVisible()
+    const h = await pip.evaluate(() => {
+      const caixa = document.querySelector<HTMLElement>('.le-hist-busca input')!.getBoundingClientRect()
+      const lista = document.querySelector<HTMLElement>('.le-hist-lista')!
+      lista.scrollTop = 0
+      const botoes = [...document.querySelectorAll<HTMLElement>('.le-historico button')].filter(
+        (b) => b.offsetParent !== null && b.getBoundingClientRect().width > 0,
+      )
+      const rects = botoes.map((b) => b.getBoundingClientRect())
+      const inter = (x: DOMRect, y: DOMRect) =>
+        x.left < y.right - 0.5 && y.left < x.right - 0.5 && x.top < y.bottom - 0.5 && y.top < x.bottom - 0.5
+      let entreSi = 0
+      for (let i = 0; i < rects.length; i++)
+        for (let j = i + 1; j < rects.length; j++) if (inter(rects[i], rects[j])) entreSi++
+      const notaCaixa = rects.filter((r) => inter(r, caixa)).length
+      const primeiro = document.querySelector<HTMLElement>('.le-hist-item .le-ic')
+      const folga = primeiro ? primeiro.getBoundingClientRect().top - caixa.bottom : 99
+      return { entreSi, notaCaixa, folga }
+    })
+    expect(h.entreSi, `${nome}: histórico sem controle por cima de outro`).toBe(0)
+    expect(h.notaCaixa, `${nome}: nenhum controle sobre a caixa de busca`).toBe(0)
+    expect(h.folga, `${nome}: o copiar da primeira fala não encosta na busca`).toBeGreaterThanOrEqual(4)
+  }
+  await pip.setViewportSize({ width: 480, height: 360 })
   await historico.getByRole('searchbox').fill('jogo')
   await expect(historico.getByRole('listitem')).toHaveCount(1)
   await foto(pip, 'historico-busca-escuro')

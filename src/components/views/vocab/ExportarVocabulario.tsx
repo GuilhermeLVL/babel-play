@@ -8,14 +8,15 @@
  *  - Relatório (`.txt`): o relatório de progresso que o antigo "Exportar relatório" já baixava.
  *
  * "Filtradas" usa o filtro que está no catálogo agora (busca, níveis e origens, resolvidos no
- * servidor). FICA DE FORA do desenho: "Incluir o áudio da pronúncia" — o `.apkg` que o servidor
- * gera não leva mídia.
+ * servidor). A mídia local (a cena e o clipe do cartão) só vai no `.apkg` se a pessoa marcar "Levar as imagens" /
+ * "Levar o áudio" (desmarcados de fábrica; só aparecem com as flags ligadas).
  */
 import { isDueNow } from '@core';
 import { Download, Info } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 
 import { type AppMetrics, exportarApkg } from '../../../data/api';
+import { anexarMidiaLocal, midiaExportavelAtiva } from '../../../lib/cartoes/midiaParaExportar';
 import { perfilDoDispositivo } from '../../../lib/dispositivo/perfil';
 import { t } from '../../../lib/i18n';
 import { langLabelNaUI } from '../../../lib/languages';
@@ -76,6 +77,10 @@ export default function ExportarVocabulario({
   const [formato, setFormato] = useState<Formato>(formatoInicial);
   const [escopo, setEscopo] = useState<Escopo>('todas');
   const [frase, setFrase] = useState(true);
+  /* Mídia local (cena e clipe): só aparece se a função está ativa para a pessoa, e os dois começam DESMARCADOS. */
+  const midiaAtiva = useMemo(() => midiaExportavelAtiva(), []);
+  const [levarImagens, setLevarImagens] = useState(false);
+  const [levarAudios, setLevarAudios] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const formatos = useMemo(() => (noComputador() ? [...FORMATOS, formatoAnki()] : FORMATOS), []);
   /* `qv-dlg` liga o acabamento dos formatos e da prévia (`questVocabulario.css`). */
@@ -126,12 +131,16 @@ export default function ExportarVocabulario({
       setEnviando(true);
       try {
         const blob = await exportarApkg(
-          saem.map((c) => ({
-            frente: c.word,
-            verso: c.translation,
-            exemplo: frase ? c.sentence : undefined,
-            etiquetas: c.etiquetas,
-          })),
+          await anexarMidiaLocal(
+            saem.map((c) => ({
+              id: c.id,
+              frente: c.word,
+              verso: c.translation,
+              exemplo: frase ? c.sentence : undefined,
+              etiquetas: c.etiquetas,
+            })),
+            { imagens: levarImagens, audios: levarAudios },
+          ),
           `Frasy ${nomeDoIdioma}`.trim(),
         );
         baixar(blob, `babel-${idioma || 'deck'}-${data}.apkg`);
@@ -217,6 +226,24 @@ export default function ExportarVocabulario({
         {(formato === 'apkg' || formato === 'csv') && (
           <CampoLinha rotulo="Incluir a frase de exemplo">
             <Interruptor ligado={frase} aoTrocar={() => setFrase(!frase)} rotulo="Incluir a frase" />
+          </CampoLinha>
+        )}
+        {formato === 'apkg' && midiaAtiva.imagens && (
+          <CampoLinha rotulo={t('Levar as imagens')}>
+            <Interruptor
+              ligado={levarImagens}
+              aoTrocar={() => setLevarImagens(!levarImagens)}
+              rotulo={t('Levar as imagens')}
+            />
+          </CampoLinha>
+        )}
+        {formato === 'apkg' && midiaAtiva.audios && (
+          <CampoLinha rotulo={t('Levar o áudio')}>
+            <Interruptor
+              ligado={levarAudios}
+              aoTrocar={() => setLevarAudios(!levarAudios)}
+              rotulo={t('Levar o áudio')}
+            />
           </CampoLinha>
         )}
         {formato === 'apkg' && exemplo && (

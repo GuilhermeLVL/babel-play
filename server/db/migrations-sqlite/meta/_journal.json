@@ -701,6 +701,13 @@
       "when": 1794800020017,
       "tag": "0119_flag_jogos_do_aluno_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "6",
+      "when": 1794800021017,
+      "tag": "0120_bandeira_e_baralho_pessoal",
+      "breakpoints": true
     }
   ]
 }

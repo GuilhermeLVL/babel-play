@@ -22,6 +22,7 @@
     "GET /api/ai/credentials",
     "GET /api/ai/glossario",
     "GET /api/ai/stt/available",
+    "GET /api/ai/vozes",
     "GET /api/anki/decks",
     "GET /api/anki/decks/:id/estruturas",
     "GET /api/anki/decks/:id/notas",

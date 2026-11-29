@@ -1795,3 +1795,13 @@ export const LIMITE_DE_MINUTOS_20_POR_DIA = MINUTOS_AO_VIVO.premiado.vezesDia;
  * efeito por palavra por dia, e a dificuldade automática mira 85% de acerto. Só cliente. Nasce DESLIGADA e sem regra de plano.
  */
 export const FLAG_JOGOS_DO_ALUNO_V2 = 'jogos_do_aluno_v2';
+
+/**
+ * O INTÉRPRETE COM VOZ POR FALANTE E O NÍVEL "AO VIVO" (openspec `interprete-vozes-por-falante` e `interprete-ao-vivo`;
+ * migrações PG 0093 e 0094, SQLite 0123 e 0124). Duas flags que nascem DESLIGADAS e sem regra de plano:
+ * `interprete_voz_por_falante` (catálogo de vozes, escolha por falante e "voz parecida" estimada no aparelho) e
+ * `interprete_ao_vivo` (o nível fala→fala atrás de `ProvedorAoVivo`, hoje só no modo ensaio gratuito). Ligar é ato do
+ * dono e depende de custo (decisão de 02/10/2026): vozes selecionáveis custam 20 a 30 vezes o Chatterbox.
+ */
+export const FLAG_INTERPRETE_VOZ_POR_FALANTE = 'interprete_voz_por_falante';
+export const FLAG_INTERPRETE_AO_VIVO = 'interprete_ao_vivo';

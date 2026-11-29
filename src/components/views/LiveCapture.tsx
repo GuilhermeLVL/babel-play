@@ -1489,6 +1489,8 @@ export default function LiveCapture({
     pedirNuvemDeAlivio,
     direcaoDoMicrofone: () => ponteDoInterpreteRef.current?.direcao() ?? null,
     aoFimDaFala: (fim) => ponteDoInterpreteRef.current?.aoFimDaFala(fim),
+    precisaMedirFalante: (lado) => ponteDoInterpreteRef.current?.precisaMedirFalante?.(lado) ?? false,
+    medirFalante: (lado, pcm, taxa) => ponteDoInterpreteRef.current?.medirFalante?.(lado, pcm, taxa),
     /* O AUTOMÁTICO do intérprete: sem lado tocado, o final vem sem dica e o idioma medido diz o lado. */
     interpreteAutomatico: () => ponteDoInterpreteRef.current?.automatico() ?? false,
     ladoDaFalaAutomatica: (segId, pistas) => ponteDoInterpreteRef.current?.ladoDaFala(segId, pistas) ?? null,

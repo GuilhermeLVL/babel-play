@@ -477,6 +477,20 @@
       "when": 1795917613418,
       "tag": "0073_bandeira_e_baralho_pessoal",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1795917620418,
+      "tag": "0093_flag_interprete_voz_por_falante",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1795917621418,
+      "tag": "0094_flag_interprete_ao_vivo",
+      "breakpoints": true
     }
   ]
 }

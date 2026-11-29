@@ -708,6 +708,20 @@
       "when": 1794800021017,
       "tag": "0102_bandeira_e_baralho_pessoal",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "6",
+      "when": 1794800030017,
+      "tag": "0123_flag_interprete_voz_por_falante",
+      "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "6",
+      "when": 1794800031017,
+      "tag": "0124_flag_interprete_ao_vivo",
+      "breakpoints": true
     }
   ]
 }

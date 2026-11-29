@@ -12,7 +12,7 @@ import { sentir } from '../../lib/polimento/sentidos';
 import AjudasGerais from './casca/AjudasGerais';
 import { useRodada } from './casca/CascaDaRodada';
 import HudDaRodada, { usePlacarDaRodada } from './casca/HudDaRodada';
-import { textosDoJogo } from './polimento/textos';
+import { contagemDoPlacar, textosDoJogo } from './polimento/textos';
 
 /**
  * CAÇA-CONECTORES — a cena do protótipo (`jogos2.js:766-814`, `jogos.css:155-162`): a frase com cada
@@ -132,7 +132,7 @@ export default function ConectoresDoPrototipo({ rodadas, onFinish }: Props) {
         pontos={placar.pontos}
         sequencia={seq}
         acertos={placar.acertos}
-        rotulo={`${feitos} de ${rodadas.length} frases`}
+        rotulo={contagemDoPlacar(feitos, rodadas.length, 'frases')}
         progresso={feitos / Math.max(1, rodadas.length)}
         ajudas={
           <AjudasGerais

@@ -14,7 +14,7 @@ import { useAtalhosDasAlternativas } from './casca/atalhos';
 import { useRodada } from './casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from './casca/HudDaRodada';
 import { falarNoJogo as falar } from './noQuest';
-import { textosDoJogo } from './polimento/textos';
+import { contagemDoPlacar, textosDoJogo } from './polimento/textos';
 
 /**
  * DUELO RELÂMPAGO — o tabuleiro do protótipo (`jogos.js:724-790`): o significado em letras grandes, as
@@ -216,7 +216,7 @@ export default function DueloDoPrototipo({ items, onFinish }: Props) {
     if (trava.current || !item || cortou.current || cortes <= 0) return;
     cortou.current = true;
     setFora(emb(opcoes.filter((x) => x !== item.answer)).slice(0, regras.cortadas));
-    flutuar(miolo.current?.querySelector('.opcoes-blitz'), 'sobraram 2', '');
+    flutuar(miolo.current?.querySelector('.opcoes-blitz'), t('sobraram 2'), '');
     seq.current = 0;
     comDica.current = true;
     setSequencia(0);
@@ -231,7 +231,7 @@ export default function DueloDoPrototipo({ items, onFinish }: Props) {
         pontos={placar.pontos}
         sequencia={sequencia}
         acertos={placar.acertos}
-        rotulo={`${Math.min(feitos, items.length)} de ${items.length} palavras`}
+        rotulo={contagemDoPlacar(Math.min(feitos, items.length), items.length, 'palavras')}
         tempo={comecou && !acabou ? resto / 1000 : undefined}
         progresso={comecou ? resto / Math.max(1, total) : feitos / Math.max(1, items.length)}
         feito={feitos / Math.max(1, items.length)}
@@ -270,7 +270,7 @@ export default function DueloDoPrototipo({ items, onFinish }: Props) {
       <div ref={miolo} className="pj-miolo">
         {!comecou || !item ? (
           <div className="blitz-palavra">
-            <span className="label-mono">Prepare-se</span>
+            <span className="label-mono">{t('Prepare-se')}</span>
             <b>···</b>
           </div>
         ) : (

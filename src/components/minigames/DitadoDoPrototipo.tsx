@@ -15,7 +15,7 @@ import AjudasGerais from './casca/AjudasGerais';
 import { useRodada } from './casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from './casca/HudDaRodada';
 import { SemVozNoQuest, useSemTecladoFisico, useVozNoJogo } from './noQuest';
-import { textosDoJogo } from './polimento/textos';
+import { contagemDoPlacar, textosDoJogo } from './polimento/textos';
 
 /**
  * DITADO — a cena do protótipo (`jogos2.js:692-763`, `jogos.css:128-141`): o botão grande de ouvir,
@@ -230,7 +230,7 @@ export default function DitadoDoPrototipo({ rodadas, audioUrl, onFinish }: Props
         pontos={placar.pontos}
         sequencia={seq}
         acertos={placar.acertos}
-        rotulo={`${feitos} de ${rodadas.length} falas`}
+        rotulo={contagemDoPlacar(feitos, rodadas.length, 'falas')}
         progresso={feitos / Math.max(1, rodadas.length)}
         ajudas={
           <>

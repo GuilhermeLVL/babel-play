@@ -65,11 +65,14 @@ export function motorDaSombra(e: EntradaDaSombra): EscolhaDaSombra {
 /** O motor é local (decodifica no aparelho)? */
 export const motorEhLocal = (m: MotorDaSombra): boolean => m.startsWith('local-');
 
-/** Tamanho do download de cada motor local, em MB (medido no Hub, q8; igual a `MODEL_SIZES_MB` do gateway). */
+/**
+ * Tamanho do download de cada motor local, em MB (medido no Hub; igual a `MODEL_DOWNLOAD_MB` do gateway). O Whisper base é
+ * o HÍBRIDO que o worker carrega (209 MB); os 117 MB que constavam aqui eram do Whisper tiny.
+ */
 export const MB_DO_MOTOR_LOCAL: Readonly<
   Record<'local-moonshine-tiny' | 'local-moonshine-base' | 'local-whisper-base', number>
 > = {
   'local-moonshine-tiny': 32,
   'local-moonshine-base': 67,
-  'local-whisper-base': 117,
+  'local-whisper-base': 209,
 };

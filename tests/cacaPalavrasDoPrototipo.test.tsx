@@ -203,6 +203,30 @@ describe('traçar', () => {
     expect($$('.grade-caca .dica')).toHaveLength(0)
   })
 
+  it('"Ver resposta" mostra uma palavra por 3,6 s e o que se achar depois conta como com dica', () => {
+    /* A casca do Jogar é quem dá o palco onde a resposta aparece: aqui o teste põe um. */
+    cleanup()
+    render(
+      <section className="palco-jogo">
+        <CacaPalavrasDoPrototipo items={itens} onFinish={(r) => (relatorio = r)} onExit={() => undefined} />
+      </section>,
+    )
+    const ver = $('[data-ajuda="resposta"]') as HTMLButtonElement
+    expect($('[data-ajuda="tempo"]')).toBeNull() /* sem relógio por jogada, sem "+10 s" */
+    fireEvent.click(ver)
+    expect($('.palco-jogo > .pj-resp')?.textContent).toBe('Resposta: STORM')
+    expect(ver.disabled).toBe(true)
+    esperar(3600)
+    expect($('.pj-resp')).toBeNull()
+    for (const w of ['STORM', 'BRIDGE', 'CLOUD']) {
+      const cs = acharNaGrade(w)
+      arrastar(cs[0], cs[cs.length - 1])
+    }
+    esperar(900)
+    const feitos = (relatorio as RoundReport | null)?.items
+    expect(feitos?.filter((o) => o.hinted).length).toBeGreaterThanOrEqual(1)
+  })
+
   it('achar todas entrega o relatório 900 ms depois', () => {
     for (const w of ['STORM', 'BRIDGE', 'CLOUD']) {
       const cs = acharNaGrade(w)

@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { regrasDoJogo, vezesDaAjuda } from '../../core/minigames/regras';
 import { celebrar } from '../../lib/comemoracao';
+import { t } from '../../lib/i18n';
 import { useNivelDoJogo } from '../../lib/jogos/nivelDoJogo';
 import { anima, limpar, MOLA_SUAVE, polido, reduz } from '../../lib/polimento/base';
 import { centro, tremer } from '../../lib/polimento/jogos';
@@ -12,7 +13,7 @@ import { sentir } from '../../lib/polimento/sentidos';
 import { useRodada } from './casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from './casca/HudDaRodada';
 import { falarNoJogo as falar } from './noQuest';
-import { textosDoJogo } from './polimento/textos';
+import { contagemDoPlacar, textosDoJogo } from './polimento/textos';
 
 /**
  * MEMÓRIA — o tabuleiro do protótipo (`jogos5.js:44-111`; o giro é `girar`, `prototipo.js:1011-1025`).
@@ -255,7 +256,7 @@ export default function MemoriaDoPrototipo({ items, onFinish }: Props) {
         pontos={placar.pontos}
         sequencia={sequencia}
         acertos={fechados.size}
-        rotulo={`${fechados.size} de ${total} pares`}
+        rotulo={contagemDoPlacar(fechados.size, total, 'pares')}
         progresso={fechados.size / Math.max(1, total)}
         ajudas={
           <BotaoDeAjuda
@@ -273,7 +274,7 @@ export default function MemoriaDoPrototipo({ items, onFinish }: Props) {
         <div
           ref={mesa}
           className="tabuleiro w-full"
-          aria-label="Tabuleiro"
+          aria-label={t('Tabuleiro')}
           style={{ margin: 'auto', gridTemplateColumns: 'repeat(4,1fr)', maxWidth: 720 }}
         >
           {cartas.map((c, i) => {
@@ -287,7 +288,7 @@ export default function MemoriaDoPrototipo({ items, onFinish }: Props) {
                   else els.current.delete(c.id);
                 }}
                 type="button"
-                aria-label={aberta ? c.t : 'Carta virada'}
+                aria-label={aberta ? c.t : t('Carta virada')}
                 className={`carta${aberta ? ' virada' : ''}${par ? ' par' : ''}`}
                 data-texto={c.t}
                 data-par={c.k}

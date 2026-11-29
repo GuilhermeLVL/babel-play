@@ -151,6 +151,31 @@ describe('responder', () => {
     expect(segundos()).toBe(50)
   })
 
+  it('"Ver resposta" mostra a resposta por 3,6 s, a pergunta continua e o acerto conta como com dica', () => {
+    /* A casca do Jogar é quem dá o palco onde a resposta aparece: aqui o teste põe um. */
+    cleanup()
+    render(
+      <section className="palco-jogo">
+        <DueloDoPrototipo items={itens} onFinish={(r) => (relatorio = r)} onExit={() => undefined} />
+      </section>,
+    )
+    const ver = $('[data-ajuda="resposta"]') as HTMLButtonElement
+    fireEvent.click(ver)
+    expect($('.palco-jogo > .pj-resp')?.textContent).toBe('Resposta: en0')
+    expect(ver.disabled).toBe(true)
+    expect(pergunta()).toBe('pt0')
+    esperar(3600)
+    expect($('.pj-resp')).toBeNull()
+    for (let k = 0; k < 6; k++) {
+      fireEvent.click(certa())
+      esperar(420)
+    }
+    esperar(900)
+    const feitos = (relatorio as RoundReport | null)?.items
+    expect(feitos?.[0]).toMatchObject({ correct: true, hinted: true })
+    expect(feitos?.[1].hinted).toBeFalsy()
+  })
+
   it('o tempo acaba: o relatório sai 200 ms depois, só com o que foi respondido', () => {
     esperar(4000)
     fireEvent.click(certa())

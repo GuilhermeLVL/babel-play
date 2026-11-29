@@ -43,7 +43,7 @@ export function lerEscolhaDeFrase(): EscolhaDeFrase {
   }
 }
 
-function gravarEscolhaDeFrase(e: EscolhaDeFrase): void {
+export function gravarEscolhaDeFrase(e: EscolhaDeFrase): void {
   try {
     localStorage.setItem(CHAVE, JSON.stringify(e));
   } catch {

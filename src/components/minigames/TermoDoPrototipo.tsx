@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { regrasDoJogo, vezesDaAjuda } from '../../core/minigames/regras';
 import { letraDaTecla, linhasDoTeclado } from '../../core/minigames/tecladoDoTermo';
 import { celebrar } from '../../lib/comemoracao';
+import { t } from '../../lib/i18n';
 import { useNivelDoJogo } from '../../lib/jogos/nivelDoJogo';
 import { polido } from '../../lib/polimento/base';
 import { flutuar, selo, tremer } from '../../lib/polimento/jogos';
@@ -14,7 +15,7 @@ import AjudasGerais from './casca/AjudasGerais';
 import { useRodada } from './casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from './casca/HudDaRodada';
 import { falarNoJogo as falar } from './noQuest';
-import { textosDoJogo } from './polimento/textos';
+import { contagemDoPlacar, textosDoJogo } from './polimento/textos';
 
 /**
  * SOLETRAR (TERMO) — o tabuleiro do protótipo (`jogos4.js:263-412`, sobre `jogos.js:387-531`): a escada
@@ -250,9 +251,9 @@ export default function TermoDoPrototipo({ rodadas, onFinish }: Props) {
         pintar();
         if (++j.d >= degraus.length) return encerrar();
         trava.current = true;
-        selo('Subiu!');
+        selo(t('Subiu!'));
         sentir('sobe', 'levelUp');
-        setInstr(SUBIU);
+        setInstr(t(SUBIU));
         return depois(1500, () => {
           trava.current = false;
           armar();
@@ -298,17 +299,17 @@ export default function TermoDoPrototipo({ rodadas, onFinish }: Props) {
   /* `pj.ajuda`, `jogos4.js:396-409`: a Dica revela a próxima letra desconhecida do primeiro tabuleiro aberto. */
   const dica = () => {
     const k0 = aberto();
-    const t = j.tabs[k0];
-    if (!t || !ativo || finalizou.current || dicas <= 0) return;
-    const i = t.sabe.findIndex((c) => !c);
+    const tab = j.tabs[k0];
+    if (!tab || !ativo || finalizou.current || dicas <= 0) return;
+    const i = tab.sabe.findIndex((c) => !c);
     if (i < 0 || trava.current) return;
-    t.sabe[i] = t.w[i];
-    t.dica = true;
+    tab.sabe[i] = tab.w[i];
+    tab.dica = true;
     if (j.tabs.length === 1) {
-      j.cel[i] = t.w[i];
+      j.cel[i] = tab.w[i];
       j.fix[i] = true;
-    } else t.revela = t.sabe.map((c) => c || '·').join('');
-    flutuar(tabEl(k0), `letra ${i + 1}`, '');
+    } else tab.revela = tab.sabe.map((c) => c || '·').join('');
+    flutuar(tabEl(k0), t('letra {n}', { n: i + 1 }), '');
     seq.current = 0;
     comDica.current = true;
     setSequencia(0);
@@ -338,7 +339,7 @@ export default function TermoDoPrototipo({ rodadas, onFinish }: Props) {
         pontos={placar.pontos}
         sequencia={sequencia}
         acertos={acertos}
-        rotulo={`${Math.min(feitos, total)} de ${total} palavras`}
+        rotulo={contagemDoPlacar(Math.min(feitos, total), total, 'palavras')}
         progresso={feitos / Math.max(1, total)}
         ajudas={
           <>
@@ -435,7 +436,7 @@ export default function TermoDoPrototipo({ rodadas, onFinish }: Props) {
                     type="button"
                     className="largo"
                     data-tecla="Enter"
-                    aria-label="Enviar palpite"
+                    aria-label={t('Enviar palpite')}
                     onClick={enviar}
                   >
                     <CornerDownLeft data-pj-i="" aria-hidden />
@@ -443,7 +444,13 @@ export default function TermoDoPrototipo({ rodadas, onFinish }: Props) {
                 )}
                 {[...l].map(tecla)}
                 {fim && (
-                  <button type="button" className="largo" data-tecla="Backspace" aria-label="Apagar" onClick={apagar}>
+                  <button
+                    type="button"
+                    className="largo"
+                    data-tecla="Backspace"
+                    aria-label={t('Apagar')}
+                    onClick={apagar}
+                  >
                     <Delete data-pj-i="" aria-hidden />
                   </button>
                 )}

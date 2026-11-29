@@ -14,7 +14,7 @@ import { useAtalhosDasAlternativas } from '../casca/atalhos';
 import { useRodada } from '../casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from '../casca/HudDaRodada';
 import { falarNoJogo as falar } from '../noQuest';
-import { textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
+import { contagemDoPlacar, textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
 
 /**
  * SHIRITORI — a cena do protótipo (`jogos2.js:430-480`, `jogos.css:99-109`): a corrente até aqui, a palavra
@@ -207,7 +207,7 @@ export default function ShiritoriDoPrototipo({ items, onFinish, onExit }: Props)
         pontos={placar.pontos}
         sequencia={seq}
         acertos={placar.acertos}
-        rotulo={`${feitos} de ${passos.length} ${unidadeDoPlacar('shiritori')}`}
+        rotulo={contagemDoPlacar(feitos, passos.length, unidadeDoPlacar('shiritori'))}
         tempo={resto / 1000}
         progresso={resto / Math.max(1, total)}
         feito={feitos / Math.max(1, passos.length)}

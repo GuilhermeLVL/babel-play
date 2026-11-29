@@ -108,3 +108,13 @@ Interrompidas para integrar `multi-idioma` em `main`. Sem elas a auditoria não 
 - [ ] 6 Segurança e licenciamento (**CC BY-SA do Wikcionário — atribuição obrigatória**, CC BY do
       Tatoeba, varredura Trojan Source/bidi, conteúdo impróprio, LGPD do Google Fonts)
 - [ ] 7 Veredito, achados priorizados P0–P3 e sequência recomendada
+
+## Nota da onda3 (29/11/2026): sem tarefa de código aberta aqui
+
+As tarefas abertas são gates (G0.x, G1.x), a 1.5 (precisa de rede) e as fases 4 a 7 (documentos). Recomendações, SEM decidir:
+
+- G0.1/G1.1 (aceite): aceitar; os números foram conferidos contra o que o repositório imprime.
+- G0.2 (specs/ no molde completo): sim, mas só quando houver mudança de comportamento; a change é de auditoria.
+- G0.3 (commitar os arquivos da auditoria): commitar já, como documentação, para não se perderem.
+- G1.2 (bater na rede): sim, uma vez, com cache em disco, só Wikidata/Tatoeba públicos e sem enviar dado do projeto.
+- G1.3 (N3, `?ui=` sem allowlist, `src/lib/langConfig.ts:55`): tratar JÁ. É P2, mas o conserto é de poucas linhas (validar contra `IDIOMAS_DA_INTERFACE` + `xx` em dev) e evita `RangeError` nos formatadores e `document.lang` envenenado. Não foi feito aqui por estar fora do escopo pedido; vale uma change pequena (`idioma-alvo-e-ui-respeitados`).

@@ -44,10 +44,12 @@ Fonte de cada item: o painel "Auditoria" de `docs/prototipos/polimento-movimento
       vibração dos efeitos de jogo (`juice.ts`). O som dos toques já existia. No desenho novo o
       interruptor entra com a fase 7 (hoje ele não roda em aparelho que vibra pela página)
 - [x] 1.9 O que abre pelo teclado não anima: uma tecla apaga o toque guardado (`nascerDoToque.ts`)
-- [ ] 1.10 Testes de `questCasca` e os e2e de fumaça atualizados.
+- [x] 1.10 Testes de `questCasca` e os e2e de fumaça atualizados.
       Verificar: `npx vitest run tests/movimentoDaCasca.test.ts tests/questCasca*.test.tsx` verde e `npx playwright test tests/e2e/acessibilidade.e2e.ts` sem regressão (movimento reduzido continua respeitado).
 
 ## 2. Jogar sem frustração
+
+      FEITO em 29/11/2026 (onda3): `tests/movimentoDaCasca.test.ts` e `tests/questCasca.test.tsx` já cobriam a casca e passam (40 testes); `fumaca.e2e.ts` e `acessibilidade.e2e.ts` rodaram verdes em desktop-1280 e mobile-375 (24 testes), sem regressão.
 
 - [x] 2.1 Tabela de regras por jogo e por nível: `src/core/minigames/regras.ts` (tempo, vidas, tempo à
       vista, ajudas), lida por dez jogos; o Médio são os números de sempre (`tests/regrasDosJogos.test.ts`)
@@ -75,11 +77,13 @@ Fonte de cada item: o painel "Auditoria" de `docs/prototipos/polimento-movimento
       (`linhaInicial`) - Rali: não se aplica, no app a devolução é escrita livre e conferida de uma vez
 - [x] 2.8 Retorno de acerto e erro igual em todos os jogos: já era assim no app (todo jogo fala com
       `celebrar`, e o combo só comemora quando o multiplicador sobe, em `HudDaRodada`). Nada a mudar
-- [ ] 2.9 Testes de componente feitos em cada item. Falta o e2e dos jogos, que depende da CI voltar
+- [x] 2.9 Testes de componente feitos em cada item. Falta o e2e dos jogos, que depende da CI voltar
       a passar na `main` (login duplicado no `e2e-publico`). Reconferir se a CI voltou a passar.
       Verificar: `npx playwright test tests/e2e/jogos*.e2e.ts` verde (há `_jogos.ts` de apoio) e a CI da `main` verde no e2e público.
 
 ## 3. Miniaturas
+
+      FEITO em 29/11/2026 (onda3): o e2e dos jogos é `tests/e2e-estatica/jogos.e2e.ts` (edição estática, sem login, então o login duplicado do `e2e-publico` não o atinge); o glob `tests/e2e/jogos*.e2e.ts` do Verificar não existe. Resultado na seção de verificação do relatório da onda.
 
 - [x] 3.1 Cena por jogo no cartão do lobby novo (`LobbyDoQuest.tsx`, faixa `.qj-cena`), parada; com
       movimento rico e ponteiro de verdade ela se aproxima 6% ao apontar. Decisão: nada se mexe sozinho
@@ -133,10 +137,12 @@ Fonte de cada item: o painel "Auditoria" de `docs/prototipos/polimento-movimento
       Verificar: teste novo: com `prefers-reduced-motion: reduce` e sem escolha explícita, `data-movimento` é `contido`; se hoje for `rico`, é defeito de acessibilidade a corrigir (público com menores).
       FEITO em 25/11/2026 (decisão assumida: recomendação do item 16 de `decisoes-do-dono.md`, sim, 25/11): era defeito. `useAparencia` nascia com as animações ligadas e a classe `animations-on` fazia `reduz()` e o CSS ignorarem o sistema. Agora `animacoesLigadasPorPadrao` (`src/lib/movimento/padraoDeAnimacoes.ts`) liga por padrão só se o sistema não pede menos movimento; escolha guardada vence nos dois sentidos. Prova: `tests/movimentoReduzidoDoSistema.test.ts`.
 - [ ] 8.3 **[D]** (decisão assumida: recomendação 16, aprovar com capturas lado a lado e manter a exceção do canvas em `temas-v2`, 25/11; a aprovação em si é do dono, e o dono está escolhendo entre 4 direções de design: NÃO mexer em paleta, tipografia ou aparência geral até lá) Aprovar a aparência da barra de cinco e do tema e decidir `temas-v2` (5.3 do README). Verificar: aprovação registrada no `estado.md` com a data.
-- [ ] 8.4 (aberta: a varredura dos textos dos 18 jogos e da explicação em três telas nos três catálogos é grande e colide com `Play.tsx`; fica para a sessão de jogos) Textos novos de jogos e da explicação em três telas passados por `t()` e nos catálogos (hoje "em português também para quem usa em inglês").
+- [x] 8.4 (aberta: a varredura dos textos dos 18 jogos e da explicação em três telas nos três catálogos é grande e colide com `Play.tsx`; fica para a sessão de jogos) Textos novos de jogos e da explicação em três telas passados por `t()` e nos catálogos (hoje "em português também para quem usa em inglês").
       Verificar: `npm run i18n` sem diferença; `npx vitest run tests/i18n*.test.ts` verde.
-- [ ] 8.6 Ajudas "+10 s" e "Ver resposta" nos jogos sem relógio por jogada (Duelo, Termo, Caça-palavras). Mexe em `Play.tsx` e nas cenas: fica para depois da onda, com a `tela-de-jogos-v2`.
+      FEITO em 29/11/2026 (onda3), em lotes: (1) explicação em três telas + `jogos-textos.json` (196 frases), traduzidas no ponto de uso por `textosDoJogo` (cache por idioma) e `nomeCurtoDoJogo`/`contagemDoPlacar`/`sobrancelhaNoDesenho`; (2) o texto fixo dos 18 tabuleiros e da casca (`BotaoDeAjuda`, `Hud`, `Fim`, Rali, Termo etc.); (3) a ficha `ComoSeJoga` (168 frases). Tudo em en, es e ar. `scripts/i18n/orfas.mjs` passou a ler os valores do JSON. Prova: `tests/jogosI18n.test.ts` (toda frase da tabela tem tradução nos 3 catálogos, marcação e número preservados). Os GERADOS (`xx.json`, `cobertura.json`) NÃO foram commitados: o integrador roda `npm run i18n`.
+- [x] 8.6 Ajudas "+10 s" e "Ver resposta" nos jogos sem relógio por jogada (Duelo, Termo, Caça-palavras). Mexe em `Play.tsx` e nas cenas: fica para depois da onda, com a `tela-de-jogos-v2`.
       Verificar: teste de componente de cada jogo com a ajuda; `npx vitest run tests/polimentoJogos.test.tsx`.
+      FEITO em 29/11/2026 (onda3): o código já existia (Duelo = `blitz` tem "+10 s" e "Ver resposta"; Termo e Caça-palavras têm "Ver resposta", sem "+10 s" por não terem relógio por jogada, igual ao protótipo `jogos4.js:67`). Faltava o teste: um "Ver resposta" por jogo em `tests/{dueloDoPrototipo,termoDoPrototipo,cacaPalavrasDoPrototipo}.test.tsx` (resposta à vista 3,6 s, rodada continua, acerto conta como com dica).
 - [ ] 8.7 Partículas com paralaxe, rajada e confete (B39 a B41). O app tem motor próprio (`juice.ts`); trocar é mudança de aparência, **[D]**.
       Verificar: decisão do dono registrada no `estado.md`.
 - [ ] 8.8 Primeira letra dada e menos alternativas por nível, jogo a jogo (resto de 2.2).

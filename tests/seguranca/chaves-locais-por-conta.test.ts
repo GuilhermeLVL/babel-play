@@ -42,6 +42,7 @@ const EXCECOES: Array<{ motivo: string; chaves: string[] }> = [
       'babel.interprete.detectarOutro',
       'babel.interprete.modo',
       'babel.interprete.virtualDetectar',
+      'babel.interprete.virtualSaida',
       'babel.jogos_ordem',
       'babel.legendasFlutuantes',
       'babel.legendasFlutuantes.abrirAoComecar',

@@ -13,7 +13,7 @@ import AjudasGerais from '../casca/AjudasGerais';
 import { useRodada } from '../casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from '../casca/HudDaRodada';
 import { falarNoJogo as falar } from '../noQuest';
-import { textosDoJogo } from '../polimento/textos';
+import { contagemDoPlacar, textosDoJogo } from '../polimento/textos';
 
 /**
  * CHOSEONG — o tabuleiro do protótipo (`jogos4.js:517-609`): o significado, a palavra só com as
@@ -307,7 +307,7 @@ export default function ChoseongDoPrototipo({ items, onFinish, onExit }: Props) 
         pontos={placar.pontos}
         sequencia={sequencia}
         acertos={placar.acertos}
-        rotulo={`${Math.min(feitos, fila.length)} de ${fila.length} palavras`}
+        rotulo={contagemDoPlacar(Math.min(feitos, fila.length), fila.length, 'palavras')}
         tempo={comRelogio && !acabou ? resto / 1000 : undefined}
         progresso={comRelogio && !acabou ? resto / Math.max(1, total) : feitos / Math.max(1, fila.length)}
         feito={feitos / Math.max(1, fila.length)}
@@ -386,7 +386,7 @@ export default function ChoseongDoPrototipo({ items, onFinish, onExit }: Props) 
                 {v}
               </button>
             ))}
-            <button type="button" className="largo" data-tecla="Backspace" aria-label="Apagar" onClick={apagar}>
+            <button type="button" className="largo" data-tecla="Backspace" aria-label={t('Apagar')} onClick={apagar}>
               <Delete data-pj-i="" aria-hidden />
             </button>
           </div>

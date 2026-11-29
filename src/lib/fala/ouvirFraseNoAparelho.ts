@@ -13,7 +13,14 @@
  *
  * As dependências são injetáveis (`deps`) para o teste rodar sem microfone nem modelo.
  */
-import { analisarFala, juntarBlocos, reamostrarPara16k, TAXA_DO_MODELO, TETO_DE_SEGUNDOS } from '../../core/fala/pcm';
+import {
+  analisarFala,
+  juntarBlocos,
+  QUADRO_MS,
+  reamostrarPara16k,
+  TAXA_DO_MODELO,
+  TETO_DE_SEGUNDOS,
+} from '../../core/fala/pcm';
 import { filtrarAlucinacao } from '../../gateway/alucinacao';
 
 export interface FraseOuvida {
@@ -53,6 +60,14 @@ export interface OpcoesDeOuvir {
 }
 
 const URL_DO_WORKLET = '/pcm-capture-worklet.js';
+
+/**
+ * GUARDA DO WHISPER (pt, es, fr; openspec `sombra-sem-web-speech` 5.1): além do VAD, menos que isto de fala de verdade
+ * (quadros com voz, sem a folga das bordas) não é decodificada. O Whisper inventa texto ("Obrigado.", "Gracias.") em estalos e respirações que passam do VAD; o
+ * Moonshine (inglês) não tem esse vício e fica só com o VAD.
+ */
+export const DURACAO_MINIMA_DO_WHISPER_MS = 400;
+const usaWhisper = (lang: string): boolean => (lang || '').toLowerCase().split('-')[0] !== 'en';
 
 /** A captura real: contexto na taxa nativa (o Firefox recusa microfone ligado a contexto de outra taxa). */
 export async function capturarDoMicrofone(aoBloco: (b: Float32Array) => void): Promise<Captura> {
@@ -122,7 +137,11 @@ export async function ouvirUmaFrase(opcoes: OpcoesDeOuvir): Promise<OuvirUmaFras
       soltarBuffers();
       if (inicio || !bruto.length) return { texto: '', duracaoMs: 0, semFala: true };
       const analise = analisarFala(reamostrarPara16k(bruto, taxaNativa));
-      if (analise.semFala) return { texto: '', duracaoMs: 0, semFala: true };
+      if (
+        analise.semFala ||
+        (usaWhisper(opcoes.lang) && analise.quadrosDeFala * QUADRO_MS < DURACAO_MINIMA_DO_WHISPER_MS)
+      )
+        return { texto: '', duracaoMs: 0, semFala: true };
       const transcrever = opcoes.deps?.transcrever ?? transcreverNoAparelho;
       const crua = await transcrever(analise.aparado, opcoes.lang);
       const texto = filtrarAlucinacao(crua, analise.duracaoMs / 1000, opcoes.lang);

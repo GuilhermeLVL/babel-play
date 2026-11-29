@@ -16,7 +16,7 @@ import { t } from '../../../lib/i18n';
 
 const SombraDaFala = lazy(() => import('./SombraDaFala'));
 
-const PAUSAS: ReadonlyArray<{ valor: number; rotulo: () => string }> = [
+export const PAUSAS: ReadonlyArray<{ valor: number; rotulo: () => string }> = [
   { valor: 0.5, rotulo: () => t('Curta (metade da frase)') },
   { valor: 1, rotulo: () => t('Normal (a duração da frase)') },
   { valor: 1.5, rotulo: () => t('Longa (1,5 vez a frase)') },

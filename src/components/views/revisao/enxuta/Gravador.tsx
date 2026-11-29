@@ -1,7 +1,13 @@
 import { AudioLines, Ear, Mic, Play, RotateCcw, Square, Volume2 } from 'lucide-react';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
+import { MB_DO_MOTOR_LOCAL, motorDaSombra, motorEhLocal } from '../../../../core/fala/motorDaSombra';
+import { FLAG_SOMBRA_LOCAL } from '../../../../core/planos';
 import { rapidoDoMicPermitido } from '../../../../lib/consentimentoDeNuvem';
+import { perfilDoDispositivo } from '../../../../lib/dispositivo/perfil';
+import { aceitouBaixar, guardarAceite } from '../../../../lib/fala/consentimentoDaSombra';
+import type { OuvirUmaFrase } from '../../../../lib/fala/ouvirFraseNoAparelho';
+import { useFlag } from '../../../../lib/flags';
 import { t } from '../../../../lib/i18n';
 import { chegarPalpite, varrerOnda } from '../../../../lib/polimento/revisao';
 import { sentir } from '../../../../lib/polimento/sentidos';
@@ -24,6 +30,10 @@ import { Onda } from './pecas';
  * navegador tem o reconhecimento E o perfil pode usá-lo (`rapidoDoMicPermitido`, a régua da captura:
  * nunca no perfil protegido sem o responsável), fica DESLIGADO até a pessoa ligar, e é sempre mostrado
  * como palpite.
+ *
+ * PALPITE NO APARELHO (openspec `sombra-sem-web-speech` 4.2): onde o Web Speech não existe, ou o perfil protegido
+ * não pode usá-lo, e com a flag `sombra_local`, o palpite sai de um modelo que roda NO APARELHO (o áudio não sai
+ * dele). Escolhe `motorDaSombra`, a mesma regra da sombra; pede o aceite do download antes do primeiro uso.
  */
 
 type Fase = 'pronto' | 'pedindo' | 'gravando' | 'ouvindo' | 'feito' | 'negado' | 'sem-mic';
@@ -125,6 +135,9 @@ const Gravador = forwardRef<
     contexto: null as AudioContext | null,
     audio: null as HTMLAudioElement | null,
     reconhecedor: null as Reconhecedor | null,
+    sessaoLocal: null as OuvirUmaFrase | null,
+    /** A última gravação teve o palpite local ouvindo junto. */
+    teveLocal: false,
     ouvido: '',
     /* -Infinity = nenhum toque ainda. Era 0, e aí `performance.now() - 0 < 700` descartava um clique
        legítimo nos primeiros 700 ms de vida da página (e do jsdom nos testes, dependendo da carga). */
@@ -136,7 +149,20 @@ const Gravador = forwardRef<
   retornos.current = { aoGravar, aoComparar, aoOuvirOriginal };
 
   const durO = duracaoDaOriginal(frase);
-  const temPalpite = !!reconhecedorDoNavegador() && rapidoDoMicPermitido();
+  const flagLocal = useFlag(FLAG_SOMBRA_LOCAL);
+  const perfil = perfilDoDispositivo();
+  const escolha = motorDaSombra({
+    webSpeechExiste: !!reconhecedorDoNavegador(),
+    webSpeechPermitido: rapidoDoMicPermitido(),
+    idioma,
+    aparelhoFraco: perfil.tipo === 'celular-fraco' || perfil.tipo === 'quest',
+    economiaDeDados: perfil.sinais.economiaDeDados,
+    flag: flagLocal,
+  });
+  const temPalpite = escolha.motor === 'web-speech';
+  const palpiteLocal = motorEhLocal(escolha.motor);
+  const mbDoLocal = palpiteLocal ? MB_DO_MOTOR_LOCAL[escolha.motor as keyof typeof MB_DO_MOTOR_LOCAL] : 0;
+  const [preparo, setPreparo] = useState<number | null>(null);
 
   const irPara = useCallback((f: Fase) => {
     g.current.fase = f;
@@ -157,6 +183,8 @@ const Gravador = forwardRef<
       /* já parado */
     }
     s.reconhecedor = null;
+    s.sessaoLocal?.cancelar();
+    s.sessaoLocal = null;
   };
 
   /** `tocar()` de `cartoes4.js:234-262`: primeiro a fala original, depois a gravação. */
@@ -246,6 +274,7 @@ const Gravador = forwardRef<
     s.gravado = null;
     s.picos = [];
     s.ouvido = '';
+    s.teveLocal = false;
     setPicosEu([]);
     setAoVivo([]);
     setTempo('');
@@ -290,6 +319,16 @@ const Gravador = forwardRef<
     };
     rec.onstop = () => {
       const dur = performance.now() - s.t0;
+      /* O palpite local decodifica o que foi dito; o microfone dele fecha ao terminar. */
+      const local = s.sessaoLocal;
+      s.sessaoLocal = null;
+      if (local)
+        void local.parar().then(
+          (r) => {
+            if (s.vivo) setEntendido(r.semFala ? '' : r.texto);
+          },
+          () => undefined,
+        );
       soltarMicrofone();
       if (!s.vivo) return;
       const audio = new Blob(partes, { type: rec.mimeType || 'audio/webm' });
@@ -323,6 +362,19 @@ const Gravador = forwardRef<
         s.reconhecedor = null;
       }
     }
+    /* O palpite no aparelho, só para quem já aceitou baixar o modelo (o aceite é pedido em "O que o aparelho entendeu?"). */
+    if (palpiteLocal && aceitouBaixar(escolha.motor)) {
+      try {
+        const { ouvirUmaFrase } = await import('../../../../lib/fala/ouvirFraseNoAparelho');
+        const sessao = await ouvirUmaFrase({ lang: idioma });
+        if (s.vivo && (s.fase as Fase) === 'gravando') {
+          s.sessaoLocal = sessao;
+          s.teveLocal = true;
+        } else sessao.cancelar();
+      } catch {
+        s.sessaoLocal = null;
+      }
+    }
     const buf = an ? new Uint8Array(an.fftSize) : null;
     const passo = () => {
       if (s.fase !== 'gravando' || !s.vivo) return;
@@ -343,7 +395,7 @@ const Gravador = forwardRef<
       s.soltouCedo = false;
       parar();
     }
-  }, [idioma, irPara, parar, temPalpite, terminar]);
+  }, [escolha.motor, idioma, irPara, palpiteLocal, parar, temPalpite, terminar]);
 
   useImperativeHandle(
     ref,
@@ -493,11 +545,17 @@ const Gravador = forwardRef<
               <button type="button" className="q-ctl" onClick={() => void gravar()}>
                 <RotateCcw aria-hidden /> {t('Gravar de novo')}
               </button>
-              {temPalpite && palpite === 'fechado' && (
+              {(temPalpite || palpiteLocal) && palpite === 'fechado' && (
                 <button
                   type="button"
                   className="cx-link"
-                  onClick={() => setPalpite(palpiteLigado() ? 'aberto' : 'pedir')}
+                  onClick={() =>
+                    setPalpite(
+                      (palpiteLocal ? aceitouBaixar(escolha.motor) && g.current.teveLocal : palpiteLigado())
+                        ? 'aberto'
+                        : 'pedir',
+                    )
+                  }
                 >
                   <Ear aria-hidden /> {t('O que o aparelho entendeu?')}
                 </button>
@@ -533,7 +591,46 @@ const Gravador = forwardRef<
             </small>
           </>
         )}
-        {palpite === 'pedir' && (
+        {palpite === 'pedir' && palpiteLocal && (
+          <>
+            <p data-testid="gravador-palpite-local-aviso">
+              <Ear aria-hidden />
+              <span>
+                {t(
+                  'Para dar o palpite, o Frasy baixa um modelo de {mb} MB e entende a sua voz aqui no seu aparelho. O áudio não sai dele.',
+                  { mb: mbDoLocal },
+                )}
+              </span>
+            </p>
+            {preparo !== null && (
+              <small role="status">{t('Preparando o modelo no aparelho… {n}%', { n: preparo })}</small>
+            )}
+            <button
+              type="button"
+              className="q-ctl"
+              disabled={preparo !== null}
+              onClick={() => {
+                guardarAceite(escolha.motor);
+                setPreparo(0);
+                void import('../../../../lib/fala/transcritorDaSombra')
+                  .then((m) => m.prepararSombraLocal(escolha.motor, (f) => setPreparo(Math.round(f * 100))))
+                  .then(
+                    () => {
+                      setPreparo(null);
+                      setPalpite('fechado');
+                      void gravar();
+                    },
+                    () => {
+                      setPreparo(null);
+                    },
+                  );
+              }}
+            >
+              <Mic aria-hidden /> {t('Baixar e gravar de novo')}
+            </button>
+          </>
+        )}
+        {palpite === 'pedir' && !palpiteLocal && (
           <>
             <p>
               <Ear aria-hidden />

@@ -23,6 +23,7 @@ import {
   type PlanoDaFrase,
 } from '../../core/avatar/elenco';
 import type { EmocaoDoAvatar } from '../../core/avatar/estados';
+import type { ConfigDeFrase } from '../../core/learning/frasePorFrase';
 import { type FraseComTempo, frasesIntegras, type ManifestoDeAudio } from '../../core/leitura/audiolivro';
 import {
   dormirEm,
@@ -203,6 +204,11 @@ export class Narrador {
   /** O áudio falhou neste livro: até fechar, só a voz do aparelho (e o aviso sai uma vez). */
   private audioFalhou = false;
   private fonteGravada: AudioGravadoDoLivro | null = null;
+  /**
+   * O modo "Frase por frase" do audiolivro (openspec `repetir-e-pausar-por-frase` 5.2): `null` = desligado. Quem o liga
+   * (a barra) só o faz com `audiolivros` E `frase_por_frase` ligadas; vale só com o áudio gravado tocando.
+   */
+  private frasePorFrase: ConfigDeFrase | null = null;
 
   constructor(private readonly d: DependenciasDoNarrador) {
     this.opcoes = d.opcoesIniciais ?? lerOpcoesDaNarracao();
@@ -289,6 +295,15 @@ export class Narrador {
   proxima = () => this.despachar({ tipo: 'proxima' });
   anterior = () => this.despachar({ tipo: 'anterior' });
   parar = () => this.despachar({ tipo: 'parar' });
+
+  /**
+   * Liga (config) ou desliga (`null`) o "Frase por frase" do audiolivro. O reprodutor o aplica a cada frase tocada e, se
+   * já está tocando, vale na hora, sem recomeçar a frase.
+   */
+  definirFrasePorFrase(config: ConfigDeFrase | null) {
+    this.frasePorFrase = config;
+    this.fonteGravada?.reprodutor.definirFrasePorFrase(config && this.fonteGravada.flagLigada() ? config : null);
+  }
 
   /** Velocidade, voz ou modo mudaram: a frase recomeça (o destaque fica). */
   reiniciarFrase() {
@@ -562,6 +577,12 @@ export class Narrador {
       this.fraseDoAudio = -1;
       this.despachar({ tipo: 'fimDaFrase', vez: e.vez });
     };
+    r.aoPararNoFim = () => {
+      /* A frase (e as repetições) acabou e o modo espera a pessoa: pausa sem perder o lugar; "Próxima frase" segue. */
+      if (this.estado.fase !== 'tocando') return;
+      this.fraseDoAudio = -1;
+      this.despachar({ tipo: 'pausar' });
+    };
     r.aoErro = () => this.audioFalhouAgora();
     r.aoPausarDeFora = () => {
       if (this.estado.fase !== 'tocando') return;
@@ -613,6 +634,7 @@ export class Narrador {
       g.carregado = true;
     }
     r.definirVelocidade(this.opcoes.velocidade);
+    r.definirFrasePorFrase(this.fonteGravada?.flagLigada() ? this.frasePorFrase : null);
     this.fraseDoAudio = indice;
     await r.tocarDe(indice);
   }

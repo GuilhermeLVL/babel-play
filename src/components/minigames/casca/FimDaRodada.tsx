@@ -12,7 +12,7 @@ import { guardarNivelDoJogo, lerNivelDoJogo } from '../../../lib/jogos/nivelDoJo
 import type { DerivedProgress } from '../../../lib/progress';
 import EspacoDeAnuncio from '../../anuncios/EspacoDeAnuncio';
 import { useIntersticial } from '../../anuncios/Intersticial';
-import { nomeCurtoDoJogo, textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
+import { contagemDoPlacar, nomeCurtoDoJogo, textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
 import HudDaRodada from './HudDaRodada';
 import { nomeDoNivel } from './SeletorDeNivel';
 
@@ -128,7 +128,7 @@ export default function FimDaRodada({
         pontos={report.score}
         sequencia={placar.sequenciaFinal}
         acertos={resumo.acertos}
-        rotulo={`${feitos} de ${total} ${unidade}`}
+        rotulo={contagemDoPlacar(feitos, total, unidade)}
         progresso={total ? feitos / total : 1}
       />
       {/* A instrução continua no palco, escondida pelo `.pj-acabou` (`jogos.css:212`). */}

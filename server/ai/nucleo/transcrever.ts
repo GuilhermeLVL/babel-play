@@ -20,6 +20,7 @@
 import { filtrarAlucinacao } from '../../../src/gateway/alucinacao'
 import { credentialsRepo } from '../../db/repositories/credentials'
 import { contarDescartesDoStt, observarChamadaDeProvedor } from '../../http/metricas'
+import type { ConsumoDeNuvem, ReservaDeConsumo } from '../../lib/creditosDeUso'
 import { avaliarAudioFaturavel, duracaoDoAudio, segundosFaturaveis } from '../../lib/duracaoDeAudio'
 import { erroDeRota } from '../../lib/erroDeRota'
 import { normalizarIdiomaDoWhisper } from '../../lib/idiomaDoWhisper'
@@ -61,6 +62,17 @@ import { recusaDeErro, type RecusaDeIa, recusaNuvemOcupada, recusaPortaoFechado,
 /** O rótulo de log e de métrica é o da rota do app; a `/v1` terá o dela (change `api-e-mcp`). */
 const ROTA = '/api/ai/stt'
 
+/**
+ * A FRANQUIA ACABOU e nenhuma fonte cobriu (créditos sem permissão ou sem saldo): o mesmo 402 `quota_exceeded` de sempre, com a
+ * dica de que o app pode perguntar UMA vez se usa os créditos. Funcional: nunca oferta, nunca preço.
+ */
+function recusaSemFranquia(perguntarPermissao: boolean): RecusaDeIa {
+  return recusaDeErro(402, 'limite mensal de áudio do plano atingido', 'quota_exceeded', {
+    escopo: 'plano',
+    perguntarPermissaoDeCreditos: perguntarPermissao,
+  })
+}
+
 /* ─────────────── a PORTA: tudo que é barato, ANTES de ler o corpo ─────────────── */
 
 /** A porta da chave do DONO, aberta: o que a transcrição precisa saber de quem pede. */
@@ -76,6 +88,8 @@ export interface PortaGerenciadaDoStt {
   modo: ModoDaCota
   /** O custo entregue na franquia de quem abriu a porta (pool gratuito, alívio; na API, a chave). */
   registrarCusto?: (usd: number) => Promise<void>
+  /** A ORDEM DE CONSUMO com créditos de uso (flag `creditos_de_uso`, só a franquia do plano); ausente = a cota total decide. */
+  consumo?: ConsumoDeNuvem
 }
 
 /** BYOK passa direto (a chave e o limite são do usuário); a gerenciada traz a admissão. */
@@ -183,6 +197,8 @@ async function transcreverComAPorta(
   let segundosReservados = 0
   /** A janela do dia em que os segundos caíram (uso justo, matriz v2): o estorno volta para ela. */
   let diaDaReserva: string | null = null
+  /** O que a ordem de consumo reservou (contador por nível ou créditos): volta se a transcrição não acontecer. */
+  let consumoReservado: ReservaDeConsumo | null = null
   /** A franquia desta requisição (A10): a do plano ou a do alívio. As duas reservas e os estornos seguem ela. */
   const modo: ModoDaCota = gerida?.modo ?? 'plano'
   try {
@@ -243,9 +259,37 @@ async function transcreverComAPorta(
       /* O MÊS E DEPOIS O DIA (uso justo, matriz v2): passou do dia, 429 `uso_justo_do_dia` — a
          legenda segue no aparelho e ninguém vende nada a quem já assina. A chamada reservada acima
          cai no `finally`, como em toda recusa. */
-      const reservaDeSegundos = await reservarSegundosDeStt(userId, segundosReservados, modo)
+      let reservaDeSegundos: Awaited<ReturnType<typeof reservarSegundosDeStt>> = { cabe: true, dia: null }
+      let pagoComCreditos = false
+      if (gerida?.consumo) {
+        const c = await gerida.consumo.reservar(segundosReservados)
+        if (c?.tipo === 'recusa') return decidir(recusaSemFranquia(c.perguntarPermissao))
+        if (c) {
+          consumoReservado = c
+          pagoComCreditos = c.tipo === 'creditos'
+        }
+      }
+      if (!pagoComCreditos) {
+        reservaDeSegundos = await reservarSegundosDeStt(userId, segundosReservados, modo)
+        /* A cota total do mês acabou, mas há créditos permitidos: eles cobrem este áudio (a franquia por nível já foi devolvida). */
+        if (reservaDeSegundos.cabe === false && reservaDeSegundos.recusa === 'mes' && gerida?.consumo) {
+          await consumoReservado?.estornar()
+          consumoReservado = null
+          const c = await gerida.consumo.cobrirRecusaDoMes(segundosReservados)
+          if (c.tipo === 'recusa') {
+            segundosReservados = 0
+            return decidir(recusaSemFranquia(c.perguntarPermissao))
+          }
+          consumoReservado = c
+          reservaDeSegundos = { cabe: true, dia: null }
+          pagoComCreditos = true
+        }
+      }
+      if (pagoComCreditos) segundosReservados = 0
       if (reservaDeSegundos.cabe === false) {
         segundosReservados = 0
+        await consumoReservado?.estornar()
+        consumoReservado = null
         if (modo === 'alivio') return decidir(recusaFranquiaDeAlivioEsgotada())
         if (reservaDeSegundos.recusa === 'dia') return decidir(await recusaUsoJustoDoDia(userId))
         return decidir(recusar(402, { error: 'limite mensal de áudio do plano atingido', code: 'quota_exceeded' }))
@@ -373,6 +417,7 @@ async function transcreverComAPorta(
       await gerida?.registrarCusto?.(custoUsd)
     }
     segundosReservados = 0 // consumados junto com a chamada: nada a estornar
+    consumoReservado = null // idem para o contador por nível e os créditos
     observarChamadaDeProvedor({
       provedor: gerenciado ? perna.rotulo : 'byok',
       funcao: 'stt',
@@ -428,6 +473,7 @@ async function transcreverComAPorta(
       // mesmo defeito que cobrar a chamada.
       if (reservaPendente) await refundManagedCall(userId, modo)
       if (segundosReservados > 0) await estornarSegundosDeStt(userId, segundosReservados, modo, diaDaReserva)
+      if (consumoReservado) await consumoReservado.estornar()
     }
   }
 }

@@ -13,6 +13,7 @@
 import type { NextFunction, Request, Response } from 'express'
 
 import { abrirPortaGratuita } from '../lib/convidado'
+import { abrirConsumoDeNuvem } from '../lib/creditosDeUso'
 import { getEntitlements } from '../lib/entitlements'
 import { erroDeRota } from '../lib/erroDeRota'
 import { log } from '../lib/logger'
@@ -58,6 +59,16 @@ async function abrirPortaDoStt(req: Request, res: Response): Promise<PortaDoStt 
   if (porta.ok === false) {
     responderRecusa(res, porta)
     return null
+  }
+  /* A ORDEM DE CONSUMO (economia-de-uso, D3), só na franquia do PLANO e com `creditos_de_uso` ligada para ESTE pedido: franquia do
+     nível -> créditos (com permissão) -> nível inferior -> aparelho. Desligada, `consumo` não existe e nada muda. */
+  if (gratuita.alivio !== true) {
+    const consumo = await abrirConsumoDeNuvem(req, req.userId, {
+      plano: gratuita.plano,
+      emTeste: gratuita.teste === true,
+      matriz: gratuita.matriz,
+    })
+    if (consumo) porta.porta.consumo = consumo
   }
   return porta.porta
 }

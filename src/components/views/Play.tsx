@@ -2,6 +2,7 @@ import {
   acumular,
   agruparFases,
   agruparJogos,
+  ALVO_ADAPTATIVO,
   cartoesDaFonte,
   cartoesDaTrilha,
   cartoesDoFiltro,
@@ -29,6 +30,7 @@ import {
   isDueNow,
   type ItemCru,
   type ItemDaAntessala,
+  jogoGravaNaAgenda,
   MAPA_REVELA_ALVO,
   marcarPromovidas,
   mesmaCorrente,
@@ -38,6 +40,7 @@ import {
   MINIGAMES,
   niveisEmJogo,
   pistasDaTriagem,
+  podeGravarHoje,
   pontuarRodada,
   previaSegura,
   progressoDasEtapas,
@@ -120,6 +123,7 @@ import { previaDaFolha } from '../../core/minigames/previaDaFolha';
 import { type MaterialDaRodada, montarRodada as montarRodadaPura } from '../../core/minigames/rodada';
 import { itensSoRevisao } from '../../core/minigames/soRevisao';
 import { rodadaFoiBoa } from '../../core/ofertaUnica';
+import { FLAG_JOGOS_DO_ALUNO_V2 } from '../../core/planos';
 import { ehDificil } from '../../core/selecao/dificil';
 import {
   type AppMetrics,
@@ -150,7 +154,9 @@ import { edicaoEstatica } from '../../lib/edicaoEstatica';
 import { eventosCondicionais } from '../../lib/eventosDeJogo';
 import { type DetalheDoDrop, EVENTO_DROP_GANHO } from '../../lib/filaDeRecompensas';
 import { filtroDaQuery, gravarFiltro, lerFiltroGuardado, queryDoFiltro } from '../../lib/filtroDaPratica';
+import { useFlag } from '../../lib/flags';
 import { numero, t, tp } from '../../lib/i18n';
+import { diaDeHoje, gravarEfeitosDeHoje, lerEfeitosDeHoje } from '../../lib/jogos/efeitosDoDia';
 import {
   buscarComposicaoPeloFunil,
   chaveDaMemoriaCurta,
@@ -427,6 +433,8 @@ export default function Play({
   aoContarProntos,
   ladrilhos,
 }: PlayProps) {
+  /* Jogo x memória e dificuldade adaptativa (openspec `modelo-do-aluno-e-dados` 3.4 e 3.6). Desligada, tudo como antes. */
+  const jogosV2 = useFlag(FLAG_JOGOS_DO_ALUNO_V2);
   const [deck, setDeck] = useState<VocabCard[] | null>(null);
   /* Preferência de ordem/fixados, lida do `localStorage` na montagem. `lerOrdem` já é defensiva:
      um storage corrompido devolve a ordem padrão em vez de derrubar a grade. */
@@ -1152,6 +1160,14 @@ export default function Play({
     const daSessao = fonteDaRodada.id === 'sessao' ? fonteDaRodada.sessionId : undefined;
     /* O "JOGO RÁPIDO" das práticas (`lib/revisao/pratica.ts`): reconhecer não mexe na agenda. */
     const semAgenda = !!recorteAtivo.current?.semAgenda;
+    /* Com a flag `jogos_do_aluno_v2`: só a recordação sem alternativas manda nota, um efeito por palavra por dia. */
+    const efeitosDeHoje = jogosV2 ? lerEfeitosDeHoje() : null;
+    const hoje = diaDeHoje();
+    const gravaNota = (o: (typeof report.items)[number]): boolean =>
+      !!o.cardId &&
+      def.writesSrs &&
+      !semAgenda &&
+      (!jogosV2 || (jogoGravaNaAgenda(report.gameId, true) && podeGravarHoje(efeitosDeHoje, hoje, o.cardId)));
     const itens = report.items.map((o) => ({
       cardId: o.cardId ?? undefined,
       itemRef: o.itemRef,
@@ -1160,7 +1176,7 @@ export default function Play({
       ms: o.ms,
       hinted: o.hinted ? 1 : 0,
       /* Com o recorte "sem agenda" nenhuma nota vai ao agendador: o item conta como exercício. */
-      kind: o.cardId && def.writesSrs && !semAgenda ? 'srs' : 'drill',
+      kind: gravaNota(o) ? 'srs' : 'drill',
     }));
 
     // O FSRS continua item a item: é ele que reagenda cada cartão, e a nota depende do item.
@@ -1172,7 +1188,7 @@ export default function Play({
     /** Cartas CRIADAS pela promoção da trilha, que também precisam entrar no baralho local. */
     const promovidos: VocabCard[] = [];
     for (const o of report.items) {
-      if (!o.cardId || !def.writesSrs || semAgenda) continue;
+      if (!o.cardId || !gravaNota(o)) continue;
       try {
         /* A origem, o formato e o tempo vão só para o registro da revisão; a nota e a agenda são as de antes. */
         atualizados.push(
@@ -1182,6 +1198,7 @@ export default function Play({
             respostaMs: o.ms,
           }),
         );
+        if (jogosV2) gravarEfeitosDeHoje([o.cardId], hoje);
       } catch (e) {
         falhas.push(`srs ${o.itemRef}: ${String((e as Error)?.message ?? e).slice(0, 80)}`);
       }
@@ -1926,7 +1943,11 @@ export default function Play({
 
   /** Decisão do modo Auto para um jogo: precisões recentes (localStorage) → faixa + motivo. */
   const decisaoAuto = (jogo: MinigameId) =>
-    faixaAuto({ ultimasPrecisoes: lerPrecisoes(jogo), faixaAtual: faixaAutoAtualRef.current[jogo] ?? null });
+    faixaAuto({
+      ultimasPrecisoes: lerPrecisoes(jogo),
+      faixaAtual: faixaAutoAtualRef.current[jogo] ?? null,
+      alvo: jogosV2 ? ALVO_ADAPTATIVO : undefined,
+    });
   const faixaAutoAtualRef = useRef<Partial<Record<MinigameId, FaixaDificuldade>>>({});
 
   /**

@@ -1785,3 +1785,10 @@ export const FAMILIA = {
  */
 export const LIMITE_DE_COMUNS_POR_DIA = 2;
 export const LIMITE_DE_MINUTOS_20_POR_DIA = MINUTOS_AO_VIVO.premiado.vezesDia;
+
+/**
+ * OS JOGOS DO MODELO DO ALUNO (openspec `modelo-do-aluno-e-dados` 3.4 e 3.6; migrações PG 0089 e SQLite 0119; decisões D.1 e D.2
+ * assumidas em `docs/backlog/decisoes-assumidas-2026-11-29.md`): só a recordação sem alternativas manda nota ao agendador, um
+ * efeito por palavra por dia, e a dificuldade automática mira 85% de acerto. Só cliente. Nasce DESLIGADA e sem regra de plano.
+ */
+export const FLAG_JOGOS_DO_ALUNO_V2 = 'jogos_do_aluno_v2';

@@ -16,6 +16,7 @@ import {
   type EntitlementsDoPlano,
   lerVersaoDaMatriz,
   normalizarPlano,
+  PLANO_FAMILIA,
   type PlanoEfetivo,
   type VersaoDaMatriz,
 } from '../../src/core/planos'
@@ -99,15 +100,23 @@ export async function responsavelDoPool(
   userId: UserId,
 ): Promise<{ responsavel: UserId; matriz: VersaoDaMatriz } | null> {
   if (!authRequired() || ehConvidadoNoContexto(userId)) return null
+  return poolDe(userId, null)
+}
+
+/** O pool de quem NÃO tem plano próprio; `proprio` já resolvido evita reler `subscriptions` (uma leitura por pergunta). */
+async function poolDe(
+  userId: UserId,
+  proprioJaLido: PlanoResolvido | null,
+): Promise<{ responsavel: UserId; matriz: VersaoDaMatriz } | null> {
   return memoDoRequest(userId, 'pool_da_familia', async () => {
-    const proprio = await resolverPlanoProprio(userId)
+    const proprio = proprioJaLido ?? (await resolverPlanoProprio(userId))
     if (proprio.plano !== 'free') return null
     const linha = await membroVigente(await familiaRepo.doMembro(userId))
     if (!linha) return null
     const responsavel = linha.userId as UserId
     if (responsavel === userId) return null
     const dele = await resolverPlanoProprio(responsavel)
-    return dele.plano === 'familia' && dele.teste === null ? { responsavel, matriz: dele.matriz } : null
+    return dele.plano === PLANO_FAMILIA && dele.teste === null ? { responsavel, matriz: dele.matriz } : null
   })
 }
 
@@ -120,8 +129,8 @@ export async function contaDoPool(userId: UserId): Promise<UserId> {
 export async function resolverPlano(userId: UserId): Promise<PlanoResolvido> {
   const proprio = await resolverPlanoProprio(userId)
   if (proprio.plano !== 'free') return proprio
-  const pool = await responsavelDoPool(userId)
-  return pool ? { plano: 'familia', teste: null, matriz: pool.matriz } : proprio
+  const pool = !authRequired() || ehConvidadoNoContexto(userId) ? null : await poolDe(userId, proprio)
+  return pool ? { plano: PLANO_FAMILIA, teste: null, matriz: pool.matriz } : proprio
 }
 
 /** O plano que a PRÓPRIA conta concede (assinatura, teste ou grátis), sem a herança da Família. */

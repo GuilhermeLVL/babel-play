@@ -1,6 +1,13 @@
 {
   "temporada": null,
-  "proxima": null,
+  "proxima": {
+    "id": "t2",
+    "numero": 2,
+    "nome": "Aurora",
+    "inicio": "2026-12-01",
+    "fim": "2026-12-30",
+    "niveis": 30
+  },
   "xp": 0,
   "nivel": 0,
   "assinante": false,

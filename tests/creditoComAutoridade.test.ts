@@ -61,7 +61,7 @@ describe('valorDoCredito', () => {
       'passe:t9:cofre-d1-1',
       'passe:t1:cofre-d2-1', // o Passe saiu: nem o cofre que existia vale mais
       'temporada:t1:1:gratis', // casa ímpar da grátis: nada a creditar
-      'temporada:t2:2:gratis',
+      'temporada:t9:2:gratis',
       'drop-partida-bau-1757000000000',
       'qualquer-coisa',
       '',

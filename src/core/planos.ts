@@ -64,6 +64,9 @@
 /** Planos que o servidor pode atribuir. Derive listas com `PLANOS_DE_ASSINATURA`, nunca à mão. */
 export type PlanoDeAssinatura = 'free' | 'essencial' | 'premium' | 'aovivo' | 'plus' | 'familia' | 'pro4' | 'selfhost';
 
+/** O plano que o menor herda do responsável (pool da Família). Nome em um lugar só: `planos-n-pagos.test.ts` proíbe o literal nos arquivos de decisão. */
+export const PLANO_FAMILIA: PlanoDeAssinatura = 'familia';
+
 /**
  * OS NOMES QUE JÁ EXISTIRAM, e o plano que eles são hoje. Existe porque o nome antigo vive FORA do
  * código: `subscriptions.plan` gravado antes da migração 0041 (ou por um processo velho durante o

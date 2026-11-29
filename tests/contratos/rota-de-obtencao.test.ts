@@ -115,7 +115,7 @@ describe('toda rota é acionável', () => {
     expect(daTemporada.length).toBeGreaterThan(0)
     for (const item of daTemporada) {
       const r = rotaDeObtencao(item, SEM_SEEDS)
-      expect(r.texto).toContain('Temporada 1')
+      expect(r.texto).toContain(`Temporada ${item.origemTemporada!.temporada.slice(1)}`)
       expect(r.destino).toBe('passe')
     }
   })

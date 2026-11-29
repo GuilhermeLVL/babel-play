@@ -4,7 +4,14 @@
     "assinante": "boolean",
     "creditados": [],
     "nivel": "number",
-    "proxima": "null",
+    "proxima": {
+      "fim": "string",
+      "id": "string",
+      "inicio": "string",
+      "niveis": "number",
+      "nome": "string",
+      "numero": "number"
+    },
     "temporada": {
       "fim": "string",
       "id": "string",

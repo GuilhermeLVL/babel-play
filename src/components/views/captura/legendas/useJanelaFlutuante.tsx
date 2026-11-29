@@ -12,6 +12,7 @@ import {
 import { ABERTURA_DO_ESTUDO } from '../../../../core/legendas/legendaEstudo';
 import type { Etiquetador } from '../../../../lib/etiquetas/indiceDeEtiquetas';
 import { t } from '../../../../lib/i18n';
+import { limparHistorico, registrarNoHistorico } from '../../../../lib/legendas/historicoDaSessao';
 import {
   abrirJanelaDocumento,
   type CaminhoDaJanela,
@@ -138,6 +139,24 @@ export function useJanelaFlutuante(o: Opcoes) {
   /* Com a flag, o código da v2 baixa logo (a janela abre sem esperar a rede no gesto). */
   useEffect(() => {
     if (v2) void carregarLegendaEstudo().catch(() => undefined);
+  }, [v2]);
+  /* O HISTÓRICO DA SESSÃO (v2): cada fala que fecha entra; a captura COMEÇAR ou TERMINAR e sair da tela da captura apagam
+     (é da sessão, e só no aparelho). Fora da captura, nada entra; as falas que já estavam na tela quando a captura começou
+     (a sessão RETOMADA mantém as anteriores) também não: o histórico é desta captura. A limpeza roda ANTES do registro. */
+  const gravavaAntes = useRef(!!o.gravando);
+  const jaEstavam = useRef<ReadonlySet<string>>(new Set(o.falas.map((f) => f.id)));
+  useEffect(() => {
+    if (!v2 || !!o.gravando === gravavaAntes.current) return;
+    gravavaAntes.current = !!o.gravando;
+    jaEstavam.current = new Set(opcoes.current.falas.map((f) => f.id));
+    limparHistorico();
+  }, [v2, o.gravando]);
+  useEffect(() => {
+    if (v2 && o.gravando) registrarNoHistorico(o.falas.filter((f) => !jaEstavam.current.has(f.id)));
+  }, [v2, o.gravando, o.falas]);
+  useEffect(() => {
+    if (!v2) return;
+    return () => limparHistorico();
   }, [v2]);
   const [janela, setJanela] = useState<Window | null>(null);
   const [formato, setFormato] = useState<Formato>('legenda');

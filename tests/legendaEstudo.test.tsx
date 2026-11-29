@@ -260,7 +260,7 @@ describe('LegendaEstudo (componente)', () => {
     fireEvent.keyDown(document, { key: '-' })
     fireEvent.keyDown(document, { key: '-' })
     expect(letra()).toBe('14.5px')
-    expect(JSON.parse(localStorage.getItem(CHAVE_DA_LEGENDA_ESTUDO)!)).toEqual({ escala: 0.9 })
+    expect(JSON.parse(localStorage.getItem(CHAVE_DA_LEGENDA_ESTUDO)!)).toMatchObject({ escala: 0.9, escalaDaFaixa: 1 })
 
     fireEvent.click(screen.getByRole('button', { name: 'Palavras desta sessão' }))
     expect(screen.getByRole('complementary', { name: 'Palavras desta sessão' })).toBeTruthy()

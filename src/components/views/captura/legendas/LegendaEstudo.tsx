@@ -8,8 +8,12 @@ import {
   BookmarkCheck,
   BookMarked,
   BookmarkPlus,
+  ChevronLeft,
+  ChevronRight,
+  CircleHelp,
   Ellipsis,
   ExternalLink,
+  History,
   Pause,
   Play,
   Volume2,
@@ -29,33 +33,47 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
-import type { Tamanho } from '../../../../core/legendas/janelaFlutuante';
+import { NIVEL_DE_SOM, type Tamanho } from '../../../../core/legendas/janelaFlutuante';
 import {
   chaveDaPalavraDaSessao,
   controlesDoTopo,
   ESCALA,
   estaNoFim,
   falasNaLista,
+  FUNDO,
   juntarPalavraDaSessao,
+  letraDaFaixa,
   letraDoEstudo,
+  linhasDaFaixa,
   type MarcaDaPalavra,
   marcaDaPalavra,
   marcasNaLegenda,
+  modoDaJanela,
+  MOSTRAR,
+  type OQueMostrar,
   type PalavraDaSessao,
   palavrasEmColuna,
   proximaEscala,
-  tamanhoDoEstudo,
+  segundosSemSom,
+  tamanhoDoModo,
+  type TemaDaLegenda,
+  TEMAS,
 } from '../../../../core/legendas/legendaEstudo';
 import { useFalasComParcialVivo } from '../../../../lib/captura/parcialVivo';
 import { palavrasDoPedaco } from '../../../../lib/captura/trechosTocaveis';
 import type { Etiquetador } from '../../../../lib/etiquetas/indiceDeEtiquetas';
 import { t, tp } from '../../../../lib/i18n';
 import { direcaoDoTexto } from '../../../../lib/languages';
+import { useHistoricoDaSessao } from '../../../../lib/legendas/historicoDaSessao';
+import { redimensionarJanela } from '../../../../lib/legendas/janelaDoNavegador';
 import {
   gravarPreferenciasDaLegendaEstudo,
   lerPreferenciasDaLegendaEstudo,
+  type PreferenciasDaLegendaEstudo,
 } from '../../../../lib/legendas/preferenciasDaLegendaEstudo';
 import EstadoVazio, { type EscutaDaJanela } from './EstadoVazio';
+import FaixaDaLegenda, { type ControleDaFaixa, type FalaDaFaixa, type NavegacaoDaFaixa } from './FaixaDaLegenda';
+import HistoricoDaLegenda, { type FalaNoHistorico } from './HistoricoDaLegenda';
 import type { LegendaAoVivo } from './LinhaDaLegenda';
 import { TextoComOcultas } from './TextoComOcultas';
 
@@ -63,6 +81,10 @@ import { TextoComOcultas } from './TextoComOcultas';
 const PACIENCIA_MS = 8000;
 /** Uma rolagem até este tempo depois de um gesto (roda, dedo, barra, tecla) é da pessoa. */
 const INTENCAO_MS = 1500;
+/** Na faixa, a pílula dos controles some depois disto sem o mouse se mexer (e volta ao mexer, ou com o foco nela). */
+const PILULA_MS = 2600;
+/** O espaço que a faixa pede para mostrar o histórico, o menu ou a ajuda (e devolve ao fechar). */
+const ESPACO_DA_SOBREPOSICAO: Tamanho = { largura: 440, altura: 360 };
 
 /** A palavra de um pedaço do texto, sem a pontuação colada ("today?" → "today"). */
 function limparPalavra(pedaco: string): string {
@@ -135,6 +157,31 @@ function confirmadosDa(f: LegendaAoVivo): number {
   return f.confirmado.length;
 }
 
+/**
+ * HÁ QUANTO TEMPO SEM SOM (em s, de 10 em 10, a partir de 30 s), enquanto há falas na tela. Antes da primeira fala quem lê o
+ * nível é o estado vazio (o nível é um pico que o leitor zera: dois leitores ao mesmo tempo brigariam).
+ */
+function useSemSom(escuta: EscutaDaJanela | undefined, ativo: boolean, dono: () => Window): number | null {
+  const [segundos, setSegundos] = useState<number | null>(null);
+  const gravando = escuta?.gravando ?? false;
+  const nivelRef = escuta?.nivelRef;
+  useEffect(() => {
+    setSegundos(null);
+    if (!ativo || !gravando || !nivelRef) return;
+    const win = dono();
+    let ultimoSom = Date.now();
+    const id = win.setInterval(() => {
+      const bruto = nivelRef.current;
+      nivelRef.current = 0;
+      if (bruto >= NIVEL_DE_SOM) ultimoSom = Date.now();
+      const s = segundosSemSom(Date.now() - ultimoSom);
+      setSegundos((x) => (x === s ? x : s));
+    }, 1000);
+    return () => win.clearInterval(id);
+  }, [ativo, gravando, nivelRef, dono]);
+  return segundos;
+}
+
 export type EncaixeDaLegendaEstudo = 'janela' | 'painel' | 'celular';
 
 export interface PropsDaLegendaEstudo {
@@ -157,20 +204,30 @@ export interface PropsDaLegendaEstudo {
   aoMudarPausa?: (parada: boolean) => void;
 }
 
+type Sobreposicao = 'historico' | 'ajuda' | null;
+
+/* Funções (e não constantes): `t()` lê o idioma da interface na hora, e o portão de i18n acha as chaves no código. */
+const rotuloDoMostrar = (m: OQueMostrar): string =>
+  m === 'os-dois' ? t('Os dois') : m === 'original' ? t('Original') : t('Tradução');
+const rotuloDoTema = (m: TemaDaLegenda): string =>
+  m === 'sistema' ? t('Do app') : m === 'claro' ? t('Claro') : t('Escuro');
+
 /**
  * A LEGENDA FLUTUANTE V2, "MODO ESTUDO" (openspec `legenda-flutuante-v2`, direção C escolhida pelo dono em 28/11/2026, atrás
  * da flag `legenda_flutuante_v2`; desligada, a janela é a `LegendasFlutuantes` de hoje).
  *
+ * O DESENHO ACOMPANHA O FORMATO DA JANELA (`modoDaJanela`): na FAIXA (baixa e larga) só a fala em exibição, em letra grande,
+ * com os controles numa pílula que aparece ao passar o mouse; no ALTO (retrato) a lista numa coluna; no COMPACTO a fala atual e
+ * a anterior; no MÉDIO a lista com a gaveta das palavras; no COMPLETO a lista e a coluna "Palavras desta sessão".
+ *
  * A lista rolável das falas, cada uma com o original e a tradução; as palavras marcadas pela força (pontilhado = nova,
  * tracejado = aprendendo, contínuo = você sabe); a fala em curso crescendo no fim sem piscar (só a cauda provisória muda);
- * "N novas ↓" quando a pessoa rola para cima (a lista para de seguir); "Palavras desta sessão" em coluna na janela larga, em
- * gaveta na estreita e em fichas no celular. Tocar numa palavra a marca e a põe na lista, com a glosa, ouvir e salvar (o
- * mesmo fichamento de hoje). O topo é fino: estado ao vivo/pausada e no máximo quatro controles (pausar, palavras, mais,
- * fechar); a letra, os atalhos e "Voltar ao Frasy" ficam no "Mais". Teclado: Espaço, + e −, End, Esc.
+ * "N novas ↓" quando a pessoa rola para cima (a lista para de seguir). O HISTÓRICO DA SESSÃO (todas as falas fechadas, com
+ * busca e copiar) abre por cima, sem perder o ao vivo. O tema (do app, claro, escuro), o que mostrar (original, tradução, os
+ * dois) e a letra (uma para a lista, outra para a faixa) ficam no "Mais" e no aparelho, num armazém por conta.
  *
- * O MESMO desenho na Document PiP e dentro do app. A captura nunca para: pausar congela só a lista, e continuar volta ao fim.
- * Nada daqui vai ao servidor: as palavras da sessão vivem na memória da janela; a escala da letra fica no aparelho, num
- * armazém por conta.
+ * O MESMO desenho na Document PiP e dentro do app. A captura nunca para: pausar congela só a legenda, e continuar volta ao fim.
+ * Nada daqui vai ao servidor.
  */
 export default function LegendaEstudo({
   falas: falasDoEstado,
@@ -187,9 +244,11 @@ export default function LegendaEstudo({
   const falasVivas = useFalasComParcialVivo(falasDoEstado);
   const raiz = useRef<HTMLDivElement>(null);
   const lista = useRef<HTMLDivElement>(null);
+  const faixaRef = useRef<ControleDaFaixa>(null);
   const celular = encaixe === 'celular';
+  const dono = useCallback(() => raiz.current?.ownerDocument.defaultView ?? window, []);
 
-  /* ── O TAMANHO DE VERDADE (a janela inteira na PiP; a caixa no app): P, M ou G. ───────────────────────────────── */
+  /* ── O TAMANHO DE VERDADE (a janela inteira na PiP; a caixa no app) e o MODO que ele pede ──────────────────── */
   const [medida, setMedida] = useState<Tamanho | null>(null);
   useLayoutEffect(() => {
     const el = raiz.current;
@@ -212,20 +271,37 @@ export default function LegendaEstudo({
       win?.removeEventListener('resize', medir);
     };
   }, []);
-  const tam = celular ? 'M' : tamanhoDoEstudo(medida);
+  const modo = celular ? 'medio' : modoDaJanela(medida);
+  const faixa = modo === 'faixa';
+  const tam = celular ? 'M' : tamanhoDoModo(modo);
   const coluna = palavrasEmColuna(tam, celular);
   const controles = controlesDoTopo(tam, celular);
 
-  /* ── A LETRA (+ e −), guardada no aparelho ──────────────────────────────────────────────────────────────────── */
-  const [escala, setEscala] = useState(() => lerPreferenciasDaLegendaEstudo().escala);
-  const mudarLetra = useCallback((passo: 1 | -1) => {
-    setEscala((e) => {
-      const n = proximaEscala(e, passo);
-      if (n !== e) gravarPreferenciasDaLegendaEstudo({ escala: n });
-      return n;
+  /* ── O QUE A PESSOA ESCOLHEU (letra, o que mostrar, tema, fundo), guardado no aparelho ────────────────────────── */
+  const [prefs, setPrefs] = useState<PreferenciasDaLegendaEstudo>(lerPreferenciasDaLegendaEstudo);
+  const mudarPrefs = useCallback((p: Partial<PreferenciasDaLegendaEstudo>) => {
+    setPrefs((atual) => {
+      const juntas = { ...atual, ...p };
+      gravarPreferenciasDaLegendaEstudo(p);
+      return juntas;
     });
   }, []);
+  const escala = faixa ? prefs.escalaDaFaixa : prefs.escala;
+  const mudarLetra = useCallback(
+    (passo: 1 | -1) => {
+      const chave = faixa ? 'escalaDaFaixa' : 'escala';
+      setPrefs((atual) => {
+        const n = proximaEscala(atual[chave], passo);
+        if (n === atual[chave]) return atual;
+        gravarPreferenciasDaLegendaEstudo({ [chave]: n });
+        return { ...atual, [chave]: n };
+      });
+    },
+    [faixa],
+  );
   const letra = letraDoEstudo(celular ? 'celular' : tam, escala);
+  const linhasDaFaixaAgora = linhasDaFaixa(medida?.altura ?? 0, prefs.mostrar);
+  const letraFaixa = letraDaFaixa(medida?.altura ?? 0, linhasDaFaixaAgora.length, prefs.escalaDaFaixa);
 
   /* ── AS FALAS: a lista segue o fim; pausar congela o que está à vista (a captura continua). ─────────────────── */
   const comTexto = useMemo(() => falasVivas.filter((f) => f.original.trim()), [falasVivas]);
@@ -241,10 +317,30 @@ export default function LegendaEstudo({
   const novas = marco === null ? 0 : finaisVivas.filter((id) => !marco.has(id)).length;
   const [acima, setAcima] = useState(false);
 
+  /* O HISTÓRICO DA SESSÃO (todas as falas fechadas, no aparelho) mais as da captura que ele ainda não tem (a em curso). */
+  const historico = useHistoricoDaSessao();
+  const daSessao: FalaNoHistorico[] = useMemo(() => {
+    const ids = new Set(historico.map((f) => f.id));
+    const extras = comTexto.filter((f) => !f.parcial && !ids.has(f.id));
+    return [...historico, ...extras.map((f) => ({ ...f }))];
+  }, [historico, comTexto]);
+  const filaDaFaixa: FalaDaFaixa[] = useMemo(() => {
+    const vivas = new Map(comTexto.map((f) => [f.id, f]));
+    const lista: FalaDaFaixa[] = daSessao.map((f) => vivas.get(f.id) ?? f);
+    const ids = new Set(lista.map((f) => f.id));
+    for (const f of comTexto) if (!ids.has(f.id)) lista.push(f);
+    return lista;
+  }, [daSessao, comTexto]);
+  const [navFaixa, setNavFaixa] = useState<NavegacaoDaFaixa>({ aoVivo: true, atras: 0 });
+  /** Na faixa, a fala em que a pessoa parou (←, o histórico); `null` = ao vivo. Sobrevive à janela crescer e voltar. */
+  const [fixadaNaFaixa, setFixadaNaFaixa] = useState<string | null>(null);
+
   const irAoFim = useCallback(() => {
     setCongeladas(null);
     setSeguir(true);
     setMarco(null);
+    setFixadaNaFaixa(null);
+    faixaRef.current?.aoVivo();
   }, []);
   const alternarPausa = useCallback(() => {
     if (congeladas) {
@@ -321,6 +417,7 @@ export default function LegendaEstudo({
   const [salvando, setSalvando] = useState('');
   const [gaveta, setGaveta] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [sobreposicao, setSobreposicao] = useState<Sobreposicao>(null);
   const [aviso, setAviso] = useState('');
 
   /* Cada fala que FECHA entra na lista com as palavras novas e aprendendo dela (a mais recente em cima). */
@@ -370,6 +467,81 @@ export default function LegendaEstudo({
     return () => clearTimeout(id);
   }, [aviso]);
 
+  /* ── ESPAÇO PARA O QUE ABRE POR CIMA: a faixa (60–120 px) não cabe o histórico nem o menu. Dentro do clique (gesto) a
+     janela cresce; ao fechar, volta ao tamanho de antes. Onde o navegador recusa, o que abriu rola dentro do que houver. ── */
+  const tamanhoAntes = useRef<Tamanho | null>(null);
+  const pedirEspaco = useCallback(() => {
+    if (encaixe !== 'janela' || !faixa || tamanhoAntes.current) return;
+    const win = dono();
+    tamanhoAntes.current = { largura: win.innerWidth, altura: win.innerHeight };
+    redimensionarJanela(win, {
+      largura: Math.max(win.innerWidth, ESPACO_DA_SOBREPOSICAO.largura),
+      altura: Math.max(win.innerHeight, ESPACO_DA_SOBREPOSICAO.altura),
+    });
+  }, [encaixe, faixa, dono]);
+  const devolverEspaco = useCallback(() => {
+    const antes = tamanhoAntes.current;
+    tamanhoAntes.current = null;
+    if (antes && encaixe === 'janela') redimensionarJanela(dono(), antes);
+  }, [encaixe, dono]);
+
+  const abrirSobreposicao = useCallback(
+    (qual: Exclude<Sobreposicao, null>) => {
+      setMenu(false);
+      setGaveta(false);
+      pedirEspaco();
+      setSobreposicao(qual);
+    },
+    [pedirEspaco],
+  );
+  const fecharSobreposicao = useCallback(() => {
+    setSobreposicao(null);
+    if (!menu) devolverEspaco();
+    raiz.current?.focus({ preventScroll: true });
+  }, [menu, devolverEspaco]);
+  const alternarMenu = useCallback(() => {
+    setGaveta(false);
+    setMenu((m) => {
+      if (!m) pedirEspaco();
+      else if (!sobreposicao) devolverEspaco();
+      return !m;
+    });
+  }, [pedirEspaco, devolverEspaco, sobreposicao]);
+  const fecharMenu = useCallback(() => {
+    setMenu(false);
+    if (!sobreposicao) devolverEspaco();
+  }, [sobreposicao, devolverEspaco]);
+
+  const copiar = useCallback(
+    (texto: string) => {
+      const nav = dono().navigator as Navigator | undefined;
+      const feito = nav?.clipboard?.writeText(texto);
+      if (!feito) {
+        setAviso(t('Não deu para copiar aqui.'));
+        return;
+      }
+      feito.then(
+        () => setAviso(t('Copiado')),
+        () => setAviso(t('Não deu para copiar aqui.')),
+      );
+    },
+    [dono],
+  );
+  const mostrarNaLegenda = useCallback(
+    (id: string) => {
+      setSobreposicao(null);
+      devolverEspaco();
+      /* Na faixa, a fala fica na tela até a pessoa voltar ao ao vivo; na lista, rola até ela (se ainda estiver nela). */
+      setFixadaNaFaixa(id);
+      const item = lista.current?.querySelector<HTMLElement>(`[data-fala="${CSS.escape(id)}"]`);
+      if (item) {
+        marcarIntencao();
+        item.scrollIntoView({ block: 'center' });
+      }
+    },
+    [devolverEspaco],
+  );
+
   const tocarNaFala = (e: MouseEvent<HTMLElement>, f: LegendaAoVivo) => {
     const alvo = (e.target as HTMLElement).closest<HTMLElement>('[data-palavra]');
     const palavra = alvo?.dataset.palavra;
@@ -401,26 +573,60 @@ export default function LegendaEstudo({
     setSalvando('');
   };
 
-  /* ── TECLADO: Espaço pausa, + e − mudam a letra, End volta ao fim, Esc fecha o menu ou a gaveta. ─────────────── */
+  /* ── NA FAIXA, a pílula dos controles aparece ao mexer o mouse (ou com o foco nela) e some sozinha; o mouse por cima segura
+     a troca das falas. ── */
+  const [pilula, setPilula] = useState(false);
+  const [mousePorCima, setMousePorCima] = useState(false);
+  const relogioDaPilula = useRef(0);
+  const mostrarPilula = useCallback(() => {
+    const win = dono();
+    setPilula(true);
+    win.clearTimeout(relogioDaPilula.current);
+    relogioDaPilula.current = win.setTimeout(() => {
+      /* Com o foco dentro dela (teclado), fica. */
+      if (raiz.current?.querySelector('.le-pilula')?.contains(raiz.current.ownerDocument.activeElement)) return;
+      setPilula(false);
+    }, PILULA_MS);
+  }, [dono]);
+  useEffect(() => () => dono().clearTimeout(relogioDaPilula.current), [dono]);
+
+  /* ── TECLADO: Espaço pausa, + e − a letra, End volta ao fim, ← e → fala a fala (faixa), H histórico, ? ajuda, T o que
+     mostrar, Esc fecha o que estiver aberto. ── */
   const teclar = (e: KeyboardEvent | KeyboardEventDoReact) => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     const alvo = e.target as HTMLElement | null;
-    if (alvo?.closest?.('input,select,textarea,[contenteditable="true"]')) return;
+    if (alvo?.closest?.('input,select,textarea,[contenteditable="true"]')) {
+      if (e.key === 'Escape' && sobreposicao) {
+        e.preventDefault();
+        fecharSobreposicao();
+      }
+      return;
+    }
     const tecla = e.key;
+    if (faixa) mostrarPilula();
     if (tecla === ' ') {
       if (alvo?.closest?.('button,[role="button"]')) return; // o próprio botão já responde ao Espaço
       alternarPausa();
     } else if (tecla === '+' || tecla === '=') mudarLetra(1);
     else if (tecla === '-') mudarLetra(-1);
     else if (tecla === 'End') irAoFim();
+    else if ((tecla === 'ArrowLeft' || tecla === 'ArrowRight') && faixa && !sobreposicao)
+      faixaRef.current?.navegar(tecla === 'ArrowLeft' ? -1 : 1);
+    else if ((tecla === 'h' || tecla === 'H') && !sobreposicao) abrirSobreposicao('historico');
+    else if (tecla === '?' && !sobreposicao) abrirSobreposicao('ajuda');
+    else if ((tecla === 't' || tecla === 'T') && !sobreposicao)
+      mudarPrefs({ mostrar: MOSTRAR[(MOSTRAR.indexOf(prefs.mostrar) + 1) % MOSTRAR.length] });
     else if (tecla === 'Escape') {
-      if (!menu && !gaveta) return;
-      const deOnde = menu ? 'mais' : 'palavras';
-      setMenu(false);
-      setGaveta(false);
-      /* O foco volta ao botão que abriu (ou à caixa, onde ele não existe). */
-      const botao = raiz.current?.querySelector<HTMLElement>(`[data-controle="${deOnde}"]`);
-      (botao ?? raiz.current)?.focus({ preventScroll: true });
+      if (sobreposicao) {
+        fecharSobreposicao();
+      } else if (menu || gaveta) {
+        const deOnde = menu ? 'mais' : 'palavras';
+        if (menu) fecharMenu();
+        setGaveta(false);
+        /* O foco volta ao botão que abriu (ou à caixa, onde ele não existe). */
+        const botao = raiz.current?.querySelector<HTMLElement>(`[data-controle="${deOnde}"]`);
+        (botao ?? raiz.current)?.focus({ preventScroll: true });
+      } else return;
     } else return;
     e.preventDefault();
   };
@@ -447,11 +653,11 @@ export default function LegendaEstudo({
     const fora = (e: PointerEvent) => {
       const alvo = e.target as HTMLElement | null;
       if (alvo?.closest?.('.le-menu, [data-controle="mais"]')) return;
-      setMenu(false);
+      fecharMenu();
     };
     doc.addEventListener('pointerdown', fora);
     return () => doc.removeEventListener('pointerdown', fora);
-  }, [menu]);
+  }, [menu, fecharMenu]);
 
   /* ── LEITOR DE TELA: só a fala nova e já fechada é anunciada, nunca cada parcial. ───────────────────────────── */
   const ultimaFechada = useMemo(() => {
@@ -471,6 +677,20 @@ export default function LegendaEstudo({
     );
   }, [ultimaFechada, pausado]);
 
+  /* ── O ESTADO: ao vivo, pausada, sem som há N s, captura parada ou voltando no histórico (faixa). ───────────── */
+  const semSom = useSemSom(escuta, comTexto.length > 0, dono);
+  const parada = escuta ? !escuta.gravando : false;
+  const estado = pausado
+    ? t('Pausada')
+    : faixa && !navFaixa.aoVivo
+      ? tp(navFaixa.atras, '{n} fala atrás', '{n} falas atrás')
+      : parada
+        ? t('Captura parada')
+        : semSom !== null
+          ? t('Sem som há {n} s', { n: semSom })
+          : t('Ao vivo');
+  const tipoDoEstado = pausado || (faixa && !navFaixa.aoVivo) ? 'pausa' : parada || semSom !== null ? 'quieto' : 'vivo';
+
   const legendaDasMarcas = marcasNaLegenda(tam, celular);
   const ROTULO_DA_MARCA: Record<MarcaDaPalavra, string> = {
     nova: t('nova'),
@@ -478,7 +698,9 @@ export default function LegendaEstudo({
     sabe: t('você sabe'),
   };
   const salvasNaSessao = Object.keys(salvas).length;
-  const palavrasAbertas = coluna || celular || gaveta;
+  const palavrasAbertas = !faixa && (coluna || celular || gaveta);
+  const mostrarOriginal = prefs.mostrar !== 'traducao';
+  const mostrarTraducao = prefs.mostrar !== 'original';
 
   const listaDePalavras = (
     <aside className="le-palavras" aria-label={t('Palavras desta sessão')} hidden={!palavrasAbertas}>
@@ -547,7 +769,67 @@ export default function LegendaEstudo({
   const estilo = {
     '--le-o': `${letra.original}px`,
     '--le-t': `${letra.traducao}px`,
+    '--le-fundo-alfa': encaixe === 'janela' ? 1 : prefs.fundo,
   } as CSSProperties;
+
+  const botaoPausar = (
+    <button
+      key="pausar"
+      type="button"
+      className="le-ic"
+      data-controle="pausar"
+      aria-pressed={pausado}
+      aria-label={pausado ? t('Continuar (Espaço)') : t('Pausar (Espaço)')}
+      title={pausado ? t('Continuar (Espaço)') : t('Pausar (Espaço)')}
+      onClick={alternarPausa}
+    >
+      {pausado ? <Play aria-hidden /> : <Pause aria-hidden />}
+    </button>
+  );
+  const botaoHistorico = (
+    <button
+      key="historico"
+      type="button"
+      className="le-ic"
+      data-controle="historico"
+      aria-expanded={sobreposicao === 'historico'}
+      aria-label={t('Histórico desta sessão (H)')}
+      title={t('Histórico desta sessão (H)')}
+      onClick={() => (sobreposicao === 'historico' ? fecharSobreposicao() : abrirSobreposicao('historico'))}
+    >
+      <History aria-hidden />
+    </button>
+  );
+  const botaoMais = (
+    <button
+      key="mais"
+      type="button"
+      className="le-ic"
+      data-controle="mais"
+      aria-expanded={menu}
+      aria-controls="le-menu"
+      aria-label={t('Mais opções')}
+      title={t('Mais opções')}
+      onClick={alternarMenu}
+    >
+      <Ellipsis aria-hidden />
+    </button>
+  );
+  const botaoFechar = (
+    <button
+      key="fechar"
+      type="button"
+      className="le-ic"
+      data-controle="fechar"
+      aria-label={t('Fechar as legendas flutuantes')}
+      title={t('Fechar')}
+      onClick={aoFechar}
+    >
+      <X aria-hidden />
+    </button>
+  );
+
+  const vazio = <EstadoVazio escuta={escuta} />;
 
   return (
     <div
@@ -560,109 +842,215 @@ export default function LegendaEstudo({
       aria-label={t('Legendas flutuantes')}
       tabIndex={-1}
       data-tam={tam}
+      data-modo={modo}
       data-encaixe={encaixe}
+      data-tema={prefs.tema === 'sistema' ? undefined : prefs.tema}
+      data-estado={tipoDoEstado}
       style={estilo}
       onKeyDown={encaixe === 'janela' ? undefined : teclar}
+      onPointerMove={faixa ? mostrarPilula : undefined}
+      onPointerEnter={faixa ? () => setMousePorCima(true) : undefined}
+      onPointerLeave={faixa ? () => setMousePorCima(false) : undefined}
+      onFocus={faixa ? mostrarPilula : undefined}
     >
-      <div className="le-topo" role="toolbar" aria-label={t('Controles da legenda')}>
-        <span className="le-estado" role="status">
-          {pausado ? t('Pausada') : t('Ao vivo')}
-        </span>
-        {/* O aviso do salvar ocupa o lugar da legenda das marcas, no topo: nunca por cima do texto. */}
-        {aviso ? (
-          <span className="le-aviso" title={aviso}>
-            {aviso}
-          </span>
-        ) : (
-          legendaDasMarcas.length > 0 && (
-            <span className="le-legenda" aria-label={t('Legenda das marcas')}>
-              {legendaDasMarcas.map((m) => (
-                <span key={m} data-marca={m}>
-                  {ROTULO_DA_MARCA[m]}
+      {faixa ? (
+        <>
+          <FaixaDaLegenda
+            ref={faixaRef}
+            fixada={fixadaNaFaixa}
+            aoFixar={setFixadaNaFaixa}
+            fila={filaDaFaixa}
+            linhas={linhasDaFaixaAgora}
+            letra={letraFaixa}
+            segurar={pausado || mousePorCima || !!sobreposicao || menu}
+            aoMudarNavegacao={setNavFaixa}
+            vazio={vazio}
+          />
+          {tipoDoEstado !== 'vivo' && <span className="le-faixa-estado">{estado}</span>}
+          <div
+            className="le-pilula"
+            role="toolbar"
+            aria-label={t('Controles da legenda')}
+            data-visivel={pilula || menu || !!sobreposicao ? '' : undefined}
+          >
+            {(medida?.largura ?? 0) >= 360 && (
+              <>
+                <button
+                  type="button"
+                  className="le-ic"
+                  data-controle="anterior"
+                  aria-label={t('Fala anterior (←)')}
+                  title={t('Fala anterior (←)')}
+                  onClick={() => faixaRef.current?.navegar(-1)}
+                >
+                  <ChevronLeft aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  className="le-ic"
+                  data-controle="proxima"
+                  aria-label={t('Próxima fala (→)')}
+                  title={t('Próxima fala (→)')}
+                  disabled={navFaixa.aoVivo}
+                  onClick={() => faixaRef.current?.navegar(1)}
+                >
+                  <ChevronRight aria-hidden />
+                </button>
+              </>
+            )}
+            {!navFaixa.aoVivo && (
+              <button type="button" className="le-aovivo" onClick={irAoFim} title={t('Voltar ao ao vivo (End)')}>
+                {t('Ao vivo')}
+              </button>
+            )}
+            {botaoPausar}
+            {botaoHistorico}
+            {botaoMais}
+            {botaoFechar}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="le-topo" role="toolbar" aria-label={t('Controles da legenda')}>
+            <span className="le-estado">{estado}</span>
+            {/* O aviso do salvar ocupa o lugar da legenda das marcas, no topo: nunca por cima do texto. */}
+            {aviso ? (
+              <span className="le-aviso" title={aviso}>
+                {aviso}
+              </span>
+            ) : (
+              legendaDasMarcas.length > 0 && (
+                <span className="le-legenda" aria-label={t('Legenda das marcas')}>
+                  {legendaDasMarcas.map((m) => (
+                    <span key={m} data-marca={m}>
+                      {ROTULO_DA_MARCA[m]}
+                    </span>
+                  ))}
                 </span>
-              ))}
-            </span>
-          )
-        )}
-        <span className="le-esp" />
-        {controles.map((c) => {
-          if (c === 'pausar')
-            return (
-              <button
-                key={c}
-                type="button"
-                className="le-ic"
-                data-controle={c}
-                aria-pressed={pausado}
-                aria-label={pausado ? t('Continuar (Espaço)') : t('Pausar (Espaço)')}
-                title={pausado ? t('Continuar (Espaço)') : t('Pausar (Espaço)')}
-                onClick={alternarPausa}
-              >
-                {pausado ? <Play aria-hidden /> : <Pause aria-hidden />}
-              </button>
-            );
-          if (c === 'palavras')
-            return (
-              <button
-                key={c}
-                type="button"
-                className="le-ic"
-                data-controle={c}
-                aria-expanded={gaveta}
-                aria-label={t('Palavras desta sessão')}
-                title={t('Palavras desta sessão')}
-                onClick={() => {
-                  setMenu(false);
-                  setGaveta((g) => !g);
-                }}
-              >
-                <BookMarked aria-hidden />
-                {salvasNaSessao > 0 && (
-                  <span className="le-contador" aria-hidden>
-                    {salvasNaSessao}
-                  </span>
+              )
+            )}
+            <span className="le-esp" />
+            {controles.map((c) => {
+              if (c === 'pausar') return botaoPausar;
+              if (c === 'historico') return botaoHistorico;
+              if (c === 'mais') return botaoMais;
+              if (c === 'fechar') return botaoFechar;
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  className="le-ic"
+                  data-controle={c}
+                  aria-expanded={gaveta}
+                  aria-label={t('Palavras desta sessão')}
+                  title={t('Palavras desta sessão')}
+                  onClick={() => {
+                    if (menu) fecharMenu();
+                    setGaveta((g) => !g);
+                  }}
+                >
+                  <BookMarked aria-hidden />
+                  {salvasNaSessao > 0 && (
+                    <span className="le-contador" aria-hidden>
+                      {salvasNaSessao}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            ref={lista}
+            className={acima ? 'le-lista tem-acima' : 'le-lista'}
+            role="log"
+            aria-label={t('Falas')}
+            aria-live="off"
+            tabIndex={0}
+            onScroll={aoRolar}
+            onWheel={marcarIntencao}
+            onTouchStart={marcarIntencao}
+            onTouchMove={marcarIntencao}
+            onPointerDown={marcarIntencao}
+            onKeyDown={marcarIntencao}
+          >
+            {aVista.length === 0 ? (
+              vazio
+            ) : (
+              <>
+                {/* No alto da lista (rolou até o começo do que ela guarda): o resto da sessão está no histórico. */}
+                {acima === false && !seguir && daSessao.length > aVista.length && (
+                  <button type="button" className="le-ver-historico" onClick={() => abrirSobreposicao('historico')}>
+                    <History aria-hidden />{' '}
+                    {tp(daSessao.length, 'Ver a sessão inteira ({n} fala)', 'Ver a sessão inteira ({n} falas)')}
+                  </button>
                 )}
-              </button>
-            );
-          if (c === 'mais')
-            return (
-              <button
-                key={c}
-                type="button"
-                className="le-ic"
-                data-controle={c}
-                aria-expanded={menu}
-                aria-controls="le-menu"
-                aria-label={t('Mais opções')}
-                title={t('Mais opções')}
-                onClick={() => {
-                  setGaveta(false);
-                  setMenu((m) => !m);
-                }}
-              >
-                <Ellipsis aria-hidden />
-              </button>
-            );
-          return (
-            <button
-              key={c}
-              type="button"
-              className="le-ic"
-              data-controle={c}
-              aria-label={t('Fechar as legendas flutuantes')}
-              title={t('Fechar')}
-              onClick={aoFechar}
-            >
-              <X aria-hidden />
+                <ol className="le-falas">
+                  {aVista.map((f, i) => {
+                    const anterior = aVista[i - 1];
+                    const atual = !!f.parcial && !pausado;
+                    const mostrarQuem = !!f.quem && f.quem !== anterior?.quem;
+                    /* "Só a tradução" e ela ainda não chegou: o original fica no lugar (nada de linha vazia). */
+                    const comOriginal = mostrarOriginal || !f.traducao;
+                    return (
+                      <li key={f.id} className={atual ? 'le-item atual' : 'le-item'} data-fala={f.id}>
+                        {(mostrarQuem || atual) && (
+                          <p className="le-meta">
+                            {mostrarQuem ? f.quem : ''}
+                            {atual && <span className="le-falando">{t('falando…')}</span>}
+                          </p>
+                        )}
+                        {comOriginal && (
+                          <p
+                            className="le-o"
+                            lang={f.lang || undefined}
+                            dir={f.lang ? direcaoDoTexto(f.lang) : undefined}
+                            onClick={(e) => tocarNaFala(e, f)}
+                          >
+                            <PalavrasDaFala
+                              texto={f.original}
+                              confirmados={confirmadosDa(f)}
+                              lang={f.lang ?? ''}
+                              marcaDe={marcaDe}
+                              forcaDe={forcaDe}
+                              foco={foco}
+                            />
+                          </p>
+                        )}
+                        {f.traducao && mostrarTraducao && (
+                          <p className={comOriginal ? 'le-t' : 'le-t so-traducao'}>
+                            <TextoComOcultas texto={f.traducao} />
+                          </p>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </>
+            )}
+          </div>
+
+          {/* Rolou para cima: o seguimento congela e a linha de baixo leva de volta (com quantas chegaram, se chegaram). */}
+          {(novas > 0 || (!seguir && !pausado)) && (
+            <button type="button" className="le-novas" onClick={irAoFim} title={t('Voltar ao fim (End)')}>
+              {novas > 0 ? tp(novas, '{n} nova', '{n} novas') : t('Voltar ao ao vivo')} <ArrowDown aria-hidden />
             </button>
-          );
-        })}
-      </div>
+          )}
+
+          {listaDePalavras}
+        </>
+      )}
 
       {menu && (
         <div ref={menuRef} id="le-menu" className="le-menu" role="group" aria-label={t('Mais opções')}>
+          {!controles.includes('historico') && !faixa && (
+            <button type="button" className="le-menu-item" onClick={() => abrirSobreposicao('historico')}>
+              <History aria-hidden /> {t('Histórico desta sessão')}
+              <kbd>H</kbd>
+            </button>
+          )}
           <div className="le-menu-letra">
-            <span>{t('Letra')}</span>
+            <span>{faixa ? t('Letra da faixa') : t('Letra')}</span>
             <button
               type="button"
               className="le-ic"
@@ -685,88 +1073,120 @@ export default function LegendaEstudo({
               <AArrowUp aria-hidden />
             </button>
           </div>
+          <fieldset className="le-segmentos">
+            <legend>{t('Mostrar')}</legend>
+            {MOSTRAR.map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={prefs.mostrar === m}
+                onClick={() => mudarPrefs({ mostrar: m })}
+              >
+                {rotuloDoMostrar(m)}
+              </button>
+            ))}
+          </fieldset>
+          <fieldset className="le-segmentos">
+            <legend>{t('Tema')}</legend>
+            {TEMAS.map((m) => (
+              <button key={m} type="button" aria-pressed={prefs.tema === m} onClick={() => mudarPrefs({ tema: m })}>
+                {rotuloDoTema(m)}
+              </button>
+            ))}
+          </fieldset>
+          {encaixe !== 'janela' && (
+            <label className="le-menu-fundo">
+              <span>{t('Fundo')}</span>
+              <input
+                type="range"
+                min={FUNDO.min}
+                max={FUNDO.max}
+                step={FUNDO.passo}
+                value={prefs.fundo}
+                onChange={(e) => mudarPrefs({ fundo: Number(e.target.value) })}
+                aria-label={t('Opacidade do fundo')}
+              />
+              <output>{Math.round(prefs.fundo * 100)}%</output>
+            </label>
+          )}
           {aoVoltarAoApp && (
             <button
               type="button"
               className="le-menu-item"
               onClick={() => {
-                setMenu(false);
+                fecharMenu();
                 aoVoltarAoApp();
               }}
             >
               <ExternalLink aria-hidden /> {t('Voltar ao Frasy')}
             </button>
           )}
-          <p className="le-menu-atalhos">
-            {t('Atalhos: Espaço pausa, + e − mudam a letra, End volta ao fim, Esc fecha.')}
-          </p>
+          <button type="button" className="le-menu-item" onClick={() => abrirSobreposicao('ajuda')}>
+            <CircleHelp aria-hidden /> {t('Atalhos do teclado')}
+            <kbd>?</kbd>
+          </button>
         </div>
       )}
 
-      <div
-        ref={lista}
-        className={acima ? 'le-lista tem-acima' : 'le-lista'}
-        role="log"
-        aria-label={t('Falas')}
-        aria-live="off"
-        tabIndex={0}
-        onScroll={aoRolar}
-        onWheel={marcarIntencao}
-        onTouchStart={marcarIntencao}
-        onTouchMove={marcarIntencao}
-        onPointerDown={marcarIntencao}
-        onKeyDown={marcarIntencao}
-      >
-        {aVista.length === 0 ? (
-          <EstadoVazio escuta={escuta} />
-        ) : (
-          <ol className="le-falas">
-            {aVista.map((f, i) => {
-              const anterior = aVista[i - 1];
-              const atual = !!f.parcial && !pausado;
-              const mostrarQuem = !!f.quem && f.quem !== anterior?.quem;
-              return (
-                <li key={f.id} className={atual ? 'le-item atual' : 'le-item'} data-fala={f.id}>
-                  {(mostrarQuem || atual) && (
-                    <p className="le-meta">
-                      {mostrarQuem ? f.quem : ''}
-                      {atual && <span className="le-falando">{t('falando…')}</span>}
-                    </p>
-                  )}
-                  <p
-                    className="le-o"
-                    lang={f.lang || undefined}
-                    dir={f.lang ? direcaoDoTexto(f.lang) : undefined}
-                    onClick={(e) => tocarNaFala(e, f)}
-                  >
-                    <PalavrasDaFala
-                      texto={f.original}
-                      confirmados={confirmadosDa(f)}
-                      lang={f.lang ?? ''}
-                      marcaDe={marcaDe}
-                      forcaDe={forcaDe}
-                      foco={foco}
-                    />
-                  </p>
-                  {f.traducao && (
-                    <p className="le-t">
-                      <TextoComOcultas texto={f.traducao} />
-                    </p>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </div>
-
-      {novas > 0 && (
-        <button type="button" className="le-novas" onClick={irAoFim} title={t('Voltar ao fim (End)')}>
-          {tp(novas, '{n} nova', '{n} novas')} <ArrowDown aria-hidden />
-        </button>
+      {sobreposicao === 'historico' && (
+        <HistoricoDaLegenda
+          falas={daSessao}
+          aoFechar={fecharSobreposicao}
+          aoCopiar={copiar}
+          aoMostrar={mostrarNaLegenda}
+        />
       )}
-
-      {listaDePalavras}
+      {sobreposicao === 'ajuda' && (
+        <section className="le-ajuda" role="dialog" aria-modal="false" aria-label={t('Atalhos do teclado')}>
+          <header className="le-hist-topo">
+            <h2>{t('Atalhos do teclado')}</h2>
+            <span className="le-esp" />
+            <button
+              type="button"
+              className="le-ic"
+              aria-label={t('Fechar a ajuda (Esc)')}
+              title={t('Fechar a ajuda (Esc)')}
+              onClick={fecharSobreposicao}
+            >
+              <X aria-hidden />
+            </button>
+          </header>
+          <dl>
+            <dt>
+              <kbd>{t('Espaço')}</kbd>
+            </dt>
+            <dd>{t('Pausar e continuar')}</dd>
+            <dt>
+              <kbd>←</kbd> <kbd>→</kbd>
+            </dt>
+            <dd>{t('Na faixa: a fala anterior e a próxima')}</dd>
+            <dt>
+              <kbd>End</kbd>
+            </dt>
+            <dd>{t('Voltar ao ao vivo')}</dd>
+            <dt>
+              <kbd>H</kbd>
+            </dt>
+            <dd>{t('Histórico desta sessão')}</dd>
+            <dt>
+              <kbd>T</kbd>
+            </dt>
+            <dd>{t('Trocar entre original, tradução e os dois')}</dd>
+            <dt>
+              <kbd>+</kbd> <kbd>−</kbd>
+            </dt>
+            <dd>{t('Letra maior e menor')}</dd>
+            <dt>
+              <kbd>Esc</kbd>
+            </dt>
+            <dd>{t('Fechar o que estiver aberto')}</dd>
+            <dt>
+              <kbd>Alt</kbd> + <kbd>L</kbd>
+            </dt>
+            <dd>{t('Abrir e fechar a legenda flutuante')}</dd>
+          </dl>
+        </section>
+      )}
 
       <p className="le-anuncio" aria-live="polite">
         {anuncio}

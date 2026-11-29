@@ -82,3 +82,55 @@ ficar num armazém do aparelho por conta, apagado ao trocar de conta.
 
 - **WHEN** outra conta entra no mesmo aparelho
 - **THEN** a escala guardada pela conta anterior é apagada
+
+### Requirement: A janela por cima de tudo sempre com estilo
+
+A Document PiP SHALL receber o CSS que a página já carregou como texto, na ordem da cascata, e as folhas que chegarem depois,
+sem depender de a janela baixar nada.
+
+#### Scenario: Rede da janela presa
+
+- **WHEN** os pedidos de rede da janela não completam
+- **THEN** a janela ainda mostra a fonte e o fundo do app
+
+### Requirement: O desenho acompanha o formato da janela
+
+A janela SHALL escolher o modo pelo tamanho real: faixa (baixa e larga) só com a fala em exibição e os controles numa pílula,
+alto (retrato) com a lista numa coluna, compacto, médio e completo. Em nenhum tamanho um controle MAY sair da janela, cobrir
+outro controle ou causar rolagem de lado.
+
+#### Scenario: Faixa de 1200×90
+
+- **WHEN** a pessoa deixa a janela com 1200×90
+- **THEN** não há topo, legenda das marcas nem coluna; original e tradução aparecem numa linha cada
+
+### Requirement: A fala não some antes de dar para ler
+
+Na faixa, a fala em exibição SHALL ficar pelo menos o tempo de leitura dela (proporcional ao texto) antes de dar lugar à
+seguinte; com o mouse por cima, SHALL ficar; ← e → SHALL navegar fala a fala, e "Ao vivo" SHALL voltar.
+
+#### Scenario: Duas falas rápidas
+
+- **WHEN** uma fala curta fecha e a próxima começa logo
+- **THEN** a primeira continua na tela até o tempo de leitura dela passar
+
+### Requirement: Histórico da sessão só no aparelho
+
+A janela SHALL abrir o histórico das falas fechadas da sessão, com busca e copiar, sem parar o ao vivo. O histórico MUST ficar
+só no aparelho, num armazém por conta, MUST NOT ser gravado para uma conta diferente da que o produziu e SHALL ser apagado
+quando a captura começa ou termina.
+
+#### Scenario: Troca de conta com gravação pendente
+
+- **WHEN** a conta muda antes de o histórico ser gravado
+- **THEN** nada é gravado e a memória esquece as falas
+
+### Requirement: Tema da janela
+
+A pessoa SHALL escolher o tema da janela (do app, claro ou escuro) e o que mostrar (os dois, original ou tradução); a escolha
+SHALL ficar no aparelho, por conta, com contraste AA.
+
+#### Scenario: Escuro com o app claro
+
+- **WHEN** a pessoa escolhe "Escuro" no "Mais"
+- **THEN** a janela fica escura e continua assim ao reabrir

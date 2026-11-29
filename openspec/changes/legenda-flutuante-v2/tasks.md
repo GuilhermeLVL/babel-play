@@ -33,3 +33,15 @@
       no computador; celular mobile-375 (botão à vista, faixa acima do Encerrar, fichas, alvos de 44 px, sem rolagem de lado).
 - [ ] 5.2 **[R]** No Chrome real (Document PiP): tocar a palavra na janela e salvar; "Voltar ao Frasy" traz a aba do app.
 - [ ] 5.3 **[Dono]** Decidir se liga a flag (staging primeiro).
+
+## 6. V2 premium (29/11/2026)
+
+- [x] 6.1 Causa raiz da PiP sem estilo: `prepararJanela` leva o CSS como texto, na ordem, com a folha tardia e as fontes.
+      Verificar: `tests/prepararJanela.test.ts` (falhava antes), `tests/e2e/legenda-pip-real.e2e.ts` (Document PiP real).
+- [x] 6.2 Modos pelo formato (faixa, alto, compacto, médio, completo), pílula da faixa, tempo de leitura, ← →. Verificar:
+      `tests/legendaV2Premium.test.tsx`, e2e real em 1200×90, 800×60, 320×180, 480×270, 640×360 e 360×640, claro e escuro.
+- [x] 6.3 Histórico da sessão (busca, copiar, mostrar na legenda), fail-closed por conta, apagado com a sessão. Verificar:
+      `tests/legendaV2Premium.test.tsx` (troca de conta com gravação pendente, limpeza dos armazéns, outra aba).
+- [x] 6.4 Tema (do app, claro, escuro), "Mostrar", letra da faixa, fundo dentro do app, estado sem som/parada, ajuda (?).
+- [ ] 6.5 **[R]** No Chrome real do dono: a janela com estilo no staging; redimensionar até a faixa; histórico na faixa
+      (a janela cresce no clique).

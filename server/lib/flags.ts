@@ -38,11 +38,12 @@ import {
   PLANOS_DA_FLAG,
   type RegrasDaFlag,
 } from '../../src/core/flags'
+import { FLAG_VENDA_FAMILIA } from '../../src/core/planos'
 import { flagsRepo, type LinhaDeFlag } from '../db/repositories/flags'
 import { estadoDaAbertura } from './abertura'
 import { authRequired } from './auth'
 import { asUserId, donoLocal } from './authContext'
-import { getPlanForUser } from './entitlements'
+import { getPlanForUser, registrarVendaDaFamilia } from './entitlements'
 import { log } from './logger'
 import { FORMATO_DE_IDIOMA, ofertasSchema } from './ofertas'
 import { ehWorker } from './runtime'
@@ -393,3 +394,7 @@ export async function definirFlag(chave: string, alt: AlteracaoDeFlag, ator: str
   log('info', { event: anterior ? 'flag_alterada' : 'flag_criada', flag: chave, habilitada: gravada.habilitada })
   return crua(gravada)
 }
+
+/* A herança do plano Família (`entitlements.ts`) só vale com `venda_familia` ligada para o RESPONSÁVEL. O registro é daqui porque
+   `entitlements.ts` não pode importar este módulo (ciclo); sem ele, ninguém herda. */
+registrarVendaDaFamilia((userId) => flagLigadaParaContaOuFalha(userId, FLAG_VENDA_FAMILIA))

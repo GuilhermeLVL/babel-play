@@ -29,7 +29,7 @@ import {
 import { definicaoDoPlano, FLAG_MEDICAO_DE_USO, FRANQUIA_DE_ALIVIO } from '../../src/core/planos'
 import { medicaoDeUsoRepo } from '../db/repositories/medicaoDeUso'
 import { usageCountersRepo } from '../db/repositories/usageCounters'
-import { resolverPlano } from './entitlements'
+import { contaDoPool, resolverPlano } from './entitlements'
 import { flagLigada } from './flags'
 import { estadoDeProtecao } from './idade'
 import { currentWindow, METRIC_ALIVIO_STT_SEGUNDOS, METRIC_MEDICAO_RELATO_DIA, METRIC_STT_SEGUNDOS } from './usageQuota'
@@ -48,7 +48,8 @@ async function faixaDaFranquiaDaConta(userId: NonNullable<Request['userId']>) {
   const teto = definicaoDoPlano(r.plano, r.matriz).quotas.sttSegundosMes
   const janela = currentWindow()
   if (teto === null) return faixaDaFranquia(0, null)
-  if (teto > 0) return faixaDaFranquia(await usageCountersRepo.get(userId, METRIC_STT_SEGUNDOS, janela), teto)
+  if (teto > 0)
+    return faixaDaFranquia(await usageCountersRepo.get(await contaDoPool(userId), METRIC_STT_SEGUNDOS, janela), teto)
   return faixaDaFranquia(
     await usageCountersRepo.get(userId, METRIC_ALIVIO_STT_SEGUNDOS, janela),
     FRANQUIA_DE_ALIVIO.sttSegundosMes,

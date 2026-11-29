@@ -24,7 +24,7 @@ import {
   type ResultadoDoEnvio,
 } from '../lib/conviteDoResponsavel'
 import { encerrarAssinatura } from '../lib/encerramentoDeAssinatura'
-import { getEntitlementsForUser, resolverPlano } from '../lib/entitlements'
+import { contaDoPool, getEntitlementsForUser, resolverPlano } from '../lib/entitlements'
 import { erroDeRota } from '../lib/erroDeRota'
 import { estadoDeProtecao, mascararEmail, validarNascimento } from '../lib/idade'
 import { log } from '../lib/logger'
@@ -479,24 +479,32 @@ meRouter.get('/uso', async (req, res) => {
     /* A janela da cota do plano: a fatia do período pago para quem paga, o mês do calendário para o resto
        (change `cota-pelo-periodo-pago`) — a MESMA que as reservas usam —, e QUANDO ela renova (`renovaEm`, ms): o fim
        da fatia ou o próximo vencimento para quem paga, o dia 1º do mês UTC seguinte para o resto. */
-    const { janela, renovaEm } = await janelaERenovacaoDaCota(req.userId)
+    /* O MÊS é do pool (o responsável, para o menor que herda a Família): a tela mostra o que o grupo já usou; o dia é da conta. */
+    const contaDoMes = await contaDoPool(req.userId)
+    const { janela, renovaEm } = await janelaERenovacaoDaCota(contaDoMes)
     const dia = await diaDoUsoJusto(req.userId, plano)
+    const doMes = [
+      { metric: METRIC_MANAGED, window: janela },
+      { metric: METRIC_STT_SEGUNDOS, window: janela },
+      { metric: METRIC_STT_AO_VIVO_SEGUNDOS, window: janela },
+      { metric: METRIC_LLM_TOKENS, window: janela },
+    ]
+    const doDia = dia
+      ? [
+          { metric: METRIC_STT_SEGUNDOS_DIA, window: dia.janela },
+          { metric: METRIC_LLM_TOKENS_DIA, window: dia.janela },
+        ]
+      : []
     /* UMA LEITURA de `usage_counters` para todos os contadores (auditoria de 10/10/2026, A11a): eram
        quatro `SELECT` do mês e mais dois do dia, o mesmo comando com a métrica trocada, e a tela de
        captura pede esta rota três vezes ao abrir. */
     const [contagens, portao, alivio] = await Promise.all([
-      usageCountersRepo.contagens(req.userId, [
-        { metric: METRIC_MANAGED, window: janela },
-        { metric: METRIC_STT_SEGUNDOS, window: janela },
-        { metric: METRIC_STT_AO_VIVO_SEGUNDOS, window: janela },
-        { metric: METRIC_LLM_TOKENS, window: janela },
-        ...(dia
-          ? [
-              { metric: METRIC_STT_SEGUNDOS_DIA, window: dia.janela },
-              { metric: METRIC_LLM_TOKENS_DIA, window: dia.janela },
-            ]
-          : []),
-      ]),
+      contaDoMes === req.userId
+        ? usageCountersRepo.contagens(req.userId, [...doMes, ...doDia])
+        : Promise.all([
+            usageCountersRepo.contagens(contaDoMes, doMes),
+            usageCountersRepo.contagens(req.userId, doDia),
+          ]).then(([mes, d]) => [...mes, ...d]),
       portaoDaNuvem(),
       /* A NUVEM DE ALÍVIO (A10) só existe para a conta Grátis; para os outros planos (e o convidado,
          que tem o pool dele), `null`. */

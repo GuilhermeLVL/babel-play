@@ -23,6 +23,7 @@
 import { PLANOS_DE_ASSINATURA } from '../../src/core/planos'
 import { usageCountersRepo } from '../db/repositories/usageCounters'
 import type { UserId } from './authContext'
+import { contaDoPool } from './entitlements'
 import { log } from './logger'
 
 /** O gasto ESTIMADO da conta no mês, em MICRODÓLARES inteiros — só conta quando o plano tem teto. */
@@ -47,7 +48,9 @@ export async function registrarGastoDaConta(
 ): Promise<void> {
   if (!userId || !(usd > 0) || !Number.isFinite(tetoUsdMesDaConta(plano))) return
   try {
-    await usageCountersRepo.increment(userId as UserId, METRIC_CONTA_GASTO_MICRO_USD, janelaDoMes(), micro(usd))
+    /* O menor que herda a Família gasta do teto da conta do RESPONSÁVEL (o pool), como as cotas do mês. */
+    const conta = await contaDoPool(userId as UserId)
+    await usageCountersRepo.increment(conta, METRIC_CONTA_GASTO_MICRO_USD, janelaDoMes(), micro(usd))
   } catch (err) {
     log('error', { event: 'conta_gasto_registro_falhou', error: String((err as Error)?.message ?? err).slice(0, 120) })
   }
@@ -65,7 +68,7 @@ export async function conferirTetoUsdDaConta(
 ): Promise<VeredictoDoTetoDaConta> {
   const tetoUsd = tetoUsdMesDaConta(plano)
   if (!Number.isFinite(tetoUsd)) return { ok: true }
-  const gasto = await usageCountersRepo.get(userId, METRIC_CONTA_GASTO_MICRO_USD, janelaDoMes())
+  const gasto = await usageCountersRepo.get(await contaDoPool(userId), METRIC_CONTA_GASTO_MICRO_USD, janelaDoMes())
   if (gasto < micro(tetoUsd)) return { ok: true }
   const gastoUsd = gasto / 1_000_000
   log('warn', { event: 'conta_teto_usd_atingido', plano, gastoUsd, tetoUsd, status: 402 })

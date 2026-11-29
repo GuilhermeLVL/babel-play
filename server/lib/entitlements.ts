@@ -93,8 +93,10 @@ function matrizDaLinha(v: string | null | undefined): VersaoDaMatriz {
  * Família EM VIGOR e não tem plano pago nem teste PRÓPRIO herda o plano Família (na matriz do responsável), e o mês de nuvem,
  * voz e tokens dele é UM SÓ, o do responsável (o pool: `contaDoPool`). Devolve o responsável e a versão da matriz dele, ou
  * `null`. A autoridade é a de sempre (`membroVigente`: ainda menor E vínculo aceito atual dele); plano do responsável
- * cancelado, vencido ou em teste não herda nada. A linha só nasce com a flag `venda_familia` ligada, então sem a flag nada
- * herda. Memorizada por requisição.
+ * cancelado, vencido ou em teste não herda nada. E a herança INTEIRA só vale com a flag `venda_familia` ligada PARA O RESPONSÁVEL
+ * (revisão de segurança da onda A, 29/11/2026): a linha de `familia_membros` sobrevive à flag desligada, e o plano Família dado à
+ * mão pelo operador também não abre herança sem ela. Falha ao ler a flag = não herda (o lado seguro: o menor fica no Grátis).
+ * Memorizada por requisição.
  */
 export async function responsavelDoPool(
   userId: UserId,
@@ -116,8 +118,48 @@ async function poolDe(
     const responsavel = linha.userId as UserId
     if (responsavel === userId) return null
     const dele = await resolverPlanoProprio(responsavel)
-    return dele.plano === PLANO_FAMILIA && dele.teste === null ? { responsavel, matriz: dele.matriz } : null
+    if (dele.plano !== PLANO_FAMILIA || dele.teste !== null) return null
+    if (!(await vendaDaFamiliaLigadaPara(responsavel))) return null
+    return { responsavel, matriz: dele.matriz }
   })
+}
+
+/**
+ * QUEM AVALIA a flag `venda_familia` para uma conta. `flags.ts` importa ESTE módulo (o plano do contexto da flag), então a
+ * avaliação chega por registro, feito pelo próprio `flags.ts` ao ser carregado (`registrarVendaDaFamilia`), e não por import
+ * (seria um ciclo). Sem registro, ninguém herda: o padrão é o lado seguro.
+ */
+let avaliarVendaDaFamilia: (userId: UserId) => Promise<boolean> = async () => false
+
+/** Registra quem avalia `venda_familia` para uma conta (modo estrito, a falha SOBE). Só `flags.ts` chama. */
+export function registrarVendaDaFamilia(avaliar: (userId: UserId) => Promise<boolean>): void {
+  avaliarVendaDaFamilia = avaliar
+}
+
+/** A flag `venda_familia` avaliada para a conta do RESPONSÁVEL (não a do request), no modo estrito; erro = desligada. */
+async function vendaDaFamiliaLigadaPara(responsavel: UserId): Promise<boolean> {
+  try {
+    return await avaliarVendaDaFamilia(responsavel)
+  } catch (err) {
+    log('warn', { event: 'familia_flag_indisponivel', error: String((err as Error)?.message ?? err).slice(0, 120) })
+    return false
+  }
+}
+
+/**
+ * AS CONTAS DO POOL de `dono`: ele e os menores do grupo que herdam o plano dele AGORA (`responsavelDoPool` igual a ele). Para
+ * o que é ESTOQUE da conta (o armazenamento), que não cabe num contador só do responsável: cada conta guarda o próprio contador
+ * e o teto vale para a soma. Fora do pool, só a própria conta.
+ */
+export async function contasDoPool(dono: UserId): Promise<UserId[]> {
+  if (!authRequired() || ehConvidadoNoContexto(dono)) return [dono]
+  const membros = await familiaRepo.membros(dono)
+  const herdeiros: UserId[] = []
+  for (const m of membros) {
+    const menor = m.membroUserId as UserId
+    if (menor !== dono && (await responsavelDoPool(menor))?.responsavel === dono) herdeiros.push(menor)
+  }
+  return [dono, ...herdeiros]
 }
 
 /** De quem é o contador MENSAL desta conta: o do responsável (o pool da Família) ou o dela mesma. */

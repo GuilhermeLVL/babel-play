@@ -255,14 +255,17 @@ async function transcreverComAPorta(
          `segundosFaturaveis` — o mínimo de 10 s que a Groq cobra por requisição —, e com falas de
          ~6 s o plano que promete 15 h entregava ~9 h de fala. O mínimo é custo do DONO: ele entra
          no orçamento global, logo abaixo, e não na cota de quem paga o plano. */
-      segundosReservados = avaliacao.segundosDoUsuario
+      /* O QUE ESTE ÁUDIO PEDE, separado do que FOI RESERVADO (revisão de segurança da onda A, 29/11/2026): `segundosReservados`
+         só recebe o número depois que `reservarSegundosDeStt` devolve `cabe: true`, e o `finally` só devolve isso. Antes ele
+         nascia com a duração do áudio, e toda recusa (ou exceção) da ordem de consumo estornava segundos que nunca tinham sido
+         reservados: repetir o pedido baixava o contador do mês sem limite. */
+      const segundosDoPedido = avaliacao.segundosDoUsuario
       /* O MÊS E DEPOIS O DIA (uso justo, matriz v2): passou do dia, 429 `uso_justo_do_dia` — a
          legenda segue no aparelho e ninguém vende nada a quem já assina. A chamada reservada acima
          cai no `finally`, como em toda recusa. */
-      let reservaDeSegundos: Awaited<ReturnType<typeof reservarSegundosDeStt>> = { cabe: true, dia: null }
       let pagoComCreditos = false
       if (gerida?.consumo) {
-        const c = await gerida.consumo.reservar(segundosReservados)
+        const c = await gerida.consumo.reservar(segundosDoPedido)
         if (c?.tipo === 'recusa') return decidir(recusaSemFranquia(c.perguntarPermissao))
         if (c) {
           consumoReservado = c
@@ -270,31 +273,28 @@ async function transcreverComAPorta(
         }
       }
       if (!pagoComCreditos) {
-        reservaDeSegundos = await reservarSegundosDeStt(userId, segundosReservados, modo)
-        /* A cota total do mês acabou, mas há créditos permitidos: eles cobrem este áudio (a franquia por nível já foi devolvida). */
-        if (reservaDeSegundos.cabe === false && reservaDeSegundos.recusa === 'mes' && gerida?.consumo) {
-          await consumoReservado?.estornar()
+        const reservaDeSegundos = await reservarSegundosDeStt(userId, segundosDoPedido, modo)
+        if (reservaDeSegundos.cabe === true) {
+          segundosReservados = segundosDoPedido
+          diaDaReserva = reservaDeSegundos.dia
+        } else if (reservaDeSegundos.recusa === 'mes' && gerida?.consumo) {
+          /* A cota total do mês acabou, mas há créditos permitidos: eles cobrem este áudio (a franquia por nível já foi devolvida). */
+          const franquia = consumoReservado
           consumoReservado = null
-          const c = await gerida.consumo.cobrirRecusaDoMes(segundosReservados)
-          if (c.tipo === 'recusa') {
-            segundosReservados = 0
-            return decidir(recusaSemFranquia(c.perguntarPermissao))
-          }
+          await franquia?.estornar()
+          const c = await gerida.consumo.cobrirRecusaDoMes(segundosDoPedido)
+          if (c.tipo === 'recusa') return decidir(recusaSemFranquia(c.perguntarPermissao))
           consumoReservado = c
-          reservaDeSegundos = { cabe: true, dia: null }
           pagoComCreditos = true
+        } else {
+          const franquia = consumoReservado
+          consumoReservado = null
+          await franquia?.estornar()
+          if (modo === 'alivio') return decidir(recusaFranquiaDeAlivioEsgotada())
+          if (reservaDeSegundos.recusa === 'dia') return decidir(await recusaUsoJustoDoDia(userId))
+          return decidir(recusar(402, { error: 'limite mensal de áudio do plano atingido', code: 'quota_exceeded' }))
         }
       }
-      if (pagoComCreditos) segundosReservados = 0
-      if (reservaDeSegundos.cabe === false) {
-        segundosReservados = 0
-        await consumoReservado?.estornar()
-        consumoReservado = null
-        if (modo === 'alivio') return decidir(recusaFranquiaDeAlivioEsgotada())
-        if (reservaDeSegundos.recusa === 'dia') return decidir(await recusaUsoJustoDoDia(userId))
-        return decidir(recusar(402, { error: 'limite mensal de áudio do plano atingido', code: 'quota_exceeded' }))
-      }
-      diaDaReserva = reservaDeSegundos.dia
       /* B6: a ORDEM DAS PERNAS é o custo deste áudio — com o mínimo faturado de cada uma. */
       pernas = ordenarPorCustoEfetivo(gerida?.pernas ?? [], duracaoDoAudio(audioBuffer) ?? avaliacao.segundosDoUsuario)
     }
@@ -396,7 +396,10 @@ async function transcreverComAPorta(
     }
 
     const { perna, resposta: j } = resultado
-    const gerenciado = segundosReservados > 0
+    /* PAGO PELO APP (a chave do DONO) e não "há segundos a devolver" (revisão de segurança da onda A): o áudio pago com
+       créditos não sai da cota do plano, mas a chamada continua na conta do dono, e o custo dela tem de entrar no orçamento
+       global e no teto de quem abriu a porta. Antes `gerenciado` era `segundosReservados > 0`, e o crédito furava o teto. */
+    const gerenciado = pagoPeloApp
     // Consumada. Antes daqui havia um `recordManagedCall` incondicional, que contabilizava
     // TAMBÉM o caminho BYOK — uso da chave do próprio usuário descontava da quota gerenciada.
     reservaPendente = false

@@ -19,9 +19,9 @@ import { estadoDaContaRepo } from '../db/repositories/estadoDaConta'
 import { subscriptionsRepo } from '../db/repositories/subscriptions'
 import { usageCountersRepo } from '../db/repositories/usageCounters'
 import { usoCreditosRepo } from '../db/repositories/usoCreditos'
-import { asaasConfigurado, criarCliente, criarCobrancaAvulsa, estornarCobranca } from './asaas'
+import { asaasConfigurado, buscarPagamento, criarCliente, criarCobrancaAvulsa, estornarCobranca } from './asaas'
 import type { UserId } from './authContext'
-import { getEntitlements, resolverPlano } from './entitlements'
+import { contaDoPool, getEntitlements, resolverPlano } from './entitlements'
 import { flagLigada } from './flags'
 import { ehAdultoDeclarado } from './idade'
 import { log } from './logger'
@@ -84,7 +84,16 @@ export async function garantirMesada(userId: UserId, agora = Date.now()): Promis
 
 export type ResultadoDoEstorno =
   | { ok: true; creditos: number; valorCentavos: number }
-  | { ok: false; motivo: 'desconhecido' | 'fora_do_prazo' | 'nada_a_devolver' | 'nao_configurado' | 'provedor_recusou' }
+  | {
+      ok: false
+      motivo:
+        | 'desconhecido'
+        | 'fora_do_prazo'
+        | 'nada_a_devolver'
+        | 'nao_configurado'
+        | 'provedor_recusou'
+        | 'em_analise'
+    }
 
 export async function estornarNaoUsado(
   userId: UserId,
@@ -105,14 +114,46 @@ export async function estornarNaoUsado(
       calculo.total ? undefined : calculo.valorCentavos / 100,
     )
   } catch (err) {
-    await usoCreditosRepo.desfazerEstorno(userId, pedidoId, agora)
     log('warn', {
       event: 'creditos_de_uso_estorno_recusado',
       error: String((err as Error)?.message ?? err).slice(0, 160),
     })
-    return { ok: false, motivo: 'provedor_recusou' }
+    /* A exceção não prova que o dinheiro ficou (timeout com o estorno feito, chargeback no meio). Antes de compensar, a verdade
+       do Asaas: só o pagamento confirmado como RECEBIDO e sem estorno volta a valer; o resto não compensa. */
+    const situacao = await situacaoNoAsaas(pedido.providerPaymentId)
+    if (situacao === 'estornado') return { ok: true, creditos: calculo.creditos, valorCentavos: calculo.valorCentavos }
+    if (situacao === 'recebido') {
+      const desfeito = await usoCreditosRepo.desfazerEstorno(userId, pedidoId, agora)
+      if (desfeito === 'desfeito') return { ok: false, motivo: 'provedor_recusou' }
+    }
+    log('warn', { event: 'creditos_de_uso_estorno_em_analise', status: 409 })
+    return { ok: false, motivo: 'em_analise' }
   }
   return { ok: true, creditos: calculo.creditos, valorCentavos: calculo.valorCentavos }
+}
+
+/** Status do Asaas em que o dinheiro do pagamento ainda está conosco (nenhum estorno nem disputa). */
+const RECEBIDO_NO_ASAAS: ReadonlySet<string> = new Set(['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH'])
+/** Status do Asaas em que o estorno saiu ou está saindo. */
+const ESTORNADO_NO_ASAAS: ReadonlySet<string> = new Set(['REFUNDED', 'REFUND_REQUESTED', 'REFUND_IN_PROGRESS'])
+
+/**
+ * O que o ASAAS diz do pagamento depois de uma chamada de estorno que falhou. `recebido` só com o status de recebido E nenhum
+ * estorno listado que não tenha sido cancelado; `estornado` com o status de estorno ou um estorno listado; `incerto` para
+ * chargeback, pagamento sumido, status desconhecido ou a própria leitura falhando (na dúvida, não se compensa).
+ */
+async function situacaoNoAsaas(paymentId: string): Promise<'recebido' | 'estornado' | 'incerto'> {
+  let real: Awaited<ReturnType<typeof buscarPagamento>>
+  try {
+    real = await buscarPagamento(paymentId)
+  } catch {
+    return 'incerto'
+  }
+  if (!real || real.deleted) return 'incerto'
+  const estornoListado = (real.refunds ?? []).some((r) => String(r?.status ?? '').toUpperCase() !== 'CANCELLED')
+  if (ESTORNADO_NO_ASAAS.has(real.status) || estornoListado) return 'estornado'
+  if (RECEBIDO_NO_ASAAS.has(real.status)) return 'recebido'
+  return 'incerto'
 }
 
 /* ─────────────── a ordem de consumo ligada às rotas de IA ─────────────── */
@@ -177,12 +218,17 @@ export async function abrirConsumoDeNuvem(
     ? definicaoDoPlano(pedido.plano, pedido.matriz).quotas.nuvemPorNivelSegundosMes
     : null
 
+  /** De QUEM é o mês da franquia: o responsável, para o menor que herda a Família (o pool); lido uma vez, sob demanda. */
+  let contaDoMes: Promise<UserId> | null = null
+  const conta = (): Promise<UserId> => (contaDoMes ??= contaDoPool(userId))
+
   /** O que RESTA de franquia por nível, no mês do plano. Sem franquia por nível, um pool só (a cota total do STT) vale para todos. */
   async function restante(): Promise<Record<NivelDaTraducao, number>> {
-    const janela = await janelaDaCota(userId)
+    const dono = await conta()
+    const janela = await janelaDaCota(dono)
     if (franquiaPorNivel) {
       const usos = await usageCountersRepo.contagens(
-        userId,
+        dono,
         NIVEIS_DA_TRADUCAO.map((n) => ({ metric: METRICA_DO_NIVEL[n], window: janela })),
       )
       return {
@@ -191,7 +237,7 @@ export async function abrirConsumoDeNuvem(
         polimento: Math.max(0, franquiaPorNivel.polimento - (usos[2] ?? 0)),
       }
     }
-    const uso = await usageCountersRepo.get(userId, METRIC_STT_SEGUNDOS, janela)
+    const uso = await usageCountersRepo.get(dono, METRIC_STT_SEGUNDOS, janela)
     const resto = Math.max(0, capSegundosParaPlano(pedido.plano, pedido.emTeste, pedido.matriz) - uso)
     return { rapida: resto, nuance: resto, polimento: resto }
   }
@@ -229,9 +275,10 @@ export async function abrirConsumoDeNuvem(
       const nivel = d.usar.nivel
       if (!franquiaPorNivel || soSeAcabou)
         return franquiaPorNivel ? { tipo: 'recusa', perguntarPermissao: d.perguntarPermissao } : null
-      const janela = await janelaDaCota(userId)
+      const dono = await conta()
+      const janela = await janelaDaCota(dono)
       const cabe = await usageCountersRepo.reserve(
-        userId,
+        dono,
         METRICA_DO_NIVEL[nivel],
         janela,
         franquiaPorNivel[nivel],
@@ -241,7 +288,7 @@ export async function abrirConsumoDeNuvem(
       return {
         tipo: 'franquia',
         nivel,
-        estornar: () => usageCountersRepo.refund(userId, METRICA_DO_NIVEL[nivel], janela, segundos),
+        estornar: () => usageCountersRepo.refund(dono, METRICA_DO_NIVEL[nivel], janela, segundos),
       }
     }
     return { tipo: 'recusa', perguntarPermissao: d.perguntarPermissao }

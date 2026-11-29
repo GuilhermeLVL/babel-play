@@ -79,6 +79,14 @@ describe('o saldo de ganhos', () => {
     expect(await extras.saldoDeGanhos('g-mes')).toBe(1200)
   })
 
+  it('metas de DIAS DIFERENTES ao mesmo tempo não passam do teto do mês (revisão de segurança da onda A)', async () => {
+    const dias = Array.from({ length: 20 }, (_, i) => `2026-11-${String(i + 1).padStart(2, '0')}`)
+    const r = await Promise.all(dias.map((d) => extras.creditarGanhoDeMeta('g-mes-corrida', d)))
+    const total = r.reduce((a: number, b: number) => a + b, 0)
+    expect(total).toBeLessThanOrEqual(NUVEM_DO_APARELHO_FRACO.ganhoTetoMesMin * 60)
+    expect(await repo.get('g-mes-corrida', extras.METRIC_GANHO_DO_MES_SEG, mesUtc())).toBe(total)
+  })
+
   it('o saldo não passa de 60 min: acima disso não acumula', async () => {
     // Três meses cheios de 20 min enchem os 60 min; o quarto não credita nada.
     const antes = repo
@@ -115,7 +123,7 @@ describe('o saldo de ganhos', () => {
 describe('legendas prontas na nuvem: só texto, fora da franquia, com teto por conta', () => {
   it('reserva tokens sem tocar nenhum contador da franquia do alívio', async () => {
     const r = await extras.reservarLegendaPronta('lp-1', 1000)
-    expect(r).toEqual({ cabe: true })
+    expect(r).toEqual({ cabe: true, mes: mesUtc() })
     expect(await repo.get('lp-1', extras.METRIC_LEGENDA_PRONTA_TOKENS, mesUtc())).toBe(1000)
     // A franquia (segundos, tokens, chamadas, dólar) e os contadores de plano ficam como estavam: zero.
     for (const metrica of [
@@ -132,9 +140,10 @@ describe('legendas prontas na nuvem: só texto, fora da franquia, com teto por c
 
   it('o teto de 60 mil tokens por mês: o que passa é recusado; estornar devolve', async () => {
     expect(LEGENDAS_PRONTAS.tokensMesPorConta).toBe(60_000)
-    expect((await extras.reservarLegendaPronta('lp-tok', 59_000)).cabe).toBe(true)
+    const r = await extras.reservarLegendaPronta('lp-tok', 59_000)
+    expect(r.cabe).toBe(true)
     expect(await extras.reservarLegendaPronta('lp-tok', 1_001)).toEqual({ cabe: false, recusa: 'tokens' })
-    await extras.estornarLegendaPronta('lp-tok', 59_000)
+    await extras.estornarLegendaPronta('lp-tok', 59_000, r.mes)
     expect((await extras.reservarLegendaPronta('lp-tok', 60_000)).cabe).toBe(true)
   })
 
@@ -147,6 +156,18 @@ describe('legendas prontas na nuvem: só texto, fora da franquia, com teto por c
     expect(pool).toBeGreaterThanOrEqual(10_000)
     // Nada do custo entrou no dólar da franquia da conta.
     expect(await repo.get('lp-usd', alivio.METRIC_ALIVIO_GASTO_MICRO_USD, mesUtc())).toBe(0)
+  })
+
+  it('a devolução volta para o MÊS DA RESERVA, mesmo depois da virada (revisão de segurança da onda A)', async () => {
+    const outubro = Date.UTC(2026, 9, 31, 23, 59)
+    const r = await extras.reservarLegendaPronta('lp-virada', 1000, outubro)
+    expect(r).toEqual({ cabe: true, mes: '2026-10' })
+    // A tradução falhou já em novembro: devolve para outubro, não para um mês em que nada foi reservado.
+    await extras.estornarLegendaPronta('lp-virada', 1000, r.mes)
+    expect(await repo.get('lp-virada', extras.METRIC_LEGENDA_PRONTA_TOKENS, '2026-10')).toBe(0)
+    const r2 = await extras.reservarLegendaPronta('lp-virada', 1000, outubro)
+    await extras.acertarLegendaPronta('lp-virada', 1000, 400, r2.mes)
+    expect(await repo.get('lp-virada', extras.METRIC_LEGENDA_PRONTA_TOKENS, '2026-10')).toBe(400)
   })
 
   it('pool do dia cheio: nenhuma legenda pronta sai, mesmo com a conta no zero', async () => {

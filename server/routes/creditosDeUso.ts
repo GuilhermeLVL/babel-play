@@ -157,8 +157,13 @@ creditosDeUsoRouter.post('/estornar', async (req, res) => {
       nada_a_devolver: 409,
       nao_configurado: 501,
       provedor_recusou: 502,
+      em_analise: 409,
     }[r.motivo]
-    responderErro(res, status, 'não foi possível estornar este pedido', `estorno_${r.motivo}`)
+    const mensagem =
+      r.motivo === 'em_analise'
+        ? 'o estorno está em conferência com o meio de pagamento; o saldo e o valor se acertam sozinhos'
+        : 'não foi possível estornar este pedido'
+    responderErro(res, status, mensagem, `estorno_${r.motivo}`)
   } catch (err) {
     res
       .status(500)

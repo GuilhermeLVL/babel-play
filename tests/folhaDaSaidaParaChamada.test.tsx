@@ -64,6 +64,7 @@ describe('FolhaDaSaidaParaChamada', () => {
     await waitFor(() => expect(escolha.value).toBe('cabo'))
     expect((screen.getByTestId('saida-usar') as HTMLButtonElement).disabled).toBe(true)
 
+    await waitFor(() => expect((screen.getByTestId('saida-testar') as HTMLButtonElement).disabled).toBe(false))
     fireEvent.click(screen.getByTestId('saida-testar'))
     await screen.findByTestId('saida-pergunta')
     expect(saida.escolher).toHaveBeenCalledWith('cabo')
@@ -121,6 +122,7 @@ describe('FolhaDaSaidaParaChamada', () => {
     const saida = saidaFalsa({ tocarTom: vi.fn(async () => false) })
     render(<FolhaDaSaidaParaChamada aoConfirmar={() => {}} aoFechar={() => {}} criarSaida={() => saida} />)
     await waitFor(() => expect((screen.getByTestId('saida-escolhida') as HTMLSelectElement).value).toBe('cabo'))
+    await waitFor(() => expect((screen.getByTestId('saida-testar') as HTMLButtonElement).disabled).toBe(false))
     fireEvent.click(screen.getByTestId('saida-testar'))
     expect(await screen.findByTestId('saida-falhou')).toBeTruthy()
     expect((screen.getByTestId('saida-usar') as HTMLButtonElement).disabled).toBe(true)

@@ -12,7 +12,7 @@
  */
 import { eq, lt } from 'drizzle-orm'
 
-import type { PlanoPago } from '../../../src/core/planos'
+import type { PlanoPago, VersaoDaMatriz } from '../../../src/core/planos'
 import type { UserId } from '../../lib/authContext'
 import { db, emTransacao, linhasAfetadas, travarUsuario } from '../db'
 import { marcasDeTeste, testesPremium } from '../schema'
@@ -52,6 +52,8 @@ export const testesPremiumRepo = {
     inicio: number,
     fim: number,
     plano: PlanoPago | null = null,
+    /** A versão da matriz do plano do teste (migração 0069); `null` = `atual`. */
+    matriz: VersaoDaMatriz | null = null,
   ): Promise<InicioDoTeste> {
     return emTransacao(async (tx) => {
       /* Trava do usuário: dois toques simultâneos da MESMA conta não passam os dois pelo "já existe?"
@@ -64,7 +66,7 @@ export const testesPremiumRepo = {
         .values({ marca, criadoEm: inicio })
         .onConflictDoNothing({ target: marcasDeTeste.marca })
       if (linhasAfetadas(marcou) === 0) return { tipo: 'marca_usada' }
-      const teste = { userId, iniciadoEm: inicio, terminaEm: fim, plano }
+      const teste = { userId, iniciadoEm: inicio, terminaEm: fim, plano, matriz }
       await tx.insert(testesPremium).values(teste)
       return { tipo: 'iniciado', teste }
     })

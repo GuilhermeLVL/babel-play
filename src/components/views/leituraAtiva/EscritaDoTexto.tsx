@@ -8,7 +8,7 @@ import {
 } from '../../../core/leitura/conferenciaLocal';
 import { dadosPessoaisNoTexto, type TrechoPessoal } from '../../../core/leitura/dadosPessoais';
 import type { FichaDeTexto } from '../../../core/leitura/fichaDeTexto';
-import { definicaoDoPlano } from '../../../core/planos';
+import { quotasQueNaoMudam } from '../../../core/planos';
 import {
   type FalhaDaEscrita,
   pedirRetornoDaEscrita,
@@ -37,7 +37,7 @@ export function acessoDaEscrita(protegido: boolean): AcessoDaEscrita {
   if (!temConta || estadoDaProtecao()?.restrita === true) return 'restrito';
   /* O teste de 3 dias não tem o retorno (o servidor recusa a reserva): nem oferece o pedido. */
   if (e.teste) return protegido ? 'restrito' : 'conferir';
-  const escritas = definicaoDoPlano(e.plan === 'anonimo' ? 'convidado' : e.plan).quotas.escritasMes;
+  const escritas = quotasQueNaoMudam(e.plan === 'anonimo' ? 'convidado' : e.plan).escritasMes;
   if (escritas === null || escritas > 0) return 'retorno';
   return protegido ? 'restrito' : 'conferir';
 }

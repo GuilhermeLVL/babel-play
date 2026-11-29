@@ -77,7 +77,7 @@ async function traduzir(req: Request, res: Response, rastro: RastroDeIa): Promis
      derivar o plano vira 502 (nunca passa direto), consistente com o STT e o tutor. */
   let entitlements
   try {
-    entitlements = getEntitlements(gratuita.plano)
+    entitlements = getEntitlements(gratuita.plano, gratuita.matriz)
   } catch (err) {
     res.status(502).json({ error: `falha ao checar o plano: ${erroDeRota(err, { event: 'mt_route_error' })}` })
     return

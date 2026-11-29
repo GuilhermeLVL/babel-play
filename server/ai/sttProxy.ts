@@ -48,7 +48,7 @@ async function abrirPortaDoStt(req: Request, res: Response): Promise<PortaDoStt 
   const porta = await admitirTranscricao({
     userId: req.userId,
     requestId: req.requestId,
-    entitlements: getEntitlements(gratuita.plano),
+    entitlements: getEntitlements(gratuita.plano, gratuita.matriz),
     emTeste: gratuita.teste === true,
     modo: gratuita.alivio === true ? 'alivio' : 'plano',
     canal: 'app',

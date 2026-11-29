@@ -58,7 +58,7 @@ describe('a matriz é a fonte única', () => {
 
   it('os entitlements do servidor saem da matriz, plano a plano', () => {
     for (const p of PLANOS_DE_ASSINATURA) {
-      expect(getEntitlements(p)).toEqual({ plan: p, ...PLAN_MATRIX[p].entitlements })
+      expect(getEntitlements(p, 'atual')).toEqual({ plan: p, ...PLAN_MATRIX[p].entitlements })
     }
   })
 
@@ -66,7 +66,9 @@ describe('a matriz é a fonte única', () => {
     for (const p of PLANOS_DE_ASSINATURA) {
       const q = PLAN_MATRIX[p].quotas
       expect(capForPlan(p), `chamadas de ${p}`).toBe(q.chamadasMes === null ? Infinity : q.chamadasMes)
-      expect(capSegundosParaPlano(p), `segundos de ${p}`).toBe(q.sttSegundosMes === null ? Infinity : q.sttSegundosMes)
+      expect(capSegundosParaPlano(p, false, 'atual'), `segundos de ${p}`).toBe(
+        q.sttSegundosMes === null ? Infinity : q.sttSegundosMes,
+      )
       expect(capSegundosAoVivoParaPlano(p), `ao vivo de ${p}`).toBe(
         q.sttAoVivoSegundosMes === null ? Infinity : q.sttAoVivoSegundosMes,
       )
@@ -105,7 +107,7 @@ describe('a matriz v3', () => {
     expect(PARCELAS_DO_ANUAL).toBe(12)
     expect(PLAN_MATRIX.free.precoAnualBrl).toBeNull()
     expect(PLAN_MATRIX.selfhost.precoAnualBrl).toBeNull()
-    expect(planoPagoMaisBarato()).toBe('essencial')
+    expect(planoPagoMaisBarato('atual')).toBe('essencial')
   })
 
   /* "A partir de R$ X" é o menor preço do que está À VENDA: com a venda dos planos novos fechada
@@ -137,7 +139,7 @@ describe('a matriz v3', () => {
 
   /* A tabela do `design.md` §1, linha a linha. */
   it('as capacidades de cada plano pago', () => {
-    expect(getEntitlements('essencial')).toMatchObject({
+    expect(getEntitlements('essencial', 'atual')).toMatchObject({
       semAnuncios: true,
       managedCloudStt: true,
       managedCloudLlm: true,
@@ -147,7 +149,7 @@ describe('a matriz v3', () => {
       vozNatural: false,
       nivelDeVoz: 'aparelho',
     })
-    expect(getEntitlements('premium')).toMatchObject({
+    expect(getEntitlements('premium', 'atual')).toMatchObject({
       semAnuncios: true,
       managedCloudStt: true,
       managedCloudLlm: true,
@@ -158,7 +160,7 @@ describe('a matriz v3', () => {
       vozNatural: true,
       nivelDeVoz: 'basica',
     })
-    expect(getEntitlements('aovivo')).toMatchObject({
+    expect(getEntitlements('aovivo', 'atual')).toMatchObject({
       semAnuncios: true,
       managedCloudStt: true,
       managedCloudLlm: true,
@@ -172,14 +174,14 @@ describe('a matriz v3', () => {
   })
 
   it('o Grátis não tem nuvem, Nuance, voz natural nem intérprete automático; o self-host tem tudo', () => {
-    expect(getEntitlements('free')).toMatchObject({
+    expect(getEntitlements('free', 'atual')).toMatchObject({
       managedCloudStt: false,
       managedCloudLlm: false,
       traducaoNuance: false,
       vozNatural: false,
       interpreteAutomatico: false,
     })
-    const tudo = getEntitlements('selfhost')
+    const tudo = getEntitlements('selfhost', 'atual')
     expect(tudo.traducaoNuance && tudo.vozNatural && tudo.interpreteAutomatico).toBe(true)
   })
 
@@ -225,9 +227,9 @@ describe('a matriz v3', () => {
   })
 
   it('o teto mensal do Premium: 20 h (72.000 s), e a env sobrepõe', () => {
-    expect(capSegundosParaPlano('premium')).toBe(72_000)
+    expect(capSegundosParaPlano('premium', false, 'atual')).toBe(72_000)
     process.env.PREMIUM_MONTHLY_STT_SECONDS = '216000'
-    expect(capSegundosParaPlano('premium')).toBe(216_000)
+    expect(capSegundosParaPlano('premium', false, 'atual')).toBe(216_000)
   })
 
   it('o uso justo do dia: 2 h (7.200 s) e os tokens de 2 h de fala', () => {
@@ -314,7 +316,7 @@ describe('os nomes antigos', () => {
 })
 
 /** Todo valor que o Asaas pode cobrar por um plano, com o que ele tem de pagar (`valoresCobraveis` da matriz). */
-const todosOsValoresCobraveis = () => PLANOS_PAGOS.flatMap((p) => valoresCobraveis(p))
+const todosOsValoresCobraveis = () => PLANOS_PAGOS.flatMap((p) => valoresCobraveis(p, 'atual'))
 
 /*
  * O PLANO E O CICLO SAEM DO DINHEIRO (GAP-001): o webhook pergunta "o que este valor paga?". O Asaas
@@ -323,12 +325,12 @@ const todosOsValoresCobraveis = () => PLANOS_PAGOS.flatMap((p) => valoresCobrave
  */
 describe('planoPeloPagamento', () => {
   it('o mensal e o anual inteiro de cada plano', () => {
-    expect(planoPeloPagamento(9.9)).toEqual({ plano: 'essencial', ciclo: 'mensal' })
-    expect(planoPeloPagamento(79.9)).toEqual({ plano: 'essencial', ciclo: 'anual' })
-    expect(planoPeloPagamento(19.9)).toEqual({ plano: 'premium', ciclo: 'mensal' })
-    expect(planoPeloPagamento(149.9)).toEqual({ plano: 'premium', ciclo: 'anual' })
-    expect(planoPeloPagamento(149.9, { parcelas: 1 })).toEqual({ plano: 'premium', ciclo: 'anual' })
-    expect(planoPeloPagamento(39.9)).toEqual({ plano: 'aovivo', ciclo: 'mensal' })
+    expect(planoPeloPagamento(9.9, 'atual')).toEqual({ plano: 'essencial', ciclo: 'mensal' })
+    expect(planoPeloPagamento(79.9, 'atual')).toEqual({ plano: 'essencial', ciclo: 'anual' })
+    expect(planoPeloPagamento(19.9, 'atual')).toEqual({ plano: 'premium', ciclo: 'mensal' })
+    expect(planoPeloPagamento(149.9, 'atual')).toEqual({ plano: 'premium', ciclo: 'anual' })
+    expect(planoPeloPagamento(149.9, 'atual', { parcelas: 1 })).toEqual({ plano: 'premium', ciclo: 'anual' })
+    expect(planoPeloPagamento(39.9, 'atual')).toEqual({ plano: 'aovivo', ciclo: 'mensal' })
   })
 
   /* O defeito que a regra fecha: o webhook identifica o plano pelo valor, então dois planos com um
@@ -353,57 +355,57 @@ describe('planoPeloPagamento', () => {
   it('cada valor cobrável paga o plano e o ciclo dele — e só ele (com o plano como preferido)', () => {
     for (const v of todosOsValoresCobraveis()) {
       expect(
-        planoPeloPagamento(v.valor, { parcelas: v.parcelas, preferido: v.plano as PlanoPago }),
+        planoPeloPagamento(v.valor, 'atual', { parcelas: v.parcelas, preferido: v.plano as PlanoPago }),
         `${v.oQue} do ${v.plano}`,
       ).toEqual({ plano: v.plano, ciclo: v.ciclo })
     }
   })
 
   it('tolera o ponto flutuante do provedor (menos de meio centavo)', () => {
-    expect(planoPeloPagamento(19.899999)).toEqual({ plano: 'premium', ciclo: 'mensal' })
-    expect(planoPeloPagamento(9.900001)).toEqual({ plano: 'essencial', ciclo: 'mensal' })
+    expect(planoPeloPagamento(19.899999, 'atual')).toEqual({ plano: 'premium', ciclo: 'mensal' })
+    expect(planoPeloPagamento(9.900001, 'atual')).toEqual({ plano: 'essencial', ciclo: 'mensal' })
   })
 
   it('as parcelas do 12x, como o Asaas as cobra', () => {
     expect(valoresDasParcelas(149.9, 12)).toEqual({ padrao: 12.49, ultima: 12.51 })
     expect(valoresDasParcelas(79.9, 12)).toEqual({ padrao: 6.65, ultima: 6.75 })
     // R$ 12,49 é também a última parcela do Plus: o Premium só é concedido com a intenção dele (v4).
-    expect(planoPeloPagamento(12.49, { parcelas: 12 })).toBeNull()
-    expect(planoPeloPagamento(12.49, { parcelas: 12, preferido: 'premium' })).toEqual({
+    expect(planoPeloPagamento(12.49, 'atual', { parcelas: 12 })).toBeNull()
+    expect(planoPeloPagamento(12.49, 'atual', { parcelas: 12, preferido: 'premium' })).toEqual({
       plano: 'premium',
       ciclo: 'anual',
     })
-    expect(planoPeloPagamento(12.51, { parcelas: 12 })).toEqual({ plano: 'premium', ciclo: 'anual' })
-    expect(planoPeloPagamento(6.65, { parcelas: 12 })).toEqual({ plano: 'essencial', ciclo: 'anual' })
-    expect(planoPeloPagamento(6.75, { parcelas: 12 })).toEqual({ plano: 'essencial', ciclo: 'anual' })
+    expect(planoPeloPagamento(12.51, 'atual', { parcelas: 12 })).toEqual({ plano: 'premium', ciclo: 'anual' })
+    expect(planoPeloPagamento(6.65, 'atual', { parcelas: 12 })).toEqual({ plano: 'essencial', ciclo: 'anual' })
+    expect(planoPeloPagamento(6.75, 'atual', { parcelas: 12 })).toEqual({ plano: 'essencial', ciclo: 'anual' })
   })
 
   it('parcela sem dizer que é parcela não paga plano nenhum', () => {
-    expect(planoPeloPagamento(12.49)).toBeNull()
-    expect(planoPeloPagamento(6.65)).toBeNull()
+    expect(planoPeloPagamento(12.49, 'atual')).toBeNull()
+    expect(planoPeloPagamento(6.65, 'atual')).toBeNull()
   })
 
   it('só o 12x é vendido: outra quantidade de parcelas não paga plano', () => {
     const { padrao } = valoresDasParcelas(149.9, 6)
-    expect(planoPeloPagamento(padrao, { parcelas: 6 })).toBeNull()
-    expect(planoPeloPagamento(15, { parcelas: 12 })).toBeNull()
+    expect(planoPeloPagamento(padrao, 'atual', { parcelas: 6 })).toBeNull()
+    expect(planoPeloPagamento(15, 'atual', { parcelas: 12 })).toBeNull()
     // O Ao Vivo não tem anual: a mensalidade dele não é parcela de nada.
-    expect(planoPeloPagamento(39.9, { parcelas: 12 })).toBeNull()
+    expect(planoPeloPagamento(39.9, 'atual', { parcelas: 12 })).toBeNull()
   })
 
   /* `design.md` §11, item 3: R$ 39,90 era lido como "o Pro antigo" e concedia o Premium; R$ 179 era
      o anual da v2. Nenhum dos dois paga mais o que pagava. */
   it('os preços da v2 saíram: R$ 179 e as parcelas dele não pagam nada, e R$ 39,90 é o Ao Vivo', () => {
-    expect(planoPeloPagamento(179)).toBeNull()
-    expect(planoPeloPagamento(14.91, { parcelas: 12 })).toBeNull()
-    expect(planoPeloPagamento(14.99, { parcelas: 12 })).toBeNull()
-    expect(planoPeloPagamento(39.9)?.plano).toBe('aovivo')
+    expect(planoPeloPagamento(179, 'atual')).toBeNull()
+    expect(planoPeloPagamento(14.91, 'atual', { parcelas: 12 })).toBeNull()
+    expect(planoPeloPagamento(14.99, 'atual', { parcelas: 12 })).toBeNull()
+    expect(planoPeloPagamento(39.9, 'atual')?.plano).toBe('aovivo')
   })
 
   it('valor que não é de plano, ou que não é número, é null', () => {
-    expect(planoPeloPagamento(5)).toBeNull()
-    expect(planoPeloPagamento(undefined)).toBeNull()
-    expect(planoPeloPagamento(Number.NaN)).toBeNull()
-    expect(planoPeloPagamento(0)).toBeNull()
+    expect(planoPeloPagamento(5, 'atual')).toBeNull()
+    expect(planoPeloPagamento(undefined, 'atual')).toBeNull()
+    expect(planoPeloPagamento(Number.NaN, 'atual')).toBeNull()
+    expect(planoPeloPagamento(0, 'atual')).toBeNull()
   })
 })

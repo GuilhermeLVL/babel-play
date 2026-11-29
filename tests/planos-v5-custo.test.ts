@@ -11,15 +11,15 @@ import {
   PIOR_CUSTO_BRL_POR_MINUTO_POR_NIVEL,
   TAXA_DO_ANUAL,
 } from '../scripts/ia/modeloDeCusto'
-import { definirMatrizV5, PLAN_MATRIX } from '../src/core/planos'
+import { definirMatrizDaVitrine, PLAN_MATRIX } from '../src/core/planos'
 
-afterEach(() => definirMatrizV5(false))
+afterEach(() => definirMatrizDaVitrine('atual'))
 
 const PLANOS_V5 = ['essencial', 'plus', 'familia'] as const
 
 describe('v5: a margem no pior caso', () => {
   it('a mensalidade e o anual de cada plano deixam margem ≥ 0 com a cota cheia', () => {
-    definirMatrizV5(true)
+    definirMatrizDaVitrine('v5')
     for (const plano of PLANOS_V5) {
       const custo = custoDoPlanoNoPiorCaso(plano).totalMensalBrl
       const mensal = (PLAN_MATRIX[plano].precoMensalBrl as number) * (1 - TAXA_DO_ANUAL)
@@ -29,7 +29,7 @@ describe('v5: a margem no pior caso', () => {
   })
 
   it('a nuvem é cobrada por nível: o minuto de polimento custa mais que o de rápida', () => {
-    definirMatrizV5(true)
+    definirMatrizDaVitrine('v5')
     const q = PLAN_MATRIX.plus.quotas.nuvemPorNivelSegundosMes
     expect(q).not.toBeNull()
     const esperado =
@@ -42,7 +42,7 @@ describe('v5: a margem no pior caso', () => {
   })
 
   it('o Essencial v5 não gasta nuance nem polimento (só a rápida)', () => {
-    definirMatrizV5(true)
+    definirMatrizDaVitrine('v5')
     const q = PLAN_MATRIX.essencial.quotas.nuvemPorNivelSegundosMes
     expect(q).toEqual({ rapida: 18_000, nuance: 0, polimento: 0 })
   })

@@ -1,0 +1,32 @@
+id: matriz-explicita
+snapshots:
+  const pago = planoPeloPagamento(valor):
+    labels:
+    - source: planoPeloPagamento(valor)
+      style: primary
+      start: 13
+      end: 38
+  definicaoDoPlano(plano):
+    labels:
+    - source: definicaoDoPlano(plano)
+      style: primary
+      start: 0
+      end: 23
+  planoPagoMaisBarato():
+    labels:
+    - source: planoPagoMaisBarato()
+      style: primary
+      start: 0
+      end: 21
+  planosEmBreve(aVenda):
+    labels:
+    - source: planosEmBreve(aVenda)
+      style: primary
+      start: 0
+      end: 21
+  valoresCobraveis(plano):
+    labels:
+    - source: valoresCobraveis(plano)
+      style: primary
+      start: 0
+      end: 23

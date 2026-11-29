@@ -13,7 +13,7 @@
  * RESERVA ANTES, ESTORNO SÓ SE NINGUÉM RESPONDEU: quem chama devolve com `estornarUsoDeEstudo` (o mesmo de `iaDeEstudo.ts`).
  * FALHA FECHADA: contador que não responde lança `ContadorIndisponivel` (o núcleo responde 503).
  */
-import { definicaoDoPlano, type PlanoEfetivo } from '../../src/core/planos'
+import { type PlanoEfetivo, quotasQueNaoMudam } from '../../src/core/planos'
 import { usageCountersRepo } from '../db/repositories/usageCounters'
 import type { UserId } from './authContext'
 import type { ResultadoDaReservaDeEstudo } from './iaDeEstudo'
@@ -36,7 +36,7 @@ export async function reservarAjusteDeNivel(
   emTeste: boolean,
   tipo: TipoDeAjuste,
 ): Promise<ResultadoDaReservaDeEstudo> {
-  const quotas = definicaoDoPlano(plano).quotas
+  const quotas = quotasQueNaoMudam(plano)
   const tetoDoNivel = quotas.ajustesDeNivelMes
   const tetoDoCapitulo = quotas.ajustesDeCapituloMes
   const teto = tipo === 'nivel' ? tetoDoNivel : tetoDoCapitulo

@@ -9,7 +9,7 @@
  */
 import type { Request, Response } from 'express'
 
-import { getEntitlements, getPlanForUser } from '../lib/entitlements'
+import { getEntitlementsForUser } from '../lib/entitlements'
 import { erroDeRota } from '../lib/erroDeRota'
 import {
   lerPedidoDeAlternativas,
@@ -56,7 +56,7 @@ async function pedirAlternativas(req: Request, res: Response, rastro: RastroDeIa
   /* A CAPACIDADE, fail-closed: erro ao ler o plano é 502, nunca uma chamada que passou direto. */
   let entitlements
   try {
-    entitlements = getEntitlements(await getPlanForUser(req.userId))
+    entitlements = await getEntitlementsForUser(req.userId)
   } catch (err) {
     res.status(502).json({ error: `falha ao checar o plano: ${erroDeRota(err, { event: 'mt_alternativas_erro' })}` })
     return

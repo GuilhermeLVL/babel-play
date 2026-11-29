@@ -85,7 +85,7 @@ import {
 import { anunciosPremiadosRepo, diaUtc, type ResultadoDaConclusao } from '../db/repositories/anunciosPremiados'
 import { economiaRepo } from '../db/repositories/economia'
 import { usersRepo } from '../db/repositories/users'
-import { getEntitlements, getPlanForUser } from '../lib/entitlements'
+import { getEntitlementsForUser } from '../lib/entitlements'
 import { erroDeRota } from '../lib/erroDeRota'
 import { flagLigada } from '../lib/flags'
 import { ehAdultoDeclarado } from '../lib/idade'
@@ -180,7 +180,7 @@ async function portasDoPremiado(req: import('express').Request, res: import('exp
     return false
   }
   /* O plano EFETIVO resolvido no servidor (assinatura, teste de 3 dias ou Grátis), nunca o que o cliente diz. */
-  if (getEntitlements(await getPlanForUser(req.userId)).semAnuncios) {
+  if ((await getEntitlementsForUser(req.userId)).semAnuncios) {
     responderErro(res, 403, MENSAGENS.semAnuncios, 'sem_anuncios')
     return false
   }

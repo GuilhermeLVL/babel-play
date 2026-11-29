@@ -36,7 +36,7 @@ vi.mock('../../server/lib/entitlements', async (original) => {
       return forja.emTeste ? { plano, teste: { terminaEm: Date.now() + 86_400_000 } } : { ...r, plano }
     },
     getEntitlements: (plano: Parameters<typeof real.getEntitlements>[0]) => {
-      const e = real.getEntitlements(plano)
+      const e = real.getEntitlements(plano, 'atual')
       return forja.semVoz ? { ...e, vozNatural: false } : e
     },
   }

@@ -33,7 +33,7 @@ import {
 } from '../../../src/core/leitura/conferenciaLocal'
 import { dadosPessoaisNoTexto } from '../../../src/core/leitura/dadosPessoais'
 import type { FichaDeTexto } from '../../../src/core/leitura/fichaDeTexto'
-import { definicaoDoPlano, FLAG_LEITURA_ATIVA } from '../../../src/core/planos'
+import { FLAG_LEITURA_ATIVA, quotasQueNaoMudam } from '../../../src/core/planos'
 import textos from '../../../src/data/leitura/textos.json'
 import { SAIDA_DA_ESCRITA } from '../../../src/lib/esquemasDeSaida'
 import {
@@ -172,7 +172,7 @@ async function retornar(
     const r = await reservarEscrita(ctx.userId, plano.plan, ctx.emTeste)
     if (r.ok === false) {
       if (r.motivo === 'cota_do_mes') {
-        const limite = definicaoDoPlano(plano.plan).quotas.escritasMes
+        const limite = quotasQueNaoMudam(plano.plan).escritasMes
         const quando = await quandoACotaVolta(ctx.userId)
         return decidir(
           recusaDeErro(429, `Você usou os ${limite} retornos deste mês. Eles voltam ${quando}.`, 'cota_esgotada', {

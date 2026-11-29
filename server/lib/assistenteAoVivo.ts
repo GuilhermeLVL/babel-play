@@ -15,7 +15,7 @@
  * FALHA FECHADA: contador que não responde lança `ContadorIndisponivel` (o núcleo responde 503); o estorno é
  * best-effort (só loga) — falhar nele erra a favor do dono.
  */
-import { definicaoDoPlano, type PlanoEfetivo } from '../../src/core/planos'
+import { type PlanoEfetivo, quotasQueNaoMudam } from '../../src/core/planos'
 import { usageCountersRepo } from '../db/repositories/usageCounters'
 import type { UserId } from './authContext'
 import { log } from './logger'
@@ -46,7 +46,7 @@ export async function reservarUsoDoAssistente(
   userId: UserId,
   plano: PlanoEfetivo,
 ): Promise<ResultadoDaReservaDoAssistente> {
-  const teto = definicaoDoPlano(plano).quotas.assistenteDia
+  const teto = quotasQueNaoMudam(plano).assistenteDia
   if (teto === null) return { ok: true, restanteHoje: null, janela: null }
   if (!(teto > 0)) return { ok: false, motivo: 'sem_plano' }
   try {
@@ -91,7 +91,7 @@ export async function reservarTokensDoAssistente(
   plano: PlanoEfetivo,
   estimativa: number,
 ): Promise<ReservaDeTokensDoAssistente | null> {
-  const teto = definicaoDoPlano(plano).quotas.assistenteTokensMes
+  const teto = quotasQueNaoMudam(plano).assistenteTokensMes
   if (teto === null) return { janela: null, reservados: 0 }
   if (!(teto > 0)) return null
   try {

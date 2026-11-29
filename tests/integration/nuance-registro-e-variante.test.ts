@@ -32,7 +32,7 @@ vi.mock('../../server/lib/entitlements', async (original) => {
   return {
     ...real,
     getEntitlements: (plano: Parameters<typeof real.getEntitlements>[0]) => {
-      const e = real.getEntitlements(plano)
+      const e = real.getEntitlements(plano, 'atual')
       return forja.semNuance ? { ...e, traducaoNuance: false } : e
     },
   }

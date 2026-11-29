@@ -118,7 +118,7 @@ function contextoDoApp(req: Request, rastro: RastroDeIa, gratuita: PortaGratuita
     userId: req.userId,
     requestId: req.requestId,
     rastro,
-    entitlements: getEntitlements(gratuita.plano),
+    entitlements: getEntitlements(gratuita.plano, gratuita.matriz),
     emTeste: gratuita.teste === true,
     modo: 'plano' as const,
     canal: 'app' as const,

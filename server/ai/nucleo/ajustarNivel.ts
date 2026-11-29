@@ -46,7 +46,7 @@ import {
   systemDoAjuste,
   userDoAjuste,
 } from '../../../src/core/leitura/ajustarNivel'
-import { definicaoDoPlano, FLAG_IA_AJUSTAR_NIVEL } from '../../../src/core/planos'
+import { FLAG_IA_AJUSTAR_NIVEL, quotasQueNaoMudam } from '../../../src/core/planos'
 import { contarRespostaInvalida } from '../../http/metricas'
 import { reservarAjusteDeNivel, type TipoDeAjuste } from '../../lib/ajustesDeNivel'
 import { erroDeRota } from '../../lib/erroDeRota'
@@ -194,7 +194,7 @@ async function ajustar(
     const r = await reservarAjusteDeNivel(ctx.userId, plano.plan, ctx.emTeste, tipo)
     if (r.ok === false) {
       if (r.motivo === 'cota_do_mes') {
-        const quotas = definicaoDoPlano(plano.plan).quotas
+        const quotas = quotasQueNaoMudam(plano.plan)
         const limite = tipo === 'nivel' ? quotas.ajustesDeNivelMes : quotas.ajustesDeCapituloMes
         const quando = await quandoACotaVolta(ctx.userId)
         return decidir(

@@ -7,7 +7,7 @@ import { db } from '../db'
 import { subscriptions } from '../schema'
 
 export type Subscription = typeof subscriptions.$inferSelect
-import type { CicloDeCobranca, MeioDeCobranca, PlanoDeAssinatura } from '../../../src/core/planos'
+import type { CicloDeCobranca, MeioDeCobranca, PlanoDeAssinatura, VersaoDaMatriz } from '../../../src/core/planos'
 // O tipo deriva da MATRIZ (src/core/planos.ts) — era uma união escrita à mão aqui, uma das
 // cinco cópias que a mudança planos-essencial consolidou. A coluna pode trazer nome ANTIGO
 // (`pro`, antes da migração 0041): quem lê `plan` para decidir passa por `normalizarPlano`.
@@ -46,6 +46,10 @@ export interface SubscriptionPatch {
   periodoPagoDesde?: number | null
   /** O ciclo da cobrança registrada (migração 0019), gravado por `/assinar` com o id e o `planoDaCobranca`. */
   cicloDaCobranca?: CicloDeCobranca | null
+  /** A versão da matriz da cobrança registrada (migração 0069), gravada por `/assinar` com o `planoDaCobranca`. */
+  matrizDaCobranca?: VersaoDaMatriz | null
+  /** A versão da matriz do plano CONCEDIDO (migração 0069), gravada pelo webhook quando concede. As cotas leem esta. */
+  matrizDoPlano?: VersaoDaMatriz | null
 }
 
 /**
@@ -144,6 +148,8 @@ export const subscriptionsRepo = {
       planoDaCobranca: patch.planoDaCobranca ?? null,
       periodoPagoDesde: patch.periodoPagoDesde ?? null,
       cicloDaCobranca: patch.cicloDaCobranca ?? null,
+      matrizDaCobranca: patch.matrizDaCobranca ?? null,
+      matrizDoPlano: patch.matrizDoPlano ?? null,
     }
     await db.insert(subscriptions).values(row)
     const r = await getActiveSub(userId)

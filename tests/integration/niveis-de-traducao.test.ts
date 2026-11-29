@@ -64,10 +64,10 @@ describe('IA_NIVEIS: o nível de cada função, pela capacidade do plano', () =>
 
   it('Grátis e convidado: rápida; os pagos e o selfhost: nuance — na tradução e no tutor', () => {
     for (const funcao of ['traducao', 'tutor'] as const) {
-      expect(nivelDaFuncao(funcao, getEntitlements('free'))).toBe('rapida')
-      expect(nivelDaFuncao(funcao, getEntitlements('convidado'))).toBe('rapida')
+      expect(nivelDaFuncao(funcao, getEntitlements('free', 'atual'))).toBe('rapida')
+      expect(nivelDaFuncao(funcao, getEntitlements('convidado', 'atual'))).toBe('rapida')
       for (const p of PLANOS_DE_ASSINATURA.filter((x) => x !== 'free')) {
-        expect(nivelDaFuncao(funcao, getEntitlements(p)), `${funcao}/${p}`).toBe('nuance')
+        expect(nivelDaFuncao(funcao, getEntitlements(p, 'atual')), `${funcao}/${p}`).toBe('nuance')
       }
     }
   })
@@ -79,7 +79,11 @@ describe('IA_NIVEIS: o nível de cada função, pela capacidade do plano', () =>
       ...GROQ,
       modelos: [{ id: 'modelo-do-polimento', funcoes: ['traducao'], niveis: ['polimento'] }],
     }
-    const { nivel, pernas } = cascataDoPlano('polimento', getEntitlements('premium'), declarado([polimento, DEEPINFRA]))
+    const { nivel, pernas } = cascataDoPlano(
+      'polimento',
+      getEntitlements('premium', 'atual'),
+      declarado([polimento, DEEPINFRA]),
+    )
     expect(nivel).toBe('polimento')
     expect(nomes(pernas)).toEqual([
       'groq:modelo-do-polimento',
@@ -96,13 +100,17 @@ describe('IA_NIVEIS: o nível de cada função, pela capacidade do plano', () =>
 
 describe('registro declarado: o modelo marcado para a nuance, com o mais barato de reserva', () => {
   it('rápida: só os modelos da rápida — o da nuance nunca chega a quem não paga', () => {
-    const { nivel, pernas } = cascataDoPlano('traducao', getEntitlements('free'), declarado([DEEPINFRA, GROQ]))
+    const { nivel, pernas } = cascataDoPlano('traducao', getEntitlements('free', 'atual'), declarado([DEEPINFRA, GROQ]))
     expect(nivel).toBe('rapida')
     expect(nomes(pernas)).toEqual(['deepinfra:openai/gpt-oss-20b', 'groq:openai/gpt-oss-120b'])
   })
 
   it('nuance: primeiro o modelo da nuance, depois a cascata da rápida inteira', () => {
-    const { nivel, pernas } = cascataDoPlano('traducao', getEntitlements('premium'), declarado([DEEPINFRA, GROQ]))
+    const { nivel, pernas } = cascataDoPlano(
+      'traducao',
+      getEntitlements('premium', 'atual'),
+      declarado([DEEPINFRA, GROQ]),
+    )
     expect(nivel).toBe('nuance')
     expect(nomes(pernas)).toEqual([
       'deepinfra:openai/gpt-oss-120b',
@@ -114,15 +122,15 @@ describe('registro declarado: o modelo marcado para a nuance, com o mais barato 
   })
 
   it('o tutor segue a mesma regra, com os modelos declarados para o tutor', () => {
-    const { pernas } = cascataDoPlano('tutor', getEntitlements('premium'), declarado([DEEPINFRA, GROQ]))
+    const { pernas } = cascataDoPlano('tutor', getEntitlements('premium', 'atual'), declarado([DEEPINFRA, GROQ]))
     expect(nomes(pernas)[0]).toBe('deepinfra:openai/gpt-oss-120b')
   })
 
   it('sem modelo marcado para a nuance, a nuance é a própria rápida', () => {
     const semNuance = { ...DEEPINFRA, modelos: [DEEPINFRA.modelos[0]] }
     const env = declarado([semNuance, GROQ])
-    expect(nomes(cascataDoPlano('traducao', getEntitlements('premium'), env).pernas)).toEqual(
-      nomes(cascataDoPlano('traducao', getEntitlements('free'), env).pernas),
+    expect(nomes(cascataDoPlano('traducao', getEntitlements('premium', 'atual'), env).pernas)).toEqual(
+      nomes(cascataDoPlano('traducao', getEntitlements('free', 'atual'), env).pernas),
     )
   })
 
@@ -151,10 +159,10 @@ describe('registro declarado: o modelo marcado para a nuance, com o mais barato 
       modelos: [DEEPINFRA.modelos[0], { id: 'openai/gpt-oss-120b', funcoes: ['traducao', 'tutor'], grande: true }],
     }
     const env = declarado([comGrande, GROQ])
-    expect(nomes(cascataDoPlano('traducao', getEntitlements('premium'), env).pernas)[0]).toBe(
+    expect(nomes(cascataDoPlano('traducao', getEntitlements('premium', 'atual'), env).pernas)[0]).toBe(
       'deepinfra:openai/gpt-oss-120b',
     )
-    expect(nomes(cascataDoPlano('traducao', getEntitlements('free'), env).pernas)).not.toContain(
+    expect(nomes(cascataDoPlano('traducao', getEntitlements('free', 'atual'), env).pernas)).not.toContain(
       'deepinfra:openai/gpt-oss-120b',
     )
   })
@@ -191,7 +199,7 @@ describe('legado: sem IA_PROVEDORES, a cascata de cada plano é a de antes', () 
   it('cada plano recebe exatamente as pernas que o largerModels dava', () => {
     for (const env of ambientes) {
       for (const p of [...PLANOS_DE_ASSINATURA, 'convidado' as const]) {
-        const e = getEntitlements(p)
+        const e = getEntitlements(p, 'atual')
         for (const funcao of ['traducao', 'tutor', 'corretor'] as const) {
           const antes = cascataDeNuvem({ modelosGrandes: e.largerModels, funcao }, env)
           expect(cascataDoPlano(funcao, e, env).pernas, JSON.stringify({ env, p, funcao })).toEqual(antes)
@@ -204,7 +212,7 @@ describe('legado: sem IA_PROVEDORES, a cascata de cada plano é a de antes', () 
      perde nada) — no legado, o modelo grande é dele; o Grátis fica no comum. */
   it('no legado, o Premium (largerModels) recebe o grande; o Grátis fica no modelo comum', () => {
     const env = ambientes[2] // com LLM_MODEL_GRANDE, sem reserva
-    expect(cascataDoPlano('traducao', getEntitlements('free'), env).pernas[0].model).toBe('modelo-de-todo-dia')
-    expect(cascataDoPlano('traducao', getEntitlements('premium'), env).pernas[0].model).toBe('modelo-caro')
+    expect(cascataDoPlano('traducao', getEntitlements('free', 'atual'), env).pernas[0].model).toBe('modelo-de-todo-dia')
+    expect(cascataDoPlano('traducao', getEntitlements('premium', 'atual'), env).pernas[0].model).toBe('modelo-caro')
   })
 })

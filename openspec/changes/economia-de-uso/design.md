@@ -170,14 +170,15 @@ coluna `garantia_de_legado` com a definição antiga congelada; ela SAIU (tarefa
 - Os planos v5 SUBSTITUEM os atuais quando `venda_planos_v5` ligar: os ids `essencial`, `plus` e `familia` passam à definição da D8 (preço e
   cotas). Com a flag desligada, a matriz é a de hoje, campo a campo.
 - Premium, Ao Vivo e Pro saem da venda (`encerradoPor`) e da tela; o `pro4` sai de `planosEmBreve`.
-- A troca é global: `definirMatrizV5` (em `planos.ts`) liga a matriz v5 a partir da flag, lida do banco no servidor e do cache no cliente.
-  A flag NÃO deve ter regra de porcentagem ou de plano (ela vale para todo mundo); o `docs/flags.md` registra isso.
+- ~~A troca é global (`definirMatrizV5`)~~ **Revisto em 28/11 (revisão de segurança):** a versão da matriz é decidida POR PEDIDO e
+  gravada; nada no servidor guarda uma matriz global. Ver "Regras da matriz por pedido" abaixo. A flag pode ter regras de `ids`,
+  `percentual` e `planos`.
 - Créditos comprados, cartões, histórico, Seeds e itens da loja nunca dependem do plano. Assinatura que termina volta ao Grátis sem perder nada disso.
 - Se um dia houver assinante antes do lançamento da v5, a decisão volta ao dono: a garantia precisaria ser reaberta.
 
 ## D10. Cobrança: um valor, um plano
 
-Sem assinantes legados, `valoresCobraveis` e `planoPeloPagamento` olham só a matriz ativa. Com a v5 ligada, o plano que a v5 encerra
+Sem assinantes legados, `valoresCobraveis` e `planoPeloPagamento` olham só a matriz da VERSÃO recebida (parâmetro obrigatório). Com a v5 ligada, o plano que a v5 encerra
 (Premium, Ao Vivo) NÃO tem valor cobrável, então não há colisão de R$ 19,90 nem de R$ 12,49: cada valor pertence a um plano.
 
 | Valor                                                               | Quem cobra        | Resolução                                                                                                                      |
@@ -187,6 +188,50 @@ Sem assinantes legados, `valoresCobraveis` e `planoPeloPagamento` olham só a ma
 
 O `tests/planos-matriz.test.ts` falha para qualquer colisão entre valores cobráveis da matriz v5 (a lista de colisões permitidas da v4,
 R$ 12,49, só vale com a v5 desligada). A assinatura de teste antiga e cancelada do dono não importa.
+
+## Regras da matriz por pedido e da autoridade da Família (revisão de segurança de 28/11/2026)
+
+A primeira versão ligava a matriz v5 para o PROCESSO inteiro pela coluna `habilitada` de `venda_planos_v5` (ignorando as regras da
+flag), deixava a matriz antiga quando o banco caía, decidia o webhook pela flag de agora, deixava a Família agir com a autoridade de
+quando a linha foi gravada e não aplicava o teto do menor no STT ao vivo. As regras que valem:
+
+1. **Nenhum estado global decide dinheiro, cota ou autorização.** `src/core/planos.ts` expõe `matrizDe(versao)`; `planoPeloPagamento`,
+   `valoresCobraveis`, `planosEmBreve`, `planoPagoMaisBarato` e `definicaoDoPlano` recebem a versão (`'atual' | 'v5'`) como parâmetro
+   obrigatório. O que é igual nas duas versões (rótulo, quem tem preço, as cotas fora de `sttSegundosMes`, `vozCaracteresMes` e
+   `nuvemPorNivelSegundosMes`) se lê sem versão (`rotuloDoPlano`, `ehPlanoPago`, `quotasQueNaoMudam`), e
+   `tests/planos-matriz-explicita.test.ts` falha se a v5 passar a diferir num desses campos.
+2. **Checkout, troca e teste:** a versão é a flag avaliada PARA O PEDIDO (`vendaDoPedido`/`testeDoPedido` em `server/routes/billing.ts`,
+   com `flagLigadaOuFalha`). A leitura que falha LANÇA: 503 `matriz_indisponivel`, nada vai ao Asaas, nada é gravado. A versão é
+   gravada junto da intenção (`subscriptions.matriz_da_cobranca`; `testes_premium.matriz`; PG 0069, só expand).
+3. **Webhook:** o valor pago é lido na versão GRAVADA no checkout, nunca na flag de agora (a flag nem é lida). Linha de antes da 0069
+   = `atual`. Versão ilegível = `nao-aplicado` (nada é concedido). Ao conceder, grava `matriz_do_plano`. Banco fora = 500 e o Asaas
+   reenvia (como antes).
+4. **Cotas:** `resolverPlano` devolve `matriz` (a do plano concedido: `matriz_do_plano` ou `testes_premium.matriz`; Grátis, convidado
+   e self-host são `atual`, que nesses planos é igual à v5). `getEntitlements`, `capSegundosParaPlano` e `capCaracteresDeVozParaPlano`
+   recebem essa versão.
+5. **Troca entre versões é recusada** (409 `troca_entre_matrizes`): o webhook leria o valor novo na versão antiga. Quem muda de matriz
+   assina de novo no fim do período.
+6. **Vitrine do navegador:** a única versão "guardada" é a da tela (`definirMatrizDaVitrine`, alimentada pelo cache de `GET /api/flags`,
+   que o servidor já avaliou para a conta). `PLAN_MATRIX` é só apresentação.
+7. **Autoridade da Família reconferida em cada ação** (`server/lib/familiaTeto.ts`): `responsavelVigente(resp, menor)` exige que o alvo
+   AINDA seja perfil protegido (idade não adulta ou não declarada) e que o vínculo aceito ATUAL dele (o mais recente) seja de `resp`.
+   `membroVigente` aplica isso à linha de `familia_membros` e APAGA a linha (com as contagens) de quem fez 18 anos ou teve o vínculo
+   trocado; o aceite de um vínculo novo tira o menor do grupo do responsável anterior na hora. `vinculosRepo.ehResponsavelDe` passou a
+   olhar só o vínculo aceito atual. Vale para teto, tirar do grupo, apagar a conta do menor, o relato do dia, o resumo e para o
+   `paraUsuario` da cobrança (assinar, comprar, trocar e o teste pelo responsável).
+8. **O teto do dia do menor vale em todo caminho de STT** (trechos, ao vivo e alívio), num contador do dia COMPARTILHADO pelos níveis
+   (`METRIC_STT_SEGUNDOS_DIA`, o mesmo que `nuvemHojeMin` do resumo lê). Teto 0 recusa sem contar; passar recusa `dia`; o estorno do
+   ao vivo devolve o dia. Fora da Família, nada muda (o ao vivo não toca o dia).
+9. **A flag que decide dinheiro é avaliada sem cabeçalho do cliente.** No modo estrito (`flagLigadaOuFalha`: checkout, troca, teste),
+   o contexto é só a conta e o plano dela, com a versão do servidor: instalação, idioma e versão do bundle (cabeçalhos que o cliente
+   escolhe) não entram, então uma regra de `idiomas`/`versaoMinima` não deixa quem paga escolher a matriz. Para venda, use regra
+   de `ids`, `percentual` ou `planos`.
+10. **O relato do dia só grava com a Família em vigor:** o menor ainda é do responsável e o responsável ainda tem o plano Família.
+    Plano cancelado ou vencido: nada é gravado, mas o grupo não é desfeito (pagamento atrasado não desfaz a Família).
+11. **Travas:** `tests/seguranca/matriz-explicita.test.ts` e a regra `audit/rules/ast-grep/matriz-explicita.yml` (AST: toda chamada passa a versão; o corpo dessas funções não lê `PLAN_MATRIX`
+    nem a vitrine; o servidor não importa `PLAN_MATRIX`, `definirMatrizDaVitrine`, `matrizDaVitrine` nem os ajudantes da tela; só o
+    cache de flags, o simulador e os testes mudam a vitrine), `tests/integration/matriz-por-pedido.test.ts` (achados 1 a 3) e
+    `tests/caracterizacao/familia.test.ts` (achados 4 e 5). Mudar uma destas regras é mudar esta seção primeiro.
 
 ## D11. Textos de UI (revisados pela skill `copy-br-etica`)
 

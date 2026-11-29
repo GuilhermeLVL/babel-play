@@ -9,11 +9,11 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { fraseDoPlanoV5, itensDaVitrine } from '../src/core/oQueOPlanoTem'
 import {
   definicaoDaV5,
-  definirMatrizV5,
+  definirMatrizDaVitrine,
   FLAG_VENDA_FAMILIA,
   FLAG_VENDA_PLANOS_V4,
   FLAG_VENDA_PLANOS_V5,
-  matrizV5Ativa,
+  matrizDaVitrine,
   nuvemPorNivelConfere,
   PLAN_MATRIX,
   planoDeEntrada,
@@ -26,7 +26,7 @@ import {
   valoresCobraveis,
 } from '../src/core/planos'
 
-afterEach(() => definirMatrizV5(false))
+afterEach(() => definirMatrizDaVitrine('atual'))
 
 const TODAS = () => true
 const HORA = 3600
@@ -80,9 +80,9 @@ describe('a tabela D8, campo a campo', () => {
   })
 })
 
-describe('a chave: desligada é a de hoje, ligada é a v5', () => {
+describe('a chave: desligada é a de hoje, ligada é a v5 (a vitrine do navegador)', () => {
   it('desligada, PLAN_MATRIX tem os preços de hoje', () => {
-    expect(matrizV5Ativa()).toBe(false)
+    expect(matrizDaVitrine()).toBe('atual')
     expect(PLAN_MATRIX.essencial.precoMensalBrl).toBe(9.9)
     expect(PLAN_MATRIX.plus.precoMensalBrl).toBe(14.9)
     expect(PLAN_MATRIX.familia.precoMensalBrl).toBe(24.9)
@@ -90,11 +90,11 @@ describe('a chave: desligada é a de hoje, ligada é a v5', () => {
 
   it('ligada, PLAN_MATRIX responde pela v5, com as mesmas chaves', () => {
     const chaves = Object.keys(PLAN_MATRIX)
-    definirMatrizV5(true)
+    definirMatrizDaVitrine('v5')
     expect(Object.keys(PLAN_MATRIX)).toEqual(chaves)
     expect(PLAN_MATRIX.essencial.precoMensalBrl).toBe(11.9)
     expect(PLAN_MATRIX.plus.quotas.sttSegundosMes).toBe(75_600)
-    definirMatrizV5(false)
+    definirMatrizDaVitrine('atual')
     expect(PLAN_MATRIX.plus.precoMensalBrl).toBe(14.9)
   })
 
@@ -111,11 +111,10 @@ describe('a chave: desligada é a de hoje, ligada é a v5', () => {
   })
 
   it('o Pro sai de planosEmBreve e a Família fica "em breve" até a venda_familia', () => {
-    definirMatrizV5(true)
     const aVenda = planosAVenda((c) => c === FLAG_VENDA_PLANOS_V5)
-    expect(planosEmBreve(aVenda)).toEqual(['familia'])
-    expect(planosEmBreve(aVenda)).not.toContain('pro4')
-    expect(planosEmBreve(planosAVenda(TODAS))).toEqual([])
+    expect(planosEmBreve(aVenda, 'v5')).toEqual(['familia'])
+    expect(planosEmBreve(aVenda, 'v5')).not.toContain('pro4')
+    expect(planosEmBreve(planosAVenda(TODAS), 'v5')).toEqual([])
   })
 
   it('o teste e a entrada apontam para o Plus', () => {
@@ -128,11 +127,10 @@ describe('a chave: desligada é a de hoje, ligada é a v5', () => {
 describe('um valor, um plano (2.3)', () => {
   const valores = () =>
     PLANOS_DE_ASSINATURA.flatMap((p) =>
-      valoresCobraveis(p).map((v) => ({ ...v, chave: `${v.parcelas}x ${v.valor.toFixed(2)}` })),
+      valoresCobraveis(p, 'v5').map((v) => ({ ...v, chave: `${v.parcelas}x ${v.valor.toFixed(2)}` })),
     )
 
   it('com a v5, nenhum valor cobrável pertence a dois planos', () => {
-    definirMatrizV5(true)
     const vistos = new Map<string, string>()
     for (const v of valores()) {
       const dono = vistos.get(v.chave)
@@ -142,28 +140,26 @@ describe('um valor, um plano (2.3)', () => {
   })
 
   it('os planos que a v5 encerra não têm valor cobrável', () => {
-    definirMatrizV5(true)
-    for (const p of ['premium', 'aovivo', 'pro4'] as const) expect(valoresCobraveis(p), p).toEqual([])
-    expect(valoresCobraveis('plus').map((v) => v.valor)).toEqual([19.9, 189, 15.75, 15.75])
+    for (const p of ['premium', 'aovivo', 'pro4'] as const) expect(valoresCobraveis(p, 'v5'), p).toEqual([])
+    expect(valoresCobraveis('plus', 'v5').map((v) => v.valor)).toEqual([19.9, 189, 15.75, 15.75])
   })
 
   it('R$ 19,90 é o Plus, mesmo com a intenção do Premium; os demais valores v5 também', () => {
-    definirMatrizV5(true)
-    expect(planoPeloPagamento(19.9, { preferido: 'premium' })).toEqual({ plano: 'plus', ciclo: 'mensal' })
-    expect(planoPeloPagamento(11.9)).toEqual({ plano: 'essencial', ciclo: 'mensal' })
-    expect(planoPeloPagamento(29.9)).toEqual({ plano: 'familia', ciclo: 'mensal' })
-    expect(planoPeloPagamento(99.9)).toEqual({ plano: 'essencial', ciclo: 'anual' })
-    expect(planoPeloPagamento(189)).toEqual({ plano: 'plus', ciclo: 'anual' })
-    expect(planoPeloPagamento(279)).toEqual({ plano: 'familia', ciclo: 'anual' })
-    expect(planoPeloPagamento(15.75, { parcelas: 12 })).toEqual({ plano: 'plus', ciclo: 'anual' })
-    expect(planoPeloPagamento(23.25, { parcelas: 12 })).toEqual({ plano: 'familia', ciclo: 'anual' })
+    expect(planoPeloPagamento(19.9, 'v5', { preferido: 'premium' })).toEqual({ plano: 'plus', ciclo: 'mensal' })
+    expect(planoPeloPagamento(11.9, 'v5')).toEqual({ plano: 'essencial', ciclo: 'mensal' })
+    expect(planoPeloPagamento(29.9, 'v5')).toEqual({ plano: 'familia', ciclo: 'mensal' })
+    expect(planoPeloPagamento(99.9, 'v5')).toEqual({ plano: 'essencial', ciclo: 'anual' })
+    expect(planoPeloPagamento(189, 'v5')).toEqual({ plano: 'plus', ciclo: 'anual' })
+    expect(planoPeloPagamento(279, 'v5')).toEqual({ plano: 'familia', ciclo: 'anual' })
+    expect(planoPeloPagamento(15.75, 'v5', { parcelas: 12 })).toEqual({ plano: 'plus', ciclo: 'anual' })
+    expect(planoPeloPagamento(23.25, 'v5', { parcelas: 12 })).toEqual({ plano: 'familia', ciclo: 'anual' })
     // O valor de hoje do Plus (14,90) e do Essencial (9,90) já não paga nada.
-    expect(planoPeloPagamento(14.9)).toBeNull()
-    expect(planoPeloPagamento(9.9)).toBeNull()
+    expect(planoPeloPagamento(14.9, 'v5')).toBeNull()
+    expect(planoPeloPagamento(9.9, 'v5')).toBeNull()
   })
 
   it('desligada a v5, o R$ 19,90 é do Premium como hoje', () => {
-    expect(planoPeloPagamento(19.9)).toEqual({ plano: 'premium', ciclo: 'mensal' })
+    expect(planoPeloPagamento(19.9, 'atual')).toEqual({ plano: 'premium', ciclo: 'mensal' })
   })
 })
 
@@ -201,7 +197,7 @@ describe('a frase do plano segue as flags (2.4)', () => {
   })
 
   it('a vitrine do Plus v5 só lista os créditos com a flag dos créditos', () => {
-    definirMatrizV5(true)
+    definirMatrizDaVitrine('v5')
     const f = { iaDeEstudo: true, vozNatural: true, comAnuncios: true }
     expect(itensDaVitrine('plus', f).map((i) => i.tema)).not.toContain('creditos')
     expect(itensDaVitrine('plus', { ...f, creditosDeUso: true }).map((i) => i.tema)).toContain('creditos')

@@ -38,14 +38,12 @@ import {
   PLANOS_DA_FLAG,
   type RegrasDaFlag,
 } from '../../src/core/flags'
-import { FLAG_VENDA_PLANOS_V5 } from '../../src/core/planos'
 import { flagsRepo, type LinhaDeFlag } from '../db/repositories/flags'
 import { estadoDaAbertura } from './abertura'
 import { authRequired } from './auth'
 import { asUserId, donoLocal } from './authContext'
 import { getPlanForUser } from './entitlements'
 import { log } from './logger'
-import { aplicarMatrizDePlanos, esquecerMatrizDePlanos } from './matrizDePlanos'
 import { FORMATO_DE_IDIOMA, ofertasSchema } from './ofertas'
 import { ehWorker } from './runtime'
 import { versaoDoApp } from './versao'
@@ -153,8 +151,6 @@ export async function definicoesDasFlags(agora = Date.now()): Promise<DefinicaoD
     flagsRepo.listar().then((linhas) => {
       const defs = linhas.map(definicaoDaLinha)
       cache = { em: Date.now(), defs }
-      /* A matriz de planos segue a flag `venda_planos_v5` (`matrizDePlanos.ts`). */
-      aplicarMatrizDePlanos(defs.some((d) => d.chave === FLAG_VENDA_PLANOS_V5 && d.habilitada))
       return defs
     })
   if (ehWorker()) return carregar()
@@ -168,7 +164,6 @@ export async function definicoesDasFlags(agora = Date.now()): Promise<DefinicaoD
 /** Esquece o cache — a próxima leitura vai ao banco. Chamado em toda escrita. */
 export function invalidarCacheDeFlags(): void {
   cache = null
-  esquecerMatrizDePlanos()
 }
 
 // ───────────────────────────── contexto e avaliação ─────────────────────────────
@@ -176,12 +171,13 @@ export function invalidarCacheDeFlags(): void {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 /** O plano no vocabulário das flags. Sem conta = `convidado`. */
-async function planoDoContexto(userId: string | undefined): Promise<PlanoDaFlag> {
+async function planoDoContexto(userId: string | undefined, estrito = false): Promise<PlanoDaFlag> {
   if (!authRequired()) return 'selfhost'
   if (!userId) return 'convidado'
   try {
     return await getPlanForUser(asUserId(userId))
-  } catch {
+  } catch (err) {
+    if (estrito) throw err // quem decide dinheiro pela flag não avalia regra de plano com um plano inventado
     return 'free' // o banco falhou: o plano mais comum, nunca um pago
   }
 }
@@ -190,13 +186,28 @@ async function planoDoContexto(userId: string | undefined): Promise<PlanoDaFlag>
  * O contexto de avaliação de um request. `userId` explícito vence o do request (a rota pública
  * resolve o token por conta própria, porque roda antes do `authMiddleware`).
  */
-export async function contextoDoRequest(req: Request, userId?: string | null): Promise<ContextoDaFlag> {
+export async function contextoDoRequest(
+  req: Request,
+  userId?: string | null,
+  estrito = false,
+): Promise<ContextoDaFlag> {
   const quem = userId ?? req.userId ?? (authRequired() ? undefined : donoLocal())
   const instalacao = req.header(CABECALHO_DA_INSTALACAO)?.trim()
   const idioma = req.header(CABECALHO_DO_IDIOMA)?.trim()
   const versao = req.header(CABECALHO_DA_VERSAO_DO_CLIENTE)?.trim()
+  /* ESTRITO (decide dinheiro: a versão da matriz e a venda no checkout): instalação, idioma e versão vêm de cabeçalhos que o
+     cliente escolhe, então não entram — a regra por `idiomas`/`versaoMinima`/instalação não deixa quem paga escolher a
+     matriz ou reabrir um plano encerrado (revisão de 28/11/2026). Vale a conta e o plano dela; a versão é a do servidor. */
+  if (estrito)
+    return {
+      plano: await planoDoContexto(quem ?? undefined, true),
+      userId: quem ?? null,
+      instalacao: null,
+      idioma: null,
+      versao: versaoDoApp(),
+    }
   return {
-    plano: await planoDoContexto(quem ?? undefined),
+    plano: await planoDoContexto(quem ?? undefined, estrito),
     userId: quem ?? null,
     instalacao: instalacao && UUID.test(instalacao) ? instalacao.toLowerCase() : null,
     idioma: idioma && FORMATO_DE_IDIOMA.test(idioma) ? idioma : null,
@@ -245,18 +256,30 @@ export async function avaliarParaContexto(ctx: ContextoDaFlag): Promise<FlagsAva
  */
 export async function flagLigada(req: Request, chave: string): Promise<boolean> {
   try {
-    if (flagsLigadasNoDev().has(chave)) {
-      const trava = TRAVAS[chave]
-      return trava ? trava() : true
-    }
-    const def = (await definicoesDasFlags()).find((d) => d.chave === chave)
-    if (!def) return false
-    if (!avaliarFlag(def, await contextoDoRequest(req))) return false
-    const trava = TRAVAS[chave]
-    return trava ? trava() : true
+    return await avaliarUmaFlag(req, chave, false)
   } catch {
     return false
   }
+}
+
+/**
+ * A MESMA AVALIAÇÃO, mas a falha de leitura SOBE em vez de virar "desligada". Para quem decide DINHEIRO pela flag (a versão da
+ * matriz no checkout, `matrizDePlanos.ts`): ali "desligada por erro" venderia o preço errado, e o certo é não vender (503).
+ */
+export function flagLigadaOuFalha(req: Request, chave: string): Promise<boolean> {
+  return avaliarUmaFlag(req, chave, true)
+}
+
+async function avaliarUmaFlag(req: Request, chave: string, estrito: boolean): Promise<boolean> {
+  if (flagsLigadasNoDev().has(chave)) {
+    const trava = TRAVAS[chave]
+    return trava ? trava() : true
+  }
+  const def = (await definicoesDasFlags()).find((d) => d.chave === chave)
+  if (!def) return false
+  if (!avaliarFlag(def, await contextoDoRequest(req, undefined, estrito))) return false
+  const trava = TRAVAS[chave]
+  return trava ? trava() : true
 }
 
 // ───────────────────────────── escrita (admin / CLI) ─────────────────────────────

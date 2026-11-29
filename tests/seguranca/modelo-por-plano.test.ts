@@ -97,7 +97,7 @@ describe('a matriz de planos, que é quem alimenta a decisão', () => {
   /* Matriz v3: o Ao Vivo contém o Premium, então também tem; o Essencial (R$ 9,90) NÃO — além dos
      modelos locais maiores, `largerModels` liga o `LLM_MODEL_GRANDE`, que é custo de nuvem. */
   it('os planos que prometem largerModels são os do Premium para cima (e os v4), e só eles', () => {
-    const comModeloGrande = Object.keys(PLAN_MATRIX).filter((p) => getEntitlements(p as never).largerModels)
+    const comModeloGrande = Object.keys(PLAN_MATRIX).filter((p) => getEntitlements(p as never, 'atual').largerModels)
     expect(comModeloGrande.sort()).toEqual(['aovivo', 'familia', 'plus', 'premium', 'pro4', 'selfhost'])
   })
 
@@ -105,7 +105,7 @@ describe('a matriz de planos, que é quem alimenta a decisão', () => {
     // Um plano que pudesse escolher o modelo caro sem poder usar a nuvem gerenciada seria uma
     // combinação sem sentido — e a que abriria a porta se alguém editasse a matriz sem pensar.
     for (const plano of Object.keys(PLAN_MATRIX)) {
-      const e = getEntitlements(plano as never)
+      const e = getEntitlements(plano as never, 'atual')
       if (e.largerModels) expect(e.managedCloudLlm, plano).toBe(true)
     }
   })

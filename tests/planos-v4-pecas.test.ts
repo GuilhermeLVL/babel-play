@@ -31,9 +31,19 @@ describe('planoDeEntrada e planosEmBreve', () => {
   })
 
   it('a Família e o Pro ficam "em breve" com a v4; sem a v4 (ou com a Família aberta) a lista muda', () => {
-    expect(planosEmBreve(planosAVenda(v4))).toEqual(['familia', 'pro4'])
-    expect(planosEmBreve(planosAVenda(() => false))).toEqual([])
-    expect(planosEmBreve(planosAVenda((c) => v4(c) || c === FLAG_VENDA_FAMILIA))).toEqual(['pro4'])
+    expect(planosEmBreve(planosAVenda(v4), 'atual')).toEqual(['familia', 'pro4'])
+    expect(
+      planosEmBreve(
+        planosAVenda(() => false),
+        'atual',
+      ),
+    ).toEqual([])
+    expect(
+      planosEmBreve(
+        planosAVenda((c) => v4(c) || c === FLAG_VENDA_FAMILIA),
+        'atual',
+      ),
+    ).toEqual(['pro4'])
   })
 })
 

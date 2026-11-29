@@ -809,6 +809,12 @@ export const subscriptions = pgTable(
        assina o anual por boleto e paga com juros teria o valor lido contra o preço do mês. Nulo = linha de antes
        da 0019 (vale `ciclo`).*/
     cicloDaCobranca: text('ciclo_da_cobranca'),
+    /* A VERSÃO DA MATRIZ (migração 0069; revisão de segurança da economia de uso): `atual` | `v5`.
+       `matrizDaCobranca`: a versão vigente PARA ESTE PEDIDO no `/assinar`, gravada junto do `planoDaCobranca` — é por ela que o
+       webhook lê o valor pago (nunca pela flag de agora). `matrizDoPlano`: a versão do plano CONCEDIDO, gravada pelo webhook
+       quando o pagamento concede — é por ela que as cotas são lidas. Nulo = linha de antes da 0069 (vale `atual`). */
+    matrizDaCobranca: text('matriz_da_cobranca'),
+    matrizDoPlano: text('matriz_do_plano'),
   },
   (t) => [unique('uq_subscriptions_user').on(t.userId)],
 )
@@ -1302,6 +1308,8 @@ export const testesPremium = pgTable('testes_premium', {
      começou no Premium segue nele até o fim, mesmo com a v4 ligada depois. Nulo = teste de antes da 0008
      (Premium). */
   plano: text('plano'),
+  /* A VERSÃO DA MATRIZ do plano do teste (migração 0069), gravada no início com o plano. Nulo = `atual`. */
+  matriz: text('matriz'),
 })
 
 /**

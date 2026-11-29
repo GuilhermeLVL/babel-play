@@ -14,15 +14,16 @@ import {
   definicaoDoPlano,
   ehPlanoPago,
   type EntitlementsDoPlano,
+  lerVersaoDaMatriz,
   normalizarPlano,
   type PlanoEfetivo,
+  type VersaoDaMatriz,
 } from '../../src/core/planos'
 import { type Subscription, subscriptionsRepo } from '../db/repositories/subscriptions'
 import { authRequired } from './auth'
 import type { UserId } from './authContext'
 import { ehConvidadoNoContexto, memoDoRequest } from './contextoDeConvidado'
 import { log } from './logger'
-import { garantirMatrizDePlanos } from './matrizDePlanos'
 import { planoDoTesteGravado, testeAtivoDe } from './testePremium'
 
 /* O shape é o da MATRIZ, mais o plano: um entitlement novo (`traducaoNuance`, `vozNatural` na matriz
@@ -68,19 +69,31 @@ function subConcede(sub: Subscription): boolean {
 export interface PlanoResolvido {
   plano: PlanoEfetivo
   teste: { terminaEm: number } | null
+  /**
+   * A VERSÃO DA MATRIZ do plano concedido (revisão de segurança de 28/11/2026): a gravada pelo webhook na assinatura
+   * (`matriz_do_plano`) ou no início do teste (`testes_premium.matriz`). Nunca a flag de agora: as cotas de quem pagou na v5
+   * são as da v5, e as de quem pagou na atual são as da atual, qualquer que seja a regra da flag hoje.
+   */
+  matriz: VersaoDaMatriz
+}
+
+/** A versão gravada, com o desconhecido (linha editada à mão) lido como `atual` — e com rastro. */
+function matrizDaLinha(v: string | null | undefined): VersaoDaMatriz {
+  const versao = lerVersaoDaMatriz(v)
+  if (versao) return versao
+  log('warn', { event: 'matriz_desconhecida', error: String(v).slice(0, 40) })
+  return 'atual'
 }
 
 /** O plano EFETIVO do usuário, resolvido no servidor, com a origem do Premium de teste. */
 export async function resolverPlano(userId: UserId): Promise<PlanoResolvido> {
-  /* A matriz de planos segue a flag `venda_planos_v5`: lida (cache de 30 s) antes de qualquer cota. */
-  await garantirMatrizDePlanos()
   // 0) Self-host/local (AUTH_REQUIRED desligada): a IA gerenciada usa a chave do PRÓPRIO usuário
   //    (o GROQ_API_KEY do .env dele) — não há custo nosso, nada a gatear. Sempre 'selfhost'.
-  if (!authRequired()) return { plano: 'selfhost', teste: null }
+  if (!authRequired()) return { plano: 'selfhost', teste: null, matriz: 'atual' }
 
   // 0b) Fase 7 — usuário ANÔNIMO do Supabase (JWT com `is_anonymous`): `convidado`, antes de olhar
   //     assinatura (anônimo não assina: o billing responde `exige_conta`). Ver `contextoDeConvidado.ts`.
-  if (ehConvidadoNoContexto(userId)) return { plano: 'convidado', teste: null }
+  if (ehConvidadoNoContexto(userId)) return { plano: 'convidado', teste: null, matriz: 'atual' }
 
   // 1) Assinatura é a fonte autoritativa do plano PAGO em modo público: concede o plano dela, ou
   //    nada se não concede mais. Lida UMA vez por request (`memoDoRequest`): várias camadas do
@@ -91,7 +104,8 @@ export async function resolverPlano(userId: UserId): Promise<PlanoResolvido> {
        migração 0041 não reescreveu — ou que um processo velho gravou durante o deploy — é
        `premium`, e o assinante antigo não perde o acesso por causa de um nome. */
     const plano = normalizarPlano(sub.plan)
-    if (subConcede(sub) && plano && plano !== 'free') return { plano, teste: null }
+    if (subConcede(sub) && plano && plano !== 'free')
+      return { plano, teste: null, matriz: matrizDaLinha(sub.matrizDoPlano) }
     /* Plano fora da matriz degrada para `free` — o seguro — mas agora DEIXA RASTRO. Antes a
        degradação era silenciosa: uma linha corrompida no banco viraria "usuário free" sem que
        ninguém jamais soubesse o porquê. */
@@ -103,12 +117,17 @@ export async function resolverPlano(userId: UserId): Promise<PlanoResolvido> {
   //    (`planoDoTesteGravado`: Plus com a v4, Premium antes dela). Vem DEPOIS da assinatura: quem assina
   //    durante o teste passa a ter o plano pago na mesma hora.
   const teste = await memoDoRequest(userId, 'teste_premium', () => testeAtivoDe(userId))
-  if (teste) return { plano: planoDoTesteGravado(teste), teste: { terminaEm: teste.terminaEm } }
+  if (teste)
+    return {
+      plano: planoDoTesteGravado(teste),
+      teste: { terminaEm: teste.terminaEm },
+      matriz: matrizDaLinha(teste.matriz),
+    }
 
   // 3) Público sem assinatura nem teste → free. NÃO honramos settings.ui.plan: é gravável pelo
   //    cliente (PUT /api/settings) e concedê-lo seria escalada de privilégio/gasto (OWASP A01). Para
   //    conceder 'premium' sem billing, use a rota admin (semeia subscriptions).
-  return { plano: 'free', teste: null }
+  return { plano: 'free', teste: null, matriz: 'atual' }
 }
 
 /**
@@ -140,8 +159,8 @@ export async function getPlanForUser(userId: UserId): Promise<PlanoEfetivo> {
  * declara cada entitlement na matriz — um booleano único não consegue expressar, por exemplo, a
  * nuvem do convidado sem a Tradução Nuance do Premium.
  */
-export function getEntitlements(plan: PlanoEfetivo): Entitlements {
-  const def = definicaoDoPlano(plan)
+export function getEntitlements(plan: PlanoEfetivo, matriz: VersaoDaMatriz): Entitlements {
+  const def = definicaoDoPlano(plan, matriz)
   return { plan, ...def.entitlements }
 }
 
@@ -152,7 +171,8 @@ type CapacidadeSimOuNao = {
 
 /** Os entitlements EFETIVOS do usuário (plano resolvido no servidor). */
 export async function getEntitlementsForUser(userId: UserId): Promise<Entitlements> {
-  return getEntitlements(await getPlanForUser(userId))
+  const r = await resolverPlano(userId)
+  return getEntitlements(r.plano, r.matriz)
 }
 
 /**

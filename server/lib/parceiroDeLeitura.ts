@@ -10,7 +10,7 @@
  * FALHA FECHADA: contador que não responde lança `ContadorIndisponivel` (o núcleo responde 503); o estorno é
  * best-effort (só loga) — falhar nele erra a favor do dono.
  */
-import { definicaoDoPlano, type PlanoEfetivo } from '../../src/core/planos'
+import { type PlanoEfetivo, quotasQueNaoMudam } from '../../src/core/planos'
 import { usageCountersRepo } from '../db/repositories/usageCounters'
 import type { UserId } from './authContext'
 import { log } from './logger'
@@ -26,7 +26,7 @@ export { METRIC_PARCEIRO_DIA, METRIC_PARCEIRO_TOKENS_MES }
 
 /** O plano tem o parceiro? (`0` = não; `null` = sem teto.) Não conta nada. */
 export function temParceiro(plano: PlanoEfetivo): boolean {
-  const teto = definicaoDoPlano(plano).quotas.parceiroDia
+  const teto = quotasQueNaoMudam(plano).parceiroDia
   return teto === null || teto > 0
 }
 
@@ -49,7 +49,7 @@ export async function reservarUsoDoParceiro(
   userId: UserId,
   plano: PlanoEfetivo,
 ): Promise<ResultadoDaReservaDoParceiro> {
-  const teto = definicaoDoPlano(plano).quotas.parceiroDia
+  const teto = quotasQueNaoMudam(plano).parceiroDia
   if (teto === null) return { ok: true, restanteHoje: null, janela: null }
   if (!(teto > 0)) return { ok: false, motivo: 'sem_plano' }
   try {
@@ -65,7 +65,7 @@ export async function reservarUsoDoParceiro(
 
 /** Quanto sobra hoje, sem reservar (a resposta do cache diz isto). `null` = sem teto. */
 export async function restanteDoParceiroHoje(userId: UserId, plano: PlanoEfetivo): Promise<number | null> {
-  const teto = definicaoDoPlano(plano).quotas.parceiroDia
+  const teto = quotasQueNaoMudam(plano).parceiroDia
   if (teto === null) return null
   try {
     return Math.max(0, teto - (await usageCountersRepo.get(userId, METRIC_PARCEIRO_DIA, await janelaDoDia(userId))))
@@ -96,7 +96,7 @@ export async function reservarTokensDoParceiro(
   plano: PlanoEfetivo,
   estimativa: number,
 ): Promise<ReservaDeTokensDoParceiro | null> {
-  const teto = definicaoDoPlano(plano).quotas.parceiroTokensMes
+  const teto = quotasQueNaoMudam(plano).parceiroTokensMes
   if (teto === null) return { janela: null, reservados: 0 }
   if (!(teto > 0)) return null
   try {

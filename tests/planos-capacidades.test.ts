@@ -87,7 +87,7 @@ describe('o Grátis, o convidado e o self-host', () => {
 describe('o servidor e o cliente recebem os campos', () => {
   it('os entitlements do servidor trazem as capacidades novas', () => {
     for (const p of PLANOS_DE_ASSINATURA) {
-      const e = getEntitlements(p)
+      const e = getEntitlements(p, 'atual')
       expect(e).toMatchObject({
         semAnuncios: PLAN_MATRIX[p].entitlements.semAnuncios,
         sttAoVivo: PLAN_MATRIX[p].entitlements.sttAoVivo,

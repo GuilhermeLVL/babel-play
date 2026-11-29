@@ -63,9 +63,9 @@ describe('o entitlement na matriz', () => {
   })
 
   it('o servidor o devolve junto com os outros (sai da matriz)', () => {
-    expect(getEntitlements('free').traducaoNuance).toBe(false)
-    expect(getEntitlements('selfhost').traducaoNuance).toBe(true)
-    expect(getEntitlements('convidado').traducaoNuance).toBe(false)
+    expect(getEntitlements('free', 'atual').traducaoNuance).toBe(false)
+    expect(getEntitlements('selfhost', 'atual').traducaoNuance).toBe(true)
+    expect(getEntitlements('convidado', 'atual').traducaoNuance).toBe(false)
   })
 
   it('quem tem a nuance tem a nuvem gerenciada: nuance sem managedCloudLlm não teria por onde chegar', () => {

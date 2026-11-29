@@ -15,7 +15,8 @@ let subs: any
 let ent: any
 let idades: any
 let flags: typeof import('../../server/lib/flags')
-let matriz: typeof import('../../server/lib/matrizDePlanos')
+/** A versão que o `/assinar` gravaria agora (a flag avaliada para o pedido): o webhook lê o valor por ELA. */
+let matrizDoCheckout: 'atual' | 'v5' = 'atual'
 
 const SEGREDO = 'segredo-webhook-por-plano'
 const PROXIMA = '2026-11-12'
@@ -112,6 +113,7 @@ async function checkoutIniciado(id: string, plano: PlanoPago, patch: Record<stri
     ciclo: 'mensal',
     providerCustomerId: `cus_${id}`,
     providerSubscriptionId: `sub_${id}`,
+    matrizDaCobranca: matrizDoCheckout,
     ...patch,
   })
 }
@@ -130,7 +132,6 @@ beforeAll(async () => {
   ;({ subscriptionsRepo: subs } = (await h.load('../../server/db/repositories/subscriptions')) as any)
   ;({ idadesRepo: idades } = (await h.load('../../server/db/repositories/idades')) as any)
   flags = (await h.load('../../server/lib/flags')) as typeof flags
-  matriz = (await h.load('../../server/lib/matrizDePlanos')) as typeof matriz
   ent = await h.load('../../server/lib/entitlements')
 })
 afterAll(async () => {
@@ -143,12 +144,13 @@ afterAll(async () => {
 afterEach(async () => {
   vi.restoreAllMocks()
   await ligar(FLAG_VENDA_PLANOS_V5, false)
-  await matriz.garantirMatrizDePlanos()
+  matrizDoCheckout = 'atual'
 })
 
+/* A flag ligada E o checkout feito nela (`matriz_da_cobranca`): é a versão gravada que o webhook usa, não a flag. */
 async function comAV5(ligada: boolean) {
   await ligar(FLAG_VENDA_PLANOS_V5, ligada)
-  await matriz.garantirMatrizDePlanos()
+  matrizDoCheckout = ligada ? 'v5' : 'atual'
 }
 
 describe('a cobrança com a v5 ligada', () => {

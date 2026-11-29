@@ -12,7 +12,7 @@
  */
 import {
   AMOSTRA_DE_IA,
-  definirMatrizV5,
+  definirMatrizDaVitrine,
   FRANQUIA_DE_ALIVIO,
   FRANQUIA_DO_TESTE,
   PLAN_MATRIX,
@@ -39,7 +39,8 @@ const arg = (nome: string, padrao: number): number => {
 
 /* `--v5`: as cotas da matriz v5 (`venda_planos_v5` ligada; openspec `economia-de-uso`). Essencial, Plus e Família novos; o Premium sai da base. */
 const v5 = process.argv.includes('--v5');
-if (v5) definirMatrizV5(true);
+/* Script de linha de comando (um processo, uma simulação): a vitrine escolhe a versão que `PLAN_MATRIX` lê aqui. */
+if (v5) definirMatrizDaVitrine('v5');
 const usuarios = arg('usuarios', 1000);
 const essencial = arg('essencial', 50);
 const premium = arg('premium', v5 ? 0 : 30);

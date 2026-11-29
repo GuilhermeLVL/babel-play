@@ -35,7 +35,7 @@ vi.mock('../../server/lib/entitlements', async (original) => {
   return {
     ...real,
     getEntitlements: (plano: Parameters<typeof real.getEntitlements>[0]) => {
-      const e = real.getEntitlements(plano)
+      const e = real.getEntitlements(plano, 'atual')
       return forja.semNuance ? { ...e, traducaoNuance: false } : e
     },
   }
@@ -153,7 +153,7 @@ describe('quem não tem traducaoNuance é rebaixado para a rápida', () => {
     for (const plano of ['free', 'convidado'] as const) {
       for (const pedido of [undefined, 'rapida', 'nuance', 'polimento'] as const) {
         expect(
-          nivelDaTraducaoPedida(pedido, getEntitlements(plano), { NUANCE_AO_VIVO: '1' }),
+          nivelDaTraducaoPedida(pedido, getEntitlements(plano, 'atual'), { NUANCE_AO_VIVO: '1' }),
           `${plano}/${pedido}`,
         ).toBe('rapida')
       }

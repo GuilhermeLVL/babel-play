@@ -14,7 +14,6 @@ import {
   definicaoDoPlano,
   ehPlanoPago,
   type EntitlementsDoPlano,
-  FLAG_VENDA_FAMILIA,
   lerVersaoDaMatriz,
   normalizarPlano,
   PLANO_FAMILIA,
@@ -27,7 +26,6 @@ import { authRequired } from './auth'
 import type { UserId } from './authContext'
 import { ehConvidadoNoContexto, memoDoRequest } from './contextoDeConvidado'
 import { membroVigente } from './familiaTeto'
-import { flagLigadaParaContaOuFalha } from './flags'
 import { log } from './logger'
 import { planoDoTesteGravado, testeAtivoDe } from './testePremium'
 
@@ -126,10 +124,22 @@ async function poolDe(
   })
 }
 
+/**
+ * QUEM AVALIA a flag `venda_familia` para uma conta. `flags.ts` importa ESTE módulo (o plano do contexto da flag), então a
+ * avaliação chega por registro, feito pelo próprio `flags.ts` ao ser carregado (`registrarVendaDaFamilia`), e não por import
+ * (seria um ciclo). Sem registro, ninguém herda: o padrão é o lado seguro.
+ */
+let avaliarVendaDaFamilia: (userId: UserId) => Promise<boolean> = async () => false
+
+/** Registra quem avalia `venda_familia` para uma conta (modo estrito, a falha SOBE). Só `flags.ts` chama. */
+export function registrarVendaDaFamilia(avaliar: (userId: UserId) => Promise<boolean>): void {
+  avaliarVendaDaFamilia = avaliar
+}
+
 /** A flag `venda_familia` avaliada para a conta do RESPONSÁVEL (não a do request), no modo estrito; erro = desligada. */
 async function vendaDaFamiliaLigadaPara(responsavel: UserId): Promise<boolean> {
   try {
-    return await flagLigadaParaContaOuFalha(responsavel, FLAG_VENDA_FAMILIA)
+    return await avaliarVendaDaFamilia(responsavel)
   } catch (err) {
     log('warn', { event: 'familia_flag_indisponivel', error: String((err as Error)?.message ?? err).slice(0, 120) })
     return false

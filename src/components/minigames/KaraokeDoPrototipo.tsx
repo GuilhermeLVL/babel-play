@@ -3,14 +3,20 @@ import { conferirDitado, scorePronunciation, scoreRound } from '@core';
 import { Gauge, Mic, Play, SkipForward } from 'lucide-react';
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 
+import { MB_DO_MOTOR_LOCAL, motorDaSombra, motorEhLocal } from '../../core/fala/motorDaSombra';
 import { palavrasDaFrase } from '../../core/minigames/palavrasDaFrase';
+import { FLAG_SOMBRA_LOCAL } from '../../core/planos';
 import { celebrar } from '../../lib/comemoracao';
+import { rapidoDoMicPermitido } from '../../lib/consentimentoDeNuvem';
 import { perfilDoDispositivo } from '../../lib/dispositivo/perfil';
 import { recursosDoAparelho } from '../../lib/dispositivo/recursos';
 import { noHeadset } from '../../lib/dispositivo/telaNovaDoQuest';
+import { aceitouBaixar, guardarAceite } from '../../lib/fala/consentimentoDaSombra';
+import type { OuvirUmaFrase } from '../../lib/fala/ouvirFraseNoAparelho';
 import { criarFalante } from '../../lib/falante';
+import { useFlag } from '../../lib/flags';
 import { t } from '../../lib/i18n';
-import { speechErrorMessage } from '../../lib/mediaErrors';
+import { micErrorMessage, speechErrorMessage } from '../../lib/mediaErrors';
 import { sentir } from '../../lib/polimento/sentidos';
 import { toast } from '../Toast';
 import { useRodada } from './casca/CascaDaRodada';
@@ -117,9 +123,34 @@ export default function KaraokeDoPrototipo({ falas, audioUrl, onFinish }: Props)
   const haVoz = useVozNoJogo(fala?.lang);
   const temSom = !!audioUrl || haVoz;
   const falante = useMemo(() => criarFalante(audioRef, audioUrl), [audioUrl]);
-  /* A pergunta é ao RECURSO: o headset não reconhece fala, e há navegador de computador que também não. */
-  const semNota = useMemo(
-    () => !recursosDoAparelho(perfilDoDispositivo()).reconhecimentoDoNavegador || !classeDoReconhecimento(),
+  /* QUEM OUVE (openspec `sombra-sem-web-speech` 4.1): a mesma `motorDaSombra` da sombra. O Web Speech só roda onde o
+     navegador o tem E `rapidoDoMicPermitido()` (no Chrome ele manda o áudio ao fabricante: perfil protegido sem o
+     responsável nunca o usa). Sem ele, com a flag `sombra_local`, a fala é transcrita NO APARELHO; senão, sem nota. */
+  const flagLocal = useFlag(FLAG_SOMBRA_LOCAL);
+  const perfil = perfilDoDispositivo();
+  const webSpeechExiste = recursosDoAparelho(perfil).reconhecimentoDoNavegador && !!classeDoReconhecimento();
+  const webSpeechPermitido = rapidoDoMicPermitido();
+  const escolha = motorDaSombra({
+    webSpeechExiste,
+    webSpeechPermitido,
+    idioma: fala?.lang || 'en-US',
+    aparelhoFraco: perfil.tipo === 'celular-fraco' || perfil.tipo === 'quest',
+    economiaDeDados: perfil.sinais.economiaDeDados,
+    flag: flagLocal,
+  });
+  const local = motorEhLocal(escolha.motor);
+  const semNota = escolha.motor === 'nenhum';
+  /** O aviso de download do modelo (só no ramo local, antes do primeiro uso). */
+  const [aviso, setAviso] = useState(false);
+  const [preparo, setPreparo] = useState<number | null>(null);
+  const sessaoLocal = useRef<OuvirUmaFrase | null>(null);
+  const vivo = useRef(true);
+  useEffect(
+    () => () => {
+      vivo.current = false;
+      sessaoLocal.current?.cancelar();
+      sessaoLocal.current = null;
+    },
     [],
   );
 
@@ -184,9 +215,105 @@ export default function KaraokeDoPrototipo({ falas, audioUrl, onFinish }: Props)
     return recontar(outcomes.current);
   };
 
+  /** A nota de uma fala já transcrita, venha do Web Speech ou do motor local. */
+  const concluir = (dito: string, ms: number, soltar: () => void) => {
+    if (!fala) return;
+    const s = scorePronunciation(fala.texto, dito, { durationMs: ms });
+    const diff = conferirDitado(fala.texto, dito, fala.lang);
+    const passou = s.accuracy >= NOTA_QUE_PASSA;
+    setNota({ accuracy: s.accuracy, transcript: dito, diff });
+    /* As palavras são pintadas uma a uma (`jogos2.js:633`). */
+    for (let k = 1; k <= diff.palavras.length; k++) depois(k * PASSO_DA_PINTURA, () => setPintadas(k));
+    const p = registrar({
+      ...(fala.id ? { itemRef: fala.id } : {}),
+      correct: passou,
+      attempts: 1,
+      ms,
+    });
+    feitaRef.current = true;
+    setFeita(true);
+    soltar();
+    /* O número da nota só existe no próximo desenho: é dele que o "+N" sobe. */
+    window.requestAnimationFrame(() => {
+      if (passou) {
+        setSeq((n) => n + 1);
+        celebrar({ tipo: 'acerto', combo: seq + 1, el: pct.current, pontos: p.ganho });
+      } else {
+        setSeq(0);
+        celebrar({ tipo: 'erro', el: pct.current });
+      }
+    });
+  };
+
+  /* RAMO LOCAL: grava, para e transcreve NO APARELHO (o áudio não sai dele); a nota é a mesma do Web Speech. */
+  const comecarLocal = async () => {
+    if (!fala) return;
+    trava.current = true;
+    pararDeOuvir();
+    falante.parar();
+    setAtiva(-1);
+    setNota(null);
+    setPintadas(0);
+    setAviso(false);
+    setPreparo(0);
+    const soltarLocal = () => {
+      trava.current = false;
+      sessaoLocal.current = null;
+      if (vivo.current) {
+        setOuvindo(false);
+        setPreparo(null);
+      }
+    };
+    try {
+      const { prepararSombraLocal } = await import('../../lib/fala/transcritorDaSombra');
+      await prepararSombraLocal(escolha.motor, (f) => vivo.current && setPreparo(Math.round(f * 100)));
+      const { ouvirUmaFrase } = await import('../../lib/fala/ouvirFraseNoAparelho');
+      const sessao = await ouvirUmaFrase({ lang: fala.lang || 'en-US' });
+      if (!vivo.current) return sessao.cancelar();
+      sessaoLocal.current = sessao;
+      inicioDaFala.current = Date.now();
+      sentir('grava', 'recordStart');
+      setPreparo(null);
+      setOuvindo(true);
+    } catch (erro) {
+      soltarLocal();
+      toast.error(micErrorMessage(erro), { detail: erro });
+    }
+  };
+  const pararLocal = async () => {
+    const sessao = sessaoLocal.current;
+    if (!sessao || !fala) return;
+    sessaoLocal.current = null;
+    const inicio = inicioDaFala.current;
+    setOuvindo(false);
+    try {
+      const r = await sessao.parar();
+      if (!vivo.current) return;
+      if (r.semFala) {
+        trava.current = false;
+        toast.warn(t('Não deu para ouvir a sua voz. Fale mais perto do microfone e tente de novo.'));
+        return;
+      }
+      concluir(r.texto, r.duracaoMs || Date.now() - inicio, () => {
+        trava.current = false;
+      });
+    } catch {
+      trava.current = false;
+      if (vivo.current) toast.warn(t('O aparelho não conseguiu comparar a sua voz agora. Tente de novo.'));
+    }
+  };
+
   /* "Falar agora" (`jogos2.js:622-640`), com o microfone de verdade. */
   const falar = () => {
     if (!fala || !ativo || semNota) return;
+    if (local) {
+      if (sessaoLocal.current) void pararLocal();
+      else if (!trava.current) {
+        if (aceitouBaixar(escolha.motor)) void comecarLocal();
+        else setAviso(true);
+      }
+      return;
+    }
     /* Com a gravação em curso o botão a encerra: o protótipo, que não grava, não tem "Parar". */
     if (trava.current) {
       try {
@@ -219,35 +346,7 @@ export default function KaraokeDoPrototipo({ falas, audioUrl, onFinish }: Props)
       trava.current = false;
       setOuvindo(false);
     };
-    r.onresult = (e) => {
-      const dito = e.results?.[0]?.[0]?.transcript ?? '';
-      const ms = Date.now() - inicio;
-      const s = scorePronunciation(fala.texto, dito, { durationMs: ms });
-      const diff = conferirDitado(fala.texto, dito, fala.lang);
-      const passou = s.accuracy >= NOTA_QUE_PASSA;
-      setNota({ accuracy: s.accuracy, transcript: dito, diff });
-      /* As palavras são pintadas uma a uma (`jogos2.js:633`). */
-      for (let k = 1; k <= diff.palavras.length; k++) depois(k * PASSO_DA_PINTURA, () => setPintadas(k));
-      const p = registrar({
-        ...(fala.id ? { itemRef: fala.id } : {}),
-        correct: passou,
-        attempts: 1,
-        ms,
-      });
-      feitaRef.current = true;
-      setFeita(true);
-      soltar();
-      /* O número da nota só existe no próximo desenho: é dele que o "+N" sobe. */
-      window.requestAnimationFrame(() => {
-        if (passou) {
-          setSeq((n) => n + 1);
-          celebrar({ tipo: 'acerto', combo: seq + 1, el: pct.current, pontos: p.ganho });
-        } else {
-          setSeq(0);
-          celebrar({ tipo: 'erro', el: pct.current });
-        }
-      });
-    };
+    r.onresult = (e) => concluir(e.results?.[0]?.[0]?.transcript ?? '', Date.now() - inicio, soltar);
     /* Microfone negado e rede caída davam o mesmo silêncio: o motivo é dito. */
     r.onerror = (e) => {
       const msg = speechErrorMessage(e?.error ?? '');
@@ -275,8 +374,11 @@ export default function KaraokeDoPrototipo({ falas, audioUrl, onFinish }: Props)
     } catch {
       /* já parou */
     }
+    sessaoLocal.current?.cancelar();
+    sessaoLocal.current = null;
     trava.current = false;
     setOuvindo(false);
+    setAviso(false);
     if (!feitaRef.current) {
       setSeq(0);
       if (fala.id && !outcomes.current.some((a) => a.itemRef === fala.id)) {
@@ -377,8 +479,33 @@ export default function KaraokeDoPrototipo({ falas, audioUrl, onFinish }: Props)
             </button>
           )}
         </div>
+        {aviso && local && (
+          <div className="pj-aviso" data-testid="karaoke-local-aviso">
+            <small>
+              {t(
+                'Para dar a nota, o Frasy baixa um modelo de {mb} MB e entende a sua voz aqui no seu aparelho. O áudio não sai dele.',
+                { mb: MB_DO_MOTOR_LOCAL[escolha.motor as keyof typeof MB_DO_MOTOR_LOCAL] },
+              )}
+            </small>{' '}
+            <button
+              type="button"
+              className="btn btn-solid peq"
+              onClick={() => {
+                guardarAceite(escolha.motor);
+                void comecarLocal();
+              }}
+            >
+              {t('Baixar e continuar')}
+            </button>{' '}
+            <button type="button" className="btn btn-outline peq" onClick={() => setAviso(false)}>
+              {t('Agora não')}
+            </button>
+          </div>
+        )}
         <div className="pj-nota" role="status">
-          {ouvindo ? (
+          {preparo !== null ? (
+            <small>{t('Preparando o modelo no aparelho… {n}%', { n: preparo })}</small>
+          ) : ouvindo ? (
             <span className="pj-ouvindo">
               <span className="pj-eq" aria-hidden="true">
                 {Array.from({ length: 7 }, (_, k) => (
@@ -407,9 +534,13 @@ export default function KaraokeDoPrototipo({ falas, audioUrl, onFinish }: Props)
           ) : semNota ? (
             /* O motivo, dito no lugar da nota: nota de pronúncia inventada seria pior que nenhuma. */
             <small data-testid="karaoke-sem-nota">
-              {noHeadset()
-                ? t('O headset não avalia a pronúncia.')
-                : t('Este navegador não tem reconhecimento de voz, então não avalia a pronúncia.')}{' '}
+              {webSpeechExiste && !webSpeechPermitido
+                ? t(
+                    'A nota usa o reconhecimento de fala do navegador, que só vale com a autorização de quem cuida de você.',
+                  )
+                : noHeadset()
+                  ? t('O headset não avalia a pronúncia.')
+                  : t('Este navegador não tem reconhecimento de voz, então não avalia a pronúncia.')}{' '}
               {temSom
                 ? t('Ouça, repita em voz alta e siga para a próxima.')
                 : t('Leia em voz alta e siga para a próxima.')}

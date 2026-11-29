@@ -321,3 +321,50 @@ describe('o painel da narração', () => {
     expect(screen.getAllByTestId('seletor-de-voz').map((e) => e.getAttribute('data-idioma'))).toEqual(['en', 'pt'])
   })
 })
+
+describe('a barra do narrador: "Frase por frase" no audiolivro (openspec repetir-e-pausar-por-frase 5.2)', () => {
+  const montar = (frasePorFrase: boolean, gravado: boolean, n = falso()) => {
+    render(
+      <BarraDoNarrador
+        vista={vista({ gravado })}
+        narrador={n}
+        ajustesAbertos={false}
+        aoAlternar={vi.fn()}
+        aoAjustes={vi.fn()}
+        aoParar={vi.fn()}
+        frasePorFrase={frasePorFrase}
+      />,
+    )
+    return n
+  }
+  const comControle = (n: ReturnType<typeof falso>) => Object.assign(n, { definirFrasePorFrase: vi.fn() })
+
+  it.each([
+    { frasePorFrase: false, gravado: false },
+    { frasePorFrase: false, gravado: true },
+    { frasePorFrase: true, gravado: false },
+  ])('sem as duas flags ou sem áudio gravado ($frasePorFrase, $gravado): o controle não aparece', (c) => {
+    montar(c.frasePorFrase, c.gravado, comControle(falso()))
+    expect(screen.queryByTestId('frase-no-audiolivro')).toBeNull()
+  })
+
+  it('com as duas flags e o áudio gravado: o controle aparece, desligado, e o narrador recebe null', () => {
+    const n = comControle(falso())
+    montar(true, true, n)
+    expect(screen.getByTestId('frase-no-audiolivro')).toBeTruthy()
+    expect(n.definirFrasePorFrase).toHaveBeenLastCalledWith(null)
+  })
+
+  it('ligar o modo entrega a configuração ao narrador e guarda a escolha no aparelho', () => {
+    const n = comControle(falso())
+    montar(true, true, n)
+    fireEvent.click(screen.getByTestId('frase-ligar'))
+    expect(n.definirFrasePorFrase).toHaveBeenLastCalledWith({ repeticoes: 1, pausa: 1, pararNoFim: false })
+    fireEvent.change(screen.getByDisplayValue('1 vez'), { target: { value: '3' } })
+    expect(n.definirFrasePorFrase).toHaveBeenLastCalledWith({ repeticoes: 3, pausa: 1, pararNoFim: false })
+    expect(JSON.parse(localStorage.getItem('babel.analise.frasePorFrase')!)).toMatchObject({
+      ligado: true,
+      repeticoes: 3,
+    })
+  })
+})

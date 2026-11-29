@@ -379,3 +379,42 @@ describe('o narrador com áudio gravado', () => {
     }
   })
 })
+
+describe('o narrador com "Frase por frase" (openspec repetir-e-pausar-por-frase 5.2)', () => {
+  const CONFIG = { repeticoes: 2, pausa: 1, pararNoFim: false } as const
+
+  it('a configuração chega ao reprodutor antes de tocar a frase; sem ela, o reprodutor recebe null', async () => {
+    const m = montar({ manifesto: await manifestoCom([{ nn: 1, frases: FRASES_1 }]) })
+    m.n.tocar()
+    await comecou(m)
+    expect(m.reprodutor.definirFrasePorFrase).toHaveBeenLastCalledWith(null)
+    m.n.definirFrasePorFrase({ ...CONFIG })
+    expect(m.reprodutor.definirFrasePorFrase).toHaveBeenLastCalledWith(CONFIG)
+    m.n.definirFrasePorFrase(null)
+    expect(m.reprodutor.definirFrasePorFrase).toHaveBeenLastCalledWith(null)
+  })
+
+  it('com o kill-switch do áudio desligado o modo não vale', async () => {
+    const m = montar({ manifesto: await manifestoCom([{ nn: 1, frases: FRASES_1 }]) })
+    m.n.tocar()
+    await comecou(m)
+    m.flag.ligada = false
+    m.n.definirFrasePorFrase({ ...CONFIG })
+    expect(m.reprodutor.definirFrasePorFrase).toHaveBeenLastCalledWith(null)
+  })
+
+  it('o reprodutor parou no fim da frase: o narrador pausa sem perder o lugar, e "Próxima frase" + Ouvir seguem dali', async () => {
+    const m = montar({ manifesto: await manifestoCom([{ nn: 1, frases: FRASES_1 }]) })
+    m.n.tocar()
+    await comecou(m)
+    m.n.definirFrasePorFrase({ repeticoes: 1, pausa: 1, pararNoFim: true })
+    m.reprodutor.aoPararNoFim(0)
+    await esperar()
+    expect(m.ultima()).toMatchObject({ fase: 'pausada', indice: 0 })
+    m.n.proxima()
+    expect(m.ultima()).toMatchObject({ fase: 'pausada', indice: 1 })
+    m.n.tocar()
+    await vi.waitFor(() => expect(m.reprodutor.chamadas).toContain('tocarDe 1'))
+    expect(m.ultima()).toMatchObject({ fase: 'tocando', indice: 1 })
+  })
+})

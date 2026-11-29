@@ -9,7 +9,7 @@ export const TAXA_DO_MODELO = 16_000;
 /** Teto de uma tentativa: 30 s de PCM Float32 a 16 kHz (~1,9 MB). Passou, para de acumular. */
 export const TETO_DE_SEGUNDOS = 30;
 
-const QUADRO_MS = 30;
+export const QUADRO_MS = 30;
 /** Piso absoluto de energia (~ -50 dBFS): abaixo disso é sala, não voz. */
 const PISO_RMS = 0.003;
 /** Quanto o quadro precisa passar do ruído de fundo (os 20% mais quietos) para ser fala. */

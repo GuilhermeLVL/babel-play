@@ -7,7 +7,14 @@
  *
  * DINHEIRO DE COTA: a reserva é decidida ANTES de o objeto tocar o armazenamento, e o que se devolve é só o que foi de fato reservado
  * (`audio_bytes` guarda o valor; sem teto no plano, nada foi contabilizado e nada é devolvido).
+ *
+ * SERIALIZADO POR CARTÃO (revisão de segurança da onda B, achado 9): ler o tamanho antigo, reservar o delta e gravar eram passos soltos, e
+ * dois PUT (ou dois DELETE, ou um de cada) no mesmo cartão reservavam ou liberavam duas vezes. Agora a troca e a exclusão correm numa
+ * transação com a trava do usuário e a linha do cartão em `FOR UPDATE`; a troca confere (compare-and-swap) que a linha ainda é a que a
+ * reserva leu, os bytes antigos só voltam depois do UPDATE dar certo (na mesma transação) e a exclusão só devolve a cota se foi ELA que
+ * limpou a linha. A RESERVA fica fora da transação (ela toma a própria trava do usuário); quem perde a corrida devolve a reserva.
  */
+import { emTransacao, travarUsuario } from '../db/db'
 import { vocabRepo } from '../db/repositories/vocab'
 import { type Armazenamento } from './armazenamento'
 import type { UserId } from './authContext'
@@ -49,18 +56,95 @@ export async function apagarClipeDoCartao(
   userId: UserId,
   cartaoId: string,
 ): Promise<ResultadoDaExclusao> {
-  const gravado = await vocabRepo.clipeGravado(userId, cartaoId)
-  if (!gravado) return { tinha: false, apagado: true }
-  try {
-    // Apagar não passa pelo teto de operações do R2 (`semTeto`): a exclusão do titular nunca é barrada por ele.
-    await semTeto(store).remover(gravado.chave)
-  } catch (err) {
-    log('warn', { event: 'clipe_do_cartao_nao_apagado', error: String((err as Error)?.message ?? err).slice(0, 160) })
-    return { tinha: true, apagado: false }
+  return emTransacao(async (tx) => {
+    await travarUsuario(tx, userId)
+    const gravado = await vocabRepo.clipeGravado(userId, cartaoId, { ex: tx, travar: true })
+    if (!gravado) return { tinha: false, apagado: true }
+    try {
+      // Apagar não passa pelo teto de operações do R2 (`semTeto`): a exclusão do titular nunca é barrada por ele.
+      await semTeto(store).remover(gravado.chave)
+    } catch (err) {
+      log('warn', { event: 'clipe_do_cartao_nao_apagado', error: String((err as Error)?.message ?? err).slice(0, 160) })
+      return { tinha: true, apagado: false }
+    }
+    // Só quem limpou a linha devolve a cota, e na mesma transação: duas exclusões simultâneas não liberam duas vezes.
+    if (await vocabRepo.limparClipe(userId, cartaoId, gravado.chave, tx)) {
+      await liberarArmazenamento(userId, gravado.bytes, tx)
+    }
+    return { tinha: true, apagado: true }
+  })
+}
+
+/** O clipe que a reserva leu na linha do cartão (`chave` e `bytes` como estão no banco). */
+export interface ClipeEsperado {
+  chave: string | null
+  bytes: number | null
+}
+
+/**
+ * `ok` = trocado; `sumiu` = o cartão não é da pessoa ou foi removido; `conflito` = a linha mudou depois da reserva (outra troca ou
+ * exclusão chegou antes); `clipes_cheios` = o teto de clipes por conta, conferido sob a trava. Em tudo menos `ok` nada mudou na linha
+ * nem no contador: quem chamou devolve a reserva que fez.
+ */
+export type ResultadoDaTroca = 'ok' | 'sumiu' | 'conflito' | 'clipes_cheios'
+
+/**
+ * Troca o clipe do cartão sob a trava do usuário e a linha em `FOR UPDATE`: confere que a linha ainda é `esperado`, confere o teto de
+ * clipes da conta, grava o objeto, faz o UPDATE com compare-and-swap e SÓ ENTÃO devolve `liberarDepois` (os bytes que o clipe novo
+ * ocupa a menos), tudo na mesma transação. Falha ao gravar o objeto ou no UPDATE sobe (a transação desfaz a linha e a devolução), e o
+ * objeto novo de chave diferente sai. O objeto antigo de outro formato sai depois do COMMIT, de novo sob a trava, só se nenhuma troca
+ * posterior voltou a usá-lo.
+ */
+export async function trocarClipeDoCartao(
+  store: Armazenamento,
+  userId: UserId,
+  cartaoId: string,
+  novo: { chave: string; corpo: Buffer; mime: string; durMs: number; bytesNaLinha: number },
+  esperado: ClipeEsperado,
+  liberarDepois: number,
+): Promise<ResultadoDaTroca> {
+  const r = await emTransacao(async (tx): Promise<ResultadoDaTroca> => {
+    await travarUsuario(tx, userId)
+    const linha = await vocabRepo.clipeDoCartao(userId, cartaoId, { ex: tx, travar: true })
+    if (!linha) return 'sumiu'
+    if (linha.chave !== esperado.chave || (linha.bytes ?? null) !== (esperado.bytes ?? null)) return 'conflito'
+    const anteriores = linha.chave ? (linha.bytes ?? 0) : 0
+    if ((await vocabRepo.bytesDeClipes(userId, tx)) - anteriores + novo.corpo.length > TETO_DE_CLIPES_POR_CONTA_BYTES) {
+      return 'clipes_cheios'
+    }
+    try {
+      await store.gravar(novo.chave, novo.corpo, novo.mime)
+      const ok = await vocabRepo.gravarClipe(
+        userId,
+        cartaoId,
+        { chave: novo.chave, durMs: novo.durMs, bytes: novo.bytesNaLinha },
+        { ex: tx, esperado },
+      )
+      if (!ok) throw new Error('cartão mudou durante a gravação do clipe')
+      if (liberarDepois > 0) await liberarArmazenamento(userId, liberarDepois, tx)
+    } catch (err) {
+      // O objeto novo só sai se a linha não o aponta (a mesma chave é o objeto da linha, sobrescrito: não há o que tirar).
+      if (esperado.chave !== novo.chave)
+        await semTeto(store)
+          .remover(novo.chave)
+          .catch(() => undefined)
+      throw err
+    }
+    return 'ok'
+  })
+  // A troca de formato (ogg <-> wav) deixa o objeto antigo sem dono: sai agora, sob a trava, se ninguém voltou a apontar para ele.
+  const antigo = esperado.chave
+  if (r === 'ok' && antigo && antigo !== novo.chave) {
+    await emTransacao(async (tx) => {
+      await travarUsuario(tx, userId)
+      const agora = await vocabRepo.clipeGravado(userId, cartaoId, { ex: tx, travar: true })
+      if (agora?.chave === antigo) return
+      await semTeto(store)
+        .remover(antigo)
+        .catch(() => undefined)
+    }).catch(() => undefined)
   }
-  await vocabRepo.limparClipe(userId, cartaoId, gravado.chave)
-  await liberarArmazenamento(userId, gravado.bytes)
-  return { tinha: true, apagado: true }
+  return r
 }
 
 /** Apaga os clipes dos cartões nascidos de uma sessão (a sessão de origem foi excluída). Devolve quantos objetos não saíram. */

@@ -26,6 +26,7 @@ import {
   MAIOR_CLIPE_MS,
   TETO_DE_CLIPES_POR_CONTA_BYTES,
   tipoDoClipe,
+  trocarClipeDoCartao,
 } from '../lib/clipeDoCartao'
 import { erroDeRota } from '../lib/erroDeRota'
 import { casaComIfNoneMatch, etagPorVersao } from '../lib/etagPorVersao'
@@ -34,7 +35,7 @@ import { ehAdultoDeclarado } from '../lib/idade'
 import { log } from '../lib/logger'
 import { responderErro } from '../lib/respostaDeErro'
 import { ajustarArmazenamento, corpoDeRecusa, reservarArmazenamento } from '../lib/storageQuota'
-import { respostaDoTetoDoR2, semTeto } from '../lib/tetoDoR2'
+import { respostaDoTetoDoR2 } from '../lib/tetoDoR2'
 import { detectarAudio } from '../lib/tipoDeArquivo'
 import { versaoDaChaveDedup } from '../lib/versaoDaChaveDedup'
 import {
@@ -803,13 +804,15 @@ vocabRouter.put(
     try {
       const atual = await vocabRepo.clipeDoCartao(req.userId, p.id)
       if (!atual) return responderErro(res, 404, 'card não encontrado')
-      // Trocar o clipe conta só o DELTA; o teto de clipes por conta olha a soma já gravada.
+      /* Trocar o clipe conta só o DELTA. A conferência daqui é só a recusa rápida: o teto de clipes por conta e a linha que a reserva
+         leu são conferidos de novo sob a trava, em `trocarClipeDoCartao` (achado 9 da revisão da onda B). */
       const anteriores = atual.chave ? (atual.bytes ?? 0) : 0
       if ((await vocabRepo.bytesDeClipes(req.userId)) - anteriores + corpo.length > TETO_DE_CLIPES_POR_CONTA_BYTES) {
         return responderErro(res, 413, 'o limite de áudios dos cartões da conta foi atingido', 'clipes_da_conta_cheios')
       }
       const delta = corpo.length - anteriores
-      const cota = await reservarArmazenamento(req.userId, delta)
+      // Só o que CRESCE é reservado agora; o que o clipe novo ocupa a menos volta depois do UPDATE, na mesma transação dele.
+      const cota = await reservarArmazenamento(req.userId, Math.max(delta, 0))
       if (!cota.ok) {
         const r = corpoDeRecusa(cota)
         log('warn', { event: 'storage_quota_denied', route: req.path, status: r.status, requestId: req.requestId })
@@ -818,29 +821,35 @@ vocabRouter.put(
       }
       // Sem teto no plano (self-host) nada foi contabilizado: não há o que devolver, e `audio_bytes` grava 0.
       const contabiliza = Number.isFinite(cota.capBytes)
-      const reservado = contabiliza ? delta : 0
+      const reservado = contabiliza ? Math.max(delta, 0) : 0
+      let troca: Awaited<ReturnType<typeof trocarClipeDoCartao>>
       try {
-        await store.gravar(chave, corpo, tipo.mime)
-        const ok = await vocabRepo.gravarClipe(req.userId, p.id, {
-          chave,
-          durMs: dur.data,
-          bytes: contabiliza ? corpo.length : 0,
-        })
-        if (!ok) throw new Error('cartão sumiu durante a gravação do clipe')
+        troca = await trocarClipeDoCartao(
+          store,
+          req.userId,
+          p.id,
+          { chave, corpo, mime: tipo.mime, durMs: dur.data, bytesNaLinha: contabiliza ? corpo.length : 0 },
+          { chave: atual.chave, bytes: atual.bytes },
+          contabiliza ? Math.max(-delta, 0) : 0,
+        )
       } catch (err) {
-        // Só o que foi de fato reservado volta; o objeto novo sai se a linha não o aponta.
+        // Só o que foi de fato reservado volta (a transação já desfez a linha e qualquer devolução).
         if (reservado) await ajustarArmazenamento(req.userId, -reservado)
-        if (atual.chave !== chave)
-          await semTeto(store)
-            .remover(chave)
-            .catch(() => undefined)
         throw err
       }
-      // A troca de formato (ogg <-> wav) deixa o objeto antigo sem dono: sai agora.
-      if (atual.chave && atual.chave !== chave)
-        await semTeto(store)
-          .remover(atual.chave)
-          .catch(() => undefined)
+      if (troca !== 'ok') {
+        if (reservado) await ajustarArmazenamento(req.userId, -reservado)
+        if (troca === 'sumiu') return responderErro(res, 404, 'card não encontrado')
+        if (troca === 'clipes_cheios') {
+          return responderErro(
+            res,
+            413,
+            'o limite de áudios dos cartões da conta foi atingido',
+            'clipes_da_conta_cheios',
+          )
+        }
+        return responderErro(res, 409, 'o áudio deste cartão mudou agora; tente de novo', 'clipe_em_conflito')
+      }
       res.json({ ok: true, durMs: dur.data, bytes: corpo.length })
     } catch (err) {
       const teto = respostaDoTetoDoR2(err)

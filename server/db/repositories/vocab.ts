@@ -1491,8 +1491,9 @@ export const vocabRepo = {
   async clipeDoCartao(
     userId: UserId,
     id: string,
+    opcoes: { ex?: ExecutorDb; travar?: boolean } = {},
   ): Promise<{ id: string; chave: string | null; durMs: number | null; bytes: number | null } | undefined> {
-    const r = await db
+    const consulta = (opcoes.ex ?? db)
       .select({
         id: vocabCards.id,
         chave: vocabCards.audioChave,
@@ -1502,47 +1503,73 @@ export const vocabRepo = {
       .from(vocabCards)
       .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), isNull(vocabCards.deletedAt)))
       .limit(1)
+    /* `travar` = SELECT ... FOR UPDATE: só faz sentido dentro de `emTransacao` (a troca do clipe serializa por cartão). */
+    const r = opcoes.travar ? await consulta.for('update') : await consulta
     return r[0]
   },
 
-  /** Grava (ou troca) o clipe do cartão. `false` = o cartão não é desta pessoa ou foi removido. */
+  /**
+   * Grava (ou troca) o clipe do cartão. `false` = o cartão não é desta pessoa, foi removido ou, com `esperado`, a linha já não aponta
+   * para o clipe que a reserva leu (COMPARE-AND-SWAP: uma troca concorrente não é sobrescrita com a conta errada).
+   */
   async gravarClipe(
     userId: UserId,
     id: string,
     clipe: { chave: string; durMs: number; bytes: number },
+    opcoes: { ex?: ExecutorDb; esperado?: { chave: string | null; bytes: number | null } } = {},
   ): Promise<boolean> {
-    const r = await db
+    const esperado = opcoes.esperado
+    const r = await (opcoes.ex ?? db)
       .update(vocabCards)
       .set({ audioChave: clipe.chave, audioDurMs: clipe.durMs, audioBytes: clipe.bytes, updatedAt: Date.now() })
-      .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), isNull(vocabCards.deletedAt)))
+      .where(
+        and(
+          eq(vocabCards.id, id),
+          eq(vocabCards.userId, userId),
+          isNull(vocabCards.deletedAt),
+          esperado
+            ? sql`${vocabCards.audioChave} IS NOT DISTINCT FROM ${esperado.chave} AND ${vocabCards.audioBytes} IS NOT DISTINCT FROM ${esperado.bytes}`
+            : undefined,
+        ),
+      )
       .returning({ id: vocabCards.id })
     return r.length > 0
   },
 
   /**
    * O clipe gravado no cartão, VIVO OU REMOVIDO (soft delete): o objeto no armazenamento é dado do titular e sai junto com o cartão,
-   * então a exclusão precisa achá-lo mesmo depois de o cartão sumir da lista.
+   * então a exclusão precisa achá-lo mesmo depois de o cartão sumir da lista. `travar` = FOR UPDATE (dentro de `emTransacao`).
    */
-  async clipeGravado(userId: UserId, id: string): Promise<{ chave: string; bytes: number } | undefined> {
-    const r = await db
+  async clipeGravado(
+    userId: UserId,
+    id: string,
+    opcoes: { ex?: ExecutorDb; travar?: boolean } = {},
+  ): Promise<{ chave: string; bytes: number } | undefined> {
+    const consulta = (opcoes.ex ?? db)
       .select({ chave: vocabCards.audioChave, bytes: vocabCards.audioBytes })
       .from(vocabCards)
       .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), sql`${vocabCards.audioChave} IS NOT NULL`))
       .limit(1)
+    const r = opcoes.travar ? await consulta.for('update') : await consulta
     return r[0]?.chave ? { chave: r[0].chave, bytes: r[0].bytes ?? 0 } : undefined
   },
 
-  /** Tira o clipe do registro do cartão, SÓ se ele ainda aponta para `chave` (uma troca concorrente não é desfeita). */
-  async limparClipe(userId: UserId, id: string, chave: string): Promise<void> {
-    await db
+  /**
+   * Tira o clipe do registro do cartão, SÓ se ele ainda aponta para `chave` (uma troca concorrente não é desfeita). `true` = foi ESTA
+   * chamada que limpou a linha: só ela devolve a cota (duas exclusões simultâneas não liberam duas vezes).
+   */
+  async limparClipe(userId: UserId, id: string, chave: string, ex: ExecutorDb = db): Promise<boolean> {
+    const r = await ex
       .update(vocabCards)
       .set({ audioChave: null, audioDurMs: null, audioBytes: null, updatedAt: Date.now() })
       .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), eq(vocabCards.audioChave, chave)))
+      .returning({ id: vocabCards.id })
+    return r.length > 0
   },
 
   /** A soma dos bytes reservados pelos clipes da conta (para o teto de clipes por conta). Inclui os de cartão removido ainda não apagado. */
-  async bytesDeClipes(userId: UserId): Promise<number> {
-    const r = await db
+  async bytesDeClipes(userId: UserId, ex: ExecutorDb = db): Promise<number> {
+    const r = await ex
       .select({ total: sql<number>`coalesce(sum(${vocabCards.audioBytes}), 0)::bigint` })
       .from(vocabCards)
       .where(and(eq(vocabCards.userId, userId), sql`${vocabCards.audioChave} IS NOT NULL`))

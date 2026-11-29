@@ -316,12 +316,15 @@ export async function reservarArmazenamento(userId: UserId, bytes: number): Prom
   }
 }
 
-/** DEVOLVE bytes ao contador (arquivo removido, ou escrita que falhou depois da reserva). */
-export async function liberarArmazenamento(userId: UserId, bytes: number): Promise<void> {
+/**
+ * DEVOLVE bytes ao contador (arquivo removido, ou escrita que falhou depois da reserva). Com `ex` (uma transação), a devolução vai
+ * junto com a mudança que a justifica e a falha SOBE: engoli-la deixaria a transação abortada no Postgres sem ninguém saber.
+ */
+export async function liberarArmazenamento(userId: UserId, bytes: number, ex?: ExecutorDb): Promise<void> {
   const b = Math.ceil(bytes)
   if (b <= 0) return
   try {
-    await db
+    await (ex ?? db)
       .update(usageCounters)
       .set({ count: sql`GREATEST(0, ${usageCounters.count} - ${b})`, updatedAt: Date.now() })
       .where(
@@ -332,6 +335,7 @@ export async function liberarArmazenamento(userId: UserId, bytes: number): Promi
         ),
       )
   } catch (err) {
+    if (ex) throw err
     log('warn', { event: 'storage_release_failed', error: String((err as Error)?.message || err).slice(0, 120) })
   }
 }

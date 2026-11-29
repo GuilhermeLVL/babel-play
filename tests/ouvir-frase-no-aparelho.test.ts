@@ -114,3 +114,33 @@ describe('ouvirUmaFrase', () => {
     expect(niveis[0]).toBeGreaterThan(0)
   })
 })
+
+describe('ouvirUmaFrase: guarda do Whisper (pt, es, fr; openspec sombra-sem-web-speech 5.1)', () => {
+  const curta = () => [ruido(1, 48000), tom(0.15, 48000), ruido(1, 48000)]
+
+  it('fala curta que passa do VAD não é decodificada em pt, es e fr', async () => {
+    for (const lang of ['pt-BR', 'es', 'fr-FR']) {
+      const f = capturaFalsa(curta())
+      const transcrever = vi.fn(async () => 'Obrigado.')
+      const s = await ouvirUmaFrase({ lang, deps: { capturar: f.capturar, transcrever } })
+      expect(await s.parar()).toEqual({ texto: '', duracaoMs: 0, semFala: true })
+      expect(transcrever).not.toHaveBeenCalled()
+    }
+  })
+
+  it('a mesma fala curta em inglês (Moonshine) segue só com o VAD', async () => {
+    const f = capturaFalsa(curta())
+    const transcrever = vi.fn(async () => 'hello')
+    const s = await ouvirUmaFrase({ lang: 'en-US', deps: { capturar: f.capturar, transcrever } })
+    const r = await s.parar()
+    expect(r.semFala).toBe(false)
+    expect(transcrever).toHaveBeenCalledTimes(1)
+  })
+
+  it('fala de duração normal em pt é decodificada', async () => {
+    const f = capturaFalsa([ruido(1, 48000), tom(1.2, 48000), ruido(1, 48000)])
+    const transcrever = vi.fn(async () => 'eu vou ao mercado')
+    const s = await ouvirUmaFrase({ lang: 'pt-BR', deps: { capturar: f.capturar, transcrever } })
+    expect((await s.parar()).texto).toBe('eu vou ao mercado')
+  })
+})

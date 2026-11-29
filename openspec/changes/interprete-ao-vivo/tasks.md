@@ -1,5 +1,5 @@
-> **Nota 29/11/2026 (bk/interprete):** o CÓDIGO que não depende de chave está pronto atrás da flag `interprete_ao_vivo` (nasce desligada; PG 0094,
-> SQLite 0124): interface `ProvedorAoVivo`, provedor de ENSAIO (grátis, sem rede), duas sessões por sentido, queda para a cascata e medidor, com a
+> **Nota 29/11/2026 (bk/interprete):** o CÓDIGO que não depende de chave está pronto atrás da flag `interprete_ao_vivo` (nasce desligada; PG 0076,
+> SQLite 0105): interface `ProvedorAoVivo`, provedor de ENSAIO (grátis, sem rede), duas sessões por sentido, queda para a cascata e medidor, com a
 > bancada em modo ensaio (`scripts/eval-fala/bancada/ao-vivo.mjs`, `docs/auditoria/eval/ao-vivo-ensaio.md`). **Ligar depende de custo e do spike**
 > (decisão do dono de 02/10/2026; referência US$ 0,12 por hora). Nenhuma chave foi lida e nenhuma chamada paga foi feita.
 

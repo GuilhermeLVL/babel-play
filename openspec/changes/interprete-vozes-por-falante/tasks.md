@@ -1,4 +1,4 @@
-> **Nota 29/11/2026 (bk/interprete):** o CÓDIGO está pronto atrás da flag `interprete_voz_por_falante` (nasce desligada; PG 0093, SQLite 0123).
+> **Nota 29/11/2026 (bk/interprete):** o CÓDIGO está pronto atrás da flag `interprete_voz_por_falante` (nasce desligada; PG 0075, SQLite 0104).
 > Ligar continua **dependendo de custo** (decisão do dono de 02/10/2026): vozes selecionáveis exigem Qwen3-TTS ou Chirp 3 HD, 20 a 30 vezes o
 > Chatterbox. Decisões assumidas em `docs/backlog/decisoes-assumidas-2026-11-29.md` (seção `bk/interprete`). Pendências [R]/[D] ficam abertas.
 

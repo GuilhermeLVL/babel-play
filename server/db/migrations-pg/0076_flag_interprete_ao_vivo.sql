@@ -1,5 +1,5 @@
 -- FLAG `interprete_ao_vivo`: constante em `src/core/planos.ts`. NASCE DESLIGADA, SEM REGRA DE PLANO (`regras = '{}'`).
--- Número 0094 (faixa reservada da frente intérprete; o integrador renumera). Semente idempotente. Par SQLite: 0124.
+-- Número 0076 (renumerada na integração). Semente idempotente. Par SQLite: 0105.
 -- REVERSÃO: `DELETE FROM flags WHERE chave = 'interprete_ao_vivo'` (flag ausente é desligada).
 INSERT INTO flags (chave, descricao, habilitada, regras, payload, atualizado_em, atualizado_por) VALUES (
   'interprete_ao_vivo',

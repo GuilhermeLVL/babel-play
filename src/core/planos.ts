@@ -1797,7 +1797,7 @@ export const LIMITE_DE_MINUTOS_20_POR_DIA = MINUTOS_AO_VIVO.premiado.vezesDia;
 export const FLAG_JOGOS_DO_ALUNO_V2 = 'jogos_do_aluno_v2';
 
 /**
- * A ROTA INTELIGENTE VALENDO (openspec `rota-inteligente-valendo` 1.1; migrações PG 0091 e SQLite 0121): a política de rota
+ * A ROTA INTELIGENTE VALENDO (openspec `rota-inteligente-valendo` 1.1; migrações PG 0074 e SQLite 0103): a política de rota
  * (`src/core/rota/politicaDeRota.ts`) deixa de rodar só em sombra e DECIDE a transcrição (`pipelineDeFala`), a tradução
  * (`traducaoDaFala`, quem vai à nuvem primeiro) e o selo. Só cliente. Nasce DESLIGADA e sem regra de plano; desligada = a rota de
  * hoje, sem divergência. Perfil protegido e privado seguem só no aparelho em qualquer estado. Ligar por percentual é ato do dono.
@@ -1806,7 +1806,7 @@ export const FLAG_ROTA_INTELIGENTE = 'rota_inteligente';
 
 /**
  * O INTÉRPRETE COM VOZ POR FALANTE E O NÍVEL "AO VIVO" (openspec `interprete-vozes-por-falante` e `interprete-ao-vivo`;
- * migrações PG 0093 e 0094, SQLite 0123 e 0124). Duas flags que nascem DESLIGADAS e sem regra de plano:
+ * migrações PG 0075 e 0076, SQLite 0104 e 0105). Duas flags que nascem DESLIGADAS e sem regra de plano:
  * `interprete_voz_por_falante` (catálogo de vozes, escolha por falante e "voz parecida" estimada no aparelho) e
  * `interprete_ao_vivo` (o nível fala→fala atrás de `ProvedorAoVivo`, hoje só no modo ensaio gratuito). Ligar é ato do
  * dono e depende de custo (decisão de 02/10/2026): vozes selecionáveis custam 20 a 30 vezes o Chatterbox.

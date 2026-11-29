@@ -1,6 +1,6 @@
 /**
  * AS DUAS FLAGS DO INTÉRPRETE (`interprete_voz_por_falante` e `interprete_ao_vivo`): nascem DESLIGADAS, sem regra de plano, por
- * semente idempotente nas duas cadeias (PG 0093/0094 e SQLite 0123/0124, faixa reservada da frente intérprete).
+ * semente idempotente nas duas cadeias (PG 0075/0076 e SQLite 0104/0105, faixa reservada da frente intérprete).
  */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -14,10 +14,10 @@ import { type EphemeralDb, setupEphemeralDb } from './harness/ephemeralDb'
 const FLAGS = [
   {
     chave: FLAG_INTERPRETE_VOZ_POR_FALANTE,
-    pg: '0093_flag_interprete_voz_por_falante',
-    sq: '0123_flag_interprete_voz_por_falante',
+    pg: '0075_flag_interprete_voz_por_falante',
+    sq: '0104_flag_interprete_voz_por_falante',
   },
-  { chave: FLAG_INTERPRETE_AO_VIVO, pg: '0094_flag_interprete_ao_vivo', sq: '0124_flag_interprete_ao_vivo' },
+  { chave: FLAG_INTERPRETE_AO_VIVO, pg: '0076_flag_interprete_ao_vivo', sq: '0105_flag_interprete_ao_vivo' },
 ]
 
 const ler = (pasta: string, rel: string) => readFileSync(path.resolve('server/db', pasta, rel), 'utf8')

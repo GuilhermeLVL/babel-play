@@ -27,8 +27,8 @@ const ler = (pasta: string, rel: string) => readFileSync(path.resolve('server/db
 
 describe('a flag rota_inteligente nas duas cadeias', () => {
   const MIGRACOES = {
-    'migrations-pg': '0091_flag_rota_inteligente',
-    'migrations-sqlite': '0121_flag_rota_inteligente',
+    'migrations-pg': '0074_flag_rota_inteligente',
+    'migrations-sqlite': '0103_flag_rota_inteligente',
   } as const
   for (const [pasta, tag] of Object.entries(MIGRACOES)) {
     it(`${pasta}: journal crescente, snapshot encadeado e semente desligada e idempotente`, () => {

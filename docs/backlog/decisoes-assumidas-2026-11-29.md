@@ -168,7 +168,7 @@ Pulado nesta frente: o teste de concorrência do "mover" em Postgres real (o PGl
 
 ## Frente `bk/rota` (rota inteligente valendo, offline, captura em um clique, conversa virtual)
 
-Flag nova: `rota_inteligente` (PG 0091, SQLite 0121; a faixa 0092/0122 ficou livre). Nasce desligada; ligar por percentual e reverter (desligar) são atos do dono.
+Flag nova: `rota_inteligente` (PG 0074, SQLite 0103; a faixa 0092/0122 ficou livre). Nasce desligada; ligar por percentual e reverter (desligar) são atos do dono.
 
 | #   | Decisão assumida                                                                                                                                                                                                                                                      | Motivo                                                                                                    | Como reverter                                                            |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -193,7 +193,7 @@ Pulado nesta frente, e por quê:
 
 **Ligar depende de custo (decisão do dono de 02/10/2026).** Vozes selecionáveis exigem Qwen3-TTS (US$ 20/1M) ou Chirp 3 HD (US$ 30/1M),
 20 a 30 vezes o Chatterbox (US$ 1/1M); o nível "Ao vivo" ronda US$ 0,12 por hora. Nada foi ligado, nenhuma chave foi lida e nenhuma
-chamada paga foi feita. Flags: `interprete_voz_por_falante` (PG 0093, SQLite 0123) e `interprete_ao_vivo` (PG 0094, SQLite 0124), as duas
+chamada paga foi feita. Flags: `interprete_voz_por_falante` (PG 0075, SQLite 0104) e `interprete_ao_vivo` (PG 0076, SQLite 0105), as duas
 desligadas e sem regra de plano.
 
 | #   | Decisão assumida                                                                                                                                                                                            | Motivo                                                                                                                                                                                                                   | Como reverter                                                                                     |
@@ -218,7 +218,7 @@ desligadas e sem regra de plano.
 
 Changes: `cartao-com-captura-de-tela`, `cartao-com-audio-do-trecho`, `diario-com-correcao-que-vira-cartao` (4.3) e `leitura-assistida` (5.1 e 5.2, a parte
 que não depende de aparelho). Nenhuma flag nova: valem `cartao_com_cena`, `cartao_com_audio`, `diario` e as cinco da leitura, TODAS desligadas.
-Migrações: PG 0095 e SQLite 0125 (as `0096` e `0126` ficam sem uso). O integrador renumera.
+Migrações: PG 0077 e SQLite 0106 (as `0096` e `0126` ficam sem uso). O integrador renumera.
 
 | #   | Decisão assumida                                                                                                                                                                                                                                                                                                                                                                    | Motivo                                                                                                                                               | Como reverter                                                                                                           |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |

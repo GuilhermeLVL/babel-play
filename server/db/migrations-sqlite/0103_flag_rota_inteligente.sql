@@ -1,5 +1,5 @@
 -- FLAG `rota_inteligente` (openspec rota-inteligente-valendo 1.1): NASCE DESLIGADA, SEM REGRA DE PLANO (`regras = '{}'`).
--- Número 0121 (faixa reservada 0121 a 0122 da frente rota; o integrador renumera). Semente idempotente (`INSERT OR IGNORE`). Aditiva: só dado.
+-- Número 0103 (renumerada na integração). Semente idempotente (`INSERT OR IGNORE`). Aditiva: só dado.
 -- REVERSÃO: `DELETE FROM flags WHERE chave = 'rota_inteligente'` (flag ausente é desligada).
 INSERT OR IGNORE INTO flags (chave, descricao, habilitada, regras, payload, atualizado_em, atualizado_por) VALUES (
   'rota_inteligente',

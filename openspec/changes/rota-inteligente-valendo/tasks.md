@@ -5,7 +5,7 @@
 
 ## 1. Flag e política valendo
 
-- [x] (29/11, bk/rota: PG 0091 e SQLite 0121, `FLAG_ROTA_INTELIGENTE`, painel, `docs/flags.md`, baseline do PG em 65; `tests/rota-inteligente-valendo.test.ts`) 1.1 Migração da flag `rota_inteligente` (desligada, PG e SQLite idempotentes, reversível), linha em `docs/flags.md`, teste de contagem de flags.
+- [x] (29/11, bk/rota: PG 0074 e SQLite 0103, `FLAG_ROTA_INTELIGENTE`, painel, `docs/flags.md`, baseline do PG em 65; `tests/rota-inteligente-valendo.test.ts`) 1.1 Migração da flag `rota_inteligente` (desligada, PG e SQLite idempotentes, reversível), linha em `docs/flags.md`, teste de contagem de flags.
 - [x] (29/11, bk/rota: `aplicarPoliticaNaRota` em `pipelineDeFala`, `traducaoNaNuvemPrimeiro` em `traducaoDaFala` e `semNuvemPrimeiro` no gateway; reconciliada com o aparelho primeiro e o áudio difícil; grade de 500+ casos) 1.2 A política decide em `pipelineDeFala`, `traducaoDaFala` e no gateway com `politicaLigada` vindo da flag; reconciliar com `audioDificil` e os parciais.
       Verificar: flag desligada, zero divergência (`tests/conferenciaDaRotaMt.test.ts`); ligada, tabela aparelho × plano × tarefa × estado verde.
 - [x] (29/11, bk/rota: `tests/e2e/captura-rota-inteligente.e2e.ts`, desktop-1280, flag ligada e desligada) 1.3 e2e de captura com a flag ligada e desligada. Verificar: `npx playwright test tests/e2e/captura-*.e2e.ts` nos dois estados.

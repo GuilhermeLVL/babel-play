@@ -482,28 +482,28 @@
       "idx": 68,
       "version": "7",
       "when": 1795917614418,
-      "tag": "0091_flag_rota_inteligente",
+      "tag": "0074_flag_rota_inteligente",
       "breakpoints": true
     },
     {
       "idx": 69,
       "version": "7",
       "when": 1795917620418,
-      "tag": "0093_flag_interprete_voz_por_falante",
+      "tag": "0075_flag_interprete_voz_por_falante",
       "breakpoints": true
     },
     {
       "idx": 70,
       "version": "7",
       "when": 1795917621418,
-      "tag": "0094_flag_interprete_ao_vivo",
+      "tag": "0076_flag_interprete_ao_vivo",
       "breakpoints": true
     },
     {
       "idx": 71,
       "version": "7",
       "when": 1795917614418,
-      "tag": "0095_audio_do_cartao",
+      "tag": "0077_audio_do_cartao",
       "breakpoints": true
     }
   ]

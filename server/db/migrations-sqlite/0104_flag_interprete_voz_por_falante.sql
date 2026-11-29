@@ -1,5 +1,5 @@
 -- FLAG `interprete_voz_por_falante`: constante em `src/core/planos.ts`. NASCE DESLIGADA, SEM REGRA DE PLANO (`regras = '{}'`).
--- Número 0123 (faixa reservada da frente intérprete; o integrador renumera). Semente idempotente. Par PG: 0093.
+-- Número 0104 (renumerada na integração). Semente idempotente. Par PG: 0075.
 -- REVERSÃO: `DELETE FROM flags WHERE chave = 'interprete_voz_por_falante'` (flag ausente é desligada).
 INSERT OR IGNORE INTO flags (chave, descricao, habilitada, regras, payload, atualizado_em, atualizado_por) VALUES (
   'interprete_voz_por_falante',

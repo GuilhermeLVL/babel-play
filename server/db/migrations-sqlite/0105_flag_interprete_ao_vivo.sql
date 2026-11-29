@@ -1,5 +1,5 @@
 -- FLAG `interprete_ao_vivo`: constante em `src/core/planos.ts`. NASCE DESLIGADA, SEM REGRA DE PLANO (`regras = '{}'`).
--- Número 0124 (faixa reservada da frente intérprete; o integrador renumera). Semente idempotente. Par PG: 0094.
+-- Número 0105 (renumerada na integração). Semente idempotente. Par PG: 0076.
 -- REVERSÃO: `DELETE FROM flags WHERE chave = 'interprete_ao_vivo'` (flag ausente é desligada).
 INSERT OR IGNORE INTO flags (chave, descricao, habilitada, regras, payload, atualizado_em, atualizado_por) VALUES (
   'interprete_ao_vivo',

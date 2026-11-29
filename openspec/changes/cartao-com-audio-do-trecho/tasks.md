@@ -45,7 +45,7 @@ Legenda: **[D]** depende do dono; **[R]** pede aparelho real. A mais arriscada v
 /api/vocab/:id/audio` com escopo por `UserId`, teto por clipe e por conta, `reservarArmazenamento`.
       Verificar: teste de integração (outra conta recebe 404; perfil protegido recebe 403; teto excedido recebe 413).
       Feito 29/11 (bk/midia), atrás de `cartao_com_audio`, só adulto declarado com conta, opt-in "Guardar também na minha conta" (decisão M1 em `docs/backlog/decisoes-assumidas-2026-11-29.md`).
-      Migração PG 0095 / SQLite 0125 (`audio_chave`, `audio_dur_ms` e `audio_bytes`, esta para devolver à cota exatamente o reservado). Rotas `PUT/GET/DELETE /api/vocab/:id/audio` e
+      Migração PG 0077 / SQLite 0106 (`audio_chave`, `audio_dur_ms` e `audio_bytes`, esta para devolver à cota exatamente o reservado). Rotas `PUT/GET/DELETE /api/vocab/:id/audio` e
       `DELETE /api/vocab/audio` em `routes/vocab.ts`; tetos em `server/lib/clipeDoCartao.ts` (512 KB por clipe, Ogg/WAV por magic bytes, 200 MB por conta, mais a cota do plano). Consumidor: adaptador
       "conta" em `lib/cartoes/audioDoCartao` (`guardarClipeDoCartao` envia, `abrirClipeDoCartao` baixa e guarda no aparelho) e o interruptor em Ajustes. Testes: `tests/integration/audio-do-cartao-conta.test.ts`
       (flag desligada 404; menor 403 sem reservar; outra conta 404; 400/413; delta de cota; troca ogg<->wav; 507; cascata; apagar todos).

@@ -20,6 +20,7 @@ import {
 import { avaliarCartao, foraDoBulkAdd, type MotivoDescarte } from '../../../src/core/learning/quality'
 import { ERROS_DE_DIFICIL } from '../../../src/core/learning/resumoDosCartoes'
 import { type Grade, makeFsrs5, metaDeRetencao, type SchedulingState } from '../../../src/core/learning/scheduler'
+import { MAX_BARALHOS_PESSOAIS, normalizarNomeDeBaralho } from '../../../src/core/palavras/baralhosPessoais'
 import type { EstadoDoCartao } from '../../../src/core/palavras/estados'
 import { type AcaoEmLote, etiquetasDepoisDoLote, idsDoLote } from '../../../src/core/palavras/lote'
 import { chaveDedup as chaveDedupDoNucleo } from '../../../src/core/texto/palavra'
@@ -275,6 +276,9 @@ const COLUNAS_DO_CARTAO = {
   nota: vocabCards.nota,
   /* As etiquetas do usuário (migração PG 0028): vão com o baralho, como a nota. */
   etiquetas: vocabCards.etiquetas,
+  /* A bandeira e o baralho pessoal (migração PG 0091): marcas da pessoa, sem efeito na agenda. */
+  bandeira: vocabCards.bandeira,
+  baralhoPessoal: vocabCards.baralhoPessoal,
 }
 
 /**
@@ -1480,6 +1484,30 @@ export const vocabRepo = {
     return r[0]
   },
 
+  /** A BANDEIRA do cartão (`PUT /api/vocab/:id/bandeira`): 1 a 7, ou `null` para tirar. Cartão alheio: `undefined` (404). */
+  async salvarBandeira(
+    userId: UserId,
+    id: string,
+    bandeira: number | null,
+  ): Promise<{ id: string; bandeira: number | null } | undefined> {
+    const r = await db
+      .update(vocabCards)
+      .set({ bandeira, updatedAt: Date.now() })
+      .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), isNull(vocabCards.deletedAt)))
+      .returning({ id: vocabCards.id, bandeira: vocabCards.bandeira })
+    return r[0]
+  },
+
+  /** Os baralhos pessoais em uso, com a contagem de cartões (os maiores primeiro). */
+  async baralhosPessoaisEmUso(userId: UserId): Promise<Array<{ nome: string; cartoes: number }>> {
+    const r = linhas<{ nome: string; cartoes: number }>(
+      await db.execute(sql`SELECT min(baralho_pessoal) AS nome, count(*)::int AS cartoes
+        FROM vocab_cards WHERE user_id = ${userId} AND deleted_at IS NULL AND baralho_pessoal IS NOT NULL
+        GROUP BY lower(baralho_pessoal) ORDER BY count(*) DESC, min(baralho_pessoal) ASC LIMIT 100`),
+    )
+    return r.map((l) => ({ nome: String(l.nome), cartoes: Number(l.cartoes) }))
+  },
+
   /**
    * A AÇÃO EM LOTE (`POST /api/vocab/lote`, openspec `cartoes` 6.2b): suspender, retomar ou etiquetar até 50 cartões numa
    * transação. TUDO OU NADA e sem vazar: se algum id não é da conta (ou foi apagado), nada muda e o retorno é `null`, o mesmo
@@ -1490,7 +1518,7 @@ export const vocabRepo = {
     userId: UserId,
     ids: string[],
     acao: AcaoEmLote,
-  ): Promise<{ alterados: number } | { erro: 'etiquetas' } | null> {
+  ): Promise<{ alterados: number } | { erro: 'etiquetas' | 'baralho' } | null> {
     const unicos = idsDoLote(ids)
     return emTransacao(async (tx) => {
       const donos = await tx
@@ -1513,6 +1541,24 @@ export const vocabRepo = {
             .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId)))
         }
         return { alterados: novas.size }
+      }
+      if (acao.acao === 'mover') {
+        const nome = acao.baralho == null ? null : normalizarNomeDeBaralho(acao.baralho)
+        if (acao.baralho != null && nome === null) return { erro: 'baralho' as const }
+        if (nome !== null) {
+          /* O teto de baralhos distintos: um nome novo só entra se ainda couber. */
+          const [{ n, existe }] = linhas<{ n: number; existe: boolean | null }>(
+            await tx.execute(sql`SELECT count(DISTINCT lower(baralho_pessoal))::int AS n,
+              bool_or(lower(baralho_pessoal) = lower(${nome})) AS existe
+            FROM vocab_cards WHERE user_id = ${userId} AND deleted_at IS NULL AND baralho_pessoal IS NOT NULL`),
+          )
+          if (!existe && Number(n) >= MAX_BARALHOS_PESSOAIS) return { erro: 'baralho' as const }
+        }
+        await tx
+          .update(vocabCards)
+          .set({ baralhoPessoal: nome, updatedAt: agora })
+          .where(and(inArray(vocabCards.id, unicos), eq(vocabCards.userId, userId)))
+        return { alterados: unicos.length }
       }
       await tx
         .update(vocabCards)

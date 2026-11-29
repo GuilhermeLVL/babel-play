@@ -76,6 +76,8 @@ export interface ResumoDaPalavra {
     forca: Forca
     /** As etiquetas do usuário neste cartão. */
     etiquetas: string[]
+    /** A bandeira do cartão (1 a 7), ou nula (migração PG 0091). */
+    bandeira: number | null
   }
   vistas: { vezes: number; sessoes: number; primeiraEm: string | null; ultimaEm: string | null }
   onde: Array<{ sessaoId: string; titulo: string | null; quando: string; frase: string | null }>
@@ -276,6 +278,7 @@ export const palavrasVistasRepo = {
         dueAt: vocabCards.dueAt,
         nota: vocabCards.nota,
         etiquetas: vocabCards.etiquetas,
+        bandeira: vocabCards.bandeira,
       })
       .from(vocabCards)
       .where(
@@ -320,6 +323,7 @@ export const palavrasVistasRepo = {
             lapses: Number(card.lapses ?? 0),
             forca: forcaDoCartao(card),
             etiquetas: card.etiquetas ?? [],
+            bandeira: card.bandeira ?? null,
           }
         : null,
       vistas: {

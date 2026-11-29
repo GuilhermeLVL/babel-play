@@ -32,6 +32,8 @@ export interface CartaoNoHistorico {
   forca?: Forca
   /** As etiquetas do usuário neste cartão. Ausente em servidor antigo. */
   etiquetas?: string[]
+  /** A bandeira do cartão (1 a 7), ou nula. Ausente em servidor antigo. */
+  bandeira?: number | null
 }
 
 export interface HistoricoDaPalavra {
@@ -123,6 +125,20 @@ export async function fetchEtiquetasEmUso(): Promise<Array<{ etiqueta: string; c
 }
 
 /** Grava as etiquetas do cartão (a lista inteira). Devolve as normalizadas pelo servidor, ou `null` se não gravou. */
+/** Põe (1 a 7) ou tira (`null`) a bandeira do cartão. `false` com a flag desligada (404), sem rede ou com erro. */
+export async function salvarBandeiraDoCartao(cardId: string, bandeira: number | null): Promise<boolean> {
+  try {
+    const res = await apiFetch(`/api/vocab/${encodeURIComponent(cardId)}/bandeira`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bandeira }),
+    })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
 export async function salvarEtiquetasDoCartao(cardId: string, etiquetas: string[]): Promise<string[] | null> {
   try {
     const res = await apiFetch(`/api/vocab/${encodeURIComponent(cardId)}/etiquetas`, {

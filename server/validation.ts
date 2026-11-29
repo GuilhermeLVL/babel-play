@@ -720,7 +720,18 @@ export const loteDeCartoesSchema = z.discriminatedUnion('acao', [
       remover: z.array(z.string().max(64)).max(40).default([]),
     })
     .strip(),
+  z
+    .object({
+      acao: z.literal('mover'),
+      ids: z.array(z.string().min(1).max(128)).min(1).max(50),
+      /** O nome do baralho pessoal; `null` tira do baralho pessoal. O nome é limpo de novo no repositório. */
+      baralho: z.string().max(120).nullable(),
+    })
+    .strip(),
 ])
+
+/** `PUT /api/vocab/:id/bandeira` (openspec `cartoes` 3.6, flag `estudo_revisao_v2`): a cor de 1 a 7, ou `null` para tirar. */
+export const bandeiraDoCartaoSchema = z.object({ bandeira: z.number().int().min(1).max(7).nullable() }).strip()
 
 /**
  * PATCH de cartão: o handler fazia `typeof` + `slice(0,2000)` à mão.

@@ -463,6 +463,13 @@
       "when": 1795978979937,
       "tag": "0090_anki_perfis_de_mapeamento",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1795979339571,
+      "tag": "0091_bandeira_e_baralho_pessoal",
+      "breakpoints": true
     }
   ]
 }

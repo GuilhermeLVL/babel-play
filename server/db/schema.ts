@@ -24,6 +24,7 @@ import {
   index,
   pgTable,
   primaryKey,
+  smallint,
   text,
   unique,
   uniqueIndex,
@@ -197,6 +198,17 @@ export const vocabCards = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
+    /**
+     * A BANDEIRA do cartão (openspec `cartoes` 3.6; migração PG 0091; flag `estudo_revisao_v2`): uma cor de 1 a 7 que a pessoa
+     * põe para se lembrar de algo. Nula = sem bandeira. Só marca: não muda agenda, fila nem jogo.
+     */
+    bandeira: smallint('bandeira'),
+    /**
+     * O BARALHO PESSOAL (openspec `cartoes` 6.2b "mover"; migração PG 0091; flag `estudo_palavras_v2`): o nome que a pessoa deu a
+     * um grupo seu (até 40 caracteres). Nulo = sem baralho pessoal. A ORIGEM do cartão (idioma, sessão, Anki, Trilha) não muda:
+     * o baralho pessoal é uma camada a mais, por cima.
+     */
+    baralhoPessoal: text('baralho_pessoal'),
   },
   (t) => [
     /* UNIQUE que destrava o upsert atômico. Parcial (`deleted_at is null`) porque um cartão

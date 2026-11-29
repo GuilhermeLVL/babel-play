@@ -6,8 +6,10 @@ import { useEffect, useRef } from 'react';
 import { t } from '../../lib/i18n';
 import { langLabelNaUI } from '../../lib/languages';
 import type { LadoDaVoz } from '../../lib/voz/catalogoDeVozes';
+import type { VozesDoInterprete } from '../../lib/voz/vozesDoInterprete';
 import FolhaDeBaixo from '../views/captura/celular/FolhaDeBaixo';
 import SeletorDeVoz from './SeletorDeVoz';
+import VozDoFalante, { type FalanteDaConversa } from './VozDoFalante';
 
 /**
  * A FOLHA DAS VOZES DA CONVERSA — o que a pílula de voz do intérprete e da conversa virtual abre.
@@ -22,11 +24,14 @@ import SeletorDeVoz from './SeletorDeVoz';
 export default function FolhaDasVozes({
   lados,
   nuvem,
+  porFalante,
   aoFechar,
 }: {
   lados: readonly LadoDaVoz[];
   /** O plano tem a voz natural ligada nesta conversa? */
   nuvem?: boolean;
+  /** A voz de cada pessoa (flag `interprete_voz_por_falante`). Ausente = a folha de sempre. */
+  porFalante?: { vozes: VozesDoInterprete; falantes: readonly FalanteDaConversa[] };
   aoFechar: () => void;
 }) {
   const folha = useRef<HTMLDialogElement>(null);
@@ -65,6 +70,7 @@ export default function FolhaDasVozes({
             </section>
           ))}
         </div>
+        {porFalante && <VozDoFalante vozes={porFalante.vozes} falantes={porFalante.falantes} />}
         <div className="ad-confirma-pe">
           <button type="button" className="btn btn-solid" onClick={() => folha.current?.close()}>
             {t('Pronto')}

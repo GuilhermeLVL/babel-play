@@ -31,6 +31,11 @@ export interface SpeakOptions {
   /** Nome exato de uma voz instalada (sobrepõe a escolha automática). */
   voiceName?: string;
   /**
+   * Uma voz PRONTA da nuvem (o id do catálogo `GET /api/ai/vozes`), pedida pelo intérprete para este falante. Só a voz
+   * natural da nuvem a usa (o servidor ignora o que não é do modelo); o aparelho lê com a voz de sempre.
+   */
+  vozDaNuvem?: string;
+  /**
    * Ciclo de vida da fala. Quem oferece transporte (tocar/pausar) PRECISA disto: `speechSynthesis`
    * é global e não avisa ninguém quando a fala termina — sem estes callbacks o botão fica preso em
    * "pausar" depois que o áudio já acabou.

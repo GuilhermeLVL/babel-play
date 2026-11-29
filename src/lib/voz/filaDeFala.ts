@@ -50,6 +50,8 @@ export interface ItemDeFala {
   manual?: boolean;
   /** Velocidade só deste item (o modo lento do toque); vence a da fila. */
   velocidade?: number;
+  /** A voz pronta da nuvem escolhida para o falante deste item (`interprete_voz_por_falante`). Ausente = a de sempre. */
+  voz?: string;
 }
 
 export type MotivoDoDescarte =
@@ -208,6 +210,7 @@ export function criarFilaDeFala(o: OpcoesDaFila): FilaDeFala {
       o.motor().speak(item.texto, {
         ...o.opcoesDeFala,
         ...(item.velocidade ? { rate: item.velocidade } : {}),
+        ...(item.voz ? { vozDaNuvem: item.voz } : {}),
         lang: item.lang,
         onStart: aoComecar,
         onEnd: () => encerrarVez(minhaVez),

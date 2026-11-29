@@ -34,6 +34,7 @@ import {
   MOTOR_MUDO,
   vozDoQuestFala,
 } from '../../../../lib/voz/vozDoQuest';
+import { criarVozesDoInterprete } from '../../../../lib/voz/vozesDoInterprete';
 import type { ModelPrepState } from '../../../ModelPrepPanel';
 import { ComoRespondoNaPagina } from '../assistente/AssistenteNaPagina';
 import type { AssistenteDaJanela } from '../assistente/useAssistenteAoVivo';
@@ -245,6 +246,9 @@ export default function ModoInterprete({
     aoEscolherOutroAvatar,
   });
   const ponteDoAvatar = avatares.ponte;
+  /* A VOZ DE CADA PESSOA (atrás da flag `interprete_voz_por_falante`; sem ela é inerte: nenhuma rota, nenhuma estimativa). */
+  const [vozesDoInterprete] = useState(() => criarVozesDoInterprete());
+  useEffect(() => () => vozesDoInterprete.esquecer(), [vozesDoInterprete]);
   const destravarDoAvatar = avatares.destravar;
   const velocidadeRef = useRef(velocidade);
   velocidadeRef.current = velocidade;
@@ -301,6 +305,14 @@ export default function ModoInterprete({
       ...(velocidadeInicial && velocidadeInicial !== 1 ? { opcoesDeFala: { rate: velocidadeInicial } } : {}),
       aoMudar: setEstado,
       conferirAntesDeLer: (idioma, motor) => conferirRef.current?.(idioma, motor) ?? false,
+      /* A voz é de QUEM fala (o dono do lado), e não da metade da tela: trocar os lados não troca as vozes. */
+      vozDoFalante: (lado, idiomaDaLeitura) =>
+        vozesDoInterprete.idDaVoz(atualRef.current.trocados ? outro(lado) : lado, idiomaDaLeitura),
+      medidorDeFalante: {
+        precisa: (lado) => vozesDoInterprete.medidor.precisa(atualRef.current.trocados ? outro(lado) : lado),
+        medir: (lado, pcm, taxa) =>
+          vozesDoInterprete.medidor.medir(atualRef.current.trocados ? outro(lado) : lado, pcm, taxa),
+      },
       aoFalharMicrofone: (erro) => {
         /* O microfone não abriu: a sugestão que esperava a fala não fica pendurada. */
         setEnsaio(null);
@@ -321,7 +333,7 @@ export default function ModoInterprete({
       tempoAteAVoz.guardar();
       if (controleRef.current === controle) controleRef.current = null;
     };
-  }, [vozNaturalDisponivel, comVozDoSite, registrarPonte, ponteDoAvatar, destravarDoAvatar]);
+  }, [vozNaturalDisponivel, comVozDoSite, registrarPonte, ponteDoAvatar, destravarDoAvatar, vozesDoInterprete]);
   const atual = estado;
   const atualRef = useRef(atual);
   atualRef.current = atual;
@@ -424,6 +436,10 @@ export default function ModoInterprete({
     ...idiomasDaConversa,
     outro: idiomas.outro || (atual.detectado ? toBcp47(atual.detectado) || atual.detectado : ''),
   };
+  /* O catálogo de vozes dos dois idiomas da conversa (uma vez por idioma; sem a flag, nada é pedido). */
+  useEffect(() => {
+    void vozesDoInterprete.precarregar([idiomasDaTela.meu, idiomasDaTela.outro]);
+  }, [vozesDoInterprete, idiomasDaTela.meu, idiomasDaTela.outro]);
   const nomeDoIdioma = (lang: string, dono: LadoDoInterprete) =>
     detectar && dono === 'outro'
       ? lang
@@ -871,7 +887,33 @@ export default function ModoInterprete({
         ? { modos: [modoDaPratica(pratica, () => alternarPratica(praticaBotao()))] }
         : {})}
       voz={{ rotulo: rotuloDaVoz, natural: vozNatural, muda: mudos.length === 2 }}
-      vozes={semVoz ? undefined : { lados: ladosDaVoz(idiomasDaTela).filter((l) => l.idioma) }}
+      vozes={
+        semVoz
+          ? undefined
+          : {
+              lados: ladosDaVoz(idiomasDaTela).filter((l) => l.idioma),
+              ...(vozesDoInterprete.ativo()
+                ? {
+                    porFalante: {
+                      vozes: vozesDoInterprete,
+                      /* A tradução do que UMA pessoa diz é lida no idioma da OUTRA. */
+                      falantes: [
+                        {
+                          lado: 'meu' as const,
+                          quem: t('o que você diz'),
+                          idiomaDaLeitura: idiomasDaTela.outro,
+                        },
+                        {
+                          lado: 'outro' as const,
+                          quem: t('o que a outra pessoa diz'),
+                          idiomaDaLeitura: idiomasDaTela.meu,
+                        },
+                      ],
+                    },
+                  }
+                : {}),
+            }
+      }
       aviso={
         (preparando && (atual.fase === 'ouvindo' || atual.fase === 'traduzindo')
           ? t('Sua fala fica guardada e é traduzida quando o reconhecimento ficar pronto.')

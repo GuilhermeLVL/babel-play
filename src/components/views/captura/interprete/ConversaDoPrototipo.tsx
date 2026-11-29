@@ -37,7 +37,9 @@ import {
 } from '../../../../lib/polimento/interprete';
 import { sentir } from '../../../../lib/polimento/sentidos';
 import type { LadoDaVoz } from '../../../../lib/voz/catalogoDeVozes';
+import type { VozesDoInterprete } from '../../../../lib/voz/vozesDoInterprete';
 import FolhaDasVozes from '../../../voz/FolhaDasVozes';
+import type { FalanteDaConversa } from '../../../voz/VozDoFalante';
 import { CartaoDaMarca, ComparacaoNaPagina, CorrecaoNaPagina, SugestaoParaLer } from '../assistente/AssistenteNaPagina';
 import { TextoComMarcas } from '../assistente/TextoComMarcas';
 import { ajustarFonteParaCaber } from './fonteQueCabe';
@@ -250,7 +252,13 @@ export default function ConversaDoPrototipo({
    * A ESCOLHA DA VOZ: com os lados, a pílula da voz vira o botão que abre a folha das vozes (uma por
    * idioma da conversa). Ausente onde não há voz a escolher (o aparelho sem voz própria).
    */
-  vozes?: { lados: readonly LadoDaVoz[] } | undefined;
+  vozes?:
+    | {
+        lados: readonly LadoDaVoz[];
+        /** A voz de cada pessoa (flag `interprete_voz_por_falante`); ausente com a flag desligada. */
+        porFalante?: { vozes: VozesDoInterprete; falantes: readonly FalanteDaConversa[] };
+      }
+    | undefined;
   aviso: string;
   /** Com o aviso do cadeado na tela: o botão que leva aos Planos. */
   aoConhecerOPremium?: (() => void) | undefined;
@@ -812,7 +820,13 @@ export default function ConversaDoPrototipo({
       {marcaAberta && (
         <CartaoDaMarca marca={marcaAberta.marca} lang={marcaAberta.lang} aoFechar={() => setMarcaAberta(null)} />
       )}
-      {vozes && escolhendoVoz && <FolhaDasVozes lados={vozes.lados} aoFechar={() => setEscolhendoVoz(false)} />}
+      {vozes && escolhendoVoz && (
+        <FolhaDasVozes
+          lados={vozes.lados}
+          {...(vozes.porFalante ? { porFalante: vozes.porFalante } : {})}
+          aoFechar={() => setEscolhendoVoz(false)}
+        />
+      )}
       {avatares?.painel({ escolherVoz: vozes ? () => setEscolhendoVoz(true) : undefined })}
     </div>
   );

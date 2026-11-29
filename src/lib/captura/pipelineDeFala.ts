@@ -324,6 +324,12 @@ export interface DepsDoPipelineDeFala {
   /** O microfone ouviu o fim de uma fala (o VAD fechou): o intérprete fecha o microfone aqui. */
   aoFimDaFala?: (fim: FimDaFala) => void;
   /**
+   * A VOZ POR FALANTE (`interprete_voz_por_falante`): o lado ainda espera a estimativa de tom? Só então o PCM da fala é
+   * entregue a `medirFalante`, que o lê na hora e o descarta (nada é guardado nem enviado).
+   */
+  precisaMedirFalante?: (lado: LadoDoInterprete) => boolean;
+  medirFalante?: (lado: LadoDoInterprete, pcm: Float32Array, taxa: number) => void;
+  /**
    * O MODO AUTOMÁTICO do intérprete está ouvindo (E7): ninguém tocou em lado. O final é pedido SEM
    * dica — o motor mede o idioma no áudio — e `ladoDaFalaAutomatica` diz de que lado a fala veio e
    * para qual idioma traduzir (`interpreteAutomatico.ts`; o estado da conversa é do controle).
@@ -430,6 +436,8 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
     pedirNuvemDeAlivio,
     direcaoDoMicrofone,
     aoFimDaFala,
+    precisaMedirFalante,
+    medirFalante,
     interpreteAutomatico,
     ladoDaFalaAutomatica,
     interpreteVirtual,
@@ -1200,6 +1208,14 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
         source,
         ...(doLado ? { lado: doLado.lado, ...(doLado.turno !== undefined ? { turno: doLado.turno } : {}) } : {}),
       });
+      /* A DICA DE TOM do falante (voz por falante): síncrona, só se o lado ainda espera, e o PCM não sai daqui. */
+      if (doLado && precisaMedirFalante?.(doLado.lado)) {
+        try {
+          medirFalante?.(doLado.lado, pcm, sr);
+        } catch {
+          /* sem estimativa, a voz de sempre lê */
+        }
+      }
 
       // IDENTIFICAÇÃO DE VOZ (paralela ao decode; nunca atrasa a legenda): quem falou?
       // Só nas vozes do SISTEMA em Conversa — a sua voz já é "Você" por definição.

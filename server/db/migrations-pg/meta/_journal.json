@@ -484,6 +484,20 @@
       "when": 1795917614418,
       "tag": "0091_flag_rota_inteligente",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1795917620418,
+      "tag": "0093_flag_interprete_voz_por_falante",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1795917621418,
+      "tag": "0094_flag_interprete_ao_vivo",
+      "breakpoints": true
     }
   ]
 }

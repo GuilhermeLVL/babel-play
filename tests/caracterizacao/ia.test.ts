@@ -303,6 +303,17 @@ describe('POST /api/ai/tts — voz natural do intérprete (E4)', () => {
   })
 })
 
+/* O catálogo de vozes (openspec `interprete-vozes-por-falante`): a flag `interprete_voz_por_falante` nasce desligada
+   (migração 0093/0123) e a rota some atrás dela; nenhuma chamada a provedor. */
+describe('GET /api/ai/vozes — catálogo de vozes por idioma', () => {
+  it('flag desligada (o padrão da migração) → 404 recurso_indisponivel, sem provedor', async () => {
+    const r = await s.get('/api/ai/vozes?idioma=pt')
+    expect(r.status).toBe(404)
+    expect((await r.json()).code).toBe('recurso_indisponivel')
+    expect(chamadas).toHaveLength(0)
+  })
+})
+
 describe('GET /api/ai/stt/available', () => {
   it('com chave de STT no servidor e plano self-host → 200 { available: true }', async () => {
     fixar('STT_API_KEY', 'chave-stt-falsa')

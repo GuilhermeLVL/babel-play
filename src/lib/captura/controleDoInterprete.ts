@@ -84,6 +84,20 @@ export interface OpcoesDoControle {
    * `motorDaFala` é o que a transcreveu (`FimDaFala.motor`): a do navegador não passou pelo modelo.
    */
   conferirAntesDeLer?: (idiomaDaFala: string, motorDaFala?: string) => boolean;
+  /**
+   * A VOZ POR FALANTE (`interprete_voz_por_falante`; openspec `interprete-vozes-por-falante`): a voz pronta da nuvem que lê
+   * a tradução desta fala, pelo LADO de quem falou e pelo idioma da leitura; `undefined` = a voz de sempre. Lido a cada fala.
+   * Ausente (flag desligada), nada muda.
+   */
+  vozDoFalante?: (lado: LadoDoInterprete, idiomaDaLeitura: string) => string | undefined;
+  /**
+   * A estimativa de tom do falante (só uma dica; o PCM não sai desta chamada): `precisa` diz se o lado ainda espera
+   * medição, e `medir` recebe o áudio da fala. Ausente (flag desligada), o PCM nem é entregue.
+   */
+  medidorDeFalante?: {
+    precisa: (lado: LadoDoInterprete) => boolean;
+    medir: (lado: LadoDoInterprete, pcm: Float32Array, taxa: number) => void;
+  };
 }
 
 export interface ControleDoInterprete {
@@ -113,6 +127,10 @@ export interface ControleDoInterprete {
    */
   ouvirTrecho(texto: string, lang: string, opcoes?: { lento?: boolean }): 'lendo' | 'ouvindo' | 'ignorado';
   trocarLados(): void;
+  /** O lado ainda espera a estimativa de tom (a pipeline só entrega o PCM de quem precisa)? */
+  precisaMedirFalante(lado: LadoDoInterprete): boolean;
+  /** O PCM de uma fala deste lado: o medidor estima o tom e o descarta (nada é guardado). */
+  medirFalante(lado: LadoDoInterprete, pcm: Float32Array, taxa: number): void;
   /** Para tudo e desliga: nada mais é lido. */
   sair(): void;
   /** A direção do microfone agora (`direcaoDoMicrofone` do pipeline e das fontes). */
@@ -137,7 +155,8 @@ export interface ControleDoInterprete {
 export type PonteDoInterprete = Pick<
   ControleDoInterprete,
   'direcao' | 'aoFimDaFala' | 'aoTraduzirFinal' | 'idiomasDaConversa' | 'microfoneFalhou' | 'automatico' | 'ladoDaFala'
->;
+> &
+  Partial<Pick<ControleDoInterprete, 'precisaMedirFalante' | 'medirFalante'>>;
 
 /** O modo lento do toque: a mesma velocidade da captura (`ouvirNaLegenda`). */
 export const VELOCIDADE_LENTA = 0.7;
@@ -239,10 +258,18 @@ export function criarControleDoInterprete(o: OpcoesDoControle): ControleDoInterp
     }
     /* O instante de entrada vem ANTES de enfileirar: a voz pode começar dentro da própria chamada. */
     if (t?.traducao) enfileiradoEm.set(segId, agora());
+    const vozDoFalante = t?.traducao ? o.vozDoFalante?.(lado, lang) : undefined;
     const entrou =
       !!t?.traducao &&
       !micAberto &&
-      fila.enfileirar({ id: segId, texto: t.traducao, lang, lado, ...(fim ? { criadoEm: fim.em } : {}) });
+      fila.enfileirar({
+        id: segId,
+        texto: t.traducao,
+        lang,
+        lado,
+        ...(fim ? { criadoEm: fim.em } : {}),
+        ...(vozDoFalante ? { voz: vozDoFalante } : {}),
+      });
     if (!entrou) enfileiradoEm.delete(segId);
     if (entrou) {
       /* O MEDIDOR POR ETAPA: STT e tradução já medidos pela captura, o VAD nominal e, daqui, o início
@@ -433,6 +460,15 @@ export function criarControleDoInterprete(o: OpcoesDoControle): ControleDoInterp
       if (chegou) aoTraduzirFinal(chegou);
     },
     aoTraduzirFinal,
+    precisaMedirFalante: (lado) => !desligado && o.medidorDeFalante?.precisa(lado) === true,
+    medirFalante(lado, pcm, taxa) {
+      if (desligado || !o.medidorDeFalante?.precisa(lado)) return;
+      try {
+        o.medidorDeFalante.medir(lado, pcm, taxa);
+      } catch {
+        /* a dica de tom nunca derruba a conversa: sem estimativa, a voz de sempre lê */
+      }
+    },
     repetir: () => void (desligado || maquina.enviar({ tipo: 'repetir' })),
     pararVoz: () => void (desligado || maquina.enviar({ tipo: 'pararVoz' })),
     ouvirTrecho(texto, lang, opcoes = {}) {

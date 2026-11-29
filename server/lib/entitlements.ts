@@ -19,10 +19,12 @@ import {
   type PlanoEfetivo,
   type VersaoDaMatriz,
 } from '../../src/core/planos'
+import { familiaRepo } from '../db/repositories/familia'
 import { type Subscription, subscriptionsRepo } from '../db/repositories/subscriptions'
 import { authRequired } from './auth'
 import type { UserId } from './authContext'
 import { ehConvidadoNoContexto, memoDoRequest } from './contextoDeConvidado'
+import { membroVigente } from './familiaTeto'
 import { log } from './logger'
 import { planoDoTesteGravado, testeAtivoDe } from './testePremium'
 
@@ -85,8 +87,45 @@ function matrizDaLinha(v: string | null | undefined): VersaoDaMatriz {
   return 'atual'
 }
 
-/** O plano EFETIVO do usuário, resolvido no servidor, com a origem do Premium de teste. */
+/**
+ * O PLANO DO MENOR DA FAMÍLIA (openspec `economia-de-uso`, D6/2.10): quem está no grupo de um responsável com o plano
+ * Família EM VIGOR e não tem plano pago nem teste PRÓPRIO herda o plano Família (na matriz do responsável), e o mês de nuvem,
+ * voz e tokens dele é UM SÓ, o do responsável (o pool: `contaDoPool`). Devolve o responsável e a versão da matriz dele, ou
+ * `null`. A autoridade é a de sempre (`membroVigente`: ainda menor E vínculo aceito atual dele); plano do responsável
+ * cancelado, vencido ou em teste não herda nada. A linha só nasce com a flag `venda_familia` ligada, então sem a flag nada
+ * herda. Memorizada por requisição.
+ */
+export async function responsavelDoPool(
+  userId: UserId,
+): Promise<{ responsavel: UserId; matriz: VersaoDaMatriz } | null> {
+  if (!authRequired() || ehConvidadoNoContexto(userId)) return null
+  return memoDoRequest(userId, 'pool_da_familia', async () => {
+    const proprio = await resolverPlanoProprio(userId)
+    if (proprio.plano !== 'free') return null
+    const linha = await membroVigente(await familiaRepo.doMembro(userId))
+    if (!linha) return null
+    const responsavel = linha.userId as UserId
+    if (responsavel === userId) return null
+    const dele = await resolverPlanoProprio(responsavel)
+    return dele.plano === 'familia' && dele.teste === null ? { responsavel, matriz: dele.matriz } : null
+  })
+}
+
+/** De quem é o contador MENSAL desta conta: o do responsável (o pool da Família) ou o dela mesma. */
+export async function contaDoPool(userId: UserId): Promise<UserId> {
+  return (await responsavelDoPool(userId))?.responsavel ?? userId
+}
+
+/** O plano EFETIVO do usuário, resolvido no servidor, com a origem do Premium de teste (e o plano herdado da Família). */
 export async function resolverPlano(userId: UserId): Promise<PlanoResolvido> {
+  const proprio = await resolverPlanoProprio(userId)
+  if (proprio.plano !== 'free') return proprio
+  const pool = await responsavelDoPool(userId)
+  return pool ? { plano: 'familia', teste: null, matriz: pool.matriz } : proprio
+}
+
+/** O plano que a PRÓPRIA conta concede (assinatura, teste ou grátis), sem a herança da Família. */
+async function resolverPlanoProprio(userId: UserId): Promise<PlanoResolvido> {
   // 0) Self-host/local (AUTH_REQUIRED desligada): a IA gerenciada usa a chave do PRÓPRIO usuário
   //    (o GROQ_API_KEY do .env dele) — não há custo nosso, nada a gatear. Sempre 'selfhost'.
   if (!authRequired()) return { plano: 'selfhost', teste: null, matriz: 'atual' }

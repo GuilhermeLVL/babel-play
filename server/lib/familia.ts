@@ -43,8 +43,17 @@ export const MENSAGENS_DA_FAMILIA = {
   naoEstaNoGrupo: 'esta conta não está na sua Família',
 } as const
 
-/** As três portas do responsável. Respondeu o erro, devolve `false`. */
-export async function podeGerirFamilia(req: Request, res: Response): Promise<boolean> {
+/**
+ * As três portas do responsável. Respondeu o erro, devolve `false`. Com `semPlano: true` a terceira porta (o plano Família em
+ * vigor) NÃO barra, só informa em `planoVigente`: é para as ações que REDUZEM acesso (reduzir o teto do menor, tirá-lo do
+ * grupo, ver quem está nele). Pagamento vencido nunca prende o responsável a um acesso que ele quer tirar; o que AUMENTA
+ * acesso (subir o teto, incluir menor, resumo) segue exigindo o plano.
+ */
+export async function podeGerirFamilia(
+  req: Request,
+  res: Response,
+  opcoes: { semPlano?: boolean } = {},
+): Promise<false | { planoVigente: boolean }> {
   if (!(await flagLigada(req, FLAG_VENDA_FAMILIA))) {
     responderErro(res, 404, MENSAGENS_DA_FAMILIA.indisponivel, 'familia_indisponivel')
     return false
@@ -53,11 +62,12 @@ export async function podeGerirFamilia(req: Request, res: Response): Promise<boo
     responderErro(res, 403, MENSAGENS_DA_FAMILIA.soAdulto, 'so_responsavel_adulto')
     return false
   }
-  if ((await getPlanForUser(req.userId)) !== 'familia') {
+  const planoVigente = (await getPlanForUser(req.userId)) === 'familia'
+  if (!planoVigente && opcoes.semPlano !== true) {
     responderErro(res, 403, MENSAGENS_DA_FAMILIA.semPlano, 'sem_plano_familia')
     return false
   }
-  return true
+  return { planoVigente }
 }
 
 /** Os membros do grupo que AINDA são dele (menores, com o vínculo atual dele); quem não é mais sai do grupo aqui. */

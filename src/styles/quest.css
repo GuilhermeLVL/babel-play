@@ -1453,6 +1453,16 @@ html[data-quest-novo='true'] :is(.folha-acao, .folha-palavras button):focus-visi
   .quest-vivo .q-faixa .q-ctl:not(.pri):not(.q-fica) {
     display: none;
   }
+  /* A legenda flutuante v2 (flag `legenda_flutuante_v2`) deixa o botão na faixa compacta: só o ícone (o nome segue para o
+     leitor de tela), para caber ao lado do Encerrar. */
+  .quest-vivo .q-faixa .q-fica .q-flutuante-t {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .quest-vivo .q-historico {
     padding: 12px 10px 8px;
   }

@@ -18,6 +18,9 @@ import { abrirTela } from './_helpers'
  */
 test.use({
   permissions: ['microphone'],
+  /* O navegador em São Paulo, como o contador semeado: com o navegador em UTC (a CI), entre 21h e meia-noite de Brasília o
+     fuso pedido pelo navegador vira o dia e o contador zera, e o teste falhava conforme a hora. */
+  timezoneId: 'America/Sao_Paulo',
   launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
 })
 

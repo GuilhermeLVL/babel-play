@@ -110,6 +110,19 @@ export async function estornarLegendaPronta(userId: UserId, tokens: number, agor
   await usageCountersRepo.refund(userId, METRIC_LEGENDA_PRONTA_TOKENS, mesDe(agora), tokens)
 }
 
+/** Acerta a reserva pelo número REAL de tokens do provedor: devolve o que sobrou ou soma o que passou. */
+export async function acertarLegendaPronta(
+  userId: UserId,
+  reservados: number,
+  reais: number,
+  agora = Date.now(),
+): Promise<void> {
+  const diferenca = Math.round(reservados) - Math.round(Number.isFinite(reais) ? Math.max(0, reais) : 0)
+  if (diferenca > 0) await usageCountersRepo.refund(userId, METRIC_LEGENDA_PRONTA_TOKENS, mesDe(agora), diferenca)
+  else if (diferenca < 0)
+    await usageCountersRepo.increment(userId, METRIC_LEGENDA_PRONTA_TOKENS, mesDe(agora), -diferenca)
+}
+
 /** Soma o custo ESTIMADO (US$) de uma legenda pronta entregue: na conta (teto do mês) e no pool do dia do alívio. */
 export async function registrarCustoDaLegendaPronta(userId: UserId, usd: number, agora = Date.now()): Promise<void> {
   const valor = micro(usd)

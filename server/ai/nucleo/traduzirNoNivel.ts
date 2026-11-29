@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto'
 import { z } from 'zod'
 
 import type { NivelDaTraducao } from '../../../src/core/nivelDeTraducao'
+import { FLAG_LEGENDAS_PRONTAS_NA_NUVEM } from '../../../src/core/planos'
 import {
   type OpcoesDaNuance,
   REGISTROS_DA_TRADUCAO,
@@ -31,6 +32,12 @@ import {
   VARIANTES_DA_TRADUCAO,
 } from '../../../src/lib/traducao/promptComunicativo'
 import { contarCacheDeTraducao, contarNivelDoCacheDeTraducao } from '../../http/metricas'
+import {
+  acertarLegendaPronta,
+  estornarLegendaPronta,
+  registrarCustoDaLegendaPronta,
+  reservarLegendaPronta,
+} from '../../lib/alivioExtras'
 import { erroDeRota } from '../../lib/erroDeRota'
 import { log } from '../../lib/logger'
 import { portaoDaNuvem, registrarGastoDeIa } from '../../lib/orcamentoDeIa'
@@ -46,7 +53,7 @@ import { cascataDaTraducao } from '../niveis'
 import { aplicarNuance } from '../nuanceDaTraducao'
 import { aplicarPoliticaDeCusto } from '../politicaDeCusto'
 import type { Provedor } from '../provedores'
-import { ReservaDeLlm, reservarLlm } from '../reservaDeNuvem'
+import { reservarLlm } from '../reservaDeNuvem'
 import { codigoDeIdioma, type RastroDeIa } from '../telemetriaDeIa'
 import { type ContextoDeIa, recusaDeQuemPede } from './contexto'
 import { decisor, type GanchosDoNucleo } from './ganchos'
@@ -97,6 +104,13 @@ const esquemaDoPedido = z
      */
     registro: z.enum(REGISTROS_DA_TRADUCAO).optional(),
     variante: z.enum(Object.keys(VARIANTES_DA_TRADUCAO) as [VarianteDaTraducao, ...VarianteDaTraducao[]]).optional(),
+    /**
+     * A LEGENDA PRONTA (openspec `economia-de-uso`, D4/3.5): o cliente marca que `text` é uma linha de legenda que o VÍNCULO
+     * já traz (faixa importada ou legenda do conteúdo), e não uma fala captada. É só um PEDIDO e só vale para a conta Grátis,
+     * com a flag `legendas_prontas_na_nuvem`, texto escrito (nunca `falada`) e nível rápida; o servidor o ignora em todo
+     * o resto. Sai do bolso do teto próprio (`reservarLegendaPronta`), nunca da franquia, e nenhum áudio passa por aqui.
+     */
+    legendaPronta: z.boolean().optional(),
   })
   .strip()
 
@@ -166,12 +180,23 @@ async function traduzir(
   const { rastro } = ctx
   const planoDoUsuario = ctx.entitlements
   const alivio = ctx.modo === 'alivio'
+  /* LEGENDA PRONTA: marcada pelo cliente, com a flag ligada, só para a conta Grátis (quem não tem a nuvem do plano), só texto
+     escrito, e fora da nuvem de alívio (que tem a franquia própria). Qualquer outra combinação ignora a marca e segue a regra
+     de sempre — pedir "pronta" não abre nuvem para quem não a teria. */
+  const pronta =
+    pedido.legendaPronta === true &&
+    falada !== true &&
+    !alivio &&
+    ctx.canal === 'app' &&
+    planoDoUsuario.plan === 'free' &&
+    !planoDoUsuario.managedCloudLlm &&
+    (await ctx.flagLigada?.(FLAG_LEGENDAS_PRONTAS_NA_NUVEM)) === true
 
   // SaaS Fatia 1b — este caminho é 100% nuvem GERENCIADA (chave do dono). Exige o entitlement; a cadeia
   // de tradução LOCAL (Chrome Translator/opus-mt/MyMemory) roda no cliente e não passa por aqui, então
   // o usuário free ainda traduz — só não usa o LLM gerenciado. A NUVEM DE ALÍVIO (A10): a conta Grátis
   // que aceitou a oferta traduz pela franquia do alívio; o entitlement do plano continua falso.
-  if (!planoDoUsuario.managedCloudLlm && !alivio)
+  if (!planoDoUsuario.managedCloudLlm && !alivio && !pronta)
     return decidir(
       recusar(402, { error: 'tradução por IA gerenciada requer um plano pago', entitlement: 'managedCloudLlm' }),
     )
@@ -182,7 +207,7 @@ async function traduzir(
      plano (B3, `niveis.ts`): a rápida para o Grátis, o convidado e o alívio (o entitlement deles não
      tem `traducaoNuance`). D1: quem tem a nuance a recebe quando PEDE (`nivel`, tocar numa frase) —
      a legenda ao vivo, sem pedido, segue na rápida, salvo com `NUANCE_AO_VIVO=1`. */
-  const { nivel, pernas: provedores } = cascataDaTraducao(nivelPedido, planoDoUsuario)
+  const { nivel, pernas: provedores } = cascataDaTraducao(pronta ? 'rapida' : nivelPedido, planoDoUsuario)
   if (provedores.length === 0)
     return decidir(recusar(501, { error: 'tradução por LLM não configurada no servidor (defina LLM_API_KEY)' }))
   rastro.anotar({ nivel })
@@ -276,7 +301,7 @@ async function traduzir(
   const admitida = await admitirCascata(custo.pernas, {
     userId: ctx.userId,
     // O teste de 3 dias (C6) tem o Premium nos entitlements, mas entra na faixa grátis.
-    plano: planoDeAdmissao(planoDoUsuario.plan, alivio, ctx.emTeste),
+    plano: planoDeAdmissao(planoDoUsuario.plan, alivio || pronta, ctx.emTeste),
     tokens: estimativa,
   })
   if (admitida.ok === false) return decidir(recusaNuvemOcupada(admitida.recusa))
@@ -294,6 +319,7 @@ async function traduzir(
       /* A LEGENDA AO VIVO (a rápida) pede o endpoint mais barato que responde a tempo; a nuance, o de sempre. */
       legenda: nivel === 'rapida',
       nivel,
+      pronta,
     })
   } finally {
     await encerrarAdmissao(admitida.admissao)
@@ -320,6 +346,8 @@ async function traduzirAdmitido(
     legenda?: boolean
     /** O nível que a cascata atende (o gasto por nível da medição de uso, `gastoPorNivel.ts`). */
     nivel: NivelDaTraducao
+    /** Legenda pronta: a reserva é a do teto próprio dela, não a da franquia (`alivioExtras.ts`). */
+    pronta: boolean
   },
 ): Promise<ResultadoDaTraducao> {
   const { provedores, messages, maxTokens, falada, consulta } = p
@@ -327,8 +355,10 @@ async function traduzirAdmitido(
   // N requisições simultâneas passarem pelo mesmo teto). A recusa (402/429/503) sai sem nada reservado.
   /* Quem pediu já foi embora (`cancelamento.ts`): nem reserva. */
   if (clienteDesistiu(ctx.sinal)) return decidir(recusaCancelada())
-  const reserva = await reservarLlm(ctx.userId, p.estimativa, ctx.modo, ctx.entitlements.plan)
-  if (!(reserva instanceof ReservaDeLlm)) return decidir(reserva)
+  const reserva = p.pronta
+    ? await reservarDaLegendaPronta(ctx.userId, p.estimativa)
+    : await reservarLlm(ctx.userId, p.estimativa, ctx.modo, ctx.entitlements.plan)
+  if (!('consumir' in reserva)) return decidir(reserva)
 
   const t0 = Date.now()
   try {
@@ -416,8 +446,9 @@ async function traduzirAdmitido(
       nivel: { categoria: p.nivel, unidades: entregue.tokensEntrada + entregue.tokensSaida },
     })
     await ctx.registrarCusto?.(custo)
+    if (p.pronta) await registrarCustoDaLegendaPronta(ctx.userId, custo)
     log('info', {
-      event: 'mt_translated',
+      event: p.pronta ? 'mt_legenda_pronta' : 'mt_translated',
       route: ROTA,
       provider: entregue.rotulo,
       status: 200,
@@ -444,5 +475,38 @@ async function traduzirAdmitido(
   } finally {
     // Todo caminho que NÃO entregou tradução devolve chamada e tokens.
     await reserva.estornar()
+  }
+}
+
+/**
+ * A reserva de uma LEGENDA PRONTA: a mesma forma de `ReservaDeLlm` (consumir/estornar), mas contra o teto próprio da conta e o
+ * pool do alívio (`alivioExtras.ts`). Nenhum contador da franquia (chamadas, tokens do mês, alívio) é tocado.
+ */
+async function reservarDaLegendaPronta(
+  userId: ContextoDeIa['userId'],
+  tokens: number,
+): Promise<{ consumir: (reais: number) => Promise<void>; estornar: () => Promise<void> } | RecusaDeIa> {
+  const r = await reservarLegendaPronta(userId, tokens)
+  if (r.cabe === false)
+    return recusaDeErro(
+      402,
+      r.recusa === 'pool'
+        ? 'A nuvem grátis de hoje acabou; a legenda segue no aparelho e ela volta amanhã.'
+        : 'A tradução de legendas na nuvem deste mês acabou; a legenda segue no aparelho e ela volta no dia 1º.',
+      'quota_exceeded',
+      { escopo: 'legenda_pronta' },
+    )
+  let pendente = true
+  return {
+    async consumir(reais) {
+      if (!pendente) return
+      pendente = false
+      await acertarLegendaPronta(userId, tokens, reais)
+    },
+    async estornar() {
+      if (!pendente) return
+      pendente = false
+      await estornarLegendaPronta(userId, tokens)
+    },
   }
 }

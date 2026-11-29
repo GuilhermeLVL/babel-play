@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest'
 
+import { idiomaValidoDaUrl } from '../src/lib/i18n'
 import { DEFAULT_LANG_CONFIG, idiomasDaInterfaceOferecidos, langConfigFrom } from '../src/lib/langConfig'
+
+/** N3 da auditoria-i18n-v1: `?ui=` só vale para idioma com catálogo (ou o pseudo `xx`). */
+describe('?ui= da URL', () => {
+  it('aceita idioma com catálogo e o pseudo-idioma', () => {
+    expect(idiomaValidoDaUrl('en')).toBe('en')
+    expect(idiomaValidoDaUrl('es-ES')).toBe('es-ES')
+    expect(idiomaValidoDaUrl('xx')).toBe('xx')
+  })
+
+  it('ignora o que não é idioma conhecido ou nem tem forma de código', () => {
+    for (const ruim of ['', null, undefined, 'zz-ZZ', '/admin', '<script>', 'en_US!', 'a'.repeat(40)]) {
+      expect(idiomaValidoDaUrl(ruim)).toBeNull()
+    }
+  })
+})
 
 /**
  * TRÊS EIXOS, UMA FONTE CADA (auditoria de 2026-09-07, achado A38).

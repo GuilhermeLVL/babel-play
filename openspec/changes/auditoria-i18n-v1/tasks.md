@@ -118,3 +118,7 @@ As tarefas abertas são gates (G0.x, G1.x), a 1.5 (precisa de rede) e as fases 4
 - G0.3 (commitar os arquivos da auditoria): commitar já, como documentação, para não se perderem.
 - G1.2 (bater na rede): sim, uma vez, com cache em disco, só Wikidata/Tatoeba públicos e sem enviar dado do projeto.
 - G1.3 (N3, `?ui=` sem allowlist, `src/lib/langConfig.ts:55`): tratar JÁ. É P2, mas o conserto é de poucas linhas (validar contra `IDIOMAS_DA_INTERFACE` + `xx` em dev) e evita `RangeError` nos formatadores e `document.lang` envenenado. Não foi feito aqui por estar fora do escopo pedido; vale uma change pequena (`idioma-alvo-e-ui-respeitados`).
+
+## Nota de 29/11/2026 (backlog `bk/conteudo`)
+
+Gates fechados por decisão assumida (`docs/backlog/decisoes-assumidas-2026-11-29.md`, B6 e B7): G0.1 e G1.1 aceitos; G0.2 só quando houver mudança de comportamento; G0.3 commitar como documentação; G1.2 uma consulta de rede com cache quando o dono mandar; G1.3 FEITO (`idiomaValidoDaUrl`, `?ui=` só aceita idioma com catálogo ou `xx`). Caixas dos gates ficam abertas: o aceite continua sendo do dono. Fases 4 a 7 seguem documentos, sem tarefa de código.

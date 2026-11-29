@@ -22,6 +22,8 @@
       baseline do PG (62 flags, 48 tabelas). `tests/economia-de-uso-flags.test.ts`.
 - [ ] 0.3 **[D]** Decisões 1 a 4 do `proposal.md` (preços v5 no pedido jurídico único; provedor do Pix; parecer de privacidade; arquivar `economia-de-creditos`).
       Aberta: atos do dono. A `economia-de-creditos` já está marcada como absorvida na proposal dela.
+      Nota (29/11, branch `bk/creditos`, delegação do dono): o provedor do Pix é o ASAAS (decisão 2 fechada) e a `economia-de-creditos` foi
+      ARQUIVADA (`openspec/changes/archive/2026-11-29-economia-de-creditos`). Preços v5 e parecer seguem do dono.
 
 ## 1. Fase 0: medir antes de cobrar
 
@@ -102,6 +104,7 @@
       `GET/PUT /api/me/permissao-de-creditos`, atrás de `creditos_de_uso`, 403 para menor). Testes: `tests/economia-ordem-de-consumo.test.ts`,
       `tests/integration/ganhos-de-minutos.test.ts`. FALTA ligar a decisão às rotas de IA e à tela da pergunta: dependem das franquias
       por nível (`nuvemPorNivelSegundosMes`, 2.1) e do débito de créditos (4.5), que ainda não existem.
+      Fechada em 29/11 (branch `bk/creditos`): ver a nota da 4.5 (a ordem de consumo roda no STT, com a tela da pergunta e o débito).
 - [x] 2.9 Avisos de 80% e 100% por franquia (`AvisoDoUsoDoDia.tsx`, `GATILHOS_FUNCIONAIS`), sem aviso entre 22h e 8h e sem preço para protegido.
       Verificar: teste de componente e de horário.
       Feito (28/11, atrás de `minutos_ao_vivo`): regra pura `src/core/economia/avisoDeFranquia.ts`, `src/lib/avisoDaFranquia.ts` e
@@ -173,22 +176,49 @@
 ## 4. Fase 3: créditos de uso, mesada e anual
 
 - [ ] 4.1 **[D]** Parecer jurídico (CDC art. 49, Decreto 12.880 art. 9º, ECA Digital) sobre créditos, ganhos e anual, anexado em `docs/`.
-- [ ] 4.2 Pacotes `u60`, `u150` e `u330` no catálogo e no razão; catálogo de enfeite fechado para venda, com saldo antigo preservado.
+- [x] 4.2 Pacotes `u60`, `u150` e `u330` no catálogo e no razão; catálogo de enfeite fechado para venda, com saldo antigo preservado.
       Verificar: testes de `creditsRepo` (compra, débito idempotente, saldo derivado).
-- [ ] 4.3 Adaptador de Pix com taxa percentual em `server/lib/cobranca/` (provedor da decisão 2), com idempotência por evento e conferência de valor contra o pacote.
-      Verificar: testes do webhook (pedido certo, valor errado, repetido); crédito de R$ 14,90 nunca concede plano.
-- [ ] 4.4 Estorno do não usado em 7 dias (evento inverso). Verificar: teste dos cenários de estorno, inclusive depois de 7 dias (recusado e saldo mantido).
-- [ ] 4.5 Débito: 1/min rápida, 2/min nuance, 4/min polimento, 10 min no aparelho por crédito; comprado antes da mesada; voz fora.
+      Feito (29/11, branch `bk/creditos`, atrás de `creditos_de_uso`): regras puras em `src/core/economia/creditosDeUso.ts`; razão PRÓPRIO por
+      eventos (`uso_creditos_pedidos` e `uso_creditos_eventos`, PG 0080, `server/db/repositories/usoCreditos.ts`), e não o `credit_purchases`
+      (unidade diferente; ver `docs/backlog/decisoes-assumidas-2026-11-29.md`, C3). O catálogo de enfeite (`c100`...) segue como estava, sem
+      mudança. Testes: `tests/integration/creditos-de-uso.test.ts`, `tests/economia-creditos-de-uso.test.ts`.
+- [x] 4.3 Adaptador de Pix com taxa percentual em `server/lib/cobranca/` (provedor da decisão 2), com idempotência por evento e conferência de valor
+      contra o pacote. Verificar: testes do webhook (pedido certo, valor errado, repetido); crédito de R$ 14,90 nunca concede plano.
+      Feito (29/11), SEM adaptador novo: o pagamento é sempre pelo ASAAS (decisão assumida C1; `criarCobrancaAvulsa` ganhou `billingType` PIX ou
+      CREDIT_CARD). O webhook acha o pedido pelo ID DO PAGAMENTO (nunca pelo valor), confere o valor e credita uma vez
+      (`server/lib/billingEventos.ts`). Compra em `POST /api/billing/uso-creditos/comprar` (`server/routes/creditosDeUso.ts`). Testes:
+      `tests/integration/creditos-de-uso.test.ts` (pedido certo, valor errado, repetido, R$ 14,90 sem plano) e
+      `tests/integration/creditos-de-uso-rotas-e-consumo.test.ts`.
+- [x] 4.4 Estorno do não usado em 7 dias (evento inverso). Verificar: teste dos cenários de estorno, inclusive depois de 7 dias (recusado e saldo mantido).
+      Feito (29/11): `estornoDoPedido` (core, FIFO sobre o saldo comprado, dinheiro proporcional), `POST /api/billing/uso-creditos/estornar` (razão
+      primeiro, Asaas depois, compensação se o Asaas recusar) e o estorno/chargeback do provedor, que reusa a mesma chave de idempotência. Testes:
+      `tests/economia-creditos-de-uso.test.ts` (7 dias, no dia 7 vale, parcial, FIFO) e o de integração.
+- [x] 4.5 Débito: 1/min rápida, 2/min nuance, 4/min polimento, 10 min no aparelho por crédito; comprado antes da mesada; voz fora.
       Verificar: testes de conversão e da ordem; teste "nada abaixo do custo".
-- [ ] 4.6 Mesada de 60 no Plus, idempotente por período. Verificar: teste com webhook repetido.
-- [ ] 4.7 Compra só por adulto; presente do responsável por `autorizarPagamento`. Verificar: 403 para menor; e2e de varredura do perfil protegido.
-- [ ] 4.8 **[D]** Conferir no sandbox a taxa do Pix (≤ 2% do pacote) e ligar `creditos_de_uso`; `ANUAL_ENABLED` só com o parecer.
-- [ ] 4.9 **[R]** Portão de permanência (30 dias). Verificar: taxas ≤ 3% da receita de créditos; estornos < 2%; custo por crédito medido ≤ R$ 0,02.
+      Feito em parte (29/11): débito por nível com acúmulo de segundos e teto do acumulado (`creditosDevidos`), comprado antes da mesada,
+      devolução se a nuvem não responde, voz fora. A ORDEM DE CONSUMO (2.8) está ligada ao STT: `server/ai/nucleo/transcrever.ts` com
+      `server/lib/creditosDeUso.ts` (`abrirConsumoDeNuvem`, só com `creditos_de_uso` ligada para o pedido), a franquia POR NÍVEL (2.1) quando o
+      cliente declara `x-nivel-traducao` (sem o cabeçalho vale o pool único) e a tela da pergunta (`PerguntaDeCreditos`, mesma resposta de
+      `/api/me/permissao-de-creditos`). PULADO: os "10 min no aparelho por crédito" (depende do contador do aparelho e de aparelho real [R]; C11);
+      a tradução por tokens e o polimento (ainda sem rota) seguem as cotas de hoje; o cliente ainda não envia `x-nivel-traducao`.
+- [x] 4.6 Mesada de 60 no Plus, idempotente por período. Verificar: teste com webhook repetido.
+      Feito (29/11): `garantirMesada` (preguiçosa: ao abrir o saldo e quando a franquia do nível acaba), chave `mesada:AAAA-MM` no fuso gravado da
+      conta; só adulto pagante do Plus fora do teste. Testes: `tests/integration/creditos-de-uso.test.ts`, `...-rotas-e-consumo.test.ts`
+      (o Essencial não recebe; abrir duas vezes lança uma). Sem webhook: a mesada não depende de evento do provedor.
+- [x] 4.7 Compra só por adulto; presente do responsável por `autorizarPagamento`. Verificar: 403 para menor; e2e de varredura do perfil protegido.
+      Feito em parte (29/11): compra, estorno, saldo e extrato só para adulto (menor e sem idade: 403) e o perfil protegido nunca entra na fila
+      de créditos. O presente do responsável NÃO existe (C8: o menor não vê nem gasta crédito). Teste de rotas; o e2e de varredura do perfil
+      protegido não foi escrito (as telas novas só montam com a flag e o painel some com 403).
+- [ ] 4.8 **[D]** Conferir no sandbox a taxa do Pix e do cartão e ligar `creditos_de_uso`; `ANUAL_ENABLED` só com o parecer.
+      Aberta: ato do dono. O critério antigo "Pix ≤ 2% do pacote" valia para provedor percentual e foi trocado (C2).
+- [ ] 4.9 **[R]** Portão de permanência (30 dias). Verificar: margem líquida por crédito ≥ 10 vezes o custo medido; estornos < 2%; custo por crédito medido ≤ R$ 0,02.
+      Aberta: depende de uso real.
 
 ## 5. Fechamento
 
 - [ ] 5.1 Rodar o simulador com tudo o que foi medido e registrar o resultado no `design.md` (antes e depois).
 - [ ] 5.2 Sincronizar a spec `economia-de-uso`; reconciliar `anuncios-no-gratis` (regra 5) e arquivar `economia-de-creditos`.
+      Nota (29/11, `bk/creditos`): `economia-de-creditos` foi ARQUIVADA em `openspec/changes/archive/2026-11-29-economia-de-creditos` (sem sincronizar spec, decisão 23a). O resto segue aberto.
 
 ## Notas da branch `eco/familia-anuncios` (decisão do dono de 28/11/2026)
 

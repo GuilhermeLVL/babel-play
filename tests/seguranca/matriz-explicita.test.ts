@@ -39,14 +39,17 @@ function arquivos(): string[] {
 }
 
 const rel = (p: string) => path.relative(RAIZ, p).split(path.sep).join('/')
+/* O texto é lido uma vez; a AST só é montada para quem menciona o nome procurado (são ~3 mil arquivos: montar todas
+   passava do tempo do teste na CI com cobertura). O filtro por texto não perde nada: sem o nome no texto, não há chamada. */
+const textos = new Map<string, string>()
+const texto = (p: string): string => {
+  let t = textos.get(p)
+  if (t === undefined) textos.set(p, (t = readFileSync(p, 'utf8')))
+  return t
+}
+const menciona = (p: string, nomes: readonly string[]) => nomes.some((n) => texto(p).includes(n))
 const fonte = (p: string) =>
-  ts.createSourceFile(
-    p,
-    readFileSync(p, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-    p.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
-  )
+  ts.createSourceFile(p, texto(p), ts.ScriptTarget.Latest, true, p.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
 
 /** Quantos argumentos a função de dinheiro/cota exige, no mínimo (a versão incluída). */
 const ARGUMENTOS_MINIMOS: Record<string, number> = {
@@ -89,12 +92,13 @@ const nomeChamado = (c: ts.CallExpression): string | null => {
   return null
 }
 
-describe('a matriz de planos é explícita (regra estática)', () => {
+describe('a matriz de planos é explícita (regra estática)', { timeout: 120_000 }, () => {
   const todos = arquivos()
 
   it('toda chamada das funções de dinheiro/cota passa a versão da matriz', () => {
     const faltando: string[] = []
     for (const p of todos) {
+      if (!menciona(p, Object.keys(ARGUMENTOS_MINIMOS))) continue
       const sf = fonte(p)
       visitar(sf, (n) => {
         if (!ts.isCallExpression(n)) return
@@ -135,7 +139,7 @@ describe('a matriz de planos é explícita (regra estática)', () => {
     const achados: string[] = []
     for (const p of todos) {
       const r = rel(p)
-      if (!ehDoServidor(r)) continue
+      if (!ehDoServidor(r) || !menciona(p, ['core/planos', 'oQueOPlanoTem'])) continue
       const sf = fonte(p)
       for (const st of sf.statements) {
         if (!ts.isImportDeclaration(st) && !ts.isExportDeclaration(st)) continue
@@ -161,7 +165,7 @@ describe('a matriz de planos é explícita (regra estática)', () => {
     const achados: string[] = []
     for (const p of todos) {
       const r = rel(p)
-      if (permitidos.has(r) || r.startsWith('tests/')) continue
+      if (permitidos.has(r) || r.startsWith('tests/') || !menciona(p, ['definirMatrizDaVitrine'])) continue
       visitar(fonte(p), (n) => {
         if (ts.isCallExpression(n) && nomeChamado(n) === 'definirMatrizDaVitrine') achados.push(r)
       })

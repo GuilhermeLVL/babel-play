@@ -4,7 +4,7 @@ O dono delegou o fechamento do backlog: tudo local, atrás de flags desligadas, 
 abaixo foi ASSUMIDA por quem implementou, com o motivo e o jeito de reverter. Este arquivo é acrescentado por cada frente (branch); a
 seção de cada uma começa com o nome da branch.
 
-## `bk/creditos` (change `economia-de-uso`, fase 3: créditos de uso)
+## Frente `bk/creditos` (change `economia-de-uso`, fase 3: créditos de uso)
 
 | #   | Decisão assumida                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Motivo                                                                                                                                                                                             | Como reverter                                                                                                                           |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -28,7 +28,7 @@ seção de cada uma começa com o nome da branch.
   O dono delegou estas decisões para matar o backlog rápido. Tudo ficou LOCAL, atrás de flags desligadas; ele decide depois o que vai
   para produção. Cada decisão tem o motivo e como reverter. Cada frente (branch) acrescenta a sua seção abaixo.
 
-## Anúncios (branch `bk/anuncios`)
+## Frente `bk/anuncios` (anúncios)
 
 Changes: `anuncios-no-gratis-fechamento` e a parte de anúncios de `economia-de-uso` (fase 2). A flag `anuncios` continua DESLIGADA e
 `premiado_minutos` também. Nenhuma flag nova, nenhuma migração: tudo o que é novo só existe com `anuncios` ligada, então a flag-mestre é
@@ -59,12 +59,12 @@ o interruptor de reversão.
 - **Unidade de anúncio `frasy-minutos-20` no Ad Manager**: criar à mão quando o dono ligar `premiado_minutos` (anotado em `docs/runbooks/anuncios-no-ar.md`).
 - **`nuvem-30`**: continua fora dos espaços ativos para sempre (custa mais que rende).
 
-# Decisões assumidas em 29/11/2026 (backlog em lote, tudo local e atrás de flag)
+## Frente `bk/planos` (backlog em lote, tudo local e atrás de flag)
 
 O dono delegou estas decisões para matar o backlog rápido. Nada foi para produção. Cada item diz o motivo e como reverter.
 Este arquivo é por frente: cada ramo `bk/*` acrescenta a sua seção (resolver conflito mantendo todas).
 
-## bk/planos (change `economia-de-uso`)
+### bk/planos (change `economia-de-uso`)
 
 | #   | Decisão assumida                                                                                                                                                                                                                                                              | Motivo                                                                                                                                                                                                                                               | Como reverter                                                                                           |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -85,7 +85,7 @@ Este arquivo é por frente: cada ramo `bk/*` acrescenta a sua seção (resolver 
 - Pool: os contadores de DIA e a tela de uso (`/api/me/...`) seguem por pessoa; a tela da Família não mostra o saldo do pool.
 - Tarefas que pedem aparelho real [R] ou gasto de créditos de API: 1.4, 1.5, 2.15, 3.6, 3.8, 4.9.
 
-# Decisões assumidas em 29/11/2026 (frente estudo, branch `bk/estudo`)
+## Frente `bk/estudo` (estudo, tudo local e atrás de flags desligadas)
 
 O dono delegou estas decisões para matar o backlog rápido, tudo local e atrás de flags desligadas. Cada uma abaixo diz o que
 foi assumido, o motivo e como reverter. Nada foi para produção; ligar qualquer flag é ato do dono.

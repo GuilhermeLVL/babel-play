@@ -1,5 +1,8 @@
 # Polir a legenda flutuante (estado vazio, atalhos, abertura baixa)
 
+> **SUBSTITUÍDA** pela change `legenda-flutuante-v2` (direção C, "Modo estudo", escolhida pelo dono em 28/11/2026). O que já
+> entrou daqui segue valendo com a flag `legenda_flutuante_v2` desligada; o resto não será feito nesta janela.
+
 > Feedback do dono (26/11, captura 15.png): a janela da legenda flutuante, antes da primeira fala, era um retângulo grande
 > vazio com "Esperando a primeira fala". O design (cores, fontes, identidade) NÃO muda; esta change só polimenta dentro dele.
 

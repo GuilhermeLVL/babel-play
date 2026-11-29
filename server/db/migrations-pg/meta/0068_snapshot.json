@@ -1,5 +1,5 @@
 {
-  "id": "df7a7df9-1f1f-4ff4-a305-ac9d4c4c5ec9",
+  "id": "4c45633c-c6e1-4438-a077-0f5efaf524dd",
   "prevId": "1a0f2311-6122-4ff0-982a-a3e1d44a4ba9",
   "version": "7",
   "dialect": "postgresql",
@@ -4068,18 +4068,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "matriz_da_cobranca": {
-          "name": "matriz_da_cobranca",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "matriz_do_plano": {
-          "name": "matriz_do_plano",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {},
@@ -4120,12 +4108,6 @@
         },
         "plano": {
           "name": "plano",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "matriz": {
-          "name": "matriz",
           "type": "text",
           "primaryKey": false,
           "notNull": false

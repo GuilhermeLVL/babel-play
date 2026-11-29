@@ -17,10 +17,10 @@ import { abrirTela } from './_helpers'
  * e do toque ir só ao aparelho tem os testes de unidade (`tests/economia-modo-leve-traducao.test.ts` e `-gateway`).
  */
 test.use({
-  /* O NAVEGADOR EM SÃO PAULO, como o contador semeado. Sem isto o runner (UTC) pede o fuso UTC, o fuso gravado (SP há 48 h, além
-     da carência de 24 h) é trocado e, entre 21h e 0h de SP, o dia vira e o contador zera: o teste só falhava nessas horas. */
-  timezoneId: 'America/Sao_Paulo',
   permissions: ['microphone'],
+  /* O navegador em São Paulo, como o contador semeado: com o navegador em UTC (a CI), entre 21h e meia-noite de Brasília o
+     fuso pedido pelo navegador vira o dia e o contador zera, e o teste falhava conforme a hora. */
+  timezoneId: 'America/Sao_Paulo',
   launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
 })
 

@@ -202,8 +202,8 @@ quando a linha foi gravada e não aplicava o teto do menor no STT ao vivo. As re
    `tests/planos-matriz-explicita.test.ts` falha se a v5 passar a diferir num desses campos.
 2. **Checkout, troca e teste:** a versão é a flag avaliada PARA O PEDIDO (`vendaDoPedido`/`testeDoPedido` em `server/routes/billing.ts`,
    com `flagLigadaOuFalha`). A leitura que falha LANÇA: 503 `matriz_indisponivel`, nada vai ao Asaas, nada é gravado. A versão é
-   gravada junto da intenção (`subscriptions.matriz_da_cobranca`; `testes_premium.matriz`; PG 0068, só expand).
-3. **Webhook:** o valor pago é lido na versão GRAVADA no checkout, nunca na flag de agora (a flag nem é lida). Linha de antes da 0068
+   gravada junto da intenção (`subscriptions.matriz_da_cobranca`; `testes_premium.matriz`; PG 0069, só expand).
+3. **Webhook:** o valor pago é lido na versão GRAVADA no checkout, nunca na flag de agora (a flag nem é lida). Linha de antes da 0069
    = `atual`. Versão ilegível = `nao-aplicado` (nada é concedido). Ao conceder, grava `matriz_do_plano`. Banco fora = 500 e o Asaas
    reenvia (como antes).
 4. **Cotas:** `resolverPlano` devolve `matriz` (a do plano concedido: `matriz_do_plano` ou `testes_premium.matriz`; Grátis, convidado

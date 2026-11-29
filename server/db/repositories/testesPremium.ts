@@ -52,7 +52,7 @@ export const testesPremiumRepo = {
     inicio: number,
     fim: number,
     plano: PlanoPago | null = null,
-    /** A versão da matriz do plano do teste (migração 0068); `null` = `atual`. */
+    /** A versão da matriz do plano do teste (migração 0069); `null` = `atual`. */
     matriz: VersaoDaMatriz | null = null,
   ): Promise<InicioDoTeste> {
     return emTransacao(async (tx) => {

@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   ALTURA_QUE_SAI_DA_COMPACTA,
@@ -9,6 +9,7 @@ import {
   tamanhoDeAbertura,
   tamanhoParaAbrir,
 } from '../../../../core/legendas/janelaFlutuante';
+import { ABERTURA_DO_ESTUDO } from '../../../../core/legendas/legendaEstudo';
 import type { Etiquetador } from '../../../../lib/etiquetas/indiceDeEtiquetas';
 import { t } from '../../../../lib/i18n';
 import {
@@ -29,6 +30,30 @@ import LegendasFlutuantes, { type AbaDaJanela } from '../LegendasFlutuantes';
 import LegendaEmVideo from './LegendaEmVideo';
 import LegendaFlutuanteDoPrototipo from './LegendaFlutuanteDoPrototipo';
 import type { LegendaAoVivo } from './LinhaDaLegenda';
+
+/* A LEGENDA V2 ("Modo estudo", flag `legenda_flutuante_v2`): o código só baixa com a flag ligada. */
+const carregarLegendaEstudo = () => import('./LegendaEstudo');
+const LegendaEstudo = lazy(carregarLegendaEstudo);
+const LegendaEstudoNoApp = lazy(() => carregarLegendaEstudo().then((m) => ({ default: m.LegendaEstudoNoApp })));
+
+/** A janela é estreita (tablet em pé, janela pequena)? Abaixo de 720 px a captura não tem o botão de hoje. */
+const ESTREITA = '(max-width: 719.98px)';
+function useEstreita(ligado: boolean): boolean {
+  const ler = () => ligado && typeof window !== 'undefined' && !!window.matchMedia?.(ESTREITA).matches;
+  const [estreita, setEstreita] = useState(ler);
+  useEffect(() => {
+    if (!ligado || typeof window === 'undefined' || !window.matchMedia) {
+      setEstreita(false);
+      return;
+    }
+    const mq = window.matchMedia(ESTREITA);
+    const aoMudar = () => setEstreita(mq.matches);
+    aoMudar();
+    mq.addEventListener?.('change', aoMudar);
+    return () => mq.removeEventListener?.('change', aoMudar);
+  }, [ligado]);
+  return estreita;
+}
 
 const SEM_PAUSA: { pausado: boolean; pelaJanela: boolean } = { pausado: false, pelaJanela: false };
 
@@ -76,6 +101,14 @@ interface Opcoes {
   aoSalvarPalavra?: (item: { palavra: string; frase?: string; lang?: string; traducao?: string }) => Promise<string>;
   idiomaDaTraducao?: (lang: string | undefined) => string | undefined;
   /**
+   * A LEGENDA V2, "Modo estudo" (flag `legenda_flutuante_v2`). Ligada: a janela é a `LegendaEstudo`, e onde não há Document
+   * PiP (celular, Quest, tablet abaixo de 720 px, navegador sem PiP) o MESMO desenho vive dentro do app. Desligada: tudo como
+   * hoje.
+   */
+  v2?: boolean;
+  /** No headset (Quest). Só conta com `v2`: lá a legenda fica dentro do app. */
+  quest?: boolean;
+  /**
    * O ASSISTENTE AO VIVO (Fase C3): a instância é da CAPTURA (`LiveCapture`), dividida com a página — uma chamada por
    * linha, um glossário. A janela só desenha a vista dela (`assistente.janela`). Ausente = sem assistente.
    */
@@ -94,8 +127,18 @@ interface Opcoes {
  * redimensiona (é um clique, então pode), e o último tamanho de cada formato fica guardado.
  */
 export function useJanelaFlutuante(o: Opcoes) {
-  const [caminho] = useState<CaminhoDaJanela>(() => caminhoDaJanela(globalThis, { celular: o.celular }));
+  const [caminhoDoNavegador] = useState<CaminhoDaJanela>(() => caminhoDaJanela(globalThis, { celular: o.celular }));
+  const v2 = !!o.v2;
+  const estreita = useEstreita(v2);
+  /* Com a v2, Quest e janela estreita ficam dentro do app (o mesmo desenho); sem ela, o caminho de hoje. */
   const [ativo, setAtivo] = useState<CaminhoDaJanela | null>(null);
+  const caminhoVivo: CaminhoDaJanela = v2 && (o.quest || estreita) ? 'painel' : caminhoDoNavegador;
+  /* Aberta, a v2 fica no caminho em que abriu: estreitar a janela do app com a PiP aberta não a desmonta sem aviso. */
+  const caminho: CaminhoDaJanela = v2 && ativo ? ativo : caminhoVivo;
+  /* Com a flag, o código da v2 baixa logo (a janela abre sem esperar a rede no gesto). */
+  useEffect(() => {
+    if (v2) void carregarLegendaEstudo().catch(() => undefined);
+  }, [v2]);
   const [janela, setJanela] = useState<Window | null>(null);
   const [formato, setFormato] = useState<Formato>('legenda');
   const formatoRef = useRef(formato);
@@ -166,6 +209,29 @@ export function useJanelaFlutuante(o: Opcoes) {
       const id = ++pedidoRef.current;
       const valendo = () => pedidoRef.current === id;
       const f = formatoSugerido(opcoes.current.contexto());
+      if (caminho === 'documento' && opcoes.current.v2) {
+        /* A v2 abre no tamanho dela (o último que a pessoa deixou, ou o M) e já com a lista, mesmo sem fala. */
+        compactaRef.current = false;
+        const pedido = abrirJanelaDocumento(lerTamanhos().estudo ?? ABERTURA_DO_ESTUDO);
+        setFormato('estudo');
+        setAtivo('documento');
+        pedido.then(
+          (win) => {
+            if (!valendo()) return win.close();
+            setJanela(win);
+            if (!silencioso) toast.info(t('Legendas flutuantes abertas: a janelinha fica por cima de tudo'));
+          },
+          () => {
+            if (!valendo()) return;
+            if (aoFalhar) {
+              setAtivo(null);
+              return aoFalhar();
+            }
+            cairNoPainel(t('A janela por cima de tudo não abriu. A legenda ficou flutuando nesta tela.'));
+          },
+        );
+        return;
+      }
       if (caminho === 'documento') {
         /* PRIMEIRO o pedido (ainda dentro do gesto); o estado vem depois. */
         const semFalas = !opcoes.current.falas.some((x) => x.original.trim());
@@ -355,9 +421,38 @@ export function useJanelaFlutuante(o: Opcoes) {
     [o.gravando, o.nivelRef],
   );
 
+  /* "Voltar ao Frasy" da janela por cima de tudo: o foco volta à aba do app (o Chrome pode ignorar sem gesto: [R]). */
+  const voltarAoApp = useCallback(() => {
+    try {
+      window.focus();
+    } catch {
+      /* o navegador não deixou: a pessoa usa o botão da própria janela */
+    }
+  }, []);
+
   const elemento: ReactNode = o.ativo ? (
     <>
-      {caminho === 'documento' && (
+      {caminho === 'documento' && v2 && (
+        <DocumentPiP janela={janela} aoFechar={fechar} backgroundColor="var(--canvas)">
+          <ComAvatarNoPip janela={janela}>
+            <Suspense fallback={null}>
+              <LegendaEstudo
+                encaixe="janela"
+                falas={o.falas}
+                etiquetador={o.etiquetador}
+                aoConsultarPalavra={o.aoConsultarPalavra}
+                aoOuvir={o.aoOuvir}
+                aoSalvarPalavra={o.aoSalvarPalavra}
+                aoFechar={fechar}
+                aoMudarPausa={setPausaDaJanela}
+                escuta={escuta}
+                aoVoltarAoApp={voltarAoApp}
+              />
+            </Suspense>
+          </ComAvatarNoPip>
+        </DocumentPiP>
+      )}
+      {caminho === 'documento' && !v2 && (
         <DocumentPiP janela={janela} aoFechar={fechar} backgroundColor="#141210">
           <ComAvatarNoPip janela={janela}>
             <LegendasFlutuantes
@@ -392,14 +487,32 @@ export function useJanelaFlutuante(o: Opcoes) {
           glosas={assistente?.glosasDoVideo}
         />
       )}
-      {/* O último recurso: a janelinha do protótipo, que se arrasta e se joga dentro da página. */}
-      <LegendaFlutuanteDoPrototipo
-        aberta={ativo === 'painel'}
-        falas={o.falas}
-        idiomaDaTraducao={o.idiomaDaTraducao}
-        escuta={escuta}
-        aoFechar={fechar}
-      />
+      {/* O último recurso: a janelinha do protótipo, que se arrasta e se joga dentro da página. Com a v2, o MESMO
+          desenho da janela, dentro do app. */}
+      {v2 ? (
+        ativo === 'painel' && (
+          <Suspense fallback={null}>
+            <LegendaEstudoNoApp
+              celular={!!o.celular || !!o.quest || estreita}
+              falas={o.falas}
+              etiquetador={o.etiquetador}
+              aoConsultarPalavra={o.aoConsultarPalavra}
+              aoOuvir={o.aoOuvir}
+              aoSalvarPalavra={o.aoSalvarPalavra}
+              aoFechar={fechar}
+              escuta={escuta}
+            />
+          </Suspense>
+        )
+      ) : (
+        <LegendaFlutuanteDoPrototipo
+          aberta={ativo === 'painel'}
+          falas={o.falas}
+          idiomaDaTraducao={o.idiomaDaTraducao}
+          escuta={escuta}
+          aoFechar={fechar}
+        />
+      )}
     </>
   ) : null;
 

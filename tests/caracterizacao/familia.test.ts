@@ -13,6 +13,7 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
+import { diaNoFuso } from '../../src/core/learning/economia'
 import { type AppDeTeste, subirApp } from './_app'
 
 let s: AppDeTeste
@@ -237,8 +238,8 @@ describe('o resumo semanal agregado', () => {
     await menorVinculado('fam-relato-m', 'fam-relato')
     await incluir(t, 'fam-relato-m')
     const tm = await s.token('fam-relato-m')
-    /* O dia LOCAL da conta (o mesmo que a rota usa), não o UTC: entre 21h e 0h em São Paulo os dois diferem. */
-    const hoje = await quota.janelaDoDia('fam-relato-m')
+    /* O dia do SERVIDOR (o fuso gravado; sem ele, São Paulo), não o de UTC: entre 21h e meia-noite de Brasília eles diferem. */
+    const hoje = diaNoFuso(Date.now(), 'America/Sao_Paulo')
     const bom = { dia: hoje, aoVivoMin: 20, revisoes: 12, metas: 1 }
     expect((await s.post(`${F}/relato-do-dia`, bom, tm)).status).toBe(204)
     for (const ruim of [

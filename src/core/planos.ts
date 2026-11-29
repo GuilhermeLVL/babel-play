@@ -438,6 +438,14 @@ export const FLAG_FORCA_NA_LEGENDA = 'forca_na_legenda';
 export const FLAG_FRASE_POR_FRASE = 'frase_por_frase';
 
 /**
+ * A LEGENDA FLUTUANTE V2, "MODO ESTUDO" (openspec `legenda-flutuante-v2`, direção C escolhida pelo dono em 28/11/2026;
+ * migrações PG 0068 e SQLite 0100): a lista rolável das falas com as palavras marcadas pela força e as palavras desta sessão,
+ * com o mesmo desenho na Document PiP e dentro do app (celular, tablet estreito, Quest, navegador sem PiP). Só cliente. Nasce
+ * DESLIGADA e sem regra de plano; ligar é ato do dono. Desligada = a janela de hoje.
+ */
+export const FLAG_LEGENDA_FLUTUANTE_V2 = 'legenda_flutuante_v2';
+
+/**
  * O MAPEADOR DE CAMPOS DO ANKI (openspec `motor-anki-mapeador`, versão enxuta; migrações PG 0036 e SQLite 0075):
  * a leitura do `.apkg` (que continua no navegador) diz a confiança de cada palpite de campo; com confiança baixa em palavra ou
  * tradução, a pessoa confere e troca os campos ANTES do primeiro lote. O mapeamento confirmado fica só no aparelho

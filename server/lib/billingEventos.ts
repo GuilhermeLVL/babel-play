@@ -324,7 +324,7 @@ export async function aplicarEvento(
       const atual = await subscriptionsRepo.getActive(userIdEfetivo)
       /* A VERSÃO DA MATRIZ É A DO CHECKOUT (revisão de segurança de 28/11/2026): `/assinar` grava `matrizDaCobranca` com o
          `planoDaCobranca`, e o valor pago é lido contra ELA — nunca contra a flag `venda_planos_v5` de agora (que pode ter mudado
-         entre o checkout e o pagamento, ou valer só para outra conta). Linha de antes da 0068: `atual`. Versão ilegível: pendente. */
+         entre o checkout e o pagamento, ou valer só para outra conta). Linha de antes da 0069: `atual`. Versão ilegível: pendente. */
       const versao = versaoDaCobranca(atual)
       if (!versao) {
         return {
@@ -1000,7 +1000,7 @@ function candidatosDoValor(valor: number | undefined, parcelas: number, versao: 
 }
 
 /**
- * A VERSÃO DA MATRIZ DA COBRANÇA REGISTRADA (migração 0068): a que `/assinar` gravou com o `planoDaCobranca`. Sem linha, ou linha
+ * A VERSÃO DA MATRIZ DA COBRANÇA REGISTRADA (migração 0069): a que `/assinar` gravou com o `planoDaCobranca`. Sem linha, ou linha
  * de antes da coluna: `atual` (a única que existia). Texto ilegível: `null`, e quem concede fica pendente.
  */
 function versaoDaCobranca(atual: Subscription | null): VersaoDaMatriz | null {

@@ -66,7 +66,7 @@
 - [x] 2.3 (simplificada) Um valor, um plano: com a v5 ligada, `valoresCobraveis` e `planoPeloPagamento` ignoram o plano que a v5 encerra (Premium, Ao Vivo, Pro),
       então não há colisão de R$ 19,90 nem de R$ 12,49. Verificar: `tests/planos-v5-matriz.test.ts` (nenhum valor de dois planos) e
       `tests/integration/billing-planos-v5.test.ts` (webhook: R$ 19,90 é o Plus mesmo com a intenção do Premium; R$ 14,90 e 9,90 já não pagam plano).
-      O webhook casa o valor na versão da matriz GRAVADA no checkout (`matriz_da_cobranca`, PG 0068), nunca na flag de agora
+      O webhook casa o valor na versão da matriz GRAVADA no checkout (`matriz_da_cobranca`, PG 0069), nunca na flag de agora
       (`tests/integration/matriz-por-pedido.test.ts`).
 - [x] 2.4 Frase do plano montada a partir das flags. Verificar: teste com `voz_natural` e `creditos_de_uso` ligadas e desligadas.
       Feito (28/11): `fraseDoPlanoV5` em `oQueOPlanoTem.ts` (quatro variantes do Plus, duas da Família; a Família não promete teto por

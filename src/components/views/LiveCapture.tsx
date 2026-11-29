@@ -247,7 +247,12 @@ import { useAvatarDaLegenda } from './captura/legendas/AvatarDaLegenda';
 let benchmarkPendente: AbortController | null = null;
 import { correcaoNaPratica, praticaPossivel } from '../../core/assistente/praticaDaConversa';
 import type { FalaDoAssistente, MarcaNaLinha } from '../../core/assistente/telaDoAssistente';
-import { FLAG_ASSISTENTE_AO_VIVO, FLAG_CARTAO_COM_AUDIO, FLAG_CARTAO_COM_CENA } from '../../core/planos';
+import {
+  FLAG_ASSISTENTE_AO_VIVO,
+  FLAG_CARTAO_COM_AUDIO,
+  FLAG_CARTAO_COM_CENA,
+  FLAG_LEGENDA_FLUTUANTE_V2,
+} from '../../core/planos';
 import { usePaginaVisivel } from '../../hooks/usePaginaVisivel';
 import {
   contextoDasFalas,
@@ -3378,9 +3383,13 @@ export default function LiveCapture({
     interpreteAberto,
     aoEscolherMeuAvatar: onChangeView ? () => abrirMeuAvatar(onChangeView) : undefined,
   });
-  /* A LEGENDA FLUTUANTE (PiP inteligente): um botão, Alt+L, e a melhor janela deste navegador. */
+  /* A LEGENDA FLUTUANTE (PiP inteligente): um botão, Alt+L, e a melhor janela deste navegador. Com a v2 ("Modo estudo",
+     flag `legenda_flutuante_v2`), também no celular, no tablet estreito e no Quest, dentro do app. */
+  const legendaV2 = useFlag(FLAG_LEGENDA_FLUTUANTE_V2);
   const flutuante = useJanelaFlutuante({
-    ativo: !noQuest,
+    ativo: !noQuest || legendaV2,
+    v2: legendaV2,
+    quest: noQuest,
     celular: perfilDoAparelho.tipo.startsWith('celular'),
     gravando: isRecording,
     nivelRef: currentLevelRef,
@@ -3626,8 +3635,8 @@ export default function LiveCapture({
         aoAbrirModelo={() => setModeloAberto(true)}
         aoAbrirAjustes={() => (noQuest ? setOpcoesAbertas(true) : setShowConfigPanel(true))}
         aoAbrirAjuda={() => setShowGuide(true)}
-        aoFlutuante={noQuest ? undefined : alternarFlutuante}
-        flutuante={{ aberta: flutuante.aberta, dica: flutuante.dica }}
+        aoFlutuante={noQuest && !legendaV2 ? undefined : alternarFlutuante}
+        flutuante={{ aberta: flutuante.aberta, dica: flutuante.dica, fica: legendaV2 }}
         intencao={{ entrou: aquecimento.ponteiroEntrou, saiu: aquecimento.ponteiroSaiu }}
         legendarAgora={
           podeLegendarAgora({

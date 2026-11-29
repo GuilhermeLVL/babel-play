@@ -46,9 +46,9 @@ export interface SubscriptionPatch {
   periodoPagoDesde?: number | null
   /** O ciclo da cobrança registrada (migração 0019), gravado por `/assinar` com o id e o `planoDaCobranca`. */
   cicloDaCobranca?: CicloDeCobranca | null
-  /** A versão da matriz da cobrança registrada (migração 0068), gravada por `/assinar` com o `planoDaCobranca`. */
+  /** A versão da matriz da cobrança registrada (migração 0069), gravada por `/assinar` com o `planoDaCobranca`. */
   matrizDaCobranca?: VersaoDaMatriz | null
-  /** A versão da matriz do plano CONCEDIDO (migração 0068), gravada pelo webhook quando concede. As cotas leem esta. */
+  /** A versão da matriz do plano CONCEDIDO (migração 0069), gravada pelo webhook quando concede. As cotas leem esta. */
   matrizDoPlano?: VersaoDaMatriz | null
 }
 

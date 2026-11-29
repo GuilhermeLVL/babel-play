@@ -136,6 +136,12 @@ describe('teto de relatórios de erro, com duas instâncias sobre o MESMO banco'
       const a = await subirInstancia(url, dirA)
       const b = await subirInstancia(url, dirB)
 
+      /* O balde do limitador é o MINUTO do relógio (`rl:<ms/60000>`, `rateLimitStore.ts`). Se as 16 requisições
+         cruzassem a virada do minuto, caíam em dois baldes e o diário recebia até 20 (teto 10 em cada): o teste
+         falhava de vez em quando, sem defeito nenhum no teto. Espera a virada se faltarem menos de 15 s para ela. */
+      const faltaParaVirar = 60_000 - (Date.now() % 60_000)
+      if (faltaParaVirar < 15_000) await new Promise((r) => setTimeout(r, faltaParaVirar + 300))
+
       const MARCA = 'e-duas-instancias'
       for (let i = 0; i < 8; i++) {
         expect(

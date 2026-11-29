@@ -27,11 +27,21 @@ import {
   trazerDadosDoVisitante,
   visitantePendente,
 } from '../src/lib/armazensDoAparelhoDaConta'
-import { _reiniciarGuardaDosArmazensLocais, iniciarGuardaDosArmazensLocais } from '../src/lib/guardaDosArmazensLocais'
+import {
+  _aguardarGuarda,
+  _reiniciarGuardaDosArmazensLocais,
+  iniciarGuardaDosArmazensLocais,
+} from '../src/lib/guardaDosArmazensLocais'
 import { _reiniciarIdentidade, definirDonoDaConta, definirIdentidade } from '../src/lib/identidade'
 import { guardarMeuLivro, lerMeusLivros } from '../src/lib/livros/meusLivros'
 
-const espera = () => new Promise((r) => setTimeout(r, 40))
+/* Espera a guarda terminar de fato (antes: 40 ms fixos, que sob carga não bastavam e deixavam a conferência ler o
+   armazém antes da limpeza acabar). O `setTimeout(0)` deixa os eventos e as transações já enfileirados correrem. */
+const espera = async () => {
+  await new Promise((r) => setTimeout(r, 0))
+  await _aguardarGuarda()
+  await new Promise((r) => setTimeout(r, 0))
+}
 const entrar = (id: string) => {
   definirDonoDaConta(id)
   definirIdentidade('conta')

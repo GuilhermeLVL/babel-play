@@ -469,13 +469,16 @@ export function buildGateway({ profile, cloudConsent }: GatewayDeps) {
             if (!(e instanceof NoRouteError)) throw e;
             return { text: '', engine: PARCIAL_SEM_MOTOR_LOCAL };
           });
-        })().then((r) => {
+        })().then(async (r) => {
           /* SÓ EM DESENVOLVIMENTO: o motor que atendeu é um que o `routeMt` permitiria? (parcial
              nunca na nuvem; nada sai sem consentimento — `conferenciaDaRotaMt.ts`). Em produção o
-             ramo some no build, e o `import()` com ele. */
+             ramo some no build, e o `import()` com ele. ESPERA o `import()` (antes era `void`): a promessa solta
+             sobrevivia ao fim do teste e o vitest acusava erro de teardown ("closing rpc while fetch was pending")
+             quando o carregamento do módulo caía depois do último teste (CI com cobertura, máquina sob carga). */
           if (import.meta.env?.DEV) {
             const consentimento = consentiu();
-            void import('./conferenciaDaRotaMt').then(({ violacaoDaRotaMt }) => {
+            try {
+              const { violacaoDaRotaMt } = await import('./conferenciaDaRotaMt');
               const v = violacaoDaRotaMt({
                 texto: text,
                 origem: src ?? '',
@@ -486,7 +489,9 @@ export function buildGateway({ profile, cloudConsent }: GatewayDeps) {
                 motor: r.engine,
               });
               if (v) console.error('[harness]', v);
-            });
+            } catch {
+              /* a conferência é só diagnóstico de dev: nunca derruba a tradução */
+            }
           }
           return r;
         }),

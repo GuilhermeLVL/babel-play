@@ -130,7 +130,7 @@ describe('o provedor real (iframe credentialless)', () => {
   it('sem consentimento: nenhum iframe, nenhum script e nenhum pedido de rede', async () => {
     quemPodeVer()
     mundo.consentimento = false
-    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     await act(async () => {
       await Promise.resolve()
     })
@@ -142,7 +142,7 @@ describe('o provedor real (iframe credentialless)', () => {
   it('flag desligada (com consentimento): nada', async () => {
     quemPodeVer()
     mundo.flag = false
-    const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     await act(async () => {
       await Promise.resolve()
     })
@@ -153,7 +153,7 @@ describe('o provedor real (iframe credentialless)', () => {
   it('consentimento + flag: UM iframe credentialless com o src certo, Patrocinado e a porta Sem anúncios', async () => {
     quemPodeVer()
     const sem = vi.fn()
-    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" aoSemAnuncios={sem} />)
+    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" aoSemAnuncios={sem} />)
     const lista = iframes()
     expect(lista).toHaveLength(1)
     const f = lista[0]
@@ -182,7 +182,7 @@ describe('o provedor real (iframe credentialless)', () => {
 
   it('adulto: o quadro leva `tratamento=nenhum` (não personalizado do mesmo jeito, pela página)', () => {
     quemPodeVer()
-    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     expect(new URL(iframes()[0].src).searchParams.get('tratamento')).toBe('nenhum')
   })
 
@@ -200,7 +200,7 @@ describe('o provedor real (iframe credentialless)', () => {
       quemPodeVer()
       mundo.protegido = true
       mundo.estado = estado
-      const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+      const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
       await act(async () => {
         await Promise.resolve()
       })
@@ -225,20 +225,20 @@ describe('o provedor real (iframe credentialless)', () => {
   it('navegador sem credentialless (Firefox): o provedor fica indisponível e nada aparece', () => {
     quemPodeVer()
     delete proto.credentialless
-    const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     expect(container.innerHTML).toBe('')
   })
 
   it('flag desligada: o módulo do provedor real nem é pedido (sem chunk nem CSS)', async () => {
     registrarProvedorDeAnuncios(null)
-    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     await act(async () => {
       await Promise.resolve()
     })
     expect(ligarSpy).not.toHaveBeenCalled()
     mundo.flag = true
     cleanup()
-    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     await act(async () => {
       await Promise.resolve()
     })
@@ -247,7 +247,7 @@ describe('o provedor real (iframe credentialless)', () => {
 
   it('a CSP do app recusou o quadro (frame-src): o espaço some', () => {
     quemPodeVer()
-    const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     expect(iframes()).toHaveLength(1)
     const e = new Event('securitypolicyviolation') as Event & Record<string, string>
     Object.assign(e, { violatedDirective: 'frame-src', blockedURI: `${ORIGEM}/espaco.html` })
@@ -259,7 +259,7 @@ describe('o provedor real (iframe credentialless)', () => {
 
   it('violação de outra diretiva não esconde o espaço', () => {
     quemPodeVer()
-    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     const e = new Event('securitypolicyviolation') as Event & Record<string, string>
     Object.assign(e, { violatedDirective: 'img-src', blockedURI: 'https://x.example/a.png' })
     act(() => {
@@ -476,7 +476,7 @@ describe('o provedor real (iframe credentialless)', () => {
        mostra o topo "Patrocinado"; o quadro existe (para o `loading="lazy"` carregar), mas recolhido. */
     it('nativo: recolhido até a página avisar `preenchido`; aí abre com o topo', () => {
       quemPodeVer()
-      const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+      const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
       const aside = () => container.querySelector('aside.anuncio-rede')!
       expect(aside().getAttribute('data-estado')).toBe('aguardando')
       expect(aside().getAttribute('aria-hidden')).toBe('true')
@@ -489,7 +489,7 @@ describe('o provedor real (iframe credentialless)', () => {
 
     it('`preenchido` de outra origem não abre o espaço', () => {
       quemPodeVer()
-      const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+      const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
       const [f] = iframes()
       mandar('https://outra.example', { tipo: 'frasy:anuncio', evento: 'preenchido' }, f.contentWindow)
       expect(container.querySelector('aside.anuncio-rede')!.getAttribute('data-estado')).toBe('aguardando')
@@ -497,7 +497,7 @@ describe('o provedor real (iframe credentialless)', () => {
 
     it('nativo vazio: o espaço some', () => {
       quemPodeVer()
-      const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+      const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
       const [f] = iframes()
       mandar(ORIGEM, { tipo: 'frasy:anuncio', evento: 'vazio' }, f.contentWindow)
       expect(container.innerHTML).toBe('')
@@ -514,7 +514,7 @@ describe('build com VITE_ANUNCIOS_DEMONSTRACAO=1 e o provedor REAL registrado: a
     mundo.consentimento = false
     expect(demonstracaoDeAnuncios()).toBe(true)
     expect(podeMostrar(montarPedidoDeAnuncio('inicio-nativo', 'nativo')).motivo).toBe('sem_consentimento')
-    const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     await act(async () => {
       await Promise.resolve()
     })
@@ -572,7 +572,12 @@ describe('o intersticial e a âncora no provedor real: sempre com saída', () =>
     quemPodeVer()
     const aoFechar = vi.fn()
     render(
-      <EspacoDeAnuncio espaco={espaco} formato={espaco === 'ancora' ? 'nativo' : 'intersticial'} aoFechar={aoFechar} />,
+      <EspacoDeAnuncio
+        espaco={espaco}
+        formato={espaco === 'ancora' ? 'nativo' : 'intersticial'}
+        pausa="fim_de_rodada"
+        aoFechar={aoFechar}
+      />,
     )
     expect(iframes()).toHaveLength(1)
     preencher(iframes()[0]) // a âncora fica invisível até o anúncio vir; o intersticial já abre preenchido
@@ -582,7 +587,7 @@ describe('o intersticial e a âncora no provedor real: sempre com saída', () =>
 
   it('a âncora é uma faixa baixa (320 × 50)', () => {
     quemPodeVer()
-    render(<EspacoDeAnuncio espaco="ancora" formato="nativo" aoFechar={() => undefined} />)
+    render(<EspacoDeAnuncio espaco="ancora" formato="nativo" pausa="fim_de_rodada" aoFechar={() => undefined} />)
     const [f] = iframes()
     expect([f.getAttribute('width'), f.getAttribute('height')]).toEqual(['320', '50'])
   })
@@ -590,7 +595,9 @@ describe('o intersticial e a âncora no provedor real: sempre com saída', () =>
   it('quadro vazio: o espaço some e aoFechar é chamado (ninguém fica parado na frente do nada)', async () => {
     quemPodeVer()
     const aoFechar = vi.fn()
-    const { container } = render(<EspacoDeAnuncio espaco="intersticial" formato="intersticial" aoFechar={aoFechar} />)
+    const { container } = render(
+      <EspacoDeAnuncio espaco="intersticial" formato="intersticial" pausa="fim_de_rodada" aoFechar={aoFechar} />,
+    )
     const [f] = iframes()
     act(() => {
       window.dispatchEvent(

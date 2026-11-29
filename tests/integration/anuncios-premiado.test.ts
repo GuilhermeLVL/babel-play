@@ -699,4 +699,45 @@ describe('minutos-20: +20 min de Ao vivo no aparelho, atrás de `premiado_minuto
     expect(r.status).toBe(400)
     expect((await r.json()).code).toBe('espaco_inativo')
   })
+
+  describe('o balde do dia é o do FUSO GRAVADO da conta (decisão de 29/11/2026), não o UTC', () => {
+    /** Um carimbo recente cujo dia no `fuso` e cujo dia UTC divergem em relação a `agora`, em UM dos dois sentidos. */
+    async function carimboQueDivergeDoUtc(fuso: string) {
+      const { diaNoFuso } = await s.load('../../src/core/learning/economia')
+      const agora = Date.now()
+      const utc = (t: number) => new Date(t).toISOString().slice(0, 10)
+      for (let k = 1; k <= 96; k++) {
+        const t = agora - k * 30 * 60_000
+        const mesmoDiaNoFuso = diaNoFuso(t, fuso) === diaNoFuso(agora, fuso)
+        const mesmoDiaUtc = utc(t) === utc(agora)
+        if (mesmoDiaNoFuso !== mesmoDiaUtc) return { t, contaNoFuso: mesmoDiaNoFuso }
+      }
+      throw new Error('sem carimbo divergente')
+    }
+
+    it('conta pelos carimbos no dia do fuso: três de ontem (no fuso) não gastam o teto de hoje', async () => {
+      await ligarMinutos(true)
+      const t = await tokenAdulto('ad-min-fuso')
+      const fuso = 'Pacific/Kiritimati'
+      const { estadoDaContaRepo } = await s.load('../../server/db/repositories/estadoDaConta')
+      await estadoDaContaRepo.gravarFuso('ad-min-fuso', fuso, Date.now() - 30 * 86_400_000, 0)
+      const { t: carimbo, contaNoFuso } = await carimboQueDivergeDoUtc(fuso)
+      for (let i = 0; i < 3; i++)
+        await client.execute({
+          sql: `INSERT INTO anuncios_premiados (user_id, exibicao_id, espaco, dia, iniciado_em, concluido_em)
+                VALUES (?, ?, 'minutos-20', ?, ?, ?)`,
+          args: [
+            'ad-min-fuso',
+            `f${i}`.padEnd(32, '0'),
+            new Date(carimbo).toISOString().slice(0, 10),
+            carimbo - 20_000,
+            carimbo,
+          ],
+        })
+      const lido = await (await minutosDoDia(t)).json()
+      expect(lido.exibicoes).toBe(contaNoFuso ? 3 : 0)
+      const r = await iniciar(t, 'minutos-20')
+      expect(r.status).toBe(contaNoFuso ? 429 : 200)
+    })
+  })
 })

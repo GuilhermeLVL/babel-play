@@ -14,6 +14,8 @@ import { donoDaIdentidade } from '../identidade';
 interface Contagem {
   dia: string;
   n: number;
+  /** Quando o último comum foi reservado (ms). Atravessa a virada do dia: o intervalo de 10 min não zera à meia-noite. */
+  ultimo?: number;
 }
 
 export const CHAVE_DOS_COMUNS_DO_DIA = 'babel.anuncios.comunsDoDia';
@@ -37,6 +39,14 @@ function ler(dia: string): number {
   return 0;
 }
 
+/** Quando esta conta viu o último anúncio comum neste aparelho (ms), ou `null`. */
+export function ultimoComumEm(): number | null {
+  const g = guardado.ler();
+  const u = g && Number.isFinite(g.ultimo) && (g.ultimo as number) > 0 ? (g.ultimo as number) : null;
+  const m = naMemoria && naMemoria.dono === donoDaIdentidade() ? (naMemoria.ultimo ?? null) : null;
+  return Math.max(u ?? 0, m ?? 0) || null;
+}
+
 /** Quantos anúncios comuns esta conta já viu hoje neste aparelho. */
 export function comunsDoDia(agora: number = Date.now()): number {
   return ler(diaLocalDe(agora));
@@ -50,7 +60,7 @@ export function reservarComum(agora: number = Date.now()): boolean {
   const dia = diaLocalDe(agora);
   const n = ler(dia);
   if (n >= LIMITE_DE_COMUNS_POR_DIA) return false;
-  const novo = { dia, n: n + 1 };
+  const novo = { dia, n: n + 1, ultimo: agora };
   if (!guardado.gravar(novo)) naMemoria = { ...novo, dono: donoDaIdentidade() };
   return true;
 }

@@ -67,6 +67,7 @@ import { speak as ttsSpeak } from '../../lib/tts';
 import { useExameDePalavra } from '../../lib/useExameDePalavra';
 import { haVozPara } from '../../lib/voz/haVoz';
 import { ExerciseKind, Recording, SchedulerType, VocabCard } from '../../types';
+import EspacoDeAnuncio from '../anuncios/EspacoDeAnuncio';
 import CommandPalette, { useCommandPalette } from '../CommandPalette';
 import { useResumoDaPratica } from '../progress/ResumoDaPratica';
 import { toast } from '../Toast';
@@ -1504,6 +1505,9 @@ export default function Study({
         aoVoltar={voltarAoVocabulario}
         semRede={pendentes ? { pendentes, aoTentar: () => void tentarDeNovo(true) } : undefined}
       >
+        {/* O FIM DA REVISÃO é uma pausa natural: o único lugar da revisão onde um anúncio comum pode entrar (flag `anuncios`,
+            desligada; sem provedor não desenha nada). Durante a sessão a política nega (`revisao_em_andamento`). */}
+        <EspacoDeAnuncio espaco="fim-bloco" formato="nativo" pausa="fim_da_revisao" />
         {dialogos}
         {paleta}
       </FimDaRodadaNoQuest>

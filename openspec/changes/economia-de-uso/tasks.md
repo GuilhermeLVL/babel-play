@@ -156,6 +156,12 @@
       (rotas `iniciar`/`concluir` e `GET /premiado/minutos-do-dia`); `nuvem-30` segue fora de `ESPACOS_PREMIADOS_ATIVOS`. Testes:
       `tests/integration/anuncios-premiado.test.ts`, `tests/caracterizacao/anuncios-minutos.test.ts`. Sem tela que monte o espaço ainda
       (o painel do modo leve é da 2.6); perfil protegido sem nenhum anúncio é a 3.1, de outra frente.
+- [x] 3.3b Tela do premiado `minutos-20` e regras de pausa (29/11, branch `bk/anuncios`, decisões em `docs/backlog/decisoes-assumidas-2026-11-29.md`).
+      `OfertaDeMinutosPremiados` no painel do modo leve e no Início do Grátis; o provedor real passa a desenhar o `minutos-20` com a flag
+      `premiado_minutos`; o servidor soma o minuto premiado ao saldo (`premiadoMin`, por fora dos 60 min de estudo) e o balde dos 3/dia é
+      o dia do fuso gravado. Política: anúncio comum só em pausa natural (fim de rodada, fim da revisão, volta ao Início), 10 min entre
+      comuns, revisão em curso é tela ocupada. Testes: `tests/anuncios-pausas-e-momentos.test.tsx`, `tests/oferta-de-minutos-premiados.test.tsx`,
+      `tests/integration/anuncios-premiado.test.ts`, `tests/integration/ganhos-de-minutos.test.ts`. 3.6 a 3.8 seguem do dono.
 - [ ] 3.4 `FRANQUIA_DE_ALIVIO` de 3 h para 1 h (tetos em US$ revistos), ganho de 2 min por meta, saldo de até 60 min, tudo no pool do alívio.
       Verificar: testes de `nuvemDeAlivio` (franquia, saldo, pool cheio).
       Feito em parte (28/11): `FRANQUIA_DE_ALIVIO` em 1 h (3.600 s, 180.000 tokens, 1.400 chamadas, US$ 0,06); regra pura do ganho (2 min por meta,

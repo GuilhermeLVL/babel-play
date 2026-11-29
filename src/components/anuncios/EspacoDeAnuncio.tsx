@@ -4,6 +4,7 @@ import {
   type EspacoDeAnuncio as Espaco,
   FLAG_ANUNCIOS,
   type FormatoDeAnuncio,
+  type PausaNatural,
   podeMostrar,
 } from '../../core/anuncios/politicaDeAnuncio';
 import { concluirPremiado, type PremiadoConcluido } from '../../data/rotas/anuncios';
@@ -48,6 +49,8 @@ interface EspacoDeAnuncioProps {
   aoSemAnuncios?: () => void;
   /** O intersticial e a âncora: a pessoa fechou, ou o anúncio não veio (`PropsDoEspacoDeAnuncio.aoFechar`). */
   aoFechar?: () => void;
+  /** Em que pausa natural o espaço está montado (o anúncio comum só aparece numa); o premiado não precisa. */
+  pausa?: PausaNatural;
 }
 
 const irAosPlanos = () => navegarPara({ view: 'planos' });
@@ -91,6 +94,7 @@ function EspacoComProvedor({
   formato,
   aoSemAnuncios = irAosPlanos,
   aoFechar,
+  pausa,
 }: EspacoDeAnuncioProps & { provedor: ProvedorDeAnuncios }) {
   /* A flag e o consentimento são lidos por `montarPedidoDeAnuncio`; os dois ganchos só fazem o espaço
      perguntar de novo quando eles mudam. */
@@ -122,7 +126,7 @@ function EspacoComProvedor({
      que a política lê para o próximo): perguntar de novo com ele aberto negaria pelo próprio intervalo e o
      fecharia no meio. */
   const [doIntersticial] = useState(() =>
-    formato === 'intersticial' ? podeMostrar(montarPedidoDeAnuncio(espaco, formato)) : null,
+    formato === 'intersticial' ? podeMostrar(montarPedidoDeAnuncio(espaco, formato, { pausa })) : null,
   );
   useEffect(() => {
     if (doIntersticial?.pode) marcarIntersticial();
@@ -131,7 +135,7 @@ function EspacoComProvedor({
      pessoa; `comunsDoDia.ts`). Sem vaga, o espaço some. O premiado não conta aqui: tem os tetos do servidor. */
   const [contado, setContado] = useState(false);
   const [semVaga, setSemVaga] = useState(false);
-  const decisao = doIntersticial ?? podeMostrar(montarPedidoDeAnuncio(espaco, formato, { jaContado: contado }));
+  const decisao = doIntersticial ?? podeMostrar(montarPedidoDeAnuncio(espaco, formato, { jaContado: contado, pausa }));
   const precisaDeVaga = formato !== 'premiado' && decisao.pode && !contado && !semVaga;
   useEffect(() => {
     if (!precisaDeVaga) return;

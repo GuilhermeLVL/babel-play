@@ -113,7 +113,11 @@ export function useMinutosAoVivo(ativo: boolean, opcoes: { aoAtingirOTeto?: () =
       servidor.current = s;
       const hoje = Date.now();
       const base = contador.current ?? lerContador();
-      contador.current = aplicarSaldoDoServidor(base, { dia: s.dia, fuso: s.fuso, ganhosMin: s.ganhosMin }, hoje);
+      contador.current = aplicarSaldoDoServidor(
+        base,
+        { dia: s.dia, fuso: s.fuso, ganhosMin: s.ganhosMin, premiadoMin: s.premiadoMin },
+        hoje,
+      );
       gravarContador(contador.current);
       publicar(hoje);
     },
@@ -156,6 +160,16 @@ export function useMinutosAoVivo(ativo: boolean, opcoes: { aoAtingirOTeto?: () =
       somar();
     };
   }, [ligada, ativo, publicar, sincronizar]);
+
+  /* O premiado `minutos-20` creditou: o servidor é quem conta o ganho, então o saldo é relido (não se soma nada aqui). */
+  useEffect(() => {
+    if (!ligada) return;
+    const aoRecompensar = (e: Event) => {
+      if ((e as CustomEvent<{ tipo?: string }>).detail?.tipo === 'minutos') void sincronizar(true);
+    };
+    window.addEventListener('babel:recompensa-anuncio', aoRecompensar);
+    return () => window.removeEventListener('babel:recompensa-anuncio', aoRecompensar);
+  }, [ligada, sincronizar]);
 
   /* A virada do dia, com a captura aberta ou parada: o teto renova à meia-noite do fuso gravado. */
   const renovaEm = estado.renovaEm;

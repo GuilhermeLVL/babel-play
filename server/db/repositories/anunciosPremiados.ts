@@ -39,6 +39,11 @@ export interface TetosDaConclusao {
   limitePorEspacoNoMes: Readonly<Record<string, number>>
   /** Espaços que a interface não monta: nunca concluem (`ESPACOS_PREMIADOS_ATIVOS`). */
   espacoAtivo: (espaco: string) => boolean
+  /**
+   * O teto por pessoa de UM espaço num dia que NÃO é o UTC (o `minutos-20`: o balde é o dia do FUSO GRAVADO da conta). Conferido
+   * sob as travas, pelos carimbos das concluídas; `limitePorEspaco` não vale para esse espaço.
+   */
+  baldeDoEspaco?: { espaco: string; limite: number; hoje: string; diaDe: (ms: number) => string }
   /** Espaços que não podem ser creditados agora (o `nuvem-30` com a nuvem do Grátis desligada). */
   espacosBloqueados: ReadonlySet<string>
 }
@@ -85,6 +90,19 @@ export const anunciosPremiadosRepo = {
       global: Number(c?.total ?? 0),
       doEspacoNoMes: Number(c?.do_espaco_no_mes ?? 0),
     }
+  },
+
+  /**
+   * Os carimbos (ms) das exibições CONCLUÍDAS do `espaco` desde `desde`. Quem chama decide o dia no FUSO GRAVADO da conta
+   * (o `dia` da tabela é UTC e serve aos tetos de IP e globais; o balde dos minutos de Ao vivo é o do fuso da pessoa).
+   */
+  async carimbosConcluidos(userId: UserId, espaco: string, desde: number): Promise<number[]> {
+    const r = linhas<{ em: number }>(
+      await db.execute(sql`
+        SELECT concluido_em AS em FROM anuncios_premiados
+        WHERE user_id = ${userId} AND espaco = ${espaco} AND concluido_em IS NOT NULL AND concluido_em >= ${desde}`),
+    )
+    return r.map((x) => Number(x.em))
   },
 
   /** As exibições da pessoa ainda PENDENTES iniciadas desde `desde` (ms). */
@@ -147,6 +165,17 @@ export const anunciosPremiadosRepo = {
       if (decorrido < tetos.duracaoMinimaMs(linha.espaco)) return { tipo: 'cedo-demais' }
 
       const [c] = linhas<LinhaDeContagem>(await tx.execute(contagensDoDia(userId, dia, linha.espaco)))
+      const balde = tetos.baldeDoEspaco
+      if (balde && balde.espaco === linha.espaco) {
+        const carimbos = linhas<{ em: number }>(
+          await tx.execute(sql`
+            SELECT concluido_em AS em FROM anuncios_premiados
+            WHERE user_id = ${userId} AND espaco = ${linha.espaco} AND concluido_em IS NOT NULL
+              AND concluido_em >= ${agora - 2 * DIA_MS}`),
+        )
+        if (carimbos.filter((x) => balde.diaDe(Number(x.em)) === balde.hoje).length >= balde.limite)
+          return { tipo: 'teto' }
+      }
       const limiteDoEspaco = tetos.limitePorEspaco[linha.espaco] ?? Number.POSITIVE_INFINITY
       const limiteDoMes = tetos.limitePorEspacoNoMes[linha.espaco] ?? Number.POSITIVE_INFINITY
       if (Number(c?.do_espaco_no_mes ?? 0) >= limiteDoMes) return { tipo: 'teto-do-mes' }

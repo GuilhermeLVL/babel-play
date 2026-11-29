@@ -39,6 +39,8 @@ const pedido = (p: Partial<PedidoDeAnuncio> = {}): PedidoDeAnuncio => ({
   consentimento: true,
   ultimoIntersticialEm: null,
   agora: AGORA,
+  /* O comum só aparece numa pausa natural (decisões de 29/11/2026); o premiado nem olha para ela. */
+  pausa: 'fim_de_rodada',
   ...p,
 })
 

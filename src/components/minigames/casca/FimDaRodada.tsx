@@ -252,7 +252,7 @@ export default function FimDaRodada({
               <ChevronLeft data-pj-i="" aria-hidden /> {t('Voltar aos jogos')}
             </button>
           </div>
-          {!comRecompensaAberta && <EspacoDeAnuncio espaco="fim-bloco" formato="nativo" />}
+          {!comRecompensaAberta && <EspacoDeAnuncio espaco="fim-bloco" formato="nativo" pausa="fim_de_rodada" />}
           {intersticial}
         </div>
       </div>

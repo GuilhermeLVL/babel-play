@@ -150,10 +150,10 @@ describe('estado de fábrica: sem provedor', () => {
     if (ligada) quemPodeVer()
     const { container } = render(
       <>
-        <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />
-        <EspacoDeAnuncio espaco="bib-infeed" formato="nativo" />
+        <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />
+        <EspacoDeAnuncio espaco="bib-infeed" formato="nativo" pausa="fim_de_rodada" />
         <EspacoDeAnuncio espaco="fim-premiado" formato="premiado" />
-        <EspacoDeAnuncio espaco="fim-bloco" formato="nativo" />
+        <EspacoDeAnuncio espaco="fim-bloco" formato="nativo" pausa="fim_de_rodada" />
         <EspacoDeAnuncio espaco="loja-seeds" formato="premiado" />
       </>,
     )
@@ -181,7 +181,7 @@ describe('estado de fábrica: sem provedor', () => {
 
 describe('com um provedor, quem decide é a política', () => {
   beforeEach(() => registrarProvedorDeAnuncios(PROVEDOR_DE_TESTE))
-  const montar = () => render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+  const montar = () => render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
 
   it('Grátis adulto, flag ligada, consentimento e conta antiga: o provedor desenha', () => {
     quemPodeVer()
@@ -220,14 +220,16 @@ describe('com um provedor, quem decide é a política', () => {
 
   it('formato que não é o do espaço: nada', () => {
     quemPodeVer()
-    const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="intersticial" />)
+    const { container } = render(
+      <EspacoDeAnuncio espaco="inicio-nativo" formato="intersticial" pausa="fim_de_rodada" />,
+    )
     expect(container.innerHTML).toBe('')
   })
 
   it('o espaço do fim de rodada aparece quando a rodada fecha (`babel:rodada-fechou`)', () => {
     quemPodeVer()
     document.body.setAttribute('data-jogo-ativo', '1')
-    const { container } = render(<EspacoDeAnuncio espaco="fim-bloco" formato="nativo" />)
+    const { container } = render(<EspacoDeAnuncio espaco="fim-bloco" formato="nativo" pausa="fim_de_rodada" />)
     expect(container.innerHTML).toBe('')
     act(() => {
       document.body.removeAttribute('data-jogo-ativo')
@@ -249,7 +251,7 @@ describe('a demonstração (só em desenvolvimento, pela chave local)', () => {
   it('desenha o cartão "Patrocinado · exemplo" com as classes do protótipo, sem flag nem consentimento', async () => {
     await comDemonstracao()
     expect(provedorDeAnuncios()?.id).toBe('demonstracao')
-    const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     const cartao = container.querySelector('article.q-tile.ad.ad-nativo[data-ad="inicio-nativo"]')
     expect(cartao).not.toBeNull()
     expect(cartao?.querySelector('.ad-rotulo')?.textContent).toBe('Patrocinado · exemplo')
@@ -261,11 +263,11 @@ describe('a demonstração (só em desenvolvimento, pela chave local)', () => {
   it('a porta "Sem anúncios" nomeia o plano à venda: Essencial com a v3, Plus com a v4 (nunca um removido)', async () => {
     await comDemonstracao()
     mundo.venda = ['venda_planos_v3']
-    const v3 = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    const v3 = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     expect(v3.container.querySelector('button.ad-sem')?.textContent).toBe('Sem anúncios no Essencial')
     v3.unmount()
     mundo.venda = ['venda_planos_v4']
-    const v4 = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    const v4 = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     expect(v4.container.querySelector('button.ad-sem')?.textContent).toBe('Sem anúncios no Plus')
   })
 
@@ -276,7 +278,7 @@ describe('a demonstração (só em desenvolvimento, pela chave local)', () => {
     ['loja-seeds', 'premiado', '.q-aviso.ad.ad-aviso'],
   ] as const)('%s: desenha `%s` como `%s`, rotulado', async (espaco, formato, seletor) => {
     await comDemonstracao()
-    const { container } = render(<EspacoDeAnuncio espaco={espaco} formato={formato} />)
+    const { container } = render(<EspacoDeAnuncio espaco={espaco} formato={formato} pausa="fim_de_rodada" />)
     const el = container.querySelector(`${seletor}[data-ad="${espaco}"]`)
     expect(el, seletor).not.toBeNull()
     /* Identificado: "Patrocinado"/"Anúncio" no rótulo, ou, no bônus do fim, na própria oferta. */
@@ -288,7 +290,9 @@ describe('a demonstração (só em desenvolvimento, pela chave local)', () => {
     for (const espaco of ESPACOS_DE_ANUNCIO) {
       /* Cada espaço é conferido sozinho: o teto de 2 comuns por dia não entra aqui. */
       _reiniciarComunsDoDia()
-      const { container, unmount } = render(<EspacoDeAnuncio espaco={espaco} formato={FORMATO_DO_ESPACO[espaco]} />)
+      const { container, unmount } = render(
+        <EspacoDeAnuncio espaco={espaco} formato={FORMATO_DO_ESPACO[espaco]} pausa="fim_de_rodada" />,
+      )
       const alvo = container.querySelector(`[data-ad="${espaco}"]`) ?? document.querySelector(`[data-ad="${espaco}"]`)
       expect(alvo, espaco).not.toBeNull()
       unmount()
@@ -299,10 +303,10 @@ describe('a demonstração (só em desenvolvimento, pela chave local)', () => {
     await comDemonstracao()
     render(
       <>
-        <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />
-        <EspacoDeAnuncio espaco="bib-infeed" formato="nativo" />
+        <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />
+        <EspacoDeAnuncio espaco="bib-infeed" formato="nativo" pausa="fim_de_rodada" />
         <EspacoDeAnuncio espaco="fim-premiado" formato="premiado" />
-        <EspacoDeAnuncio espaco="fim-bloco" formato="nativo" />
+        <EspacoDeAnuncio espaco="fim-bloco" formato="nativo" pausa="fim_de_rodada" />
         <EspacoDeAnuncio espaco="loja-seeds" formato="premiado" />
       </>,
     )
@@ -325,7 +329,7 @@ describe('a demonstração (só em desenvolvimento, pela chave local)', () => {
     mudar()
     const { container } = render(
       <>
-        <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />
+        <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />
         <EspacoDeAnuncio espaco="fim-premiado" formato="premiado" />
         <EspacoDeAnuncio espaco="loja-seeds" formato="premiado" />
       </>,
@@ -338,7 +342,7 @@ describe('a demonstração (só em desenvolvimento, pela chave local)', () => {
     Object.assign(mundo, { protegido: true })
     render(
       <>
-        <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />
+        <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />
         <EspacoDeAnuncio espaco="fim-premiado" formato="premiado" />
         <EspacoDeAnuncio espaco="loja-seeds" formato="premiado" />
       </>,
@@ -350,14 +354,16 @@ describe('a demonstração (só em desenvolvimento, pela chave local)', () => {
   it('a porta "Sem anúncios" chama quem a tela passou', async () => {
     await comDemonstracao()
     const aoSemAnuncios = vi.fn()
-    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" aoSemAnuncios={aoSemAnuncios} />)
+    render(
+      <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" aoSemAnuncios={aoSemAnuncios} />,
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Sem anúncios no Premium' }))
     expect(aoSemAnuncios).toHaveBeenCalledTimes(1)
   })
 
   it('sem `aoSemAnuncios`, a porta leva a Planos', async () => {
     await comDemonstracao()
-    render(<EspacoDeAnuncio espaco="fim-bloco" formato="nativo" />)
+    render(<EspacoDeAnuncio espaco="fim-bloco" formato="nativo" pausa="fim_de_rodada" />)
     fireEvent.click(screen.getByRole('button', { name: 'Sem anúncios no Premium' }))
     expect(window.location.pathname).toBe('/plano')
   })
@@ -492,7 +498,7 @@ describe('aoRecompensar: o que o servidor creditou chega ao provedor', () => {
       return null
     }
     registrarProvedorDeAnuncios({ id: 'falso', Espaco })
-    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     expect(tem).toBe(false)
   })
 })

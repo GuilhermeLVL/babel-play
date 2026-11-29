@@ -163,6 +163,27 @@ describe('escrever e enviar', () => {
     expect($('[data-ajuda="letra"] .n')?.textContent).toBe('1')
   })
 
+  it('"Ver resposta" mostra a palavra por 3,6 s, o jogo continua e gasta a única do Médio', () => {
+    /* A casca do Jogar é quem dá o palco onde a resposta aparece: aqui o teste põe um. */
+    cleanup()
+    render(
+      <section className="palco-jogo">
+        <TermoDoPrototipo rodadas={rodadas} onFinish={(r) => (relatorio = r)} onExit={() => undefined} />
+      </section>,
+    )
+    const ver = $('[data-ajuda="resposta"]') as HTMLButtonElement
+    fireEvent.click(ver)
+    expect($('.palco-jogo > .pj-resp')?.textContent).toBe('Resposta: STORM')
+    expect(ver.disabled).toBe(true)
+    expect($('[data-ajuda="tempo"]')).toBeNull() /* sem relógio por jogada, sem "+10 s" */
+    esperar(3600)
+    expect($('.pj-resp')).toBeNull()
+    escrever('storm')
+    enviar()
+    esperar(JULGAR)
+    expect($$('.tab-termo.resolvido')).toHaveLength(1)
+  })
+
   it('a escada inteira entrega o relatório 900 ms depois do último julgamento', () => {
     escrever('storm')
     enviar()

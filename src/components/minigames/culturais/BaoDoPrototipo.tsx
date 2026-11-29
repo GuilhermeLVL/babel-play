@@ -16,7 +16,7 @@ import AjudasGerais from '../casca/AjudasGerais';
 import { useRodada } from '../casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from '../casca/HudDaRodada';
 import { falarNoJogo as falar } from '../noQuest';
-import { textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
+import { contagemDoPlacar, textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
 
 /**
  * BAO — a cena do protótipo (`jogos2.js:286-375`, `jogos.css:197-209`): a pista, a palavra sendo montada
@@ -263,7 +263,7 @@ export default function BaoDoPrototipo({ items, onFinish, onExit }: Props) {
         pontos={placar.pontos}
         sequencia={s.seq}
         acertos={placar.acertos}
-        rotulo={`${feitos} de ${fila.length} ${unidadeDoPlacar('bao')}`}
+        rotulo={contagemDoPlacar(feitos, fila.length, unidadeDoPlacar('bao'))}
         progresso={feitos / Math.max(1, fila.length)}
         ajudas={
           <>

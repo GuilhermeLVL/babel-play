@@ -10,6 +10,7 @@ import { Eye, Lightbulb, type LucideIcon, Radar, Scissors, Sparkles, Timer, Volu
 import { useEffect, useRef, useState } from 'react';
 
 import type { NivelDoJogo } from '../../../core/minigames/regras';
+import { t } from '../../../lib/i18n';
 import { guardarNivelDoJogo, lerNivelDoJogo } from '../../../lib/jogos/nivelDoJogo';
 import { anima, polido, reduz } from '../../../lib/polimento/base';
 import { sentir } from '../../../lib/polimento/sentidos';
@@ -17,6 +18,7 @@ import MiniDoJogo from './MiniDoJogo';
 import { textosDoJogo, vezesDaAjuda } from './textos';
 
 const NOME_NIVEL: Record<NivelDoJogo, string> = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil' };
+const nomeDoNivel = (n: NivelDoJogo) => t(NOME_NIVEL[n]);
 
 /** O ícone de cada ajuda, pelo nome dela (no protótipo cada uma traz o seu: `jogos*.js`). */
 const ICONE_DA_AJUDA: Array<[RegExp, LucideIcon]> = [
@@ -99,13 +101,19 @@ export default function ExplicacaoDoJogo({
     setNivel(n);
   };
   const rotuloDoProximo =
-    pg < 2 ? 'Próximo' : primeira ? 'Começar' : nivel !== antes ? `Recomeçar no ${NOME_NIVEL[nivel]}` : 'Continuar';
+    pg < 2
+      ? t('Próximo')
+      : primeira
+        ? t('Começar')
+        : nivel !== antes
+          ? t('Recomeçar no {nivel}', { nivel: nomeDoNivel(nivel) })
+          : t('Continuar');
 
   return (
     <dialog
       ref={ref}
       className="folha-de-baixo pj-como-folha"
-      aria-label="Ações"
+      aria-label={t('Ações')}
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
     >
       <span className="folha-pega" aria-hidden="true" />
@@ -113,20 +121,20 @@ export default function ExplicacaoDoJogo({
         <div className="pj-como pj-onb">
           <section data-pg="0" hidden={pg !== 0}>
             <MiniDoJogo jogo={jogo} />
-            <span className="label-mono">Como se joga · 1 de 3</span>
+            <span className="label-mono">{t('Como se joga · 1 de 3')}</span>
             <h2>{textos.titulo}</h2>
             {/* O texto é do protótipo (fixo no repositório), com a marcação simples que ele traz. */}
             <p className="pj-onb-texto" dangerouslySetInnerHTML={{ __html: textos.instr }} />
             <p className="pj-onb-treina">
               <Sparkles data-pj-i="" aria-hidden />
               <span>
-                <b>O que treina:</b> {textos.treina}
+                <b>{t('O que treina:')}</b> {textos.treina}
               </span>
             </p>
           </section>
           <section data-pg="1" hidden={pg !== 1}>
-            <span className="label-mono">Passo a passo · 2 de 3</span>
-            <h2>Como jogar</h2>
+            <span className="label-mono">{t('Passo a passo · 2 de 3')}</span>
+            <h2>{t('Como jogar')}</h2>
             <ol>
               {textos.passos.map((p, i) => (
                 <li key={i}>
@@ -136,10 +144,10 @@ export default function ExplicacaoDoJogo({
             </ol>
           </section>
           <section data-pg="2" hidden={pg !== 2}>
-            <span className="label-mono">Do seu jeito · 3 de 3</span>
-            <h2>Nível e ajudas</h2>
+            <span className="label-mono">{t('Do seu jeito · 3 de 3')}</span>
+            <h2>{t('Nível e ajudas')}</h2>
             {textos.niveis.length > 0 ? (
-              <div className="pj-nivs" role="radiogroup" aria-label="Nível de dificuldade">
+              <div className="pj-nivs" role="radiogroup" aria-label={t('Nível de dificuldade')}>
                 {textos.niveis.map(([n, oQueMuda]) => (
                   <button
                     key={n}
@@ -150,7 +158,7 @@ export default function ExplicacaoDoJogo({
                     aria-checked={n === nivel}
                     onClick={() => escolher(n)}
                   >
-                    <b>{NOME_NIVEL[n]}</b>
+                    <b>{nomeDoNivel(n)}</b>
                     <span>{oQueMuda}</span>
                   </button>
                 ))}
@@ -166,8 +174,8 @@ export default function ExplicacaoDoJogo({
                   <li key={a.nome}>
                     <Icone data-pj-i="" aria-hidden />
                     <span>
-                      <b>{a.nome}</b>
-                      {n !== null ? ` · ${n} por rodada` : ''}
+                      <b>{t(a.nome)}</b>
+                      {n !== null ? ` · ${t('{n} por rodada', { n })}` : ''}
                       {a.txt && <small>{a.txt}</small>}
                     </span>
                     <em className={a.custo === 'de graça' ? '' : 'custa'}>{a.custo}</em>
@@ -184,7 +192,7 @@ export default function ExplicacaoDoJogo({
               ))}
             </span>
             <button type="button" className="pj-link" data-onb="fechar" onClick={() => ref.current?.close()}>
-              {primeira ? 'Pular explicação' : 'Fechar'}
+              {primeira ? t('Pular explicação') : t('Fechar')}
             </button>
             <button
               type="button"
@@ -193,7 +201,7 @@ export default function ExplicacaoDoJogo({
               hidden={pg === 0}
               onClick={() => ir(-1)}
             >
-              Voltar
+              {t('Voltar')}
             </button>
             <button
               type="button"

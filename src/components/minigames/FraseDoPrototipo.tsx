@@ -16,7 +16,7 @@ import AjudasGerais from './casca/AjudasGerais';
 import { useRodada } from './casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from './casca/HudDaRodada';
 import { falarNoJogo as falar } from './noQuest';
-import { textosDoJogo } from './polimento/textos';
+import { contagemDoPlacar, textosDoJogo } from './polimento/textos';
 
 /**
  * FRASE EMBARALHADA — o tabuleiro do protótipo (`jogos4.js:415-514`): o significado, a linha que a pessoa
@@ -286,7 +286,7 @@ export default function FraseDoPrototipo({ rodadas, onFinish }: Props) {
         pontos={placar.pontos}
         sequencia={sequencia}
         acertos={placar.acertos}
-        rotulo={`${Math.min(feitos, rodadas.length)} de ${rodadas.length} frases`}
+        rotulo={contagemDoPlacar(Math.min(feitos, rodadas.length), rodadas.length, 'frases')}
         progresso={feitos / Math.max(1, rodadas.length)}
         ajudas={
           <>

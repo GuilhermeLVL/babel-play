@@ -13,7 +13,7 @@ import { useAtalhosDasAlternativas } from '../casca/atalhos';
 import { useRodada } from '../casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from '../casca/HudDaRodada';
 import { falarNoJogo as falar, useVozNoJogo } from '../noQuest';
-import { textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
+import { contagemDoPlacar, textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
 
 /**
  * KARUTA — a cena do protótipo (`jogos2.js:13-60`, `jogos.css:75-85`): a pista em pílula, com o
@@ -239,7 +239,7 @@ export default function KarutaDoPrototipo({ items, onFinish, onExit }: Props) {
         pontos={placar.pontos}
         sequencia={seq}
         acertos={placar.acertos}
-        rotulo={`${feitos} de ${fila.length} ${unidadeDoPlacar('karuta')}`}
+        rotulo={contagemDoPlacar(feitos, fila.length, unidadeDoPlacar('karuta'))}
         tempo={resto / 1000}
         progresso={resto / Math.max(1, total)}
         feito={feitos / Math.max(1, fila.length)}

@@ -16,7 +16,7 @@ import { zoomDoCorpo } from '../../../lib/zoomDoCorpo';
 import { useRodada } from '../casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from '../casca/HudDaRodada';
 import { falarNoJogo as falar } from '../noQuest';
-import { textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
+import { contagemDoPlacar, textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
 
 /**
  * MALA — a cena do protótipo (`jogos3.js:176-304`, `jogos3.css:62-115`): a rota dos níveis com o avião, a
@@ -400,7 +400,7 @@ export default function KofferDoPrototipo({ items, onFinish, onExit }: Props) {
         pontos={placar.pontos}
         sequencia={s.seq}
         acertos={placar.acertos}
-        rotulo={`${s.feitos} de ${pal.length} ${unidadeDoPlacar('koffer')}`}
+        rotulo={contagemDoPlacar(s.feitos, pal.length, unidadeDoPlacar('koffer'))}
         progresso={s.feitos / Math.max(1, pal.length)}
         ajudas={
           <BotaoDeAjuda

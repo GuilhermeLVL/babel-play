@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ajudasDoJogo } from '../../../core/minigames/regras';
 import { celebrar } from '../../../lib/comemoracao';
+import { t } from '../../../lib/i18n';
 import { useNivelDoJogo } from '../../../lib/jogos/nivelDoJogo';
 import { anima, MOLA, polido, reduz } from '../../../lib/polimento/base';
 import { sentir } from '../../../lib/polimento/sentidos';
@@ -12,7 +13,7 @@ import AjudasGerais from '../casca/AjudasGerais';
 import { useRodada } from '../casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from '../casca/HudDaRodada';
 import { falarNoJogo as falar, useSemTecladoFisico } from '../noQuest';
-import { textosDoJogo } from '../polimento/textos';
+import { contagemDoPlacar, textosDoJogo } from '../polimento/textos';
 
 /**
  * RALI — a cena do protótipo (`jogos3.js:19-173`, `jogos3.css:9-59`): uma quadra, um adversário e a
@@ -240,7 +241,7 @@ export default function RaliDoPrototipo({ items, onFinish, onExit }: Props) {
       sentir('quique'); /* `jogos3.js:99` */
       const de = aqui();
       voar(de, { x: de.x, y: (quadra.current?.clientHeight ?? 0) * 1.2, s: 1.3 }, 420, 26);
-      setMsg({ rotulo: 'A bola caiu na quadra. Era:', era: alvo });
+      setMsg({ rotulo: t('A bola caiu na quadra. Era:'), era: alvo });
       registrar(false, true);
       celebrar({ tipo: 'erro', el: quadra.current });
       falar(alvo, item?.lang ?? '');
@@ -272,7 +273,7 @@ export default function RaliDoPrototipo({ items, onFinish, onExit }: Props) {
     setRali(0);
     setEle((n) => n + 1);
     voar(de, { x: (quadra.current?.clientWidth ?? 0) * 1.2, y: de.y - 60, s: 0.7 }, 480, 40);
-    setMsg({ rotulo: 'Fora! Era:', era: alvo });
+    setMsg({ rotulo: t('Fora! Era:'), era: alvo });
     registrar(false);
     celebrar({ tipo: 'erro', el: quadra.current });
     falar(alvo, item.lang);
@@ -370,7 +371,7 @@ export default function RaliDoPrototipo({ items, onFinish, onExit }: Props) {
         pontos={placar.pontos}
         sequencia={rali}
         acertos={placar.acertos}
-        rotulo={`${outcomes.current.length} de ${items.length} bolas`}
+        rotulo={contagemDoPlacar(outcomes.current.length, items.length, 'bolas')}
         tempo={resto / 1000}
         progresso={resto / Math.max(1, total)}
         feito={outcomes.current.length / Math.max(1, items.length)}
@@ -413,9 +414,9 @@ export default function RaliDoPrototipo({ items, onFinish, onExit }: Props) {
       {textos && <p className="pj-instr" dangerouslySetInnerHTML={{ __html: textos.instr }} />}
       <div className="pj-miolo">
         <div className="rl-arena">
-          <div className="rl-placar" aria-label="Placar do rali">
+          <div className="rl-placar" aria-label={t('Placar do rali')}>
             <span>
-              <small>Você</small>
+              <small>{t('Você')}</small>
               <b data-voce>{voce}</b>
             </span>
             <span ref={placarDoRali} className={`rl-rali${rali >= 2 ? ' quente' : ''}`}>
@@ -425,7 +426,7 @@ export default function RaliDoPrototipo({ items, onFinish, onExit }: Props) {
                   {rali}
                 </i>
               </b>
-              <small>rali</small>
+              <small>{t('rali')}</small>
             </span>
             <span>
               <small>Babel</small>
@@ -463,7 +464,7 @@ export default function RaliDoPrototipo({ items, onFinish, onExit }: Props) {
             </span>
             <span ref={eu} className="rl-raq eu" />
             <div className="rl-pista">
-              <small>Devolva escrevendo</small>
+              <small>{t('Devolva escrevendo')}</small>
               <b>{item?.prompt}</b>
             </div>
             <p className="rl-msg" role="status">
@@ -486,7 +487,7 @@ export default function RaliDoPrototipo({ items, onFinish, onExit }: Props) {
               ref={campo}
               className="rl-campo"
               type="text"
-              aria-label="Sua devolução"
+              aria-label={t('Sua devolução')}
               autoComplete="off"
               autoCapitalize="off"
               autoCorrect="off"
@@ -497,7 +498,7 @@ export default function RaliDoPrototipo({ items, onFinish, onExit }: Props) {
               onChange={(e) => receber(e.target.value)}
             />
           </div>
-          <p className="rl-dica">Enter devolve antes de completar. Tocar na quadra chama o teclado.</p>
+          <p className="rl-dica">{t('Enter devolve antes de completar. Tocar na quadra chama o teclado.')}</p>
         </div>
       </div>
     </>

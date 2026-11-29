@@ -22,7 +22,7 @@ import { toast } from '../Toast';
 import { useRodada } from './casca/CascaDaRodada';
 import HudDaRodada, { usePlacarDaRodada } from './casca/HudDaRodada';
 import { SemVozNoQuest, useVozNoJogo } from './noQuest';
-import { textosDoJogo } from './polimento/textos';
+import { contagemDoPlacar, textosDoJogo } from './polimento/textos';
 
 /**
  * KARAOKÊ DA FALA — a cena do protótipo (`jogos2.js:579-644`, `jogos.css:141-157`): a frase com uma
@@ -429,7 +429,7 @@ export default function KaraokeDoPrototipo({ falas, audioUrl, onFinish }: Props)
         pontos={placar.pontos}
         sequencia={seq}
         acertos={placar.acertos}
-        rotulo={`${feitos} de ${falas.length} falas`}
+        rotulo={contagemDoPlacar(feitos, falas.length, 'falas')}
         progresso={feitos / Math.max(1, falas.length)}
       />
       {textos && <p className="pj-instr" dangerouslySetInnerHTML={{ __html: textos.instr }} />}

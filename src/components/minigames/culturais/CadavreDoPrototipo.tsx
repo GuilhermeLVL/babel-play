@@ -10,7 +10,7 @@ import { sentir } from '../../../lib/polimento/sentidos';
 import { useRodada } from '../casca/CascaDaRodada';
 import HudDaRodada, { usePlacarDaRodada } from '../casca/HudDaRodada';
 import { falarNoJogo as falar, useVozNoJogo } from '../noQuest';
-import { textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
+import { contagemDoPlacar, textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
 
 /**
  * CADAVRE EXQUIS — a cena do protótipo (`jogos2.js:483-523`, `jogos.css:118-127`): quatro cartões de
@@ -117,7 +117,7 @@ export default function CadavreDoPrototipo({ items, onFinish, onExit }: Props) {
         pontos={placar.pontos}
         sequencia={seq}
         acertos={placar.acertos}
-        rotulo={`${feitos} de ${PALAVRAS} ${unidadeDoPlacar('cadavre')}`}
+        rotulo={contagemDoPlacar(feitos, PALAVRAS, unidadeDoPlacar('cadavre'))}
         progresso={feitos / PALAVRAS}
       />
       {textos && <p className="pj-instr" dangerouslySetInnerHTML={{ __html: textos.instr }} />}

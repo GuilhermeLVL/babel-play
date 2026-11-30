@@ -71,6 +71,7 @@ import {
   type RecompensaDoPremiado,
   recompensaDoPremiado,
 } from '../../src/core/anuncios/premiado'
+import { diaNoFuso } from '../../src/core/learning/economia'
 import { FLAG_NUVEM_GRATUITA_ALIVIO } from '../../src/core/nuvemDeAlivio'
 import {
   DURACAO_MINIMA_DA_EXIBICAO_MS,
@@ -88,6 +89,7 @@ import { usersRepo } from '../db/repositories/users'
 import { getEntitlementsForUser } from '../lib/entitlements'
 import { erroDeRota } from '../lib/erroDeRota'
 import { flagLigada } from '../lib/flags'
+import { fusoGravado } from '../lib/fusoDoUsuario'
 import { ehAdultoDeclarado } from '../lib/idade'
 import { log } from '../lib/logger'
 import { reservarConclusaoNoIp } from '../lib/premiadoPorIp'
@@ -120,9 +122,20 @@ const ESPACO_DE_NUVEM = 'nuvem-30'
 /* `minutos-20`: 3 por dia (`MINUTOS_AO_VIVO.premiado`), DENTRO dos 5 do dia e dos tetos por IP e rede. */
 const LIMITE_POR_ESPACO: Readonly<Record<string, number>> = {
   [ESPACO_DE_NUVEM]: LIMITE_DE_NUVEM_30_POR_DIA,
-  [ESPACO_DOS_MINUTOS]: LIMITE_DE_MINUTOS_20_POR_DIA,
+}
+/** O balde dos 3 `minutos-20` é o dia do FUSO GRAVADO da conta (decisão de 29/11/2026), não o UTC dos outros tetos. */
+async function baldeDosMinutos(userId: import('../lib/authContext').UserId, agora: number) {
+  const fuso = await fusoGravado(userId)
+  return {
+    espaco: ESPACO_DOS_MINUTOS,
+    limite: LIMITE_DE_MINUTOS_20_POR_DIA,
+    hoje: diaNoFuso(agora, fuso),
+    diaDe: (ms: number) => diaNoFuso(ms, fuso),
+    fuso,
+  }
 }
 /** E no mês UTC. */
+const DIA_MS = 86_400_000
 const LIMITE_POR_ESPACO_NO_MES: Readonly<Record<string, number>> = { [ESPACO_DE_NUVEM]: LIMITE_DE_NUVEM_30_POR_MES }
 
 /** A lista ativa trocada por um teste (`null` = a de `ESPACOS_PREMIADOS_ATIVOS`). */
@@ -226,6 +239,16 @@ anunciosRouter.post('/premiado/iniciar', async (req, res) => {
       responderErro(res, 429, MENSAGENS.tetoDoMes, 'teto_do_mes')
       return
     }
+    if (corpo.espaco === ESPACO_DOS_MINUTOS) {
+      const b = await baldeDosMinutos(req.userId, agora)
+      const feitas = (await anunciosPremiadosRepo.carimbosConcluidos(req.userId, b.espaco, agora - 2 * DIA_MS)).filter(
+        (t) => b.diaDe(t) === b.hoje,
+      ).length
+      if (feitas >= b.limite) {
+        responderErro(res, 429, MENSAGENS.teto, 'teto_do_dia')
+        return
+      }
+    }
     if (
       daPessoa >= LIMITE_DE_PREMIADOS_POR_DIA ||
       global >= TETO_GLOBAL_DE_PREMIADOS_POR_DIA ||
@@ -271,6 +294,7 @@ anunciosRouter.post('/premiado/concluir', async (req, res) => {
         tetoGlobal: TETO_GLOBAL_DE_PREMIADOS_POR_DIA,
         limitePorEspaco: LIMITE_POR_ESPACO,
         limitePorEspacoNoMes: LIMITE_POR_ESPACO_NO_MES,
+        baldeDoEspaco: await baldeDosMinutos(req.userId, agora),
         espacoAtivo: (espaco) => espacoAtivo(espaco, minutosAtivos),
         espacosBloqueados: bloqueados,
       })
@@ -346,7 +370,12 @@ anunciosRouter.get('/premiado/minutos-do-dia', async (req, res) => {
       responderErro(res, 404, MENSAGENS.desligados, 'anuncios_desligados')
       return
     }
-    const { doEspaco } = await anunciosPremiadosRepo.concluidasNoDia(req.userId, diaUtc(Date.now()), ESPACO_DOS_MINUTOS)
+    /* O dia é o do fuso GRAVADO da conta (o mesmo do saldo de Ao vivo), não o UTC. */
+    const agora = Date.now()
+    const b = await baldeDosMinutos(req.userId, agora)
+    const doEspaco = (await anunciosPremiadosRepo.carimbosConcluidos(req.userId, b.espaco, agora - 2 * DIA_MS)).filter(
+      (t) => b.diaDe(t) === b.hoje,
+    ).length
     res.json({
       minutos: minutosGanhosNoDia(doEspaco),
       exibicoes: doEspaco,

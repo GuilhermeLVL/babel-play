@@ -56,8 +56,11 @@ export type Coluna = 'gratis' | 'premium';
 /** O download dos modelos locais do plano Grátis — o único plano que depende só deles. */
 export const DOWNLOAD_DO_GRATIS = '230–413 MB';
 
-/** As horas de nuvem por mês do Grátis para aparelho fraco (A10), da franquia — nunca à mão. */
-export const horasDoAlivio = (): number => Math.round(FRANQUIA_DE_ALIVIO.sttSegundosMes / 360) / 10;
+/**
+ * As horas de nuvem por mês do Grátis para aparelho fraco (A10), da franquia — nunca à mão. Duas casas, como `horasDoAlivioDoGratis`:
+ * os 45 min são "0,75 h", e a uma casa virariam "0,8 h", mais do que a pessoa tem.
+ */
+export const horasDoAlivio = (): number => Math.round((FRANQUIA_DE_ALIVIO.sttSegundosMes / 3600) * 100) / 100;
 
 /** Um item de "o que você tem": ícone, a frase (chave do i18n) e, quando há limite, a nota AO LADO. */
 export interface ItemDoPlano {

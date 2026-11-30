@@ -1,6 +1,6 @@
 import path from 'node:path'
 
-import { type CDPSession, expect, type Frame, type Page, test } from '@playwright/test'
+import { type CDPSession, expect, type Frame, type Locator, type Page, test } from '@playwright/test'
 
 import { fecharSobreposicoes } from './_helpers'
 
@@ -100,7 +100,48 @@ async function ponto(f: Frame, palavra: string, fracao = 0.25) {
   return { x: quadro.x + caixa.x, y: quadro.y + caixa.y, h: caixa.h }
 }
 
+/**
+ * A caixa da alça DEPOIS que ela parou. A camada reconfere a posição das alças a cada 150 ms (`CamadaDeSelecao`: o livro
+ * rola e reflui sem avisar), então a caixa lida logo ao ficar visível podia ser a de antes do último ajuste.
+ */
+async function caixaParada(alvo: Locator) {
+  let anterior = await alvo.boundingBox()
+  for (let i = 0; i < 20; i++) {
+    await alvo.page().waitForTimeout(200)
+    const agora = await alvo.boundingBox()
+    if (agora && anterior && agora.x === anterior.x && agora.y === anterior.y) return agora
+    anterior = agora
+  }
+  throw new Error('a alça não parou de se mover')
+}
+
 const selecionado = (f: Frame) => f.evaluate(() => (getSelection()?.toString() ?? '').replace(/\s+/g, ' ').trim())
+
+/**
+ * O TOQUE DUPLO, com o app decidindo pelo tempo: dois toques a menos de 300 ms um do outro (`gestoDoLeitor`, `duploMs`),
+ * e no WebKit o gesto é amostrado de fora do iframe. Sob carga a entrega dos eventos pelo protocolo estica o intervalo,
+ * o app vê dois toques soltos e seleciona só a palavra. O que o teste afirma não muda (a FRASE inteira selecionada); o
+ * gesto é que é refeito (até 3 vezes, depois de a janela do toque anterior fechar) quando o resultado é o de dois toques soltos.
+ */
+async function toqueDuplo(page: Page, f: Frame, m: Awaited<ReturnType<typeof mouse>>, p: { x: number; y: number }) {
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    await m.descer(p.x, p.y, 1)
+    await m.subir(p.x, p.y, 1)
+    await page.waitForTimeout(60)
+    await m.descer(p.x, p.y, 2)
+    await m.subir(p.x, p.y, 2)
+    const deu = await expect
+      .poll(() => selecionado(f), { timeout: 2500 })
+      .toBe(FRASE1)
+      .then(
+        () => true,
+        () => false,
+      )
+    if (deu) return
+    await f.evaluate(() => getSelection()?.removeAllRanges())
+    await page.waitForTimeout(500)
+  }
+}
 
 test.describe('Leitor: a seleção firme', () => {
   test('o arrasto que solta no meio da palavra termina no fim dela', async ({ page, browserName }) => {
@@ -168,11 +209,7 @@ test.describe('Leitor: a seleção firme', () => {
     const f = await abrirLivro(page)
     const m = await mouse(page, browserName)
     const p = await ponto(f, 'orchard', 0.5)
-    await m.descer(p.x, p.y, 1)
-    await m.subir(p.x, p.y, 1)
-    await page.waitForTimeout(60)
-    await m.descer(p.x, p.y, 2)
-    await m.subir(p.x, p.y, 2)
+    await toqueDuplo(page, f, m, p)
     await expect(page.getByTestId('barra-da-selecao')).toBeVisible({ timeout: 5000 })
     await expect.poll(() => selecionado(f)).toBe(FRASE1)
   })
@@ -195,15 +232,22 @@ test.describe('Leitor: a seleção firme', () => {
     const f = await abrirLivro(page)
     const m = await mouse(page, browserName)
     const p = await ponto(f, 'orchard', 0.5)
-    await m.descer(p.x, p.y, 1)
-    await m.subir(p.x, p.y, 1)
-    await page.waitForTimeout(60)
-    await m.descer(p.x, p.y, 2)
-    await m.subir(p.x, p.y, 2)
+    await toqueDuplo(page, f, m, p)
     await expect.poll(() => selecionado(f)).toBe(FRASE1)
     const alca = page.getByTestId('alca-fim')
     await expect(alca).toBeVisible({ timeout: 5000 })
-    const a = (await alca.boundingBox())!
+    /* A barra da seleção abre como folha embaixo e ENCOLHE a área de leitura: o texto reflui em colunas e, no iPhone, o fim
+       da frase vai para a página seguinte, com a alça fora da janela (o mouse não a alcança). O teste media a alça antes
+       dessa reflexão e passava ou falhava conforme a máquina. Espera a barra, deixa a alça parar e, se ela estiver fora
+       da janela, vira a página (a seleção é mantida e a alça do fim aparece). */
+    await expect(page.getByTestId('barra-da-selecao')).toBeVisible({ timeout: 5000 })
+    const janela = page.viewportSize()!
+    let a = await caixaParada(alca)
+    for (let i = 0; i < 6 && a.x + a.width > janela.width; i++) {
+      await page.getByRole('button', { name: 'Próxima página' }).click()
+      a = await caixaParada(alca)
+    }
+    expect(a.x + a.width, 'a alça do fim precisa estar na janela para o arrasto').toBeLessThanOrEqual(janela.width)
     // o dedo está na alça (abaixo da linha); a palavra lida é a da linha, acima do dedo
     const alvo = await ponto(f, 'He saw', 0.5)
     await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2)

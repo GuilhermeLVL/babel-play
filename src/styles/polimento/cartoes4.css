@@ -296,6 +296,18 @@ html[data-quest-novo='true'] .q-revisao .flash .cx-frase-linha .exemplo {
   font: 600 18px/1.4 var(--font-body, inherit);
   color: var(--ink-muted);
 }
+.cx-resposta-texto > p.cx-origem-diario {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font: 700 14px/1.2 var(--font-body, inherit);
+  color: var(--ink-muted);
+}
+.cx-origem-diario svg {
+  width: 16px;
+  height: 16px;
+}
 .cx-resposta.com-cena {
   grid-template-columns: minmax(0, 250px) minmax(0, 1fr);
   align-items: center;

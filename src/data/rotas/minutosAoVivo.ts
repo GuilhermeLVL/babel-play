@@ -14,6 +14,8 @@ export interface SaldoDoServidor {
   fuso: string;
   /** Minutos ganhos estudando hoje. */
   ganhosMin: number;
+  /** Minutos ganhos hoje com o premiado `minutos-20` (flag `premiado_minutos`); 0 sem a flag. */
+  premiadoMin: number;
   semTeto: boolean;
   protegido: boolean;
   /** A flag `ganhos_por_estudo`: sem ela, "ganhar estudando" não existe. */
@@ -29,6 +31,7 @@ const forma = (v: unknown): SaldoDoServidor | null => {
     dia: o.dia,
     fuso: o.fuso,
     ganhosMin: o.ganhosMin,
+    premiadoMin: typeof o.premiadoMin === 'number' && o.premiadoMin > 0 ? o.premiadoMin : 0,
     semTeto: o.semTeto === true,
     protegido: o.protegido === true,
     ganhosAtivos: o.ganhosAtivos === true,

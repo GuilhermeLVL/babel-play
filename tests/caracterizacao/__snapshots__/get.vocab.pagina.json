@@ -4,7 +4,13 @@
     "itens": [
       {
         "addedAt": "number",
+        "audioBytes": "null",
+        "audioChave": "null",
+        "audioDurMs": "null",
+        "audioReservado": "null",
         "back": "string",
+        "bandeira": "null",
+        "baralhoPessoal": "null",
         "box": "number",
         "cefrConfidence": "number",
         "cefrLevel": "null|string",

@@ -1,6 +1,7 @@
-import { CalendarClock, CircleCheck, ExternalLink, Mic, X } from 'lucide-react';
+import { CalendarClock, CircleCheck, ExternalLink, Mic, NotebookPen, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { ETIQUETA_DO_DIARIO } from '../../../../core/diario/pontoParaCartao';
 import { useCenaDoCartao } from '../../../../hooks/useCenaDoCartao';
 import { t } from '../../../../lib/i18n';
 import type { CenaDoCartao } from '../../../../lib/revisao/cena';
@@ -193,5 +194,20 @@ export function Cena({
         )}
       </figcaption>
     </figure>
+  );
+}
+
+/**
+ * A ORIGEM "DO DIÁRIO" (openspec `diario-com-correcao-que-vira-cartao` 4.3): o cartão nascido de uma correção do diário diz no
+ * verso de onde veio. O verso (`cartao.translation`) já leva o exemplo corrigido e a dica ("exemplo — dica"); aqui só entra o
+ * selo, e só para o cartão que carrega a etiqueta `do-diário`. Qualquer outro cartão não renderiza nada.
+ */
+export function OrigemDoDiario({ etiquetas }: { etiquetas?: readonly string[] }) {
+  if (!etiquetas?.includes(ETIQUETA_DO_DIARIO)) return null;
+  return (
+    <p className="cx-origem-diario" data-testid="origem-do-diario">
+      <NotebookPen aria-hidden />
+      <span>{t('Do seu diário')}</span>
+    </p>
   );
 }

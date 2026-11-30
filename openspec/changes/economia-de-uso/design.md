@@ -128,11 +128,14 @@ Mudanças na `politicaDeAnuncio` (a ordem das regras não muda):
 
 ## D7. Créditos de uso
 
-- **Razão:** os pacotes `u60`, `u150` e `u330` entram no mesmo razão por eventos (`credit_purchases`, débito idempotente por `spendId`).
-  O saldo é derivado dos eventos, nunca guardado como campo mutável. O catálogo de enfeite (`c100`, `c300`, `c700`) fica fechado para
+- **Razão (implementado em 29/11/2026):** os pacotes `u60`, `u150` e `u330` têm razão PRÓPRIO por eventos (`uso_creditos_pedidos` e
+  `uso_creditos_eventos`, PG 0070), e não o `credit_purchases`: a unidade é outra (minuto de nuvem, não enfeite) e as duas moedas nunca se
+  somam. Débito idempotente por `spendId`, devolução quando a nuvem não responde, estorno e mesada são eventos. O saldo é derivado dos
+  eventos, nunca guardado como campo mutável. O catálogo de enfeite (`c100`, `c300`, `c700`) fica fechado para
   venda (decisão 23a), e quem tem saldo dele continua usando.
-- **Pagamento:** Pix por provedor de taxa percentual (Mercado Pago 0,99%, decisão do dono) num adaptador novo em `server/lib/cobranca/`,
-  com a mesma idempotência por evento do webhook do Asaas. Cartão pelo Asaas.
+- **Pagamento (revisto em 29/11/2026): SEMPRE pelo Asaas**, Pix e cartão, pagamento único (`criarCobrancaAvulsa` com `billingType` PIX ou
+  CREDIT_CARD). Reusa o webhook atual e a idempotência por evento. Não há adaptador de outro provedor. A taxa registrada é a tarifa fixa
+  do Asaas no Pix (R$ 1,08 a 1,99 por cobrança, o pior caso da conta abaixo); a do cartão é a do contrato (a conferir no sandbox, 4.8).
 - **Identificação pelo pedido, nunca pelo valor.** Os pacotes de R$ 14,90 e R$ 29,90 coincidem com mensalidades (Plus v4 e Família v5).
   O webhook de crédito casa pelo id do pedido em `credit_purchases` e confere o valor contra o pacote. Um pagamento de crédito nunca passa
   por `planoPeloPagamento`.
@@ -142,7 +145,7 @@ Mudanças na `politicaDeAnuncio` (a ordem das regras não muda):
   ser gasta: o comprado sai antes, porque é o que tem estorno.
 - **Voz natural** não se compra com crédito (C reprovou por vendê-la abaixo do custo).
 - **Folga por crédito** (pessimista, Pix do Asaas, o pior caso): receita líquida de R$ 0,075 a 0,080, custo de R$ 0,0054 (rápida), 0,0038
-  (nuance) e 0,0032 (polimento). Com Pix a 0,99%, a receita líquida sobe para ~R$ 0,107.
+  (nuance) e 0,0032 (polimento). Esse pior caso é o ÚNICO: o Pix fixo do Asaas custa até R$ 1,99 por cobrança (R$ 4,91 líquidos no `u60`).
 
 ## D8. Planos v5
 
@@ -273,6 +276,12 @@ As datas e os números vêm da conta (fuso gravado). O português é a chave do 
 Com os números medidos, `scripts/economia/simular.mjs` (com `candidatas/H.json`) roda de novo. Se o lucro pessimista com 10 mil usuários ficar abaixo de 0, a fase
 seguinte não abre. As alavancas, em ordem: (1) pool do alívio menor; (2) franquia do aparelho fraco de 1 h para 45 min; (3) preço do
 Família. Depois do lançamento, nunca cortar a cota de quem já assina.
+
+Sem o plano Família no lançamento (29/11/2026, decisão delegada pelo dono; E1 em `docs/backlog/decisoes-assumidas-2026-11-29.md`), a H
+reprovava o G3 (-R$ 51 no pessimista de 10 mil). Aplicada a alavanca (2): a franquia do aparelho fraco caiu de 1 h para 45 min
+(`FRANQUIA_DE_ALIVIO`: 2.700 s, US$ 0,045) e o pool do dia do alívio, proporcional, de 20% para 15% do orçamento diário; a reserva de 80%
+dos pagantes não muda. Com `candidatas/H-sem-familia.json`, o pessimista de 10 mil fica em +R$ 10 e o G3 passa. Onde o texto acima diz
+"1 h" para o aparelho fraco, vale 45 min.
 
 ## Regra de publicação da medição (revisão de privacidade de 28/11)
 

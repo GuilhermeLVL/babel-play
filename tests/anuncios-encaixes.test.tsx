@@ -188,7 +188,8 @@ const TELAS: Array<{
 }> = [
   {
     nome: 'Início: cartão nativo',
-    espacos: ['inicio-nativo'],
+    /* + o convite dos minutos de Ao vivo (`minutos-20`): na demonstração a oferta também aparece no Início. */
+    espacos: ['inicio-nativo', 'minutos-20'],
     /* O Início lê flags (o atalho do avatar): a PRIMEIRA leitura do módulo é global e pede /api/flags uma vez, e a
        comparação antes/depois não pode confundir isso com um pedido da tela. */
     preparar: () => void iniciarAtualizacaoDeFlags(),

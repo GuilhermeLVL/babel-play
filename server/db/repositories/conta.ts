@@ -8,7 +8,7 @@
  * `profiles` entra apenas pelas linhas do usuário — as builtin têm `user_id` NULL e são globais
  * (mesma exceção documentada em `tenancy.ts`); um filtro por `user_id` já as preserva.
  */
-import { eq, getTableColumns, inArray, is, sql } from 'drizzle-orm'
+import { and, eq, getTableColumns, getTableName, inArray, is, sql } from 'drizzle-orm'
 import { PgTable } from 'drizzle-orm/pg-core'
 
 import type { UserId } from '../../lib/authContext'
@@ -21,6 +21,7 @@ import {
   ankiDecks,
   ankiImports,
   ankiNotes,
+  ankiPerfisDeMapeamento,
   anotacoesDeLeitura,
   anunciosPremiados,
   billingEvents,
@@ -52,6 +53,8 @@ import {
   usageCounters,
   userInterests,
   users,
+  usoCreditosEventos,
+  usoCreditosPedidos,
   utterances,
   versoesDeDados,
   vinculosDeResponsavel,
@@ -124,6 +127,9 @@ const TABELAS_DO_TITULAR: ReadonlyArray<readonly [string, any]> = [
   ['estadoDaConta', estadoDaConta],
   /* O razão dos ganhos de Ao vivo por estudo (migração 0064, economia-de-uso 2.7): só o resultado e o minuto creditado. */
   ['ganhosDeMinutos', ganhosDeMinutos],
+  /* Os créditos de uso (migração 0070, economia-de-uso fase 3): pedidos e razão por eventos. Do titular; saem com a conta. */
+  ['usoCreditosPedidos', usoCreditosPedidos],
+  ['usoCreditosEventos', usoCreditosEventos],
   /* D3 da Fase D: o glossário pessoal da Tradução Nuance (migração 0042) — as traduções que a pessoa
      fixou. Sem FOREIGN KEY para ninguém: a posição na lista não importa. */
   ['glossario', glossario],
@@ -144,6 +150,8 @@ const TABELAS_DO_TITULAR: ReadonlyArray<readonly [string, any]> = [
      FOREIGN KEY. A linha do menor no grupo de OUTRA pessoa (`membro_user_id`) sai em `excluir`, à parte. */
   ['familiaMembros', familiaMembros],
   ['familiaAtividadeDia', familiaAtividadeDia],
+  /* Os perfis de mapeamento do Anki na conta (migração PG 0072): hash da estrutura e papéis, nenhum conteúdo de nota. */
+  ['ankiPerfisDeMapeamento', ankiPerfisDeMapeamento],
   /* A contabilidade derivada (versões dos dados, agregados diários e estado por item): sem FOREIGN
      KEY para ninguém, mas com o id do titular. Por ÚLTIMO, depois das tabelas brutas, porque os
      gatilhos delas mexem nestas a cada DELETE. Os DELETEs incondicionais em `excluir` (depois do
@@ -167,7 +175,44 @@ export const NOMES_DAS_TABELAS_DO_TITULAR: readonly string[] = TABELAS_DO_TITULA
  * `admissao_de_ia` também não tem `user_id`: a vaga em voo leva o id na chave (`voo:<id>:<tipo>`) e sai
  * na exclusão, com chave própria; o resto da tabela (baldes por provedor) não é de ninguém.
  */
-export const TABELAS_TRATADAS_A_PARTE: readonly string[] = ['secrets', 'travas', 'admissao_de_ia']
+export const EXCECOES_DO_TITULAR: Readonly<Record<string, string>> = {
+  secrets:
+    'Chave própria: alcançada pela `secret_ref` das credenciais e pelo `user_id`, apagada depois de `provider_credentials` (FOREIGN KEY); a exportação leva só o metadado.',
+  travas:
+    'Sem `user_id`: a chave é `u:<id>`, apagada por último na exclusão (o próprio lote a segura) e podada pela limpeza diária.',
+  admissao_de_ia:
+    'Sem `user_id`: a vaga em voo leva o id na chave (`voo:<id>:<tipo>`), apagada na exclusão por chave exata; o resto da tabela não é de ninguém.',
+}
+
+/** Os nomes NO BANCO das exceções, na ordem acima (o teste de invariante confere a lista). */
+export const TABELAS_TRATADAS_A_PARTE: readonly string[] = Object.keys(EXCECOES_DO_TITULAR)
+
+/** Os nomes NO BANCO das tabelas de `TABELAS_DO_TITULAR` (a regra estática compara com o schema e com as migrações por eles). */
+export const TABELAS_DO_TITULAR_NO_BANCO: readonly string[] = TABELAS_DO_TITULAR.map(([, t]) =>
+  getTableName(t as PgTable),
+)
+
+/**
+ * As tabelas (nome NO BANCO) de um módulo de schema que têm uma coluna `user_id`. Pelo NOME DA COLUNA, não pela chave do objeto:
+ * `dono: text('user_id')` é dado do titular igual, e a conferência antiga (`'userId' in colunas`) a deixava passar (revisão de
+ * segurança da onda B, achado 8).
+ */
+export function tabelasComUserIdNoModulo(modulo: Record<string, unknown>): string[] {
+  return Object.values(modulo)
+    .filter((v): v is PgTable => is(v, PgTable))
+    .filter((t) => Object.values(getTableColumns(t)).some((c) => c.name === 'user_id'))
+    .map((t) => getTableName(t))
+    .sort()
+}
+
+/**
+ * A REGRA: toda tabela com `user_id` está em `TABELAS_DO_TITULAR` (exportação e exclusão) ou em `EXCECOES_DO_TITULAR`, com o motivo
+ * escrito. Devolve as que faltam (nome no banco). Usada no carregamento deste módulo e por `tests/seguranca/regra-tabelas-do-titular`,
+ * que também a aplica às tabelas criadas pelas migrações do Postgres.
+ */
+export function tabelasDoTitularDescobertas(comUserId: readonly string[]): string[] {
+  return comUserId.filter((n) => !TABELAS_DO_TITULAR_NO_BANCO.includes(n) && !(n in EXCECOES_DO_TITULAR))
+}
 
 /**
  * Falha ALTO no carregamento se o schema tiver tabela com `user_id` fora da lista. Melhor um
@@ -175,13 +220,7 @@ export const TABELAS_TRATADAS_A_PARTE: readonly string[] = ['secrets', 'travas',
  * a tabela nova para trás.
  */
 function conferirCobertura(): void {
-  const noSchema = Object.entries(schema)
-    .filter(([, v]) => is(v, PgTable))
-    .filter(([, t]) => 'userId' in getTableColumns(t as PgTable))
-    .map(([nome]) => nome)
-  const faltando = noSchema.filter(
-    (n) => !NOMES_DAS_TABELAS_DO_TITULAR.includes(n) && !TABELAS_TRATADAS_A_PARTE.includes(n),
-  )
+  const faltando = tabelasDoTitularDescobertas(tabelasComUserIdNoModulo(schema))
   if (faltando.length) {
     throw new Error(`conta.ts: tabelas com user_id fora de TABELAS_DO_TITULAR: ${faltando.join(', ')}`)
   }
@@ -266,6 +305,15 @@ function arquivosEmMeta(linhas: { meta: string | null }[]): string[] {
   return [...new Set(nomes)]
 }
 
+/** Os nomes dos clipes dos cartões do titular (inclusive de cartão já removido: o objeto continua lá até sair). */
+async function clipesDosCartoes(userId: UserId): Promise<string[]> {
+  const r = await db
+    .select({ chave: vocabCards.audioChave })
+    .from(vocabCards)
+    .where(and(eq(vocabCards.userId, userId), sql`${vocabCards.audioChave} IS NOT NULL`))
+  return r.flatMap((x) => (x.chave ? [x.chave] : []))
+}
+
 export const contaRepo = {
   /**
    * Os arquivos de mídia do titular. Sem filtro de `deleted_at`: uma sessão soft-deletada cujo
@@ -273,7 +321,7 @@ export const contaRepo = {
    */
   async midia(userId: UserId): Promise<string[]> {
     const linhas = await db.select({ meta: sessions.meta }).from(sessions).where(eq(sessions.userId, userId))
-    return arquivosEmMeta(linhas)
+    return [...arquivosEmMeta(linhas), ...(await clipesDosCartoes(userId))]
   },
 
   /**
@@ -316,7 +364,14 @@ export const contaRepo = {
       userId,
       usuario: conta[0] ?? null,
       dados,
-      arquivosDeMidia: arquivosEmMeta((dados.sessions ?? []) as { meta: string | null }[]),
+      /* Os clipes de áudio dos cartões na conta (openspec `cartao-com-audio-do-trecho` 3.2) entram pelo NOME; o binário é
+         `GET /api/vocab/:id/audio`, como o áudio da sessão. */
+      arquivosDeMidia: [
+        ...arquivosEmMeta((dados.sessions ?? []) as { meta: string | null }[]),
+        ...((dados.vocabCards as { audioChave?: string | null }[] | undefined) ?? []).flatMap((c) =>
+          c.audioChave ? [c.audioChave] : [],
+        ),
+      ],
     }
   },
 

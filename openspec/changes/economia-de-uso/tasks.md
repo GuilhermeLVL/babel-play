@@ -22,6 +22,8 @@
       baseline do PG (62 flags, 48 tabelas). `tests/economia-de-uso-flags.test.ts`.
 - [ ] 0.3 **[D]** Decisões 1 a 4 do `proposal.md` (preços v5 no pedido jurídico único; provedor do Pix; parecer de privacidade; arquivar `economia-de-creditos`).
       Aberta: atos do dono. A `economia-de-creditos` já está marcada como absorvida na proposal dela.
+      Nota (29/11, branch `bk/creditos`, delegação do dono): o provedor do Pix é o ASAAS (decisão 2 fechada) e a `economia-de-creditos` foi
+      ARQUIVADA (`openspec/changes/archive/2026-11-29-economia-de-creditos`). Preços v5 e parecer seguem do dono.
 
 ## 1. Fase 0: medir antes de cobrar
 
@@ -102,6 +104,7 @@
       `GET/PUT /api/me/permissao-de-creditos`, atrás de `creditos_de_uso`, 403 para menor). Testes: `tests/economia-ordem-de-consumo.test.ts`,
       `tests/integration/ganhos-de-minutos.test.ts`. FALTA ligar a decisão às rotas de IA e à tela da pergunta: dependem das franquias
       por nível (`nuvemPorNivelSegundosMes`, 2.1) e do débito de créditos (4.5), que ainda não existem.
+      Fechada em 29/11 (branch `bk/creditos`): ver a nota da 4.5 (a ordem de consumo roda no STT, com a tela da pergunta e o débito).
 - [x] 2.9 Avisos de 80% e 100% por franquia (`AvisoDoUsoDoDia.tsx`, `GATILHOS_FUNCIONAIS`), sem aviso entre 22h e 8h e sem preço para protegido.
       Verificar: teste de componente e de horário.
       Feito (28/11, atrás de `minutos_ao_vivo`): regra pura `src/core/economia/avisoDeFranquia.ts`, `src/lib/avisoDaFranquia.ts` e
@@ -121,6 +124,16 @@
       (a fonte dos minutos de Ao vivo é o contador local da 2.5), então o resumo sai zerado até lá; o envio semanal por e-mail não existe
       (o responsável lê o resumo na tela). "Apagar tudo" é a exclusão da conta do menor (`contaRepo.excluir`): desfaz o vínculo e não remove
       o login no Supabase.
+      **Fechado em 29/11 (`bk/planos`):** o POOL e o plano herdado entraram. O menor do grupo sem plano pago nem teste próprio resolve
+      `familia` (`responsavelDoPool` em `entitlements.ts`, só com o plano do responsável em vigor e a autoridade reconferida), e o MÊS
+      de STT (trechos e ao vivo), tokens, voz e chamadas vai para o contador do responsável (`contaDoPool` em `usageQuota.ts`); o dia
+      e o teto do menor seguem por pessoa. Com o plano vencido o responsável ainda vê o grupo, baixa o teto e tira o menor (só o que
+      reduz acesso: `podeGerirFamilia(..., { semPlano: true })`). `tests/caracterizacao/familia-pool.test.ts`. Segue sem o relato do
+      aparelho do menor e sem e-mail semanal. Decisões P4 a P6 em `docs/backlog/decisoes-assumidas-2026-11-29.md`.
+      **Revisão de segurança (29/11, `bk/seguranca-a`):** o pool passou a cobrir TODA cota mensal do plano (explicações, resumos,
+      escritas, ajustes, subcotas de tokens do assistente e do parceiro, franquia por nível, teto em US$ da conta) e o armazenamento
+      (teto sobre a soma do grupo); a herança inteira só vale com `venda_familia` ligada PARA O RESPONSÁVEL (decisões S4 e S5).
+      `tests/caracterizacao/familia-pool-todas-as-metricas.test.ts` enumera os campos `*Mes` da matriz.
 - [x] 2.11 Oferta única por conta adulta, depois de sessão boa, com 30 dias de silêncio se recusada. Verificar: `tests/ofertas-*.test.ts`.
       Feito (28/11): `src/core/ofertaUnica.ts` + motor (`lib/ofertas/motor.ts`) + `HostDeOfertas`; vale com `venda_planos_v5`, só no fim de sessão,
       sessão boa = resultado (rodada ≥ 80% com 5 itens, ou captura salva com 60 palavras; nunca duração). Silêncio de 30 dias depois de
@@ -153,18 +166,28 @@
       (rotas `iniciar`/`concluir` e `GET /premiado/minutos-do-dia`); `nuvem-30` segue fora de `ESPACOS_PREMIADOS_ATIVOS`. Testes:
       `tests/integration/anuncios-premiado.test.ts`, `tests/caracterizacao/anuncios-minutos.test.ts`. Sem tela que monte o espaço ainda
       (o painel do modo leve é da 2.6); perfil protegido sem nenhum anúncio é a 3.1, de outra frente.
+- [x] 3.3b Tela do premiado `minutos-20` e regras de pausa (29/11, branch `bk/anuncios`, decisões em `docs/backlog/decisoes-assumidas-2026-11-29.md`).
+      `OfertaDeMinutosPremiados` no painel do modo leve e no Início do Grátis; o provedor real passa a desenhar o `minutos-20` com a flag
+      `premiado_minutos`; o servidor soma o minuto premiado ao saldo (`premiadoMin`, por fora dos 60 min de estudo) e o balde dos 3/dia é
+      o dia do fuso gravado. Política: anúncio comum só em pausa natural (fim de rodada, fim da revisão, volta ao Início), 10 min entre
+      comuns, revisão em curso é tela ocupada. Testes: `tests/anuncios-pausas-e-momentos.test.tsx`, `tests/oferta-de-minutos-premiados.test.tsx`,
+      `tests/integration/anuncios-premiado.test.ts`, `tests/integration/ganhos-de-minutos.test.ts`. 3.6 a 3.8 seguem do dono.
 - [ ] 3.4 `FRANQUIA_DE_ALIVIO` de 3 h para 1 h (tetos em US$ revistos), ganho de 2 min por meta, saldo de até 60 min, tudo no pool do alívio.
       Verificar: testes de `nuvemDeAlivio` (franquia, saldo, pool cheio).
       Feito em parte (28/11): `FRANQUIA_DE_ALIVIO` em 1 h (3.600 s, 180.000 tokens, 1.400 chamadas, US$ 0,06); regra pura do ganho (2 min por meta,
       20 min por mês, saldo de 60 min) e o saldo no servidor, idempotente por dia (`server/lib/alivioExtras.ts`, `ganhoDoAparelhoFraco.ts`).
       PULADO: ligar o saldo ao teto do alívio (`avaliarAlivio`, `reservarSegundosDeStt`) e chamar `creditarGanhoDeMeta`: a meta do dia
       conferida no servidor é da 2.7. Sem isso o saldo não vale nada, de propósito (somar sem consumir daria nuvem infinita).
-- [ ] 3.5 Legendas prontas na nuvem (`legendas_prontas_na_nuvem`): só texto, nível rápida, cache, teto por conta, no pool do alívio. Verificar: teste de
-      que nenhum áudio sai; teste do contador da franquia inalterado; teste do teto.
-      Feito em parte (28/11): reserva de tokens e dólar por conta (60 mil e US$ 0,01 por mês), pool diário do alívio e estorno em
-      `server/lib/alivioExtras.ts`, sem tocar nenhum contador da franquia (`tests/integration/alivio-extras.test.ts`).
-      PULADO: o modo de legenda pronta em `traduzirNoNivel`/`mtProxy` (cabeçalho, nível rápida, cache e a prova de que nenhum áudio sai):
-      é caminho quente da tradução e pede decisão de como o cliente marca a legenda.
+- [~] 3.5 Legendas prontas na nuvem (`legendas_prontas_na_nuvem`): só texto, nível rápida, cache, teto por conta, no pool do alívio. Verificar: teste de
+  que nenhum áudio sai; teste do contador da franquia inalterado; teste do teto.
+  Feito em parte (28/11): reserva de tokens e dólar por conta (60 mil e US$ 0,01 por mês), pool diário do alívio e estorno em
+  `server/lib/alivioExtras.ts`, sem tocar nenhum contador da franquia (`tests/integration/alivio-extras.test.ts`).
+  **Feito em 29/11 (`bk/planos`):** o modo de legenda pronta em `traduzirNoNivel`/`mtProxy`. O cliente marca `legendaPronta: true` no
+  corpo (`MtOptions.legendaPronta`, `ServerLlmMt`); o servidor só a aceita para a conta Grátis, flag ligada, texto escrito e fora do
+  alívio, força o nível rápida, usa o cache, reserva no teto próprio (`reservarLegendaPronta`) e nunca toca a franquia.
+  `tests/integration/legendas-prontas-mt.test.ts` (nenhum áudio no pedido, contadores da franquia inalterados, teto, estorno,
+  onde a marca NÃO vale), `tests/economia-legenda-pronta-cliente.test.ts`. FALTA: a tela de pré-tradução mandar a marca (hoje usa só
+  o tradutor local) e a decisão do dono sobre isso; sem isso a flag ligada não muda nada na prática.
 - [ ] 3.6 **[R]** Teste real de anúncio com isolamento (tarefa 1.1 de `anuncios-no-gratis-fechamento`).
 - [ ] 3.7 **[D][R]** Ligar `anuncios`, `premiado_minutos`, `nuvem_gratuita_alivio` e `legendas_prontas_na_nuvem`.
 - [ ] 3.8 **[R]** Portão da Fase 2 (30 dias). Verificar: eCPM comum e premiado medidos (substituem as premissas no simulador); queixas de anúncio < 1%
@@ -173,22 +196,60 @@
 ## 4. Fase 3: créditos de uso, mesada e anual
 
 - [ ] 4.1 **[D]** Parecer jurídico (CDC art. 49, Decreto 12.880 art. 9º, ECA Digital) sobre créditos, ganhos e anual, anexado em `docs/`.
-- [ ] 4.2 Pacotes `u60`, `u150` e `u330` no catálogo e no razão; catálogo de enfeite fechado para venda, com saldo antigo preservado.
+- [x] 4.2 Pacotes `u60`, `u150` e `u330` no catálogo e no razão; catálogo de enfeite fechado para venda, com saldo antigo preservado.
       Verificar: testes de `creditsRepo` (compra, débito idempotente, saldo derivado).
-- [ ] 4.3 Adaptador de Pix com taxa percentual em `server/lib/cobranca/` (provedor da decisão 2), com idempotência por evento e conferência de valor contra o pacote.
-      Verificar: testes do webhook (pedido certo, valor errado, repetido); crédito de R$ 14,90 nunca concede plano.
-- [ ] 4.4 Estorno do não usado em 7 dias (evento inverso). Verificar: teste dos cenários de estorno, inclusive depois de 7 dias (recusado e saldo mantido).
-- [ ] 4.5 Débito: 1/min rápida, 2/min nuance, 4/min polimento, 10 min no aparelho por crédito; comprado antes da mesada; voz fora.
+      Feito (29/11, branch `bk/creditos`, atrás de `creditos_de_uso`): regras puras em `src/core/economia/creditosDeUso.ts`; razão PRÓPRIO por
+      eventos (`uso_creditos_pedidos` e `uso_creditos_eventos`, PG 0070, `server/db/repositories/usoCreditos.ts`), e não o `credit_purchases`
+      (unidade diferente; ver `docs/backlog/decisoes-assumidas-2026-11-29.md`, C3). O catálogo de enfeite (`c100`...) segue como estava, sem
+      mudança. Testes: `tests/integration/creditos-de-uso.test.ts`, `tests/economia-creditos-de-uso.test.ts`.
+- [x] 4.3 Adaptador de Pix com taxa percentual em `server/lib/cobranca/` (provedor da decisão 2), com idempotência por evento e conferência de valor
+      contra o pacote. Verificar: testes do webhook (pedido certo, valor errado, repetido); crédito de R$ 14,90 nunca concede plano.
+      Feito (29/11), SEM adaptador novo: o pagamento é sempre pelo ASAAS (decisão assumida C1; `criarCobrancaAvulsa` ganhou `billingType` PIX ou
+      CREDIT_CARD). O webhook acha o pedido pelo ID DO PAGAMENTO (nunca pelo valor), confere o valor e credita uma vez
+      (`server/lib/billingEventos.ts`). Compra em `POST /api/billing/uso-creditos/comprar` (`server/routes/creditosDeUso.ts`). Testes:
+      `tests/integration/creditos-de-uso.test.ts` (pedido certo, valor errado, repetido, R$ 14,90 sem plano) e
+      `tests/integration/creditos-de-uso-rotas-e-consumo.test.ts`.
+- [x] 4.4 Estorno do não usado em 7 dias (evento inverso). Verificar: teste dos cenários de estorno, inclusive depois de 7 dias (recusado e saldo mantido).
+      Feito (29/11): `estornoDoPedido` (core, FIFO sobre o saldo comprado, dinheiro proporcional), `POST /api/billing/uso-creditos/estornar` (razão
+      primeiro, Asaas depois, compensação se o Asaas recusar) e o estorno/chargeback do provedor, que reusa a mesma chave de idempotência. Testes:
+      `tests/economia-creditos-de-uso.test.ts` (7 dias, no dia 7 vale, parcial, FIFO) e o de integração.
+      **Revisão de segurança (29/11, `bk/seguranca-a`):** o estorno da pessoa ganhou chave própria (`estorno-da-pessoa:<pedido>`), a
+      compensação nunca desfaz estorno/chargeback do provedor e só acontece depois de o Asaas confirmar o pagamento recebido e sem
+      estorno (senão 409 `estorno_em_analise`); as decisões de cobrança releem o pedido com `FOR UPDATE` na transação (decisões S1 a S3).
+      `tests/integration/creditos-de-uso-estorno-seguro.test.ts` e a regra estática `tests/seguranca/regras-de-cobranca.test.ts`.
+- [x] 4.5 Débito: 1/min rápida, 2/min nuance, 4/min polimento, 10 min no aparelho por crédito; comprado antes da mesada; voz fora.
       Verificar: testes de conversão e da ordem; teste "nada abaixo do custo".
-- [ ] 4.6 Mesada de 60 no Plus, idempotente por período. Verificar: teste com webhook repetido.
-- [ ] 4.7 Compra só por adulto; presente do responsável por `autorizarPagamento`. Verificar: 403 para menor; e2e de varredura do perfil protegido.
-- [ ] 4.8 **[D]** Conferir no sandbox a taxa do Pix (≤ 2% do pacote) e ligar `creditos_de_uso`; `ANUAL_ENABLED` só com o parecer.
-- [ ] 4.9 **[R]** Portão de permanência (30 dias). Verificar: taxas ≤ 3% da receita de créditos; estornos < 2%; custo por crédito medido ≤ R$ 0,02.
+      Feito em parte (29/11): débito por nível com acúmulo de segundos e teto do acumulado (`creditosDevidos`), comprado antes da mesada,
+      devolução se a nuvem não responde, voz fora. A ORDEM DE CONSUMO (2.8) está ligada ao STT: `server/ai/nucleo/transcrever.ts` com
+      `server/lib/creditosDeUso.ts` (`abrirConsumoDeNuvem`, só com `creditos_de_uso` ligada para o pedido), a franquia POR NÍVEL (2.1) quando o
+      cliente declara `x-nivel-traducao` (sem o cabeçalho vale o pool único) e a tela da pergunta (`PerguntaDeCreditos`, mesma resposta de
+      `/api/me/permissao-de-creditos`). PULADO: os "10 min no aparelho por crédito" (depende do contador do aparelho e de aparelho real [R]; C11);
+      a tradução por tokens e o polimento (ainda sem rota) seguem as cotas de hoje; o cliente ainda não envia `x-nivel-traducao`.
+- [x] 4.6 Mesada de 60 no Plus, idempotente por período. Verificar: teste com webhook repetido.
+      Feito (29/11): `garantirMesada` (preguiçosa: ao abrir o saldo e quando a franquia do nível acaba), chave `mesada:AAAA-MM` no fuso gravado da
+      conta; só adulto pagante do Plus fora do teste. Testes: `tests/integration/creditos-de-uso.test.ts`, `...-rotas-e-consumo.test.ts`
+      (o Essencial não recebe; abrir duas vezes lança uma). Sem webhook: a mesada não depende de evento do provedor.
+- [x] 4.7 Compra só por adulto; presente do responsável por `autorizarPagamento`. Verificar: 403 para menor; e2e de varredura do perfil protegido.
+      Feito em parte (29/11): compra, estorno, saldo e extrato só para adulto (menor e sem idade: 403) e o perfil protegido nunca entra na fila
+      de créditos. O presente do responsável NÃO existe (C8: o menor não vê nem gasta crédito). Teste de rotas; o e2e de varredura do perfil
+      protegido não foi escrito (as telas novas só montam com a flag e o painel some com 403).
+- [ ] 4.8 **[D]** Conferir no sandbox a taxa do Pix e do cartão e ligar `creditos_de_uso`; `ANUAL_ENABLED` só com o parecer.
+      Aberta: ato do dono. O critério antigo "Pix ≤ 2% do pacote" valia para provedor percentual e foi trocado (C2).
+- [ ] 4.9 **[R]** Portão de permanência (30 dias). Verificar: margem líquida por crédito ≥ 10 vezes o custo medido; estornos < 2%; custo por crédito medido ≤ R$ 0,02.
+      Aberta: depende de uso real.
+
+> **Anual (D8) e concessão manual, 29/11 (`bk/planos`):** o anual 99,90 / 189 / 279 já estava na matriz v5 e atrás de `ANUAL_ENABLED`
+> (`billing.ts`, webhook por valor e 12x); entraram só os testes do Essencial e da Família (`tests/integration/billing-planos-v5.test.ts`).
+> A concessão manual do admin (`PATCH /api/admin/users/:id/plan` e `conta plano <id> <plano> [atual|v5]`) passou a gravar
+> `matriz_do_plano`: a versão dita ou a da flag `venda_planos_v5` avaliada para a conta que recebe (`versaoDaMatrizDaConta`).
+> **Temporada 2 "Aurora"** (01/12 a 30/12/2026): em `TEMPORADAS`, trilhas e itens em `catalogoTemporada.ts`; `npm run temporada:conferir -- t2`
+> só confere (não há tabela: aplicar é publicar o build).
 
 ## 5. Fechamento
 
 - [ ] 5.1 Rodar o simulador com tudo o que foi medido e registrar o resultado no `design.md` (antes e depois).
 - [ ] 5.2 Sincronizar a spec `economia-de-uso`; reconciliar `anuncios-no-gratis` (regra 5) e arquivar `economia-de-creditos`.
+      Nota (29/11, `bk/creditos`): `economia-de-creditos` foi ARQUIVADA em `openspec/changes/archive/2026-11-29-economia-de-creditos` (sem sincronizar spec, decisão 23a). O resto segue aberto.
 
 ## Notas da branch `eco/familia-anuncios` (decisão do dono de 28/11/2026)
 

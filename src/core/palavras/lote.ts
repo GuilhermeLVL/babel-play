@@ -2,9 +2,9 @@
  * A SELEÇÃO EM MASSA da aba Palavras (openspec `cartoes` 6.2b; flag `estudo_palavras_v2`): as ações que valem para vários
  * cartões de uma vez e as regras puras, as mesmas no navegador e no servidor (que não confia no cliente).
  *
- * "Mover" (de baralho) NÃO entra: o baralho de um cartão é a origem dele (idioma, sessão, Anki, Trilha), não um campo que a
- * pessoa troque; sem decisão do dono sobre baralhos do usuário, mover seria inventar dado. "Exportar" é do navegador
- * (`lib/palavras/exportarSelecao.ts`) e não passa por aqui.
+ * "Mover" (29/11/2026) é pôr o cartão num BARALHO PESSOAL da pessoa (`core/palavras/baralhosPessoais.ts`), por cima da origem
+ * dele (idioma, sessão, Anki, Trilha), que não muda; fica atrás da mesma flag. `baralho: null` tira do baralho pessoal.
+ * "Exportar" é do navegador (`lib/palavras/exportarSelecao.ts`) e não passa por aqui.
  */
 import { MAX_ETIQUETAS, normalizarEtiquetas } from '../vocabulario/etiquetasDoUsuario';
 
@@ -14,7 +14,8 @@ export const LIMITE_DO_LOTE = 50;
 export type AcaoEmLote =
   | { acao: 'suspender' }
   | { acao: 'retomar' }
-  | { acao: 'etiquetar'; adicionar: string[]; remover: string[] };
+  | { acao: 'etiquetar'; adicionar: string[]; remover: string[] }
+  | { acao: 'mover'; baralho?: string | null };
 
 /** Ids sem repetição, na ordem em que chegaram. */
 export function idsDoLote(ids: readonly string[]): string[] {

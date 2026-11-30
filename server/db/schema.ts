@@ -22,8 +22,10 @@ import {
   boolean,
   doublePrecision,
   index,
+  integer,
   pgTable,
   primaryKey,
+  smallint,
   text,
   unique,
   uniqueIndex,
@@ -197,6 +199,27 @@ export const vocabCards = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
+    /**
+     * A BANDEIRA do cartão (openspec `cartoes` 3.6; migração PG 0073; flag `estudo_revisao_v2`): uma cor de 1 a 7 que a pessoa
+     * põe para se lembrar de algo. Nula = sem bandeira. Só marca: não muda agenda, fila nem jogo.
+     */
+    bandeira: smallint('bandeira'),
+    /**
+     * O BARALHO PESSOAL (openspec `cartoes` 6.2b "mover"; migração PG 0073; flag `estudo_palavras_v2`): o nome que a pessoa deu a
+     * um grupo seu (até 40 caracteres). Nulo = sem baralho pessoal. A ORIGEM do cartão (idioma, sessão, Anki, Trilha) não muda:
+     * o baralho pessoal é uma camada a mais, por cima.
+     */
+    baralhoPessoal: text('baralho_pessoal'),
+    /**
+     * O CLIPE DA FALA NA CONTA (openspec `cartao-com-audio-do-trecho` 3.1; migração PG 0077; flag `cartao_com_audio`): o nome do objeto
+     * no armazenamento de mídia (`clipe-<id>.ogg`), a duração e os bytes RESERVADOS na cota (devolvidos por inteiro ao apagar). Só o adulto
+     * declarado com conta que escolheu "Na minha conta" tem isto; o padrão é o clipe só no aparelho. Nulo = sem clipe na conta.
+     */
+    audioChave: text('audio_chave'),
+    audioDurMs: integer('audio_dur_ms'),
+    audioBytes: integer('audio_bytes'),
+    /** O que ficou RESERVADO na cota de armazenamento (migração PG 0078): `audio_bytes` é sempre o tamanho real (teto de clipes por conta); sem teto no plano este é 0. É o que se devolve ao apagar. */
+    audioReservado: integer('audio_reservado'),
   },
   (t) => [
     /* UNIQUE que destrava o upsert atômico. Parcial (`deleted_at is null`) porque um cartão
@@ -1217,6 +1240,63 @@ export const ganhosDeMinutos = pgTable(
   ],
 )
 
+/**
+ * OS PEDIDOS DE CRÉDITOS DE USO (economia-de-uso, fase 3; migração 0070). Um pedido por cobrança avulsa do Asaas (Pix ou cartão):
+ * nasce `pendente` e só o webhook confirmado o passa a `pago` (e lança a compra no razão). Identificado pelo id do pagamento, nunca
+ * pelo valor (R$ 14,90 e R$ 29,90 coincidem com mensalidades). Sem CPF nem dado de cartão: isso fica no provedor.
+ */
+export const usoCreditosPedidos = pgTable(
+  'uso_creditos_pedidos',
+  {
+    id: text('id').primaryKey(),
+    ...meta,
+    sku: text('sku').notNull(),
+    creditos: bigint('creditos', { mode: 'number' }).notNull(),
+    valorCentavos: bigint('valor_centavos', { mode: 'number' }).notNull(),
+    /** 'pix' | 'cartao' | 'indefinida' (o pagador escolhe no link do Asaas). */
+    forma: text('forma').notNull().default('indefinida'),
+    providerPaymentId: text('provider_payment_id').notNull(),
+    /** 'pendente' | 'pago' | 'estornado' | 'cancelado'. */
+    status: text('status').notNull().default('pendente'),
+    paidAt: bigint('paid_at', { mode: 'number' }),
+  },
+  (t) => [
+    uniqueIndex('uq_uso_creditos_pedidos_payment')
+      .on(t.providerPaymentId)
+      .where(sql`${t.deletedAt} is null`),
+    index('idx_uso_creditos_pedidos_user').on(t.userId),
+  ],
+)
+
+/**
+ * O RAZÃO DOS CRÉDITOS DE USO (economia-de-uso, D7; migração 0070): eventos, nunca saldo mutável. `creditos` tem sinal (compra e
+ * mesada somam; débito e estorno subtraem; devolução por falha soma de volta). `origem` separa o comprado (que tem estorno) da
+ * mesada do Plus (que é a última a ser gasta). `chave` é a idempotência por conta. `segundos` e `nivel` só existem nos débitos de
+ * nuvem (a conta do custo por crédito); nenhuma coluna guarda presença nem tempo de tela.
+ */
+export const usoCreditosEventos = pgTable(
+  'uso_creditos_eventos',
+  {
+    id: text('id').primaryKey(),
+    ...meta,
+    /** 'compra' | 'mesada' | 'debito' | 'devolucao' | 'estorno'. */
+    tipo: text('tipo').notNull(),
+    /** 'comprado' | 'mesada'. */
+    origem: text('origem').notNull(),
+    creditos: bigint('creditos', { mode: 'number' }).notNull(),
+    chave: text('chave').notNull(),
+    pedidoId: text('pedido_id'),
+    nivel: text('nivel'),
+    segundos: bigint('segundos', { mode: 'number' }),
+  },
+  (t) => [
+    uniqueIndex('uq_uso_creditos_eventos_user_chave')
+      .on(t.userId, t.chave)
+      .where(sql`${t.deletedAt} is null`),
+    index('idx_uso_creditos_eventos_user').on(t.userId, t.createdAt),
+  ],
+)
+
 export const convidados = pgTable(
   'convidados',
   {
@@ -1666,4 +1746,22 @@ export const familiaAtividadeDia = pgTable(
     atualizadoEm: bigint('atualizado_em', { mode: 'number' }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.dia] })],
+)
+
+/**
+ * OS PERFIS DE MAPEAMENTO DO ANKI NA CONTA (openspec `motor-anki-mapeador` 3.3; migração PG 0072; decisão assumida em 29/11/2026,
+ * flag `anki_mapeador`): `hash da estrutura -> papel de cada campo`, para o mapeamento confirmado seguir a pessoa entre aparelhos.
+ * SÓ nomes de papel e o hash (16 hexadecimais): nenhum conteúdo de nota, nenhum nome de baralho. `userId` é o titular (sai com a
+ * conta e entra na exportação). Chave: `(user_id, estrutura_hash)`. Há um teto de perfis por conta.
+ */
+export const ankiPerfisDeMapeamento = pgTable(
+  'anki_perfis_de_mapeamento',
+  {
+    userId: text('user_id').notNull(),
+    estruturaHash: text('estrutura_hash').notNull(),
+    /** Os papéis por índice de campo (JSON em texto; validado por Zod na entrada e na saída). */
+    papeis: text('papeis').notNull(),
+    atualizadoEm: bigint('atualizado_em', { mode: 'number' }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.estruturaHash] })],
 )

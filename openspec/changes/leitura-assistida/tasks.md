@@ -83,8 +83,11 @@
 
       Feito, com um desvio da spec: gramática, resumo e exemplo vão pela MESMA rota do ajuste (`acao`), em vez de reusar `explicarFrase`/`resumirSessao` (que exigem frase com tradução e sessão gravada, e têm cotas e flag próprias). Assim a cota, o filtro de menores e o custo declarado são os mesmos.
 
-- [ ] 5.1 `npm run i18n`, `npx knip`, lint, typecheck, `npm test`, e2e Chromium e WebKit, `npm run ci:local`. Verificar: tudo verde antes do push (skill `pre-envio`).
+- [ ] 5.1 `npm run i18n`, `npx knip`, lint, typecheck, `npm test`, e2e Chromium e WebKit, `npm run ci:local`. (29/11, bk/midia: ver a nota abaixo; WebKit e `ci:local` completo ficam para o integrador.) Verificar: tudo verde antes do push (skill `pre-envio`).
 - [ ] 5.2 Medir todas as métricas do `design.md`, anexar em `docs/auditoria/` e deixar as flags DESLIGADAS; ligar é ato do dono.
+      29/11 (bk/midia), PARCIAL: medidas as que são lógica pura (A gestos sintéticos, B sobreposição do balão, C pintura de 5 mil palavras) com `scripts/auditoria/medir-leitura-assistida.ts`; relatório em
+      `docs/auditoria/2026-11-29-leitura-assistida-metricas.md`, todas dentro da meta. Faltam as que pedem aparelho real [R] (gestos, player, latência da tradução, mudar a força em <= 100 ms) e as da fatia D
+      (nível, palavras preservadas, custo, corpus adversarial: gastam crédito). Flags seguem desligadas.
 - [x] 5.3 Atualizar `CLAUDE.md` (mapa do leitor) e `docs/` com as 5 flags e o contrato.
 
 ## Fechamento WebKit (Safari)

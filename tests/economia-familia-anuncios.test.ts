@@ -110,6 +110,7 @@ const pedido = (p: Partial<PedidoDeAnuncio> = {}): PedidoDeAnuncio => ({
   consentimento: true,
   ultimoIntersticialEm: null,
   agora: AGORA,
+  pausa: 'fim_de_rodada',
   ...p,
 })
 

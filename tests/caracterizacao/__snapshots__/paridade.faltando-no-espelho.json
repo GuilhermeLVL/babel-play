@@ -50,6 +50,8 @@
       "espelho": 200
     },
     "faltamNoEspelho": [
+      "[].bandeira",
+      "[].baralhoPessoal",
       "[].baralhosAnki",
       "[].cefrSource",
       "[].daAnki",
@@ -68,6 +70,12 @@
     },
     "faltamNoEspelho": [
       ".itens[].addedAt",
+      ".itens[].audioBytes",
+      ".itens[].audioChave",
+      ".itens[].audioDurMs",
+      ".itens[].audioReservado",
+      ".itens[].bandeira",
+      ".itens[].baralhoPessoal",
       ".itens[].cefrSource",
       ".itens[].deletedAt",
       ".itens[].difficultyAt",

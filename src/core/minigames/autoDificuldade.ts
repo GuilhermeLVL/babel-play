@@ -12,7 +12,11 @@ import type { FaixaDificuldade } from './composicao';
 
 export const ALVO_MIN = 70;
 export const ALVO_MAX = 90;
+const ALVO_PADRAO_MIN = ALVO_MIN;
+const ALVO_PADRAO_MAX = ALVO_MAX;
 export const JANELA_DE_RODADAS = 3;
+/** Faixa-alvo da dificuldade ADAPTATIVA (flag `jogos_do_aluno_v2`; openspec `modelo-do-aluno-e-dados` 3.6, decisão D.1): centrada em 85%. */
+export const ALVO_ADAPTATIVO = { min: 80, max: 90 } as const;
 const ORDEM: FaixaDificuldade[] = ['facil', 'medio', 'dificil'];
 
 export interface DecisaoAuto {
@@ -25,7 +29,11 @@ export interface DecisaoAuto {
 export function faixaAuto(p: {
   ultimasPrecisoes: readonly number[];
   faixaAtual?: FaixaDificuldade | null;
+  /** A faixa de acerto desejada; sem ela, a de sempre (70 a 90%). */
+  alvo?: { min: number; max: number };
 }): DecisaoAuto {
+  const ALVO_MIN = p.alvo?.min ?? ALVO_PADRAO_MIN;
+  const ALVO_MAX = p.alvo?.max ?? ALVO_PADRAO_MAX;
   const atual = p.faixaAtual ?? 'facil';
   const ultimas = p.ultimasPrecisoes.slice(-JANELA_DE_RODADAS);
   if (!ultimas.length)

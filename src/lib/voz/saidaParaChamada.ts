@@ -40,6 +40,8 @@ export interface SaidaParaChamada {
   tocarPcm(pcm: Float32Array, taxa: number): Promise<boolean>;
   /** Toca um áudio codificado (mp3, wav, ogg). */
   tocarBytes(bytes: ArrayBuffer): Promise<boolean>;
+  /** Corta o que está tocando na chamada agora (a pessoa calou a leitura). */
+  parar(): void;
   /** A lista de saídas mudou: se o escolhido sumiu, volta à saída padrão. */
   aoMudarAsSaidas(idsPresentes: string[]): void;
   encerrar(): Promise<void>;
@@ -56,6 +58,7 @@ export function criarSaidaParaChamada(deps: DepsDaSaida = {}): SaidaParaChamada 
   const criar = deps.criarContexto ?? contextoDoNavegador;
   let ctx: ContextoDeSaida | null = null;
   let escolhido = '';
+  let tocando: AudioBufferSourceNode | null = null;
 
   const contexto = (): ContextoDeSaida => (ctx ??= criar());
   const suportada = () => {
@@ -96,7 +99,11 @@ export function criarSaidaParaChamada(deps: DepsDaSaida = {}): SaidaParaChamada 
         const fonte = c.createBufferSource();
         fonte.buffer = buffer;
         fonte.connect(c.destination);
-        fonte.onended = () => resolve(true);
+        fonte.onended = () => {
+          if (tocando === fonte) tocando = null;
+          resolve(true);
+        };
+        tocando = fonte;
         fonte.start();
       } catch {
         void cair('falhou').then(resolve);
@@ -162,6 +169,15 @@ export function criarSaidaParaChamada(deps: DepsDaSaida = {}): SaidaParaChamada 
       } catch {
         return cair('falhou');
       }
+    },
+
+    parar() {
+      try {
+        tocando?.stop();
+      } catch {
+        /* já tinha acabado */
+      }
+      tocando = null;
     },
 
     aoMudarAsSaidas(idsPresentes) {

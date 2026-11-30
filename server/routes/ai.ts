@@ -19,6 +19,7 @@ import { llmChatProxy, providerTest } from '../ai/proxy'
 // MESMA que a porta da transcrição faz — as duas discordavam (B0).
 import { sttDeNuvemConfigurado } from '../ai/registroDeProvedores'
 import { resumirProxy } from '../ai/resumir'
+import { listarVozes } from '../ai/rotaDeVozes'
 import { apagarDoGlossario, gravarNoGlossario, listarGlossario } from '../ai/rotasDoGlossario'
 import { portaDoStt, sttTranscribeProxy } from '../ai/sttProxy'
 import { ttsProxy } from '../ai/ttsProxy'
@@ -90,6 +91,9 @@ aiRouter.post('/feedback', tetoDoFeedback, registrarFeedback)
    caracteres no mês e no dia e o custo das outras funções. Sem clonagem de voz. O cliente cai na voz
    do aparelho a qualquer recusa (`src/lib/voz/vozDaNuvem.ts`). */
 aiRouter.post('/tts', ttsProxy)
+/* O CATÁLOGO DE VOZES do idioma, com o gênero conferido de cada voz pronta (openspec `interprete-vozes-por-falante`).
+   Atrás da flag `interprete_voz_por_falante` (404 `recurso_indisponivel`); sem a voz da nuvem no plano, 200 e lista vazia. */
+aiRouter.get('/vozes', listarVozes)
 /* O GLOSSÁRIO PESSOAL da Tradução Nuance (D3 da Fase D): ler e apagar em qualquer plano (é dado da
    pessoa), gravar só com `traducaoNuance` (`server/ai/rotasDoGlossario.ts`). */
 aiRouter.get('/glossario', listarGlossario)

@@ -23,6 +23,11 @@ export interface ContadorDoAoVivo {
   /** Os minutos ganhos estudando em `ganhosDia` (do servidor). */
   ganhosMin: number;
   ganhosDia: string | null;
+  /**
+   * Os minutos ganhos HOJE com o anúncio premiado `minutos-20` (do servidor, no mesmo `ganhosDia`). Somam ao teto POR FORA
+   * dos 60 min de ganhos por estudo: são escolha da pessoa e têm o teto próprio de 3 por dia.
+   */
+  premiadoMin?: number;
 }
 
 export const CONTADOR_VAZIO: ContadorDoAoVivo = Object.freeze({
@@ -31,6 +36,7 @@ export const CONTADOR_VAZIO: ContadorDoAoVivo = Object.freeze({
   usadoMs: 0,
   ganhosMin: 0,
   ganhosDia: null,
+  premiadoMin: 0,
 });
 
 const MIN_MS = 60_000;
@@ -51,6 +57,7 @@ export function contadorValido(bruto: unknown): ContadorDoAoVivo {
     usadoMs: num(b.usadoMs),
     ganhosMin: num(b.ganhosMin),
     ganhosDia: dia(b.ganhosDia),
+    premiadoMin: num(b.premiadoMin),
   };
 }
 
@@ -85,7 +92,7 @@ export function somarNoDia(
  */
 export function aplicarSaldoDoServidor(
   c: ContadorDoAoVivo,
-  s: { dia: string; fuso: string; ganhosMin: number },
+  s: { dia: string; fuso: string; ganhosMin: number; premiadoMin?: number },
   agora: number,
 ): ContadorDoAoVivo {
   const fuso = c.fuso.fuso === s.fuso ? c.fuso : { fuso: s.fuso, desde: agora };
@@ -98,6 +105,7 @@ export function aplicarSaldoDoServidor(
     usadoMs: mudou ? 0 : c.usadoMs,
     ganhosMin: Math.max(0, s.ganhosMin),
     ganhosDia: s.dia,
+    premiadoMin: Math.max(0, s.premiadoMin ?? 0),
   };
 }
 
@@ -129,7 +137,11 @@ export function saldoDoAoVivo(c: ContadorDoAoVivo, e: EntradaDoSaldo): SaldoDoAo
       noTeto: false,
     };
   const ganhos = !e.protegido && c.ganhosDia !== null && c.ganhosDia === c.dia ? c.ganhosMin : 0;
-  const tetoMin = MINUTOS_AO_VIVO.tetoDiaGratisMin + Math.min(ganhos, MINUTOS_AO_VIVO.ganhoTetoDiaMin);
+  const doPremiado =
+    !e.protegido && c.ganhosDia !== null && c.ganhosDia === c.dia
+      ? Math.min(c.premiadoMin ?? 0, MINUTOS_AO_VIVO.premiado.min * MINUTOS_AO_VIVO.premiado.vezesDia)
+      : 0;
+  const tetoMin = MINUTOS_AO_VIVO.tetoDiaGratisMin + Math.min(ganhos, MINUTOS_AO_VIVO.ganhoTetoDiaMin) + doPremiado;
   return {
     semTeto: false,
     tetoMin,

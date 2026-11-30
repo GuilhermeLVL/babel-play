@@ -33,7 +33,7 @@ import type { UserId } from './authContext'
 import { DIAS_DO_PERIODO_ANUAL, DIAS_DO_PERIODO_MENSAL } from './billingEventos'
 import { segundosDeBonusDoAlivio } from './bonusDeNuvemDoPremiado'
 import { memoDoRequest } from './contextoDeConvidado'
-import { periodoPagoEmVigor, resolverPlano } from './entitlements'
+import { contaDoPool, periodoPagoEmVigor, resolverPlano } from './entitlements'
 import { tetoDoDiaDoMenorEmSegundos } from './familiaTeto'
 import { fusoGravado } from './fusoDoUsuario'
 import { log } from './logger'
@@ -350,6 +350,14 @@ function tetoComEnv(padrao: number | null, envNome: string): number {
 const doTeste = (capDoPlano: number, capDoTeste: number, emTeste: boolean): number =>
   emTeste ? Math.min(capDoPlano, capDoTeste) : capDoPlano
 
+/**
+ * DE QUEM É O CONTADOR MENSAL (o pool da Família, `entitlements.contaDoPool`): o do responsável para o menor do grupo que
+ * herda o plano Família, o da própria conta para todo o resto. Só o MÊS do plano é do pool; o dia (o uso justo e o teto do
+ * menor), o alívio e o ao vivo do Grátis seguem na conta de quem usa.
+ */
+const contaDoMesDe = (userId: UserId, modo: ModoDaCota): Promise<UserId> | UserId =>
+  modo === 'plano' ? contaDoPool(userId) : userId
+
 /** O plano, se a conta está no teste e a VERSÃO DA MATRIZ do plano concedido — UMA resolução (memorizada por requisição). */
 async function planoETeste(userId: UserId): Promise<{ plano: PlanoEfetivo; emTeste: boolean; matriz: VersaoDaMatriz }> {
   const r = await resolverPlano(userId)
@@ -403,7 +411,8 @@ export async function reserveManagedCall(userId: UserId, modo: ModoDaCota = 'pla
       const { plano, emTeste } = await planoETeste(userId)
       cap = capForPlan(plano, emTeste)
     }
-    return await usageCountersRepo.reserve(userId, METRICA.chamadas[modo], await janelaDoModo(userId, modo), cap)
+    const dono = await contaDoMesDe(userId, modo)
+    return await usageCountersRepo.reserve(dono, METRICA.chamadas[modo], await janelaDoModo(dono, modo), cap)
   } catch (err) {
     falharFechado('quota_reserve_failed_closed', err)
   }
@@ -416,7 +425,8 @@ export async function reserveManagedCall(userId: UserId, modo: ModoDaCota = 'pla
  */
 export async function refundManagedCall(userId: UserId, modo: ModoDaCota = 'plano'): Promise<void> {
   try {
-    await usageCountersRepo.refund(userId, METRICA.chamadas[modo], await janelaDoModo(userId, modo))
+    const dono = await contaDoMesDe(userId, modo)
+    await usageCountersRepo.refund(dono, METRICA.chamadas[modo], await janelaDoModo(dono, modo))
   } catch (err) {
     /*
      * F5-04: era `console.warn`, ou seja, texto solto que ninguém agrega. E este evento é de
@@ -489,14 +499,16 @@ async function reservarNoMesENoDia(
   capDia: number,
   quantidade: number,
   janelaDoMes?: string,
+  /** De quem é o contador do MÊS (o pool da Família); o dia é sempre de `userId`. */
+  contaDoMes: UserId = userId,
 ): Promise<ReservaDaCota> {
-  const janela = janelaDoMes ?? (await janelaDaCota(userId))
-  if (!(await usageCountersRepo.reserve(userId, metricaMes, janela, capMes, quantidade))) {
+  const janela = janelaDoMes ?? (await janelaDaCota(contaDoMes))
+  if (!(await usageCountersRepo.reserve(contaDoMes, metricaMes, janela, capMes, quantidade))) {
     return { cabe: false, recusa: 'mes' }
   }
   if (!Number.isFinite(capDia)) return { cabe: true, dia: null }
   const devolverOMes = () =>
-    usageCountersRepo.refund(userId, metricaMes, janela, quantidade).catch((err: unknown) => {
+    usageCountersRepo.refund(contaDoMes, metricaMes, janela, quantidade).catch((err: unknown) => {
       log('warn', { event: 'quota_mes_devolucao_falhou', error: String(err).slice(0, 120) })
     })
   let dia: string
@@ -544,13 +556,15 @@ export async function reservarSegundosDeStt(
     if (nivel === 'aovivo') {
       if (modo === 'alivio') return { cabe: false, recusa: 'mes' }
       const { plano } = await planoETeste(userId)
+      const dono = await contaDoPool(userId)
       return await reservarNoMesENoDiaDoMenor(
         userId,
         METRIC_STT_AO_VIVO_SEGUNDOS,
-        await janelaDaCota(userId),
+        await janelaDaCota(dono),
         capSegundosAoVivoParaPlano(plano),
         tetoDoMenor,
         segundos,
+        dono,
       )
     }
     if (modo === 'alivio') {
@@ -574,6 +588,8 @@ export async function reservarSegundosDeStt(
       METRIC_STT_SEGUNDOS_DIA,
       capDia,
       segundos,
+      undefined,
+      await contaDoPool(userId),
     )
   } catch (err) {
     falharFechado('quota_seconds_failed_closed', err)
@@ -592,12 +608,22 @@ async function reservarNoMesENoDiaDoMenor(
   capMes: number,
   tetoDoMenor: number,
   segundos: number,
+  contaDoMes: UserId = userId,
 ): Promise<ReservaDaCota> {
   if (!Number.isFinite(tetoDoMenor)) {
-    const cabe = await usageCountersRepo.reserve(userId, metricaMes, janelaMes, capMes, segundos)
+    const cabe = await usageCountersRepo.reserve(contaDoMes, metricaMes, janelaMes, capMes, segundos)
     return cabe ? { cabe: true, dia: null } : { cabe: false, recusa: 'mes' }
   }
-  return reservarNoMesENoDia(userId, metricaMes, capMes, METRIC_STT_SEGUNDOS_DIA, tetoDoMenor, segundos, janelaMes)
+  return reservarNoMesENoDia(
+    userId,
+    metricaMes,
+    capMes,
+    METRIC_STT_SEGUNDOS_DIA,
+    tetoDoMenor,
+    segundos,
+    janelaMes,
+    contaDoMes,
+  )
 }
 
 /**
@@ -615,13 +641,15 @@ export async function estornarSegundosDeStt(
   try {
     if (nivel === 'aovivo') {
       if (modo === 'plano') {
-        await usageCountersRepo.refund(userId, METRIC_STT_AO_VIVO_SEGUNDOS, await janelaDaCota(userId), segundos)
+        const dono = await contaDoPool(userId)
+        await usageCountersRepo.refund(dono, METRIC_STT_AO_VIVO_SEGUNDOS, await janelaDaCota(dono), segundos)
         /* O dia compartilhado do menor da Família, quando a reserva caiu nele. */
         if (dia) await usageCountersRepo.refund(userId, METRIC_STT_SEGUNDOS_DIA, dia, segundos)
       }
       return
     }
-    await usageCountersRepo.refund(userId, METRICA.segundos[modo], await janelaDoModo(userId, modo), segundos)
+    const dono = await contaDoMesDe(userId, modo)
+    await usageCountersRepo.refund(dono, METRICA.segundos[modo], await janelaDoModo(dono, modo), segundos)
     /* O dia: o uso justo do plano, ou (no alívio) o dia compartilhado do menor da Família, quando a reserva caiu nele. */
     if (dia) await usageCountersRepo.refund(userId, METRIC_STT_SEGUNDOS_DIA, dia, segundos)
   } catch (err) {
@@ -684,6 +712,8 @@ export async function reservarTokensDeLlm(
       METRIC_LLM_TOKENS_DIA,
       capTokensDoDia(plano),
       quantidade,
+      undefined,
+      await contaDoPool(userId),
     )
   } catch (err) {
     falharFechado('quota_tokens_failed_closed', err)
@@ -706,11 +736,13 @@ export async function acertarTokensDeLlm(
   const diferenca = Math.round(reservados) - Math.round(Number.isFinite(reais) ? Math.max(0, reais) : 0)
   if (diferenca === 0) return
   try {
-    const janelas: Array<[string, string]> = [[METRICA.tokens[modo], await janelaDoModo(userId, modo)]]
-    if (dia && modo === 'plano') janelas.push([METRIC_LLM_TOKENS_DIA, dia])
-    for (const [metrica, janela] of janelas) {
-      if (diferenca > 0) await usageCountersRepo.refund(userId, metrica, janela, diferenca)
-      else await usageCountersRepo.increment(userId, metrica, janela, -diferenca)
+    const dono = await contaDoMesDe(userId, modo)
+    /* O mês é do pool (a conta do responsável, para o menor da Família); o dia é de quem usou. */
+    const janelas: Array<[UserId, string, string]> = [[dono, METRICA.tokens[modo], await janelaDoModo(dono, modo)]]
+    if (dia && modo === 'plano') janelas.push([userId, METRIC_LLM_TOKENS_DIA, dia])
+    for (const [conta, metrica, janela] of janelas) {
+      if (diferenca > 0) await usageCountersRepo.refund(conta, metrica, janela, diferenca)
+      else await usageCountersRepo.increment(conta, metrica, janela, -diferenca)
     }
   } catch (err) {
     log('warn', { event: 'llm_tokens_acerto_falhou', error: String(err).slice(0, 120) })
@@ -747,6 +779,8 @@ export async function reservarCaracteresDeVoz(userId: UserId, caracteres: number
       METRIC_TTS_CARACTERES_DIA,
       capCaracteresDeVozDoDia(plano),
       quantidade,
+      undefined,
+      await contaDoPool(userId),
     )
   } catch (err) {
     falharFechado('quota_tts_failed_closed', err)
@@ -757,7 +791,8 @@ export async function reservarCaracteresDeVoz(userId: UserId, caracteres: number
 export async function estornarCaracteresDeVoz(userId: UserId, caracteres: number, dia: string | null): Promise<void> {
   const quantidade = Math.max(1, Math.round(caracteres))
   try {
-    await usageCountersRepo.refund(userId, METRIC_TTS_CARACTERES, await janelaDaCota(userId), quantidade)
+    const dono = await contaDoPool(userId)
+    await usageCountersRepo.refund(dono, METRIC_TTS_CARACTERES, await janelaDaCota(dono), quantidade)
     if (dia) await usageCountersRepo.refund(userId, METRIC_TTS_CARACTERES_DIA, dia, quantidade)
   } catch (err) {
     log('warn', { event: 'quota_tts_refund_failed', error: String(err).slice(0, 120) })

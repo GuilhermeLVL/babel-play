@@ -50,6 +50,19 @@ export const IDIOMAS_DA_INTERFACE: readonly string[] = Object.entries(COBERTURA.
   .map(([lang]) => lang)
   .sort((a, b) => (a === 'pt' ? -1 : b === 'pt' ? 1 : a.localeCompare(b)));
 
+/**
+ * `?ui=<idioma>` da URL só vale se o idioma TEM catálogo (medido em `cobertura.json`) ou é o pseudo-idioma `xx`.
+ * Qualquer outra coisa (caminho, `<script>`, `zz-ZZ`) é ignorada: sem isso o valor ia direto a `document.lang` e aos
+ * formatadores de `Intl`, que lançam `RangeError` (achado N3 da auditoria-i18n-v1). Devolve o código ou `null`.
+ */
+export function idiomaValidoDaUrl(valor: string | null | undefined): string | null {
+  const bruto = (valor || '').trim();
+  if (!/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$/.test(bruto)) return null;
+  const b = base(bruto);
+  if (b !== 'xx' && !Object.prototype.hasOwnProperty.call(COBERTURA.idiomas, b)) return null;
+  return bruto;
+}
+
 /** A cobertura medida de um idioma (0..1). A tela usa para explicar por que um idioma não está lá. */
 export function coberturaDaInterface(lang: string): number {
   return COBERTURA.idiomas[base(lang) as keyof typeof COBERTURA.idiomas]?.cobertura ?? 0;

@@ -24,6 +24,10 @@
  * porta para dado de outro dono, e o `requireRole` é a guarda). Elas entram no último caso, com a
  * expectativa de 403 para quem não tem papel.
  */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { type AppDeTeste, subirApp } from '../caracterizacao/_app'
@@ -91,11 +95,15 @@ describe('IDOR — usuario B contra os recursos de A', () => {
   let semeaduras: Record<string, () => Promise<Alvo>>
 
   beforeAll(async () => {
+    /* O clipe de áudio do cartão grava no armazenamento de mídia: pasta própria e cota de 1 MB para o plano Grátis. */
+    process.env.AUDIO_DIR = mkdtempSync(path.join(tmpdir(), 'babel-idor-'))
+    process.env.FREE_STORAGE_MB = '1'
     s = await subirApp({ modo: 'publico', adultoPorPadrao: true })
     const { criarApp } = await s.load('../../server/http/app')
     m = lerMatriz(criarApp({}))
     ta = await s.token('usuario-a')
     tb = await s.token('usuario-b')
+    await (await s.load('../../server/lib/flags')).definirFlag('cartao_com_audio', { habilitada: true }, 'teste')
     /* As duas contas precisam EXISTIR antes: o `authMiddleware` provisiona no primeiro request. */
     await s.get('/api/me', ta)
     await s.get('/api/me', tb)
@@ -135,6 +143,15 @@ describe('IDOR — usuario B contra os recursos de A', () => {
       return { id: criada.id, uid: detalhe.utterances[0].id }
     }
     const sessaoExiste = (id: string) => async () => (await s.get(`/api/sessions/${id}`, ta)).status === 200
+
+    /** O clipe de áudio de A: um Ogg mínimo. `clipeDeAExiste` confere (direto no repositório) que o clipe de A continua como estava. */
+    const clipeDeTeste = Buffer.concat([Buffer.from('OggS'), Buffer.alloc(296, 5)])
+    const clipeDeAExiste = (id: string, bytes?: number) => async () => {
+      const { vocabRepo } = await s.load('../../server/db/repositories/vocab')
+      const c = await vocabRepo.clipeDoCartao('usuario-a', id)
+      /* Sem `bytes` não houve upload ainda (caso do PUT): "intacto" é continuar SEM clipe; com `bytes`, é continuar com ele. */
+      return bytes === undefined ? !c?.chave : c?.chave === `clipe-${id}.ogg` && c.bytes === bytes
+    }
 
     /**
      * Um cartão de vocabulário de A, um por rota.
@@ -424,6 +441,54 @@ describe('IDOR — usuario B contra os recursos de A', () => {
           },
         }
       },
+      /* A bandeira (flag `estudo_revisao_v2`): flag ligada para todos, de propósito, para que só a posse impeça B. O perfil do
+         Mapeador (`/api/anki/perfis/:hash`) não entra na matriz do censo; o isolamento dele está em
+         `caracterizacao/anki-perfis-na-conta.test.ts`. */
+      /* O clipe de áudio na conta: com a flag ligada, A sobe um clipe e o caso confere que B não o lê, não o troca e não o apaga. */
+      'PUT /api/vocab/:id/audio': async () => {
+        const id = await novoCartao('willow')
+        return {
+          caminho: `/api/vocab/${id}/audio`,
+          raw: clipeDeTeste,
+          headers: { 'content-type': 'audio/ogg', 'x-duracao-ms': '3000' },
+          aindaExiste: clipeDeAExiste(id),
+        }
+      },
+      'GET /api/vocab/:id/audio': async () => {
+        const id = await novoCartao('birch')
+        await s.chamar('PUT', `/api/vocab/${id}/audio`, {
+          raw: clipeDeTeste,
+          headers: { 'content-type': 'audio/ogg', 'x-duracao-ms': '3000' },
+          token: ta,
+        })
+        return { caminho: `/api/vocab/${id}/audio`, aindaExiste: clipeDeAExiste(id, clipeDeTeste.length) }
+      },
+      'DELETE /api/vocab/:id/audio': async () => {
+        const id = await novoCartao('aspen')
+        await s.chamar('PUT', `/api/vocab/${id}/audio`, {
+          raw: clipeDeTeste,
+          headers: { 'content-type': 'audio/ogg', 'x-duracao-ms': '3000' },
+          token: ta,
+        })
+        return { caminho: `/api/vocab/${id}/audio`, aindaExiste: clipeDeAExiste(id, clipeDeTeste.length) }
+      },
+      'PUT /api/vocab/:id/bandeira': async () => {
+        const { flags } = { flags: await s.load('../../server/lib/flags') }
+        await flags.definirFlag('estudo_revisao_v2', { habilitada: true }, 'teste')
+        const id = await novoCartao('cedar')
+        await s.put(`/api/vocab/${id}/bandeira`, { bandeira: 3 }, ta)
+        return {
+          caminho: `/api/vocab/${id}/bandeira`,
+          corpo: { bandeira: 6 },
+          aindaExiste: async () => {
+            const lista = (await (await s.get('/api/vocab', ta)).json()) as Array<{
+              id: string
+              bandeira: number | null
+            }>
+            return lista.find((c) => c.id === id)?.bandeira === 3
+          },
+        }
+      },
       'DELETE /api/vocab/:id': async () => {
         const id = await novoCartao('lantern')
         return { caminho: `/api/vocab/${id}`, aindaExiste: cartaoExiste(id) }
@@ -498,6 +563,8 @@ describe('IDOR — usuario B contra os recursos de A', () => {
   }, 60_000)
 
   afterAll(async () => {
+    delete process.env.AUDIO_DIR
+    delete process.env.FREE_STORAGE_MB
     await s?.encerrar()
   })
 

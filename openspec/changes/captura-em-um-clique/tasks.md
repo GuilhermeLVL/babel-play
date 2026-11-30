@@ -7,7 +7,7 @@ Legenda: **[D]** depende do dono; **[R]** pede aparelho real.
       Verificar: `npx vitest run tests/captura-legendar-agora.test.ts`.
 - [x] 1.3 `constraintsDeDisplay` usa as dicas; botão "Legendar agora" na captura.
       Verificar: `npx playwright test legendar-agora` (1 toque e as dicas no pedido).
-- [ ] 1.4 **[R]** Conferir no Chrome e no Edge de verdade que a aba vem pré-selecionada no seletor.
+- [ ] (29/11, bk/rota: nada a fazer sem aparelho real) 1.4 **[R]** Conferir no Chrome e no Edge de verdade que a aba vem pré-selecionada no seletor.
 
 ## 2. Extensão: esqueleto (feito)
 

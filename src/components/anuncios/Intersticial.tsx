@@ -24,7 +24,7 @@ import { useProvedorDeAnuncios } from './useProvedorDeAnuncios';
 export function intersticialCabe(): boolean {
   const provedor = provedorDeAnuncios();
   if (!provedor || provedor.disponivel?.() === false) return false;
-  return podeMostrar(montarPedidoDeAnuncio('intersticial', 'intersticial')).pode;
+  return podeMostrar(montarPedidoDeAnuncio('intersticial', 'intersticial', { pausa: 'fim_de_rodada' })).pode;
 }
 
 export function useIntersticial(): { entre: (seguir: () => void) => void; tela: ReactNode } {
@@ -59,7 +59,7 @@ export function useIntersticial(): { entre: (seguir: () => void) => void; tela: 
 
   const tela = pendente ? (
     <span ref={caixa} style={{ display: 'contents' }}>
-      <EspacoDeAnuncio espaco="intersticial" formato="intersticial" aoFechar={fechar} />
+      <EspacoDeAnuncio espaco="intersticial" formato="intersticial" pausa="fim_de_rodada" aoFechar={fechar} />
     </span>
   ) : null;
   return { entre, tela };

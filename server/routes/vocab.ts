@@ -1,9 +1,10 @@
 /** Rotas de vocabulário/SRS (montadas em `/api/vocab`). */
-import { Router } from 'express'
+import { raw, type Request, type Response, Router } from 'express'
+import { z } from 'zod'
 
 import { DIAS_DO_CALENDARIO } from '../../src/core/learning/resumoDosCartoes'
 import type { Grade } from '../../src/core/learning/scheduler'
-import { FLAG_ESTUDO_PALAVRAS_V2 } from '../../src/core/planos'
+import { FLAG_CARTAO_COM_AUDIO, FLAG_ESTUDO_PALAVRAS_V2, FLAG_ESTUDO_REVISAO_V2 } from '../../src/core/planos'
 import { chaveDaPalavraNaVersao } from '../../src/core/texto/palavra'
 import { MAX_ETIQUETAS, normalizarEtiqueta, normalizarEtiquetas } from '../../src/core/vocabulario/etiquetasDoUsuario'
 import { TETO_DE_MARCADAS } from '../../src/core/vocabulario/marcadas'
@@ -16,13 +17,29 @@ import { palavrasVistasRepo } from '../db/repositories/palavrasVistas'
 import { resumoDosCartoes, tempoPorCartao } from '../db/repositories/resumoDosCartoes'
 import { versoesRepo } from '../db/repositories/versoes'
 import { vocabRepo } from '../db/repositories/vocab'
+import { authRequired } from '../lib/auth'
 import { CachePorVersao } from '../lib/cachePorVersao'
+import {
+  apagarClipeDoCartao,
+  chaveDoClipe,
+  MAIOR_CLIPE_BYTES,
+  MAIOR_CLIPE_MS,
+  TETO_DE_CLIPES_POR_CONTA_BYTES,
+  tipoDoClipe,
+  trocarClipeDoCartao,
+} from '../lib/clipeDoCartao'
 import { erroDeRota } from '../lib/erroDeRota'
 import { casaComIfNoneMatch, etagPorVersao } from '../lib/etagPorVersao'
 import { flagLigada } from '../lib/flags'
+import { ehAdultoDeclarado } from '../lib/idade'
 import { log } from '../lib/logger'
+import { responderErro } from '../lib/respostaDeErro'
+import { ajustarArmazenamento, corpoDeRecusa, reservarArmazenamento } from '../lib/storageQuota'
+import { respostaDoTetoDoR2 } from '../lib/tetoDoR2'
+import { detectarAudio } from '../lib/tipoDeArquivo'
 import { versaoDaChaveDedup } from '../lib/versaoDaChaveDedup'
 import {
+  bandeiraDoCartaoSchema,
   bulkAddCardsSchema,
   desfazerRevisaoSchema,
   etiquetasDoCartaoSchema,
@@ -44,6 +61,7 @@ import {
   vocabParaJogoQuerySchema,
   vocabResumoQuerySchema,
 } from '../validation'
+import { armazenamentoDeMidia } from './sessions'
 
 export const vocabRouter = Router()
 
@@ -677,8 +695,243 @@ vocabRouter.post('/lote', async (req, res) => {
   try {
     const r = await vocabRepo.aplicarLote(req.userId, body.ids, body)
     if (!r) return res.status(404).json({ error: 'card não encontrado' })
-    if ('erro' in r) return res.status(400).json({ error: 'etiqueta inválida ou mais de 10 etiquetas num cartão' })
+    if ('erro' in r)
+      return res.status(400).json({
+        error:
+          r.erro === 'baralho'
+            ? 'nome de baralho inválido ou baralhos demais'
+            : 'etiqueta inválida ou mais de 10 etiquetas num cartão',
+      })
     res.json(r)
+  } catch (err) {
+    res.status(500).json({
+      error: erroDeRota(err, { status: 500, event: 'vocab_route_error', route: req.path, requestId: req.requestId }),
+    })
+  }
+})
+
+/**
+ * A BANDEIRA do cartão (openspec `cartoes` 3.6), atrás da flag `estudo_revisao_v2` (desligada: 404). `{ bandeira: 1..7 | null }`.
+ * Só marca: não toca em agenda. Cartão de outra conta: 404.
+ */
+vocabRouter.put('/:id/bandeira', async (req, res) => {
+  if (!(await flagLigada(req, FLAG_ESTUDO_REVISAO_V2))) return res.status(404).json({ error: 'não encontrado' })
+  const p = parseOr400(idParamSchema, req.params, res)
+  if (!p) return
+  const body = parseOr400(bandeiraDoCartaoSchema, req.body, res)
+  if (!body) return
+  try {
+    const salvo = await vocabRepo.salvarBandeira(req.userId, p.id, body.bandeira)
+    if (!salvo) return res.status(404).json({ error: 'card não encontrado' })
+    res.json(salvo)
+  } catch (err) {
+    res.status(500).json({
+      error: erroDeRota(err, { status: 500, event: 'vocab_route_error', route: req.path, requestId: req.requestId }),
+    })
+  }
+})
+
+/**
+ * O CLIPE DE ÁUDIO DO CARTÃO NA CONTA (openspec `cartao-com-audio-do-trecho` 3.1; flag `cartao_com_audio`).
+ *
+ *   PUT    /api/vocab/:id/audio   corpo = o clipe (Ogg Opus ou WAV, até `MAIOR_CLIPE_BYTES`); `x-duracao-ms` = a duração
+ *   GET    /api/vocab/:id/audio   o clipe, só para o dono (`private, no-store`; nunca URL pública nem cache compartilhado)
+ *   DELETE /api/vocab/:id/audio   apaga o objeto, devolve a cota reservada e limpa o cartão (vale com a flag desligada)
+ *
+ * PUT e GET: flag desligada = 404 `recurso_indisponivel`; perfil protegido (menor ou idade não declarada) = 403 `perfil_protegido`
+ * ANTES de qualquer leitura de corpo ou reserva de cota; cartão alheio ou removido = 404 igual nos dois casos. O tipo vem dos MAGIC
+ * BYTES (só `ogg` e `wav`) e a chave do objeto é derivada do id do cartão, nunca de texto do cliente. A escrita já passa pelo
+ * `writeLimiter` de `/api/vocab` (modo público).
+ */
+const duracaoDoClipeSchema = z.coerce
+  .number()
+  .int()
+  .min(200)
+  .max(MAIOR_CLIPE_MS + 500)
+
+/** Flag, depois idade (só adulto declarado), nesta ordem. `true` depois de já ter respondido. */
+async function clipeRecusado(req: Request, res: Response): Promise<boolean> {
+  if (!(await flagLigada(req, FLAG_CARTAO_COM_AUDIO))) {
+    responderErro(res, 404, 'recurso indisponível', 'recurso_indisponivel')
+    return true
+  }
+  if (!authRequired()) return false
+  const quem = await ehAdultoDeclarado(req.userId)
+  if (!quem.adulto) {
+    responderErro(res, 403, 'indisponível para este perfil', 'perfil_protegido')
+    return true
+  }
+  return false
+}
+
+vocabRouter.put(
+  '/:id/audio',
+  async (req, res, next) => {
+    try {
+      if (await clipeRecusado(req, res)) return
+      const p = parseOr400(idParamSchema, req.params, res)
+      if (!p) return
+      // O cartão ANTES do corpo: alheio ou removido não gasta leitura, reserva nem escrita.
+      if (!(await vocabRepo.clipeDoCartao(req.userId, p.id))) return responderErro(res, 404, 'card não encontrado')
+      const declarado = Number(req.headers['content-length'])
+      if (!Number.isFinite(declarado) || declarado <= 0) {
+        return responderErro(res, 411, 'informe o tamanho do clipe', 'clipe_sem_tamanho')
+      }
+      if (declarado > MAIOR_CLIPE_BYTES) {
+        return responderErro(res, 413, 'o clipe passa do tamanho máximo', 'corpo_grande_demais')
+      }
+      next()
+    } catch (err) {
+      res.status(500).json({
+        error: erroDeRota(err, { status: 500, event: 'vocab_route_error', route: req.path, requestId: req.requestId }),
+      })
+    }
+  },
+  raw({ type: () => true, limit: MAIOR_CLIPE_BYTES }),
+  async (req, res) => {
+    const p = parseOr400(idParamSchema, req.params, res)
+    if (!p) return
+    const dur = duracaoDoClipeSchema.safeParse(req.headers['x-duracao-ms'])
+    if (!dur.success) return responderErro(res, 400, 'x-duracao-ms inválido', 'duracao_invalida')
+    const bruto: unknown = req.body
+    // Cópia tipada: o corpo bruto só entra como Buffer se for de fato um Uint8Array (nunca string/array vindos do cliente).
+    const corpo = bruto instanceof Uint8Array ? Buffer.from(bruto) : Buffer.alloc(0)
+    if (!corpo.length) return responderErro(res, 400, 'corpo de áudio vazio')
+    const tipo = detectarAudio(corpo)
+    if (!tipo || (tipo.ext !== 'ogg' && tipo.ext !== 'wav')) {
+      return responderErro(res, 400, 'o clipe precisa ser Ogg Opus ou WAV', 'audio_content_invalid')
+    }
+    const chave = chaveDoClipe(p.id, tipo.ext)
+    const store = armazenamentoDeMidia()
+    try {
+      const atual = await vocabRepo.clipeDoCartao(req.userId, p.id)
+      if (!atual) return responderErro(res, 404, 'card não encontrado')
+      /* Trocar o clipe conta só o DELTA. A conferência daqui é só a recusa rápida: o teto de clipes por conta e a linha que a reserva
+         leu são conferidos de novo sob a trava, em `trocarClipeDoCartao` (achado 9 da revisão da onda B). */
+      const anteriores = atual.chave ? (atual.bytes ?? 0) : 0
+      if ((await vocabRepo.bytesDeClipes(req.userId)) - anteriores + corpo.length > TETO_DE_CLIPES_POR_CONTA_BYTES) {
+        return responderErro(res, 413, 'o limite de áudios dos cartões da conta foi atingido', 'clipes_da_conta_cheios')
+      }
+      // A cota conta o que estava RESERVADO (`audio_reservado`), não o tamanho real: em plano sem teto o clipe antigo reservou 0.
+      const reservadoAntes = atual.chave ? (atual.reservado ?? 0) : 0
+      const delta = corpo.length - reservadoAntes
+      // Só o que CRESCE é reservado agora; o que o clipe novo ocupa a menos volta depois do UPDATE, na mesma transação dele.
+      const cota = await reservarArmazenamento(req.userId, Math.max(delta, 0))
+      if (!cota.ok) {
+        const r = corpoDeRecusa(cota)
+        log('warn', { event: 'storage_quota_denied', route: req.path, status: r.status, requestId: req.requestId })
+        res.status(r.status).json(r.body)
+        return
+      }
+      // Sem teto no plano (self-host) nada foi contabilizado: não há o que devolver, e `audio_reservado` não cresce (`audio_bytes` grava sempre o real).
+      const contabiliza = Number.isFinite(cota.capBytes)
+      const reservado = contabiliza ? Math.max(delta, 0) : 0
+      let troca: Awaited<ReturnType<typeof trocarClipeDoCartao>>
+      try {
+        troca = await trocarClipeDoCartao(
+          store,
+          req.userId,
+          p.id,
+          { chave, corpo, mime: tipo.mime, durMs: dur.data, reservado: contabiliza ? corpo.length : reservadoAntes },
+          { chave: atual.chave, bytes: atual.bytes, reservado: atual.reservado },
+          contabiliza ? Math.max(-delta, 0) : 0,
+        )
+      } catch (err) {
+        // Só o que foi de fato reservado volta (a transação já desfez a linha e qualquer devolução).
+        if (reservado) await ajustarArmazenamento(req.userId, -reservado)
+        throw err
+      }
+      if (troca !== 'ok') {
+        if (reservado) await ajustarArmazenamento(req.userId, -reservado)
+        if (troca === 'sumiu') return responderErro(res, 404, 'card não encontrado')
+        if (troca === 'clipes_cheios') {
+          return responderErro(
+            res,
+            413,
+            'o limite de áudios dos cartões da conta foi atingido',
+            'clipes_da_conta_cheios',
+          )
+        }
+        return responderErro(res, 409, 'o áudio deste cartão mudou agora; tente de novo', 'clipe_em_conflito')
+      }
+      res.json({ ok: true, durMs: dur.data, bytes: corpo.length })
+    } catch (err) {
+      const teto = respostaDoTetoDoR2(err)
+      if (teto) return void res.status(teto.status).json(teto.body)
+      res.status(500).json({
+        error: erroDeRota(err, { status: 500, event: 'vocab_route_error', route: req.path, requestId: req.requestId }),
+      })
+    }
+  },
+)
+
+vocabRouter.get('/:id/audio', async (req, res) => {
+  try {
+    if (await clipeRecusado(req, res)) return
+    const p = parseOr400(idParamSchema, req.params, res)
+    if (!p) return
+    const c = await vocabRepo.clipeDoCartao(req.userId, p.id)
+    if (!c?.chave) return responderErro(res, 404, 'este cartão não tem áudio na conta')
+    const bytes = await armazenamentoDeMidia().ler(c.chave)
+    res.setHeader('Content-Type', tipoDoClipe(c.chave))
+    res.setHeader('Content-Length', String(bytes.length))
+    res.setHeader('Cache-Control', 'private, no-store')
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('X-Duracao-Ms', String(c.durMs ?? 0))
+    res.end(bytes)
+  } catch (err) {
+    const teto = respostaDoTetoDoR2(err)
+    if (teto) return void res.status(teto.status).json(teto.body)
+    res.status(500).json({
+      error: erroDeRota(err, { status: 500, event: 'vocab_route_error', route: req.path, requestId: req.requestId }),
+    })
+  }
+})
+
+/**
+ * "APAGAR TODOS OS ÁUDIOS" da conta (Ajustes → Privacidade). Registrada ANTES de `DELETE /:id` (que casaria `audio` como id). Apaga o objeto de
+ * cada clipe da conta e devolve só a cota reservada de cada um; quem falhar fica com o clipe (a resposta diz quantos) para repetir.
+ */
+vocabRouter.delete('/audio', async (req, res) => {
+  try {
+    let apagados = 0
+    let falhas = 0
+    for (const c of await vocabRepo.clipesDaConta(req.userId)) {
+      const r = await apagarClipeDoCartao(armazenamentoDeMidia(), req.userId, c.id)
+      if (r.apagado) apagados++
+      else falhas++
+    }
+    if (falhas) {
+      return responderErro(
+        res,
+        500,
+        `${falhas} áudio(s) não puderam ser apagados agora; tente de novo`,
+        'clipe_nao_apagado',
+        {
+          apagados,
+          falhas,
+        },
+      )
+    }
+    res.json({ ok: true, apagados })
+  } catch (err) {
+    res.status(500).json({
+      error: erroDeRota(err, { status: 500, event: 'vocab_route_error', route: req.path, requestId: req.requestId }),
+    })
+  }
+})
+
+vocabRouter.delete('/:id/audio', async (req, res) => {
+  const p = parseOr400(idParamSchema, req.params, res)
+  if (!p) return
+  try {
+    const r = await apagarClipeDoCartao(armazenamentoDeMidia(), req.userId, p.id)
+    // Cartão alheio, inexistente ou sem clipe na conta: 404 igual nos três (não confirma que o id existe).
+    if (!r.tinha) return responderErro(res, 404, 'este cartão não tem áudio na conta')
+    if (!r.apagado) {
+      return responderErro(res, 500, 'não consegui apagar o áudio agora; tente de novo', 'clipe_nao_apagado')
+    }
+    res.json({ ok: true })
   } catch (err) {
     res.status(500).json({
       error: erroDeRota(err, { status: 500, event: 'vocab_route_error', route: req.path, requestId: req.requestId }),
@@ -749,5 +1002,15 @@ vocabRouter.delete('/:id', async (req, res) => {
   const p = parseOr400(idParamSchema, req.params, res)
   if (!p) return
   await vocabRepo.remove(req.userId, p.id)
+  /* O clipe da conta sai junto com o cartão (openspec `cartao-com-audio-do-trecho` 3.2); falha em apagar o objeto é dita, não engolida. */
+  const clipe = await apagarClipeDoCartao(armazenamentoDeMidia(), req.userId, p.id).catch(() => ({ apagado: false }))
+  if (!clipe.apagado) {
+    return responderErro(
+      res,
+      500,
+      'o cartão foi removido, mas o áudio dele não pôde ser apagado agora',
+      'clipe_nao_apagado',
+    )
+  }
   res.json({ ok: true })
 })

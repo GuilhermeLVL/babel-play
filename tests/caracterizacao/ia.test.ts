@@ -161,7 +161,7 @@ describe('POST /api/ai/mt — tradução gerenciada', () => {
   it('provedor responde 500 e há reserva configurada → a reserva serve, e a procedência diz o modelo dela', async () => {
     for (const [k, v] of Object.entries(ENV_RESERVA)) process.env[k] = v
     responder = (c) =>
-      c.url.startsWith('http://llm-falso.local')
+      new URL(c.url).hostname === 'llm-falso.local'
         ? new Response('fora do ar', { status: 500 })
         : completacao('salvo pela reserva')
     const r = await s.post('/api/ai/mt', { text: 'hello', tgt: 'pt' })
@@ -299,6 +299,17 @@ describe('POST /api/ai/tts — voz natural do intérprete (E4)', () => {
     const r = await s.post('/api/ai/tts', { texto: 'Olá', idioma: 'pt', audio_prompt: 'data:audio/wav;base64,AAAA' })
     expect(r.status).toBe(400)
     expect((await r.json()).code).toBe('clonagem_de_voz_recusada')
+    expect(chamadas).toHaveLength(0)
+  })
+})
+
+/* O catálogo de vozes (openspec `interprete-vozes-por-falante`): a flag `interprete_voz_por_falante` nasce desligada
+   (migração 0093/0123) e a rota some atrás dela; nenhuma chamada a provedor. */
+describe('GET /api/ai/vozes — catálogo de vozes por idioma', () => {
+  it('flag desligada (o padrão da migração) → 404 recurso_indisponivel, sem provedor', async () => {
+    const r = await s.get('/api/ai/vozes?idioma=pt')
+    expect(r.status).toBe(404)
+    expect((await r.json()).code).toBe('recurso_indisponivel')
     expect(chamadas).toHaveLength(0)
   })
 })

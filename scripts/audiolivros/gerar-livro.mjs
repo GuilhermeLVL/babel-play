@@ -22,6 +22,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { faixasDeTimbre, livroFicaComElenco, vozDoElenco, vozesPorFrase } from '../../src/core/leitura/elencoDoLivro.ts'
 import { chaveDoCapitulo, hashDasFrases, hashDoLivro, temposDasFrases } from '../../src/core/leitura/audiolivro.ts'
 import { OPCOES_PADRAO_DA_NARRACAO } from '../../src/core/leitura/estilosDeLeitura.ts'
 import {
@@ -34,7 +35,12 @@ import { nomeSeguro, pegarOpcao } from '../eval-voz/comum.mjs'
 import { frasesDoCapituloEpub } from './capitulos.mjs'
 import { codificarOpus } from './opus.mjs'
 import { criarSintetizadorFalso, criarSintetizadorHttp, sintetizarComLimite } from './sintetizador.mjs'
-import { criarSintetizadorPocketTts, criarSintetizadorSupertonic } from './sintetizador-local.mjs'
+import {
+  criarSintetizadorPocketTts,
+  criarSintetizadorSupertonic,
+  VOZES_POCKET_TTS,
+  VOZES_SUPERTONIC,
+} from './sintetizador-local.mjs'
 import { emendarWavs, wavDeSilencio } from './wav.mjs'
 
 const RAIZ_DO_REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -50,11 +56,11 @@ const RAIZ_DO_REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
  * `falhas` (e quem chama não publica o capítulo). Clipe sem áudio conta como falha.
  * @param {{ frases: FraseDoCapitulo[], idioma: string, voz: string, sintetizador: Sintetizador,
  *   opcoes: import('../../src/core/leitura/prepararTextoParaVoz.ts').OpcoesDoPreparo, pausas: Pausas,
- *   tentativas?: number }} entrada
+ *   tentativas?: number, vozesPorFrase?: string[] }} entrada
  * @returns {Promise<{ wavs: Uint8Array, tempos: import('../../src/core/leitura/audiolivro.ts').FraseComTempo[], falhas: number[] }>}
  */
 export async function gerarCapitulo(entrada) {
-  const { frases, idioma, voz, sintetizador, opcoes, pausas, tentativas = 2 } = entrada
+  const { frases, idioma, voz, sintetizador, opcoes, pausas, tentativas = 2, vozesPorFrase } = entrada
   const clipes = []
   const falhas = []
   for (const [i, f] of frases.entries()) {
@@ -67,7 +73,7 @@ export async function gerarCapitulo(entrada) {
     let clipe = null
     for (let k = 0; k <= tentativas && !clipe; k++) {
       try {
-        const c = await sintetizarComLimite(sintetizador, texto, { voz, idioma })
+        const c = await sintetizarComLimite(sintetizador, texto, { voz: vozesPorFrase?.[i] ?? voz, idioma })
         if (c.duracaoS > 0) clipe = c
       } catch {
         /* tenta de novo; esgotadas as tentativas, a frase vai para `falhas` */
@@ -104,6 +110,16 @@ export async function gerarCapitulo(entrada) {
   return { wavs: emendarWavs(pedacos, 0), tempos, falhas }
 }
 
+/**
+ * As vozes de cada frase de um capítulo com ELENCO (faixas de timbre): a do narrador onde o arquivo do capítulo falta
+ * ou não vale (hash do texto diferente), a da personagem onde o elenco diz quem fala. Sem elenco, `undefined`.
+ */
+function vozesPorFrase_(elenco, cap) {
+  const arq = elenco.porCapitulo.get(cap.nn)
+  if (!elenco.faixas.elenco || !arq || arq.frases.length !== cap.frases.length) return undefined
+  return vozesPorFrase(arq, elenco.faixas)
+}
+
 /** A próxima versão do livro/voz na pasta de saída (1 se nenhuma). */
 function proximaVersao(pastaDaVoz) {
   if (!existsSync(pastaDaVoz)) return 1
@@ -119,6 +135,8 @@ function proximaVersao(pastaDaVoz) {
  * @param {{ livroId: string, idioma: string, voz: string, sintetizador: Sintetizador,
  *   capitulos: { nn: number, frases: FraseDoCapitulo[] }[], opcoes: object, pausas: Pausas, kbps: number,
  *   saida: string, licencaDoTexto: string, classificacao: string, tentativas?: number,
+ *   elenco?: { faixas: import('../../src/core/leitura/elencoDoLivro.ts').FaixasDeTimbre,
+ *     porCapitulo: Map<number, import('../../src/core/leitura/elencoDoLivro.ts').ElencoDoCapitulo> },
  *   codificar?: (wav: Uint8Array, kbps: number) => Promise<{ bytes: Uint8Array, sha256: string }>,
  *   agora?: () => Date, aoGravar?: (arquivo: string) => void }} e
  */
@@ -127,13 +145,16 @@ export async function gerarLivro(e) {
   const gerados = []
   const falhas = []
   for (const cap of e.capitulos) {
-    const r = await gerarCapitulo({ ...e, frases: cap.frases })
+    const vozesPorFrase = e.elenco ? vozesPorFrase_(e.elenco, cap) : undefined
+    const r = await gerarCapitulo({ ...e, frases: cap.frases, vozesPorFrase })
     for (const i of r.falhas) falhas.push({ nn: cap.nn, i })
     gerados.push({ cap, r })
   }
   if (falhas.length) return { publicado: false, falhas }
 
-  const pastaDaVoz = path.join(e.saida, 'audiolivros', e.livroId, e.voz)
+  /* Livro COM elenco sai numa "voz" própria (`<voz>-elenco`): o do narrador único segue intacto e a flag `audiolivros_elenco` escolhe. */
+  const vozPublicada = e.elenco?.faixas.elenco ? vozDoElenco(e.voz) : e.voz
+  const pastaDaVoz = path.join(e.saida, 'audiolivros', e.livroId, vozPublicada)
   const versao = proximaVersao(pastaDaVoz)
   const capitulos = []
   const arquivos = []
@@ -144,7 +165,7 @@ export async function gerarLivro(e) {
       continue
     }
     const opus = await codificar(r.wavs, e.kbps)
-    const chave = (ext) => chaveDoCapitulo({ livroId: e.livroId, voz: e.voz }, versao, cap.nn, ext)
+    const chave = (ext) => chaveDoCapitulo({ livroId: e.livroId, voz: vozPublicada }, versao, cap.nn, ext)
     arquivos.push([chave('opus'), opus.bytes], [chave('json'), JSON.stringify(r.tempos)])
     capitulos.push({
       nn: cap.nn,
@@ -159,7 +180,7 @@ export async function gerarLivro(e) {
     versao: 1,
     livroId: e.livroId,
     idioma: e.idioma,
-    voz: e.voz,
+    voz: vozPublicada,
     motor: e.sintetizador.id,
     versaoDoMotor: e.sintetizador.versao,
     versaoDoPreprocessador: VERSAO_DO_PREPROCESSADOR,
@@ -170,6 +191,7 @@ export async function gerarLivro(e) {
     licencaDoTexto: e.licencaDoTexto,
     classificacao: e.classificacao,
     formato: { codec: 'opus', kbps: e.kbps, canais: 1 },
+    ...(e.elenco?.faixas.elenco ? { elenco: true, vozesDoElenco: e.elenco.faixas.personagens } : {}),
   }
   for (const [chave, dados] of arquivos) {
     const destino = path.join(e.saida, chave)
@@ -224,6 +246,46 @@ function livroDoCatalogo(id) {
   return livro
 }
 
+/**
+ * Faixas de timbre (tarefa 4.3): `--elenco <pasta elenco/<livro>> --portao <avaliacao.json>`. SÓ com o portão do gold
+ * set aprovado para o idioma do livro (`livroFicaComElenco`); sem ele, ou sem timbres suficientes na lista FECHADA do
+ * motor, o livro sai só com o narrador. Capítulo cujo arquivo não bate com o hash das frases fica com o narrador.
+ */
+async function carregarElencoDoLivro(argv, { motor, voz, idioma, capitulos }) {
+  const pasta = pegarOpcao(argv, 'elenco')
+  if (!pasta) return undefined
+  const portao = pegarOpcao(argv, 'portao')
+  if (!portao) throw new Error('--elenco exige --portao <avaliacao.json> (o gold set aprovado para o idioma do livro)')
+  const avaliacao = JSON.parse(readFileSync(portao, 'utf8'))
+  if (!livroFicaComElenco(avaliacao[idioma.slice(0, 2)])) {
+    console.warn(`elenco ignorado: o gold set de "${idioma}" não passou no portão; o livro sai só com o narrador`)
+    return undefined
+  }
+  const vozes = motor === 'supertonic' ? VOZES_SUPERTONIC : motor === 'pocket-tts' ? VOZES_POCKET_TTS : []
+  const porCapitulo = new Map()
+  const nomes = new Set()
+  for (const cap of capitulos) {
+    const arquivo = path.join(pasta, `${String(cap.nn).padStart(2, '0')}.json`)
+    if (!existsSync(arquivo)) continue
+    const arq = JSON.parse(readFileSync(arquivo, 'utf8'))
+    const textos = cap.frases.map((f) => f.texto)
+    if (arq.hashDasFrases !== (await hashDasFrases(textos))) {
+      console.warn(`  ! capítulo ${cap.nn}: o elenco é de outro texto (hash); fica com o narrador`)
+      continue
+    }
+    arq.personagens.forEach((n) => nomes.add(n))
+    porCapitulo.set(cap.nn, arq)
+  }
+  const faixas = faixasDeTimbre([...nomes], vozes, voz, idioma)
+  if (!porCapitulo.size) {
+    console.warn('elenco ignorado: nenhum capítulo tem elenco do texto atual; o livro sai só com o narrador')
+    return undefined
+  }
+  if (!faixas.elenco)
+    console.warn('elenco ignorado: o motor não tem timbres suficientes; o livro sai só com o narrador')
+  return { faixas, porCapitulo }
+}
+
 async function main() {
   const argv = process.argv.slice(2)
   const livroId = nomeSeguro(pegarOpcao(argv, 'livro'), '--livro')
@@ -246,6 +308,7 @@ async function main() {
     return { nn: k + 1, frases: todas.slice(0, teto), totalNoCapitulo: todas.length }
   })
 
+  const elenco = await carregarElencoDoLivro(argv, { motor, voz, idioma, capitulos })
   const base = criarSintetizador(argv, motor)
   let tempoDeSinteseS = 0
   const sintetizador = {
@@ -269,6 +332,7 @@ async function main() {
     saida,
     licencaDoTexto: livro.licenca ?? 'dominio-publico',
     classificacao: String(livro.classificacao ?? 'desconhecida'),
+    elenco,
   })
   const relogioS = (performance.now() - inicio) / 1000
   await base.fechar?.()

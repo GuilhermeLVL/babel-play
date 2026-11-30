@@ -11,7 +11,9 @@ import type { AbrirSqlite } from './sqlite';
  * sobre separador nem sobre qual coluna é qual.
  *
  * O FORMATO. Um `.apkg` é um ZIP com um SQLite dentro (`collection.anki2`) e um `media` com o
- * mapa de arquivos — `{}` no nosso caso, porque não exportamos mídia. O esquema usado aqui é o
+ * mapa de arquivos — `{}` quando nenhum cartão leva mídia (a imagem da cena e o clipe de áudio só vão se a pessoa
+ * marcou "Levar as imagens" / "Levar o áudio" na exportação: o chamador só preenche `imagem`/`clipe` nesse caso;
+ * openspec `cartao-com-captura-de-tela` 4.1 e `cartao-com-audio-do-trecho` 4.1). O esquema usado aqui é o
  * **11**, o legado: ele é lido por toda versão do Anki dos últimos dez anos, enquanto o esquema
  * novo só é entendido pelas recentes. Para exportar, compatibilidade vale mais que modernidade.
  *
@@ -32,6 +34,33 @@ export interface CartaoParaExportar {
   exemplo?: string;
   /** As etiquetas do usuário: viram as tags da nota do Anki (já normalizadas, sem espaço dentro de cada uma). */
   etiquetas?: string[];
+  /** A cena do cartão (quadro da tela). Só preencha se a pessoa marcou "Levar as imagens". Vira `<img>` no campo Frase. */
+  imagem?: MidiaDoCartao;
+  /** O clipe de áudio da fala. Só preencha se a pessoa marcou "Levar o áudio". Vira `[sound:]` no campo Frase. */
+  clipe?: MidiaDoCartao;
+}
+
+/** Um arquivo de mídia que viaja dentro do `.apkg`. A extensão é lida de uma lista fechada (`EXTENSOES_DE_MIDIA`). */
+export interface MidiaDoCartao {
+  bytes: Uint8Array;
+  /** `webp`, `jpg`, `png` (imagem) ou `ogg`, `wav` (áudio). */
+  extensao: string;
+}
+
+const EXTENSOES_DE_IMAGEM = new Set(['webp', 'jpg', 'png']);
+const EXTENSOES_DE_AUDIO = new Set(['ogg', 'wav']);
+/** Cada arquivo de mídia cabe nos tetos dos armazéns locais (cena 256 KB, clipe 512 KB); o `.apkg` inteiro, em 64 MB. */
+const MAX_MIDIA_BYTES = 512 * 1024;
+const MAX_MIDIA_TOTAL = 64 * 1024 * 1024;
+
+/** Extensão da mídia a partir do tipo MIME do Blob guardado (`image/webp` -> `webp`). `null` = tipo que não exportamos. */
+export function extensaoDaMidia(tipo: string, natureza: 'imagem' | 'audio'): string | null {
+  const t = tipo.toLowerCase().split(';')[0].trim();
+  const mapa: Record<string, string> =
+    natureza === 'imagem'
+      ? { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' }
+      : { 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/wave': 'wav' };
+  return mapa[t] ?? null;
 }
 
 /**
@@ -190,6 +219,11 @@ function validar(cartoes: CartaoParaExportar[], nome: string): void {
     for (const campo of [c.frente, c.verso, c.exemplo ?? '']) {
       if (campo.length > MAX_CAMPO) throw new Error('cada campo do cartão pode ter no máximo 2.000 caracteres');
     }
+    if (c.imagem && !EXTENSOES_DE_IMAGEM.has(c.imagem.extensao)) throw new Error('tipo de imagem não suportado');
+    if (c.clipe && !EXTENSOES_DE_AUDIO.has(c.clipe.extensao)) throw new Error('tipo de áudio não suportado');
+    for (const m of [c.imagem, c.clipe]) {
+      if (m && m.bytes.length > MAX_MIDIA_BYTES) throw new Error('um arquivo de mídia passou do tamanho máximo');
+    }
   }
 }
 
@@ -259,9 +293,27 @@ export async function montarApkg(
 
     // Ids precisam ser únicos e crescentes: o Anki usa o id da nota como carimbo de tempo.
     let id = agora;
+    /** Arquivos de mídia do zip: o nome interno é o número (`0`, `1`...); o mapa `media` traz o nome que o campo cita. */
+    const arquivos: Record<string, Uint8Array> = {};
+    const mapaDeMidia: Record<string, string> = {};
+    let totalDeMidia = 0;
+    const anexar = (m: MidiaDoCartao, nome: string): string => {
+      totalDeMidia += m.bytes.length;
+      if (totalDeMidia > MAX_MIDIA_TOTAL) throw new Error('a mídia dos cartões passou do tamanho máximo do arquivo');
+      const n = String(Object.keys(mapaDeMidia).length);
+      mapaDeMidia[n] = nome;
+      arquivos[n] = m.bytes;
+      return nome;
+    };
     for (const [i, c] of cartoes.entries()) {
       const idNota = id++;
-      const campos = [c.frente, c.verso, c.exemplo ?? ''].map(escaparHtml).join(SEP);
+      // Os nomes são nossos (índice + extensão da lista fechada): entram no campo SEM escape de propósito, já que são a marcação.
+      const marcas = [
+        c.imagem ? `<img src="${anexar(c.imagem, `frasy-cena-${i}.${c.imagem.extensao}`)}">` : '',
+        c.clipe ? `[sound:${anexar(c.clipe, `frasy-clipe-${i}.${c.clipe.extensao}`)}]` : '',
+      ].filter(Boolean);
+      const frase = [escaparHtml(c.exemplo ?? ''), ...marcas].filter(Boolean).join('<br>');
+      const campos = [escaparHtml(c.frente), escaparHtml(c.verso), frase].join(SEP);
       db.run('INSERT INTO notes VALUES (?,?,?,?,-1,?,?,?,?,0,?)', [
         idNota,
         crypto.randomUUID().slice(0, 10),
@@ -284,8 +336,8 @@ export async function montarApkg(
       ]);
     }
 
-    // sem mídia — o mapa vazio é obrigatório mesmo assim
-    return zipSync({ 'collection.anki2': db.export(), media: strToU8('{}') });
+    // o mapa `media` é obrigatório mesmo vazio (`{}`: nenhum cartão levou mídia)
+    return zipSync({ 'collection.anki2': db.export(), media: strToU8(JSON.stringify(mapaDeMidia)), ...arquivos });
   } finally {
     db.close();
   }

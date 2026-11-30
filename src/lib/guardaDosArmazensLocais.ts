@@ -44,6 +44,18 @@ export async function destruirTodosOsArmazensDaConta(): Promise<void> {
 
 let desfazer: Array<() => void> = [];
 
+/** Limpezas disparadas pela guarda e ainda em curso (a guarda não espera por elas: `void`). Só o teste as aguarda. */
+const emCurso = new Set<Promise<void>>();
+const rastrear = (p: Promise<void>): void => {
+  const t = p.finally(() => emCurso.delete(t));
+  emCurso.add(t);
+};
+
+/** SÓ TESTE: resolve quando nenhuma limpeza da guarda está em curso. Troca o `setTimeout(40)` que adivinhava o prazo. */
+export async function _aguardarGuarda(): Promise<void> {
+  while (emCurso.size) await Promise.all([...emCurso]);
+}
+
 /**
  * Registra cedo (idempotente) o que apaga os armazéns quando a identidade ou a conta muda. Não abre nenhum banco.
  * Chamada em `main.tsx`; também é chamada pelos armazéns ao serem criados (rede de segurança).
@@ -51,20 +63,20 @@ let desfazer: Array<() => void> = [];
 export function iniciarGuardaDosArmazensLocais(): void {
   if (desfazer.length || typeof window === 'undefined') return;
   /* Na partida: o que ficou de outro dono (recarga com outra conta) sai já, sem esperar o primeiro uso. */
-  void purgarTodosOsArmazensDeOutros();
+  rastrear(purgarTodosOsArmazensDeOutros());
   /* Conta -> sem conta (sair) e qualquer troca de estado depois de carregado. */
   desfazer.push(
     aoMudarIdentidade((depois, antes) => {
       if (antes !== 'carregando' && antes !== depois)
-        void apagarTodosOsArmazensDaConta({ preservarVisitante: antes === 'anonimo' && depois === 'conta' });
-      else void purgarTodosOsArmazensDeOutros();
+        rastrear(apagarTodosOsArmazensDaConta({ preservarVisitante: antes === 'anonimo' && depois === 'conta' }));
+      else rastrear(purgarTodosOsArmazensDeOutros());
     }),
   );
   /* Conta -> conta, sair, e a primeira conta conhecida depois de uma recarga (aí só sai o que não é dela). */
   desfazer.push(
     aoMudarDono((_depois, antes) => {
-      if (antes !== null) void apagarTodosOsArmazensDaConta();
-      else void purgarTodosOsArmazensDeOutros();
+      if (antes !== null) rastrear(apagarTodosOsArmazensDaConta());
+      else rastrear(purgarTodosOsArmazensDeOutros());
     }),
   );
 }

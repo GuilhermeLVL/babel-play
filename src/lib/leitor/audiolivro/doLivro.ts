@@ -4,8 +4,9 @@
  * manifesto. Sem faixa tocável (Safari sem Opus e sem AAC), `null`: a voz do aparelho lê.
  */
 import { chaveDoCapitulo } from '../../../core/leitura/audiolivro';
+import { vozDoElenco } from '../../../core/leitura/elencoDoLivro';
 import type { AudioDoCatalogo } from '../../../core/livros/tipos';
-import { FLAG_AUDIOLIVROS } from '../../../core/planos';
+import { FLAG_AUDIOLIVROS, FLAG_AUDIOLIVROS_ELENCO } from '../../../core/planos';
 import { flagLigada } from '../../flagsCache';
 import type { AudioGravadoDoLivro } from '../narrador';
 import { urlParaTocar } from './capituloOffline';
@@ -19,7 +20,13 @@ export async function abrirAudiolivro(
 ): Promise<AudioGravadoDoLivro | null> {
   const base = urlDoAudio();
   if (!base) return null;
-  const carregado = await carregarManifesto(idDoCatalogo, audio.voz, { base });
+  /* COM `audiolivros_elenco` ligada, a versão com vozes por personagem (`<voz>-elenco`) vem antes; sem ela (ou com falha), o
+     narrador único de sempre. Desligada a flag, nem se pergunta pela versão com elenco. */
+  const comElenco = flagLigada(FLAG_AUDIOLIVROS_ELENCO)
+    ? await carregarManifesto(idDoCatalogo, vozDoElenco(audio.voz), { base })
+    : null;
+  const carregado =
+    comElenco?.manifesto.elenco === true ? comElenco : await carregarManifesto(idDoCatalogo, audio.voz, { base });
   if (!carregado) return null;
   const { manifesto, versao } = carregado;
   const tocar = document.createElement('audio');

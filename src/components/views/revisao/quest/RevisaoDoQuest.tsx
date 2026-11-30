@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from 'react';
 
+import { useRevisaoEmCurso } from '../../../../lib/anuncios/pausas';
 import { t, tp } from '../../../../lib/i18n';
 import {
   andarBarra,
@@ -54,7 +55,7 @@ import type { CenaDoCartao } from '../../../../lib/revisao/cena';
 import type { VocabCard } from '../../../../types';
 import FraseComLacuna from '../../../FraseComLacuna';
 import { Dialogo, fecharDialogoDe } from '../../../ui';
-import { Cena, Eq, FraseMarcada } from '../enxuta/pecas';
+import { Cena, Eq, FraseMarcada, OrigemDoDiario } from '../enxuta/pecas';
 
 /**
  * A REVISÃO NO META QUEST (maquete aprovada pelo dono em 01/10/2026, tela 8; segunda rodada: todos os
@@ -598,6 +599,8 @@ export function RodadaDoQuest({
   aoVoltar: () => void;
   children?: ReactNode;
 }) {
+  /* A sessão está na tela: nenhum anúncio até o fim dela (política de anúncios, `revisao_em_andamento`). */
+  useRevisaoEmCurso();
   const raiz = useRef<HTMLDivElement>(null);
   const saindo = useRef(false);
   const barraAntes = useRef((indice / Math.max(1, total)) * 100);
@@ -1053,6 +1056,7 @@ export function RodadaDoQuest({
                 {cena && <Cena cena={cena} aoAbrirSessao={aoAbrirSessao} cartaoId={cartao.id} />}
                 <div className="cx-resposta-texto">
                   <b>{cartao.translation || '—'}</b>
+                  <OrigemDoDiario etiquetas={cartao.etiquetas} />
                   {traducaoDaFrase && <p className="ct-trad-da-frase">“{traducaoDaFrase}”</p>}
                   {cartao.explanation && <p>{cartao.explanation}</p>}
                 </div>

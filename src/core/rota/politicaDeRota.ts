@@ -557,6 +557,13 @@ function escolhaDeHoje(p: PedidoDeRota, bloqueios: readonly MotivoDaRota[], nuve
 function escolhaDaPolitica(p: PedidoDeRota, bloqueios: readonly MotivoDaRota[], nuvem: DegrauDaRota): EscolhaDoStt {
   const q = p.estado.preferencia.qualidade;
   if (q !== 'auto') return escolhaDeHoje(p, bloqueios, nuvem); // a escolha explícita já vale hoje
+  /* RECONCILIAÇÃO COM O APARELHO PRIMEIRO (flag `stt_aparelho_primeiro`, decisão do dono de 24/10/2026) e o áudio
+     difícil: com o Parakeet pronto e a nuvem livre, vale a regra dele (motor local, nuvem de reserva, e a nuvem primeiro
+     só enquanto a histerese de `audioDificil.ts` estiver alta). A política valendo NÃO a contraria: ela só decide onde
+     essa regra não fala. Os parciais não ficam de fora: `decidirStt` já os mantém no aparelho (a nuvem por trechos só
+     devolve o trecho pronto). */
+  if (p.estado.aparelhoPrimeiro === true && p.aparelho.parakeet === true && !soIngles(p) && bloqueios.length === 0)
+    return escolhaDeHoje(p, bloqueios, nuvem);
   const ingles = soIngles(p);
   const bloqueio = bloqueios[0] ?? null;
   const tranca = perfilQueTranca(p.estado);
@@ -704,6 +711,19 @@ const MOTIVO_DO_DESCARTE_MT: Partial<Record<MotivoDaRotaMt, MotivoDaRota>> = {
  * FORA DAQUI, por não terem degrau na rota: o dicionário e a memória de tradução (não são motores de
  * IA) e o MyMemory (um terceiro chamado direto do navegador — `DegrauDaRota` não tem degrau para ele).
  */
+/**
+ * A tradução vai à nuvem PRIMEIRO? Hoje (política desligada), sempre que existe nuvem para ela. Na política valendo, só para
+ * quem tem a precisão por padrão (ou na nuvem do site); para o resto a nuvem é o último recurso da escada. É a regra que
+ * `decidirMt` e a captura (`traducaoDaFala`) compartilham: uma só fonte.
+ */
+export function traducaoNaNuvemPrimeiro(
+  politicaLigada: boolean,
+  precisaoPorPadrao: boolean,
+  nuvemDoSite = false,
+): boolean {
+  return nuvemDoSite || !politicaLigada || precisaoPorPadrao;
+}
+
 function decidirMt(p: PedidoDeRota): DecisaoDeRota {
   const e = p.estado;
   const parcial = p.tarefa === 'mt-parcial';
@@ -712,7 +732,7 @@ function decidirMt(p: PedidoDeRota): DecisaoDeRota {
   const bloqueios = bloqueiosDaNuvem(p, p.plano.traducaoNaNuvem, null, true);
   /* Hoje quem tem a tradução na nuvem a recebe PRIMEIRO (`nuvemPrimeiro` e `falada` no gateway). Na
      política nova, só quem tem a precisão por padrão; para o resto ela é o último recurso. */
-  const primeiro = site || !ligada || p.plano.precisaoPorPadrao;
+  const primeiro = traducaoNaNuvemPrimeiro(ligada, p.plano.precisaoPorPadrao, site);
   const escada = routeMt({
     texto: 'texto', // a política decide a rota, não o trecho: os atalhos por texto ficam com quem traduz
     ehToqueEmPalavra: false,

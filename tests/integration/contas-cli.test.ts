@@ -179,6 +179,46 @@ describe('conta plano', () => {
   })
 })
 
+describe('conta plano: a versão da matriz fica gravada na concessão', () => {
+  const matrizDe = async (id: string) => (await subscriptionsRepo.getActive(asUserId(id)))!.matrizDoPlano
+  afterAll(async () => {
+    // Não vaza plano para os outros testes do arquivo.
+    await rodar(['plano', ANA, 'free'])
+    await rodar(['plano', BIA, 'free'])
+  })
+
+  it('sem versão dita, vale a da conta que recebe (v5 desligada = atual) e vai para matriz_do_plano', async () => {
+    const r = await rodar(['plano', ANA, 'premium'])
+    expect(r.codigo).toBe(0)
+    expect(r.out).toMatch(/matriz atual/)
+    expect(await matrizDe(ANA)).toBe('atual')
+  })
+
+  it('a versão dita pelo operador vence', async () => {
+    const r = await rodar(['plano', ANA, 'plus', 'v5'])
+    expect(r.codigo).toBe(0)
+    expect(await matrizDe(ANA)).toBe('v5')
+  })
+
+  it('com venda_planos_v5 ligada para a conta, a concessão sem versão sai v5; a flag de depois não a muda', async () => {
+    const flags = await h.load<typeof import('../../server/lib/flags')>('../../server/lib/flags')
+    await flags.definirFlag('venda_planos_v5', { habilitada: true }, 'teste')
+    try {
+      expect((await rodar(['plano', BIA, 'essencial'])).codigo).toBe(0)
+      expect(await matrizDe(BIA)).toBe('v5')
+    } finally {
+      await flags.definirFlag('venda_planos_v5', { habilitada: false }, 'teste')
+    }
+    expect(await matrizDe(BIA)).toBe('v5')
+  })
+
+  it('versão inválida sai com 2 e nada é concedido', async () => {
+    const antes = await subscriptionsRepo.getActive(asUserId(BIA))
+    expect((await rodar(['plano', BIA, 'plus', 'v9'])).codigo).toBe(2)
+    expect(await subscriptionsRepo.getActive(asUserId(BIA))).toEqual(antes)
+  })
+})
+
 describe('conta listar', () => {
   it('mostra id, papel, status e plano — e nenhum e-mail', async () => {
     await usersRepo.setRole(asUserId(ANA), 'admin')

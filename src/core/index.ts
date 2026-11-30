@@ -38,6 +38,7 @@ export * from './learning/sobreposicao';
 export * from './learning/text-stats';
 export * from './loja';
 export * from './maestria';
+export * from './minigames/agendaDoJogo';
 export * from './minigames/autoDificuldade';
 export * from './minigames/bingo';
 export * from './minigames/desbloqueio';

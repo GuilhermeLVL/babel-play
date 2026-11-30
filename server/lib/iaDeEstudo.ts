@@ -27,6 +27,7 @@
 import { AMOSTRA_DE_IA, type PlanoEfetivo, quotasQueNaoMudam } from '../../src/core/planos'
 import { usageCountersRepo } from '../db/repositories/usageCounters'
 import { asUserId, type UserId } from './authContext'
+import { contaDoPool } from './entitlements'
 import { log } from './logger'
 import {
   CHAVE_DO_POOL_DA_AMOSTRA,
@@ -74,6 +75,8 @@ export interface ReservaDeEstudo {
   metrica: string | null
   janela: string | null
   janelaDoPool: string | null
+  /** De QUEM é o contador do mês reservado: o responsável, para o menor que herda a Família (o pool); ausente = a própria conta. */
+  conta?: UserId
 }
 
 export type ResultadoDaReservaDeEstudo = ReservaDeEstudo | { ok: false; motivo: MotivoSemEstudo }
@@ -138,10 +141,10 @@ export async function reservarUsoDeEstudo(
       return { ok: true, origem: 'plano', restanteNaAmostra: null, metrica: null, janela: null, janelaDoPool: null }
     if (!(teto > 0)) return { ok: false, motivo: 'sem_plano' }
     const metrica = METRICA_DO_MES[tipo]
-    const janela = await janelaDaCota(userId)
-    if (!(await usageCountersRepo.reserve(userId, metrica, janela, teto, 1)))
-      return { ok: false, motivo: 'cota_do_mes' }
-    return { ok: true, origem: 'plano', restanteNaAmostra: null, metrica, janela, janelaDoPool: null }
+    const conta = await contaDoPool(userId)
+    const janela = await janelaDaCota(conta)
+    if (!(await usageCountersRepo.reserve(conta, metrica, janela, teto, 1))) return { ok: false, motivo: 'cota_do_mes' }
+    return { ok: true, origem: 'plano', restanteNaAmostra: null, metrica, janela, janelaDoPool: null, conta }
   } catch (err) {
     log('error', { event: 'ia_de_estudo_contador_falhou', error: String((err as Error)?.message ?? err).slice(0, 120) })
     throw new ContadorIndisponivel(err)
@@ -164,8 +167,9 @@ export async function reservarEscrita(
   if (teto === null)
     return { ok: true, origem: 'plano', restanteNaAmostra: null, metrica: null, janela: null, janelaDoPool: null }
   try {
-    const janela = await janelaDaCota(userId)
-    if (!(await usageCountersRepo.reserve(userId, METRIC_ESCRITAS_MES, janela, teto, 1)))
+    const conta = await contaDoPool(userId)
+    const janela = await janelaDaCota(conta)
+    if (!(await usageCountersRepo.reserve(conta, METRIC_ESCRITAS_MES, janela, teto, 1)))
       return { ok: false, motivo: 'cota_do_mes' }
     return {
       ok: true,
@@ -174,6 +178,7 @@ export async function reservarEscrita(
       metrica: METRIC_ESCRITAS_MES,
       janela,
       janelaDoPool: null,
+      conta,
     }
   } catch (err) {
     log('error', { event: 'escrita_contador_falhou', error: String((err as Error)?.message ?? err).slice(0, 120) })
@@ -188,7 +193,7 @@ export async function reservarEscrita(
 export async function estornarUsoDeEstudo(userId: UserId, reserva: ReservaDeEstudo): Promise<void> {
   if (!reserva.metrica || !reserva.janela) return
   try {
-    await usageCountersRepo.refund(userId, reserva.metrica, reserva.janela, 1)
+    await usageCountersRepo.refund(reserva.conta ?? userId, reserva.metrica, reserva.janela, 1)
     if (reserva.janelaDoPool) await usageCountersRepo.refund(POOL, METRIC_AMOSTRA_POOL_DIA, reserva.janelaDoPool, 1)
   } catch (err) {
     log('warn', { event: 'ia_de_estudo_estorno_falhou', error: String((err as Error)?.message ?? err).slice(0, 120) })

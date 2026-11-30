@@ -9,6 +9,7 @@ import { sessionsRepo } from '../db/repositories/sessions'
 import { utterancesRepo } from '../db/repositories/utterances'
 import { armazenamentoDoAmbiente } from '../lib/armazenamento'
 import { aliviarListagem, aliviarMeta, lerCapaEmbutida } from '../lib/capaDeSessao'
+import { apagarClipesDaSessao } from '../lib/clipeDoCartao'
 import {
   CorpoGrandeDemais,
   CorpoInterrompido,
@@ -782,6 +783,16 @@ sessionsRouter.delete('/:id', async (req, res) => {
       } catch (err) {
         audioErro = String((err as Error)?.message || err).slice(0, 160)
       }
+    }
+  }
+  /* Os clipes de áudio da CONTA dos cartões nascidos desta sessão saem com ela (openspec `cartao-com-audio-do-trecho` 3.2): é a voz
+     que a pessoa pediu para apagar. Sem clipe na conta (o padrão), a consulta volta vazia e nada acontece. */
+  if (session) {
+    try {
+      const falhas = await apagarClipesDaSessao(armazenamentoDeMidia(), req.userId, p.id)
+      if (falhas) audioErro ??= `${falhas} clipe(s) de cartão não puderam ser apagados`
+    } catch (err) {
+      audioErro ??= String((err as Error)?.message || err).slice(0, 160)
     }
   }
   await sessionsRepo.remove(req.userId, p.id)

@@ -36,6 +36,15 @@
  *  - O ESPAÇO `minutos-20` (premiado, +20 min de Ao vivo no aparelho) só existe com a flag `premiado_minutos` (logo
  *    depois da regra 5, `flag_desligada`).
  *
+ * REGRAS DE PAUSA (decisões assumidas de 29/11/2026, `docs/backlog/decisoes-assumidas-2026-11-29.md`; reversíveis pela
+ * flag-mestre `anuncios` e por `REGRAS_DE_PAUSA_DOS_ANUNCIOS` abaixo):
+ *  - REVISÃO EM CURSO ocupa a tela como a rodada, a captura e o intérprete (`revisao_em_andamento`, junto da regra 7).
+ *  - PAUSA NATURAL (depois da 9, antes do teto): o anúncio COMUM (nativo ou intersticial) só aparece num fim de rodada,
+ *    no fim da revisão ou na volta ao Início (`fora_de_pausa`). Quem monta o espaço diz em que pausa está (`pedido.pausa`); sem
+ *    isso, nega. O premiado é escolha da pessoa e não precisa de pausa (as regras de tela ocupada valem para ele).
+ *  - INTERVALO entre comuns: 10 min desde o último comum mostrado, em qualquer tela (`intervalo_entre_comuns`).
+ *  - Personalização: não existe consentimento próprio para ela; o anúncio é sempre não personalizado (ver o tratamento abaixo).
+ *
  * O CONSENTIMENTO DO MENOR (LGPD art. 14): é a mesma folha de todo mundo (`ConsentimentoDeAnuncios`), e o "sim"
  * vale só para VER anúncio — nunca para personalizar: a página de anúncios pede a TODOS anúncios não
  * personalizados, com processamento restrito, e acrescenta o tratamento de idade (abaixo de 13 ou idade
@@ -105,11 +114,27 @@ export const IDADE_MINIMA_DA_CONTA_MS = 3 * 24 * 60 * 60_000;
 /** Distância mínima entre dois intersticiais. */
 export const INTERVALO_DO_INTERSTICIAL_MS = 5 * 60_000;
 
+/** Os momentos em que o anúncio comum pode aparecer: o espaço, ao ser montado, diz em qual está. */
+export const PAUSAS_NATURAIS = ['fim_de_rodada', 'fim_da_revisao', 'volta_ao_inicio'] as const;
+export type PausaNatural = (typeof PAUSAS_NATURAIS)[number];
+
+/**
+ * As regras de pausa das decisões de 29/11/2026. Desligar uma delas aqui devolve o comportamento anterior; o interruptor de
+ * produção continua sendo a flag `anuncios` (desligada).
+ */
+export const REGRAS_DE_PAUSA_DOS_ANUNCIOS = {
+  soEmPausas: true,
+  /** Entre dois anúncios comuns, em qualquer tela. */
+  intervaloEntreComunsMs: 10 * 60_000,
+} as const;
+
 /** O que a tela está fazendo. Qualquer um destes ocupa a tela. */
 export interface TelaDoAnuncio {
   capturaAtiva: boolean;
   interpreteAberto: boolean;
   rodadaEmAndamento: boolean;
+  /** Uma sessão de revisão em curso (as cartas na tela). Ausente = não. */
+  revisaoEmAndamento?: boolean;
 }
 
 export interface PedidoDeAnuncio {
@@ -143,6 +168,10 @@ export interface PedidoDeAnuncio {
   comunsHoje?: number;
   /** A flag `premiado_minutos`, como o servidor a avaliou. Ausente = desligada. */
   flagPremiadoMinutosLigada?: boolean;
+  /** Em que pausa natural o espaço está sendo montado. Ausente ou `null` = em nenhuma (o comum nega). */
+  pausa?: PausaNatural | string | null;
+  /** Quando o último anúncio COMUM foi mostrado a esta conta neste aparelho (ms), ou `null`. */
+  ultimoComumEm?: number | null;
 }
 
 export type MotivoDoAnuncio =
@@ -160,9 +189,12 @@ export type MotivoDoAnuncio =
   | 'captura_ativa'
   | 'interprete_aberto'
   | 'rodada_em_andamento'
+  | 'revisao_em_andamento'
   | 'conta_nova'
   | 'sem_consentimento'
   | 'teto_de_comuns'
+  | 'fora_de_pausa'
+  | 'intervalo_entre_comuns'
   | 'intersticial_recente';
 
 export interface DecisaoDeAnuncio {
@@ -206,6 +238,7 @@ export function podeMostrar(p: PedidoDeAnuncio): DecisaoDeAnuncio {
   if (p.tela.capturaAtiva) return nega('captura_ativa');
   if (p.tela.interpreteAberto) return nega('interprete_aberto');
   if (p.tela.rodadaEmAndamento) return nega('rodada_em_andamento');
+  if (p.tela.revisaoEmAndamento) return nega('revisao_em_andamento');
 
   // 8. A idade da conta. Data no futuro (relógio errado) dá idade negativa, e nega.
   if (p.contaCriadaEm === null || p.agora - p.contaCriadaEm < IDADE_MINIMA_DA_CONTA_MS) return nega('conta_nova');
@@ -215,6 +248,14 @@ export function podeMostrar(p: PedidoDeAnuncio): DecisaoDeAnuncio {
 
   // 9b. O teto de comuns do dia (o premiado tem os tetos do servidor).
   if (p.formato !== 'premiado' && (p.comunsHoje ?? 0) >= LIMITE_DE_COMUNS_POR_DIA) return nega('teto_de_comuns');
+
+  // 9c. Só em pausa natural, e com 10 min entre dois comuns (o premiado é escolha: fora destas duas).
+  if (p.formato !== 'premiado') {
+    if (REGRAS_DE_PAUSA_DOS_ANUNCIOS.soEmPausas && !(PAUSAS_NATURAIS as readonly unknown[]).includes(p.pausa))
+      return nega('fora_de_pausa');
+    if (p.ultimoComumEm != null && p.agora - p.ultimoComumEm < REGRAS_DE_PAUSA_DOS_ANUNCIOS.intervaloEntreComunsMs)
+      return nega('intervalo_entre_comuns');
+  }
 
   // 10. O intervalo do intersticial.
   if (

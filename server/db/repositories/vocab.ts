@@ -20,6 +20,7 @@ import {
 import { avaliarCartao, foraDoBulkAdd, type MotivoDescarte } from '../../../src/core/learning/quality'
 import { ERROS_DE_DIFICIL } from '../../../src/core/learning/resumoDosCartoes'
 import { type Grade, makeFsrs5, metaDeRetencao, type SchedulingState } from '../../../src/core/learning/scheduler'
+import { MAX_BARALHOS_PESSOAIS, normalizarNomeDeBaralho } from '../../../src/core/palavras/baralhosPessoais'
 import type { EstadoDoCartao } from '../../../src/core/palavras/estados'
 import { type AcaoEmLote, etiquetasDepoisDoLote, idsDoLote } from '../../../src/core/palavras/lote'
 import { chaveDedup as chaveDedupDoNucleo } from '../../../src/core/texto/palavra'
@@ -275,6 +276,9 @@ const COLUNAS_DO_CARTAO = {
   nota: vocabCards.nota,
   /* As etiquetas do usuário (migração PG 0028): vão com o baralho, como a nota. */
   etiquetas: vocabCards.etiquetas,
+  /* A bandeira e o baralho pessoal (migração PG 0073): marcas da pessoa, sem efeito na agenda. */
+  bandeira: vocabCards.bandeira,
+  baralhoPessoal: vocabCards.baralhoPessoal,
 }
 
 /**
@@ -1481,6 +1485,149 @@ export const vocabRepo = {
   },
 
   /**
+   * O CLIPE DE ÁUDIO NA CONTA (openspec `cartao-com-audio-do-trecho` 3.1). Tudo com posse por `user_id`; cartão alheio ou removido
+   * devolve `undefined` (a rota responde 404 igual nos dois casos, para não confirmar que o id existe).
+   */
+  async clipeDoCartao(
+    userId: UserId,
+    id: string,
+    opcoes: { ex?: ExecutorDb; travar?: boolean } = {},
+  ): Promise<
+    | { id: string; chave: string | null; durMs: number | null; bytes: number | null; reservado: number | null }
+    | undefined
+  > {
+    const consulta = (opcoes.ex ?? db)
+      .select({
+        id: vocabCards.id,
+        chave: vocabCards.audioChave,
+        durMs: vocabCards.audioDurMs,
+        bytes: vocabCards.audioBytes,
+        reservado: vocabCards.audioReservado,
+      })
+      .from(vocabCards)
+      .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), isNull(vocabCards.deletedAt)))
+      .limit(1)
+    /* `travar` = SELECT ... FOR UPDATE: só faz sentido dentro de `emTransacao` (a troca do clipe serializa por cartão). */
+    const r = opcoes.travar ? await consulta.for('update') : await consulta
+    return r[0]
+  },
+
+  /**
+   * Grava (ou troca) o clipe do cartão. `false` = o cartão não é desta pessoa, foi removido ou, com `esperado`, a linha já não aponta
+   * para o clipe que a reserva leu (COMPARE-AND-SWAP: uma troca concorrente não é sobrescrita com a conta errada).
+   */
+  async gravarClipe(
+    userId: UserId,
+    id: string,
+    clipe: { chave: string; durMs: number; bytes: number; reservado: number },
+    opcoes: {
+      ex?: ExecutorDb
+      esperado?: { chave: string | null; bytes: number | null; reservado?: number | null }
+    } = {},
+  ): Promise<boolean> {
+    const esperado = opcoes.esperado
+    const r = await (opcoes.ex ?? db)
+      .update(vocabCards)
+      .set({
+        audioChave: clipe.chave,
+        audioDurMs: clipe.durMs,
+        audioBytes: clipe.bytes,
+        audioReservado: clipe.reservado,
+        updatedAt: Date.now(),
+      })
+      .where(
+        and(
+          eq(vocabCards.id, id),
+          eq(vocabCards.userId, userId),
+          isNull(vocabCards.deletedAt),
+          esperado
+            ? sql`${vocabCards.audioChave} IS NOT DISTINCT FROM ${esperado.chave} AND ${vocabCards.audioBytes} IS NOT DISTINCT FROM ${esperado.bytes} AND ${vocabCards.audioReservado} IS NOT DISTINCT FROM ${esperado.reservado ?? null}`
+            : undefined,
+        ),
+      )
+      .returning({ id: vocabCards.id })
+    return r.length > 0
+  },
+
+  /**
+   * O clipe gravado no cartão, VIVO OU REMOVIDO (soft delete): o objeto no armazenamento é dado do titular e sai junto com o cartão,
+   * então a exclusão precisa achá-lo mesmo depois de o cartão sumir da lista. `travar` = FOR UPDATE (dentro de `emTransacao`).
+   */
+  async clipeGravado(
+    userId: UserId,
+    id: string,
+    opcoes: { ex?: ExecutorDb; travar?: boolean } = {},
+  ): Promise<{ chave: string; bytes: number; reservado: number } | undefined> {
+    const consulta = (opcoes.ex ?? db)
+      .select({ chave: vocabCards.audioChave, bytes: vocabCards.audioBytes, reservado: vocabCards.audioReservado })
+      .from(vocabCards)
+      .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), sql`${vocabCards.audioChave} IS NOT NULL`))
+      .limit(1)
+    const r = opcoes.travar ? await consulta.for('update') : await consulta
+    return r[0]?.chave ? { chave: r[0].chave, bytes: r[0].bytes ?? 0, reservado: r[0].reservado ?? 0 } : undefined
+  },
+
+  /**
+   * Tira o clipe do registro do cartão, SÓ se ele ainda aponta para `chave` (uma troca concorrente não é desfeita). `true` = foi ESTA
+   * chamada que limpou a linha: só ela devolve a cota (duas exclusões simultâneas não liberam duas vezes).
+   */
+  async limparClipe(userId: UserId, id: string, chave: string, ex: ExecutorDb = db): Promise<boolean> {
+    const r = await ex
+      .update(vocabCards)
+      .set({ audioChave: null, audioDurMs: null, audioBytes: null, audioReservado: null, updatedAt: Date.now() })
+      .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), eq(vocabCards.audioChave, chave)))
+      .returning({ id: vocabCards.id })
+    return r.length > 0
+  },
+
+  /** A soma dos bytes reservados pelos clipes da conta (para o teto de clipes por conta). Inclui os de cartão removido ainda não apagado. */
+  async bytesDeClipes(userId: UserId, ex: ExecutorDb = db): Promise<number> {
+    const r = await ex
+      .select({ total: sql<number>`coalesce(sum(${vocabCards.audioBytes}), 0)::bigint` })
+      .from(vocabCards)
+      .where(and(eq(vocabCards.userId, userId), sql`${vocabCards.audioChave} IS NOT NULL`))
+    return Number(r[0]?.total ?? 0)
+  },
+
+  /** Os cartões com clipe de uma sessão (a sessão de origem): o que sai junto quando ela é excluída. Inclui os já removidos. */
+  async cartoesComClipeDaSessao(userId: UserId, sessionId: string): Promise<string[]> {
+    const r = await db
+      .select({ id: vocabCards.id })
+      .from(vocabCards)
+      .where(
+        and(
+          eq(vocabCards.userId, userId),
+          eq(vocabCards.sessionId, sessionId),
+          sql`${vocabCards.audioChave} IS NOT NULL`,
+        ),
+      )
+    return r.map((x) => x.id)
+  },
+
+  /** Todos os clipes da conta (nome e bytes), com ou sem cartão removido: a exclusão da conta e a reconciliação da cota leem daqui. */
+  async clipesDaConta(userId: UserId): Promise<Array<{ id: string; chave: string; bytes: number }>> {
+    const r = await db
+      .select({ id: vocabCards.id, chave: vocabCards.audioChave, bytes: vocabCards.audioBytes })
+      .from(vocabCards)
+      .where(and(eq(vocabCards.userId, userId), sql`${vocabCards.audioChave} IS NOT NULL`))
+    return r.flatMap((x) => (x.chave ? [{ id: x.id, chave: x.chave, bytes: x.bytes ?? 0 }] : []))
+  },
+
+  /** A BANDEIRA do cartão (`PUT /api/vocab/:id/bandeira`): 1 a 7, ou `null` para tirar. Cartão alheio: `undefined` (404). */
+  async salvarBandeira(
+    userId: UserId,
+    id: string,
+    bandeira: number | null,
+  ): Promise<{ id: string; bandeira: number | null } | undefined> {
+    const r = await db
+      .update(vocabCards)
+      .set({ bandeira, updatedAt: Date.now() })
+      .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), isNull(vocabCards.deletedAt)))
+      .returning({ id: vocabCards.id, bandeira: vocabCards.bandeira })
+    return r[0]
+  },
+
+  /**
    * A AÇÃO EM LOTE (`POST /api/vocab/lote`, openspec `cartoes` 6.2b): suspender, retomar ou etiquetar até 50 cartões numa
    * transação. TUDO OU NADA e sem vazar: se algum id não é da conta (ou foi apagado), nada muda e o retorno é `null`, o mesmo
    * para "de outro usuário" e "não existe" (a rota responde 404). `'etiquetas'` devolve `null` na mesma posição quando alguma
@@ -1490,7 +1637,7 @@ export const vocabRepo = {
     userId: UserId,
     ids: string[],
     acao: AcaoEmLote,
-  ): Promise<{ alterados: number } | { erro: 'etiquetas' } | null> {
+  ): Promise<{ alterados: number } | { erro: 'etiquetas' | 'baralho' } | null> {
     const unicos = idsDoLote(ids)
     return emTransacao(async (tx) => {
       const donos = await tx
@@ -1513,6 +1660,26 @@ export const vocabRepo = {
             .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId)))
         }
         return { alterados: novas.size }
+      }
+      if (acao.acao === 'mover') {
+        const nome = acao.baralho == null ? null : normalizarNomeDeBaralho(acao.baralho)
+        if (acao.baralho != null && nome === null) return { erro: 'baralho' as const }
+        if (nome !== null) {
+          /* O teto de baralhos distintos: um nome novo só entra se ainda couber. A contagem e o UPDATE correm sob a trava da conta
+             (revisão de segurança da onda A): dois "mover" com nomes novos ao mesmo tempo liam a mesma contagem e passavam do teto. */
+          await travarUsuario(tx, userId)
+          const [{ n, existe }] = linhas<{ n: number; existe: boolean | null }>(
+            await tx.execute(sql`SELECT count(DISTINCT lower(baralho_pessoal))::int AS n,
+              bool_or(lower(baralho_pessoal) = lower(${nome})) AS existe
+            FROM vocab_cards WHERE user_id = ${userId} AND deleted_at IS NULL AND baralho_pessoal IS NOT NULL`),
+          )
+          if (!existe && Number(n) >= MAX_BARALHOS_PESSOAIS) return { erro: 'baralho' as const }
+        }
+        await tx
+          .update(vocabCards)
+          .set({ baralhoPessoal: nome, updatedAt: agora })
+          .where(and(inArray(vocabCards.id, unicos), eq(vocabCards.userId, userId)))
+        return { alterados: unicos.length }
       }
       await tx
         .update(vocabCards)

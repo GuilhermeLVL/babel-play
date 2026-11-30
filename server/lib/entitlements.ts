@@ -16,13 +16,16 @@ import {
   type EntitlementsDoPlano,
   lerVersaoDaMatriz,
   normalizarPlano,
+  PLANO_FAMILIA,
   type PlanoEfetivo,
   type VersaoDaMatriz,
 } from '../../src/core/planos'
+import { familiaRepo } from '../db/repositories/familia'
 import { type Subscription, subscriptionsRepo } from '../db/repositories/subscriptions'
 import { authRequired } from './auth'
 import type { UserId } from './authContext'
 import { ehConvidadoNoContexto, memoDoRequest } from './contextoDeConvidado'
+import { membroVigente } from './familiaTeto'
 import { log } from './logger'
 import { planoDoTesteGravado, testeAtivoDe } from './testePremium'
 
@@ -85,8 +88,95 @@ function matrizDaLinha(v: string | null | undefined): VersaoDaMatriz {
   return 'atual'
 }
 
-/** O plano EFETIVO do usuário, resolvido no servidor, com a origem do Premium de teste. */
+/**
+ * O PLANO DO MENOR DA FAMÍLIA (openspec `economia-de-uso`, D6/2.10): quem está no grupo de um responsável com o plano
+ * Família EM VIGOR e não tem plano pago nem teste PRÓPRIO herda o plano Família (na matriz do responsável), e o mês de nuvem,
+ * voz e tokens dele é UM SÓ, o do responsável (o pool: `contaDoPool`). Devolve o responsável e a versão da matriz dele, ou
+ * `null`. A autoridade é a de sempre (`membroVigente`: ainda menor E vínculo aceito atual dele); plano do responsável
+ * cancelado, vencido ou em teste não herda nada. E a herança INTEIRA só vale com a flag `venda_familia` ligada PARA O RESPONSÁVEL
+ * (revisão de segurança da onda A, 29/11/2026): a linha de `familia_membros` sobrevive à flag desligada, e o plano Família dado à
+ * mão pelo operador também não abre herança sem ela. Falha ao ler a flag = não herda (o lado seguro: o menor fica no Grátis).
+ * Memorizada por requisição.
+ */
+export async function responsavelDoPool(
+  userId: UserId,
+): Promise<{ responsavel: UserId; matriz: VersaoDaMatriz } | null> {
+  if (!authRequired() || ehConvidadoNoContexto(userId)) return null
+  return poolDe(userId, null)
+}
+
+/** O pool de quem NÃO tem plano próprio; `proprio` já resolvido evita reler `subscriptions` (uma leitura por pergunta). */
+async function poolDe(
+  userId: UserId,
+  proprioJaLido: PlanoResolvido | null,
+): Promise<{ responsavel: UserId; matriz: VersaoDaMatriz } | null> {
+  return memoDoRequest(userId, 'pool_da_familia', async () => {
+    const proprio = proprioJaLido ?? (await resolverPlanoProprio(userId))
+    if (proprio.plano !== 'free') return null
+    const linha = await membroVigente(await familiaRepo.doMembro(userId))
+    if (!linha) return null
+    const responsavel = linha.userId as UserId
+    if (responsavel === userId) return null
+    const dele = await resolverPlanoProprio(responsavel)
+    if (dele.plano !== PLANO_FAMILIA || dele.teste !== null) return null
+    if (!(await vendaDaFamiliaLigadaPara(responsavel))) return null
+    return { responsavel, matriz: dele.matriz }
+  })
+}
+
+/**
+ * QUEM AVALIA a flag `venda_familia` para uma conta. `flags.ts` importa ESTE módulo (o plano do contexto da flag), então a
+ * avaliação chega por registro, feito pelo próprio `flags.ts` ao ser carregado (`registrarVendaDaFamilia`), e não por import
+ * (seria um ciclo). Sem registro, ninguém herda: o padrão é o lado seguro.
+ */
+let avaliarVendaDaFamilia: (userId: UserId) => Promise<boolean> = async () => false
+
+/** Registra quem avalia `venda_familia` para uma conta (modo estrito, a falha SOBE). Só `flags.ts` chama. */
+export function registrarVendaDaFamilia(avaliar: (userId: UserId) => Promise<boolean>): void {
+  avaliarVendaDaFamilia = avaliar
+}
+
+/** A flag `venda_familia` avaliada para a conta do RESPONSÁVEL (não a do request), no modo estrito; erro = desligada. */
+async function vendaDaFamiliaLigadaPara(responsavel: UserId): Promise<boolean> {
+  try {
+    return await avaliarVendaDaFamilia(responsavel)
+  } catch (err) {
+    log('warn', { event: 'familia_flag_indisponivel', error: String((err as Error)?.message ?? err).slice(0, 120) })
+    return false
+  }
+}
+
+/**
+ * AS CONTAS DO POOL de `dono`: ele e os menores do grupo que herdam o plano dele AGORA (`responsavelDoPool` igual a ele). Para
+ * o que é ESTOQUE da conta (o armazenamento), que não cabe num contador só do responsável: cada conta guarda o próprio contador
+ * e o teto vale para a soma. Fora do pool, só a própria conta.
+ */
+export async function contasDoPool(dono: UserId): Promise<UserId[]> {
+  if (!authRequired() || ehConvidadoNoContexto(dono)) return [dono]
+  const membros = await familiaRepo.membros(dono)
+  const herdeiros: UserId[] = []
+  for (const m of membros) {
+    const menor = m.membroUserId as UserId
+    if (menor !== dono && (await responsavelDoPool(menor))?.responsavel === dono) herdeiros.push(menor)
+  }
+  return [dono, ...herdeiros]
+}
+
+/** De quem é o contador MENSAL desta conta: o do responsável (o pool da Família) ou o dela mesma. */
+export async function contaDoPool(userId: UserId): Promise<UserId> {
+  return (await responsavelDoPool(userId))?.responsavel ?? userId
+}
+
+/** O plano EFETIVO do usuário, resolvido no servidor, com a origem do Premium de teste (e o plano herdado da Família). */
 export async function resolverPlano(userId: UserId): Promise<PlanoResolvido> {
+  const proprio = await resolverPlanoProprio(userId)
+  if (proprio.plano !== 'free') return proprio
+  const pool = !authRequired() || ehConvidadoNoContexto(userId) ? null : await poolDe(userId, proprio)
+  return pool ? { plano: PLANO_FAMILIA, teste: null, matriz: pool.matriz } : proprio
+}
+
+/** O plano que a PRÓPRIA conta concede (assinatura, teste ou grátis), sem a herança da Família. */
+async function resolverPlanoProprio(userId: UserId): Promise<PlanoResolvido> {
   // 0) Self-host/local (AUTH_REQUIRED desligada): a IA gerenciada usa a chave do PRÓPRIO usuário
   //    (o GROQ_API_KEY do .env dele) — não há custo nosso, nada a gatear. Sempre 'selfhost'.
   if (!authRequired()) return { plano: 'selfhost', teste: null, matriz: 'atual' }

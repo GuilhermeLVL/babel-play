@@ -18,6 +18,7 @@
 import { type PlanoEfetivo, quotasQueNaoMudam } from '../../src/core/planos'
 import { usageCountersRepo } from '../db/repositories/usageCounters'
 import type { UserId } from './authContext'
+import { contaDoPool } from './entitlements'
 import { log } from './logger'
 import {
   ContadorIndisponivel,
@@ -83,6 +84,8 @@ export interface ReservaDeTokensDoAssistente {
   /** `null` = sem teto (self-host): nada foi contado. */
   janela: string | null
   reservados: number
+  /** De QUEM é o contador do mês: o responsável, para o menor que herda a Família (o pool); ausente = a própria conta. */
+  conta?: UserId
 }
 
 /** RESERVA a estimativa de tokens na subcota. `null` = a subcota do mês acabou (ou o plano não tem). */
@@ -95,9 +98,10 @@ export async function reservarTokensDoAssistente(
   if (teto === null) return { janela: null, reservados: 0 }
   if (!(teto > 0)) return null
   try {
-    const janela = await janelaDaCota(userId)
-    if (!(await usageCountersRepo.reserve(userId, METRIC_ASSISTENTE_TOKENS_MES, janela, teto, estimativa))) return null
-    return { janela, reservados: estimativa }
+    const conta = await contaDoPool(userId)
+    const janela = await janelaDaCota(conta)
+    if (!(await usageCountersRepo.reserve(conta, METRIC_ASSISTENTE_TOKENS_MES, janela, teto, estimativa))) return null
+    return { janela, reservados: estimativa, conta }
   } catch (err) {
     log('error', { event: 'assistente_contador_falhou', error: String((err as Error)?.message ?? err).slice(0, 120) })
     throw new ContadorIndisponivel(err)
@@ -116,9 +120,10 @@ export async function acertarTokensDoAssistente(
   if (!reserva.janela) return
   const diferenca = Math.max(0, Math.round(tokensReais)) - reserva.reservados
   try {
-    if (diferenca < 0) await usageCountersRepo.refund(userId, METRIC_ASSISTENTE_TOKENS_MES, reserva.janela, -diferenca)
+    const conta = reserva.conta ?? userId
+    if (diferenca < 0) await usageCountersRepo.refund(conta, METRIC_ASSISTENTE_TOKENS_MES, reserva.janela, -diferenca)
     else if (diferenca > 0)
-      await usageCountersRepo.increment(userId, METRIC_ASSISTENTE_TOKENS_MES, reserva.janela, diferenca)
+      await usageCountersRepo.increment(conta, METRIC_ASSISTENTE_TOKENS_MES, reserva.janela, diferenca)
   } catch (err) {
     log('warn', { event: 'assistente_estorno_falhou', error: String((err as Error)?.message ?? err).slice(0, 120) })
   }

@@ -123,7 +123,7 @@ describe('páginas públicas', () => {
     )
     expect(html).toContain('Para quem quer transformar o que assiste em estudo')
     /* O Grátis mostra a nuvem de alívio, como no app. */
-    expect(html).toContain('Nuvem: até 1 h por mês, para aparelho fraco, quando disponível')
+    expect(html).toContain('Nuvem: até 0,75 h por mês, para aparelho fraco, quando disponível')
   })
 
   it('v4 com `voz_natural` e `ia_de_estudo` na lista do build: os itens deixam de ser "em breve"', () => {

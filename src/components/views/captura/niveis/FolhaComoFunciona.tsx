@@ -10,6 +10,7 @@ import {
   NIVEIS,
 } from '../../../../lib/captura/nivelDeServico';
 import { type SeloDaFala, textoDoSelo } from '../../../../lib/captura/seloDaFala';
+import { useTesteSemInternet } from '../../../../lib/captura/testeSemInternet';
 import { diaQueACotaVolta } from '../../../../lib/diaQueACotaVolta';
 import { t } from '../../../../lib/i18n';
 import { langLabelNaUI } from '../../../../lib/languages';
@@ -133,6 +134,7 @@ export default function FolhaComoFunciona({
     folha.current?.close();
   };
 
+  const [testando, definirTeste] = useTesteSemInternet();
   const aoAjuda = enxuta?.aoAjuda;
   const texto = selo ? textoDoSelo(selo, t, langLabelNaUI) : null;
   const Agora = marca ? ICONE_DO_AGORA[marca.icone] : null;
@@ -225,6 +227,26 @@ export default function FolhaComoFunciona({
             />
           </>
         )}
+        {/* "Testar sem internet": a pessoa vê a legenda seguir no aparelho sem desligar o wi-fi (`testeSemInternet.ts`). */}
+        <p className="folha-rotulo">{t('Sem internet')}</p>
+        <div className="ad-confirma-pe" data-testid="testar-sem-internet">
+          <button
+            type="button"
+            className="btn btn-outline"
+            data-pl-f="teste-sem-internet"
+            aria-pressed={testando}
+            onClick={() => definirTeste(!testando)}
+          >
+            {testando ? t('Voltar à internet') : t('Testar sem internet')}
+          </button>
+        </div>
+        <p className="pj-como-ajudas" role="status">
+          {testando
+            ? t(
+                'Teste ligado: a legenda e a tradução ficam só neste aparelho. Ao recarregar a página, volta ao normal.',
+              )
+            : t('Veja a legenda seguir no aparelho, sem desligar o wi-fi. Nada é gravado.')}
+        </p>
         <p className="folha-rotulo">{t('Como o app escolhe sozinho')}</p>
         <ol className="ad-lista pl-passos">
           <li>

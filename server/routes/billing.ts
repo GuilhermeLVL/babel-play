@@ -83,10 +83,14 @@ import {
   testeAtivoDe,
 } from '../lib/testePremium'
 import { parseOr400 } from '../validation'
+import { creditosDeUsoRouter } from './creditosDeUso'
 
 /* ------------------------------------------------------------------ rotas do usuário (atrás do auth) */
 
 export const billingRouter = Router()
+
+/* Créditos de uso (economia-de-uso, fase 3): compra, saldo, extrato e estorno do não usado, atrás de `creditos_de_uso`. */
+billingRouter.use('/uso-creditos', creditosDeUsoRouter)
 
 /**
  * GASTO DE CRÉDITOS. `amount` continua no contrato para o cliente declarar o que a tela mostrou —

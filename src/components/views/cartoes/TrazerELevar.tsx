@@ -26,7 +26,7 @@ import {
   lerBaralhoParaImportar,
   type ProgressoDaImportacao,
 } from '../../../data/importarAnki';
-import { esquecerPerfil } from '../../../lib/anki/perfisDeMapeamento';
+import { esquecerPerfilEmTodoLugar } from '../../../lib/anki/perfisNaConta';
 import { numero, t, tp } from '../../../lib/i18n';
 import { polido, reduz } from '../../../lib/polimento/base';
 import { confete } from '../../../lib/polimento/planos';
@@ -569,7 +569,9 @@ export function FluxoDoAnki({
             </ul>
           </div>
         </div>
-        {lido.reconhecidos && <AvisoDePerfilReconhecido reconhecidos={lido.reconhecidos} aoEsquecer={esquecerPerfil} />}
+        {lido.reconhecidos && (
+          <AvisoDePerfilReconhecido reconhecidos={lido.reconhecidos} aoEsquecer={esquecerPerfilEmTodoLugar} />
+        )}
         {(lido.campos.length > 0 || primeiro) && (
           <div className="q-secao">
             <header>

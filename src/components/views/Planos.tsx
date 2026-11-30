@@ -132,6 +132,7 @@ import SuaAssinatura, { type DialogoDaAssinatura, metodoAtual } from './planos/S
 
 /* A Família do responsável (economia de uso, 2.10): só com `venda_familia` e fora do JS inicial. */
 const PainelDaFamilia = lazy(() => import('./planos/PainelDaFamilia'));
+const PainelDeCreditosDeUso = lazy(() => import('./planos/PainelDeCreditosDeUso'));
 
 /**
  * PLANOS E ASSINATURA — o que cada plano dá, quanto do seu já foi usado, e a assinatura inteira:
@@ -1338,6 +1339,12 @@ export default function Planos({ onEntrar }: { onEntrar?: () => void } = {}) {
           {assina && familiaLigada && (
             <Suspense fallback={null}>
               <PainelDaFamilia />
+            </Suspense>
+          )}
+          {/* Créditos de uso (economia-de-uso, fase 3): só com `creditos_de_uso`; o painel some sozinho para quem o servidor recusa. */}
+          {creditosDeUso && (
+            <Suspense fallback={null}>
+              <PainelDeCreditosDeUso />
             </Suspense>
           )}
         </>

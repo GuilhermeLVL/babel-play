@@ -269,6 +269,8 @@ export async function criarCobrancaAvulsa(
   clienteId: string,
   valorBrl: number,
   descricao: string,
+  /** `PIX` ou `CREDIT_CARD` fixam a forma (créditos de uso); o padrão deixa o pagador escolher. */
+  tipo: 'UNDEFINED' | 'PIX' | 'CREDIT_CARD' = 'UNDEFINED',
 ): Promise<CobrancaAsaas> {
   // Vencimento em 3 dias: boleto e Pix precisam de janela; o crédito só entra na confirmação.
   const vence = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10)
@@ -276,7 +278,7 @@ export async function criarCobrancaAvulsa(
     method: 'POST',
     body: JSON.stringify({
       customer: clienteId,
-      billingType: 'UNDEFINED',
+      billingType: tipo,
       value: valorBrl,
       dueDate: vence,
       description: descricao,
@@ -391,10 +393,14 @@ export async function conferirAssinatura(assinaturaId: string): Promise<Assinatu
  * estorna pela API, e Pix recém-recebido pode esbarrar em saldo insuficiente (400): nos dois
  * casos a exceção sobe, e quem chama manda o pedido para a fila do admin — nunca some.
  */
-export async function estornarCobranca(pagamentoId: string, descricao: string): Promise<void> {
+export async function estornarCobranca(pagamentoId: string, descricao: string, valorBrl?: number): Promise<void> {
   await chamar(`/payments/${encodeURIComponent(pagamentoId)}/refund`, {
     method: 'POST',
-    body: JSON.stringify({ description: descricao.slice(0, 200) }),
+    /* `value` só no estorno PARCIAL (o não usado de um pedido de créditos); sem ele, o Asaas estorna o total. */
+    body: JSON.stringify({
+      description: descricao.slice(0, 200),
+      ...(valorBrl !== undefined ? { value: valorBrl } : {}),
+    }),
   })
 }
 
@@ -415,6 +421,11 @@ export interface PagamentoAsaas {
   billingType?: string
   /** Cobrança REMOVIDA (o Asaas marca, não apaga). É o que confirma um `PAYMENT_DELETED`. */
   deleted?: boolean
+  /**
+   * Os estornos da cobrança, quando o Asaas os lista no pagamento (o estorno PARCIAL pode manter o status `RECEIVED`). Lido só
+   * para decidir se o estorno pedido pela pessoa saiu; formato a conferir no sandbox (decisão assumida S3).
+   */
+  refunds?: Array<{ status?: string; value?: number }> | null
 }
 
 /**

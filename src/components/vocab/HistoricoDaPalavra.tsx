@@ -15,6 +15,7 @@ import { useSnapshotDasEtiquetas } from '../../lib/etiquetas/indiceDeEtiquetas';
 import { data, t, tp } from '../../lib/i18n';
 import { type Anotacao, lerAnotacoes } from '../../lib/leitura/anotacaoDaFrase';
 import { estadoParaUrl, navegarPara } from '../../lib/rotas';
+import BandeiraDoCartao from './BandeiraDoCartao';
 import EtiquetasDoCartao from './EtiquetasDoCartao';
 import ForcaDaPalavra from './ForcaDaPalavra';
 
@@ -203,6 +204,9 @@ export default function HistoricoDaPalavra({
           )}
           {h.cartao && (
             <EtiquetasDoCartao key={h.cartao.id} cardId={h.cartao.id} inicial={h.cartao.etiquetas ?? SEM_ETIQUETAS} />
+          )}
+          {h.cartao && (
+            <BandeiraDoCartao key={`b-${h.cartao.id}`} cardId={h.cartao.id} inicial={h.cartao.bandeira ?? null} />
           )}
           <div className="hist-nota">
             <h4>

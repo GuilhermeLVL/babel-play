@@ -17,15 +17,16 @@ import { randomUUID } from 'node:crypto'
 import { statfsSync } from 'node:fs'
 import path from 'node:path'
 
-import { and, eq, isNull, lte, or, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm'
 
-import { type PlanoEfetivo, quotasQueNaoMudam } from '../../src/core/planos'
+import { PLANO_FAMILIA, type PlanoEfetivo, quotasQueNaoMudam } from '../../src/core/planos'
 import { db, emTransacao, type ExecutorDb, linhas, linhasAfetadas, travarGlobal, travarUsuario } from '../db/db'
 import { sessionsRepo } from '../db/repositories/sessions'
+import { vocabRepo } from '../db/repositories/vocab'
 import { usageCounters, users } from '../db/schema'
 import { armazenamentoDoAmbiente, armazenamentoExterno, NomeDeArquivoInvalido } from './armazenamento'
 import type { UserId } from './authContext'
-import { getPlanForUser } from './entitlements'
+import { contaDoPool, contasDoPool, getPlanForUser } from './entitlements'
 import { log } from './logger'
 import { type EnvelopeDeErro, envelopeDeErro } from './respostaDeErro'
 import { temDisco } from './runtime'
@@ -101,6 +102,16 @@ export async function somarBytesEmDisco(userId: UserId, audioDir = diretorioDeAu
        reconciliação, e a pessoa ganharia cota que não tem. */
     try {
       total += (await store.tamanho(nome)) ?? 0
+    } catch (err) {
+      if (err instanceof NomeDeArquivoInvalido) continue
+      throw err
+    }
+  }
+  /* Os clipes de áudio dos cartões na conta (openspec `cartao-com-audio-do-trecho`) ocupam o MESMO armazenamento: sem eles a
+     reconciliação subcontaria e a pessoa ganharia cota que não tem. */
+  for (const c of await vocabRepo.clipesDaConta(userId)) {
+    try {
+      total += (await store.tamanho(c.chave)) ?? 0
     } catch (err) {
       if (err instanceof NomeDeArquivoInvalido) continue
       throw err
@@ -190,6 +201,47 @@ async function reservaComTetoDaConta(
   return resultado
 }
 
+/**
+ * O ARMAZENAMENTO DO POOL DA FAMÍLIA (revisão de segurança da onda A, 29/11/2026): o menor que herda o plano Família não ganha
+ * um teto só dele. Cada conta segue com o PRÓPRIO contador (a reconciliação e a exclusão continuam por conta), e o teto do plano
+ * vale para a SOMA do grupo, decidida sob a trava do RESPONSÁVEL (toda reserva do grupo passa por ela, então duas não leem a
+ * mesma soma). Com o teto do R2, a trava global e a soma da conta vêm depois, na mesma ordem de sempre.
+ */
+async function reservaNoPool(
+  userId: UserId,
+  dono: UserId,
+  grupo: readonly UserId[],
+  bytes: number,
+  cap: number,
+  teto: number,
+): Promise<{ resultado: 'ok' | 'usuario' | 'conta'; usadoDoGrupo: number; somaDaConta: number | null }> {
+  const r = await emTransacao(async (tx) => {
+    await travarUsuario(tx, dono)
+    if (userId !== dono) await travarUsuario(tx, userId)
+    let soma: number | null = null
+    if (Number.isFinite(teto)) {
+      await travarGlobal(tx, TRAVA_DO_TETO_DA_CONTA)
+      soma = await somaDaConta(tx)
+      if (soma + bytes > teto) return { resultado: 'conta' as const, usadoDoGrupo: 0, somaDaConta: soma }
+    }
+    const lido = await tx.execute(
+      sql`select coalesce(sum(${usageCounters.count}), 0)::bigint as total from ${usageCounters} where ${usageCounters.metric} = ${METRIC_STORAGE} and ${usageCounters.window} = ${WINDOW_STORAGE} and ${inArray(usageCounters.userId, [...grupo])}`,
+    )
+    const usadoDoGrupo = Number(linhas<{ total: number | string }>(lido)[0]?.total ?? 0)
+    if (usadoDoGrupo + bytes > cap) return { resultado: 'usuario' as const, usadoDoGrupo, somaDaConta: soma }
+    // O teto já foi decidido pela soma do grupo, sob a trava: a linha da conta só soma.
+    await reservaAtomica(userId, bytes, Number.MAX_SAFE_INTEGER, tx)
+    return {
+      resultado: 'ok' as const,
+      usadoDoGrupo: usadoDoGrupo + bytes,
+      somaDaConta: soma === null ? null : soma + bytes,
+    }
+  })
+  if (r.resultado === 'conta') registrarRecusaDoR2('armazenamento', teto)
+  if (r.somaDaConta !== null) observarUsoDoR2('armazenamento', r.somaDaConta, teto, WINDOW_STORAGE)
+  return r
+}
+
 /** Bytes guardados somando todos os usuários (o contador de cada um, metric `storage_bytes`). */
 async function somaDaConta(ex: ExecutorDb): Promise<number> {
   const r = await ex.execute(
@@ -227,13 +279,26 @@ export async function reservarArmazenamento(userId: UserId, bytes: number): Prom
       log('error', { event: 'storage_volume_sem_folga' })
       return { ok: false, capBytes: 0, usadoBytes: 0, motivo: 'indisponivel' }
     }
-    const cap = capDeArmazenamento(await getPlanForUser(userId))
+    const plano = await getPlanForUser(userId)
+    const cap = capDeArmazenamento(plano)
     if (!Number.isFinite(cap)) return { ok: true, capBytes: cap, usadoBytes: 0 } // selfhost: nem contabiliza
     if (b <= 0) {
       if (b < 0) await liberarArmazenamento(userId, -b)
       return { ok: true, capBytes: cap, usadoBytes: (await lerUso(userId)) ?? 0 }
     }
     const teto = tetoDaConta()
+    /* O plano Família com herdeiros: o teto é do GRUPO (o responsável e os menores que herdam agora). */
+    if (plano === PLANO_FAMILIA) {
+      const dono = await contaDoPool(userId)
+      const grupo = await contasDoPool(dono)
+      if (grupo.length > 1) {
+        for (const conta of grupo) await semearSeAusente(conta)
+        if (b > cap) return { ok: false, capBytes: cap, usadoBytes: 0, motivo: 'usuario' }
+        const r = await reservaNoPool(userId, dono, grupo, b, cap, teto)
+        if (r.resultado === 'ok') return { ok: true, capBytes: cap, usadoBytes: r.usadoDoGrupo }
+        return { ok: false, capBytes: cap, usadoBytes: r.usadoDoGrupo, motivo: r.resultado }
+      }
+    }
     const usado = await semearSeAusente(userId)
     // Guarda do caminho de INSERT (linha ausente), que não passa pelo `setWhere`.
     if (b > cap) return { ok: false, capBytes: cap, usadoBytes: usado, motivo: 'usuario' }
@@ -251,12 +316,15 @@ export async function reservarArmazenamento(userId: UserId, bytes: number): Prom
   }
 }
 
-/** DEVOLVE bytes ao contador (arquivo removido, ou escrita que falhou depois da reserva). */
-export async function liberarArmazenamento(userId: UserId, bytes: number): Promise<void> {
+/**
+ * DEVOLVE bytes ao contador (arquivo removido, ou escrita que falhou depois da reserva). Com `ex` (uma transação), a devolução vai
+ * junto com a mudança que a justifica e a falha SOBE: engoli-la deixaria a transação abortada no Postgres sem ninguém saber.
+ */
+export async function liberarArmazenamento(userId: UserId, bytes: number, ex?: ExecutorDb): Promise<void> {
   const b = Math.ceil(bytes)
   if (b <= 0) return
   try {
-    await db
+    await (ex ?? db)
       .update(usageCounters)
       .set({ count: sql`GREATEST(0, ${usageCounters.count} - ${b})`, updatedAt: Date.now() })
       .where(
@@ -267,6 +335,7 @@ export async function liberarArmazenamento(userId: UserId, bytes: number): Promi
         ),
       )
   } catch (err) {
+    if (ex) throw err
     log('warn', { event: 'storage_release_failed', error: String((err as Error)?.message || err).slice(0, 120) })
   }
 }

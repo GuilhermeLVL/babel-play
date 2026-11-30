@@ -16,6 +16,7 @@
 import { type PlanoEfetivo, quotasQueNaoMudam } from '../../src/core/planos'
 import { usageCountersRepo } from '../db/repositories/usageCounters'
 import type { UserId } from './authContext'
+import { contaDoPool } from './entitlements'
 import type { ResultadoDaReservaDeEstudo } from './iaDeEstudo'
 import { log } from './logger'
 import { ContadorIndisponivel, janelaDaCota } from './usageQuota'
@@ -49,10 +50,12 @@ export async function reservarAjusteDeNivel(
         ? [METRIC_AJUSTES_CAPITULO_MES, teto]
         : [METRIC_AJUSTES_CAPITULO_PARAGRAFOS_MES, teto * PARAGRAFOS_POR_CAPITULO]
   try {
-    const janela = await janelaDaCota(userId)
-    if (!(await usageCountersRepo.reserve(userId, metrica, janela, limite, 1)))
+    /* O mês é do pool (o responsável, para o menor que herda a Família); o estorno volta para a mesma conta (`conta`). */
+    const conta = await contaDoPool(userId)
+    const janela = await janelaDaCota(conta)
+    if (!(await usageCountersRepo.reserve(conta, metrica, janela, limite, 1)))
       return { ok: false, motivo: 'cota_do_mes' }
-    return { ok: true, origem: 'plano', restanteNaAmostra: null, metrica, janela, janelaDoPool: null }
+    return { ok: true, origem: 'plano', restanteNaAmostra: null, metrica, janela, janelaDoPool: null, conta }
   } catch (err) {
     log('error', {
       event: 'ajustar_nivel_contador_falhou',

@@ -196,6 +196,28 @@ describe('a cobrança com a v5 ligada', () => {
     expect(await linha(u)).toMatchObject({ plan: 'plus', status: 'active', ciclo: 'anual' })
   })
 
+  it('o anual do Essencial (R$ 99,90) e o da Família (R$ 279,00) concedem o ano de cada um', async () => {
+    await comAV5(true)
+    for (const [plano, valor] of [
+      ['essencial', 99.9],
+      ['familia', 279],
+    ] as const) {
+      const u = `u-v5-anual-${plano}`
+      await checkoutIniciado(u, plano, { ciclo: 'anual' })
+      const res = await webhook('PAYMENT_CONFIRMED', `evt_v5_anual_${plano}`, daAssinatura(u, '1', valor))
+      expect(res.body.estado, plano).toBe('aplicado')
+      expect(await linha(u), plano).toMatchObject({ plan: plano, status: 'active', ciclo: 'anual' })
+    }
+  })
+
+  it('o preço do anual de outro plano não concede: R$ 189,00 numa intenção do Essencial é o Plus, nunca o Essencial', async () => {
+    await comAV5(true)
+    const u = 'u-v5-anual-cruzado'
+    await checkoutIniciado(u, 'essencial', { ciclo: 'anual' })
+    await webhook('PAYMENT_CONFIRMED', 'evt_v5_anual_cruzado', daAssinatura(u, '1', 189))
+    expect(await planoDe(u)).not.toBe('essencial')
+  })
+
   it('com a v5 desligada, R$ 19,90 continua sendo o Premium', async () => {
     await comAV5(false)
     const u = 'u-v5-off'

@@ -24,6 +24,7 @@ import {
   FLAG_PREMIADO_MINUTOS,
   type FormatoDeAnuncio,
   IDADE_MINIMA_DA_CONTA_MS,
+  type PausaNatural,
   type PedidoDeAnuncio,
   type TelaDoAnuncio,
 } from '../../core/anuncios/politicaDeAnuncio';
@@ -37,7 +38,7 @@ import { lerPreferencias } from '../preferencias';
 import { perfilProtegido } from '../protecaoDoMenor';
 import { urlParaEstado } from '../rotas';
 import { capturaAtiva } from '../sessaoDeCaptura';
-import { comunsDoDia } from './comunsDoDia';
+import { comunsDoDia, ultimoComumEm } from './comunsDoDia';
 import { provedorDeAnuncios } from './provedor';
 
 /** A mesma chave que a bancada dos Planos documenta (`lib/polimento/planos.ts`). */
@@ -77,6 +78,8 @@ function telaDoAnuncio(): TelaDoAnuncio {
     interpreteAberto: typeof window !== 'undefined' && urlParaEstado(window.location.pathname).view === 'interprete',
     /* A mesma marca que as ofertas e o modal de recompensa leem (`Play.tsx`). */
     rodadaEmAndamento: temDocumento && document.body.hasAttribute('data-jogo-ativo'),
+    /* A sessão de revisão marca o body enquanto as cartas estão na tela (`RodadaDoQuest`); o fim dela tira a marca. */
+    revisaoEmAndamento: temDocumento && document.body.hasAttribute('data-revisao-ativa'),
   };
 }
 
@@ -105,13 +108,14 @@ export function marcarIntersticial(agora: number = Date.now()): void {
 }
 
 /**
- * O pedido completo para `podeMostrar`, com o estado de AGORA. `jaContado`: este espaço já reservou a vaga de comum de
+ * O pedido completo para `podeMostrar`, com o estado de AGORA. `pausa`: em que pausa natural o espaço está montado
+ * (fim de rodada, fim da revisão, volta ao Início); sem ela o anúncio comum nega. `jaContado`: este espaço já reservou a vaga de comum de
  * hoje (`reservarComum`), então a própria vaga não conta contra ele (senão o anúncio sumiria ao ser contado).
  */
 export function montarPedidoDeAnuncio(
   espaco: EspacoDeAnuncio | string,
   formato: FormatoDeAnuncio | string,
-  { jaContado = false }: { jaContado?: boolean } = {},
+  { jaContado = false, pausa = null }: { jaContado?: boolean; pausa?: PausaNatural | null } = {},
 ): PedidoDeAnuncio {
   const agora = Date.now();
   const demonstracao = demonstracaoAtiva();
@@ -137,5 +141,10 @@ export function montarPedidoDeAnuncio(
     agora,
     comunsHoje: Math.max(0, comunsDoDia(agora) - (jaContado ? 1 : 0)),
     flagPremiadoMinutosLigada: demonstracao || flagLigada(FLAG_PREMIADO_MINUTOS),
+    /* Na DEMONSTRAÇÃO (o dono vê os lugares do protótipo) os espaços aparecem fora de pausa e sem o intervalo de 10 min: o
+       que ela mostra é ONDE cada espaço fica, não QUANDO. Com o provedor real as duas regras valem. */
+    pausa: pausa ?? (demonstracao ? 'volta_ao_inicio' : null),
+    /* O comum que reservou a vaga é este mesmo espaço: o intervalo conta só o anterior (a decisão veio antes da reserva). */
+    ultimoComumEm: jaContado || demonstracao ? null : ultimoComumEm(),
   };
 }

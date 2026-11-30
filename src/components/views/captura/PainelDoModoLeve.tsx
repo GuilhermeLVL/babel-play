@@ -7,6 +7,7 @@ import { t } from '../../../lib/i18n';
 import type { AoVivoNaTela } from '../../../lib/minutosAoVivo/useMinutosAoVivo';
 import { navegarPara } from '../../../lib/rotas';
 import { duracaoLegivel } from '../../../lib/uso';
+import OfertaDeMinutosPremiados from '../../anuncios/OfertaDeMinutosPremiados';
 
 /** O que falta para o próximo ganho por estudo, em uma frase de fato (sem pressa, sem culpa). */
 function fraseDoProximoGanho(p: ProximoGanho): string {
@@ -65,16 +66,14 @@ export default function PainelDoModoLeve({ ao }: { ao: AoVivoNaTela }) {
               {t('Créditos: cada crédito vale {min} min de Ao vivo a mais no dia.', {
                 min: String(CREDITOS_DE_USO.minutosNoAparelhoPorCredito),
               })}{' '}
-              <button
-                type="button"
-                className="btn btn-outline peq"
-                onClick={() => navegarPara({ view: 'loja', lojaTab: 'loja' })}
-              >
+              <button type="button" className="btn btn-outline peq" onClick={() => navegarPara({ view: 'planos' })}>
                 {t('Ver créditos')}
               </button>
             </li>
           )}
         </ul>
+        {/* O premiado `minutos-20`, escolha da pessoa e só adulto: a própria política some com ele no perfil protegido. */}
+        {!ao.protegido && <OfertaDeMinutosPremiados />}
       </div>
     </section>
   );

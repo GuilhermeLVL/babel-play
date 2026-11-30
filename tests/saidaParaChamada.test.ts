@@ -165,3 +165,28 @@ describe('detectarSaidasVirtuais', () => {
     expect(r.sugerida).toBeNull()
   })
 })
+
+describe('saidaParaChamada: parar', () => {
+  it('corta a fonte que está tocando na chamada (e não lança sem nada tocando)', async () => {
+    const { ctx } = contextoFalso()
+    const stop = vi.fn()
+    const base = ctx.createBufferSource.bind(ctx)
+    ctx.createBufferSource = () => {
+      const f = base() as unknown as { start: () => void; stop: () => void; onended?: () => void }
+      f.start = () => undefined // fica tocando até o `parar`
+      f.stop = () => {
+        stop()
+        f.onended?.()
+      }
+      return f as unknown as AudioBufferSourceNode
+    }
+    const s = criarSaidaParaChamada({ criarContexto: () => ctx })
+    expect(() => s.parar()).not.toThrow()
+    await s.escolher('cabo-1')
+    const tocando = s.tocarBytes(new ArrayBuffer(8))
+    await new Promise((r) => setTimeout(r, 5))
+    s.parar()
+    expect(await tocando).toBe(true)
+    expect(stop).toHaveBeenCalledTimes(1)
+  })
+})

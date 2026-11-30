@@ -63,6 +63,10 @@ const FLAGS_SENSIVEIS = new Set([
   'legendas_prontas_na_nuvem',
   'creditos_de_uso',
   'legenda_flutuante_v2',
+  'jogos_do_aluno_v2',
+  'rota_inteligente',
+  'interprete_voz_por_falante',
+  'interprete_ao_vivo',
 ]);
 
 /** As regras da flag em palavras curtas, para ver de relance quem ela alcança. */

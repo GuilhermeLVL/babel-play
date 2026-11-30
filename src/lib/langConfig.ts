@@ -24,7 +24,7 @@ import React from 'react';
  * AUTORITATIVA de `studying`, com a Captura como fallback.
  */
 import { fetchSettings, patchUiSettings, saveSettings } from '../data/api';
-import { assinarIdioma, ehRTL, idiomaDaInterface, IDIOMAS_DA_INTERFACE, usarIdioma } from './i18n';
+import { assinarIdioma, ehRTL, idiomaDaInterface, IDIOMAS_DA_INTERFACE, idiomaValidoDaUrl, usarIdioma } from './i18n';
 import { toBcp47 } from './languages';
 
 export interface LangConfig {
@@ -52,7 +52,8 @@ export interface LangConfig {
 export const DEFAULT_LANG_CONFIG: LangConfig = { mine: 'pt-BR', studying: 'en-US', daInterface: 'pt-BR' };
 
 /** `?ui=<idioma>` da URL de entrada — ver `useIdiomaDaInterfaceEscolhido`. */
-const OVERRIDE_DA_URL = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('ui') : null;
+const OVERRIDE_DA_URL =
+  typeof window !== 'undefined' ? idiomaValidoDaUrl(new URLSearchParams(window.location.search).get('ui')) : null;
 
 /** Evento de mudança — as telas abertas se atualizam sozinhas (mesmo padrão do `tts.ts`). */
 const CHANGED = 'babel_lang_config_changed';

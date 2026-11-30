@@ -64,6 +64,9 @@
 /** Planos que o servidor pode atribuir. Derive listas com `PLANOS_DE_ASSINATURA`, nunca à mão. */
 export type PlanoDeAssinatura = 'free' | 'essencial' | 'premium' | 'aovivo' | 'plus' | 'familia' | 'pro4' | 'selfhost';
 
+/** O plano que o menor herda do responsável (pool da Família). Nome em um lugar só: `planos-n-pagos.test.ts` proíbe o literal nos arquivos de decisão. */
+export const PLANO_FAMILIA: PlanoDeAssinatura = 'familia';
+
 /**
  * OS NOMES QUE JÁ EXISTIRAM, e o plano que eles são hoje. Existe porque o nome antigo vive FORA do
  * código: `subscriptions.plan` gravado antes da migração 0041 (ou por um processo velho durante o
@@ -1336,13 +1339,19 @@ export const FATOR_FATURADO_DO_STT = 1.08;
  * não há assinante nem usuário Grátis com a franquia antiga): 3.600 s, 180.000 tokens, 1.400 chamadas e US$ 0,06 por
  * conta/mês. A conta acima (3 h, US$ 0,13) vale como histórico; o dólar continua sendo o teto de verdade. A nuvem do
  * Grátis segue atrás de `nuvem_gratuita_alivio` (desligada), então nada muda para ninguém até o dono ligá-la.
+ *
+ * DE 1 h PARA 45 min (decisão assumida em 29/11/2026, frente `bk/seguranca-b`, E1 de `docs/backlog/decisoes-assumidas-2026-11-29.md`;
+ * o dono delegou a escolha): sem o plano Família no lançamento, o G3 pessimista com 10 mil MAU dava -R$ 51/mês; com 45 min dá +R$ 10
+ * (`scripts/economia/candidatas/H-sem-familia.json`, `tests/economia-sem-familia.test.ts`). Só quem tem aparelho SEM IA local é
+ * tocado; o aparelho capaz segue com o Ao vivo no aparelho (180 min/dia) e os ganhos iguais. Tudo proporcional (× 45/60): 2.700 s,
+ * 135.000 tokens, 1.050 chamadas (900 falas de 6 s × 2, com folga) e US$ 0,045. O pool do dia acompanha (`FRACAO_DO_POOL_DO_ALIVIO`).
  */
 export const FRANQUIA_DE_ALIVIO = {
-  sttSegundosMes: 3_600,
-  tokensMes: 180_000,
-  chamadasMes: 1_400,
+  sttSegundosMes: 2_700,
+  tokensMes: 135_000,
+  chamadasMes: 1_050,
   /** Teto de gasto ESTIMADO por conta no mês, em US$ — o aceite do plano. */
-  tetoUsdMes: 0.06,
+  tetoUsdMes: 0.045,
 } as const;
 
 /**
@@ -1785,3 +1794,28 @@ export const FAMILIA = {
  */
 export const LIMITE_DE_COMUNS_POR_DIA = 2;
 export const LIMITE_DE_MINUTOS_20_POR_DIA = MINUTOS_AO_VIVO.premiado.vezesDia;
+
+/**
+ * OS JOGOS DO MODELO DO ALUNO (openspec `modelo-do-aluno-e-dados` 3.4 e 3.6; migrações PG 0071 e SQLite 0101; decisões D.1 e D.2
+ * assumidas em `docs/backlog/decisoes-assumidas-2026-11-29.md`): só a recordação sem alternativas manda nota ao agendador, um
+ * efeito por palavra por dia, e a dificuldade automática mira 85% de acerto. Só cliente. Nasce DESLIGADA e sem regra de plano.
+ */
+export const FLAG_JOGOS_DO_ALUNO_V2 = 'jogos_do_aluno_v2';
+
+/**
+ * A ROTA INTELIGENTE VALENDO (openspec `rota-inteligente-valendo` 1.1; migrações PG 0074 e SQLite 0103): a política de rota
+ * (`src/core/rota/politicaDeRota.ts`) deixa de rodar só em sombra e DECIDE a transcrição (`pipelineDeFala`), a tradução
+ * (`traducaoDaFala`, quem vai à nuvem primeiro) e o selo. Só cliente. Nasce DESLIGADA e sem regra de plano; desligada = a rota de
+ * hoje, sem divergência. Perfil protegido e privado seguem só no aparelho em qualquer estado. Ligar por percentual é ato do dono.
+ */
+export const FLAG_ROTA_INTELIGENTE = 'rota_inteligente';
+
+/**
+ * O INTÉRPRETE COM VOZ POR FALANTE E O NÍVEL "AO VIVO" (openspec `interprete-vozes-por-falante` e `interprete-ao-vivo`;
+ * migrações PG 0075 e 0076, SQLite 0104 e 0105). Duas flags que nascem DESLIGADAS e sem regra de plano:
+ * `interprete_voz_por_falante` (catálogo de vozes, escolha por falante e "voz parecida" estimada no aparelho) e
+ * `interprete_ao_vivo` (o nível fala→fala atrás de `ProvedorAoVivo`, hoje só no modo ensaio gratuito). Ligar é ato do
+ * dono e depende de custo (decisão de 02/10/2026): vozes selecionáveis custam 20 a 30 vezes o Chatterbox.
+ */
+export const FLAG_INTERPRETE_VOZ_POR_FALANTE = 'interprete_voz_por_falante';
+export const FLAG_INTERPRETE_AO_VIVO = 'interprete_ao_vivo';

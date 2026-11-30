@@ -351,9 +351,11 @@ describe('Os textos novos passam pelos catálogos', () => {
     'Ainda não há tradutor no aparelho para este par: a tradução usa a internet.',
     'Não há tradutor para este par: as falas são transcritas, mas ficam sem tradução.',
   ]
-  // O aviso do par mora em `AvisoDaCoberturaDoPar.tsx` desde CEL-01 (a LiveCapture o usa).
+  // O aviso do par mora em `AvisoDaCoberturaDoPar.tsx` desde CEL-01 (a LiveCapture o usa); o pé do
+  // cartão do jogo, em `play/notaDoJogo.ts` desde a divisão do Play (estrutura-por-dominio, 3.3).
   const fontes = [
     'src/components/views/Play.tsx',
+    'src/components/views/play/notaDoJogo.ts',
     'src/components/views/LiveCapture.tsx',
     'src/components/views/captura/AvisoDaCoberturaDoPar.tsx',
   ]

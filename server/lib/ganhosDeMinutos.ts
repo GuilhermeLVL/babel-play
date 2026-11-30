@@ -18,6 +18,7 @@
  */
 import type { Request } from 'express'
 
+import { ESPACO_DOS_MINUTOS, minutosGanhosNoDia } from '../../src/core/anuncios/premiado'
 import {
   aplicarTetoDoDia,
   type GanhoApurado,
@@ -29,7 +30,14 @@ import {
 import { valorDoCredito } from '../../src/core/economiaAutoridade'
 import { ehRecusa } from '../../src/core/economiaAutoridade'
 import { diaNoFuso } from '../../src/core/learning/economia'
-import { ehPlanoPago, FLAG_GANHOS_POR_ESTUDO, FLAG_LEITURA_ATIVA, FLAG_MINUTOS_AO_VIVO } from '../../src/core/planos'
+import {
+  ehPlanoPago,
+  FLAG_GANHOS_POR_ESTUDO,
+  FLAG_LEITURA_ATIVA,
+  FLAG_MINUTOS_AO_VIVO,
+  FLAG_PREMIADO_MINUTOS,
+} from '../../src/core/planos'
+import { anunciosPremiadosRepo } from '../db/repositories/anunciosPremiados'
 import { economiaRepo } from '../db/repositories/economia'
 import { exerciseResultsRepo } from '../db/repositories/exerciseResults'
 import { ganhosDeMinutosRepo } from '../db/repositories/ganhosDeMinutos'
@@ -46,6 +54,8 @@ export interface SaldoDeMinutos {
   fuso: string
   /** Minutos ganhos HOJE (o que o cliente soma ao teto de 180 min). Sempre 0 no perfil protegido e no plano pago. */
   ganhosMin: number
+  /** Minutos ganhos HOJE (no fuso gravado) com o premiado `minutos-20`; 0 sem a flag `premiado_minutos`, no protegido e no plano pago. */
+  premiadoMin: number
   semTeto: boolean
   protegido: boolean
   /** A flag `ganhos_por_estudo`: o cliente só mostra "ganhar estudando" se ela estiver ligada. */
@@ -102,6 +112,16 @@ async function contexto(req: Request, fusoPedido: string | undefined, agora: num
   }
 }
 
+/**
+ * Os minutos do premiado `minutos-20` concluídos no DIA do fuso gravado (o balde é o da conta, não o UTC das tabelas de teto).
+ * Olha 2 dias para trás (cobre qualquer fuso) e filtra no dia. Sem a flag, 0.
+ */
+export async function minutosDoPremiadoNoDia(req: Request, fuso: string, dia: string, agora: number): Promise<number> {
+  if (!(await flagLigada(req, FLAG_PREMIADO_MINUTOS))) return 0
+  const carimbos = await anunciosPremiadosRepo.carimbosConcluidos(req.userId, ESPACO_DOS_MINUTOS, agora - 2 * DIA_MS)
+  return minutosGanhosNoDia(carimbos.filter((t) => diaNoFuso(t, fuso) === dia).length)
+}
+
 /** O saldo de ganhos do dia. `desligada` (flag `minutos_ao_vivo` desligada) vira 404 na rota. */
 export async function saldoDeMinutos(
   req: Request,
@@ -111,14 +131,15 @@ export async function saldoDeMinutos(
   if (!(await flagLigada(req, FLAG_MINUTOS_AO_VIVO))) return { estado: 'desligada' }
   const c = await contexto(req, fusoPedido, agora)
   const base = { dia: c.dia, fuso: c.fuso, semTeto: c.semTeto, protegido: c.protegido, ganhosAtivos: c.ganhosAtivos }
-  if (c.semTeto || c.protegido || !c.ganhosAtivos)
-    return { estado: 'ok', valor: { ...base, ganhosMin: 0, proximo: null } }
+  if (c.semTeto || c.protegido) return { estado: 'ok', valor: { ...base, ganhosMin: 0, premiadoMin: 0, proximo: null } }
+  const premiadoMin = await minutosDoPremiadoNoDia(req, c.fuso, c.dia, agora)
+  if (!c.ganhosAtivos) return { estado: 'ok', valor: { ...base, ganhosMin: 0, premiadoMin, proximo: null } }
   const [doDia, { progresso }] = await Promise.all([
     ganhosDeMinutosRepo.doDia(req.userId, c.dia),
     apurar(req, c.fuso, c.dia, agora),
   ])
   const ganhosMin = doDia.reduce((s, g) => s + g.minutos, 0)
-  return { estado: 'ok', valor: { ...base, ganhosMin, proximo: proximoGanho(progresso, ganhosMin) } }
+  return { estado: 'ok', valor: { ...base, ganhosMin, premiadoMin, proximo: proximoGanho(progresso, ganhosMin) } }
 }
 
 /** Confere o dia e credita o que falta. `desligada` (flag `ganhos_por_estudo` desligada) vira 404 na rota. */
@@ -130,7 +151,7 @@ export async function conferirGanhos(
   if (!(await flagLigada(req, FLAG_GANHOS_POR_ESTUDO))) return { estado: 'desligada' }
   const c = await contexto(req, fusoPedido, agora)
   const base = { dia: c.dia, fuso: c.fuso, semTeto: c.semTeto, protegido: c.protegido, ganhosAtivos: true }
-  const vazio = { creditados: [], seedsCreditadas: 0, ganhosMin: 0, proximo: null }
+  const vazio = { creditados: [], seedsCreditadas: 0, ganhosMin: 0, premiadoMin: 0, proximo: null }
   if (c.semTeto) return { estado: 'ok', valor: { ...base, ...vazio } }
 
   const { ganhos, progresso } = await apurar(req, c.fuso, c.dia, agora)
@@ -171,6 +192,7 @@ export async function conferirGanhos(
     valor: {
       ...base,
       ganhosMin,
+      premiadoMin: await minutosDoPremiadoNoDia(req, c.fuso, c.dia, agora),
       proximo: proximoGanho(progresso as ProgressoDoDia, ganhosMin),
       creditados,
       seedsCreditadas: 0,

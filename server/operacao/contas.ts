@@ -27,13 +27,14 @@
  */
 import { sql } from 'drizzle-orm'
 
-import { normalizarPlano, PLANOS_DE_ASSINATURA } from '../../src/core/planos'
+import { normalizarPlano, PLANOS_DE_ASSINATURA, type VersaoDaMatriz } from '../../src/core/planos'
 import { db } from '../db/db'
 import { concessaoDoOperador, subscriptionsRepo } from '../db/repositories/subscriptions'
 import { type Role, usersRepo } from '../db/repositories/users'
 import { users } from '../db/schema'
 import { asUserId, type UserId } from '../lib/authContext'
 import { adminDoSupabase } from '../lib/config'
+import { MatrizIndisponivel, versaoDaMatrizDaConta } from '../lib/matrizDePlanos'
 
 type Saida = { out: (linha: string) => void; err: (linha: string) => void }
 
@@ -45,7 +46,7 @@ export interface DependenciasDeContas {
 
 const PAPEIS: readonly Role[] = ['admin', 'support', 'user']
 
-export const USO_DE_CONTAS = `uso: operacao.cjs conta listar | papel <e-mail-ou-id> <${PAPEIS.join('|')}> | plano <e-mail-ou-id> <${PLANOS_DE_ASSINATURA.join('|')}>`
+export const USO_DE_CONTAS = `uso: operacao.cjs conta listar | papel <e-mail-ou-id> <${PAPEIS.join('|')}> | plano <e-mail-ou-id> <${PLANOS_DE_ASSINATURA.join('|')}> [atual|v5]`
 
 /** Falha de operação (sai com 1), com a frase pronta para quem roda. */
 class ErroDeConta extends Error {}
@@ -127,7 +128,7 @@ export async function comandoDeContas(
   saida: Saida = { out: console.log, err: console.error },
   deps: DependenciasDeContas = {},
 ): Promise<number> {
-  const [sub, alvo, valor] = args
+  const [sub, alvo, valor, versaoPedida] = args
   try {
     if (sub === 'listar') {
       const todas = await usersRepo.list(100_000)
@@ -164,11 +165,25 @@ export async function comandoDeContas(
         saida.err(`plano inválido: ${valor} (use ${PLANOS_DE_ASSINATURA.join(', ')})`)
         return 2
       }
+      if (versaoPedida !== undefined && versaoPedida !== 'atual' && versaoPedida !== 'v5') {
+        saida.err(`versão da matriz inválida: ${versaoPedida} (use atual ou v5)`)
+        return 2
+      }
       const id = await localizar(alvo, deps)
       const antes = await planoDe(id)
+      /* A versão da matriz fica GRAVADA na concessão (`matriz_do_plano`): a dita pelo operador, ou a da conta que recebe. */
+      let matriz: VersaoDaMatriz
+      try {
+        matriz = (versaoPedida as VersaoDaMatriz | undefined) ?? (await versaoDaMatrizDaConta(id))
+      } catch (err) {
+        if (!(err instanceof MatrizIndisponivel)) throw err
+        throw new ErroDeConta(
+          'a matriz de planos não pôde ser decidida agora: diga a versão (atual ou v5) ou tente de novo',
+        )
+      }
       // O mesmo efeito de `PATCH /api/admin/users/:id/plan`: concessão do operador, sem cobrança.
-      const s = await subscriptionsRepo.upsert(id, concessaoDoOperador(plano))
-      saida.out(`plano de ${id}: ${antes} → ${s.plan} (${s.status})`)
+      const s = await subscriptionsRepo.upsert(id, concessaoDoOperador(plano, matriz))
+      saida.out(`plano de ${id}: ${antes} → ${s.plan} (${s.status}, matriz ${matriz})`)
       return 0
     }
   } catch (err) {

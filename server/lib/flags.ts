@@ -38,11 +38,12 @@ import {
   PLANOS_DA_FLAG,
   type RegrasDaFlag,
 } from '../../src/core/flags'
+import { FLAG_VENDA_FAMILIA } from '../../src/core/planos'
 import { flagsRepo, type LinhaDeFlag } from '../db/repositories/flags'
 import { estadoDaAbertura } from './abertura'
 import { authRequired } from './auth'
 import { asUserId, donoLocal } from './authContext'
-import { getPlanForUser } from './entitlements'
+import { getPlanForUser, registrarVendaDaFamilia } from './entitlements'
 import { log } from './logger'
 import { FORMATO_DE_IDIOMA, ofertasSchema } from './ofertas'
 import { ehWorker } from './runtime'
@@ -282,6 +283,29 @@ async function avaliarUmaFlag(req: Request, chave: string, estrito: boolean): Pr
   return trava ? trava() : true
 }
 
+/**
+ * A flag avaliada para uma CONTA que não é a do request (o operador concedendo plano a outra pessoa), no modo ESTRITO de quem
+ * decide dinheiro: só a conta e o plano dela entram, a versão é a do servidor, e a falha de leitura SOBE.
+ */
+export async function flagLigadaParaContaOuFalha(userId: string, chave: string): Promise<boolean> {
+  if (flagsLigadasNoDev().has(chave)) {
+    const trava = TRAVAS[chave]
+    return trava ? trava() : true
+  }
+  const def = (await definicoesDasFlags()).find((d) => d.chave === chave)
+  if (!def) return false
+  const ctx: ContextoDaFlag = {
+    plano: await planoDoContexto(userId, true),
+    userId,
+    instalacao: null,
+    idioma: null,
+    versao: versaoDoApp(),
+  }
+  if (!avaliarFlag(def, ctx)) return false
+  const trava = TRAVAS[chave]
+  return trava ? trava() : true
+}
+
 // ───────────────────────────── escrita (admin / CLI) ─────────────────────────────
 
 export class ErroDeFlag extends Error {
@@ -370,3 +394,7 @@ export async function definirFlag(chave: string, alt: AlteracaoDeFlag, ator: str
   log('info', { event: anterior ? 'flag_alterada' : 'flag_criada', flag: chave, habilitada: gravada.habilitada })
   return crua(gravada)
 }
+
+/* A herança do plano Família (`entitlements.ts`) só vale com `venda_familia` ligada para o RESPONSÁVEL. O registro é daqui porque
+   `entitlements.ts` não pode importar este módulo (ciclo); sem ele, ninguém herda. */
+registrarVendaDaFamilia((userId) => flagLigadaParaContaOuFalha(userId, FLAG_VENDA_FAMILIA))

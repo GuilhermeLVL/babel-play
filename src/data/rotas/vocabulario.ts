@@ -9,7 +9,7 @@
  * Rotas: GET `/api/vocab`, PATCH `/api/vocab/:id`, POST `/api/vocab/bulk-add`,
  * POST `/api/vocab/relabel`, POST `/api/vocab/:id/review`.
  */
-import { montarApkg } from '../../lib/anki/montarApkg'
+import { type CartaoParaExportar, montarApkg } from '../../lib/anki/montarApkg'
 import { abrirSqliteNoNavegador } from '../../lib/anki/sqlite'
 import { play } from '../../lib/soundFx'
 import type { VocabCard } from '../../types'
@@ -237,7 +237,7 @@ export async function fetchOcorrencias(id: string): Promise<OcorrenciaDoCartao[]
  * abre com duplo clique e chega com nome de baralho. A tela oferece os dois de propósito.
  */
 export async function exportarApkg(
-  cartoes: Array<{ frente: string; verso: string; exemplo?: string }>,
+  cartoes: CartaoParaExportar[],
   nome: string,
 ): Promise<Blob> {
   const bytes = await montarApkg(cartoes, nome, abrirSqliteNoNavegador)

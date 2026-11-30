@@ -41,12 +41,7 @@ import { deleteSession, fetchSessionTranscript, fetchSettings, patchUiSettings }
 import { buildGateway } from '../../gateway';
 import { getActiveProfile, getProviderMode } from '../../gateway/activeProfile';
 import { temAdaptadorWebGpu, webGpuProvavel } from '../../gateway/adaptadorWebGpu';
-import {
-  ambienteRodaBergamot,
-  bergamotCdnNoBuild,
-  bergamotOferecido,
-  parDoId,
-} from '../../gateway/adapters/bergamotModelo';
+import { ambienteRodaBergamot, bergamotCdnNoBuild, bergamotOferecido } from '../../gateway/adapters/bergamotModelo';
 import { ChromeTranslatorMt } from '../../gateway/adapters/chromeTranslator';
 import { ID_DO_PARAKEET, MB_DO_PARAKEET } from '../../gateway/adapters/parakeetModelo';
 import { baixarModelo } from '../../gateway/baixarModelo';
@@ -71,8 +66,6 @@ import { ContextoDoStt } from '../../gateway/promptDeStt';
 import { comPoliticaDoHub } from '../../gateway/semReferer';
 import {
   getSttQuality,
-  MODEL_DOWNLOAD_MEDIDO,
-  nomeLegivelDoModelo,
   routeStt,
   setSttQualityMirror,
   type SttQuality,
@@ -140,6 +133,7 @@ import { criarPalavraDaFala } from '../../lib/captura/palavraDaFala';
 import { temParcialVivo } from '../../lib/captura/parcialVivo';
 // Pipeline de fala: VAD → STT → diarização → emissão, e a preparação dos modelos locais.
 import { criarPipelineDeFala, type EnunciadoPendente, soltarOuvintesDaCaptura } from '../../lib/captura/pipelineDeFala';
+import { preCarregarACaptura } from '../../lib/captura/preCargaDaCaptura';
 import { lerRascunhos } from '../../lib/captura/rascunhoDaCaptura';
 import { criarReguladorDaCaptura, type ReguladorDaCaptura } from '../../lib/captura/reguladorDaCaptura';
 import { criarSalvarSessao, type EstadoDaIdentificacaoDeVoz } from '../../lib/captura/salvarSessao';
@@ -149,7 +143,7 @@ import { vetarSeCaiuComOModelo } from '../../lib/captura/sentinelaDoModelo';
 // tradução é decidida pelo idioma DA PALAVRA (não pelo par da sessão).
 import { telaAcesaSuportada, usePreferenciaDeTelaAcesa, useTelaAcesa } from '../../lib/captura/telaAcesa';
 // Relógio da sessão + pipeline de MT (retradução de degradados incluída).
-import { chaveLigada, detectarIdiomaNaVirtual } from '../../lib/captura/testesDoInterprete';
+import { chaveLigada, detectarIdiomaNaVirtual, saidaParaChamadaLigada } from '../../lib/captura/testesDoInterprete';
 // Tipos e helpers de fala + o logger da captura (`lib/captura/tiposDaFala.ts`).
 import {
   type CaptureScenario,
@@ -219,7 +213,7 @@ import { nuvemDoQuestAtiva, nuvemDoQuestExiste } from '../../lib/nuvemDoQuest';
 import { pedirDestaqueEmPlanos } from '../../lib/ofertas/destaque';
 import { OrdemDasTraducoes } from '../../lib/ordemDaTraducao';
 import { usePalavrasAprendidas } from '../../lib/palavrasAprendidas';
-import { destinoDaTraducao, PerfilAdaptativoDeIdioma } from '../../lib/perfilDeIdioma';
+import { PerfilAdaptativoDeIdioma } from '../../lib/perfilDeIdioma';
 import { telasEnxutas } from '../../lib/polimento/base';
 import { sentir } from '../../lib/polimento/sentidos';
 import { politicaDaLegendaAtual } from '../../lib/politicaDaLegenda';
@@ -300,13 +294,16 @@ import IdiomasDaSessao, { type Lado } from './captura/IdiomasDaSessao';
 import { JANELA_FECHADA, useJanelaFlutuante, type VistaDaJanela } from './captura/legendas/useJanelaFlutuante';
 import type { LegendaAoVivo } from './captura/LegendasFlutuantes';
 import ModeloNoDispositivo, { type ModeloDaCaptura } from './captura/ModeloNoDispositivo';
+import { modelosDaCaptura as listarModelosDaCaptura } from './captura/modelosDaCaptura';
 import ModoDesempenho from './captura/ModoDesempenho';
 import NuvemDoQuest from './captura/NuvemDoQuest';
 import NuvemPremiadaNaCaptura from './captura/NuvemPremiadaNaCaptura';
 import PainelDoModoLeve from './captura/PainelDoModoLeve';
+import PerguntaDeCreditos from './captura/PerguntaDeCreditos';
 import EncerrarNoQuest from './captura/quest/EncerrarNoQuest';
 import HistoricoDoPrototipo from './captura/quest/HistoricoDoPrototipo';
 import ResumoDaSessaoNoQuest from './captura/quest/ResumoDaSessaoNoQuest';
+import { resumoDaDirecao as resumoDaDirecaoPuro } from './captura/resumoDaDirecao';
 import TranscriptVisualSettings, { TEMA } from './captura/TranscriptVisualSettings';
 import { CampoLinha, Interruptor, Segmentos } from './vocab/Dialogo';
 
@@ -365,6 +362,17 @@ export default function LiveCapture({
     () => aoUsoJustoDoDia(() => setFeedbackMsg(t('A nuvem descansa até amanhã; a legenda segue no aparelho.'))),
     [setFeedbackMsg],
   );
+  /* PRÉ-CARGA DOS CHUNKS da captura (modelos-confiaveis-e-offline 4.1): com a tela aberta e internet, o que o "Iniciar" pede
+     já fica no cache; no ocioso, para não disputar a banda com a tela. */
+  useEffect(() => {
+    const iniciar = () => void preCarregarACaptura();
+    const ocioso = 'requestIdleCallback' in window;
+    const id = ocioso ? window.requestIdleCallback(iniciar, { timeout: 5000 }) : window.setTimeout(iniciar, 2000);
+    return () => {
+      if (ocioso) window.cancelIdleCallback(id);
+      else window.clearTimeout(id);
+    };
+  }, []);
   // Diagnóstico de captura do áudio do sistema (botão "Testar").
   const [probe, setProbe] = useState<SystemAudioProbe | null>(null);
   const [probing, setProbing] = useState(false);
@@ -888,6 +896,8 @@ export default function LiveCapture({
   const [virtualAberta, setVirtualAberta] = useState(false);
   const interpreteVirtualRef = useRef(false);
   const virtualComMicRef = useRef(false);
+  /** A saída da chamada que a pessoa confirmou na folha (`''` = nenhuma; só vale com a chave `virtualSaida`). */
+  const [saidaDaChamada, setSaidaDaChamada] = useState('');
   /* "Detectar idioma" na conversa virtual (a tela o liga e desliga; o pipeline lê a cada fala). */
   const virtualDetectaRef = useRef(detectarIdiomaNaVirtual());
   const ponteDoInterpreteRef = useRef<PonteDoInterprete | null>(null);
@@ -1488,6 +1498,8 @@ export default function LiveCapture({
     pedirNuvemDeAlivio,
     direcaoDoMicrofone: () => ponteDoInterpreteRef.current?.direcao() ?? null,
     aoFimDaFala: (fim) => ponteDoInterpreteRef.current?.aoFimDaFala(fim),
+    precisaMedirFalante: (lado) => ponteDoInterpreteRef.current?.precisaMedirFalante?.(lado) ?? false,
+    medirFalante: (lado, pcm, taxa) => ponteDoInterpreteRef.current?.medirFalante?.(lado, pcm, taxa),
     /* O AUTOMÁTICO do intérprete: sem lado tocado, o final vem sem dica e o idioma medido diz o lado. */
     interpreteAutomatico: () => ponteDoInterpreteRef.current?.automatico() ?? false,
     ladoDaFalaAutomatica: (segId, pistas) => ponteDoInterpreteRef.current?.ladoDaFala(segId, pistas) ?? null,
@@ -2130,6 +2142,8 @@ export default function LiveCapture({
         <AvisoDoUsoDoDia />
         {/* 80% e 100% de cada franquia do mês (economia de uso, 2.9): só com a flag `minutos_ao_vivo`. */}
         <AvisoDaFranquia />
+        {/* A pergunta única dos créditos de uso (2.8): só depois de o servidor pedir, e só com `creditos_de_uso`. */}
+        <PerguntaDeCreditos />
       </>
     ) : null;
 
@@ -2380,66 +2394,16 @@ export default function LiveCapture({
   /* O RESUMO HUMANO da direção da tradução — o fluxo sem jargão, para público leigo.
      Vive numa função porque agora tem DUAS casas: a gaveta de idiomas do Espaço de Gravação
      (onde a pessoa edita o par) e o Foco Cheio. Duplicá-lo faria as duas telas divergirem. */
-  const resumoDaDirecao = () => (
-    <>
-      {/* C13 — o automático agora DIZ o que descobriu. Antes prometia "é detectado sozinho"
-          e nunca mostrava o resultado: numa sessão inteira em português, a tela seguia
-          anunciando o idioma configurado enquanto o sistema já sabia a resposta há 40 falas. */}
-      {captureScenario === 'media' &&
-        (autoDetectLang ? (
-          idiomaObservado ? (
-            <>
-              Detectei <b>{langLabel(idiomaObservado)}</b> no conteúdo (
-              {Math.round(perfilIdiomaRef.current.ler().confianca * 100)}% das falas)
-              {destinoDaTraducao(idiomaObservado, baseLang(sourceLang)).destino ? (
-                <>
-                  , legenda em <b>{langLabel(sourceLang)}</b>.
-                </>
-              ) : (
-                <>, o mesmo idioma da legenda: só o original, sem tradução.</>
-              )}
-            </>
-          ) : (
-            <>
-              O idioma do conteúdo é detectado sozinho (pode até misturar) e tudo vira legenda em{' '}
-              <b>{langLabel(sourceLang)}</b>.
-            </>
-          )
-        ) : (
-          <>
-            Cada fala vira legenda bilíngue em <b>{langLabel(sourceLang)}</b>.
-          </>
-        ))}
-      {captureScenario === 'conversation' && (
-        <>
-          {idiomaObservado && autoDetectLang && (
-            <>
-              Eles estão falando <b>{langLabel(idiomaObservado)}</b> ·{' '}
-            </>
-          )}
-          Você lê os outros em <b>{langLabel(sourceLang)}</b> · sua fala aparece{' '}
-          {autoDetectMyLang ? (
-            <>no idioma da conversa (detectado ao vivo)</>
-          ) : (
-            <>
-              em <b>{langLabel(targetLang)}</b>
-            </>
-          )}
-          .
-        </>
-      )}
-      {captureScenario === 'mic' &&
-        (autoDetectMyLang ? (
-          <>
-            Sua fala é detectada em qualquer idioma e traduzida para <b>{langLabel(targetLang)}</b>.
-          </>
-        ) : (
-          <>
-            Sua fala vira texto em <b>{langLabel(sourceLang)}</b> com tradução em <b>{langLabel(targetLang)}</b>.
-          </>
-        ))}
-    </>
-  );
+  const resumoDaDirecao = () =>
+    resumoDaDirecaoPuro({
+      captureScenario,
+      autoDetectLang,
+      autoDetectMyLang,
+      idiomaObservado,
+      sourceLang,
+      targetLang,
+      perfilIdioma: perfilIdiomaRef,
+    });
 
   /**
    * O INTERRUPTOR DO MICROFONE — UMA implementação, duas telas.
@@ -2589,49 +2553,20 @@ export default function LiveCapture({
   /* OS MODELOS QUE ESTA CAPTURA VAI USAR, com o par e a qualidade atuais — a mesma conta de
      `prepareModels` (roteador STT + `expectedModelIds`), sem a sondagem da nuvem. */
   const modelosDaCaptura: ModeloDaCaptura[] = useMemo(() => {
-    const ouvir = baseLang(targetLang);
-    const meu = baseLang(sourceLang);
-    const rota = routeStt({
-      contentLang: ouvir,
-      micLang: micEnabled && micEngine === 'whisper' ? meu : '',
-      soMicrofone: captureScenario === 'mic',
-      autoDetect: autoDetectLang || autoDetectMyLang,
-      quality: sttQuality,
-      hasWebGpu: temGpu,
-      cloudAvailable: false,
-      profileId: getActiveProfile().id,
-      dispositivo: dispositivoDaRota(perfilDoAparelho, sondaGuardada),
-      ...entradaDoParakeet(parakeetVetado, temCopiaNoAparelho(ID_DO_PARAKEET), lerModeloFixo()),
+    return listarModelosDaCaptura({
+      targetLang,
+      sourceLang,
+      micEnabled,
+      micEngine,
+      autoDetectLang,
+      autoDetectMyLang,
+      sttQuality,
+      temGpu,
+      perfilDoAparelho,
+      sondaGuardada,
+      parakeetVetado,
+      captureScenario,
     });
-    // Só microfone: o tradutor é o da SUA fala (o mesmo sentido que `prepareModels` carrega).
-    const [mtDe, mtPara] = captureScenario === 'mic' ? [meu, ouvir] : [ouvir, meu];
-    return expectedModelIds(mtDe, mtPara, rota.localModel, { nuvemConsentida: consentiuNuvemNaFala() }).map((id) =>
-      id === rota.localModel
-        ? {
-            id,
-            // "Transcrição (Whisper small)", como no protótipo: o nome do modelo, legível — e
-            // "Transcrição (Moonshine base)" no inglês, sem o sufixo de formato do id do Hub.
-            titulo: `Transcrição (${nomeLegivelDoModelo(id)}${rota.dtype === 'q8' && !/moonshine/i.test(id) ? ' q8' : ''})`,
-            // O tamanho do DTYPE que a rota pede (q8 no celular/Quest: 80 MB em vez de 209 no base).
-            mbEstimado: tamanhoDoDownloadMb(id, rota.dtype) ?? undefined,
-            medido: !!MODEL_DOWNLOAD_MEDIDO[id],
-            transcricao: true,
-          }
-        : {
-            id,
-            // O tradutor também baixa (~113 MB por par em q8; 31 MB o Bergamot): o aviso conta os dois.
-            mbEstimado: tamanhoDoDownloadMb(id) ?? undefined,
-            /* "Tradutor inglês → português (opus-mt)": o protótipo escreve ↔, mas cada opus-mt traduz
-               num sentido só (en-ROMANCE ou ROMANCE-en) — a seta diz o que o modelo faz. */
-            titulo: /en-ROMANCE/i.test(id)
-              ? `Tradutor ${langLabelNaUI('en')} → ${langLabelNaUI(baseLang(meu) === 'en' ? ouvir : meu)} (opus-mt)`
-              : parDoId(id)
-                ? `Tradutor ${langLabelNaUI(id.slice('bergamot/'.length).split('-')[0])} → ${langLabelNaUI('en')} (Bergamot)`
-                : /ROMANCE-en/i.test(id)
-                  ? `Tradutor ${langLabelNaUI(baseLang(ouvir) === 'en' ? meu : ouvir)} → ${langLabelNaUI('en')} (opus-mt)`
-                  : `Tradutor (${id.split('/').pop()})`,
-          },
-    );
   }, [
     targetLang,
     sourceLang,
@@ -3089,10 +3024,11 @@ export default function LiveCapture({
     if (isRecordingRef.current) setIsRecording(true);
   };
   /** A entrada da conversa virtual (já com o aviso aceito na folha dela): a mesma folha do início, se houver o que decidir. */
-  const entrarNaConversaVirtual = ({ comMicrofone }: { comMicrofone: boolean }) => {
+  const entrarNaConversaVirtual = ({ comMicrofone, saida }: { comMicrofone: boolean; saida?: string }) => {
     if (abrindoCaptura || isRecordingRef.current || !interpretePossivel) return;
     if (tetoAtingido && !resumeId) return avisarTeto();
     virtualComMicRef.current = comMicrofone;
+    setSaidaDaChamada(saidaParaChamadaLigada() ? (saida ?? '') : '');
     acaoDoInicioRef.current = 'virtual';
     const passo = planoDoInicio(escolhaDoMic, { micEnabled: comMicrofone, systemEnabled: true }, true);
     if (passo.tipo === 'folha') {
@@ -4724,6 +4660,7 @@ export default function LiveCapture({
             abrirSistema={() => void handleStartSystemCapture()}
             alternarMicrofone={alternarMicrofone}
             vozNaturalDisponivel={temVozDaNuvem() && flagLigada(FLAG_VOZ_NATURAL)}
+            saidaParaChamada={saidaDaChamada || undefined}
             velocidade={ttsSpeed}
             abrindo={micAbrindo}
             aviso={avisoDoPreparo(modelPrep)}

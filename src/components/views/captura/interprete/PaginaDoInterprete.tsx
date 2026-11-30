@@ -63,7 +63,7 @@ interface PropsDaPagina {
    * microfone, sem tocar em lado. Ausente = a opção não aparece (chave desligada, ou aparelho sem áudio do
    * computador). A folha que o botão "Virtual" abre pede o aceite e, opcionalmente, o microfone (de fone).
    */
-  aoComecarVirtual?: (opcoes: { comMicrofone: boolean }) => void;
+  aoComecarVirtual?: (opcoes: { comMicrofone: boolean; saida?: string }) => void;
   aoEscolherIdiomas: () => void;
   /** O X da conversa volta para a tela de onde a pessoa veio (`direto.js:94`). */
   aoVoltar?: (() => void) | undefined;

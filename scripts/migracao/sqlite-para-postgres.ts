@@ -92,6 +92,10 @@ export const TABELAS_SO_DO_POSTGRES: ReadonlySet<string> = new Set([
   // A Família (economia de uso, tarefa 2.10), migração PG 0067: o grupo do responsável e três contagens por dia do menor.
   'familia_membros',
   'familia_atividade_dia',
+  // Os créditos de uso (economia de uso, fase 3), migração PG 0070: pedidos do Asaas e razão por eventos; só Postgres.
+  'uso_creditos_pedidos',
+  'uso_creditos_eventos',
+  'anki_perfis_de_mapeamento',
 ]);
 
 /**

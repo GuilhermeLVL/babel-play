@@ -48,7 +48,7 @@ export class ServerLlmMt implements TranslationProvider {
     text: string,
     src: string | null,
     tgt: string,
-    opts?: { signal?: AbortSignal; contexto?: ReadonlyArray<string>; falada?: boolean },
+    opts?: { signal?: AbortSignal; contexto?: ReadonlyArray<string>; falada?: boolean; legendaPronta?: boolean },
   ): Promise<MtResult> {
     // Pelo funil: sem conta o servidor em memória responde 501 (a nuvem gerenciada exige conta) e
     // este adaptador se marca indisponível — a tradução cai para o caminho local, como deve.
@@ -84,6 +84,8 @@ export class ServerLlmMt implements TranslationProvider {
         tgt,
         contexto: opts?.contexto?.slice(-3),
         falada: opts?.falada === true,
+        /* A LEGENDA PRONTA (D4): só texto escrito, e só a marca quando o chamador a pede. */
+        ...(opts?.legendaPronta === true && opts?.falada !== true ? { legendaPronta: true } : {}),
         /* A TRADUÇÃO NUANCE (D2/D6): o registro padrão e a variante dos Ajustes, só fora do padrão e
            só para quem tem a capacidade. Sem `nivel`: a legenda ao vivo fica na rápida (D1). */
         ...nuanceDasPreferencias(tgt),

@@ -292,7 +292,8 @@ export function criarVozDaNuvem(o: OpcoesDaVozDaNuvem = {}): VozDaNuvem {
    */
   const obter = async (minha: number, texto: string, opts: SpeakOptions): Promise<ResultadoDaSintese | null> => {
     const idioma = opts.lang;
-    const chave = `${idioma}\u0000${texto}`;
+    const voz = opts.vozDaNuvem ?? o.voz;
+    const chave = `${idioma}\u0000${voz ?? ''}\u0000${texto}`;
     const guardado = cacheDeAudio.get(chave);
     if (guardado) return { audio: guardado };
     if (agora() < pausadaAte) return { recuo: 'pausada' };
@@ -300,7 +301,7 @@ export function criarVozDaNuvem(o: OpcoesDaVozDaNuvem = {}): VozDaNuvem {
 
     /* O APARELHO JÁ TEM ESTE ÁUDIO? Depois das pausas, de propósito: com a nuvem recusada (sem o plano,
        cota no fim, flag desligada) a voz do aparelho lê, como se o cache não existisse. */
-    const pedido = { texto, idioma, voz: o.voz, velocidade: opts.rate && opts.rate !== 1 ? opts.rate : undefined };
+    const pedido = { texto, idioma, voz, velocidade: opts.rate && opts.rate !== 1 ? opts.rate : undefined };
     /* Sem cache ou sem o direito, o pedido sai na hora, como sempre (nenhuma espera a mais). */
     if (guardados && temDireito()) {
       const jaTem = await doAparelho(guardados, pedido);
@@ -326,7 +327,7 @@ export function criarVozDaNuvem(o: OpcoesDaVozDaNuvem = {}): VozDaNuvem {
         body: JSON.stringify({
           texto,
           idioma,
-          ...(o.voz ? { voz: o.voz } : {}),
+          ...(voz ? { voz } : {}),
           ...(opts.rate && opts.rate !== 1 ? { velocidade: opts.rate } : {}),
         }),
         signal: controle.signal,

@@ -157,7 +157,9 @@ describe('a porta ao lado do anúncio', () => {
   it('adulto: "Sem anúncios" chama a porta da tela (os planos)', () => {
     comAnuncioReal()
     const aoSemAnuncios = vi.fn()
-    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" aoSemAnuncios={aoSemAnuncios} />)
+    render(
+      <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" aoSemAnuncios={aoSemAnuncios} />,
+    )
     preencher()
     fireEvent.click(screen.getByRole('button', { name: 'Sem anúncios' }))
     expect(aoSemAnuncios).toHaveBeenCalledTimes(1)
@@ -170,7 +172,7 @@ describe('a porta ao lado do anúncio', () => {
     mundo.protegido = true
     const aoSemAnuncios = vi.fn()
     const { container } = render(
-      <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" aoSemAnuncios={aoSemAnuncios} />,
+      <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" aoSemAnuncios={aoSemAnuncios} />,
     )
     expect(container.innerHTML).toBe('')
     expect(document.querySelectorAll('iframe')).toHaveLength(0)
@@ -189,8 +191,8 @@ describe('no primeiro espaço elegível', () => {
     elegivelSemConsentimento()
     render(
       <>
-        <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />
-        <EspacoDeAnuncio espaco="bib-infeed" formato="nativo" />
+        <EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />
+        <EspacoDeAnuncio espaco="bib-infeed" formato="nativo" pausa="fim_de_rodada" />
       </>,
     )
     await act(async () => {
@@ -203,7 +205,7 @@ describe('no primeiro espaço elegível', () => {
   it('quem já respondeu não é perguntado de novo', async () => {
     elegivelSemConsentimento()
     mundo.respondeu = true
-    const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     await act(async () => {
       await Promise.resolve()
     })
@@ -213,7 +215,7 @@ describe('no primeiro espaço elegível', () => {
   it('flag desligada: nenhum convite', async () => {
     elegivelSemConsentimento()
     mundo.flag = false
-    const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    const { container } = render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     await act(async () => {
       await Promise.resolve()
     })
@@ -223,7 +225,7 @@ describe('no primeiro espaço elegível', () => {
   it('perfil protegido: nem o espaço comum convida (a folha de consentimento não é pedida a ele), nem o premiado', async () => {
     elegivelSemConsentimento()
     mundo.protegido = true
-    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" />)
+    render(<EspacoDeAnuncio espaco="inicio-nativo" formato="nativo" pausa="fim_de_rodada" />)
     await act(async () => {
       await Promise.resolve()
     })

@@ -93,6 +93,20 @@ describe('ganhos de minutos de Ao vivo (modo público)', () => {
     expect((await s.post('/api/me/ganhos-de-minutos', {}, t)).status).toBe(404)
   })
 
+  it('o premiado `minutos-20` entra no saldo (`premiadoMin`) só com `premiado_minutos`, no dia do fuso gravado', async () => {
+    const u = 'gm-premiado'
+    const t = await s.tokenAdulto(u)
+    const agora = Date.now()
+    for (let i = 0; i < 2; i++)
+      await db.execute(sql`INSERT INTO anuncios_premiados (user_id, exibicao_id, espaco, dia, iniciado_em, concluido_em)
+        VALUES (${u}, ${`gmp${i}`.padEnd(32, '0')}, 'minutos-20', ${new Date(agora).toISOString().slice(0, 10)}, ${agora - 20_000}, ${agora})`)
+    expect((await s.put('/api/admin/flags/premiado_minutos', { habilitada: false }, admin)).status).toBe(200)
+    expect(await saldo(t)).toMatchObject({ premiadoMin: 0 })
+    expect((await s.put('/api/admin/flags/premiado_minutos', { habilitada: true }, admin)).status).toBe(200)
+    expect(await saldo(t)).toMatchObject({ premiadoMin: 40, ganhosMin: 0, ganhosAtivos: false })
+    expect((await s.put('/api/admin/flags/premiado_minutos', { habilitada: false }, admin)).status).toBe(200)
+  })
+
   describe('com `ganhos_por_estudo` ligada', () => {
     beforeAll(async () => {
       expect((await s.put('/api/admin/flags/ganhos_por_estudo', { habilitada: true }, admin)).status).toBe(200)

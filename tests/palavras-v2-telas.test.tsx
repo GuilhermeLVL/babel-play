@@ -97,6 +97,23 @@ describe('Palavras com a flag', () => {
     expect(novos.find((x) => x.id === 'roadmap')?.etiquetas).toEqual(['trabalho'])
   })
 
+  it('mover em massa põe as selecionadas num baralho pessoal, em um pedido só', async () => {
+    rede.lote.mockResolvedValue({ ok: true, alterados: 2 })
+    const p = montarPalavras()
+    fireEvent.click(screen.getByRole('button', { name: 'Selecionar várias' }))
+    fireEvent.click(document.querySelector('tr[data-palavra="roadmap"]')!)
+    fireEvent.click(document.querySelector('tr[data-palavra="ship"]')!)
+    fireEvent.click(document.querySelector('[data-ct-massa="mover"]')!)
+    fireEvent.change(screen.getByLabelText('Baralho para as selecionadas'), { target: { value: '  Viagem   2027 ' } })
+    fireEvent.submit(screen.getByLabelText('Baralho para as selecionadas').closest('form')!)
+    await waitFor(() => expect(p.aoMudar).toHaveBeenCalled())
+    expect(rede.lote).toHaveBeenCalledTimes(1)
+    expect(rede.lote.mock.calls[0][0].sort()).toEqual(['roadmap', 'ship'])
+    expect(rede.lote.mock.calls[0][1]).toEqual({ acao: 'mover', baralho: 'Viagem 2027' })
+    const novos = p.aoMudar.mock.calls[0][0] as VocabCard[]
+    expect(novos.every((x) => x.baralhoPessoal === 'Viagem 2027')).toBe(true)
+  })
+
   it('suspender em massa vai em um pedido só', async () => {
     rede.lote.mockResolvedValue({ ok: true, alterados: 2 })
     const p = montarPalavras()

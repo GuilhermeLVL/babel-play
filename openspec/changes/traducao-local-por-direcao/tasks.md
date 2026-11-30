@@ -46,7 +46,7 @@ dos portões 1 a 4 estarem marcados.
 - [ ] 4.3 **[D]** (decisão assumida: recomendação c, 25/11: ADIADO até a 6.1 mostrar ganho em X→en) Portão 2, teste cego pt-BR (D4; a ferramenta `scripts/eval-fala/teste-cego-ptbr/` está PRONTA, falta recrutar e aplicar): montar a planilha embaralhada e o gabarito; o dono recruta ≥ 2 avaliadores
       brasileiros; aplicar; calcular pt-PT por sistema, kappa e IC. Verificar: relatório com o veredito por sistema
       (`aprovado`, `reprovado`, `inconclusivo`); só `aprovado` muda a rota de en→pt.
-- [ ] 4.4 Registrar o veredito no catálogo e no relatório. Verificar: com `reprovado` ou `inconclusivo` o en→pt segue opus-mt.
+- [x] 4.4 (29/11: veredito segue `nao-avaliado` em `vereditoPorDirecao.json` e no relatório; o en→pt fica no opus-mt) Registrar o veredito no catálogo e no relatório. Verificar: com `reprovado` ou `inconclusivo` o en→pt segue opus-mt.
 - [ ] 4.5 [B] (critério escrito em 1.1b, seção D; `juiz-traducao.mjs` não está neste repositório e não há modelo direto es→pt publicado; o pivô segue "tradução aproximada") Meta de qualidade es→pt (herdada de `traducao-sem-rota-no-celular` 5.2/6.2): com o modelo direto, nota média do juiz (`celular/juiz-traducao.mjs`) de pelo menos 3/5 nas traduções es→pt. Hoje o pivô pelo inglês mede 2,33 a 2,89 e segue rotulado "tradução aproximada". Verificar: relatório com a nota por rota.
 
 ## 5. Laboratório: runtime, memória, latência e download
@@ -72,7 +72,7 @@ dos portões 1 a 4 estarem marcados.
       segredo só no host) e definir `VITE_BERGAMOT_MODELOS_URL`. Verificar: a flag segue desligada e nada muda para as pessoas.
 - [ ] 6.2 **[D]** Ligar a flag por etapa (desktop primeiro; celular só após 5.5), acompanhando a taxa de falha e o p75 de campo
       (quando `rum_latencia` estiver ligada). Verificar: reversão ensaiada (flag off; depois URL vazia).
-- [ ] 6.3 Atualizar `docs/LANCAMENTO.md` (passo 8), `docs/alternativas-de-custo-e-eficiencia.md` (seção de MT local) e o relatório
+- [x] 6.3 (feito em 29/11: LANCAMENTO passo 8, alternativas de custo e o relatório; lint/typecheck/testes rodaram nesta branch) Atualizar `docs/LANCAMENTO.md` (passo 8), `docs/alternativas-de-custo-e-eficiencia.md` (seção de MT local) e o relatório
       em `docs/auditoria/`. Verificar: `npm run lint`, `npm run typecheck` e `npm test` verdes na CI (não rodados nesta proposta).
 
 ## Notas da implementação (2026-11-21) — parte não bloqueada
@@ -89,3 +89,10 @@ Medido no laboratório (desktop, pt→en, Bergamot atual × opus-mt, 10 rodadas,
   Bloqueadas: 1.2/4.4/6.x [D]; 5.1/5.2 dependência nova (runtime da Mozilla) — precisa de aprovação; 5.5 [R]; publicação
   no R2 recusada pelo script até `aprovadoPeloDono`.
   Relatório: `docs/auditoria/2026-11-21-traducao-local-por-direcao.md`. Migrações PG 0026 / SQLite 0068.
+
+## Nota de 29/11/2026 (backlog `bk/conteudo`): o que ficou de fora e por quê
+
+Fechamento local e de graça: só 4.4 e 6.3 eram possíveis sem baixar corpus ou modelo, sem pessoas e sem aparelho real. Registrado, não feito:
+4.1 e 5.3 (sessão de bancada única, COMET de ~2,3 GB); 4.2 (FLEURS fr/de/it pedem `baixar-bancada.py`); 4.3 (adiado, decisão assumida c; recrutar avaliadores
+é do dono); 4.5 (`juiz-traducao.mjs` fora do repositório e sem modelo direto es→pt); 5.1 e 5.2 (FORA, ficar no 0.4.9); 5.4 (pares X→en não estão no R2);
+5.5 (**[R]** aparelho real); 1.2 e 6.1 e 6.2 (**[D]** licença por par, publicar no R2 e ligar a flag). A flag `traducao_local_por_direcao` segue desligada.

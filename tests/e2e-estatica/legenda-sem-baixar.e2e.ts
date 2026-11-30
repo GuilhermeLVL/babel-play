@@ -138,12 +138,13 @@ test('desktop fraco: com o idioma do vídeo escolhido a legenda vem do navegador
 }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'o caminho é do computador (o celular não tem o áudio do sistema)')
 
-  /* O que NÃO pode sair: os pesos do Hub (Whisper, Moonshine, opus-mt) e os workers deles. O Hub fica
+  /* O que NÃO pode sair: os pesos do Hub (Whisper, Moonshine, opus-mt) e o worker do opus-mt. O chunk do worker de STT é código e entra na
+     pré-carga da captura (`preCargaDaCaptura.ts`), sem pesos. O Hub fica
      bloqueado (o runner não baixa nada), e cada pedido é anotado. */
   const proibidos: string[] = []
   page.on('request', (r) => {
     const u = r.url()
-    if (/huggingface\.co\/.+\/resolve\//.test(u) || /\/assets\/(whisperWorker|mtWorker)-/.test(u)) proibidos.push(u)
+    if (/huggingface\.co\/.+\/resolve\//.test(u) || /\/assets\/mtWorker-/.test(u)) proibidos.push(u)
   })
   await page.route(/huggingface\.co|hf\.co|cdn-lfs/, (r) => r.abort())
   await apisNativasFalsas(page)

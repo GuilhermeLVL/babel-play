@@ -432,3 +432,52 @@
 .leitor-pratica small {
   opacity: 0.7;
 }
+
+/* A bandeira do cartão (flag `estudo_revisao_v2`): sete botões redondos, o marcado ganha o anel. */
+.hist-bandeira-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hist-bandeira-cor {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  background: var(--cor-bandeira);
+}
+.hist-bandeira-cor[aria-pressed='true'] {
+  outline: 3px solid var(--text, currentColor);
+  outline-offset: 2px;
+}
+.hist-bandeira-cor:focus-visible {
+  outline: 3px solid var(--text, currentColor);
+  outline-offset: 2px;
+}
+.hist-bandeira-cor.b1 {
+  --cor-bandeira: #e5484d;
+}
+.hist-bandeira-cor.b2 {
+  --cor-bandeira: #f08a24;
+}
+.hist-bandeira-cor.b3 {
+  --cor-bandeira: #30a46c;
+}
+.hist-bandeira-cor.b4 {
+  --cor-bandeira: #3e63dd;
+}
+.hist-bandeira-cor.b5 {
+  --cor-bandeira: #d6409f;
+}
+.hist-bandeira-cor.b6 {
+  --cor-bandeira: #12a594;
+}
+.hist-bandeira-cor.b7 {
+  --cor-bandeira: #8e4ec6;
+}
+.hist-bandeira-aviso {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}

@@ -24,7 +24,7 @@ import {
   type ResultadoAtivar,
 } from '../../data/apiAnki';
 import { type ImportAnkiResposta, importarBaralhoAnki, type ProgressoDaImportacao } from '../../data/importarAnki';
-import { esquecerPerfil } from '../../lib/anki/perfisDeMapeamento';
+import { esquecerPerfilEmTodoLugar } from '../../lib/anki/perfisNaConta';
 import { noHeadset } from '../../lib/dispositivo/telaNovaDoQuest';
 import { numero, t } from '../../lib/i18n';
 import { langLabelNaUI } from '../../lib/languages';
@@ -404,7 +404,7 @@ export default function BaralhoAnki({
           )}
 
           {resultado.reconhecidos && (
-            <AvisoDePerfilReconhecido reconhecidos={resultado.reconhecidos} aoEsquecer={esquecerPerfil} />
+            <AvisoDePerfilReconhecido reconhecidos={resultado.reconhecidos} aoEsquecer={esquecerPerfilEmTodoLugar} />
           )}
 
           {/* Amostra real: a pessoa confere se os lados não vieram trocados. */}

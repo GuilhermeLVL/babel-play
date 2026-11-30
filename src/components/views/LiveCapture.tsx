@@ -41,12 +41,7 @@ import { deleteSession, fetchSessionTranscript, fetchSettings, patchUiSettings }
 import { buildGateway } from '../../gateway';
 import { getActiveProfile, getProviderMode } from '../../gateway/activeProfile';
 import { temAdaptadorWebGpu, webGpuProvavel } from '../../gateway/adaptadorWebGpu';
-import {
-  ambienteRodaBergamot,
-  bergamotCdnNoBuild,
-  bergamotOferecido,
-  parDoId,
-} from '../../gateway/adapters/bergamotModelo';
+import { ambienteRodaBergamot, bergamotCdnNoBuild, bergamotOferecido } from '../../gateway/adapters/bergamotModelo';
 import { ChromeTranslatorMt } from '../../gateway/adapters/chromeTranslator';
 import { ID_DO_PARAKEET, MB_DO_PARAKEET } from '../../gateway/adapters/parakeetModelo';
 import { baixarModelo } from '../../gateway/baixarModelo';
@@ -71,8 +66,6 @@ import { ContextoDoStt } from '../../gateway/promptDeStt';
 import { comPoliticaDoHub } from '../../gateway/semReferer';
 import {
   getSttQuality,
-  MODEL_DOWNLOAD_MEDIDO,
-  nomeLegivelDoModelo,
   routeStt,
   setSttQualityMirror,
   type SttQuality,
@@ -301,6 +294,7 @@ import IdiomasDaSessao, { type Lado } from './captura/IdiomasDaSessao';
 import { JANELA_FECHADA, useJanelaFlutuante, type VistaDaJanela } from './captura/legendas/useJanelaFlutuante';
 import type { LegendaAoVivo } from './captura/LegendasFlutuantes';
 import ModeloNoDispositivo, { type ModeloDaCaptura } from './captura/ModeloNoDispositivo';
+import { modelosDaCaptura as listarModelosDaCaptura } from './captura/modelosDaCaptura';
 import ModoDesempenho from './captura/ModoDesempenho';
 import NuvemDoQuest from './captura/NuvemDoQuest';
 import NuvemPremiadaNaCaptura from './captura/NuvemPremiadaNaCaptura';
@@ -2559,49 +2553,20 @@ export default function LiveCapture({
   /* OS MODELOS QUE ESTA CAPTURA VAI USAR, com o par e a qualidade atuais — a mesma conta de
      `prepareModels` (roteador STT + `expectedModelIds`), sem a sondagem da nuvem. */
   const modelosDaCaptura: ModeloDaCaptura[] = useMemo(() => {
-    const ouvir = baseLang(targetLang);
-    const meu = baseLang(sourceLang);
-    const rota = routeStt({
-      contentLang: ouvir,
-      micLang: micEnabled && micEngine === 'whisper' ? meu : '',
-      soMicrofone: captureScenario === 'mic',
-      autoDetect: autoDetectLang || autoDetectMyLang,
-      quality: sttQuality,
-      hasWebGpu: temGpu,
-      cloudAvailable: false,
-      profileId: getActiveProfile().id,
-      dispositivo: dispositivoDaRota(perfilDoAparelho, sondaGuardada),
-      ...entradaDoParakeet(parakeetVetado, temCopiaNoAparelho(ID_DO_PARAKEET), lerModeloFixo()),
+    return listarModelosDaCaptura({
+      targetLang,
+      sourceLang,
+      micEnabled,
+      micEngine,
+      autoDetectLang,
+      autoDetectMyLang,
+      sttQuality,
+      temGpu,
+      perfilDoAparelho,
+      sondaGuardada,
+      parakeetVetado,
+      captureScenario,
     });
-    // Só microfone: o tradutor é o da SUA fala (o mesmo sentido que `prepareModels` carrega).
-    const [mtDe, mtPara] = captureScenario === 'mic' ? [meu, ouvir] : [ouvir, meu];
-    return expectedModelIds(mtDe, mtPara, rota.localModel, { nuvemConsentida: consentiuNuvemNaFala() }).map((id) =>
-      id === rota.localModel
-        ? {
-            id,
-            // "Transcrição (Whisper small)", como no protótipo: o nome do modelo, legível — e
-            // "Transcrição (Moonshine base)" no inglês, sem o sufixo de formato do id do Hub.
-            titulo: `Transcrição (${nomeLegivelDoModelo(id)}${rota.dtype === 'q8' && !/moonshine/i.test(id) ? ' q8' : ''})`,
-            // O tamanho do DTYPE que a rota pede (q8 no celular/Quest: 80 MB em vez de 209 no base).
-            mbEstimado: tamanhoDoDownloadMb(id, rota.dtype) ?? undefined,
-            medido: !!MODEL_DOWNLOAD_MEDIDO[id],
-            transcricao: true,
-          }
-        : {
-            id,
-            // O tradutor também baixa (~113 MB por par em q8; 31 MB o Bergamot): o aviso conta os dois.
-            mbEstimado: tamanhoDoDownloadMb(id) ?? undefined,
-            /* "Tradutor inglês → português (opus-mt)": o protótipo escreve ↔, mas cada opus-mt traduz
-               num sentido só (en-ROMANCE ou ROMANCE-en) — a seta diz o que o modelo faz. */
-            titulo: /en-ROMANCE/i.test(id)
-              ? `Tradutor ${langLabelNaUI('en')} → ${langLabelNaUI(baseLang(meu) === 'en' ? ouvir : meu)} (opus-mt)`
-              : parDoId(id)
-                ? `Tradutor ${langLabelNaUI(id.slice('bergamot/'.length).split('-')[0])} → ${langLabelNaUI('en')} (Bergamot)`
-                : /ROMANCE-en/i.test(id)
-                  ? `Tradutor ${langLabelNaUI(baseLang(ouvir) === 'en' ? meu : ouvir)} → ${langLabelNaUI('en')} (opus-mt)`
-                  : `Tradutor (${id.split('/').pop()})`,
-          },
-    );
   }, [
     targetLang,
     sourceLang,

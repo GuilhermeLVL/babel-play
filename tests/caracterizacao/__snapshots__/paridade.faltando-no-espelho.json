@@ -73,6 +73,7 @@
       ".itens[].audioBytes",
       ".itens[].audioChave",
       ".itens[].audioDurMs",
+      ".itens[].audioReservado",
       ".itens[].bandeira",
       ".itens[].baralhoPessoal",
       ".itens[].cefrSource",

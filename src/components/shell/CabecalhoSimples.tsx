@@ -41,6 +41,7 @@ import { usePerfil } from '../../lib/usePerfil';
 import type { ViewType } from '../../types';
 import { exigeConta } from '../conta/exigeConta';
 import { useListaDeNotificacoes } from './CentralDeNotificacoes';
+import { useEncaixeDaNavegacao } from './encaixeDaNavegacao';
 import { type DestinoAoVivo, guardarUltimaAoVivo } from './EscolhaAoVivo';
 import {
   type AgeProfileType,
@@ -277,6 +278,8 @@ export default function CabecalhoSimples({
 
   const noInicio = activeView === 'hub';
   const noAoVivo = AO_VIVO.includes(activeView);
+  /* Uma tela toda da tarefa (o leitor) ofereceu lugar na barra dela: a faixa de cima não é desenhada. */
+  const encaixe = useEncaixeDaNavegacao();
 
   /* Trocar de tela fecha o que estiver aberto. */
   useEffect(() => setAberto(null), [activeView]);
@@ -298,7 +301,7 @@ export default function CabecalhoSimples({
       type="button"
       className={noInicio ? 'q-chip ns-busca larga' : 'q-chip ns-busca'}
       onClick={aoBuscar}
-      aria-label={noInicio ? undefined : t('Buscar')}
+      aria-label={noInicio ? undefined : encaixe ? t('Buscar no app') : t('Buscar')}
       aria-keyshortcuts="Control+K Meta+K"
       title={t('Buscar gravação, palavra ou tela (Ctrl+K)')}
       data-testid="busca-no-cabecalho"
@@ -592,6 +595,23 @@ export default function CabecalhoSimples({
       )}
     </Painel>
   );
+
+  if (encaixe && !noInicio) {
+    return (
+      <>
+        {createPortal(
+          <div className="ns-encaixado" data-testid="navegacao-encaixada">
+            {busca}
+            {sino}
+            {avatar}
+          </div>,
+          encaixe,
+        )}
+        {painelDeAvisos}
+        {painelDaConta}
+      </>
+    );
+  }
 
   return (
     <>

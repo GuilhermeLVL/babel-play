@@ -431,6 +431,55 @@ html[data-px] .ns-blocos .q-tile.pri .q-ic::after {
 html[data-quest-novo='true']:has(.quest-vivo:not(.px-pronto):not(.px-parada)) .ns-cab {
   display: none;
 }
+/* A RODADA DE UM JOGO também é toda da tarefa (`questJogar.css`: o trilho saía com `:has(.palco-jogo)`). A regra não veio
+   com o cabeçalho, e ele empilhava sobre a casca do jogo, que já tem o "← Jogar": 65 px a menos de tabuleiro, e o teclado
+   do Termo, a última fileira da Memória e o Koffer abaixo da dobra (medido em 1350×740, 30/11/2026). */
+html[data-quest-novo='true']:has(.palco-jogo) .ns-cab {
+  display: none;
+}
+
+/* O CABEÇALHO ENCAIXADO NA BARRA DE UMA TELA (o leitor, `encaixeDaNavegacao.ts`): a busca vira só o ícone e os três
+   ficam do tamanho dos botões da barra que os recebe. */
+.ns-encaixado {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.ns-encaixado .ns-busca {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  background: none;
+  border-color: transparent;
+  color: inherit;
+}
+.ns-encaixado .ns-busca .ns-busca-texto,
+.ns-encaixado .ns-busca kbd {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ns-encaixado .q-ctl {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  background: none;
+  border-color: transparent;
+  color: inherit;
+}
+.ns-encaixado .ns-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+}
+.ns-encaixado svg {
+  width: 20px;
+  height: 20px;
+}
 /* Com a conversa do Intérprete em curso, no celular (`modoInterprete.css`, CONV-08): o "Sair" da conversa é a volta. */
 @media (max-width: 720px) {
   :root:has(.int[data-pagina][data-em-curso]) .ns-cab {

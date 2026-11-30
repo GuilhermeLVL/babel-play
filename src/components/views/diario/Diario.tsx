@@ -295,7 +295,7 @@ export default function Diario() {
 
   if (estado.fase === 'retorno') {
     return (
-      <div className="la-pagina" data-testid="diario">
+      <div className="q-palco la-pagina" data-testid="diario">
         <RetornoDoDiario
           texto={texto}
           idioma={idioma}
@@ -313,7 +313,7 @@ export default function Diario() {
 
   if (estado.fase === 'risco') {
     return (
-      <div className="la-pagina" data-testid="diario">
+      <div className="q-palco la-pagina" data-testid="diario">
         <section className="q-cartao la-escrita" aria-labelledby="dia-apoio" data-testid="apoio-do-diario">
           <h2 id="dia-apoio">{t('Estamos aqui com você')}</h2>
           <p role="status">
@@ -342,7 +342,7 @@ export default function Diario() {
 
   if (estado.fase === 'conferido') {
     return (
-      <div className="la-pagina" data-testid="diario">
+      <div className="q-palco la-pagina" data-testid="diario">
         <section className="q-cartao la-escrita" aria-labelledby="dia-conferido" data-testid="diario-conferido">
           <h2 id="dia-conferido">{t('Sua conferência')}</h2>
           <p>{t('{n} palavras', { n: conferencia.palavras })}</p>
@@ -392,7 +392,7 @@ export default function Diario() {
   const enviando = estado.fase === 'enviando';
 
   return (
-    <div className="la-pagina" data-testid="diario">
+    <div className="q-palco la-pagina" data-testid="diario">
       <section className="q-cartao la-escrita" aria-labelledby="dia-escrever" data-testid="diario-escrita">
         <h2 id="dia-escrever">{t('Escreva sobre o seu dia')}</h2>
         <p className="la-enunciado">{dia}</p>

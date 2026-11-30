@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import { assentar, clicarRobusto } from './_helpers'
+import { entrarNoJogo, semExplicacao } from './_jogos'
 
 /**
  * A NAVEGAÇÃO "O INÍCIO É O MENU" NO NAVEGADOR DE VERDADE (flag `navegacao_simples`, ligada aqui por `page.route`; openspec
@@ -141,4 +142,19 @@ test('Ctrl+K abre a busca de sempre, em qualquer tela', async ({ page }) => {
   await page.getByTestId('cabecalho-simples').waitFor()
   await page.keyboard.press('Control+k')
   await expect(page.getByRole('combobox')).toBeVisible({ timeout: 10_000 })
+})
+
+/**
+ * NA RODADA DE UM JOGO o cabeçalho sai, como o trilho saía (`questJogar.css`, `:has(.palco-jogo)`): a casca do jogo já tem
+ * o "← Jogar". Empilhado, ele tirava 65 px do tabuleiro e o teclado do Termo ficava abaixo da dobra (30/11/2026).
+ */
+test('na rodada de um jogo o cabeçalho sai: a casca do jogo é a navegação', async ({ page }) => {
+  await semExplicacao(page, ['scramble'])
+  await abrir(page, '/jogar')
+  await expect(page.getByTestId('cabecalho-simples')).toBeVisible()
+  await entrarNoJogo(page, 'scramble')
+  await expect(page.getByTestId('cabecalho-simples')).toBeHidden()
+  /* No computador o tabuleiro começa logo abaixo da casca do jogo (no celular a casca empilha os botões). */
+  const palco = (await page.locator('#palco').boundingBox())!
+  if ((page.viewportSize()?.width ?? 0) >= 700) expect(palco.y).toBeLessThan(140)
 })

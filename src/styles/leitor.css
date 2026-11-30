@@ -6,11 +6,22 @@
   --leitor-borda: color-mix(in srgb, var(--leitor-texto) 14%, transparent);
   --leitor-sutil: color-mix(in srgb, var(--leitor-texto) 6%, var(--leitor-fundo));
   --leitor-acento: var(--leitor-link);
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: calc(100dvh - var(--leitor-desconto, 0px));
-  min-height: 420px;
+  /* OCUPA O QUE A CASCA DÁ (é filho da `.px-tela`, coluna flex): nada de `100dvh` menos um desconto chutado. Com o
+     cabeçalho da navegação simples em cima, o A± (zoom no `body`) e a barra de baixo do celular, cada desconto estava
+     errado de um jeito: sobrava faixa vazia embaixo ou o pé saía da tela. */
+  flex: 1 1 0;
+  min-height: 0;
+  /* O LEITOR SAI DO ZOOM DO A± (`--zoom-inv`, `useAparencia`). O paginador (foliate) mede o contêiner com
+     `getBoundingClientRect`, que já vem escalado pelo `zoom` do `body`, e rola em pixel CSS: as colunas tinham uma
+     largura e a página andava outra, e a borda direita mostrava um pedaço da coluna seguinte (A−, 94%) ou cortava a
+     segunda (A+). As camadas que se posicionam pelo retângulo do trecho (alças, balão, cartão da palavra, destaque)
+     somam o retângulo do iframe ao de dentro e também precisam de escala 1. A letra do livro devolve a escala
+     (`motor.ts`, `aplicarPerfil`), e as barras e painéis a recebem de volta logo abaixo. */
+  zoom: var(--zoom-inv, 1);
   background: var(--leitor-fundo);
   color: var(--leitor-texto);
   color-scheme: light;
@@ -100,6 +111,10 @@
   position: relative;
   flex: 1;
   min-width: 0;
+}
+/* O que é da interface (e posicionado pelo CSS, não pelo retângulo do trecho) volta ao A± da pessoa. */
+.leitor :is(.leitor-topo, .leitor-base, .leitor-painel, .leitor-selecao, .leitor-aviso, .leitor-estado) {
+  zoom: var(--zoom-a, 1);
 }
 .leitor-motor {
   position: absolute;
@@ -535,6 +550,12 @@
 body:has(.leitor-selecao, .leitor-painel) .fab {
   display: none;
 }
+/* Com a navegação simples, no leitor o iChat não aparece (o leitor tem o botão "IA" na barra): pelo catálogo
+   (`/livros/<id>/ler`) a tela do app é "Livros" e a guarda do `App.tsx` (só `leitor`) deixava o botão flutuando sobre a
+   página, e no celular a regra do cabeçalho (`navegacaoSimples.css`) o descia para cima do "Próxima página". */
+body:has(.q-casca[data-nav='simples'] .leitor[data-testid='leitor']) :is(.fab, .painel-chat) {
+  display: none;
+}
 .leitor-cores {
   display: inline-flex;
   align-items: center;
@@ -804,13 +825,6 @@ body:has(.leitor-selecao, .leitor-painel) .fab {
     border-radius: 16px 16px 0 0;
     box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.18);
     z-index: 5;
-  }
-}
-/* A barra de cinco do celular ocupa os 84 px de baixo (o palco os reserva, `prototipo-app.css`): o leitor cabe
-   no que sobra, e o pé com a virada de página fica acima dela. */
-@media (max-width: 720px) {
-  .leitor {
-    height: calc(100dvh - 84px - env(safe-area-inset-bottom, 0px));
   }
 }
 @media (max-width: 640px) {
@@ -1543,4 +1557,227 @@ body:has(.leitor-pe) .fab {
    celular) e ele cobria "Voz e modo". O leitor já tem o botão "IA" na barra de ferramentas. */
 body:has(.leitor-narrador) .fab {
   display: none;
+}
+
+/* ══ O ESPAÇO DA PÁGINA (30/11/2026) ════════════════════════════════════════════════════════════════════════════════
+   Com o cabeçalho da navegação simples eram cinco faixas empilhadas (cabeçalho do app, barra do leitor, "você conhece",
+   player do Ouvir e o pé). Agora: UMA barra em cima (com a busca, o sino e o avatar do app encaixados nela,
+   `encaixeDaNavegacao.ts`) e UMA faixa embaixo (o player do Ouvir e o progresso lado a lado, com o chip do "você
+   conhece"). E o modo imersivo, sem nenhuma das duas. */
+
+/* SEM A NAVEGAÇÃO SIMPLES, no celular, a barra de cinco FLUTUA sobre os 84 px de baixo (o palco os reserva,
+   `prototipo-app.css`): o leitor para acima dela, e o pé com a virada de página fica à vista. */
+@media (max-width: 720px) {
+  html[data-px='on'] .q-casca:not([data-nav='simples']) .leitor {
+    margin-bottom: calc((84px + env(safe-area-inset-bottom, 0px)) * var(--zoom-a, 1));
+  }
+}
+
+/* O lugar da navegação do app na barra: vazio (flag desligada, o trilho fica ao lado), não ocupa nada. */
+.leitor-encaixe {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding-left: 6px;
+  margin-left: 2px;
+  border-left: 1px solid var(--leitor-borda);
+  color: var(--leitor-texto);
+}
+.leitor-encaixe:empty {
+  display: none;
+}
+.leitor-encaixe .ns-avatar:focus-visible {
+  outline-color: var(--leitor-acento);
+}
+
+/* A faixa de baixo: o pé (virada + progresso + chip) e, com o Ouvir aberto, o player na mesma linha. */
+.leitor-base {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--leitor-borda);
+  background: var(--leitor-fundo);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.leitor-base .leitor-pe {
+  border-top: 0;
+}
+.leitor-base .leitor-narrador {
+  border-top: 0;
+}
+.leitor-base[data-narrando] .leitor-pe {
+  border-top: 1px solid var(--leitor-borda);
+}
+@media (min-width: 1000px) {
+  .leitor-base[data-narrando] {
+    display: grid;
+    grid-template-columns: auto minmax(220px, 1fr);
+    align-items: center;
+    background: var(--leitor-sutil);
+  }
+  .leitor-base[data-narrando] .leitor-narrador {
+    flex-wrap: nowrap;
+    background: none;
+    min-width: 0;
+  }
+  .leitor-base[data-narrando] .leitor-pe {
+    border-top: 0;
+    border-left: 1px solid var(--leitor-borda);
+    min-width: 0;
+  }
+  .leitor-base[data-narrando] .leitor-narrador-onde {
+    flex: 0 1 auto;
+  }
+}
+/* Na faixa única, o que tem nome por extenso no ícone encolhe antes de quebrar a linha. */
+@media (max-width: 1279px) {
+  .leitor-base[data-narrando] .leitor-narrador > .leitor-botao > span,
+  .leitor-base[data-narrando] .cobertura-chip > summary .cobertura-rotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .leitor-base[data-narrando] .leitor-narrador-onde {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .leitor .leitor-base[data-narrando] .leitor-narrador-sono select {
+    width: 7em;
+  }
+}
+
+/* O chip "55% · Puxado" no pé: o balão com a frase inteira abre PARA CIMA, por cima da página, sem empurrar nada. */
+.leitor .cobertura-chip > summary {
+  color: var(--leitor-texto);
+}
+.leitor .cobertura-chip > summary:hover,
+.leitor .cobertura-chip[open] > summary {
+  background: var(--leitor-sutil);
+}
+.leitor .cobertura-balao {
+  top: auto;
+  bottom: calc(100% + 6px);
+  background: var(--leitor-fundo);
+  color: var(--leitor-texto);
+  border: 1px solid var(--leitor-borda);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+/* Barra de cima com o nome dos botões só onde cabe: abaixo de 1180 px ficam os ícones (o nome continua no DOM, oculto,
+   e é o nome acessível). */
+@media (max-width: 1180px) {
+  .leitor-ferramentas .leitor-botao:not(.leitor-botao-rotulo) > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.leitor-topo {
+  padding-top: max(6px, env(safe-area-inset-top, 0px));
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  background: var(--leitor-fundo);
+}
+@media (max-width: 640px) {
+  .leitor-topo {
+    padding-top: max(4px, env(safe-area-inset-top, 0px));
+    padding-left: max(4px, env(safe-area-inset-left, 0px));
+    padding-right: max(4px, env(safe-area-inset-right, 0px));
+  }
+  /* No celular a barra é de ícones: do app fica o avatar (a busca e os avisos esperam a volta à estante). */
+  .leitor-encaixe {
+    padding-left: 2px;
+    margin-left: 0;
+    border-left: 0;
+  }
+  .leitor-encaixe :is(.ns-busca, .ns-sino) {
+    display: none;
+  }
+  .leitor-pe {
+    padding: 2px 4px;
+    gap: 4px;
+  }
+  .leitor .cobertura-chip > summary .cobertura-rotulo {
+    display: none;
+  }
+  .leitor .cobertura-balao {
+    right: -40px;
+  }
+}
+/* Telefone estreito: o título do livro dá lugar aos botões (continua sendo o `h1`, para o leitor de tela). Com o Elenco,
+   o título já desce para uma linha própria. */
+@media (max-width: 480px) {
+  .leitor-topo:not(.leitor-topo-com-elenco) .leitor-titulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .leitor-topo:not(.leitor-topo-com-elenco) .leitor-ferramentas {
+    margin-left: auto;
+  }
+}
+
+/* ── O MODO IMERSIVO (tela cheia): a página com a janela inteira; as barras flutuam por cima e somem paradas ── */
+.leitor[data-imersivo] .leitor-topo,
+.leitor[data-imersivo] .leitor-base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  transition:
+    transform 0.22s ease,
+    opacity 0.22s ease;
+}
+.leitor[data-imersivo] .leitor-topo {
+  top: 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.leitor[data-imersivo] .leitor-base {
+  bottom: 0;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);
+}
+.leitor[data-imersivo][data-barras='ocultas'] .leitor-topo:not(:hover, :has(:focus-visible)) {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.leitor[data-imersivo][data-barras='ocultas'] .leitor-base:not(:hover, :has(:focus-visible)) {
+  transform: translateY(100%);
+  opacity: 0;
+  pointer-events: none;
+}
+/* Com um painel aberto (Sumário, Aparência, IA…), as barras voltam ao fluxo: a de cima não cobre o cabeçalho do painel. */
+.leitor[data-imersivo][data-painel] :is(.leitor-topo, .leitor-base) {
+  position: static;
+  box-shadow: none;
+}
+/* As bordas que trazem as barras de volta: as margens de cima e de baixo da página, onde não há texto. */
+.leitor-borda-viva {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  height: 28px;
+}
+.leitor-borda-viva[data-borda='topo'] {
+  top: 0;
+}
+.leitor-borda-viva[data-borda='pe'] {
+  bottom: 0;
+}
+@media (max-width: 640px) {
+  .leitor-borda-viva {
+    height: 18px;
+  }
 }

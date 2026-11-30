@@ -17,3 +17,46 @@
   font-size: 13px;
   font-weight: 700;
 }
+
+/* O CHIP DA BARRA (o leitor): "55% · Puxado"; tocar abre a frase inteira num balão logo abaixo, sem empurrar a página. */
+.cobertura-chip {
+  position: relative;
+  display: block;
+  padding: 0;
+  flex: none;
+}
+.cobertura-chip > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 10px;
+  list-style: none;
+  cursor: pointer;
+  font: 700 13px/1 var(--font-display, inherit);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cobertura-chip > summary::-webkit-details-marker {
+  display: none;
+}
+.cobertura-chip > summary .cobertura-rotulo {
+  font-size: 12px;
+}
+.cobertura-balao {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 24px));
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font: 600 14px/1.4 var(--font-body, inherit);
+}

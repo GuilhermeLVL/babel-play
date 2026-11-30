@@ -149,6 +149,10 @@ export function useAparencia(): EstadoDaAparencia {
      * número puro, e não um número já escalado.
      */
     document.documentElement.style.setProperty('--zoom-a', scaleMap[fontScale]);
+    /* O INVERSO, para quem precisa sair do zoom: o leitor de livros (`leitor.css`, `.leitor-pagina`). O paginador mede o
+       contêiner com `getBoundingClientRect` (pixel já escalado) e rola em pixel CSS: com o A± fora de 100% as colunas e a
+       rolagem discordavam e aparecia um pedaço da coluna seguinte na borda. */
+    document.documentElement.style.setProperty('--zoom-inv', String(1 / Number(scaleMap[fontScale])));
   }, [fontScale]);
 
   const setFontScale = (next: FontScale) => {

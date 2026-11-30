@@ -7,6 +7,8 @@ import {
   Headphones,
   Highlighter,
   ListTree,
+  Maximize2,
+  Minimize2,
   Sparkles,
   Type,
   Users,
@@ -127,6 +129,7 @@ import type { VocabCard, VocabWord } from '../../../types';
 import { BotaoDoAvatar, DicaDoAvatar } from '../../avatar/modo/BotaoDoAvatar';
 import { useAvatarDoModo } from '../../avatar/modo/useAvatarDoModo';
 import CoberturaDoConteudo from '../../CoberturaDoConteudo';
+import { useOferecerEncaixe } from '../../shell/encaixeDaNavegacao';
 import { toast } from '../../Toast';
 import AvatarDoNarrador from './AvatarDoNarrador';
 import BarraDaSelecao, { type TrechoSelecionado } from './BarraDaSelecao';
@@ -158,6 +161,7 @@ const PraticaDoCapitulo = lazy(() => import('./PraticaDoCapitulo'));
 import { aoAjustarNivelDoBalao } from './aoAjustarNivelDoBalao';
 import { useElencoDoLivro } from './useElencoDoLivro';
 import { useFatosDasFerramentas } from './useFatosDasFerramentas';
+import { useModoImersivo } from './useModoImersivo';
 import { usePerfilDeLeitura } from './usePerfilDeLeitura';
 
 type Painel = 'sumario' | 'tipografia' | 'anotacoes' | 'narracao' | 'ia';
@@ -284,6 +288,11 @@ export default function LeitorDoLivro({
 }) {
   const hospedeiro = useRef<HTMLDivElement>(null);
   const motorRef = useRef<MotorDoLeitor | null>(null);
+  /* A busca, o sino e o avatar da navegação simples moram na barra do leitor (o cabeçalho do app sai de cima). */
+  const encaixeDaNavegacao = useOferecerEncaixe();
+  const imersivo = useModoImersivo();
+  const mostrarBarrasRef = useRef(imersivo.mostrarBarras);
+  mostrarBarrasRef.current = imersivo.mostrarBarras;
   const [estado, setEstado] = useState<'carregando' | 'pronto' | 'sem-livro' | 'erro'>('carregando');
   const [info, setInfo] = useState<InfoDoLivro | null>(null);
   const [guardado, setGuardado] = useState<LivroGuardado | null>(null);
@@ -873,6 +882,10 @@ export default function LeitorDoLivro({
       return;
     }
     doc.addEventListener('keydown', aoTeclar);
+    /* O ponteiro em cima do texto (o iframe não deixa o evento subir): no modo imersivo, traz as barras de volta. */
+    doc.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse') mostrarBarrasRef.current();
+    });
     ouvirGestos(doc, gestos, () => idiomaRef.current);
     doc.addEventListener('keyup', (e) => {
       if (!e.shiftKey) return;
@@ -1019,6 +1032,8 @@ export default function LeitorDoLivro({
       /* `k`/`x` com o cartão aberto e o foco no capítulo (outro documento): o cartão é quem marca. */
       pedirMarcacaoPorTecla(teclaDeMarcacao(e)!);
     } else if (e.key === 'Escape') {
+      /* Nada aberto e no modo imersivo: o Esc sai dele (sem a tela cheia do navegador, não haveria outro Esc). */
+      if (!painel && !selecaoRef.current && imersivo.ligado) imersivo.alternar();
       setPainel(null);
       setSelecao(null);
       return;
@@ -1253,6 +1268,9 @@ export default function LeitorDoLivro({
       data-testid="leitor"
       data-estado={estado}
       data-painel={painel ?? undefined}
+      data-imersivo={imersivo.ligado ? '' : undefined}
+      data-barras={imersivo.barrasVisiveis || painel ? undefined : 'ocultas'}
+      onPointerMove={imersivo.ligado ? (e) => e.pointerType === 'mouse' && imersivo.mostrarBarras() : undefined}
     >
       {destaqueNaFlag && destaqueLigado && estado === 'pronto' && !info?.ehPdf && (
         <Suspense fallback={null}>
@@ -1377,17 +1395,24 @@ export default function LeitorDoLivro({
               {anotacoes.length ? <span className="leitor-contagem"> {anotacoes.length}</span> : null}
             </span>
           </button>
+          <button
+            type="button"
+            className="leitor-botao"
+            aria-pressed={imersivo.ligado}
+            data-testid="leitor-imersivo"
+            onClick={imersivo.alternar}
+          >
+            {imersivo.ligado ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}
+            <span>{t('Tela cheia')}</span>
+          </button>
         </nav>
+        <div className="leitor-encaixe" ref={encaixeDaNavegacao} />
       </header>
 
       {avisoPdf && (
         <p className="leitor-aviso" role="note">
           {avisoPdf}
         </p>
-      )}
-
-      {estado === 'pronto' && !info?.ehPdf && (
-        <CoberturaDoConteudo trechos={trechosDaSecao} idioma={idioma} tipo="capitulo" />
       )}
 
       {avatar.dica.visivel && !info?.ehPdf && estado === 'pronto' && (
@@ -1408,6 +1433,12 @@ export default function LeitorDoLivro({
       <div className="leitor-miolo">
         <section className="leitor-pagina" aria-label={t('Texto do livro')} aria-busy={estado === 'carregando'}>
           <div ref={hospedeiro} className="leitor-motor" />
+          {imersivo.ligado && !imersivo.barrasVisiveis && (
+            <>
+              <div className="leitor-borda-viva" data-borda="topo" aria-hidden onPointerDown={imersivo.mostrarBarras} />
+              <div className="leitor-borda-viva" data-borda="pe" aria-hidden onPointerDown={imersivo.mostrarBarras} />
+            </>
+          )}
           {estado === 'carregando' && (
             <p className="leitor-estado" role="status">
               <BookOpen aria-hidden /> {t('Abrindo o livro…')}
@@ -1720,72 +1751,78 @@ export default function LeitorDoLivro({
         />
       )}
 
-      {narracaoAberta && (
-        <BarraDoNarrador
-          vista={vistaNarrador}
-          narrador={narradorRef.current}
-          ajustesAbertos={painel === 'narracao'}
-          aoAlternar={() => {
-            if (vozDaNuvemDisponivel()) destravarVozDaNuvem();
-            narradorRef.current?.alternar();
-          }}
-          aoAjustes={() => {
-            setElencoNoTopo(false);
-            abrirPainel('narracao');
-          }}
-          aoParar={fecharNarracao}
-          frasePorFrase={audiolivrosLigados && frasePorFraseLigada}
-          convite={
-            convidarVoz ? (
-              <ConviteDaVozNoAparelho
-                idioma={idiomaRef.current}
-                aoFicarPronta={() => void narradorRef.current?.anteciparVozLocal()}
-              />
-            ) : undefined
-          }
-        />
-      )}
-
-      <footer className="leitor-pe">
-        <button
-          type="button"
-          className="leitor-botao leitor-virar"
-          aria-label={t('Página anterior')}
-          disabled={estado !== 'pronto'}
-          onClick={() => void motorRef.current?.esquerda()}
-        >
-          <ChevronLeft aria-hidden />
-        </button>
-        <div className="leitor-progresso">
-          <label className="sr" htmlFor="leitor-posicao">
-            {t('Posição no livro')}
-          </label>
-          <input
-            id="leitor-posicao"
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={pct}
-            disabled={estado !== 'pronto'}
-            aria-valuetext={t('{pct}% do livro', { pct })}
-            onChange={(e) => void motorRef.current?.irParaFracao(Number(e.target.value) / 100)}
+      <div className="leitor-base" data-narrando={narracaoAberta ? '' : undefined}>
+        {narracaoAberta && (
+          <BarraDoNarrador
+            vista={vistaNarrador}
+            narrador={narradorRef.current}
+            ajustesAbertos={painel === 'narracao'}
+            aoAlternar={() => {
+              if (vozDaNuvemDisponivel()) destravarVozDaNuvem();
+              narradorRef.current?.alternar();
+            }}
+            aoAjustes={() => {
+              setElencoNoTopo(false);
+              abrirPainel('narracao');
+            }}
+            aoParar={fecharNarracao}
+            frasePorFrase={audiolivrosLigados && frasePorFraseLigada}
+            convite={
+              convidarVoz ? (
+                <ConviteDaVozNoAparelho
+                  idioma={idiomaRef.current}
+                  aoFicarPronta={() => void narradorRef.current?.anteciparVozLocal()}
+                />
+              ) : undefined
+            }
           />
-          <span className="leitor-onde-esta" data-testid="leitor-progresso">
-            {local?.tocItem?.label?.trim() ? `${local.tocItem.label.trim()} · ` : ''}
-            {pct}%
-          </span>
-        </div>
-        <button
-          type="button"
-          className="leitor-botao leitor-virar"
-          aria-label={t('Próxima página')}
-          disabled={estado !== 'pronto'}
-          onClick={() => void motorRef.current?.direita()}
-        >
-          <ChevronRight aria-hidden />
-        </button>
-      </footer>
+        )}
+
+        <footer className="leitor-pe">
+          <button
+            type="button"
+            className="leitor-botao leitor-virar"
+            aria-label={t('Página anterior')}
+            disabled={estado !== 'pronto'}
+            onClick={() => void motorRef.current?.esquerda()}
+          >
+            <ChevronLeft aria-hidden />
+          </button>
+          <div className="leitor-progresso">
+            <label className="sr" htmlFor="leitor-posicao">
+              {t('Posição no livro')}
+            </label>
+            <input
+              id="leitor-posicao"
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={pct}
+              disabled={estado !== 'pronto'}
+              aria-valuetext={t('{pct}% do livro', { pct })}
+              onChange={(e) => void motorRef.current?.irParaFracao(Number(e.target.value) / 100)}
+            />
+            <span className="leitor-onde-esta" data-testid="leitor-progresso">
+              {local?.tocItem?.label?.trim() ? `${local.tocItem.label.trim()} · ` : ''}
+              {pct}%
+            </span>
+          </div>
+          {/* Quanto do capítulo a pessoa já conhece: um chip ao lado de onde ela está (era uma faixa inteira em cima). */}
+          {estado === 'pronto' && !info?.ehPdf && (
+            <CoberturaDoConteudo trechos={trechosDaSecao} idioma={idioma} tipo="capitulo" compacta />
+          )}
+          <button
+            type="button"
+            className="leitor-botao leitor-virar"
+            aria-label={t('Próxima página')}
+            disabled={estado !== 'pronto'}
+            onClick={() => void motorRef.current?.direita()}
+          >
+            <ChevronRight aria-hidden />
+          </button>
+        </footer>
+      </div>
 
       <p className="sr" aria-live="polite" role="status">
         {anuncio}

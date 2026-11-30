@@ -116,10 +116,18 @@ let definido: Promise<unknown> | null = null;
 /** O elemento `<foliate-view>` é registrado uma vez, sob demanda (o motor inteiro fica fora do bundle inicial). */
 const carregarView = () => (definido ??= import('./foliate/view.js'));
 
+/** A escala do A± do app (`--zoom-a`, publicada por `useAparencia`); 1 sem ela. */
+function escalaDoApp(): number {
+  if (typeof document === 'undefined') return 1;
+  const v = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--zoom-a'));
+  return Number.isFinite(v) && v > 0 ? v : 1;
+}
+
 export class MotorDoLeitor {
   readonly view: View;
   private anotacoes = new Map<string, AnotacaoDesenhada>();
   private perfil: PerfilDeLeitura | null = null;
+  private escala = 1;
 
   private constructor(view: View) {
     this.view = view;
@@ -258,13 +266,19 @@ export class MotorDoLeitor {
   private geracaoDoPerfil = 0;
   async aplicarPerfil(perfil: PerfilDeLeitura): Promise<void> {
     /* O mesmo perfil de novo não reaplica: cada `setStyles` repagina o capítulo (e o texto salta na tela). */
-    if (this.perfil && JSON.stringify(this.perfil) === JSON.stringify(perfil)) return;
+    const escala = escalaDoApp();
+    if (this.perfil && JSON.stringify(this.perfil) === JSON.stringify(perfil) && escala === this.escala) return;
     this.perfil = perfil;
+    this.escala = escala;
     const r = this.view.renderer;
     const minha = ++this.geracaoDoPerfil;
     const faces = await facesDaFonte(perfil.fonte);
     if (minha !== this.geracaoDoPerfil) return; // outro perfil chegou no meio
-    r.setStyles?.(cssDoLivro(perfil, faces));
+    /* A página do livro sai do zoom do A± (`leitor.css`, `.leitor-pagina`): o tamanho da letra o devolve aqui, para quem
+       pediu letra maior no app continuar lendo maior no livro. */
+    r.setStyles?.(
+      cssDoLivro(escala === 1 ? perfil : { ...perfil, tamanho: Math.round(perfil.tamanho * escala) }, faces),
+    );
     const escuro = CORES_DOS_TEMAS[perfil.tema].esquema === 'dark';
     this.view.style.setProperty('--overlayer-highlight-opacity', escuro ? '0.42' : '0.45');
     this.view.style.setProperty('--overlayer-highlight-blend-mode', escuro ? 'normal' : 'multiply');

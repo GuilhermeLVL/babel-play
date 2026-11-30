@@ -1,7 +1,8 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { semearCartoes } from './_fixtures'
 import { assentar, clicarRobusto } from './_helpers'
-import { entrarNoJogo, semExplicacao } from './_jogos'
+import { abrirLobbyDoCaderno, entrarNoJogo, semExplicacao } from './_jogos'
 
 /**
  * A NAVEGAÇÃO "O INÍCIO É O MENU" NO NAVEGADOR DE VERDADE (flag `navegacao_simples`, ligada aqui por `page.route`; openspec
@@ -148,13 +149,22 @@ test('Ctrl+K abre a busca de sempre, em qualquer tela', async ({ page }) => {
  * NA RODADA DE UM JOGO o cabeçalho sai, como o trilho saía (`questJogar.css`, `:has(.palco-jogo)`): a casca do jogo já tem
  * o "← Jogar". Empilhado, ele tirava 65 px do tabuleiro e o teclado do Termo ficava abaixo da dobra (30/11/2026).
  */
-test('na rodada de um jogo o cabeçalho sai: a casca do jogo é a navegação', async ({ page }) => {
-  await semExplicacao(page, ['scramble'])
-  await abrir(page, '/jogar')
-  await expect(page.getByTestId('cabecalho-simples')).toBeVisible()
-  await entrarNoJogo(page, 'scramble')
-  await expect(page.getByTestId('cabecalho-simples')).toBeHidden()
-  /* No computador o tabuleiro começa logo abaixo da casca do jogo (no celular a casca empilha os botões). */
-  const palco = (await page.locator('#palco').boundingBox())!
-  if ((page.viewportSize()?.width ?? 0) >= 700) expect(palco.y).toBeLessThan(140)
+test.describe('na rodada de um jogo', () => {
+  /* As palavras da rodada vêm do caderno (no banco novo da CI ele nasce vazio): os cartões da fixture. */
+  test.beforeAll(async () => {
+    await semearCartoes()
+  })
+
+  test('o cabeçalho sai: a casca do jogo é a navegação', async ({ page }) => {
+    await semExplicacao(page, ['memory'])
+    await page.route(/huggingface\.co|hf\.co|cdn-lfs/, (r) => r.abort())
+    await page.route('**/api/flags', (r) => r.fulfill({ json: { flags: { navegacao_simples: { ligada: true } } } }))
+    await abrirLobbyDoCaderno(page)
+    await expect(page.getByTestId('cabecalho-simples')).toBeVisible()
+    await entrarNoJogo(page, 'memory')
+    await expect(page.getByTestId('cabecalho-simples')).toBeHidden()
+    /* No computador o tabuleiro começa logo abaixo da casca do jogo (no tablet e no celular a casca empilha os botões). */
+    const palco = (await page.locator('#palco').boundingBox())!
+    if ((page.viewportSize()?.width ?? 0) >= 1000) expect(palco.y).toBeLessThan(140)
+  })
 })

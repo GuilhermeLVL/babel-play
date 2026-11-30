@@ -229,8 +229,8 @@ test('a página fica com a altura: uma barra em cima (com a busca, o sino e o av
   const pe = (await page.locator('.leitor-pe').boundingBox())!
   const b = (await barra.boundingBox())!
   if (page.viewportSize()!.width >= 1000) expect(Math.abs(pe.y - b.y)).toBeLessThan(8)
-  /* Com o player: no computador ele divide a linha do pé; no celular empilha (duas fileiras de controles). */
-  expect(await altura()).toBeGreaterThanOrEqual(janela - (celular ? 225 : 130))
+  /* Com o player: de 1000 px para cima ele divide a linha do pé; abaixo empilha (no celular, duas fileiras de controles). */
+  expect(await altura()).toBeGreaterThanOrEqual(janela - (page.viewportSize()!.width >= 1000 ? 130 : 225))
   /* Tudo da faixa de baixo à vista, dentro da janela. */
   expect(pe.y + pe.height).toBeLessThanOrEqual(janela + 1)
   expect(b.y + b.height).toBeLessThanOrEqual(janela + 1)

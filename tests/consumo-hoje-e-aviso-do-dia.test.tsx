@@ -211,16 +211,23 @@ describe('o pacote inicial', () => {
   it('o gate de conta, o host das ofertas, a pergunta de idade e o convite saem do import estático do App', async () => {
     const { readFileSync } = await import('node:fs')
     const app = readFileSync('src/App.tsx', 'utf8')
+    // As telas sob demanda do App moram em `src/app/telas.ts` (estrutura-por-dominio, 3.3): o import
+    // estático é proibido nos DOIS arquivos, com o caminho relativo de cada um.
+    const telas = readFileSync('src/app/telas.ts', 'utf8')
     for (const modulo of [
       'conta/GateDeConta',
       'ofertas/HostDeOfertas',
       'conta/PerguntaDeIdade',
       'conta/CartaoDeConvite',
-    ])
+    ]) {
       expect(app, modulo).not.toMatch(new RegExp(`^import .* from '\\./components/${modulo}'`, 'm'))
+      expect(telas, modulo).not.toMatch(new RegExp(`^import .* from '\\.\\./components/${modulo}'`, 'm'))
+      expect(telas, modulo).toMatch(new RegExp(`import\\('\\.\\./components/${modulo}'\\)`))
+    }
     // o gate só desce quando o evento abre (`gate !== null`), sem recarregar a página se o arquivo falhar
     expect(app).toMatch(/usePedacoDoQuest\(carregarGateDeConta, gate !== null\)/)
     expect(app).not.toMatch(/lazyComRecarga\(\(\) => import\('\.\/components\/conta\/GateDeConta'\)\)/)
+    expect(telas).not.toMatch(/lazyComRecarga\(\(\) => import\('\.\.\/components\/conta\/GateDeConta'\)\)/)
   })
 })
 

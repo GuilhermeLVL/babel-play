@@ -113,7 +113,7 @@
   min-width: 0;
 }
 /* O que é da interface (e posicionado pelo CSS, não pelo retângulo do trecho) volta ao A± da pessoa. */
-.leitor :is(.leitor-topo, .leitor-base, .leitor-painel, .leitor-selecao, .leitor-aviso, .leitor-estado) {
+.leitor :is(.leitor-topo, .leitor-base, .leitor-painel, .leitor-aviso, .leitor-estado) {
   zoom: var(--zoom-a, 1);
 }
 .leitor-motor {
@@ -520,16 +520,57 @@
   gap: 8px;
 }
 
-/* A barra do trecho selecionado. */
+/* O pop-up do trecho selecionado: SOBREPOSTO (fixed, posição de `posicionarPopup`), nunca no fluxo; o livro não encolhe. */
 .leitor-selecao {
+  position: fixed;
+  z-index: 40;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--leitor-borda);
-  background: var(--leitor-sutil);
-  max-height: 50dvh;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--leitor-borda);
+  border-radius: 12px;
+  background: var(--leitor-fundo);
+  color: var(--leitor-texto);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--leitor-texto) 22%, transparent);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  max-width: calc(100vw - 16px);
+}
+.leitor-selecao .leitor-acoes {
+  gap: 4px;
+}
+.leitor-selecao .btn {
+  padding: 4px 8px;
+  min-height: 36px;
+  font-size: 13px;
+}
+.leitor-selecao .leitor-apoio:empty {
+  display: none;
+}
+@media (max-width: 600px) {
+  /* Celular: só os ícones (o nome fica no `title` e para o leitor de tela). */
+  .leitor-selecao .leitor-rotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* Avisos e dicas do leitor: sobrepostos ao topo da página, sem altura no fluxo. */
+.leitor-sobreposto {
+  position: relative;
+  height: 0;
+  z-index: 20;
+}
+.leitor-sobreposto > * {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
 }
 .leitor-selecao-trecho {
   margin: 0;
@@ -537,12 +578,13 @@
   font-size: 14px;
   line-height: 1.4;
   color: var(--leitor-suave);
-  /* A citação nunca cresce além de duas linhas: o texto inteiro está na página, aqui é só a lembrança do trecho. */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  /* A citação fica só para o leitor de tela: o trecho já está grifado na página. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 /* Com a barra do trecho ou um painel (IA, Sumário, Aparência, Anotações, Narração) aberto, o iChat flutuante sai de cena:
    a barra ocupa a largura do pé e o painel o canto, e ele cobria "Perguntar", o fechar e os controles do painel (mesmo

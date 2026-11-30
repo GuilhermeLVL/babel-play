@@ -29,7 +29,6 @@ import {
   idiomasDisponiveis,
   isDueNow,
   type ItemCru,
-  type ItemDaAntessala,
   jogoGravaNaAgenda,
   MAPA_REVELA_ALVO,
   marcarPromovidas,
@@ -126,7 +125,6 @@ import { rodadaFoiBoa } from '../../core/ofertaUnica';
 import { FLAG_JOGOS_DO_ALUNO_V2 } from '../../core/planos';
 import { ehDificil } from '../../core/selecao/dificil';
 import {
-  type AppMetrics,
   bulkAddCards,
   creditarSeeds,
   fetchDeck,
@@ -192,8 +190,7 @@ import {
 import { contarPassada } from '../../lib/passadasDoPipeline';
 import { estadoDoCartao } from '../../lib/pelesDeCartao';
 import { sairDaTelaDoJogar, type TelaDoJogar } from '../../lib/polimento/jogos';
-import { type AgeProfileType, coreOnly } from '../../lib/profile';
-import type { DerivedProgress } from '../../lib/progress';
+import { coreOnly } from '../../lib/profile';
 import type { RecorteDoJogar } from '../../lib/revisao/pratica';
 import { consumirQueryDoBoot, lerUrlAtual, publicarQueryDoJogar } from '../../lib/rotas';
 import { type PracticeSeed, type Sentence, toSentences } from '../../lib/sentences';
@@ -201,12 +198,12 @@ import { play } from '../../lib/soundFx';
 import { T } from '../../lib/T';
 import { aoMudarVozes, hasVoiceFor, isTtsSupported, vozesCarregadas } from '../../lib/tts';
 import { aparelhoTemVoz, haVozPara } from '../../lib/voz/haVoz';
-import type { Recording, VocabCard } from '../../types';
+import type { VocabCard } from '../../types';
 import EspacoDeAnuncio from '../anuncios/EspacoDeAnuncio';
 import { CabecalhoComFicha } from '../conteudo/FichaDeConteudo';
 import { iconeDaFonte, nomeCurtoDaFonte as nomeCurtoDoConteudo } from '../conteudo/fontes';
 import type { ControleDoSeletor } from '../conteudo/SeletorDeConteudo';
-import { familiaDoJogo, FAMILIAS, tomDoJogo } from '../minigames/ArteDosJogos';
+import { FAMILIAS, tomDoJogo } from '../minigames/ArteDosJogos';
 import { unidadeDaRodada } from '../minigames/casca/regras';
 import { TabelaDaCobertura } from '../minigames/CoberturaDosIdiomas';
 import type { FalaKaraoke } from '../minigames/KaraokeDoPrototipo';
@@ -229,6 +226,19 @@ const MapaDoConteudo = lazyComRecarga(() => import('./MapaDoConteudo'));
 const CuradoriaBaralho = lazyComRecarga(() => import('./CuradoriaBaralho'));
 const Recordes = lazyComRecarga(() => import('./play/Recordes'));
 import PainelTrilha from './PainelTrilha';
+import {
+  ajusteDoFiltro,
+  type AjusteDoJogar,
+  CLASSICOS,
+  habilidadeDoJogoClassico,
+  MINIMO_DE_PALAVRAS,
+  type PlayProps,
+  type RecorteDasPalavras,
+  RECORTES_DAS_PALAVRAS,
+  type RodadaPronta,
+  SEM_AJUSTE,
+  TRILHA,
+} from './play/definicoesDoJogar';
 import FichaDoJogar from './play/FichaDoJogar';
 import { IconePixel } from './play/IconesPixel';
 import { descricaoDoJogo, JOGOS, type JogoUI, tituloDoJogo } from './play/jogos';
@@ -245,13 +255,7 @@ import {
   ScrambleGame,
   TermoGame,
 } from './play/jogosSobDemanda';
-import {
-  type JogoParaOQuest,
-  jogosQueAbremNoQuest,
-  rodadaParaOQuest,
-  type TileDoQuest,
-  tilesDoQuest,
-} from './play/quest/jogosNoQuest';
+import { jogosQueAbremNoQuest, rodadaParaOQuest, tilesDoQuest } from './play/quest/jogosNoQuest';
 import LobbyDoQuest, { type AvisoDoEstado } from './play/quest/LobbyDoQuest';
 import { OpcoesDoQuest } from './play/quest/pecasDoQuest';
 import { TELA_DO_JOGO } from './play/telaDoJogo';
@@ -269,66 +273,6 @@ import { TELA_DO_JOGO } from './play/telaDoJogo';
  * não inventa palavras de exemplo nem mostra um jogo que falha ao clicar.
  */
 
-interface PlayProps {
-  onChangeView: (view: string, data?: any) => void;
-  ageProfile: AgeProfileType;
-  progress: DerivedProgress;
-  metrics: AppMetrics | null;
-  /**
-   * Sessão de onde jogar, quando se chega aqui pela Análise. Opcional de propósito: "Jogar"
-   * continua sendo uma tela GLOBAL — a sessão é um filtro, não a casa dela. (Ver `types.ts:80-84`:
-   * morar sob a Análise faria a tela exigir uma gravação e voltar a abrir em branco sem nenhuma.)
-   */
-  recording?: Recording | null;
-  /**
-   * "Praticar ISTO agora" — o trecho ou a palavra que a pessoa escolheu em outra tela (menu de
-   * contexto da transcrição, painel de vocabulário) junto com o jogo que ela pediu.
-   *
-   * Existe porque os exercícios legados saíram e as portas de entrada deles não podiam sumir
-   * junto: "praticar shadowing neste trecho" virou "Karaokê com esta fala". Sem esta prop o
-   * atalho abriria o lobby genérico, e escolher uma frase específica não teria efeito nenhum —
-   * botão que parece função e não é.
-   */
-  seed?: PracticeSeed | null;
-  /**
-   * O "JOGO RÁPIDO" das práticas da revisão (`lib/revisao/pratica.ts`): uma rodada só com estas
-   * palavras. Com `semAgenda`, a rodada não manda nota ao agendador: é o que o selo "não mexe na sua
-   * agenda" da folha das práticas promete.
-   */
-  recorte?: RecorteDoJogar | null;
-  /** O recorte virou rodada (ou não deu para montar): o App o esquece, para não reabrir ao voltar. */
-  aoUsarRecorte?: () => void;
-  /**
-   * Esta tela está DENTRO de outra (a aba "Jogos" da sessão), não é a view de primeiro nível.
-   *
-   * Muda três coisas, todas porque o dono do layout passa a ser o container da aba: o lobby
-   * abre mão do seu próprio scroller e do seu padding (senão vira rolagem dentro de rolagem e
-   * padding dobrado), o `<h1>` some (a sessão já tem o dela logo acima, e duas na mesma página
-   * quebram a navegação por cabeçalho do leitor de tela) e a faixa de progresso do PERFIL some
-   * — ela fala de nível/streak/seeds, e a aba fala de UMA sessão.
-   */
-  embutido?: boolean;
-  /** O som do app (App.tsx): o interruptor "Sons" da pausa liga e desliga o mesmo som. */
-  soundEnabled?: boolean;
-  toggleSound?: () => void;
-  /**
-   * Embutido: quantos jogos ficaram prontos com o material desta sessão — o número da aba "Jogos"
-   * (`Abas(... n)` do protótipo). Vem DAQUI, e não de uma conta paralela na sessão, para a aba e a
-   * grade nunca discordarem.
-   */
-  aoContarProntos?: (n: number) => void;
-  /**
-   * DESENHO NOVO, embutido: no lugar do lobby, a sessão desenha os ladrilhos DELA (os quatro do
-   * protótipo, `telas3.js:74-82`, em `analise/quest/JogosDaSessao`). Recebe os cartões como o lobby
-   * do desenho novo os classifica (`tilesDoQuest`: etiqueta, apagado, o que falta), ou `null` enquanto
-   * o baralho carrega, e a função que abre a rodada pelo caminho de sempre (`pedirParaJogar`).
-   */
-  ladrilhos?: (
-    tiles: readonly TileDoQuest<JogoParaOQuest>[] | null,
-    aoJogar: (id: MinigameId) => void,
-  ) => React.ReactNode;
-}
-
 /**
  * OS NOVE JOGOS CULTURAIS SAIRAM DA GRADE (auditoria de 2026-09-07, achado A02).
  *
@@ -342,78 +286,6 @@ interface PlayProps {
  * contrato de volta escrito em `openspec/changes/jogos-culturais-dentro-do-sistema/`: um jogo so
  * volta a grade quando tem def em `MINIGAMES`, nasce em `montarRodada` e termina em `aoTerminar`.
  */
-
-/* A HABILIDADE É A FAMÍLIA DO JOGO — a mesma que pinta o ponto da carta (`tomDoJogo`). Antes os
-   nove culturais caíam todos em "Sintaxe & frases", e o filtro "Vocabulário" escondia o Bao e o
-   Tabu, que são de palavra. */
-const habilidadeDoJogoClassico = (id: MinigameId): 'vocab' | 'escuta_fala' | 'frase_gramatica' => {
-  const f = familiaDoJogo(id);
-  if (f === 'palavra') return 'vocab';
-  if (f === 'frase') return 'frase_gramatica';
-  return 'escuta_fala';
-};
-
-/** A aba "Clássicos" do protótipo: os nove jogos de base (os outros nove são os culturais). */
-const CLASSICOS: ReadonlySet<MinigameId> = new Set<MinigameId>([
-  'memory',
-  'wordsearch',
-  'termo',
-  'scramble',
-  'ditado',
-  'escuta',
-  'karaoke',
-  'conectores',
-  'retraducao',
-  'ditadoDeFrase',
-  'paresMinimos',
-  'blitz',
-]);
-
-/**
- * Uma rodada JÁ MONTADA, esperando a pessoa decidir. É o que a antessala mostra.
- *
- * `previa` e `aplicar` descrevem a MESMA rodada: a lista é o que vai cair, não uma amostra
- * parecida. Sortear de novo na hora de jogar tornaria a antessala uma promessa falsa.
- */
-interface RodadaPronta {
-  jogo: MinigameId;
-  previa: ItemDaAntessala[];
-  aplicar: () => void;
-}
-
-/**
- * O QUE O SELETOR DE CONTEÚDO NÃO ESCOLHE e esta tela guarda: o nível da Trilha (o painel dela) e o
- * recorte das palavras ("Buscar e organizar"). Vale por cima do conteúdo escolhido; trocar de conteúdo
- * zera o recorte.
- */
-interface AjusteDoJogar {
-  nivelTrilha?: CefrLevel;
-  recorte: { nuncaVistas?: boolean; pedindoRevisao?: boolean };
-  midia: { comTraducao?: boolean; comFrase?: boolean };
-}
-const SEM_AJUSTE: AjusteDoJogar = { recorte: {}, midia: {} };
-const TRILHA: FonteDeConteudo = { tipo: 'trilha' };
-/** Os quatro recortes das palavras, com o lugar de cada um no filtro. */
-const RECORTES_DAS_PALAVRAS = ['pedindoRevisao', 'nuncaVistas', 'comTraducao', 'comFrase'] as const;
-type RecorteDasPalavras = (typeof RECORTES_DAS_PALAVRAS)[number];
-/** O ajuste que um filtro guardado ou de um link traz (o que não é a fonte). */
-const ajusteDoFiltro = (f: FiltroDaPratica): AjusteDoJogar => ({
-  nivelTrilha: f.fontes.length === 1 && f.fontes[0] === 'trilha' ? f.nivelTrilha : undefined,
-  recorte: {
-    ...(f.recorte.nuncaVistas ? { nuncaVistas: true } : {}),
-    ...(f.recorte.pedindoRevisao ? { pedindoRevisao: true } : {}),
-  },
-  midia: {
-    ...(f.midia.comTraducao ? { comTraducao: true } : {}),
-    ...(f.midia.comFrase ? { comFrase: true } : {}),
-  },
-});
-/** O MAIOR mínimo entre os jogos de palavra: abaixo disto o conteúdo é "pequeno" (`fontes.js:174`). */
-const MINIMO_DE_PALAVRAS = Math.max(
-  ...(Object.keys(MINIGAMES) as MinigameId[])
-    .filter((id) => MINIGAMES[id].modalidade === 'palavra')
-    .map((id) => MINIGAMES[id].minItems),
-);
 
 /* As guardas de referência do saguão (`lib/jogos/saguaoEstavel`): fora do componente, uma por elo. */
 const triagemDeAntes = guardaDeReferencia<Triagem>(mesmaTriagem);

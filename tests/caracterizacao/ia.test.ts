@@ -161,7 +161,7 @@ describe('POST /api/ai/mt — tradução gerenciada', () => {
   it('provedor responde 500 e há reserva configurada → a reserva serve, e a procedência diz o modelo dela', async () => {
     for (const [k, v] of Object.entries(ENV_RESERVA)) process.env[k] = v
     responder = (c) =>
-      c.url.startsWith('http://llm-falso.local')
+      new URL(c.url).hostname === 'llm-falso.local'
         ? new Response('fora do ar', { status: 500 })
         : completacao('salvo pela reserva')
     const r = await s.post('/api/ai/mt', { text: 'hello', tgt: 'pt' })

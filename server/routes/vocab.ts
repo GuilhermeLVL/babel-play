@@ -793,7 +793,9 @@ vocabRouter.put(
     if (!p) return
     const dur = duracaoDoClipeSchema.safeParse(req.headers['x-duracao-ms'])
     if (!dur.success) return responderErro(res, 400, 'x-duracao-ms inválido', 'duracao_invalida')
-    const corpo = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0)
+    const bruto: unknown = req.body
+    // Cópia tipada: o corpo bruto só entra como Buffer se for de fato um Uint8Array (nunca string/array vindos do cliente).
+    const corpo = bruto instanceof Uint8Array ? Buffer.from(bruto) : Buffer.alloc(0)
     if (!corpo.length) return responderErro(res, 400, 'corpo de áudio vazio')
     const tipo = detectarAudio(corpo)
     if (!tipo || (tipo.ext !== 'ogg' && tipo.ext !== 'wav')) {

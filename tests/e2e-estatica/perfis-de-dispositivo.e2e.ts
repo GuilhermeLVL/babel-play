@@ -37,7 +37,9 @@ import { aplicarCpu, DISPOSITIVOS, scriptDoAparelho } from './_dispositivos.mjs'
 const PASTA = process.env.SCREENSHOTS_DISPOSITIVOS || path.join('test-results', 'dispositivos')
 
 /** Os pedidos que seriam bytes de modelo: os pesos do Hub e o Bergamot servido do próprio domínio. */
-const BYTES_DE_MODELO = /\.onnx(\?|$)|huggingface\.co\/.+\/resolve\/|\/modelos\/bergamot\//
+/* O `silero_vad_legacy.onnx` (detector de fala, ~2 MB) é a pré-carga da captura (modelos-confiaveis-e-offline 4.1, `preCargaDaCaptura.ts`);
+   o que exige o "sim" são os modelos de transcrição e tradução. */
+const BYTES_DE_MODELO = /(?<!silero_vad_legacy)\.onnx(\?|$)|huggingface\.co\/.+\/resolve\/|\/modelos\/bergamot\//
 
 async function abrirCaptura(page: Page) {
   await page.goto('/capturar')

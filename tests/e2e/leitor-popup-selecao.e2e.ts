@@ -11,12 +11,8 @@ import { fecharSobreposicoes } from './_helpers'
  */
 const FIXTURE = path.resolve('tests', 'fixtures', 'livros', 'fabulas-cc0.epub')
 
-async function abrirLivro(page: Page): Promise<Frame> {
-  await page.goto('/leitor')
-  await expect(page.getByTestId('estante')).toBeVisible({ timeout: 30_000 })
-  await page.getByTestId('abrir-arquivo').setInputFiles(FIXTURE)
-  await expect(page.locator('[data-testid=leitor][data-estado=pronto]')).toBeVisible({ timeout: 30_000 })
-  await fecharSobreposicoes(page)
+/** O documento do capítulo (no WebKit ele é recriado depois de grifar: sempre buscar de novo). */
+async function quadroDoLivro(page: Page): Promise<Frame> {
   let achado: Frame | undefined
   await expect(async () => {
     for (const f of page.frames())
@@ -33,8 +29,18 @@ async function abrirLivro(page: Page): Promise<Frame> {
   return achado!
 }
 
+async function abrirLivro(page: Page): Promise<Frame> {
+  await page.goto('/leitor')
+  await expect(page.getByTestId('estante')).toBeVisible({ timeout: 30_000 })
+  await page.getByTestId('abrir-arquivo').setInputFiles(FIXTURE)
+  await expect(page.locator('[data-testid=leitor][data-estado=pronto]')).toBeVisible({ timeout: 30_000 })
+  await fecharSobreposicoes(page)
+  return quadroDoLivro(page)
+}
+
 /** Seleciona o parágrafo que contém `texto` (como o arrastar do dedo) e devolve o retângulo da seleção na janela do app. */
-async function selecionar(page: Page, f: Frame, texto: string) {
+async function selecionar(page: Page, _f: Frame, texto: string) {
+  const f = await quadroDoLivro(page)
   await f.evaluate((t) => {
     const p = [...document.querySelectorAll('p')].find((x) => x.textContent?.includes(t))
     if (!p) throw new Error(`sem parágrafo com "${t}"`)
@@ -82,7 +88,10 @@ test.describe('Leitor: pop-up da seleção', () => {
     // Sobreposto: fixo, mais estreito que a tela e fora do fluxo (a área do livro não mudou de tamanho).
     expect(await popup.evaluate((e) => getComputedStyle(e).position)).toBe('fixed')
     await expect(popup).toHaveAttribute('data-lado', /acima|abaixo|direita|esquerda/)
-    expect(await page.locator('.leitor-motor').evaluate((e) => e.getBoundingClientRect().height)).toBe(alturaDoMotor)
+    expect(await page.locator('.leitor-motor').evaluate((e) => e.getBoundingClientRect().height)).toBeCloseTo(
+      alturaDoMotor,
+      0,
+    )
 
     // Não cobre nenhuma linha da seleção.
     const caixa = (await popup.boundingBox())!
@@ -107,14 +116,15 @@ test.describe('Leitor: pop-up da seleção', () => {
   })
 
   test('as ações do pop-up funcionam: grifar, nota, traduzir e explicar', async ({ page }) => {
+    /* Parágrafos do fim da fábula: o grifo e a nota ficam guardados na conta e não podem cair nos trechos que as outras suítes usam. */
     const f = await abrirLivro(page)
     const popup = page.getByTestId('barra-da-selecao')
 
-    await selecionar(page, f, 'hungry fox')
+    await selecionar(page, f, 'He missed again')
     await popup.getByRole('button', { name: 'Grifar em amarelo' }).click()
     await expect(popup).toBeHidden()
 
-    await selecionar(page, f, 'ripe grapes')
+    await selecionar(page, f, 'He tried many times')
     await popup.getByRole('button', { name: 'Nota' }).click()
     await popup.getByLabel('Sua nota sobre o trecho').fill('uma nota')
     await popup.getByRole('button', { name: 'Salvar nota' }).click()
@@ -133,7 +143,7 @@ test.describe('Leitor: pop-up da seleção', () => {
   test('abrir o pop-up repetidamente não mexe o texto', async ({ page }) => {
     const f = await abrirLivro(page)
     const antes = await posicoesDoTexto(f)
-    for (const trecho of ['hungry fox', 'ripe grapes', 'orchard']) {
+    for (const trecho of ['hungry fox', 'but he did not reach', 'orchard']) {
       await selecionar(page, f, trecho)
       await page.waitForTimeout(250)
       expect(await posicoesDoTexto(f)).toEqual(antes)

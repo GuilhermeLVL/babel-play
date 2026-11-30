@@ -81,7 +81,16 @@ export default function BarraDaSelecao({
   const [nota, setNota] = useState('');
   const [traducao, setTraducao] = useState<string | null | undefined>(undefined);
 
-  const area: Area = areaDada ?? { x0: 0, y0: 0, x1: window.innerWidth, y1: window.innerHeight };
+  /* Sempre dentro da janela (o host do motor pode ser mais largo que ela, com as colunas); trecho fora da página: no pé. */
+  const base: Area = areaDada ?? { x0: 0, y0: 0, x1: window.innerWidth, y1: window.innerHeight };
+  const area: Area = {
+    x0: Math.max(base.x0, 0),
+    y0: Math.max(base.y0, 0),
+    x1: Math.min(base.x1, window.innerWidth),
+    y1: Math.min(base.y1, window.innerHeight),
+  };
+  const rectVisivel =
+    rect && rect.x < area.x1 && rect.x + rect.w > area.x0 && rect.y < area.y1 && rect.y + rect.h > area.y0;
   const ref = useRef<HTMLElement>(null);
   const [tamanho, setTamanho] = useState({ w: 420, h: 96 });
   /* Mede o pop-up para escolher o lado; reposiciona quando o conteúdo muda de tamanho (nota, tradução, explicação). */
@@ -126,15 +135,16 @@ export default function BarraDaSelecao({
     };
   }, []);
   const larguraSemRect = Math.round(Math.min(tamanho.w, area.x1 - area.x0 - 16));
-  const pos = rect
-    ? posicionarPopup(rect, tamanho, area, { alcas: celular ? 28 : 0 })
-    : {
-        x: Math.round(Math.max(area.x0 + 8, (area.x0 + area.x1 - larguraSemRect) / 2)),
-        y: Math.round(Math.max(area.y0 + 8, area.y1 - 8 - tamanho.h)),
-        largura: larguraSemRect,
-        alturaMax: Math.max(96, Math.round(area.y1 - area.y0 - 16)),
-        lado: 'abaixo' as const,
-      };
+  const pos =
+    rect && rectVisivel
+      ? posicionarPopup(rect, tamanho, area, { alcas: celular ? 28 : 0 })
+      : {
+          x: Math.round(Math.max(area.x0 + 8, (area.x0 + area.x1 - larguraSemRect) / 2)),
+          y: Math.round(Math.max(area.y0 + 8, area.y1 - 8 - tamanho.h)),
+          largura: larguraSemRect,
+          alturaMax: Math.max(96, Math.round(area.y1 - area.y0 - 16)),
+          lado: 'abaixo' as const,
+        };
 
   const pedirTraducao = async () => {
     setModo('traducao');

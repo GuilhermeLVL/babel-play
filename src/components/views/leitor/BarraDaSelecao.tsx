@@ -1,7 +1,8 @@
 import { BookA, Highlighter, Languages, Lightbulb, MessageCircleQuestion, StickyNote, X, Zap } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { type CorDeAnotacao, CORES_DE_ANOTACAO } from '../../../core/leitura/anotacao';
+import { type Area, type Caixa, posicionarPopup } from '../../../core/leitura/balaoDaTraducao';
 import type { EstadoDaFerramenta } from '../../../core/leitura/ferramentasDeIa';
 import { t } from '../../../lib/i18n';
 import ExplicacaoDaFrase from '../captura/estudo/ExplicacaoDaFrase';
@@ -23,9 +24,10 @@ export interface TrechoSelecionado {
 }
 
 /**
- * A BARRA DO TRECHO SELECIONADO: grifar (com a cor), anotar, traduzir e — atrás da flag `ia_de_estudo` e do
- * plano, decididos pelo servidor — explicar (IA01). Fica no pé do leitor, e não flutuando sobre o texto:
- * alcançável pelo teclado, sem cobrir a seleção no celular.
+ * O POP-UP DO TRECHO SELECIONADO: grifar (com a cor), anotar, traduzir e — atrás da flag `ia_de_estudo` e do
+ * plano, decididos pelo servidor — explicar (IA01). Flutua SOBREPOSTO junto da seleção (acima, abaixo ou ao lado, sem
+ * cobrir o trecho: `posicionarPopup`) e não ocupa espaço do livro: aparecer ou sumir não repagina o texto. Esc e clique
+ * fora fecham.
  */
 export default function BarraDaSelecao({
   trecho,
@@ -40,8 +42,17 @@ export default function BarraDaSelecao({
   parceiro,
   aoPerguntar,
   modoTraducao,
+  rect = null,
+  area: areaDada,
+  celular = false,
 }: {
   trecho: TrechoSelecionado;
+  /** O trecho na janela do app (fora do iframe); sem ele, o pop-up fica no pé da área do livro. */
+  rect?: Caixa | null;
+  /** O miolo visível do leitor, onde o pop-up pode ficar. */
+  area?: Area;
+  /** Toque: deixa um vão extra para as alças nativas da seleção. */
+  celular?: boolean;
   /** O idioma da tradução (o da pessoa). */
   destino: string;
   traduzir: (texto: string) => Promise<string | null>;
@@ -70,6 +81,71 @@ export default function BarraDaSelecao({
   const [nota, setNota] = useState('');
   const [traducao, setTraducao] = useState<string | null | undefined>(undefined);
 
+  /* Sempre dentro da janela (o host do motor pode ser mais largo que ela, com as colunas); trecho fora da página: no pé. */
+  const base: Area = areaDada ?? { x0: 0, y0: 0, x1: window.innerWidth, y1: window.innerHeight };
+  const area: Area = {
+    x0: Math.max(base.x0, 0),
+    y0: Math.max(base.y0, 0),
+    x1: Math.min(base.x1, window.innerWidth),
+    y1: Math.min(base.y1, window.innerHeight),
+  };
+  const rectVisivel =
+    rect && rect.x < area.x1 && rect.x + rect.w > area.x0 && rect.y < area.y1 && rect.y + rect.h > area.y0;
+  const ref = useRef<HTMLElement>(null);
+  const [tamanho, setTamanho] = useState({ w: 420, h: 96 });
+  /* Mede o pop-up para escolher o lado; reposiciona quando o conteúdo muda de tamanho (nota, tradução, explicação). */
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const medir = () => {
+      const h = el.scrollHeight;
+      const w = el.offsetWidth;
+      setTamanho((a) => (Math.abs(a.h - h) > 1 || Math.abs(a.w - w) > 1 ? { w, h } : a));
+    };
+    medir();
+    if (typeof ResizeObserver === 'undefined') return;
+    let quadro = 0;
+    const o = new ResizeObserver(() => {
+      cancelAnimationFrame(quadro);
+      quadro = requestAnimationFrame(medir);
+    });
+    o.observe(el);
+    return () => {
+      cancelAnimationFrame(quadro);
+      o.disconnect();
+    };
+  }, []);
+  /* Esc e clique fora fecham (o clique dentro do livro chega pelo motor: soltar a seleção já a limpa). */
+  const fecharRef = useRef(aoFechar);
+  fecharRef.current = aoFechar;
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') fecharRef.current();
+    };
+    const fora = (e: PointerEvent) => {
+      const alvo = e.target as Element | null;
+      if (alvo?.closest?.('.leitor-selecao, .leitor-balao, .leitor-painel, .leitor-topo, .leitor-base')) return;
+      fecharRef.current();
+    };
+    document.addEventListener('keydown', tecla);
+    document.addEventListener('pointerdown', fora);
+    return () => {
+      document.removeEventListener('keydown', tecla);
+      document.removeEventListener('pointerdown', fora);
+    };
+  }, []);
+  const larguraSemRect = Math.round(Math.min(tamanho.w, area.x1 - area.x0 - 16));
+  const pos =
+    rect && rectVisivel
+      ? posicionarPopup(rect, tamanho, area, { alcas: celular ? 28 : 0 })
+      : {
+          x: Math.round(Math.max(area.x0 + 8, (area.x0 + area.x1 - larguraSemRect) / 2)),
+          y: Math.round(Math.max(area.y0 + 8, area.y1 - 8 - tamanho.h)),
+          largura: larguraSemRect,
+          alturaMax: Math.max(96, Math.round(area.y1 - area.y0 - 16)),
+          lado: 'abaixo' as const,
+        };
+
   const pedirTraducao = async () => {
     setModo('traducao');
     setTraducao(undefined);
@@ -77,7 +153,14 @@ export default function BarraDaSelecao({
   };
 
   return (
-    <section className="leitor-selecao" aria-label={t('Trecho selecionado')} data-testid="barra-da-selecao">
+    <section
+      ref={ref}
+      className="leitor-selecao"
+      aria-label={t('Trecho selecionado')}
+      data-testid="barra-da-selecao"
+      data-lado={pos.lado}
+      style={{ left: pos.x, top: pos.y, width: pos.largura, maxHeight: pos.alturaMax }}
+    >
       <p className="leitor-selecao-trecho" lang={trecho.idioma || undefined}>
         “{trecho.texto.length > 160 ? `${trecho.texto.slice(0, 160)}…` : trecho.texto}”
       </p>
@@ -97,30 +180,42 @@ export default function BarraDaSelecao({
             ))}
           </div>
           {aoVerPalavra && (
-            <button type="button" className="btn btn-outline leitor-alvo" onClick={aoVerPalavra}>
-              <BookA aria-hidden /> {t('Ver a palavra')}
+            <button
+              type="button"
+              className="btn btn-outline leitor-alvo"
+              title={t('Ver a palavra')}
+              onClick={aoVerPalavra}
+            >
+              <BookA aria-hidden /> <span className="leitor-rotulo">{t('Ver a palavra')}</span>
             </button>
           )}
-          <button type="button" className="btn btn-outline leitor-alvo" onClick={() => setModo('nota')}>
-            <StickyNote aria-hidden /> {t('Nota')}
+          <button
+            type="button"
+            className="btn btn-outline leitor-alvo"
+            title={t('Nota')}
+            onClick={() => setModo('nota')}
+          >
+            <StickyNote aria-hidden /> <span className="leitor-rotulo">{t('Nota')}</span>
           </button>
           <button
             type="button"
             className="btn btn-outline leitor-alvo"
+            title={t('Traduzir')}
             onClick={() => (modoTraducao ? modoTraducao.aoTraduzir() : void pedirTraducao())}
           >
-            <Languages aria-hidden /> {t('Traduzir')}
+            <Languages aria-hidden /> <span className="leitor-rotulo">{t('Traduzir')}</span>
           </button>
           {modoTraducao && (
             <button
               type="button"
               className="btn btn-outline leitor-alvo"
+              title={t('Modo tradução')}
               role="switch"
               aria-checked={modoTraducao.ligado}
               data-testid="selecao-modo-traducao"
               onClick={modoTraducao.aoAlternar}
             >
-              <Zap aria-hidden /> {t('Modo tradução')}
+              <Zap aria-hidden /> <span className="leitor-rotulo">{t('Modo tradução')}</span>
             </button>
           )}
           {(
@@ -135,11 +230,11 @@ export default function BarraDaSelecao({
               className={`btn btn-outline leitor-alvo${estado.disponivel ? '' : ' leitor-indisponivel'}`}
               aria-disabled={estado.disponivel ? undefined : true}
               aria-describedby={!estado.disponivel && motivoAberto === chave ? idDoMotivo : undefined}
-              title={estado.disponivel ? undefined : fraseDoMotivo(estado)}
+              title={estado.disponivel ? rotulo : fraseDoMotivo(estado)}
               data-testid={`selecao-${chave}`}
               onClick={() => (estado.disponivel ? abrir() : setMotivoAberto((m) => (m === chave ? null : chave)))}
             >
-              <Icone aria-hidden /> {rotulo}
+              <Icone aria-hidden /> <span className="leitor-rotulo">{rotulo}</span>
             </button>
           ))}
           <button type="button" className="btn btn-outline leitor-alvo" aria-label={t('Fechar')} onClick={aoFechar}>

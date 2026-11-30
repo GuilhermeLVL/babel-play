@@ -189,8 +189,12 @@ test.describe('Leitor', () => {
     await expect(page.getByRole('button', { name: /Anotações\s*2/ })).toBeVisible()
 
     // Uma página adiante, para a posição não ser o começo do livro.
-    await page.getByRole('button', { name: 'Próxima página' }).click()
-    await expect(progresso).not.toHaveText(antes ?? '', { timeout: 10_000 })
+    /* O toque na palavra rolou o capítulo para mostrar o alvo e deixou a coluna no meio; antes a barra do trecho, ao
+       aparecer, repaginava e realinhava sem querer. Agora o pop-up não mexe no texto: o primeiro "Próxima" realinha. */
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Próxima página' }).click()
+      await expect(progresso).not.toHaveText(antes ?? '', { timeout: 2_000 })
+    }).toPass({ timeout: 10_000 })
     await expect.poll(async () => (await posicaoGuardada(page, livroId))?.cfi ?? '').toMatch(/^epubcfi\(/)
     const guardada = await posicaoGuardada(page, livroId)
     const ondeEstava = await progresso.textContent()

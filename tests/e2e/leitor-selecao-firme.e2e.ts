@@ -339,6 +339,8 @@ test('bateria de 100 gestos: no máximo 5% precisam ser refeitos', async ({ page
       .trim()
     if (texto !== esperado) refazer++
     await f.evaluate(() => getSelection()?.removeAllRanges())
+    /* O pop-up é sobreposto e fica no lugar até a pessoa fechar (Esc): limpar a seleção por script não o fecha. */
+    await page.keyboard.press('Escape')
     await page.waitForTimeout(400)
   }
   const taxa = (refazer / N) * 100

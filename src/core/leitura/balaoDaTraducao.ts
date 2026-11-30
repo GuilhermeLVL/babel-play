@@ -69,3 +69,64 @@ export function posicionarBalao(
 export function sobrepoe(a: Caixa, b: Caixa): boolean {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
+
+export interface PosicaoDoPopup {
+  x: number;
+  y: number;
+  largura: number;
+  /** Altura máxima que cabe sem tocar o trecho; o conteúdo rola além disso. */
+  alturaMax: number;
+  lado: 'acima' | 'abaixo' | 'direita' | 'esquerda';
+}
+
+/**
+ * ONDE FICA O POP-UP DA SELEÇÃO (as ações de grifar, anotar, traduzir…): flutua junto do trecho, sem nunca cobri-lo e sem
+ * ocupar espaço do livro (é sobreposto, então o texto não repagina). Prefere ACIMA; se não couber, ABAIXO (com `alcas` de
+ * vão extra, para as alças nativas do celular); se a seleção ocupa a altura, AO LADO; sem lugar em nenhum, no maior vão
+ * vertical, com altura limitada. Sempre dentro de `area`.
+ */
+export function posicionarPopup(
+  rect: Caixa,
+  popup: { w: number; h: number },
+  area: Area,
+  { folga = FOLGA_DO_BALAO, alcas = 0 }: { folga?: number; alcas?: number } = {},
+): PosicaoDoPopup {
+  const largura = Math.max(120, Math.min(popup.w, area.x1 - area.x0 - 2 * folga));
+  const centro = rect.x + rect.w / 2;
+  const x = Math.round(Math.min(Math.max(centro - largura / 2, area.x0 + folga), area.x1 - folga - largura));
+  const espacoAcima = rect.y - area.y0 - folga;
+  const espacoAbaixo = area.y1 - (rect.y + rect.h) - folga - alcas;
+  if (espacoAcima >= popup.h) {
+    return {
+      x,
+      y: Math.round(rect.y - folga - popup.h),
+      largura: Math.round(largura),
+      alturaMax: popup.h,
+      lado: 'acima',
+    };
+  }
+  if (espacoAbaixo >= popup.h) {
+    const y = Math.round(rect.y + rect.h + folga + alcas);
+    return { x, y, largura: Math.round(largura), alturaMax: popup.h, lado: 'abaixo' };
+  }
+  const alturaLado = Math.min(popup.h, area.y1 - area.y0 - 2 * folga);
+  const yLado = Math.round(Math.min(Math.max(rect.y, area.y0 + folga), area.y1 - folga - alturaLado));
+  const espacoDireita = area.x1 - (rect.x + rect.w) - folga;
+  const espacoEsquerda = rect.x - area.x0 - folga;
+  const larguraLado = Math.min(largura, Math.max(espacoDireita, espacoEsquerda));
+  if (larguraLado >= Math.min(largura, 200)) {
+    const direita = espacoDireita >= espacoEsquerda;
+    return {
+      x: Math.round(direita ? rect.x + rect.w + folga : rect.x - folga - larguraLado),
+      y: yLado,
+      largura: Math.round(larguraLado),
+      alturaMax: Math.floor(alturaLado),
+      lado: direita ? 'direita' : 'esquerda',
+    };
+  }
+  const abaixo = espacoAbaixo >= espacoAcima;
+  const espaco = Math.max(0, Math.floor(abaixo ? espacoAbaixo : espacoAcima));
+  const alturaMax = Math.min(popup.h, espaco);
+  const y = abaixo ? rect.y + rect.h + folga + alcas : rect.y - folga - alturaMax;
+  return { x, y: Math.round(y), largura: Math.round(largura), alturaMax, lado: abaixo ? 'abaixo' : 'acima' };
+}

@@ -830,7 +830,8 @@ export default function LeitorDoLivro({
       cfi: m.cfiDe(indice, r),
       citacao: citacaoDoRange(r),
       capitulo: capituloRef.current,
-      ...(balaoLigadoRef.current ? { rect: retanguloDoTrecho(r), paragrafo: paragrafoDoTrecho(r) } : {}),
+      rect: retanguloDoTrecho(r),
+      paragrafo: paragrafoDoTrecho(r),
     });
   }
 
@@ -1409,26 +1410,29 @@ export default function LeitorDoLivro({
         <div className="leitor-encaixe" ref={encaixeDaNavegacao} />
       </header>
 
-      {avisoPdf && (
-        <p className="leitor-aviso" role="note">
-          {avisoPdf}
-        </p>
-      )}
+      {/* Avisos e dicas ficam SOBREPOSTOS (altura zero no fluxo): entrar ou sair não encolhe a área do livro. */}
+      <div className="leitor-sobreposto">
+        {avisoPdf && (
+          <p className="leitor-aviso" role="note">
+            {avisoPdf}
+          </p>
+        )}
 
-      {avatar.dica.visivel && !info?.ehPdf && estado === 'pronto' && (
-        <DicaDoAvatar modo="livro" aoLigar={alternarAvatar} aoDispensar={avatar.dica.dispensar} />
-      )}
+        {avatar.dica.visivel && !info?.ehPdf && estado === 'pronto' && (
+          <DicaDoAvatar modo="livro" aoLigar={alternarAvatar} aoDispensar={avatar.dica.dispensar} />
+        )}
 
-      {temElenco && !dicaDoElencoVista && !avatar.dica.visivel && estado === 'pronto' && painel !== 'narracao' && (
-        <DicaDoElenco
-          personagens={elenco.personagens.length}
-          aoAbrir={abrirElenco}
-          aoFechar={() => {
-            marcarDicaDoElencoVista();
-            setDicaDoElencoVista(true);
-          }}
-        />
-      )}
+        {temElenco && !dicaDoElencoVista && !avatar.dica.visivel && estado === 'pronto' && painel !== 'narracao' && (
+          <DicaDoElenco
+            personagens={elenco.personagens.length}
+            aoAbrir={abrirElenco}
+            aoFechar={() => {
+              marcarDicaDoElencoVista();
+              setDicaDoElencoVista(true);
+            }}
+          />
+        )}
+      </div>
 
       <div className="leitor-miolo">
         <section className="leitor-pagina" aria-label={t('Texto do livro')} aria-busy={estado === 'carregando'}>
@@ -1686,6 +1690,9 @@ export default function LeitorDoLivro({
       {selecao && (
         <BarraDaSelecao
           key={selecao.cfi}
+          rect={selecao.rect ?? null}
+          area={areaDoLeitor()}
+          celular={window.matchMedia?.('(pointer: coarse)').matches ?? false}
           trecho={selecao.trecho}
           destino={toBcp47(langConfig.mine)}
           traduzir={traduzir}

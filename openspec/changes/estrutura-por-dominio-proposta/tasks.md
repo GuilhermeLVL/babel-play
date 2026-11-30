@@ -11,12 +11,16 @@
 
 ## 2. Decisão do dono
 
-- [ ] 2.1 aprovar (ou ajustar) a árvore-alvo e a ordem antes de qualquer `git mv`
+- [x] 2.1 aprovar (ou ajustar) a árvore-alvo e a ordem antes de qualquer `git mv` — APROVADA como escrita
+      em 2026-11-29 (`decisao.md`)
 
 ## 3. As changes que esta proposta abre (nenhuma começa sem 2.1)
 
-- [ ] 3.1 `servidor-app-e-bootstrap`
-- [ ] 3.2 `portoes-cobram-por-camada-e-nao-por-pasta` (com prova negativa por regra)
+- [x] 3.1 `servidor-app-e-bootstrap` — feita em 09/09 (`archive/2026-09-09-dividir-arquivos-deus`, 1.1);
+      conferida em 29/11: `criarApp()` em `server/http/app.ts`, `server.ts` com 139 linhas, montagem caracterizada verde
+- [x] 3.2 `portoes-cobram-por-camada-e-nao-por-pasta` (com prova negativa por regra) — feita em 09/09
+      (`archive/2026-09-09-portoes-cobram-por-camada`); prova negativa refeita em
+      `evidencias/prova-negativa-2026-11-29.md`
 - [ ] 3.3 `dividir-arquivos-deus` (6 commits)
 - [ ] 3.4 `mover-<dominio>` (10 commits)
 - [ ] 3.5 `nucleo-recebe-o-que-o-servidor-usa`

@@ -220,7 +220,7 @@ import { nuvemDoQuestAtiva, nuvemDoQuestExiste } from '../../lib/nuvemDoQuest';
 import { pedirDestaqueEmPlanos } from '../../lib/ofertas/destaque';
 import { OrdemDasTraducoes } from '../../lib/ordemDaTraducao';
 import { usePalavrasAprendidas } from '../../lib/palavrasAprendidas';
-import { destinoDaTraducao, PerfilAdaptativoDeIdioma } from '../../lib/perfilDeIdioma';
+import { PerfilAdaptativoDeIdioma } from '../../lib/perfilDeIdioma';
 import { telasEnxutas } from '../../lib/polimento/base';
 import { sentir } from '../../lib/polimento/sentidos';
 import { politicaDaLegendaAtual } from '../../lib/politicaDaLegenda';
@@ -309,6 +309,7 @@ import PerguntaDeCreditos from './captura/PerguntaDeCreditos';
 import EncerrarNoQuest from './captura/quest/EncerrarNoQuest';
 import HistoricoDoPrototipo from './captura/quest/HistoricoDoPrototipo';
 import ResumoDaSessaoNoQuest from './captura/quest/ResumoDaSessaoNoQuest';
+import { resumoDaDirecao as resumoDaDirecaoPuro } from './captura/resumoDaDirecao';
 import TranscriptVisualSettings, { TEMA } from './captura/TranscriptVisualSettings';
 import { CampoLinha, Interruptor, Segmentos } from './vocab/Dialogo';
 
@@ -2399,66 +2400,16 @@ export default function LiveCapture({
   /* O RESUMO HUMANO da direção da tradução — o fluxo sem jargão, para público leigo.
      Vive numa função porque agora tem DUAS casas: a gaveta de idiomas do Espaço de Gravação
      (onde a pessoa edita o par) e o Foco Cheio. Duplicá-lo faria as duas telas divergirem. */
-  const resumoDaDirecao = () => (
-    <>
-      {/* C13 — o automático agora DIZ o que descobriu. Antes prometia "é detectado sozinho"
-          e nunca mostrava o resultado: numa sessão inteira em português, a tela seguia
-          anunciando o idioma configurado enquanto o sistema já sabia a resposta há 40 falas. */}
-      {captureScenario === 'media' &&
-        (autoDetectLang ? (
-          idiomaObservado ? (
-            <>
-              Detectei <b>{langLabel(idiomaObservado)}</b> no conteúdo (
-              {Math.round(perfilIdiomaRef.current.ler().confianca * 100)}% das falas)
-              {destinoDaTraducao(idiomaObservado, baseLang(sourceLang)).destino ? (
-                <>
-                  , legenda em <b>{langLabel(sourceLang)}</b>.
-                </>
-              ) : (
-                <>, o mesmo idioma da legenda: só o original, sem tradução.</>
-              )}
-            </>
-          ) : (
-            <>
-              O idioma do conteúdo é detectado sozinho (pode até misturar) e tudo vira legenda em{' '}
-              <b>{langLabel(sourceLang)}</b>.
-            </>
-          )
-        ) : (
-          <>
-            Cada fala vira legenda bilíngue em <b>{langLabel(sourceLang)}</b>.
-          </>
-        ))}
-      {captureScenario === 'conversation' && (
-        <>
-          {idiomaObservado && autoDetectLang && (
-            <>
-              Eles estão falando <b>{langLabel(idiomaObservado)}</b> ·{' '}
-            </>
-          )}
-          Você lê os outros em <b>{langLabel(sourceLang)}</b> · sua fala aparece{' '}
-          {autoDetectMyLang ? (
-            <>no idioma da conversa (detectado ao vivo)</>
-          ) : (
-            <>
-              em <b>{langLabel(targetLang)}</b>
-            </>
-          )}
-          .
-        </>
-      )}
-      {captureScenario === 'mic' &&
-        (autoDetectMyLang ? (
-          <>
-            Sua fala é detectada em qualquer idioma e traduzida para <b>{langLabel(targetLang)}</b>.
-          </>
-        ) : (
-          <>
-            Sua fala vira texto em <b>{langLabel(sourceLang)}</b> com tradução em <b>{langLabel(targetLang)}</b>.
-          </>
-        ))}
-    </>
-  );
+  const resumoDaDirecao = () =>
+    resumoDaDirecaoPuro({
+      captureScenario,
+      autoDetectLang,
+      autoDetectMyLang,
+      idiomaObservado,
+      sourceLang,
+      targetLang,
+      perfilIdioma: perfilIdiomaRef,
+    });
 
   /**
    * O INTERRUPTOR DO MICROFONE — UMA implementação, duas telas.

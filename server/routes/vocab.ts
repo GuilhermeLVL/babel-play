@@ -810,7 +810,9 @@ vocabRouter.put(
       if ((await vocabRepo.bytesDeClipes(req.userId)) - anteriores + corpo.length > TETO_DE_CLIPES_POR_CONTA_BYTES) {
         return responderErro(res, 413, 'o limite de áudios dos cartões da conta foi atingido', 'clipes_da_conta_cheios')
       }
-      const delta = corpo.length - anteriores
+      // A cota conta o que estava RESERVADO (`audio_reservado`), não o tamanho real: em plano sem teto o clipe antigo reservou 0.
+      const reservadoAntes = atual.chave ? (atual.reservado ?? 0) : 0
+      const delta = corpo.length - reservadoAntes
       // Só o que CRESCE é reservado agora; o que o clipe novo ocupa a menos volta depois do UPDATE, na mesma transação dele.
       const cota = await reservarArmazenamento(req.userId, Math.max(delta, 0))
       if (!cota.ok) {
@@ -819,7 +821,7 @@ vocabRouter.put(
         res.status(r.status).json(r.body)
         return
       }
-      // Sem teto no plano (self-host) nada foi contabilizado: não há o que devolver, e `audio_bytes` grava 0.
+      // Sem teto no plano (self-host) nada foi contabilizado: não há o que devolver, e `audio_reservado` não cresce (`audio_bytes` grava sempre o real).
       const contabiliza = Number.isFinite(cota.capBytes)
       const reservado = contabiliza ? Math.max(delta, 0) : 0
       let troca: Awaited<ReturnType<typeof trocarClipeDoCartao>>
@@ -828,8 +830,8 @@ vocabRouter.put(
           store,
           req.userId,
           p.id,
-          { chave, corpo, mime: tipo.mime, durMs: dur.data, bytesNaLinha: contabiliza ? corpo.length : 0 },
-          { chave: atual.chave, bytes: atual.bytes },
+          { chave, corpo, mime: tipo.mime, durMs: dur.data, reservado: contabiliza ? corpo.length : reservadoAntes },
+          { chave: atual.chave, bytes: atual.bytes, reservado: atual.reservado },
           contabiliza ? Math.max(-delta, 0) : 0,
         )
       } catch (err) {

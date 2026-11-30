@@ -6,7 +6,8 @@
  * por `vocab_cards.audio_chave`. Nunca vai a provedor de IA, nunca tem URL pública e só o dono lê (rotas em `routes/vocab.ts`).
  *
  * DINHEIRO DE COTA: a reserva é decidida ANTES de o objeto tocar o armazenamento, e o que se devolve é só o que foi de fato reservado
- * (`audio_bytes` guarda o valor; sem teto no plano, nada foi contabilizado e nada é devolvido).
+ * (`audio_reservado` guarda o valor; sem teto no plano, nada foi contabilizado e nada é devolvido). `audio_bytes` é SEMPRE o tamanho real do
+ * clipe e é o que o teto de clipes por conta soma, com ou sem teto de armazenamento no plano.
  *
  * SERIALIZADO POR CARTÃO (revisão de segurança da onda B, achado 9): ler o tamanho antigo, reservar o delta e gravar eram passos soltos, e
  * dois PUT (ou dois DELETE, ou um de cada) no mesmo cartão reservavam ou liberavam duas vezes. Agora a troca e a exclusão correm numa
@@ -69,7 +70,7 @@ export async function apagarClipeDoCartao(
     }
     // Só quem limpou a linha devolve a cota, e na mesma transação: duas exclusões simultâneas não liberam duas vezes.
     if (await vocabRepo.limparClipe(userId, cartaoId, gravado.chave, tx)) {
-      await liberarArmazenamento(userId, gravado.bytes, tx)
+      await liberarArmazenamento(userId, gravado.reservado, tx)
     }
     return { tinha: true, apagado: true }
   })
@@ -78,7 +79,10 @@ export async function apagarClipeDoCartao(
 /** O clipe que a reserva leu na linha do cartão (`chave` e `bytes` como estão no banco). */
 export interface ClipeEsperado {
   chave: string | null
+  /** O tamanho real gravado (`audio_bytes`). */
   bytes: number | null
+  /** O que está reservado na cota (`audio_reservado`). */
+  reservado: number | null
 }
 
 /**
@@ -99,7 +103,7 @@ export async function trocarClipeDoCartao(
   store: Armazenamento,
   userId: UserId,
   cartaoId: string,
-  novo: { chave: string; corpo: Buffer; mime: string; durMs: number; bytesNaLinha: number },
+  novo: { chave: string; corpo: Buffer; mime: string; durMs: number; reservado: number },
   esperado: ClipeEsperado,
   liberarDepois: number,
 ): Promise<ResultadoDaTroca> {
@@ -107,7 +111,13 @@ export async function trocarClipeDoCartao(
     await travarUsuario(tx, userId)
     const linha = await vocabRepo.clipeDoCartao(userId, cartaoId, { ex: tx, travar: true })
     if (!linha) return 'sumiu'
-    if (linha.chave !== esperado.chave || (linha.bytes ?? null) !== (esperado.bytes ?? null)) return 'conflito'
+    if (
+      linha.chave !== esperado.chave ||
+      (linha.bytes ?? null) !== (esperado.bytes ?? null) ||
+      (linha.reservado ?? null) !== (esperado.reservado ?? null)
+    ) {
+      return 'conflito'
+    }
     const anteriores = linha.chave ? (linha.bytes ?? 0) : 0
     if ((await vocabRepo.bytesDeClipes(userId, tx)) - anteriores + novo.corpo.length > TETO_DE_CLIPES_POR_CONTA_BYTES) {
       return 'clipes_cheios'
@@ -117,7 +127,7 @@ export async function trocarClipeDoCartao(
       const ok = await vocabRepo.gravarClipe(
         userId,
         cartaoId,
-        { chave: novo.chave, durMs: novo.durMs, bytes: novo.bytesNaLinha },
+        { chave: novo.chave, durMs: novo.durMs, bytes: novo.corpo.length, reservado: novo.reservado },
         { ex: tx, esperado },
       )
       if (!ok) throw new Error('cartão mudou durante a gravação do clipe')

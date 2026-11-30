@@ -505,6 +505,13 @@
       "when": 1795917622418,
       "tag": "0077_audio_do_cartao",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1796007400878,
+      "tag": "0078_audio_reservado_do_cartao",
+      "breakpoints": true
     }
   ]
 }

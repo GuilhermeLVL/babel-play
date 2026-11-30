@@ -1492,13 +1492,17 @@ export const vocabRepo = {
     userId: UserId,
     id: string,
     opcoes: { ex?: ExecutorDb; travar?: boolean } = {},
-  ): Promise<{ id: string; chave: string | null; durMs: number | null; bytes: number | null } | undefined> {
+  ): Promise<
+    | { id: string; chave: string | null; durMs: number | null; bytes: number | null; reservado: number | null }
+    | undefined
+  > {
     const consulta = (opcoes.ex ?? db)
       .select({
         id: vocabCards.id,
         chave: vocabCards.audioChave,
         durMs: vocabCards.audioDurMs,
         bytes: vocabCards.audioBytes,
+        reservado: vocabCards.audioReservado,
       })
       .from(vocabCards)
       .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), isNull(vocabCards.deletedAt)))
@@ -1515,20 +1519,29 @@ export const vocabRepo = {
   async gravarClipe(
     userId: UserId,
     id: string,
-    clipe: { chave: string; durMs: number; bytes: number },
-    opcoes: { ex?: ExecutorDb; esperado?: { chave: string | null; bytes: number | null } } = {},
+    clipe: { chave: string; durMs: number; bytes: number; reservado: number },
+    opcoes: {
+      ex?: ExecutorDb
+      esperado?: { chave: string | null; bytes: number | null; reservado?: number | null }
+    } = {},
   ): Promise<boolean> {
     const esperado = opcoes.esperado
     const r = await (opcoes.ex ?? db)
       .update(vocabCards)
-      .set({ audioChave: clipe.chave, audioDurMs: clipe.durMs, audioBytes: clipe.bytes, updatedAt: Date.now() })
+      .set({
+        audioChave: clipe.chave,
+        audioDurMs: clipe.durMs,
+        audioBytes: clipe.bytes,
+        audioReservado: clipe.reservado,
+        updatedAt: Date.now(),
+      })
       .where(
         and(
           eq(vocabCards.id, id),
           eq(vocabCards.userId, userId),
           isNull(vocabCards.deletedAt),
           esperado
-            ? sql`${vocabCards.audioChave} IS NOT DISTINCT FROM ${esperado.chave} AND ${vocabCards.audioBytes} IS NOT DISTINCT FROM ${esperado.bytes}`
+            ? sql`${vocabCards.audioChave} IS NOT DISTINCT FROM ${esperado.chave} AND ${vocabCards.audioBytes} IS NOT DISTINCT FROM ${esperado.bytes} AND ${vocabCards.audioReservado} IS NOT DISTINCT FROM ${esperado.reservado ?? null}`
             : undefined,
         ),
       )
@@ -1544,14 +1557,14 @@ export const vocabRepo = {
     userId: UserId,
     id: string,
     opcoes: { ex?: ExecutorDb; travar?: boolean } = {},
-  ): Promise<{ chave: string; bytes: number } | undefined> {
+  ): Promise<{ chave: string; bytes: number; reservado: number } | undefined> {
     const consulta = (opcoes.ex ?? db)
-      .select({ chave: vocabCards.audioChave, bytes: vocabCards.audioBytes })
+      .select({ chave: vocabCards.audioChave, bytes: vocabCards.audioBytes, reservado: vocabCards.audioReservado })
       .from(vocabCards)
       .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), sql`${vocabCards.audioChave} IS NOT NULL`))
       .limit(1)
     const r = opcoes.travar ? await consulta.for('update') : await consulta
-    return r[0]?.chave ? { chave: r[0].chave, bytes: r[0].bytes ?? 0 } : undefined
+    return r[0]?.chave ? { chave: r[0].chave, bytes: r[0].bytes ?? 0, reservado: r[0].reservado ?? 0 } : undefined
   },
 
   /**
@@ -1561,7 +1574,7 @@ export const vocabRepo = {
   async limparClipe(userId: UserId, id: string, chave: string, ex: ExecutorDb = db): Promise<boolean> {
     const r = await ex
       .update(vocabCards)
-      .set({ audioChave: null, audioDurMs: null, audioBytes: null, updatedAt: Date.now() })
+      .set({ audioChave: null, audioDurMs: null, audioBytes: null, audioReservado: null, updatedAt: Date.now() })
       .where(and(eq(vocabCards.id, id), eq(vocabCards.userId, userId), eq(vocabCards.audioChave, chave)))
       .returning({ id: vocabCards.id })
     return r.length > 0

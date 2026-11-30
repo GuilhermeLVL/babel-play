@@ -218,6 +218,8 @@ export const vocabCards = pgTable(
     audioChave: text('audio_chave'),
     audioDurMs: integer('audio_dur_ms'),
     audioBytes: integer('audio_bytes'),
+    /** O que ficou RESERVADO na cota de armazenamento (migração PG 0078): `audio_bytes` é sempre o tamanho real (teto de clipes por conta); sem teto no plano este é 0. É o que se devolve ao apagar. */
+    audioReservado: integer('audio_reservado'),
   },
   (t) => [
     /* UNIQUE que destrava o upsert atômico. Parcial (`deleted_at is null`) porque um cartão

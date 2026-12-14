@@ -11,7 +11,12 @@ import { randomUUID } from 'node:crypto'
 import type { Request } from 'express'
 
 import { centavosParaReais } from '../../src/core/creditos'
-import { mesDaMesada, type PacoteDeUso, recebeMesada } from '../../src/core/economia/creditosDeUso'
+import {
+  estornoDeHojeNaCobranca,
+  mesDaMesada,
+  type PacoteDeUso,
+  recebeMesada,
+} from '../../src/core/economia/creditosDeUso'
 import { decidirConsumo } from '../../src/core/economia/ordemDeConsumo'
 import { NIVEIS_DA_TRADUCAO, type NivelDaTraducao, rebaixarNivel } from '../../src/core/nivelDeTraducao'
 import { CREDITOS_DE_USO, definicaoDoPlano, FLAG_CREDITOS_DE_USO, type PlanoEfetivo } from '../../src/core/planos'
@@ -93,6 +98,7 @@ export type ResultadoDoEstorno =
         | 'nao_configurado'
         | 'provedor_recusou'
         | 'em_analise'
+        | 'estorno_amanha'
     }
 
 export async function estornarNaoUsado(
@@ -103,6 +109,14 @@ export async function estornarNaoUsado(
   const pedido = await usoCreditosRepo.pedidoDaConta(userId, pedidoId)
   if (!pedido || pedido.status !== 'pago') return { ok: false, motivo: 'desconhecido' }
   if (!asaasConfigurado()) return { ok: false, motivo: 'nao_configurado' }
+  /* O Asaas aceita poucos estornos parciais por cobrança por dia (o 3º volta 400). O app aceita UM: se a cobrança já tem estorno
+     de hoje, nem chama o Asaas nem toca o razão. A leitura é só um atalho: se falhar, o 400 do Asaas (abaixo) é a rede de segurança. */
+  try {
+    const real = await buscarPagamento(pedido.providerPaymentId)
+    if (real && estornoDeHojeNaCobranca(real.refunds, agora)) return { ok: false, motivo: 'estorno_amanha' }
+  } catch {
+    /* segue: o 400 `invalid_action` do estorno cobre o caso */
+  }
   /* Primeiro o razão (calculado sob a trava do usuário), depois o dinheiro: se o provedor recusar, o evento é desfeito. O
      contrário (dinheiro fora e crédito ainda no saldo) é o erro que não se conserta sozinho. */
   const calculo = await usoCreditosRepo.reservarEstorno(userId, pedidoId, agora)
@@ -118,6 +132,11 @@ export async function estornarNaoUsado(
       event: 'creditos_de_uso_estorno_recusado',
       error: String((err as Error)?.message ?? err).slice(0, 160),
     })
+    /* 400 `invalid_action` de "próximo dia": o Asaas recusou DE FATO (nenhum dinheiro saiu), então o razão é desfeito já. */
+    if (recusaPorLimiteDoDia(err)) {
+      await usoCreditosRepo.desfazerEstorno(userId, pedidoId, agora)
+      return { ok: false, motivo: 'estorno_amanha' }
+    }
     /* A exceção não prova que o dinheiro ficou (timeout com o estorno feito, chargeback no meio). Antes de compensar, a verdade
        do Asaas: só o pagamento confirmado como RECEBIDO e sem estorno volta a valer; o resto não compensa. */
     const situacao = await situacaoNoAsaas(pedido.providerPaymentId)
@@ -130,6 +149,12 @@ export async function estornarNaoUsado(
     return { ok: false, motivo: 'em_analise' }
   }
   return { ok: true, creditos: calculo.creditos, valorCentavos: calculo.valorCentavos }
+}
+
+/** O 400 `invalid_action` do Asaas para "só pode ser estornada parcialmente no próximo dia". */
+export function recusaPorLimiteDoDia(err: unknown): boolean {
+  const msg = String((err as Error)?.message ?? err)
+  return /HTTP 400/.test(msg) && /invalid_action/.test(msg) && /pr[óo]ximo dia/i.test(msg)
 }
 
 /** Status do Asaas em que o dinheiro do pagamento ainda está conosco (nenhum estorno nem disputa). */

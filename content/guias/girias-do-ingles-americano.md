@@ -56,7 +56,7 @@ Significa "estou exausto". Não tem relação com bater em alguém.
 
 É passar tempo com alguém sem um plano formal.
 
-> "Do you want to hang out this weekend?" (Quer passar um tempo juntos neste fim de semana?)
+> "Do you want to hang out this weekend?" (Quer fazer alguma coisa junto neste fim de semana?)
 
 ### Hit me up
 
@@ -84,7 +84,7 @@ Significa "sério?", "de verdade?". Também pode ser afirmação: "for real" = "
 
 ### Chill
 
-Pode ser verbo ("relax") ou adjetivo ("calmo, tranquilo").
+Pode ser verbo ("relaxar", "ficar de boa") ou adjetivo ("calmo, tranquilo").
 
 > "Just chill, we have time." (Fica tranquilo, temos tempo.)
 > "He's a really chill guy." (Ele é um cara bem tranquilo.)

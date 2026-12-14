@@ -104,6 +104,6 @@ Se você ouve o podcast no navegador do computador, o Frasy consegue capturar es
 
 ## Resumindo
 
-Comece por podcasts do seu nível, em temas de que você gosta. Ouça em camadas, anote poucas frases por episódio, pratique shadowing em trechos curtos e revise o que anotou. Com 15 a 20 minutos por dia, a diferença costuma aparecer em algumas semanas.
+Comece por podcasts do seu nível, em temas de que você gosta. Ouça em camadas, anote poucas frases por episódio, pratique shadowing em trechos curtos e revise o que anotou. Com 15 a 20 minutos por dia, de forma constante, a diferença vai aparecendo aos poucos.
 
 Hoje, escolha um episódio de 5 a 10 minutos e faça a primeira camada: só entender o assunto.

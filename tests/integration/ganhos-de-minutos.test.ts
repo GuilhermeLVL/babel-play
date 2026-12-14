@@ -8,7 +8,7 @@
  * 4. A permissão de usar créditos: só adulto, atrás de `creditos_de_uso`, mudável.
  */
 import { sql } from 'drizzle-orm'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { type AppDeTeste, subirApp } from '../caracterizacao/_app'
 
@@ -112,7 +112,17 @@ describe('ganhos de minutos de Ao vivo (modo público)', () => {
       expect((await s.put('/api/admin/flags/ganhos_por_estudo', { habilitada: true }, admin)).status).toBe(200)
     })
 
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
     it('rodadas boas e 20 revisões certas: +10 por rodada (até 4) e +5 por 20 revisões, idempotente', async () => {
+      /* As missões do dia são sorteadas pela data (`missoesDoDia`). Em dia sem a missão "palavras" (14/12/2026:
+         revisar 15, rodada boa e jogo novo), as rodadas e as 20 revisões fecham a meta e o +30 entra junto das
+         revisões. Fixa um dia COM "palavras" (30/11/2026: revisar 15, palavras 3, jogo novo), que estas revisões
+         sem captura não fecham. */
+      vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true })
+      vi.setSystemTime(new Date('2026-11-30T15:00:00Z'))
       const u = 'gm-rodadas'
       const t = await s.tokenAdulto(u)
       for (let i = 1; i <= 5; i++) await rodada(u, `${u}-r${i}`, 'blitz', 8)

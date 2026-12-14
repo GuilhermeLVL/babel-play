@@ -71,7 +71,13 @@ export default function PainelDeCreditosDeUso() {
     setErro('');
     setAviso('');
     const r = await estornarCreditosDeUso(pedidoId);
-    if (r.ok === false) return setErro(r.error);
+    if (r.ok === false) {
+      return setErro(
+        r.code === 'estorno_amanha'
+          ? t('O Asaas só aceita um estorno por compra por dia. Tente de novo amanhã; seu saldo não mudou.')
+          : r.error,
+      );
+    }
     setAviso(
       t('Pronto. Devolvemos {valor} pelos {n} créditos que você não usou.', {
         valor: precoEmReais(r.valorCentavos),

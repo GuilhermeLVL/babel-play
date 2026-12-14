@@ -378,7 +378,7 @@ caminho: [`STAGING.md`](STAGING.md).
       e nos 4 dias anteriores)
 - [x] **Restaurar o dump** num banco descartável (`pg_restore`, runbook §0.2 e §8) e anotar a data no runbook. (14/12/2026:
       `semanal/2026-12-14.dump` num Postgres 17.11 descartável, 412 entradas no TOC, `create schema drizzle` + `--no-owner
-    --no-privileges`: 0 erros; 51 tabelas em `public`, `__drizzle_migrations` 64, `users` 3, `subscriptions` 1, `flags` 63,
+  --no-privileges`: 0 erros; 51 tabelas em `public`, `__drizzle_migrations` 64, `users` 3, `subscriptions` 1, `flags` 63,
       `billing_events` 7. Dump e container apagados. Falta só a linha na tabela do runbook §0.2.)
 - [x] Rodar o **ZAP Baseline** (Actions → _ZAP Baseline (staging)_ com a URL do staging) e triar. (21/10/2026, run
       39640692221: 0 FAIL, 7 WARN conhecidos e aceitos, triagem no inventário de 21/10)

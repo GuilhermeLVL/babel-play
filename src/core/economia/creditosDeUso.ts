@@ -99,6 +99,34 @@ export function estornoDoPedido(
   };
 }
 
+/**
+ * LIMITE DO ASAAS: no máximo 2 estornos PARCIAIS por cobrança por dia (o 3º devolve 400 `invalid_action`, "só pode ser estornada
+ * parcialmente no próximo dia"; verificado no sandbox em 14/12/2026). O app aceita UM por cobrança por dia, para sobrar folga ao
+ * suporte. O dia desta regra é o de SÃO PAULO (o Asaas conta em horário de Brasília), não o fuso gravado da conta.
+ */
+export const ESTORNOS_POR_COBRANCA_POR_DIA = 1;
+
+/** `AAAA-MM-DD` de `agora` em São Paulo. */
+export function diaEmSaoPaulo(agora: number): string {
+  // ast-grep-ignore: locale-cravado — locale de MÁQUINA: en-CA dá AAAA-MM-DD; ninguém lê este texto.
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(agora));
+}
+
+/**
+ * Já há estorno (não cancelado) criado HOJE (dia de São Paulo) nesta cobrança? `dateCreated` vem do Asaas como `AAAA-MM-DD` ou
+ * `AAAA-MM-DD hh:mm:ss`: vale o prefixo de data.
+ */
+export function estornoDeHojeNaCobranca(
+  refunds: ReadonlyArray<{ status?: string; dateCreated?: string }> | null | undefined,
+  agora: number,
+): boolean {
+  const hoje = diaEmSaoPaulo(agora);
+  const feitos = (refunds ?? []).filter(
+    (r) => String(r?.status ?? '').toUpperCase() !== 'CANCELLED' && String(r?.dateCreated ?? '').slice(0, 10) === hoje,
+  );
+  return feitos.length >= ESTORNOS_POR_COBRANCA_POR_DIA;
+}
+
 /** `AAAA-MM` do mês de `agora` no fuso da conta (a chave da mesada; o fuso vazio ou inválido vale UTC). */
 export function mesDaMesada(agora: number, fuso: string): string {
   try {

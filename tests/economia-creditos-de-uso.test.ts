@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest'
 
 import {
   creditosDevidos,
+  diaEmSaoPaulo,
   dividirDebito,
+  estornoDeHojeNaCobranca,
   estornoDoPedido,
   mesDaMesada,
   pacoteDeUso,
@@ -120,5 +122,21 @@ describe('mesada', () => {
     expect(recebeMesada({ plano: 'essencial', emTeste: false, adulto: true })).toBe(false)
     expect(recebeMesada({ plano: 'familia', emTeste: false, adulto: true })).toBe(false)
     expect(CREDITOS_DE_USO.mesadaPlus).toBe(60)
+  })
+})
+
+describe('limite de estornos por cobrança por dia (Asaas)', () => {
+  // 2026-12-14 02:30 UTC = 23:30 de 13/12 em São Paulo
+  const agora = Date.UTC(2026, 11, 14, 2, 30)
+  it('o dia é o de São Paulo, não o UTC', () => {
+    expect(diaEmSaoPaulo(agora)).toBe('2026-12-13')
+  })
+  it('conta só estorno não cancelado criado no dia', () => {
+    expect(estornoDeHojeNaCobranca([{ status: 'PENDING', dateCreated: '2026-12-13 20:00:00' }], agora)).toBe(true)
+    expect(estornoDeHojeNaCobranca([{ status: 'DONE', dateCreated: '2026-12-13' }], agora)).toBe(true)
+    expect(estornoDeHojeNaCobranca([{ status: 'CANCELLED', dateCreated: '2026-12-13' }], agora)).toBe(false)
+    expect(estornoDeHojeNaCobranca([{ status: 'DONE', dateCreated: '2026-12-12 23:59:59' }], agora)).toBe(false)
+    expect(estornoDeHojeNaCobranca(null, agora)).toBe(false)
+    expect(estornoDeHojeNaCobranca([], agora)).toBe(false)
   })
 })

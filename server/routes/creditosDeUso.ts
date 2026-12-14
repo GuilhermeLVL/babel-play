@@ -158,12 +158,15 @@ creditosDeUsoRouter.post('/estornar', async (req, res) => {
       nao_configurado: 501,
       provedor_recusou: 502,
       em_analise: 409,
+      estorno_amanha: 409,
     }[r.motivo]
     const mensagem =
       r.motivo === 'em_analise'
         ? 'o estorno está em conferência com o meio de pagamento; o saldo e o valor se acertam sozinhos'
-        : 'não foi possível estornar este pedido'
-    responderErro(res, status, mensagem, `estorno_${r.motivo}`)
+        : r.motivo === 'estorno_amanha'
+          ? 'o meio de pagamento só aceita um estorno por compra por dia; tente de novo amanhã, o saldo não mudou'
+          : 'não foi possível estornar este pedido'
+    responderErro(res, status, mensagem, r.motivo === 'estorno_amanha' ? 'estorno_amanha' : `estorno_${r.motivo}`)
   } catch (err) {
     res
       .status(500)

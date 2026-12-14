@@ -2660,6 +2660,7 @@
   "O arquivo tem {mb} MB e o limite é {tetoMb} MB.": "حجم الملف {mb} ميغابايت والحد {tetoMb} ميغابايت.",
   "O arquivo tem uma estrutura complicada demais para ser uma receita.": "بنية الملف معقدة جدًا ليكون وصفة.",
   "O Asaas recebeu 200 e não reenvia: estes eventos ficaram guardados com o motivo. Reprocessar aplica de novo, com a regra de hoje.": "تلقّى Asaas الرد 200 ولا يعيد الإرسال: حُفظت هذه الأحداث مع السبب. إعادة المعالجة تطبّقها مجددًا بقاعدة اليوم.",
+  "O Asaas só aceita um estorno por compra por dia. Tente de novo amanhã; seu saldo não mudou.": "تقبل Asaas استردادًا واحدًا فقط لكل عملية شراء في اليوم. حاول مرة أخرى غدًا؛ رصيدك لم يتغير.",
   "O áudio da sua voz vai para o reconhecimento do navegador (Google ou Apple) enquanto você fala.": "يذهب صوتك إلى خدمة التعرّف على الكلام في المتصفح (Google أو Apple) أثناء تحدثك.",
   "O áudio do sistema é transcrito e traduzido no seu computador, e o vocabulário fica aqui.": "يُفرَّغ صوت النظام ويُترجَم على جهازك، ويبقى المفردات هنا.",
   "O áudio e as imagens do arquivo não vêm: o cartão usa a voz do aparelho.": "لا يأتي صوت الملف وصوره: تستخدم البطاقة صوت الجهاز.",

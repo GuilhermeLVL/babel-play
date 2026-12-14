@@ -359,16 +359,27 @@ caminho: [`STAGING.md`](STAGING.md).
 ## 10. Conferências antes de abrir — 30 min
 
 - [ ] `https://<domínio>/api/ready` responde 200; o acesso direto à origem, sem o cabeçalho de origem, responde 403.
+      (14/12/2026: `/api/ready` na produção → 200 `{"status":"pronto","db":"up","boot":"ok"}`. O 403 **não foi provado**: o
+      Worker de produção tem `workers_dev: false` (o `frasy.<conta>.workers.dev` responde 404, não há origem alcançável
+      fora do domínio) e o secret `ORIGEM_SEGREDO` não está na lista de secrets do Worker; decidir com o dono se a
+      regra do passo 9.3 vale no Worker ou se o item sai.)
 - [ ] Criar uma conta de teste, confirmar o e-mail (chega pelo Resend), entrar, **ativar o 2FA** em
       Ajustes → Conta, sair e entrar de novo (o app pede o código).
 - [ ] Gravar uma sessão curta: o áudio aparece no bucket `frasy-midia`.
 - [x] **Threads do WASM**: no Chrome ou no Firefox, console da página → `crossOriginIsolated` dá
       `true` (staging, 21/10/2026: Chromium 156 → `true`; Firefox fica com o dono) (`curl -sI https://<domínio>/` mostra `cross-origin-embedder-policy: credentialless` e
-      `document-isolation-policy`). Se algum recurso de terceiro parar de carregar por causa do COEP,
+      `document-isolation-policy`). Produção, 14/12/2026: `curl -sI https://frasy.com.br/app` traz `cross-origin-embedder-policy: credentialless` e
+      `document-isolation-policy: isolate-and-credentialless`; staging e `https://frasy.com.br/app` no Chromium 158 → `crossOriginIsolated === true`.
+      Se algum recurso de terceiro parar de carregar por causa do COEP,
       `CROSS_ORIGIN_ISOLATION=dip` (secret do Worker, `npx wrangler secret put CROSS_ORIGIN_ISOLATION
 -c wrangler.jsonc`, vale sem novo deploy) mantém as threads no Chrome/Edge; `0` desliga.
-- [ ] Na segunda seguinte: `semanal/<data>.dump` no `frasy-backups` (workflow `backup-pg-dump.yml` verde).
-- [ ] **Restaurar o dump** num banco descartável (`pg_restore`, runbook §0.2 e §8) e anotar a data no runbook.
+- [x] Na segunda seguinte: `semanal/<data>.dump` no `frasy-backups` (workflow `backup-pg-dump.yml` verde). (14/12/2026:
+      `semanal/2026-12-14.dump` 228 370 bytes às 15:37, 7 semanais desde 03/11 e `diario/` até 13/12; o workflow rodou verde hoje
+      e nos 4 dias anteriores)
+- [x] **Restaurar o dump** num banco descartável (`pg_restore`, runbook §0.2 e §8) e anotar a data no runbook. (14/12/2026:
+      `semanal/2026-12-14.dump` num Postgres 17.11 descartável, 412 entradas no TOC, `create schema drizzle` + `--no-owner
+    --no-privileges`: 0 erros; 51 tabelas em `public`, `__drizzle_migrations` 64, `users` 3, `subscriptions` 1, `flags` 63,
+      `billing_events` 7. Dump e container apagados. Falta só a linha na tabela do runbook §0.2.)
 - [x] Rodar o **ZAP Baseline** (Actions → _ZAP Baseline (staging)_ com a URL do staging) e triar. (21/10/2026, run
       39640692221: 0 FAIL, 7 WARN conhecidos e aceitos, triagem no inventário de 21/10)
 - [ ] **Cobrança real de R$ 5** no seu cartão pelo fluxo do app, conferir o plano liberado pelo
@@ -400,6 +411,8 @@ caminho: [`STAGING.md`](STAGING.md).
 - [ ] **3 cartões na produção** (provado no staging em 21/10/2026: 3 cartões, sem Ao Vivo nem neural, `planosAVenda`
       `essencial`+`premium`; falta repetir na produção): logado numa conta Grátis, Planos mostra Grátis, Essencial e Premium (e **nem** Ao
       Vivo nem promessa de voz neural); `GET /api/billing/status` devolve `planosAVenda` com `essencial` e `premium`.
+      (14/12/2026, só a página pública anônima `/planos`: mostra 2 cartões, Grátis R$ 0 e Premium R$ 19,90/mês (20 h de nuvem), sem Essencial,
+      sem plano Ao Vivo e sem voz neural; teste "3 dias ou 1 h de nuvem", e este checklist fala em 14 dias. A tela logada e `/api/billing/status` (401 anônimo) seguem com o dono.)
 - [x] **Checkout do Essencial no sandbox** (staging `0b82814`, 21/10/2026): mensal R$ 9,90, o webhook concede o
       Essencial pelo valor, a troca para o Premium vale no próximo ciclo e o arrependimento de 7 dias devolve o valor.
       (Provado: R$ 9,90 pago → `essencial`, `active`, `valeAte` 26/11; estorno → `PAYMENT_REFUNDED` → `free`; o

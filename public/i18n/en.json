@@ -4580,6 +4580,7 @@
   "O arquivo tem {mb} MB e o limite é {tetoMb} MB.": "The file is {mb} MB and the limit is {tetoMb} MB.",
   "O arquivo tem uma estrutura complicada demais para ser uma receita.": "The file has a structure too complicated to be a recipe.",
   "O Asaas recebeu 200 e não reenvia: estes eventos ficaram guardados com o motivo. Reprocessar aplica de novo, com a regra de hoje.": "Asaas got a 200 and does not resend: these events were kept with the reason. Reprocessing applies them again, with today's rule.",
+  "O Asaas só aceita um estorno por compra por dia. Tente de novo amanhã; seu saldo não mudou.": "Asaas only accepts one refund per purchase per day. Try again tomorrow; your balance did not change.",
   "O assistente ajuda nas falas em {aprende}. Esta conversa está em {fala}.": "The assistant helps with lines in {aprende}. This conversation is in {fala}.",
   "O assistente não está disponível agora. A legenda segue funcionando.": "The assistant isn't available right now. Captions keep working.",
   "O áudio da sua voz vai para o reconhecimento do navegador (Google ou Apple) enquanto você fala.": "Your voice audio goes to the browser's speech recognition (Google or Apple) while you speak.",

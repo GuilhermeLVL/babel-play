@@ -13,7 +13,7 @@
  * O teste de 3 dias dá `planoDoTeste(flag)` avaliado no INÍCIO e gravado: Plus com a v4, Premium sem ela;
  * quem começou no Premium segue no Premium até o fim.
  */
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { asUserId } from '../../server/lib/authContext'
 import { FLAG_VENDA_FAMILIA, FLAG_VENDA_PLANOS_V3, FLAG_VENDA_PLANOS_V4, FLAG_VENDA_PRO4 } from '../../src/core/planos'
@@ -108,7 +108,7 @@ async function parcela(userId: string, evento: string, parcelamento: string, val
     installment: parcelamento,
     installmentNumber: numero,
     billingType: 'CREDIT_CARD',
-    dueDate: '2026-11-01',
+    dueDate: VENCIMENTO,
     externalReference: userId,
   }
   return aplicarEvento(
@@ -143,7 +143,17 @@ afterAll(async () => {
   delete process.env.ANUAL_ENABLED
   await h.cleanup()
 })
+/* O RELÓGIO DAS FIXTURES. Os pagamentos simulados vencem em `VENCIMENTO` e o webhook conta a validade a partir do
+   vencimento (um mês e cinco dias no mensal; a 12ª parcela ancora o ano na 1ª, onze meses antes). Com o relógio
+   real, a partir de 07/12/2026 o período concedido já nascia vencido e o plano lido era `free`. O teste fixa
+   "hoje" no dia do vencimento, como um webhook de verdade chega. */
+const VENCIMENTO = '2026-11-01'
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true })
+  vi.setSystemTime(new Date(`${VENCIMENTO}T15:00:00Z`))
+})
 afterEach(async () => {
+  vi.useRealTimers()
   vi.restoreAllMocks()
   for (const chave of [FLAG_VENDA_PLANOS_V4, FLAG_VENDA_FAMILIA, FLAG_VENDA_PRO4, FLAG_VENDA_PLANOS_V3])
     await ligar(chave, false)
@@ -292,7 +302,7 @@ async function pagamentoDeAssinatura(userId: string, evento: string, assinatura:
     value: valor,
     subscription: assinatura,
     billingType: 'CREDIT_CARD',
-    dueDate: '2026-11-01',
+    dueDate: VENCIMENTO,
     externalReference: userId,
   }
   return aplicarEvento(

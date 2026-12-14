@@ -423,9 +423,11 @@ export interface PagamentoAsaas {
   deleted?: boolean
   /**
    * Os estornos da cobrança, quando o Asaas os lista no pagamento (o estorno PARCIAL pode manter o status `RECEIVED`). Lido só
-   * para decidir se o estorno pedido pela pessoa saiu; formato a conferir no sandbox (decisão assumida S3).
+   * para decidir se o estorno pedido pela pessoa saiu. Formato CONFERIDO no sandbox (14/12/2026): lista de `{ status, value,
+   * dateCreated, transactionReceiptUrl, endToEndIdentifier, description (null), refundedSplits }`. O estorno parcial mantém o
+   * pagamento em `CONFIRMED` e cada estorno nasce com `status: 'PENDING'`.
    */
-  refunds?: Array<{ status?: string; value?: number }> | null
+  refunds?: Array<{ status?: string; value?: number; dateCreated?: string }> | null
 }
 
 /**

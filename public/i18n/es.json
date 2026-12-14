@@ -2553,6 +2553,7 @@
   "O arquivo tem {mb} MB e o limite é {tetoMb} MB.": "El archivo pesa {mb} MB y el límite es {tetoMb} MB.",
   "O arquivo tem uma estrutura complicada demais para ser uma receita.": "El archivo tiene una estructura demasiado complicada para ser una receta.",
   "O Asaas recebeu 200 e não reenvia: estes eventos ficaram guardados com o motivo. Reprocessar aplica de novo, com a regra de hoje.": "Asaas recibió 200 y no reenvía: estos eventos quedaron guardados con el motivo. Reprocesar los aplica de nuevo, con la regla de hoy.",
+  "O Asaas só aceita um estorno por compra por dia. Tente de novo amanhã; seu saldo não mudou.": "Asaas solo acepta un reembolso por compra por día. Inténtalo de nuevo mañana; tu saldo no cambió.",
   "O áudio da sua voz vai para o reconhecimento do navegador (Google ou Apple) enquanto você fala.": "El audio de tu voz va al reconocimiento del navegador (Google o Apple) mientras hablas.",
   "O áudio do sistema é transcrito e traduzido no seu computador, e o vocabulário fica aqui.": "El audio del sistema se transcribe y se traduce en tu ordenador, y el vocabulario se queda aquí.",
   "O áudio e as imagens do arquivo não vêm: o cartão usa a voz do aparelho.": "El audio y las imágenes del archivo no vienen: la tarjeta usa la voz del dispositivo.",

@@ -3,7 +3,7 @@ titulo: 'Níveis de inglês de A1 a C2: o que cada um significa na prática'
 descricao: 'Entenda o que o Quadro Europeu (CEFR) descreve em cada nível de A1 a C2, como se autoavaliar sem prometer prazos e como escolher material para o seu nível.'
 slug: 'niveis-de-ingles-a1-a-c2'
 publicado: '2026-12-14'
-revisado: false
+revisado: true
 palavrasChave:
   ['níveis de inglês', 'CEFR', 'QECR', 'A1 A2 B1 B2 C1 C2', 'qual é o meu nível de inglês']
 ---

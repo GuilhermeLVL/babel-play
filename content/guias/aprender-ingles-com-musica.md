@@ -3,7 +3,7 @@ titulo: 'Como aprender inglês com música (sem decorar letra errada)'
 descricao: 'Escolha músicas adequadas ao seu nível, ouça com e sem letra, cante junto para treinar ritmo e pronúncia e saiba o que tomar cuidado nas letras.'
 slug: 'aprender-ingles-com-musica'
 publicado: '2026-12-14'
-revisado: false
+revisado: true
 palavrasChave:
   [
     'aprender inglês com música',

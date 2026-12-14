@@ -3,7 +3,7 @@ titulo: 'Aprender inglês com podcasts: por onde começar e como evoluir'
 descricao: 'Como escolher podcasts em inglês pelo seu nível, ouvir em camadas, usar transcrições e transformar o que você ouve em vocabulário que fica.'
 slug: 'aprender-ingles-com-podcasts'
 publicado: '2026-10-25'
-revisado: false
+revisado: true
 palavrasChave: ['podcasts em inglês', 'aprender inglês ouvindo', 'listening', 'shadowing']
 ---
 

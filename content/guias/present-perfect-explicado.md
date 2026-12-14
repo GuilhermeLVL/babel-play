@@ -3,7 +3,7 @@ titulo: 'Present perfect explicado para brasileiros, com exemplos'
 descricao: 'Entenda quando usar o present perfect ou o simple past, como usar for e since, e as palavras already, yet, just e ever, com exemplos e exercícios.'
 slug: 'present-perfect-explicado'
 publicado: '2026-12-14'
-revisado: false
+revisado: true
 palavrasChave:
   [
     'present perfect',

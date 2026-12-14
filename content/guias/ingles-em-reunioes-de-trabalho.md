@@ -3,7 +3,7 @@ titulo: 'Inglês em reuniões de trabalho: como acompanhar e participar'
 descricao: 'Prepare-se para reuniões em inglês: frases úteis, como pedir repetição, como ensaiar sua fala e como estudar o vocabulário depois de cada reunião.'
 slug: 'ingles-em-reunioes-de-trabalho'
 publicado: '2026-10-25'
-revisado: false
+revisado: true
 palavrasChave:
   [
     'inglês em reuniões',

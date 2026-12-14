@@ -3,7 +3,7 @@ titulo: 'Inglês para viagem: frases úteis e como se preparar em poucos minutos
 descricao: 'Frases essenciais em inglês para aeroporto, hotel, restaurante, transporte, compras e emergências, com tradução e um plano curto de preparação.'
 slug: 'ingles-para-viagem'
 publicado: '2026-12-14'
-revisado: false
+revisado: true
 palavrasChave:
   [
     'inglês para viagem',

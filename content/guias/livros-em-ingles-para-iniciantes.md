@@ -3,7 +3,7 @@ titulo: 'Livros em inglês para iniciantes: como começar a ler sem desistir'
 descricao: 'Comece a ler em inglês com graded readers, uma regra prática para palavras novas, leitura com áudio e livros gratuitos de domínio público.'
 slug: 'livros-em-ingles-para-iniciantes'
 publicado: '2026-12-14'
-revisado: false
+revisado: true
 palavrasChave:
   [
     'livros em inglês para iniciantes',

@@ -3,7 +3,7 @@ titulo: 'Erros comuns de brasileiros em inglês: o que dizer no lugar'
 descricao: 'Os erros mais frequentes de quem fala português ao usar inglês, como "I have 15 years" e "explain me", com a forma correta, o porquê e como treinar.'
 slug: 'erros-comuns-de-brasileiros-em-ingles'
 publicado: '2026-12-14'
-revisado: false
+revisado: true
 palavrasChave:
   [
     'erros comuns em inglês',

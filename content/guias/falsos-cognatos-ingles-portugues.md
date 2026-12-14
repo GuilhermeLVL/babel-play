@@ -3,7 +3,7 @@ titulo: 'Falsos cognatos entre inglês e português: as armadilhas mais comuns'
 descricao: 'Lista comentada de falsos cognatos inglês–português (actually, pretend, library, parents e outros), com exemplos e dicas para não cair neles.'
 slug: 'falsos-cognatos-ingles-portugues'
 publicado: '2026-10-25'
-revisado: false
+revisado: true
 palavrasChave:
   ['falsos cognatos', 'false friends inglês', 'actually significa', 'armadilhas do inglês']
 ---

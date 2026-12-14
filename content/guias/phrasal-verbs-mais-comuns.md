@@ -3,7 +3,7 @@ titulo: 'Phrasal verbs mais comuns em conversas, com exemplos'
 descricao: 'Aprenda os phrasal verbs que mais aparecem no inglês falado, com significados, exemplos traduzidos e um jeito prático de memorizá-los em contexto.'
 slug: 'phrasal-verbs-mais-comuns'
 publicado: '2026-10-25'
-revisado: false
+revisado: true
 palavrasChave:
   ['phrasal verbs', 'phrasal verbs mais comuns', 'verbos com preposição', 'inglês conversação']
 ---

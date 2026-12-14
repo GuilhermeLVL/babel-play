@@ -3,7 +3,7 @@ titulo: 'Pronúncia: os sons do inglês que mais travam o brasileiro'
 descricao: 'Os sons do inglês mais difíceis para brasileiros (th, vogais curtas, R, final de palavras, -ed) com pares de palavras e exercícios simples.'
 slug: 'pronuncia-sons-dificeis-do-ingles'
 publicado: '2026-10-25'
-revisado: false
+revisado: true
 palavrasChave:
   [
     'pronúncia do inglês',

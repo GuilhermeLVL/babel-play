@@ -3,7 +3,7 @@ titulo: 'Como aprender inglês com séries sem perder a diversão'
 descricao: 'Um método simples para aprender inglês com séries: escolha, legendas, cenas curtas, frases salvas e revisão, sem transformar o lazer em obrigação.'
 slug: 'aprender-ingles-com-series'
 publicado: '2026-10-25'
-revisado: false
+revisado: true
 palavrasChave:
   [
     'aprender inglês com séries',

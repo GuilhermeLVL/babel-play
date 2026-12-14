@@ -3,7 +3,7 @@ titulo: 'Espanhol com séries e músicas: como estudar sem se confundir com o po
 descricao: 'Como usar séries e músicas para aprender espanhol sendo brasileiro: aproveite as semelhanças, evite as armadilhas e fixe frases com revisão.'
 slug: 'espanhol-com-series-e-musicas'
 publicado: '2026-10-25'
-revisado: false
+revisado: true
 palavrasChave:
   [
     'aprender espanhol',
@@ -75,7 +75,7 @@ Estas são as armadilhas mais conhecidas. Repare como palavras parecidas têm si
 | _largo_      | largo      | longo, comprido                          |
 | _cena_       | cena       | jantar                                   |
 | _vaso_       | vaso       | copo                                     |
-| _polvo_      | polvo      | pó, poeira                               |
+| _rojo_       | roxo       | vermelho                                 |
 | _aceite_     | aceite     | óleo                                     |
 
 Alguns exemplos em frases:

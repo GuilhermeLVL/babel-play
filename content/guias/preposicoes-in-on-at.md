@@ -3,7 +3,7 @@ titulo: 'In, on e at: como escolher a preposição certa em inglês'
 descricao: 'Aprenda a usar in, on e at para tempo e lugar, com tabela-resumo, exceções frequentes (at night, on the bus, in the car) e como memorizar com frases.'
 slug: 'preposicoes-in-on-at'
 publicado: '2026-12-14'
-revisado: false
+revisado: true
 palavrasChave:
   [
     'in on at',

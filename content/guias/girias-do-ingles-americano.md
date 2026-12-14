@@ -3,7 +3,7 @@ titulo: 'Gírias do inglês americano que você ouve todo dia'
 descricao: 'Gírias e expressões informais do inglês americano com significado, exemplos e tradução, e dicas para usá-las sem soar forçado.'
 slug: 'girias-do-ingles-americano'
 publicado: '2026-10-25'
-revisado: false
+revisado: true
 palavrasChave:
   ['gírias em inglês', 'inglês americano', 'expressões informais', 'inglês do dia a dia']
 ---

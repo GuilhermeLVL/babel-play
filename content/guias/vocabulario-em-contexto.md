@@ -3,7 +3,7 @@ titulo: 'Vocabulário em contexto: por que frases valem mais que palavras soltas
 descricao: 'Aprenda a guardar frases e colocações em vez de listas de palavras: como escolher o que salvar de um vídeo e montar cartões que funcionam de verdade.'
 slug: 'vocabulario-em-contexto'
 publicado: '2026-12-14'
-revisado: false
+revisado: true
 palavrasChave:
   [
     'vocabulário em contexto',

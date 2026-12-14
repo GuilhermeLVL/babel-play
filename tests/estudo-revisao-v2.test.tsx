@@ -294,6 +294,17 @@ describe('tempo por cartão na Memória (cartões 3.7)', () => {
 })
 
 describe('saídas da pilha (cartões 5.2)', () => {
+  /* A tela calcula a lembrança com o relógio de verdade (`Date.now()`), e os cartões daqui foram revisados em
+     08/10/2026 com estabilidade 40. Sem fixar "hoje", a partir de dezembro de 2026 nenhuma lembrança passava de
+     0,85 e "aguentam esperar" não adiava nada. O relógio fica no meio-dia do `HOJE` do resumo. */
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true })
+    vi.setSystemTime(HOJE + 12 * 3_600_000)
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   const pilha = () => {
     localStorage.setItem('revisao.novasPorDia', '5')
     localStorage.setItem('revisao.revisoesPorDia', '10')

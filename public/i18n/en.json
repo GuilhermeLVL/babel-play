@@ -80,6 +80,7 @@
   "{jogo}. Não serve para este conteúdo: {motivo}": "{jogo}. Does not work with this content: {motivo}",
   "{lapsos}, {pct}% de erro em {revisoes} revisões": "{lapsos}, {pct}% wrong across {revisoes} reviews",
   "{letra}, linha {l}, coluna {c}": "{letra}, row {l}, column {c}",
+  "{lista} e mais {n}.": "{lista} and {n} more.",
   "{m} × {parcela} + {ultima} no cartão (total {total})": "{m} × {parcela} + {ultima} on the card (total {total})",
   "{mensal} por mês, depois do fim do ano pago.": "{mensal} per month, after the end of the paid year.",
   "{metodo} · você escolhe a cada cobrança": "{metodo} · you choose at every charge",
@@ -386,6 +387,10 @@
   "{n} receberam Errei e voltam logo": {
     "one": "{n} got Again and comes back soon",
     "other": "{n} got Again and come back soon"
+  },
+  "{n} recompensas novas": {
+    "one": "{n} new reward",
+    "other": "{n} new rewards"
   },
   "{n} repetem": {
     "one": "{n} repeats",

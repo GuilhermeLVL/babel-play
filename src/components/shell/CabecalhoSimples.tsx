@@ -31,9 +31,9 @@ import { recursosDoAparelho } from '../../lib/dispositivo/recursos';
 import { noHeadset } from '../../lib/dispositivo/telaNovaDoQuest';
 import { edicaoEstatica } from '../../lib/edicaoEstatica';
 import { useFlag } from '../../lib/flags';
-import { t } from '../../lib/i18n';
+import { t, tp } from '../../lib/i18n';
 import { aoMudarIdentidade, estaAnonimo } from '../../lib/identidade';
-import { marcarLida, marcarTodasLidas, naoLidas, quando } from '../../lib/notificacoes';
+import { limparNotificacoes, marcarLida, marcarTodasLidas, naoLidas, quando } from '../../lib/notificacoes';
 import { useJanelaEstreita } from '../../lib/polimento/celular';
 import { pedirTela } from '../../lib/polimento/precarga';
 import { authRequired } from '../../lib/supabase';
@@ -319,7 +319,7 @@ export default function CabecalhoSimples({
       className="q-ctl ns-sino"
       aria-haspopup="dialog"
       aria-expanded={aberto === 'avisos'}
-      aria-label={novos > 0 ? t('Avisos') + ', ' + t('{n} não lidas', { n: novos }) : t('Avisos')}
+      aria-label={novos > 0 ? t('Avisos') + ', ' + tp(novos, '{n} não lida', '{n} não lidas') : t('Avisos')}
       onClick={() => alternar('avisos')}
       data-testid="sino"
     >
@@ -448,7 +448,7 @@ export default function CabecalhoSimples({
       <div className="ns-painel-cab">
         <div>
           <h2>{t('Avisos')}</h2>
-          {novos > 0 && <small>{t('{n} não lidas', { n: novos })}</small>}
+          {novos > 0 && <small>{tp(novos, '{n} não lida', '{n} não lidas')}</small>}
         </div>
         <button
           type="button"
@@ -474,7 +474,7 @@ export default function CabecalhoSimples({
             data-primeiro={i === 0 ? '' : undefined}
             data-ultima={a.lida ? undefined : 'true'}
             onClick={() => {
-              marcarLida(a.id);
+              marcarLida(a.ids);
               ir(a.ir as ViewType, a.dado);
             }}
           >
@@ -493,6 +493,11 @@ export default function CabecalhoSimples({
         {novos > 0 && (
           <button type="button" className="q-ctl" onClick={() => marcarTodasLidas()}>
             {t('Marcar todas como lidas')}
+          </button>
+        )}
+        {avisos.length > 0 && (
+          <button type="button" className="q-ctl" onClick={() => limparNotificacoes()}>
+            {t('Limpar tudo')}
           </button>
         )}
         <button type="button" className="q-ctl" onClick={() => ir('settings', { aba: 'notificacoes' })}>

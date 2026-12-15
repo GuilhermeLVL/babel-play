@@ -59,6 +59,7 @@
   "{jogo}: {motivo} Os outros jogos continuam.": "{jogo}: {motivo} بقية الألعاب مستمرة.",
   "{jogo}. Não serve para este conteúdo: {motivo}": "{jogo}. لا تصلح لهذا المحتوى: {motivo}",
   "{letra}, linha {l}, coluna {c}": "{letra}، الصف {l}، العمود {c}",
+  "{lista} e mais {n}.": "{lista} و{n} أخرى.",
   "{min} min {s} s": "{min} د {s} ث",
   "{n} a cada mil palavras": "{n} لكل ألف كلمة",
   "{n} anotações": {
@@ -321,6 +322,14 @@
     "few": "{n} حصلت على مجددًا وتعود قريبًا",
     "many": "{n} حصلت على مجددًا وتعود قريبًا",
     "other": "{n} حصلت على مجددًا وتعود قريبًا"
+  },
+  "{n} recompensas novas": {
+    "zero": "لا توجد مكافآت جديدة",
+    "one": "مكافأة جديدة واحدة",
+    "two": "مكافأتان جديدتان",
+    "few": "{n} مكافآت جديدة",
+    "many": "{n} مكافأة جديدة",
+    "other": "{n} مكافأة جديدة"
   },
   "{n} revisão": {
     "one": "مراجعة واحدة",
@@ -2227,6 +2236,7 @@
   "Marcar esta pose como incorreta": "ضع علامة خطأ على هذه الوضعية",
   "Marcar palavras": "تعليم الكلمات",
   "Marcar sem criar cartão": "تحديد بدون إنشاء بطاقة",
+  "Marcar todas como lidas": "تعليم الكل كمقروء",
   "Marque as palavras que amarram as ideias, as que mudam o rumo da frase.": "حدّد الكلمات التي تربط الأفكار، التي تغيّر اتجاه الجملة.",
   "material": "مادة",
   "Máximo de 120 palavras": "120 كلمة كحد أقصى",

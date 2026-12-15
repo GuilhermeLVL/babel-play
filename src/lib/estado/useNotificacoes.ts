@@ -7,16 +7,14 @@ import type { AppMetrics } from '../../data/api';
 import { chaveDaRecompensa, type Recompensa } from '../filaDeRecompensas';
 import { t, tp } from '../i18n';
 import { podeAvisarMissao, registrarAvisoDeMissao } from '../metaDoDia';
-import { jaNotificado, notificar } from '../notificacoes';
+import { diaLocal, jaNotificado, notificar, retirar } from '../notificacoes';
 import { podeAvisarOfensiva, registrarAvisoDeOfensiva } from '../ofensiva';
 import type { DerivedProgress } from '../progress';
 import { perfilProtegido } from '../protecaoDoMenor';
 import { recompensasV2Ligadas } from '../recompensasV2';
 
 /** Dia local "2026-09-24" — a chave das notificações que valem por dia. */
-function hojeLocal(agora = new Date()): string {
-  return `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
-}
+const hojeLocal = diaLocal;
 
 /** O texto de cada recompensa entregue — o mesmo fato que o modal de resgate mostra. */
 export function notificacaoDaRecompensa(r: Recompensa) {
@@ -115,15 +113,23 @@ export function useNotificacoes({
   missoes?: EstadoDasMissoes | null;
 }): void {
   const vencidas = metrics?.dueToday ?? 0;
+  const vencidasAntes = useRef<number | null>(null);
   useEffect(() => {
-    if (!metrics || vencidas <= 0) return;
+    if (!metrics) return;
+    const chave = `revisao:${hojeLocal()}`;
+    const antes = vencidasAntes.current;
+    vencidasAntes.current = vencidas;
+    /* Revisou tudo: o aviso deixou de valer e sai do sino. */
+    if (vencidas <= 0) return retirar(chave);
     notificar({
-      chave: `revisao:${hojeLocal()}`,
+      chave,
       tipo: 'revisao',
       icone: 'target',
       titulo: tp(vencidas, '{n} palavra esperando revisão', '{n} palavras esperando revisão'),
       detalhe: t('Voltaram a vencer hoje. Uma rodada curta resolve.'),
       ir: 'study',
+      /* Diminuiu porque a pessoa revisou: atualiza o número sem acender o sino de novo. */
+      silenciosa: antes !== null && vencidas < antes,
     });
   }, [metrics, vencidas]);
 

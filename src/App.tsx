@@ -54,7 +54,6 @@ import Vazio from './components/ui/Vazio';
 import PortaoDoDiario from './components/views/diario/PortaoDoDiario';
 import PortaoDaLeituraAtiva from './components/views/leituraAtiva/PortaoDaLeituraAtiva';
 import { capturaFoiBoa } from './core/ofertaUnica';
-import { FLAG_NAVEGACAO_SIMPLES } from './core/planos';
 import { carregarProtecao, fetchSessions } from './data/api';
 import { lerTokenDoConvite } from './lib/conviteNaUrl';
 import { edicaoEstatica } from './lib/edicaoEstatica';
@@ -73,11 +72,11 @@ import { useRecompensas } from './lib/estado/useRecompensas';
    hooks são chamados exatamente onde o bloco original estava. */
 import { useSessaoSupabase } from './lib/estado/useSessaoSupabase';
 import { tirarDaFila } from './lib/filaDeRecompensas';
-import { useFlag } from './lib/flags';
 import { equiparItem } from './lib/galeria/equipar';
 import { t } from './lib/i18n';
 import { estaAnonimo } from './lib/identidade';
 import { useIdiomaDaInterfaceEscolhido } from './lib/langConfig';
+import { useNavegacaoSimples } from './lib/navegacaoSimples';
 import { dispararOferta } from './lib/ofertas/eventos';
 import { quandoPassarOLcp, useDepoisDoLcp } from './lib/polimento/depoisDoLcp';
 import {
@@ -360,7 +359,7 @@ export default function App() {
   /* Livros tem item próprio no menu (27/10/2026): o catálogo, o detalhe e o leitor acendem "Livros"; só a
      aula (analysis) vive na Biblioteca. */
   /* A navegação "O Início é o menu" (flag `navegacao_simples`): a casca vira coluna, com o cabeçalho em cima. */
-  const navSimples = useFlag(FLAG_NAVEGACAO_SIMPLES);
+  const navSimples = useNavegacaoSimples();
   const viewDoMenu: ViewType = activeView === 'analysis' ? 'library' : activeView === 'leitor' ? 'livros' : activeView;
   /* Sem conta, o convite fica NO LUGAR da tela que exige conta: uma regra só decide os dois lados. */
   const conviteNaTela = conviteNoLugarDaTela(activeView, anonimo);

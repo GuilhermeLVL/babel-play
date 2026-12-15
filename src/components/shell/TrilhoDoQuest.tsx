@@ -36,7 +36,7 @@ import {
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { DIAS_DO_TESTE_PREMIUM, FLAG_LEITURA_ATIVA, FLAG_NAVEGACAO_SIMPLES, PLAN_MATRIX } from '../../core/planos';
+import { DIAS_DO_TESTE_PREMIUM, FLAG_LEITURA_ATIVA, PLAN_MATRIX } from '../../core/planos';
 import { tetoAnonimoDa } from '../../core/tetoAnonimo';
 import { ehAdmin } from '../../lib/admin';
 import * as auth from '../../lib/auth';
@@ -57,6 +57,7 @@ import { t, tp } from '../../lib/i18n';
 import { aoMudarIdentidade, estaAnonimo } from '../../lib/identidade';
 import { instalarMarcaDeMovimento } from '../../lib/movimento/animar';
 import { instalarOrigemDoToque } from '../../lib/movimento/revelar';
+import { useNavegacaoSimples } from '../../lib/navegacaoSimples';
 import { marcarLida, marcarTodasLidas, naoLidas, quando } from '../../lib/notificacoes';
 import { comNomeDoPlano, planoDeEntradaAgora } from '../../lib/planoDeEntrada';
 import { instalarAgua } from '../../lib/polimento/agua';
@@ -300,7 +301,7 @@ export default function TrilhoDoQuest({
 }: TrilhoDoQuestProps) {
   /* Com a flag `navegacao_simples` ligada, no lugar do trilho e do "Mais" entra o cabeçalho fino (o mesmo componente monta
      as instalações da casca, abaixo, nos dois desenhos). Desligada, nada muda. */
-  const navegacaoSimples = useFlag(FLAG_NAVEGACAO_SIMPLES);
+  const navegacaoSimples = useNavegacaoSimples();
   const [maisAberto, setMaisAberto] = useState(false);
   const [vivoAberto, setVivoAberto] = useState(false);
   const [vozAberta, setVozAberta] = useState(false);

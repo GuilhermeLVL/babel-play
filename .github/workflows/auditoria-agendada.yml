@@ -1,0 +1,119 @@
+# VIGÍLIA DIÁRIA DE VULNERABILIDADES NA `main` (15/12/2026). Desde que o `audit:gate` e o Trivy do
+# `ci.yml` só reprovam PR que mexe em dependência, imagem ou no próprio portão (`mudancas.deps`), uma
+# CVE publicada hoje não aparece em PR nenhum até alguém tocar no `package-lock.json` — e a `main`
+# pode passar dias sem push. Este cron roda os MESMOS dois portões na `main`, uma vez por dia, e se
+# algum reprovar abre UMA issue com o rótulo `seguranca` (o GitHub manda o e-mail), atualiza o corpo
+# enquanto o achado durar e a fecha sozinho quando os dois voltarem ao verde. Só `GITHUB_TOKEN`.
+#
+# A correção é um PR de dependência (bump, `overrides`, allowlist com prazo no `scripts/audit-gate.mjs`
+# ou `.trivyignore` com `exp:`), que o `ci.yml` cobra com o portão reprovando.
+name: auditoria-agendada
+
+on:
+  schedule:
+    - cron: '41 9 * * *' # 06:41 em Brasília, antes do dia de trabalho
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: auditoria-agendada
+  cancel-in-progress: false
+
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOCKER_BUILD_RECORD_UPLOAD: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      # O `npm audit` lê o `package-lock.json`; não precisa do `node_modules`, então sem `npm ci`.
+      - name: Auditoria de dependências (audit:gate)
+        id: audit
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npm run audit:gate 2>&1 | tee auditoria.txt
+
+      # A imagem como a `main` a constrói: do zero (`no-cache`), para o `apt-get upgrade` ser o de hoje.
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: docker build
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          tags: babel-play:ci
+          build-args: |
+            VITE_SUPABASE_URL=https://ci-exemplo.supabase.co
+            VITE_SUPABASE_ANON_KEY=anon-publica-de-ci
+            VITE_PUBLIC_URL=https://ci.exemplo.com.br
+            VERSAO=${{ github.sha }}
+          load: true
+          no-cache: true
+          provenance: false
+      # Mesma action, mesmo binário e mesmos critérios do job `imagem` do `ci.yml` (ver lá o porquê do SHA).
+      - name: Trivy — vulnerabilidades da imagem (HIGH/CRITICAL com correção)
+        id: trivy
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
+        with:
+          image-ref: babel-play:ci
+          version: v0.69.3
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+          output: trivy.txt
+
+      - name: Abrir, atualizar ou fechar a issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          AUDIT: ${{ steps.audit.outcome }}
+          TRIVY: ${{ steps.trivy.outcome }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITULO='Auditoria agendada: vulnerabilidade na main'
+          existente=$(gh issue list --label seguranca --state open --json number,title \
+            --jq "[.[] | select(.title == \"$TITULO\")][0].number // empty")
+          if [ "$AUDIT" = "failure" ] || [ "$TRIVY" = "failure" ]; then
+            {
+              echo "A vigília diária achou vulnerabilidade na \`main\` em $(date -u +%Y-%m-%dT%H:%MZ)."
+              echo
+              echo "- **Run**: $RUN"
+              echo "- **O que fazer**: um PR de dependência (bump, \`overrides\`, allowlist com prazo em \`scripts/audit-gate.mjs\` ou \`.trivyignore\` com \`exp:\`). Esta issue fecha sozinha quando os dois portões voltarem ao verde."
+              if [ "$AUDIT" = "failure" ]; then
+                echo; echo "### audit:gate"; echo '```'; cat auditoria.txt 2>/dev/null; echo '```'
+              fi
+              if [ "$TRIVY" = "failure" ]; then
+                echo; echo "### Trivy (imagem)"; echo '```'; cat trivy.txt 2>/dev/null; echo '```'
+              fi
+            } > completo.md
+            # O corpo de issue tem teto de 65 536 caracteres; sem pipe para o `head`, que com `pipefail` sairia por SIGPIPE.
+            head -c 60000 completo.md > corpo.md
+            cat corpo.md >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "$existente" ]; then
+              gh issue edit "$existente" --body-file corpo.md
+            else
+              gh label create seguranca --color B60205 --description "vulnerabilidade ou risco de segurança" 2>/dev/null || true
+              gh issue create --title "$TITULO" --label seguranca --body-file corpo.md
+            fi
+            exit 1
+          fi
+          # Só fecha com os DOIS verdes de verdade: build quebrado (Trivy pulado) não é "sem achado".
+          if [ "$AUDIT" = "success" ] && [ "$TRIVY" = "success" ] && [ -n "$existente" ]; then
+            gh issue close "$existente" --comment "Os dois portões voltaram ao verde em $(date -u +%Y-%m-%dT%H:%MZ) ($RUN). Fechando."
+          fi

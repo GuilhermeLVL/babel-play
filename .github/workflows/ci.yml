@@ -43,8 +43,16 @@ jobs:
   # sem teste nenhum. Assim o diff sempre cobre tudo o que ainda não passou.
   #
   # Na dúvida, roda TUDO: na `main` (sempre), em ramo sem execução verde, se a API falhar, se a base
-  # não for ancestral (force-push), se o diff vier vazio. Os portões baratos (estatico, unidade,
-  # migracoes) não dependem deste job e rodam sempre.
+  # não for ancestral (force-push), se o diff vier vazio. Os portões baratos (unidade, migracoes) não
+  # dependem deste job e rodam sempre; o `estatico` espera por ele só para ler o `deps` (abaixo), e
+  # roda mesmo que ele falhe.
+  #
+  # `deps` (15/12/2026): diz se a auditoria de dependências (`audit:gate`) e o Trivy da imagem podem
+  # REPROVAR. Uma CVE publicada no dia reprovava PR que não tocava em dependência nenhuma (19 das 80
+  # últimas execuções, quase todas assim): o PR não causou nem conserta o achado, e a correção vem
+  # num PR de dependência. Agora, num PR, os dois só reprovam se o PR muda o que eles auditam ou o
+  # próprio portão; nos outros, rodam e põem os achados no resumo da execução. Na `main` e na dúvida,
+  # `deps=true`: reprova como antes. A vigília diária (`auditoria-agendada.yml`) cobre a `main` parada.
   mudancas:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -54,6 +62,7 @@ jobs:
     outputs:
       e2e: ${{ steps.filtro.outputs.e2e }}
       pesados: ${{ steps.filtro.outputs.pesados }}
+      deps: ${{ steps.filtro.outputs.deps }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -67,8 +76,7 @@ jobs:
         run: |
           set -uo pipefail
           tudo() {
-            echo "e2e=true" >> "$GITHUB_OUTPUT"
-            echo "pesados=true" >> "$GITHUB_OUTPUT"
+            printf '%s\n' e2e=true pesados=true deps=true >> "$GITHUB_OUTPUT"
             echo "Roda tudo: $1." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           }
@@ -103,17 +111,28 @@ jobs:
           if [ "$r" -eq 1 ]; then e2e=false; else e2e=true; fi
           r=0; fora_de "$LEVES" || r=$?
           if [ "$r" -eq 1 ]; then pesados=false; else pesados=true; fi
-          echo "e2e=$e2e" >> "$GITHUB_OUTPUT"
-          echo "pesados=$pesados" >> "$GITHUB_OUTPUT"
+          # O que a auditoria e o Trivy auditam, e o próprio portão: os manifestos, a imagem, o script
+          # do `audit:gate` (a allowlist mora nele), as exceções do Trivy e este arquivo (onde o Trivy
+          # é configurado; qualquer mudança no ci.yml conta, porque daqui não dá para isolar o trecho).
+          DEPS='^(package\.json|package-lock\.json|Dockerfile|\.dockerignore|\.trivyignore|scripts/audit-gate\.mjs|\.github/workflows/ci\.yml)$'
+          # Aqui a pergunta é a inversa: ALGUM arquivo está DENTRO? Só o 1 do grep (nenhum) desliga.
+          r=0; grep -qE "$DEPS" <<< "$arquivos" || r=$?
+          if [ "$r" -eq 1 ]; then deps=false; else deps=true; fi
+          printf '%s\n' "e2e=$e2e" "pesados=$pesados" "deps=$deps" >> "$GITHUB_OUTPUT"
           {
             echo "Base: \`$base\` (última execução verde deste ramo, ou a base do PR)."
-            echo "e2e: **$e2e** · Docker e carga: **$pesados** · arquivos mudados: $(echo "$arquivos" | wc -l)"
+            echo "e2e: **$e2e** · Docker e carga: **$pesados** · auditoria reprova: **$deps** · arquivos mudados: $(echo "$arquivos" | wc -l)"
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
   # OS PORTÕES ESTÁTICOS — tudo o que não precisa de navegador nem da suíte: ~4 min. Cada passo roda
   # MESMO QUE O ANTERIOR TENHA FALHADO (`!cancelled()`): um erro de tipo não esconde o de lint nem o
   # de i18n, e uma execução mostra todos de uma vez. Só o `npm ci` é pré-requisito de todos.
+  #
+  # Espera o `mudancas` (uns segundos) só para ler o `deps` da auditoria; `!cancelled()` faz o job
+  # rodar mesmo com o `mudancas` vermelho, e aí o `deps` vem vazio, que conta como "reprova".
   estatico:
+    needs: mudancas
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -223,11 +242,26 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: node scripts/i18n/orfas.mjs --progresso --piso=415
 
-      # Falha em HIGH/CRITICAL, exceto a allowlist NOMEADA das sem fix upstream.
+      # Falha em HIGH/CRITICAL, exceto a allowlist NOMEADA das sem fix upstream. Só REPROVA na `main`
+      # e no PR que muda dependência ou o portão (`mudancas.deps`, 15/12/2026); nos outros PRs o
+      # achado vai para o resumo da execução e um aviso, sem reprovar: a CVE do dia não é do PR.
       - name: Auditoria de dependências
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
-        run: npm run audit:gate
         timeout-minutes: 5
+        env:
+          REPROVA: ${{ needs.mudancas.outputs.deps != 'false' }}
+        run: |
+          r=0; npm run audit:gate > auditoria.txt 2>&1 || r=$?
+          cat auditoria.txt
+          [ "$r" -eq 0 ] && exit 0
+          {
+            echo "### Auditoria de dependências: achados (reprova: $REPROVA)"
+            echo '```'
+            cat auditoria.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$REPROVA" = "true" ]; then exit "$r"; fi
+          echo "::warning::audit:gate achou vulnerabilidade, mas este PR não mexe em dependência: só relatório (a correção vem num PR de dependência)."
 
       # Invariantes arquiteturais deste repositório (não SAST genérico): as regras têm fixture,
       # porque uma regra errada devolve zero achados e isso tem a cara de "código limpo".
@@ -805,7 +839,7 @@ jobs:
   # API fechada sem token, os cabeçalhos de cache e de CSP da SPA, e o desligamento gracioso
   # (docker stop sai com 0).
   imagem:
-    needs: imagem-construir
+    needs: [mudancas, imagem-construir]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -869,6 +903,10 @@ jobs:
       # foram reescritas para um ladrão de segredos de CI (GHSA-69fq-xp46-6x23); a 0.35.0 é a única
       # limpa. O binário do Trivy também vai fixado (v0.69.4 foi a versão maliciosa; v0.69.3 é a segura
       # indicada no aviso). Atualize os dois só conferindo o aviso de segurança do projeto.
+      #
+      # Como o `audit:gate` (15/12/2026): só REPROVA na `main` e no PR que muda a imagem, as
+      # dependências ou o portão (`mudancas.deps`). Nos outros PRs o `exit-code` é 0 e a tabela vai
+      # para o resumo da execução — o Debian de base ganha CVE nova sem o PR ter culpa.
       - name: Trivy — vulnerabilidades da imagem (reprova HIGH/CRITICAL com correção)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
         with:
@@ -877,8 +915,22 @@ jobs:
           scanners: vuln
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          exit-code: '1'
+          exit-code: ${{ needs.mudancas.outputs.deps == 'false' && '0' || '1' }}
           format: table
+          output: trivy-bloqueantes.txt
+      - name: Trivy — achados no resumo da execução
+        if: always()
+        env:
+          REPROVA: ${{ needs.mudancas.outputs.deps != 'false' }}
+        run: |
+          [ -s trivy-bloqueantes.txt ] || exit 0
+          cat trivy-bloqueantes.txt
+          {
+            echo "### Trivy: HIGH/CRITICAL com correção na imagem (reprova: $REPROVA)"
+            echo '```'
+            cat trivy-bloqueantes.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Trivy — relatório completo (todas as severidades, não reprova)
         if: always()
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0

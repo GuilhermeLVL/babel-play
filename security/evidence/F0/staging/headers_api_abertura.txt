@@ -1,0 +1,28 @@
+HTTP/2 200 
+date: Tue, 15 Dec 2026 19:47:23 GMT
+content-type: application/json; charset=utf-8
+cf-placement: remote-GRU
+cache-control: no-store
+etag: W/"2f-Eqpk7rlYuPi13CWkcTl13dlvItA"
+strict-transport-security: max-age=31536000; includeSubDomains
+content-security-policy: default-src 'self';base-uri 'self';font-src 'self' data: blob:;form-action 'self';frame-ancestors 'self';img-src 'self' https: data: blob:;object-src 'none';script-src 'self' 'wasm-unsafe-eval' blob:;script-src-attr 'none';style-src 'self' 'unsafe-inline';upgrade-insecure-requests;worker-src 'self' blob:;connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://*.wiktionary.org https://api.openverse.org https://api.mymemory.translated.net https://standardebooks.org https://*.wikisource.org https://raw.githubusercontent.com https://ws-export.wmcloud.org http://127.0.0.1:8765 https://bqfjvcfjkyeehizydqfw.supabase.co;media-src 'self' blob: data:;frame-src 'self' blob:
+cross-origin-embedder-policy: credentialless
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+document-isolation-policy: isolate-and-credentialless
+origin-agent-cluster: ?1
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: SAMEORIGIN
+x-permitted-cross-domain-policies: none
+x-xss-protection: 0
+x-babel-versao: 0.1.0+76b528e
+x-request-id: 0bbd5af0-3342-44a8-ab69-25a51e730d7b
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=r8X5NjCQPTWWJhRCf%2FklCSFaS8heGzNIdyr1c4TPQ9A94prY3Q6Yu3RDF0CW4M2KMQzX%2BffJAtlXJvApDInsjvDgJ6qVOryoPA5hNBILr248%2BXhTJJkPAMZq26lQ60FTQCyHBWaP0LlhttjbGZLEWJfErsg%2BM2w8BcZ%2F2qhWl1pQBOj%2F20dRaQ%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a6a7f5b498ea300e-CFC
+alt-svc: h3=":443"; ma=86400
+

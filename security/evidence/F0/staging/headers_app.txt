@@ -1,0 +1,23 @@
+HTTP/2 200 
+date: Tue, 15 Dec 2026 19:47:20 GMT
+content-type: text/html
+content-length: 10987
+cf-placement: remote-GRU
+cf-cache-status: MISS
+cache-control: public, max-age=0, must-revalidate
+etag: "d166877cda0efb331a6e7e1ae8f04d66"
+strict-transport-security: max-age=31536000; includeSubDomains
+content-security-policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://challenges.cloudflare.com; worker-src 'self' blob:; connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://*.wiktionary.org https://api.openverse.org https://api.mymemory.translated.net https://standardebooks.org https://*.wikisource.org https://raw.githubusercontent.com https://ws-export.wmcloud.org http://127.0.0.1:8765 https://bqfjvcfjkyeehizydqfw.supabase.co https://pub-e3b1825500e2432d831539425d18ec1a.r2.dev https://pub-ac5ab3f5ce314d7e8895219738b45c5c.r2.dev https://o4512365237108736.ingest.us.sentry.io https://challenges.cloudflare.com https://modelos.frasy.com.br; img-src 'self' https: data: blob:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; frame-src 'self' blob: https://challenges.cloudflare.com https://frasy-anuncios-staging.guigui-cruzeiro.workers.dev
+cross-origin-embedder-policy: credentialless
+cross-origin-opener-policy: same-origin
+document-isolation-policy: isolate-and-credentialless
+permissions-policy: microphone=(self), display-capture=(self), camera=(), geolocation=(), payment=(), usb=(), midi=()
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-robots-tag: noindex, nofollow
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=ZK0%2BQDUHIO4TtV%2Ba8aNGEfwxO1bR%2FS6fooZrK2EbtjxUdxHMfiMR1XLaejJBXSs9l0%2FRLJ9rGg880HmmD3aGWuZVz4vObSw9RXXZbiT1j2pj6eZFThaR6iA2XrRFp5fbgiElT7YgEX0RwMHGwIwyMw1fFP6osuwlxxDn66%2FvowYrDcfH8PcwSw%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a6a7f5a23cb6bddf-CFC
+alt-svc: h3=":443"; ma=86400
+

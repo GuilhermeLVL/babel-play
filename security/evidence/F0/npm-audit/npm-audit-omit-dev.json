@@ -1,0 +1,129 @@
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "css-what": {
+      "name": "css-what",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1252497,
+          "name": "css-what",
+          "dependency": "css-what",
+          "title": "css-what accepts and re-emits raw CSS structural delimiters in selectors (scope-escape / CSS injection in consumers)",
+          "url": "https://github.com/advisories/GHSA-4x64-245j-54h4",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-116"
+          ],
+          "cvss": {
+            "score": 5.3,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
+          },
+          "range": ">=3.0.0 <8.1.0"
+        },
+        {
+          "source": 1252498,
+          "name": "css-what",
+          "dependency": "css-what",
+          "title": "css-what: Deeply nested selectors overflow the parser call stack",
+          "url": "https://github.com/advisories/GHSA-2xp8-p559-r942",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-674"
+          ],
+          "cvss": {
+            "score": 5.3,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+          },
+          "range": ">=2.0.0 <8.1.0"
+        },
+        {
+          "source": 1252499,
+          "name": "css-what",
+          "dependency": "css-what",
+          "title": "css-what: Serializing deeply nested selector ASTs exhausts the call stack",
+          "url": "https://github.com/advisories/GHSA-9j36-46c5-8qff",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-674"
+          ],
+          "cvss": {
+            "score": 5.3,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+          },
+          "range": ">=3.0.0 <8.1.0"
+        }
+      ],
+      "effects": [],
+      "range": "2.0.0 - 8.0.0",
+      "nodes": [
+        "node_modules/css-what"
+      ],
+      "fixAvailable": true
+    },
+    "protobufjs": {
+      "name": "protobufjs",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1252492,
+          "name": "protobufjs",
+          "dependency": "protobufjs",
+          "title": "protobufjs: Unbounded recursion in Any.fromObject conversion",
+          "url": "https://github.com/advisories/GHSA-vr58-973w-rrxh",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-674"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<=7.6.5"
+        },
+        {
+          "source": 1252494,
+          "name": "protobufjs",
+          "dependency": "protobufjs",
+          "title": "protobufjs: Malformed protobuf input can be decoded across field and message boundaries",
+          "url": "https://github.com/advisories/GHSA-85hq-9rm8-3w8q",
+          "severity": "low",
+          "cwe": [
+            "CWE-130"
+          ],
+          "cvss": {
+            "score": 3.7,
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N"
+          },
+          "range": "<=7.6.5"
+        }
+      ],
+      "effects": [],
+      "range": "<=7.6.5",
+      "nodes": [
+        "node_modules/protobufjs"
+      ],
+      "fixAvailable": true
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 2,
+      "high": 0,
+      "critical": 0,
+      "total": 2
+    },
+    "dependencies": {
+      "prod": 345,
+      "dev": 817,
+      "optional": 292,
+      "peer": 1,
+      "peerOptional": 0,
+      "total": 1212
+    }
+  }
+}

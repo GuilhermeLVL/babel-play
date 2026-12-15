@@ -1,0 +1,650 @@
+{
+  "results": [
+    {
+      "source": {
+        "path": "/src/package-lock.json",
+        "type": "lockfile"
+      },
+      "packages": [
+        {
+          "package": {
+            "name": "css-what",
+            "version": "8.0.0",
+            "ecosystem": "npm",
+            "purl": "pkg:npm/css-what@8.0.0?source=PUBLIC_REGISTRY"
+          },
+          "groups": [
+            {
+              "ids": [
+                "GHSA-2xp8-p559-r942"
+              ],
+              "aliases": [
+                "CVE-2026-141400",
+                "GHSA-2xp8-p559-r942"
+              ],
+              "max_severity": "5.3"
+            },
+            {
+              "ids": [
+                "GHSA-4x64-245j-54h4"
+              ],
+              "aliases": [
+                "CVE-2026-141401",
+                "GHSA-4x64-245j-54h4"
+              ],
+              "max_severity": "5.3"
+            },
+            {
+              "ids": [
+                "GHSA-9j36-46c5-8qff"
+              ],
+              "aliases": [
+                "CVE-2026-141399",
+                "GHSA-9j36-46c5-8qff"
+              ],
+              "max_severity": "5.3"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "affected": [
+                {
+                  "database_specific": {
+                    "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/12/GHSA-2xp8-p559-r942/GHSA-2xp8-p559-r942.json"
+                  },
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "css-what",
+                    "purl": "pkg:npm/css-what"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "2.0.0"
+                        },
+                        {
+                          "fixed": "8.1.0"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2026-141400"
+              ],
+              "database_specific": {
+                "cwe_ids": [
+                  "CWE-674"
+                ],
+                "github_reviewed": true,
+                "github_reviewed_at": "2026-12-10T00:04:17Z",
+                "nvd_published_at": "2026-12-07T21:17:45Z",
+                "severity": "MODERATE"
+              },
+              "details": "### Impact\n\nApplications that pass untrusted selectors to css-what's `parse()` are affected. `parse()` handled each nested selector-valued pseudo-class, such as `:is()`, `:not()`, `:has()` or `:where()`, with a recursive call. A selector nested a few thousand levels deep exhausts the JavaScript call stack and makes `parse()` throw a `RangeError`; on Node.js with its default stack size, 6,000 levels (under 40 KB) are enough for css-what 8.0.0. If the application does not catch the error, it can fail the request or terminate the process.\n\n### Affected versions\n\n`\u003e= 2.0.0, \u003c= 8.0.0`, except the empty 6.2.0 package. 1.0.0 keeps nested selector arguments as strings and is not affected.\n\n### Patches\n\nFixed in 8.1.0, which parses nested selectors iteratively.\n\n### Workarounds\n\nCatch errors thrown by `parse()`, and reject untrusted selectors that are longer or more deeply nested than the application needs before parsing them.\n\n### Proof of concept\n\n```js\nimport { parse } from \"css-what\";\nparse(\":not(\".repeat(10000) + \"a\" + \")\".repeat(10000)); // RangeError\n```\n\ncss-what 2.x exports `parse` as the module itself; there, use `import parse from \"css-what\";`.",
+              "id": "GHSA-2xp8-p559-r942",
+              "modified": "2026-12-10T00:15:37.247743659Z",
+              "published": "2026-12-10T00:04:17Z",
+              "references": [
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/fb55/css-what/security/advisories/GHSA-2xp8-p559-r942"
+                },
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-141400"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/fb55/css-what/issues/1712"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/fb55/css-what/pull/1884"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/fb55/css-what/commit/bcb0bdb6f01e33b84d19ec02e7ca1a5dd28650a1"
+                },
+                {
+                  "type": "PACKAGE",
+                  "url": "https://github.com/fb55/css-what"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/fb55/css-what/releases/tag/v8.1.0"
+                }
+              ],
+              "schema_version": "1.9.3",
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+                  "type": "CVSS_V3"
+                }
+              ],
+              "summary": "css-what: Deeply nested selectors overflow the parser call stack"
+            },
+            {
+              "affected": [
+                {
+                  "database_specific": {
+                    "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/12/GHSA-4x64-245j-54h4/GHSA-4x64-245j-54h4.json"
+                  },
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "css-what",
+                    "purl": "pkg:npm/css-what"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "3.0.0"
+                        },
+                        {
+                          "fixed": "8.1.0"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2026-141401"
+              ],
+              "database_specific": {
+                "cwe_ids": [
+                  "CWE-116"
+                ],
+                "github_reviewed": true,
+                "github_reviewed_at": "2026-12-10T00:04:39Z",
+                "nvd_published_at": "2026-12-07T21:17:45Z",
+                "severity": "MODERATE"
+              },
+              "details": "### Impact\n\nApplications that parse untrusted selectors with css-what and then put them into a stylesheet are affected. The parser accepts raw rule delimiters in names, and `stringify()` removes necessary escapes from names containing those characters. An attacker can use the resulting CSS to change rules outside the intended selector scope.\n\n### Affected versions\n\n`\u003e= 3.0.0, \u003c= 8.0.0`, except the empty 6.2.0 package. The escaped-input form affects this whole range; the raw-name form affects 3.3.0 through 8.0.0.\n\n### Patches\n\nFixed in 8.1.0.\n\n### Workarounds\n\nDo not use successful parsing as a CSS validation check. Avoid emitting untrusted selectors into stylesheets.\n\n### Proof of concept\n\n```js\nimport { parse, stringify } from \"css-what\";\nconsole.log(stringify(parse(\".scope\\\\{\\\\} body\"))); // .scope{} body\nconsole.log(stringify(parse(\".scope }body{color:red}x\"))); // raw rule boundaries\n```",
+              "id": "GHSA-4x64-245j-54h4",
+              "modified": "2026-12-10T00:15:58.362736741Z",
+              "published": "2026-12-10T00:04:39Z",
+              "references": [
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/fb55/css-what/security/advisories/GHSA-4x64-245j-54h4"
+                },
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-141401"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/fb55/css-what/commit/b8420ca444cc569d8ec3950bfa1b5a53945d255d"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/fb55/css-what/commit/b97940b368511f7bc34a905ab9bab5f920b7f1c1"
+                },
+                {
+                  "type": "PACKAGE",
+                  "url": "https://github.com/fb55/css-what"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/fb55/css-what/releases/tag/v8.1.0"
+                }
+              ],
+              "schema_version": "1.9.3",
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+                  "type": "CVSS_V3"
+                }
+              ],
+              "summary": "css-what accepts and re-emits raw CSS structural delimiters in selectors (scope-escape / CSS injection in consumers)"
+            },
+            {
+              "affected": [
+                {
+                  "database_specific": {
+                    "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/12/GHSA-9j36-46c5-8qff/GHSA-9j36-46c5-8qff.json"
+                  },
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "css-what",
+                    "purl": "pkg:npm/css-what"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "3.0.0"
+                        },
+                        {
+                          "fixed": "8.1.0"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2026-141399"
+              ],
+              "database_specific": {
+                "cwe_ids": [
+                  "CWE-674"
+                ],
+                "github_reviewed": true,
+                "github_reviewed_at": "2026-12-10T00:04:02Z",
+                "nvd_published_at": "2026-12-07T21:17:45Z",
+                "severity": "MODERATE"
+              },
+              "details": "### Impact\n\nApplications that serialize selector ASTs built from untrusted input with css-what's `stringify()`, for example `stringify(parse(selector))`, are affected. In css-what 8.0.0, `stringify()` recursively processed nested selector-valued pseudo-classes and could throw a `RangeError` even when `parse()` successfully returned an AST. Catching parse errors therefore does not protect the serialization step. If the application does not catch the error, it can fail the request or terminate the process.\n\n### Affected versions\n\n`\u003e= 3.0.0, \u003c= 8.0.0`, except the empty 6.2.0 package. `stringify()` was first published in 3.0.0.\n\n### Patches\n\nFixed in 8.1.0, which serializes nested selectors iteratively.\n\n### Workarounds\n\nCatch errors thrown by `stringify()`, and reject untrusted selectors that are longer or more deeply nested than the application needs before parsing them.\n\n### Proof of concept\n\n```js\nimport { parse, stringify } from \"css-what\";\nconst ast = parse(\":not(\".repeat(2000) + \"a\" + \")\".repeat(2000)); // succeeds\nstringify(ast); // RangeError (the exact depth depends on the stack size)\n```",
+              "id": "GHSA-9j36-46c5-8qff",
+              "modified": "2026-12-10T00:15:58.362222523Z",
+              "published": "2026-12-10T00:04:02Z",
+              "references": [
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/fb55/css-what/security/advisories/GHSA-9j36-46c5-8qff"
+                },
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-141399"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/fb55/css-what/pull/1885"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/fb55/css-what/commit/f65a6cbdff1adecf999d808c1ce81d991f77d769"
+                },
+                {
+                  "type": "PACKAGE",
+                  "url": "https://github.com/fb55/css-what"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/fb55/css-what/releases/tag/v8.1.0"
+                }
+              ],
+              "schema_version": "1.9.3",
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+                  "type": "CVSS_V3"
+                }
+              ],
+              "summary": "css-what: Serializing deeply nested selector ASTs exhausts the call stack"
+            }
+          ]
+        },
+        {
+          "package": {
+            "name": "minimatch",
+            "version": "11.0.9",
+            "ecosystem": "npm",
+            "purl": "pkg:npm/minimatch@11.0.9?source=PUBLIC_REGISTRY"
+          },
+          "dependency_groups": [
+            "dev"
+          ],
+          "groups": [
+            {
+              "ids": [
+                "GHSA-3924-r96c-gp9w"
+              ],
+              "aliases": [
+                "CVE-2026-141514",
+                "GHSA-3924-r96c-gp9w"
+              ],
+              "max_severity": "3.7"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "affected": [
+                {
+                  "database_specific": {
+                    "last_known_affected_version_range": "\u003c= 11.0.9",
+                    "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/12/GHSA-3924-r96c-gp9w/GHSA-3924-r96c-gp9w.json"
+                  },
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "minimatch",
+                    "purl": "pkg:npm/minimatch"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "11.0.6"
+                        },
+                        {
+                          "fixed": "11.0.10"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2026-141514"
+              ],
+              "database_specific": {
+                "cwe_ids": [
+                  "CWE-1321"
+                ],
+                "github_reviewed": true,
+                "github_reviewed_at": "2026-12-04T21:52:16Z",
+                "nvd_published_at": "2026-12-01T21:17:11Z",
+                "severity": "LOW"
+              },
+              "details": "### Summary\n\nminimatch's module-global matcher cache can be poisoned by a `__proto__` key in the `options` object passed to `minimatch()`. `optionsKey()` scores that key the same as no options at all, while `copyOptions()`'s bare `for...in` loop re-parents its copy onto the attacker's prototype instead of copying it as an own property — one caller doing this is enough to flip the cached matcher's case-sensitivity for every later, unrelated caller matching the same pattern string.\n\n\n### Details\n\n`src/index.ts:229-234`, `optionsKey()` has no `case '__proto__'`, so it falls through to `default` and contributes weight `0`:\n\n```ts\nconst optionsKey = (o: MinimatchOptions): number | string =\u003e {\n  for (const k in o) {\n    switch (k) {\n      // ... no 'case \"__proto__\":' branch ...\n      default:\n        n += (booleanWeights.get(k) ?? 0) * tri(v)\n```\n\n`src/index.ts:291-296`, `copyOptions()` copies with a plain assignment, not `Object.defineProperty`, so `__proto__` runs through the real setter instead of landing as an own key:\n\n```ts\nconst copyOptions = (o?: MinimatchOptions) =\u003e {\n  const copy: Record\u003cstring, unknown\u003e = {}\n  for (const k in o) copy[k] = (o as Record\u003cstring, unknown\u003e)[k]\n  return copy as MinimatchOptions\n}\n```\n\n`cachedMinimatch()` (`src/index.ts:298-323`) then stores the `Minimatch` built from the poisoned `copyOptions(options)` under the key `optionsKey(options)` returns — the same key a later, option-less call will look up. Neither function has the one missing check that matters here: special-case `__proto__` before it reaches assignment.\n\n\n### Proof of concept\n\n```js\nimport { minimatch } from 'minimatch'\n\nconst smuggled = JSON.parse('{\"__proto__\":{\"nocase\":true}}')\n// attacker's own call — nocase takes effect for them\nconst r1 = minimatch(file, patternLower, smuggled)\n...\n```\n\nThen, with no knowledge of the call above, a second, fully-trusted caller matches the same pattern with zero options:\n\n```js\n// SEPARATE caller, SAME pattern string, DEFAULT options\nconst r2 = minimatch(file, patternLower)\n```\n\n## Result\n\n```\nminimatch(\"FOO-....TXT\", \"foo-....txt\", smuggled) = true\nminimatch(\"FOO-....TXT\", \"foo-....txt\")  [no options]  = true  (expected false)\nminimatch(\u003cuntouched UPPER\u003e, \u003cuntouched lower pattern\u003e) [no options] = false  (expected false)\ncache-poisoned: true\nglobal Object.prototype polluted: NO\n```\n\n`r2 = true` is the proof: a second, independent call with no options at all gets back the attacker's poisoned matcher. The untouched-pattern control stays `false`, and `Object.prototype` itself is never touched — this is cache poisoning, not classic global prototype pollution.\n\n\n### Impact\n\nAny process that relies on the default, process-global `minimatch()` cache to evaluate security-relevant patterns (allow/deny lists, package-name filters) loses the integrity of that decision the moment one code path builds `options` from untrusted JSON — README.md's own stated default, \"compared case sensitively, unless `nocase:true` is set,\" breaks for a bystander caller. This is not remote code execution and not data disclosure — it's a single boolean match-outcome flip, scoped to the shared cache, that persists until the entry is evicted.\n\n## Suggested Fix\n\n```ts\n// copyOptions(): never let __proto__ become the copy's own prototype\nconst copyOptions = (o?: MinimatchOptions) =\u003e {\n  const copy = Object.create(null) as Record\u003cstring, unknown\u003e\n  for (const k in o) if (k !== '__proto__') copy[k] = (o as Record\u003cstring, unknown\u003e)[k]\n  return copy as MinimatchOptions\n}\n```",
+              "id": "GHSA-3924-r96c-gp9w",
+              "modified": "2026-12-05T18:48:25.009939874Z",
+              "published": "2026-12-04T21:52:16Z",
+              "references": [
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/isaacs/minimatch/security/advisories/GHSA-3924-r96c-gp9w"
+                },
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-141514"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/isaacs/minimatch/commit/1c1198638b1df8fa0d688b55380bbfbe59fee908"
+                },
+                {
+                  "type": "PACKAGE",
+                  "url": "https://github.com/isaacs/minimatch"
+                }
+              ],
+              "schema_version": "1.9.2",
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+                  "type": "CVSS_V3"
+                }
+              ],
+              "summary": "minimatch: Proto Key Bypasses Cache-Key Weighting in minimatch's Shared Matcher Cache"
+            }
+          ]
+        },
+        {
+          "package": {
+            "name": "protobufjs",
+            "version": "7.6.5",
+            "ecosystem": "npm",
+            "purl": "pkg:npm/protobufjs@7.6.5?source=PUBLIC_REGISTRY"
+          },
+          "groups": [
+            {
+              "ids": [
+                "GHSA-85hq-9rm8-3w8q"
+              ],
+              "aliases": [
+                "CVE-2026-137193",
+                "GHSA-85hq-9rm8-3w8q"
+              ],
+              "max_severity": "3.7"
+            },
+            {
+              "ids": [
+                "GHSA-vr58-973w-rrxh"
+              ],
+              "aliases": [
+                "CVE-2026-137194",
+                "GHSA-vr58-973w-rrxh"
+              ],
+              "max_severity": "6.9"
+            }
+          ],
+          "vulnerabilities": [
+            {
+              "affected": [
+                {
+                  "database_specific": {
+                    "last_known_affected_version_range": "\u003c= 8.7.2",
+                    "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/12/GHSA-85hq-9rm8-3w8q/GHSA-85hq-9rm8-3w8q.json"
+                  },
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "protobufjs",
+                    "purl": "pkg:npm/protobufjs"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "8.0.0"
+                        },
+                        {
+                          "fixed": "8.8.0"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                },
+                {
+                  "database_specific": {
+                    "last_known_affected_version_range": "\u003c= 7.6.5",
+                    "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/12/GHSA-85hq-9rm8-3w8q/GHSA-85hq-9rm8-3w8q.json"
+                  },
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "protobufjs",
+                    "purl": "pkg:npm/protobufjs"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "7.6.6"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2026-137193"
+              ],
+              "database_specific": {
+                "cwe_ids": [
+                  "CWE-130"
+                ],
+                "github_reviewed": true,
+                "github_reviewed_at": "2026-12-09T23:59:17Z",
+                "nvd_published_at": "2026-12-07T22:18:59Z",
+                "severity": "LOW"
+              },
+              "details": "## Summary\n\nAffected versions of protobufjs did not consistently stop decoding at the active boundary of a field or nested message. Malformed nested messages, map entries, packed fields, groups, or unknown fields could therefore consume bytes belonging to following fields or outer messages, provided those bytes remained within the overall input buffer.\n\nThis affects reflection-based binary decoding and generated static code. Valid protobuf wire data is not affected.\n\n## Impact\n\nThe direct effect is incorrect decoding of malformed protobuf wire data. Fields may be interpreted at the wrong level of the message structure or omitted from their intended location.\n\nApplication-level security impact requires an additional trust boundary, such as an application combining attacker-controlled and trusted wire data, or one component validating a payload that protobufjs subsequently interprets differently. In such cases, relocated or omitted fields could affect application decisions based on their location, presence, or value.\n\n## Preconditions\n\n* The application must decode malformed attacker-controlled or attacker-influenced protobuf wire data.\n* The crafted input must cause a field read to cross its active field or message boundary while remaining within the overall input buffer.\n* For security impact beyond incorrect decoding, the affected buffer must cross an additional trust or interpretation boundary, and the application must act on the relocated or omitted fields.\n\n## Workarounds\n\nUpgrade to a patched version of protobufjs.\n\nApplications using static modules generated by `pbjs` or `protoc-gen-pbjs` should regenerate those modules with a patched version of `protobufjs-cli`. If immediate upgrade is not possible, avoid combining attacker-controlled and trusted wire data.",
+              "id": "GHSA-85hq-9rm8-3w8q",
+              "modified": "2026-12-10T00:15:58.366594952Z",
+              "published": "2026-12-09T23:59:17Z",
+              "references": [
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/protobufjs/protobuf.js/security/advisories/GHSA-85hq-9rm8-3w8q"
+                },
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-137193"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/protobufjs/protobuf.js/pull/2420"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/protobufjs/protobuf.js/pull/2422"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/protobufjs/protobuf.js/commit/1650d74c287641a271028efecfa1248ceb4cb452"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/protobufjs/protobuf.js/commit/d3db676fd732cf8db976174576280f26614fbc79"
+                },
+                {
+                  "type": "PACKAGE",
+                  "url": "https://github.com/protobufjs/protobuf.js"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/protobufjs/protobuf.js/releases/tag/protobufjs-v7.6.6"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/protobufjs/protobuf.js/releases/tag/protobufjs-v8.8.0"
+                }
+              ],
+              "schema_version": "1.9.3",
+              "severity": [
+                {
+                  "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+                  "type": "CVSS_V3"
+                }
+              ],
+              "summary": "protobufjs: Malformed protobuf input can be decoded across field and message boundaries"
+            },
+            {
+              "affected": [
+                {
+                  "database_specific": {
+                    "last_known_affected_version_range": "\u003c= 8.7.2",
+                    "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/12/GHSA-vr58-973w-rrxh/GHSA-vr58-973w-rrxh.json"
+                  },
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "protobufjs",
+                    "purl": "pkg:npm/protobufjs"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "8.0.0"
+                        },
+                        {
+                          "fixed": "8.8.0"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                },
+                {
+                  "database_specific": {
+                    "last_known_affected_version_range": "\u003c= 7.6.5",
+                    "source": "https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/12/GHSA-vr58-973w-rrxh/GHSA-vr58-973w-rrxh.json"
+                  },
+                  "package": {
+                    "ecosystem": "npm",
+                    "name": "protobufjs",
+                    "purl": "pkg:npm/protobufjs"
+                  },
+                  "ranges": [
+                    {
+                      "events": [
+                        {
+                          "introduced": "0"
+                        },
+                        {
+                          "fixed": "7.6.6"
+                        }
+                      ],
+                      "type": "SEMVER"
+                    }
+                  ]
+                }
+              ],
+              "aliases": [
+                "CVE-2026-137194"
+              ],
+              "database_specific": {
+                "cwe_ids": [
+                  "CWE-674"
+                ],
+                "github_reviewed": true,
+                "github_reviewed_at": "2026-12-09T23:59:50Z",
+                "nvd_published_at": "2026-12-07T22:19:00Z",
+                "severity": "MODERATE"
+              },
+              "details": "## Summary\n\nAffected versions of protobufjs did not apply a recursion limit when converting plain objects through the `google.protobuf.Any` `fromObject` wrapper. A `@type` resolving to `google.protobuf.Any` itself could repeatedly re-enter the wrapper until the JavaScript call stack was exhausted.\n\nThis affects reflected/runtime `Any.fromObject` conversion. Binary decoding, generated static conversion, and the optional ProtoJSON extension are not affected by this specific issue.\n\n## Impact\n\nAn attacker who can influence plain objects converted to `google.protobuf.Any` may be able to cause conversion to fail with a stack-overflow `RangeError`.\n\nApplications that do not pass untrusted plain objects to `Any.fromObject` are not directly affected.\n\n## Preconditions\n\n* The application must convert attacker-influenced plain objects through runtime/reflection `fromObject` APIs involving `google.protobuf.Any`.\n* The crafted object must contain a `@type` value that resolves recursively to `google.protobuf.Any`.\n* For process-level impact, the resulting conversion error must remain uncaught.\n\n## Workarounds\n\nIf immediate upgrade is not possible, avoid passing untrusted plain objects to `Any.fromObject`, reject `@type` values that resolve to `google.protobuf.Any` before conversion, and catch conversion errors at input boundaries.",
+              "id": "GHSA-vr58-973w-rrxh",
+              "modified": "2026-12-10T00:16:01.918725164Z",
+              "published": "2026-12-09T23:59:50Z",
+              "references": [
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/protobufjs/protobuf.js/security/advisories/GHSA-vr58-973w-rrxh"
+                },
+                {
+                  "type": "ADVISORY",
+                  "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-137194"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/protobufjs/protobuf.js/pull/2419"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/protobufjs/protobuf.js/pull/2422"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/protobufjs/protobuf.js/commit/3dd064e3e7ed0fad6e134947d0cd0287ac58ddbd"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/protobufjs/protobuf.js/commit/d3db676fd732cf8db976174576280f26614fbc79"
+                },
+                {
+                  "type": "PACKAGE",
+                  "url": "https://github.com/protobufjs/protobuf.js"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/protobufjs/protobuf.js/releases/tag/protobufjs-v7.6.6"
+                },
+                {
+                  "type": "WEB",
+                  "url": "https://github.com/protobufjs/protobuf.js/releases/tag/protobufjs-v8.8.0"
+                }
+              ],
+              "schema_version": "1.9.3",
+              "severity": [
+                {
+                  "score": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:L/SC:N/SI:N/SA:N",
+                  "type": "CVSS_V4"
+                }
+              ],
+              "summary": "protobufjs: Unbounded recursion in Any.fromObject conversion"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "experimental_config": {
+    "licenses": {
+      "summary": false,
+      "allowlist": null
+    }
+  }
+}

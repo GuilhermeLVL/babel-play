@@ -535,6 +535,17 @@ jobs:
     needs: mudancas
     if: needs.mudancas.outputs.e2e == 'true'
     runs-on: ubuntu-latest
+    # NAVEGADOR NA IMAGEM, NÃO NO JOB (15/12/2026). O passo `npx playwright install --with-deps chromium`
+    # (3 tentativas, até 12 min) estourava o tempo ou caía no `apt` ("exited with code: 100") e derrubava
+    # o job antes do primeiro teste. A imagem oficial já traz o Chromium e as bibliotecas do sistema da
+    # versão EXATA do `@playwright/test`: a tag tem de ser a do `package-lock.json` (conferido por
+    # tests/ci-imagem-playwright.test.ts, para um bump do Dependabot não deixar a imagem para trás).
+    # `--user 1001` é o usuário do runner (o dono do workspace e do HOME montados, como pede a doc do
+    # Playwright); `--ipc=host` evita o Chromium sem memória compartilhada (o /dev/shm do Docker é 64 MB).
+    # O `setup-node` continua: a imagem traz um Node mais novo, e a CI inteira roda no 22.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001 --ipc=host
     timeout-minutes: 35
     strategy:
       fail-fast: false
@@ -559,24 +570,6 @@ jobs:
           cache: npm
       - run: npm ci
         timeout-minutes: 5
-      # CACHE DOS NAVEGADORES pela versão EXATA do Playwright instalada (cada versão fixa a sua
-      # build do Chromium). O passo de instalação roda sempre: com o cache, ele acha o navegador e
-      # só instala as dependências do sistema; sem o cache (ou com ele incompleto), baixa como antes.
-      - name: Versão do Playwright (chave do cache)
-        id: pw
-        run: echo "versao=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - name: Cache dos navegadores do Playwright
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.versao }}-chromium
-      # `npm ci` nao baixa o navegador do Playwright; sem esta linha o passo abaixo falha com
-      # "browser not found" em toda maquina limpa — o gate parecia existir e nunca podia passar.
-      - name: Navegador do Playwright
-        # Com o navegador no cache, o que demora é o `apt` das dependências do sistema: o espelho às vezes
-        # trava e estourava os 5 min. Três tentativas, com folga, antes de dar a máquina por perdida.
-        run: for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; echo "tentativa $i falhou"; sleep 15; done; exit 1
-        timeout-minutes: 12
       # `github` além do `list`: as falhas de todas as fatias aparecem juntas, como anotações, na
       # página da execução.
       - name: Testes de ponta a ponta
@@ -677,6 +670,10 @@ jobs:
     needs: mudancas
     if: needs.mudancas.outputs.e2e == 'true'
     runs-on: ubuntu-latest
+    # O CHROMIUM E AS DEPENDÊNCIAS DO SISTEMA VÊM PRONTOS NA IMAGEM OFICIAL (comentário no job `e2e`).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001 --ipc=host
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -686,20 +683,6 @@ jobs:
           cache: npm
       - run: npm ci
         timeout-minutes: 5
-      # O mesmo cache do job `e2e` (a explicação está lá).
-      - name: Versão do Playwright (chave do cache)
-        id: pw
-        run: echo "versao=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - name: Cache dos navegadores do Playwright
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.versao }}-chromium
-      - name: Navegador do Playwright
-        # Com o navegador no cache, o que demora é o `apt` das dependências do sistema: o espelho às vezes
-        # trava e estourava os 5 min. Três tentativas, com folga, antes de dar a máquina por perdida.
-        run: for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; echo "tentativa $i falhou"; sleep 15; done; exit 1
-        timeout-minutes: 12
       - name: E2E com AUTH_REQUIRED=1
         run: npx playwright test -c playwright.publico.config.ts
         timeout-minutes: 10
@@ -727,6 +710,10 @@ jobs:
     needs: mudancas
     if: needs.mudancas.outputs.e2e == 'true'
     runs-on: ubuntu-latest
+    # O CHROMIUM E AS DEPENDÊNCIAS DO SISTEMA VÊM PRONTOS NA IMAGEM OFICIAL (comentário no job `e2e`).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001 --ipc=host
     # A suíte inteira leva ~13 min numa máquina de 16 threads; o Quest roda com a CPU 4× mais lenta
     # (CDP). A fatia mais longa fica perto de 6 min de teste.
     timeout-minutes: 25
@@ -744,20 +731,6 @@ jobs:
           cache: npm
       - run: npm ci
         timeout-minutes: 5
-      # O mesmo cache do job `e2e` (a explicação está lá).
-      - name: Versão do Playwright (chave do cache)
-        id: pw
-        run: echo "versao=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - name: Cache dos navegadores do Playwright
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.versao }}-chromium
-      - name: Navegador do Playwright
-        # Com o navegador no cache, o que demora é o `apt` das dependências do sistema: o espelho às vezes
-        # trava e estourava os 5 min. Três tentativas, com folga, antes de dar a máquina por perdida.
-        run: for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; echo "tentativa $i falhou"; sleep 15; done; exit 1
-        timeout-minutes: 12
       # O build baixa os modelos do Bergamot pt→en (~26 MB, `scripts/baixar-modelos-bergamot.mjs`) do
       # bucket da Mozilla e confere o sha256 de cada um. Os testes não dependem dele para passar (sem
       # rede, o build sai sem oferecê-lo e os totais são conferidos entre si, não fixados), mas o `dist`

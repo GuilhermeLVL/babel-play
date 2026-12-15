@@ -161,8 +161,8 @@ Nenhum achado de Semgrep vira achado de F0. A CI já roda Semgrep (`seguranca.ym
 ### Leitura dirigida dos pontos quentes (no lugar do `/security-review`, que não está disponível neste agente)
 
 Lido e sem achado novo: verificação do JWT (`server/lib/auth.ts:139-147`: `aud=authenticated`, `iss` com
-`SUPABASE_URL`, lista explícita de algoritmos, `exp` obrigatório); ordem da pilha (`server/http/app.ts`: 13 rotas
-públicas, todas na allowlist do teste com justificativa; `case sensitive routing`); IP da borda no Worker
+`SUPABASE_URL`, lista explícita de algoritmos, `exp` obrigatório); ordem da pilha (`server/http/app.ts`: 12 rotas
+públicas: 11 na allowlist do teste com justificativa e o `/metrics`, que só existe no Node com `METRICS_ENABLED`; `case sensitive routing`); IP da borda no Worker
 (`server/http/ipDaBorda.ts`: apaga `X-Forwarded-For`/`X-Real-IP`/`Forwarded` do cliente e usa `CF-Connecting-IP`); chave de
 limitador por usuário ou por IP com `ipKeyGenerator` (agrupa IPv6) em `server/lib/rateLimitStore.ts:94-98`; correção da
 M1 presente na `main` (`src/core/flags.ts:183-189`: a instalação só casa com entrada `inst:<uuid>`); proxy BYOK com

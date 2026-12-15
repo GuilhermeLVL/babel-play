@@ -80,10 +80,27 @@ describe('regra por plano', () => {
 
 describe('regra por lista de ids', () => {
   it('quem está na lista (conta ou instalação) liga mesmo fora do plano e do percentual', () => {
-    const f = flag({ ids: ['conta-1', 'inst-9'], planos: ['premium'], percentual: 0 })
+    const f = flag({ ids: ['conta-1', 'inst:inst-9'], planos: ['premium'], percentual: 0 })
     expect(avaliarFlag(f, ctx({ userId: 'conta-1' }))).toBe(true)
     expect(avaliarFlag(f, ctx({ instalacao: 'inst-9' }))).toBe(true)
     expect(avaliarFlag(f, ctx({ userId: 'outra' }))).toBe(false)
+  })
+
+  // Auditoria de segurança de 14/12/2026 (M1): o `x-babel-instalacao` é escolhido pelo cliente; com o id de
+  // quem está na lista no cabeçalho, qualquer um ligava para si uma flag "só para o dono".
+  it('o id de uma conta mandado como instalação não liga a flag', () => {
+    const dono = '3f2b8c1e-9d4a-4e7b-8a6c-1d2e3f4a5b6c'
+    const f = flag({ ids: [dono], planos: ['premium'], percentual: 0 })
+    expect(avaliarFlag(f, ctx({ userId: dono, plano: 'free' }))).toBe(true)
+    expect(avaliarFlag(f, ctx({ instalacao: dono, plano: 'free' }))).toBe(false)
+    expect(avaliarFlag(f, ctx({ userId: 'outra', instalacao: dono, plano: 'free' }))).toBe(false)
+  })
+
+  it('entrada com prefixo de instalação não casa com id de conta', () => {
+    const f = flag({ ids: ['inst:abc'], percentual: 0 })
+    expect(avaliarFlag(f, ctx({ userId: 'inst:abc' }))).toBe(true) // a conta teria de ter esse id literal
+    expect(avaliarFlag(f, ctx({ userId: 'abc' }))).toBe(false)
+    expect(avaliarFlag(f, ctx({ instalacao: 'abc' }))).toBe(true)
   })
 })
 

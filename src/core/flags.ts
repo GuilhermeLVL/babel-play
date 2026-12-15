@@ -12,7 +12,7 @@
  *
  * SEMÂNTICA DAS REGRAS (todas opcionais; ausente = sem restrição):
  *   - `habilitada: false`   → desligada para todos, sem exceção (é o interruptor mestre);
- *   - `ids`                 → alvo INDIVIDUAL: quem está na lista (id da conta ou da instalação)
+ *   - `ids`                 → alvo INDIVIDUAL: quem está na lista (id da conta, ou `inst:<uuid>` da instalação)
  *                             recebe a flag ligada, independentemente das outras regras. Para
  *                             liberar SÓ para a lista, combine com `percentual: 0`;
  *   - `planos`              → o plano do contexto precisa estar na lista (`convidado` = sem conta);
@@ -168,6 +168,9 @@ export function compararVersoes(a: string, b: string): number {
 
 // ───────────────────────────── avaliação ─────────────────────────────
 
+/** Prefixo das entradas de `ids` que miram uma instalação (`inst:<uuid>`); sem ele, a entrada é id de conta. */
+export const MARCA_DA_INSTALACAO = 'inst:';
+
 /** A flag está ligada para este contexto? Pura. */
 export function avaliarFlag(
   def: Pick<DefinicaoDeFlag, 'chave' | 'habilitada' | 'regras'>,
@@ -177,9 +180,13 @@ export function avaliarFlag(
   const r = def.regras ?? {};
 
   // Alvo individual: vence as outras regras (e só elas — o interruptor mestre já foi conferido).
+  // A instalação só casa com entrada `inst:<uuid>`: o UUID vem de um cabeçalho que o cliente escolhe, e no
+  // mesmo espaço do id da conta bastava mandar o id de quem está na lista para herdar as flags dele
+  // (auditoria de segurança de 14/12/2026, M1).
   if (r.ids?.length) {
     const ids = new Set(r.ids);
-    if ((ctx.userId && ids.has(ctx.userId)) || (ctx.instalacao && ids.has(ctx.instalacao))) return true;
+    if (ctx.userId && ids.has(ctx.userId)) return true;
+    if (ctx.instalacao && ids.has(MARCA_DA_INSTALACAO + ctx.instalacao)) return true;
   }
 
   if (r.planos && !r.planos.includes(ctx.plano)) return false;

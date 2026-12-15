@@ -3,7 +3,7 @@ titulo: 'Inglês em reuniões de trabalho: como acompanhar e participar'
 descricao: 'Prepare-se para reuniões em inglês: frases úteis, como pedir repetição, como ensaiar sua fala e como estudar o vocabulário depois de cada reunião.'
 slug: 'ingles-em-reunioes-de-trabalho'
 publicado: '2026-10-25'
-revisado: false
+revisado: true
 palavrasChave:
   [
     'inglês em reuniões',
@@ -86,7 +86,7 @@ Algumas estratégias que ajudam em tempo real:
 
 - **Foque nas palavras-chave.** Em inglês, as palavras mais importantes são acentuadas. Se você pega _deadline_, _Friday_ e _budget_, já entende bastante.
 - **Anote números e datas.** Eles são fáceis de errar. Se ficou em dúvida, confirme: "So, the deadline is the twelfth, right?"
-- **Deixe passar o que você não entendeu.** Tentar decifrar uma palavra o faz perder as três frases seguintes. Anote e siga.
+- **Deixe passar o que você não entendeu.** Tentar decifrar uma palavra faz você perder as frases seguintes. Anote e siga.
 - **Use o chat da reunião.** Muitas pessoas escrevem links e resumos ali. Ler ajuda quando o ouvido falha, e escrever é uma forma mais calma de participar.
 
 ## Depois: onde o aprendizado realmente acontece
@@ -111,7 +111,7 @@ O Frasy, por exemplo, consegue capturar o som do computador e mostrar a transcri
 - **Semana 1:** decore cinco frases para pedir repetição e para pedir a palavra. Use pelo menos uma por reunião.
 - **Semana 2:** prepare e ensaie, antes de cada reunião, a sua parte em três frases. Depois da reunião, salve três expressões novas.
 
-Duas semanas assim já mudam a sensação de estar perdido. Não é mágica: é repetição de situações previsíveis.
+Duas semanas assim costumam diminuir a sensação de estar perdido. Não é mágica: é repetição de situações previsíveis.
 
 ## Resumindo
 

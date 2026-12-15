@@ -3,7 +3,7 @@ titulo: 'Phrasal verbs mais comuns em conversas, com exemplos'
 descricao: 'Aprenda os phrasal verbs que mais aparecem no inglês falado, com significados, exemplos traduzidos e um jeito prático de memorizá-los em contexto.'
 slug: 'phrasal-verbs-mais-comuns'
 publicado: '2026-10-25'
-revisado: false
+revisado: true
 palavrasChave:
   ['phrasal verbs', 'phrasal verbs mais comuns', 'verbos com preposição', 'inglês conversação']
 ---
@@ -48,7 +48,7 @@ Quando estiver em dúvida, copie a ordem que você ouviu na frase original. É p
 - **come up with**: ter uma ideia, inventar. "Can you come up with a better title?" (Você consegue pensar num título melhor?)
 - **get along (with)**: se dar bem. "I get along with my cousins." (Eu me dou bem com meus primos.)
 - **hang out**: passar tempo junto. "We hang out after class." (Passamos tempo juntos depois da aula.)
-- **catch up**: se atualizar. "Let's catch up this weekend." (Vamos nos atualizar neste fim de semana.)
+- **catch up**: se atualizar, colocar o papo em dia. "Let's catch up this weekend." (Vamos colocar o papo em dia neste fim de semana.)
 - **call off**: cancelar. "They called off the match because of rain." (Cancelaram a partida por causa da chuva.)
 
 ## Phrasal verbs de esforço, tempo e planos
@@ -62,7 +62,7 @@ Quando estiver em dúvida, copie a ordem que você ouviu na frase original. É p
 - **go on**: acontecer ou continuar. "What's going on?" (O que está acontecendo?)
 - **show up**: aparecer, comparecer. "He didn't show up." (Ele não apareceu.)
 - **sign up**: inscrever-se. "I signed up for the class." (Me inscrevi na aula.)
-- **break down**: quebrar (máquina, carro). "My bike broke down." (Minha bicicleta quebrou.)
+- **break down**: quebrar (máquina, carro). "The bus broke down on the way to school." (O ônibus quebrou no caminho para a escola.)
 
 ## Phrasal verbs que mudam de sentido
 

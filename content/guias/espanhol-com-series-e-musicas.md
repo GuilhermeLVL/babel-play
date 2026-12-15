@@ -3,7 +3,7 @@ titulo: 'Espanhol com séries e músicas: como estudar sem se confundir com o po
 descricao: 'Como usar séries e músicas para aprender espanhol sendo brasileiro: aproveite as semelhanças, evite as armadilhas e fixe frases com revisão.'
 slug: 'espanhol-com-series-e-musicas'
 publicado: '2026-10-25'
-revisado: false
+revisado: true
 palavrasChave:
   [
     'aprender espanhol',
@@ -65,18 +65,18 @@ Prefira estudar letras adequadas à sua idade e ao seu gosto. Há muito espanhol
 
 Estas são as armadilhas mais conhecidas. Repare como palavras parecidas têm significados diferentes:
 
-| Espanhol     | Parece com | Significa em português                                   |
-| ------------ | ---------- | -------------------------------------------------------- |
-| _embarazada_ | embaraçada | grávida                                                  |
-| _exquisito_  | esquisito  | delicioso, refinado                                      |
-| _oficina_    | oficina    | escritório (ou oficina mecânica, dependendo do contexto) |
-| _apellido_   | apelido    | sobrenome                                                |
-| _rato_       | rato       | momento, tempo curto                                     |
-| _largo_      | largo      | longo, comprido                                          |
-| _cena_       | cena       | jantar                                                   |
-| _vaso_       | vaso       | copo                                                     |
-| _polvo_      | polvo      | pó, poeira                                               |
-| _aceite_     | aceite     | óleo                                                     |
+| Espanhol     | Parece com | Significa em português                   |
+| ------------ | ---------- | ---------------------------------------- |
+| _embarazada_ | embaraçada | grávida                                  |
+| _exquisito_  | esquisito  | delicioso, refinado                      |
+| _oficina_    | oficina    | escritório (oficina mecânica é _taller_) |
+| _apellido_   | apelido    | sobrenome                                |
+| _rato_       | rato       | momento, tempo curto                     |
+| _largo_      | largo      | longo, comprido                          |
+| _cena_       | cena       | jantar                                   |
+| _vaso_       | vaso       | copo                                     |
+| _rojo_       | roxo       | vermelho                                 |
+| _aceite_     | aceite     | óleo                                     |
 
 Alguns exemplos em frases:
 
@@ -93,7 +93,7 @@ Quando uma palavra parecer "igual demais", desconfie e confira.
 - **O "r" no começo de palavra e o "rr"** são vibrantes fortes (_perro, rojo_). Quem não costuma vibrar o "r" precisa treinar.
 - **O "j" e o "g" antes de "e/i"** soam como um "h" áspero (_jugar, gente_).
 - **O "ll" e o "y"** variam por região. Em muitos lugares soam como um "i" consonantal; em outros, como um som chiado, parecido com "j" do francês ou "x" suave (comum na Argentina e no Uruguai).
-- **O "d" entre vogais** é suave (_nada_), diferente do "d" do português brasileiro quando seguido de "i".
+- **O "d" entre vogais** é suave, quase sem a língua bater nos dentes (_nada_). E antes de "i" ele não vira "dj" como no português de muitas regiões: _día_ não soa "djía".
 
 Falar junto com um trecho de série e gravar a própria voz é um bom jeito de perceber essas diferenças.
 

@@ -3,7 +3,7 @@ titulo: 'Como aprender inglês com séries sem perder a diversão'
 descricao: 'Um método simples para aprender inglês com séries: escolha, legendas, cenas curtas, frases salvas e revisão, sem transformar o lazer em obrigação.'
 slug: 'aprender-ingles-com-series'
 publicado: '2026-10-25'
-revisado: false
+revisado: true
 palavrasChave:
   [
     'aprender inglês com séries',
@@ -64,7 +64,7 @@ Por exemplo, em vez de anotar só _figure_, salve:
 
 > "I can't figure out how to open this." (Não consigo descobrir como abrir isso.)
 
-Assim você guarda a palavra, a preposição que a acompanha (_figure out_) e o jeito de usá-la. Anote também quem disse e em que situação. Essa pequena memória da cena ajuda a lembrar depois.
+Assim você guarda a palavra, a partícula que a acompanha (_figure out_ é um phrasal verb) e o jeito de usá-la. Anote também quem disse e em que situação. Essa pequena memória da cena ajuda a lembrar depois.
 
 Dica prática: salve poucas frases por episódio, entre cinco e dez. Mais do que isso vira uma pilha de tarefas, e você para.
 
@@ -93,13 +93,13 @@ O Frasy é um aplicativo que faz parte desse fluxo: no computador, ele captura o
 
 ## Erros comuns
 
-- **Querer entender 100%.** Entender de 60% a 80% da cena já é um bom ponto de estudo. O resto vem com o tempo.
+- **Querer entender 100%.** Entender a ideia geral e boa parte das falas já é um bom ponto de estudo. O resto vem com o tempo.
 - **Pular a revisão.** Sem ela, você reconhece as frases na hora e esquece depois.
 - **Trocar de série toda semana.** Ficar em uma série por algum tempo faz você ouvir os mesmos personagens e as mesmas expressões repetidas vezes, o que é ótimo para fixar.
 - **Estudar quando está cansado.** Séries são para relaxar. Se virou obrigação pesada, reduza o ritmo.
 
 ## Resumindo
 
-Escolha uma série acessível, use as legendas em etapas, trabalhe cenas curtas, salve frases inteiras e revise nos dias seguintes. Com 15 a 20 minutos de estudo por semana ao redor do lazer, você ouve o inglês real de um jeito que a sala de aula raramente oferece.
+Escolha uma série acessível, use as legendas em etapas, trabalhe cenas curtas, salve frases inteiras e revise nos dias seguintes. Com 15 a 20 minutos de estudo em alguns dias da semana, ao redor do lazer, você ouve o inglês real de um jeito que a sala de aula raramente oferece.
 
 Comece hoje: escolha uma cena de que você gostou e salve só três frases dela.

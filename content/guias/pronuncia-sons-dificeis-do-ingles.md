@@ -3,7 +3,7 @@ titulo: 'Pronúncia: os sons do inglês que mais travam o brasileiro'
 descricao: 'Os sons do inglês mais difíceis para brasileiros (th, vogais curtas, R, final de palavras, -ed) com pares de palavras e exercícios simples.'
 slug: 'pronuncia-sons-dificeis-do-ingles'
 publicado: '2026-10-25'
-revisado: false
+revisado: true
 palavrasChave:
   [
     'pronúncia do inglês',
@@ -48,7 +48,7 @@ O português tem menos vogais do que o inglês. Por isso alguns pares soam iguai
 | _live_ (morar)    | _leave_ (partir) |
 | _full_ (cheio)    | _fool_ (bobo)    |
 
-A vogal de _ship_ é curta e mais relaxada; a de _sheep_ é mais longa e tensa. Em _ship_, não diga um "i" de "sip" com a boca esticada; deixe a vogal solta e breve.
+A vogal de _ship_ é curta e mais relaxada; a de _sheep_ é mais longa e tensa. Em _ship_, não diga o "i" do português, com a boca esticada; deixe a vogal solta e breve.
 
 Outro par que confunde é _bad_ /bæd/ e _bed_ /bed/. Em _bad_ a boca fica mais aberta, parecida com um "é" muito aberto indo para um "a".
 
@@ -56,7 +56,7 @@ Outro par que confunde é _bad_ /bæd/ e _bed_ /bed/. Em _bad_ a boca fica mais 
 
 ## 3. O R americano
 
-No inglês americano, o _r_ é muito diferente do nosso. A língua não encosta em lugar nenhum: ela se recolhe para trás, e os lados tocam os dentes de cima.
+No inglês americano, o _r_ é muito diferente do nosso. A ponta da língua não toca o céu da boca: ela se curva ou se recolhe para trás, e as laterais encostam nos dentes de trás, em cima.
 
 Dois erros típicos:
 
@@ -81,21 +81,21 @@ Em inglês, a palavra pode terminar numa consoante, e ela deve ser dita sem a vo
 
 ## 6. O -ed do passado
 
-O sufixo _-ed_ tem três sons diferentes:
+O sufixo _-ed_ tem três sons diferentes (entre parênteses, grafias aproximadas, só para orientar):
 
-- **/t/**, depois de sons sem vibração: _walked_ (walkt), _helped_ (helpt), _watched_ (watcht).
-- **/d/**, depois de sons com vibração: _played_ (pleid), _called_ (kôld), _cleaned_ (klind).
+- **/t/**, depois de sons sem vibração (exceto o próprio _t_): _walked_ (walkt), _helped_ (helpt), _watched_ (watcht).
+- **/d/**, depois de sons com vibração (exceto o próprio _d_), incluindo vogais: _played_ (pleid), _called_ (kôld), _cleaned_ (klind).
 - **/ɪd/**, depois de _t_ ou _d_: _wanted_ (uón-tid), _needed_ (ní-did).
 
 O erro mais comum é falar sempre "ed" ou "eid", como em "walkêd". Em _walked_, o fim é só um _t_ curto.
 
 ## 7. O -s final
 
-Algo parecido acontece com o plural e a terceira pessoa. O _-s_ pode soar como /s/ (_cats, works_), /z/ (_dogs, plays_) ou /ɪz/ (_watches, boxes_). Preste atenção ao som da palavra anterior.
+Algo parecido acontece com o plural e a terceira pessoa. O _-s_ pode soar como /s/ (_cats, works_), /z/ (_dogs, plays_) ou /ɪz/ (_watches, boxes_). A regra é parecida com a do _-ed_: /s/ depois de sons sem vibração, /z/ depois de sons com vibração e /ɪz/ depois de sons sibilantes (s, z, sh, ch, j). Preste atenção ao som final da palavra.
 
 ## 8. O T e o D americano no meio da palavra
 
-No inglês americano, um _t_ entre vogais costuma soar como um _d_ suave, chamado "flap". Por isso _water_ soa quase como "uóder" e _better_ como "bêder". Se você ouve isso em séries e se pergunta por que o _t_ some, é por esse motivo.
+No inglês americano, um _t_ entre vogais costuma soar como um _d_ suave, chamado "flap". Por isso _water_ soa quase como "uóder" e _better_ como "bêder" (grafias aproximadas). Se você ouve isso em séries e se pergunta por que o _t_ some, é por esse motivo.
 
 Mas não se preocupe em copiar de início. Reconhecer ao ouvir já ajuda bastante na compreensão.
 
@@ -119,7 +119,7 @@ Imitar o ritmo de uma frase real, em vez de pronunciar cada palavra com a mesma 
 - **Sexta:** _-ed_, _-s_ e ritmo, em frases.
 - **Sempre:** grave uma frase por dia e compare com a original.
 
-O Frasy ajuda de uma maneira indireta: quando você guarda frases que ouviu em vídeos, pode ouvi-las e repeti-las várias vezes. Mas um bom dicionário com áudio e o gravador do celular já são suficientes.
+O Frasy ajuda de uma maneira indireta: ele transcreve o que você ouve em vídeos no computador e guarda as frases, então você tem o texto exato para voltar ao trecho e repeti-lo. Mas um bom dicionário com áudio e o gravador do celular já são suficientes.
 
 ## Erros comuns
 

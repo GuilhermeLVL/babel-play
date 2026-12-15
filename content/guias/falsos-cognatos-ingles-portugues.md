@@ -3,7 +3,7 @@ titulo: 'Falsos cognatos entre inglês e português: as armadilhas mais comuns'
 descricao: 'Lista comentada de falsos cognatos inglês–português (actually, pretend, library, parents e outros), com exemplos e dicas para não cair neles.'
 slug: 'falsos-cognatos-ingles-portugues'
 publicado: '2026-10-25'
-revisado: false
+revisado: true
 palavrasChave:
   ['falsos cognatos', 'false friends inglês', 'actually significa', 'armadilhas do inglês']
 ---
@@ -68,7 +68,7 @@ Duas dicas antes da lista:
 ### Realize
 
 **Significa:** perceber, dar-se conta.
-**Não significa:** realizar um sonho ou uma tarefa (que é _to achieve_ ou _to carry out_).
+**Não significa (no uso do dia a dia):** realizar uma tarefa ou um objetivo (que é _to achieve_ ou _to carry out_). A expressão _realize a dream_ existe, mas é mais formal.
 
 > "I realized I forgot my keys." (Percebi que esqueci minhas chaves.)
 > "She achieved her goal." (Ela realizou seu objetivo.)

@@ -1,6 +1,6 @@
 # Guias do Frasy: como revisar e publicar
 
-Esta pasta tem 13 rascunhos de guias em pt-BR. Todos nascem com `revisado: false`, e só o que tiver
+Esta pasta tem 21 guias (rascunhos e publicados) de guias em pt-BR. Todos nascem com `revisado: false`, e só o que tiver
 `revisado: true` entra no build e no `sitemap.xml` (ver `docs/specs/2026-10-25-site-publico-seo-e-anuncios.md`).
 Este arquivo (`LEIA-ME.md`) não é um guia e não é publicado.
 
@@ -84,3 +84,11 @@ palavrasChave: ["...", "..."]
 | `rotina-de-15-minutos-para-estudar-idiomas.md` | Hábito diário curto                             |
 | `pronuncia-sons-dificeis-do-ingles.md`         | TH, vogais, R, H, -ed                           |
 | `legendas-sem-virar-muleta.md`                 | Escada de legendas                              |
+| `erros-comuns-de-brasileiros-em-ingles.md`     | Erros típicos de quem fala português            |
+| `present-perfect-explicado.md`                 | Present perfect vs. simple past                 |
+| `preposicoes-in-on-at.md`                      | In, on e at para tempo e lugar                  |
+| `niveis-de-ingles-a1-a-c2.md`                  | Níveis do CEFR na prática                       |
+| `vocabulario-em-contexto.md`                   | Frases e colocações em vez de palavras          |
+| `aprender-ingles-com-musica.md`                | Música para ritmo e pronúncia                   |
+| `livros-em-ingles-para-iniciantes.md`          | Graded readers e leitura extensiva              |
+| `ingles-para-viagem.md`                        | Frases de viagem e preparação                   |

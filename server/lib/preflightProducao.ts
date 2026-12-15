@@ -160,6 +160,7 @@ export function conferirProducao(arquivo: NodeJS.ProcessEnv): Achado[] {
     ['VITE_SUPABASE_URL', 'o navegador não consegue fazer login e a CSP não libera o Supabase'],
     ['VITE_SUPABASE_ANON_KEY', 'o navegador não consegue fazer login'],
     ['VITE_TURNSTILE_SITE_KEY', 'o captcha do convidado fica desligado'],
+    ['TURNSTILE_SECRET_KEY', 'a verificação humana do anúncio premiado fica desligada (script imita o premiado)'],
   ] as const) {
     if (!preenchida(env, nome)) avisa(nome, `ausente: ${o_que}`)
     else ok(nome, 'presente')

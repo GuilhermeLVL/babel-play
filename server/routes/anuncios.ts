@@ -7,10 +7,13 @@
  * (`iniciar`, esperar 15 s, `concluir`, sem anúncio nenhum; revisão de segurança de 15/11/2026): as portas abaixo só
  * ENCARECEM a fraude (nonce de uso único com tempo mínimo e máximo, tetos por conta, por IP e por rede, nuvem só
  * para conta de 30 dias). A proteção de verdade é o SSV da rede: ANTES de ligar a flag `anuncios` com uma rede que
- * o ofereça, o `concluir` deve passar a exigir o callback assinado dela.
+ * o ofereça, o `concluir` deve passar a exigir o callback assinado dela. O Google Ad Manager NÃO oferece SSV na web
+ * (só em apps); por isso o `concluir` exige um token do Cloudflare Turnstile (ação `premiado`) quando o servidor tem
+ * `TURNSTILE_SECRET_KEY` (`server/lib/turnstile.ts`; auditoria de segurança de 14/12/2026) → 403 `verificacao_humana`
+ * ou 503 `verificacao_indisponivel`.
  *
  *   POST /premiado/iniciar  { espaco }      → { exibicaoId }   (32 hex aleatórios, linha pendente)
- *   POST /premiado/concluir { exibicaoId }  → { jaCreditado, espaco, recompensa }
+ *   POST /premiado/concluir { exibicaoId, turnstile? }  → { jaCreditado, espaco, recompensa }
  *
  * AS PORTAS, nas duas pontas e nesta ordem:
  *   1. FLAG `anuncios` desligada → 404 `anuncios_desligados` (a rota "não existe" para quem não vê anúncio).
@@ -94,12 +97,20 @@ import { ehAdultoDeclarado } from '../lib/idade'
 import { log } from '../lib/logger'
 import { reservarConclusaoNoIp } from '../lib/premiadoPorIp'
 import { responderErro } from '../lib/respostaDeErro'
+import { conferirTurnstile } from '../lib/turnstile'
 import { parseOr400 } from '../validation'
 
 export const anunciosRouter = Router()
 
+/** A ação do widget do Turnstile no premiado (o servidor confere: token de outra ação não vale). */
+export const ACAO_DO_TURNSTILE = 'premiado'
+
 const iniciarSchema = z.object({ espaco: z.string().refine(ehEspacoPremiado, 'espaço premiado desconhecido') })
-const concluirSchema = z.object({ exibicaoId: z.string().regex(/^[0-9a-f]{32}$/) })
+const concluirSchema = z.object({
+  exibicaoId: z.string().regex(/^[0-9a-f]{32}$/),
+  /* O token do Turnstile da ação `premiado` (obrigatório quando o servidor tem `TURNSTILE_SECRET_KEY`). */
+  turnstile: z.string().min(1).max(2048).optional(),
+})
 
 const MENSAGENS = {
   desligados: 'anúncios não estão disponíveis',
@@ -115,6 +126,8 @@ const MENSAGENS = {
   contaNova: 'as recompensas de anúncio começam depois dos primeiros dias da conta',
   tetoDoMes: 'a nuvem dos anúncios deste mês acabou; volta no mês que vem',
   tetoDoIp: 'os anúncios premiados desta rede acabaram por hoje; voltam amanhã',
+  verificacao: 'não conseguimos confirmar que é você; tente de novo',
+  verificacaoIndisponivel: 'a confirmação está indisponível agora; tente de novo em instantes',
 } as const
 
 /** O espaço que dá nuvem, e o teto dele por pessoa no dia. */
@@ -270,6 +283,20 @@ anunciosRouter.post('/premiado/concluir', async (req, res) => {
   if (!corpo) return
   try {
     if (!(await portasDoPremiado(req, res))) return
+    /* VERIFICAÇÃO HUMANA (Turnstile, ação `premiado`): na web não há SSV da rede, então o aperto de mão sozinho é
+       imitável por script. Com `TURNSTILE_SECRET_KEY` o token é obrigatório; sem ela, desligada (o preflight avisa).
+       Antes da vaga do IP, para o recusado não gastar teto. */
+    const humano = await conferirTurnstile(corpo.turnstile, { acao: ACAO_DO_TURNSTILE, ip: req.ip })
+    if (humano.tipo === 'recusado' || humano.tipo === 'indisponivel') {
+      log('warn', {
+        event: 'premiado_turnstile_recusado',
+        error: `${humano.tipo}:${humano.motivo}`,
+        requestId: req.requestId,
+      })
+      if (humano.tipo === 'recusado') responderErro(res, 403, MENSAGENS.verificacao, 'verificacao_humana')
+      else responderErro(res, 503, MENSAGENS.verificacaoIndisponivel, 'verificacao_indisponivel')
+      return
+    }
     const agora = Date.now()
     const bloqueados: ReadonlySet<string> = (await alivioLigado(req)) ? new Set() : new Set([ESPACO_DE_NUVEM])
     const minutosAtivos = await minutosLigado(req)

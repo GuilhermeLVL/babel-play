@@ -962,6 +962,13 @@ export const VARIAVEIS: readonly VariavelDeclarada[] = [
     paraQue:
       'em quantos saltos de proxy reverso confiar para resolver `req.ip` (`1`, `true`, `false`, `loopback` ou lista de sub-redes). OBRIGATÓRIA com NODE_ENV=production — o boot aborta sem ela (GAP-004); Cloudflare → Worker: 1; Cloudflare → Caddy/Nginx → Node: 2. Ausente fora de produção, o Express não confia em `X-Forwarded-For` — atrás de proxy isso faz TODA origem virar a mesma chave do limitador e da trava do ranking; ligada sem proxy à frente, o cliente escolhe a própria chave e o limitador deixa de existir',
   },
+  {
+    nome: 'TURNSTILE_SECRET_KEY',
+    exigencia: 'opcional',
+    criticidade: 'degrada-capacidade',
+    paraQue:
+      'chave SECRETA do Cloudflare Turnstile (secret do Worker): o `concluir` do anúncio premiado confere o token da ação `premiado` no siteverify. Sem ela a verificação humana fica desligada e um script imita o premiado (o Ad Manager não tem SSV na web)',
+  },
   /* As três `VITE_*` abaixo são de BUILD (o Vite as embute no bundle). O servidor as lê só para a
      CSP enxergar os mesmos hosts que o bundle chama; o `Dockerfile` as repete como `ENV` do runtime. */
   {

@@ -1,5 +1,6 @@
 /**
- * CLOUDFLARE TURNSTILE — o captcha do convidado com nuvem (Fase 7).
+ * CLOUDFLARE TURNSTILE — o captcha do convidado com nuvem (Fase 7) e a verificação humana do anúncio premiado
+ * (o servidor confere o token em `server/lib/turnstile.ts`).
  *
  * O Supabase recomenda captcha para o `signInAnonymously` (sem ele, qualquer script cria usuários
  * anônimos em laço e enche o banco de autenticação). O token vai em `options.captchaToken`, e o
@@ -50,8 +51,11 @@ function carregarScript(): Promise<ApiDoTurnstile | null> {
   return carga;
 }
 
-/** Um token do Turnstile, ou `null` (sem chave, script bloqueado, desafio recusado ou tempo esgotado). */
-export async function obterTokenDoTurnstile(): Promise<string | null> {
+/**
+ * Um token do Turnstile, ou `null` (sem chave, script bloqueado, desafio recusado ou tempo esgotado). `acao` vai no
+ * token e o servidor confere (o premiado usa `premiado`; o convidado não passa ação, e quem confere é o Supabase).
+ */
+export async function obterTokenDoTurnstile(acao?: string): Promise<string | null> {
   const sitekey = chaveDoTurnstile();
   if (!sitekey || typeof document === 'undefined') return null;
   const api = await carregarScript();
@@ -70,6 +74,7 @@ export async function obterTokenDoTurnstile(): Promise<string | null> {
       };
       id = api.render(alvo, {
         sitekey,
+        ...(acao ? { action: acao } : {}),
         appearance: 'interaction-only',
         callback: (token: string) => fim(token),
         'error-callback': () => fim(null),

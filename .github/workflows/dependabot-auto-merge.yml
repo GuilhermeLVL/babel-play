@@ -1,0 +1,82 @@
+name: Dependabot auto-merge
+
+# O que é seguro entra sozinho (item 6 da esteira, 15/12/2026). Este workflow NÃO aprova nada e NÃO
+# faz merge na hora: só liga o auto-merge (`gh pr merge --auto --merge`). Quem decide é a proteção
+# da `main`: o merge só acontece depois que todos os checks obrigatórios da CI passarem. PR vermelho
+# fica parado como antes.
+#
+# Liga quando TODAS as dependências do PR cabem na regra (um grupo inteiro, não só a primeira):
+#   - npm, dependência de desenvolvimento (direct:development): patch ou minor;
+#   - npm, produção (direct:production) ou transitiva (indirect): só patch;
+#   - github-actions: patch ou minor;
+#   - qualquer major, qualquer outro ecossistema (docker) ou tipo desconhecido: NUNCA.
+#
+# Segurança (docs do GitHub, "Automating Dependabot with GitHub Actions"): o padrão recomendado é
+# `pull_request` + `permissions` explícitas + checar o autor. Rodando por Dependabot, o GITHUB_TOKEN
+# nasce só-leitura e sem segredos; o bloco `permissions` do job sobe para o mínimo que o auto-merge
+# pede. Sem `pull_request_target` e sem checkout: nenhum código do PR é executado aqui.
+#
+# Efeito colateral conhecido: o merge feito pelo GITHUB_TOKEN não dispara workflows de `push` na
+# `main` (regra do GitHub contra laços). A CI já rodou no PR; a próxima mudança humana na `main`
+# roda o resto.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  auto-merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.repository == 'GuilhermeLVL/babel-play'
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Metadados do Dependabot
+        id: metadados
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ github.token }}
+
+      - name: Decidir se o update é seguro
+        id: regra
+        env:
+          DEPENDENCIAS: ${{ steps.metadados.outputs.updated-dependencies-json }}
+        run: |
+          set -euo pipefail
+          # Cada dependência vira "ok" ou "nao"; libera só se houver ao menos uma e todas forem "ok".
+          veredito=$(printf '%s' "${DEPENDENCIAS:-[]}" | jq -r '
+            def ok:
+              (.updateType // "") as $t
+              | (.packageEcosystem // "") as $e
+              | (.dependencyType // "") as $d
+              | if $t == "version-update:semver-major" then false
+                elif ($e == "github_actions" or $e == "github-actions") then
+                  ($t == "version-update:semver-patch" or $t == "version-update:semver-minor")
+                elif ($e == "npm_and_yarn" or $e == "npm") then
+                  if $d == "direct:development" then
+                    ($t == "version-update:semver-patch" or $t == "version-update:semver-minor")
+                  elif ($d == "direct:production" or $d == "indirect") then
+                    $t == "version-update:semver-patch"
+                  else false end
+                else false end;
+            if (type == "array" and length > 0 and all(.[]; ok)) then "sim" else "nao" end')
+          echo "liberar=$veredito" >> "$GITHUB_OUTPUT"
+          printf '%s' "${DEPENDENCIAS:-[]}" | jq -r '.[] | "\(.dependencyName) \(.prevVersion // "?") -> \(.newVersion // "?") [\(.dependencyType), \(.updateType)]"'
+          echo "auto-merge: $veredito"
+
+      - name: Ligar o auto-merge
+        if: steps.regra.outputs.liberar == 'sim'
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr merge --auto --merge "$PR_URL"

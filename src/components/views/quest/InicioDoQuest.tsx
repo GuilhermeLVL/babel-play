@@ -29,7 +29,7 @@ import {
 } from 'lucide-react';
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 
-import { FLAG_AVATAR_3D, FLAG_DIARIO, FLAG_NAVEGACAO_SIMPLES } from '../../../core/planos';
+import { FLAG_AVATAR_3D, FLAG_DIARIO } from '../../../core/planos';
 import { tetoAnonimoDa } from '../../../core/tetoAnonimo';
 import type { AppMetrics } from '../../../data/api';
 import { useVoltouAoInicio } from '../../../lib/anuncios/pausas';
@@ -44,6 +44,7 @@ import { tirarEsqueletoQuandoOInicioEstiverPronto } from '../../../lib/esqueleto
 import { useFlag } from '../../../lib/flags';
 import { proximaRecompensa } from '../../../lib/galeria/progressao';
 import { numero, t, tp } from '../../../lib/i18n';
+import { useNavegacaoSimples } from '../../../lib/navegacaoSimples';
 import { comNomeDoPlano, planoParaNome } from '../../../lib/planoDeEntrada';
 import { pedirTela } from '../../../lib/polimento/precarga';
 import type { AgeProfileType } from '../../../lib/profile';
@@ -222,7 +223,7 @@ export default function InicioDoQuest({
   const diarioLigado = useFlag(FLAG_DIARIO);
   /* "O Início é o menu": a grade de destinos toma o lugar dos caminhos, da linha do progresso, da de Livros, do selo e do
      convite dos planos (agora blocos da grade). O resto do Início (missões, sessões, avisos) continua embaixo. */
-  const menu = useFlag(FLAG_NAVEGACAO_SIMPLES);
+  const menu = useNavegacaoSimples();
   /* O Início de verdade pintou: o esqueleto do HTML (carga-rapida-no-celular) sai. */
   useEffect(() => tirarEsqueletoQuandoOInicioEstiverPronto(), []);
   const cartoes = ladrilhoDosCartoes(semConta ? 'sem-conta' : metrics);

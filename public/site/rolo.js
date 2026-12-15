@@ -4,7 +4,8 @@
  *  - Um plano-sequência só (`data-filme` no rolo); cada capítulo (`[data-capitulo]`) é um trecho dele
  *    (`data-de`/`data-ate`, em segundos) e a rolagem anda pelo filme sem corte. As capas (`[data-camada]`,
  *    um quadro de cada trecho) se revezam por distância até o filme pintar.
- *  - O filme é baixado inteiro (Blob) ao abrir a página: pular de quadro não depende do servidor aceitar
+ *  - O filme é baixado inteiro (Blob) logo depois da primeira tela (fim do `load` + ócio, ou o primeiro
+ *    gesto), e nunca com economia de dados ou rede 2G/3G (ficam as capas): pular de quadro não depende do servidor aceitar
  *    pedidos por partes (a produção responde 200 a `Range`, e o Safari não toca vídeo assim), e voltar a
  *    rolagem não baixa de novo.
  *  - Começa SEMPRE pelo de 720p (`data-filme-celular`, metade do tamanho): o filme aparece na metade do
@@ -33,6 +34,8 @@
   const con = navigator.connection;
   const economia = !!(con && (con.saveData || /2g/.test(con.effectiveType || '')));
   const celular = () => toque || pequena.matches || economia;
+  // Sem filme com economia de dados ou rede lenta (2G/3G): 9,8 MB não cabem; ficam as capas e o texto.
+  const semFilme = !!(con && (con.saveData || /(^|-)(2g|3g)$/.test(con.effectiveType || '')));
   const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const suave = (x) => {
     x = lim(x);
@@ -438,7 +441,7 @@
     });
     filme.alvo = t;
     noTopo = y < 2;
-    if (y < total + 1.5 * alturaTela) carregar(filme);
+    if (liberado && !semFilme && y < total + 1.5 * alturaTela) carregar(filme);
     if (filme.pronto && !filme.melhorando && vale1080()) melhorar(filme);
   }
 
@@ -536,6 +539,23 @@
   };
   addEventListener('pointerdown', primeiroGesto, { once: true, passive: true });
   addEventListener('touchstart', primeiroGesto, { once: true, passive: true });
+  // O filme só começa a baixar depois da primeira tela: com 4G lento, os 9,8 MB disputavam a banda com a
+  // capa (o LCP) e com as fontes (LCP de 9 s, auditoria de 14/12/2026). Libera quando a página terminou de
+  // carregar e o navegador ficou ocioso, ou antes, no primeiro gesto (rolar, tocar, teclar).
+  let liberado = false;
+  const liberar = () => {
+    if (liberado) return;
+    liberado = true;
+    sujo = true;
+  };
+  for (const ev of ['scroll', 'pointerdown', 'touchstart', 'keydown', 'wheel'])
+    addEventListener(ev, liberar, { once: true, passive: true });
+  const depoisDoLoad = () => {
+    const ocioso = window.requestIdleCallback || ((f) => setTimeout(f, 1));
+    setTimeout(() => ocioso(liberar, { timeout: 2000 }), 500);
+  };
+  if (document.readyState === 'complete') depoisDoLoad();
+  else addEventListener('load', depoisDoLoad, { once: true });
   medir();
   requestAnimationFrame(tique);
 

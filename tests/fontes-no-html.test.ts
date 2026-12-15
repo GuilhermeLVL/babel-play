@@ -80,3 +80,37 @@ describe('preload das fontes críticas', () => {
     expect(achados).toEqual(['assets/inter-latin-wght-normal-Dx4kXJAl.woff2'])
   })
 })
+
+/**
+ * RESERVA DE MÉTRICA (auditoria de 14/12/2026): com `font-display: swap` o primeiro desenho sai na fonte do
+ * sistema; sem um fallback com as medidas da Inter e da Archivo, o texto quebrava em outro ponto quando a fonte
+ * chegava e o /app inteiro pulava (CLS 0,9 na primeira visita).
+ */
+describe('fallbacks com a métrica das fontes de base', () => {
+  const base = readFileSync('src/styles/fontes/base.css', 'utf8')
+
+  it.each(['Inter Fallback', 'Archivo Fallback', 'IBM Plex Mono Fallback'])(
+    '%s existe, com size-adjust e alturas',
+    (nome) => {
+      const blocos = base.split('@font-face').filter((b) => b.includes(`font-family: '${nome}'`))
+      expect(blocos.length, nome).toBeGreaterThan(0)
+      for (const b of blocos) {
+        expect(b).toMatch(/src: local\(/)
+        expect(b).toMatch(/size-adjust: \d/)
+        expect(b).toMatch(/ascent-override: \d/)
+        expect(b).toMatch(/descent-override: \d/)
+      }
+    },
+  )
+
+  it('toda pilha que começa pela Inter ou pela Archivo traz o fallback logo depois', () => {
+    for (const arq of ['src/index.css', 'src/styles/temas-v2.css']) {
+      const css = readFileSync(arq, 'utf8')
+      for (const [, pilha] of css.matchAll(/--font-(?:display|body)-val:\s*([^;]+);/g)) {
+        const primeira = pilha.split(',')[0].trim().replace(/['"]/g, '')
+        if (primeira !== 'Inter' && primeira !== 'Archivo') continue
+        expect(pilha, `${arq}: ${pilha}`).toMatch(new RegExp(`['"]${primeira} Fallback['"]`))
+      }
+    }
+  })
+})

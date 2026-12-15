@@ -44,7 +44,7 @@ describe('deploy-staging-automatico.yml', () => {
 
   it('exige CI verde, evento push na main deste repositório e o interruptor ligado', () => {
     const cond = auto.jobs.conferir!.if!
-    expect(cond).toContain("vars.DEPLOY_STAGING_AUTOMATICO != '0'")
+    expect(cond).toContain("(vars.DEPLOY_STAGING_AUTOMATICO || '1') != '0'")
     expect(cond).toContain("github.event.workflow_run.conclusion == 'success'")
     expect(cond).toContain("github.event.workflow_run.event == 'push'")
     expect(cond).toContain("github.event.workflow_run.head_branch == 'main'")

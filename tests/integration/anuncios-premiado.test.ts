@@ -562,16 +562,26 @@ describe('só os espaços ativos (os que a interface monta)', () => {
 })
 
 describe('nuvem-30: teto do mês (10 por pessoa = 5 h)', () => {
-  beforeEach(() => ativarTodosOsEspacos())
+  /* O RELÓGIO NO MEIO DO MÊS. As concluídas "do mês" vão para o dia 1; com o relógio real, no próprio dia 1 (UTC)
+     elas eram também as DE HOJE e batiam nos tetos do dia (5 por pessoa, 2 de nuvem) — 429 onde o caso espera 200
+     (falhou na CI em 01/12/2026). Com "hoje" no dia 15, o dia 1 é sempre outro dia do mesmo mês. */
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true })
+    vi.setSystemTime(new Date('2026-11-15T12:00:00Z'))
+    ativarTodosOsEspacos()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
 
-  /** `n` nuvem-30 concluídas pela pessoa no dia `dia` deste mês. */
+  /** `n` nuvem-30 concluídas pela pessoa no dia `dia` deste mês (ao meio-dia UTC dele). */
   async function nuvensConcluidas(sub: string, n: number, dia: string): Promise<void> {
-    const agora = Date.now()
+    const em = Date.parse(`${dia}T12:00:00Z`)
     await client.execute({
       sql: `INSERT INTO anuncios_premiados (user_id, exibicao_id, espaco, dia, iniciado_em, concluido_em)
             SELECT ?, md5(? || g::text), 'nuvem-30', ?, ?, ?
             FROM generate_series(1, ?::int) AS g`,
-      args: [sub, `${sub}:${dia}:`, dia, agora, agora, n],
+      args: [sub, `${sub}:${dia}:`, dia, em, em, n],
     })
   }
   const primeiroDoMes = () => `${hoje().slice(0, 7)}-01`

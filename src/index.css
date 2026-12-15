@@ -80,7 +80,7 @@
   :root {
     /* Medidas do protótipo (src/styles/prototipo.css usa estes nomes). */
     --r-card: 16px; --r-btn: 12px; --bw-card: 2px;
-    --font-marca: "Silkscreen", "Archivo", sans-serif;
+    --font-marca: "Silkscreen", "Archivo", "Archivo Fallback", sans-serif;
     --z-part: 0; --z-dock: 20; --z-fab: 30; --z-pop: 40; --z-sheet: 50; --z-modal: 60; --z-toast: 70;
     --surface-sunken: color-mix(in srgb, var(--canvas) 90%, var(--ink));
     --border-strong: color-mix(in srgb, var(--border-subtle) 82%, var(--ink));
@@ -137,8 +137,8 @@
     --warn-contrast: #111111;  /* #C98A12 → 7.13:1 */
     --error-contrast: #ffffff; /* #C92A2A → 5.46:1 */
 
-    --font-display-val: "Archivo", sans-serif;
-    --font-body-val: "Inter", sans-serif;
+    --font-display-val: "Archivo", "Archivo Fallback", sans-serif;
+    --font-body-val: "Inter", "Inter Fallback", sans-serif;
     --font-mono-val: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
     --radius-card: 16px;
     --radius-btn: 12px;
@@ -214,8 +214,8 @@
     --warn-contrast: #111111;  /* #E3A43A */
     --error-contrast: #111111; /* #F0706A */
 
-    --font-display-val: "Archivo", sans-serif;
-    --font-body-val: "Inter", sans-serif;
+    --font-display-val: "Archivo", "Archivo Fallback", sans-serif;
+    --font-body-val: "Inter", "Inter Fallback", sans-serif;
     --font-mono-val: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
     --radius-card: 16px;
     --radius-btn: 12px;
@@ -264,8 +264,8 @@
     --warn-contrast: #111111;  /* #C98A12 → 7.13:1 */
     --error-contrast: #ffffff; /* #C92A2A → 5.46:1 */
 
-    --font-display-val: "Archivo", sans-serif;
-    --font-body-val: "Inter", sans-serif;
+    --font-display-val: "Archivo", "Archivo Fallback", sans-serif;
+    --font-body-val: "Inter", "Inter Fallback", sans-serif;
     --font-mono-val: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
     --radius-card: 16px;
     --radius-btn: 12px;
@@ -345,8 +345,8 @@
     --error-ink: color-mix(in srgb, var(--error) 65%, var(--ink));
     --good-contrast: #062d14; --warn-contrast: #3d2b05; --error-contrast: #ffffff;
     --radius-card: 16px; --radius-btn: 12px;
-    --font-display-val: 'Archivo', system-ui, sans-serif;
-    --font-body-val: 'Inter', system-ui, sans-serif;
+    --font-display-val: 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
+    --font-body-val: 'Inter', 'Inter Fallback', system-ui, sans-serif;
     --font-mono-val: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, monospace;
     --shadow-card-val: inset 0 1px 0 rgba(255,255,255,0.6), 0 2px 6px rgba(11,26,22,0.08);
     --shadow-btn-val: 0 1px 2px rgba(11,26,22,0.12);
@@ -436,8 +436,8 @@
     --warn-contrast: #111111;  /* #c2790b → 6.03:1 */
     --error-contrast: #ffffff; /* #dc2626 → 4.83:1 */
 
-    --font-display-val: "Inter", sans-serif;
-    --font-body-val: "Inter", sans-serif;
+    --font-display-val: "Inter", "Inter Fallback", sans-serif;
+    --font-body-val: "Inter", "Inter Fallback", sans-serif;
     --font-mono-val: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
     --radius-card: 12px;
     --radius-btn: 8px;
@@ -476,8 +476,8 @@
     --warn-contrast: #111111;  /* #f59e0b → 9.78:1 */
     --error-contrast: #111111; /* #ef4444 → 5.58:1 */
 
-    --font-display-val: "Inter", sans-serif;
-    --font-body-val: "Inter", sans-serif;
+    --font-display-val: "Inter", "Inter Fallback", sans-serif;
+    --font-body-val: "Inter", "Inter Fallback", sans-serif;
     --font-mono-val: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
     --radius-card: 12px;
     --radius-btn: 8px;
@@ -517,8 +517,8 @@
     --warn-contrast: #111111;  /* #f59e0b → 9.78:1 */
     --error-contrast: #111111; /* #ef4444 → 5.58:1 */
 
-    --font-display-val: "Geist", "Inter", sans-serif;
-    --font-body-val: "Geist", "Inter", sans-serif;
+    --font-display-val: "Geist", "Inter", "Inter Fallback", sans-serif;
+    --font-body-val: "Geist", "Inter", "Inter Fallback", sans-serif;
     --font-mono-val: "Geist Mono", monospace;
     --radius-card: 0px;
     --radius-btn: 0px;
@@ -559,8 +559,8 @@
     --warn-contrast: #111111;  /* #f5a623 → 10.36:1 */
     --error-contrast: #111111; /* #ff6b6b → 7.57:1 */
 
-    --font-display-val: "Geist", "Inter", sans-serif;
-    --font-body-val: "Geist", "Inter", sans-serif;
+    --font-display-val: "Geist", "Inter", "Inter Fallback", sans-serif;
+    --font-body-val: "Geist", "Inter", "Inter Fallback", sans-serif;
     --font-mono-val: "Geist Mono", monospace;
     --radius-card: 0px;
     --radius-btn: 0px;
@@ -603,8 +603,8 @@
     --warn-contrast: #2A2005;
     --error-contrast: #2A0810;
 
-    --font-display-val: "Archivo", sans-serif;
-    --font-body-val: "Inter", sans-serif;
+    --font-display-val: "Archivo", "Archivo Fallback", sans-serif;
+    --font-body-val: "Inter", "Inter Fallback", sans-serif;
     --font-mono-val: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
     --radius-card: 20px;
     --radius-btn: 14px;
@@ -644,8 +644,8 @@
     --warn-contrast: #111111;  /* #dbbc7f → 11.51:1 */
     --error-contrast: #111111; /* #e67e80 → 7.66:1 */
 
-    --font-display-val: "Inter", sans-serif;
-    --font-body-val: "Inter", sans-serif;
+    --font-display-val: "Inter", "Inter Fallback", sans-serif;
+    --font-body-val: "Inter", "Inter Fallback", sans-serif;
     --font-mono-val: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
     --radius-card: 24px;
     --radius-btn: 16px;
@@ -683,8 +683,8 @@
     --warn-contrast: #111111;  /* #dbbc7f → 11.51:1 */
     --error-contrast: #111111; /* #e67e80 → 7.66:1 */
 
-    --font-display-val: "Inter", sans-serif;
-    --font-body-val: "Inter", sans-serif;
+    --font-display-val: "Inter", "Inter Fallback", sans-serif;
+    --font-body-val: "Inter", "Inter Fallback", sans-serif;
     --font-mono-val: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
     --radius-card: 24px;
     --radius-btn: 16px;
@@ -807,8 +807,8 @@
     --warn-contrast: #111111;  /* #C98A12 → 7.13:1 */
     --error-contrast: #ffffff; /* #C92A2A → 5.46:1 */
 
-    --font-display-val: "Archivo", sans-serif;
-    --font-body-val: "Inter", sans-serif;
+    --font-display-val: "Archivo", "Archivo Fallback", sans-serif;
+    --font-body-val: "Inter", "Inter Fallback", sans-serif;
     --font-mono-val: "IBM Plex Mono", "IBM Plex Mono Fallback", monospace;
     /* Os cantos de Personalizar → Editar o tema (`applyCustomColors`); sem escolha, os de sempre. */
     --radius-card: var(--custom-r-card, 16px);
@@ -1497,7 +1497,7 @@ body.animations-off .hover\:-translate-y-1:hover {
    continua em Inter/Archivo: a marca é tempero, não prato. */
 /* Marca escolhida pelo dono (2026-08-27, opcao 9B): pixel. Silkscreen e a fonte do wordmark;
    Baloo 2 segue disponivel para celebracoes dos jogos. */
-.font-marca { font-family: 'Silkscreen', 'Baloo 2', 'Archivo', system-ui, sans-serif; }
+.font-marca { font-family: 'Silkscreen', 'Baloo 2', 'Archivo', 'Archivo Fallback', system-ui, sans-serif; }
 
 /* ─────────────── TELA SOBRE — blobs flutuantes e anel do avatar ───────────────
    Movimento LENTO (18–26 s por volta) e desfocado: presença, não distração. As guardas globais
@@ -1581,8 +1581,8 @@ body.animations-off .hover\:-translate-y-1:hover {
    A reserva também encolheu: a pilha citava 'Bebas Neue', que não está no `@import` e não é fonte
    de sistema em lugar nenhum — um nome inerte na pilha. Impact está no Windows e no macOS. */
 [data-fonte="display"] {
-  --font-display-val: 'Archivo', 'Impact', sans-serif;
-  --font-body-val: 'Inter', sans-serif;
+  --font-display-val: 'Archivo', 'Archivo Fallback', 'Impact', sans-serif;
+  --font-body-val: 'Inter', 'Inter Fallback', sans-serif;
 }
 [data-fonte="display"] .font-display, [data-fonte="display"] .font-marca {
   font-weight: 900;

@@ -215,7 +215,7 @@ describe('a Água: paleta do protótipo e cena própria', () => {
     expect(doApp.claro['--fundo-animado']).toBe(
       'linear-gradient(180deg, var(--ag-alto) 0%, var(--ag-meio) 42%, var(--ag-fundo) 100%)',
     )
-    expect(doApp.claro['--font-display-val']).toBe('"archivo", sans-serif')
+    expect(doApp.claro['--font-display-val']).toBe('"archivo", "archivo fallback", sans-serif')
     /* o mesmo degradê que o protótipo pinta no <main> */
     expect(cssAgua).toContain(
       "html[data-theme='agua'] main { background: linear-gradient(180deg, var(--ag-alto) 0%, var(--ag-meio) 42%, var(--ag-fundo) 100%); }",

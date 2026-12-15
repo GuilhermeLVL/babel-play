@@ -121,6 +121,40 @@ test.describe('home do site público', () => {
     await caberNoTopo(page, page.viewportSize()!.height)
   })
 
+  // Auditoria de 14/12/2026: o MP4 de 9,8 MB começava a baixar antes da capa (o LCP) e das fontes.
+  test('o filme só começa a baixar depois do load da página', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop-1280', 'o filme é o mesmo nas três telas')
+    const ordem: string[] = []
+    page.on('load', () => ordem.push('load'))
+    page.on('request', (r) => {
+      if (/\/filme(-m)?\.mp4$/.test(r.url())) ordem.push('mp4')
+    })
+    await abrirHome(page)
+    await expect.poll(() => ordem.includes('mp4'), { timeout: 30_000 }).toBe(true)
+    expect(ordem.indexOf('load')).toBeGreaterThanOrEqual(0)
+    expect(ordem.indexOf('load')).toBeLessThan(ordem.indexOf('mp4'))
+  })
+
+  test('com economia de dados, o filme não é baixado e ficam as capas', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop-1280', 'o filme é o mesmo nas três telas')
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'connection', {
+        configurable: true,
+        value: { saveData: true, effectiveType: '4g', downlink: 10, addEventListener() {} },
+      })
+    })
+    let pedidos = 0
+    page.on('request', (r) => {
+      if (/\/filme(-m)?\.mp4$/.test(r.url())) pedidos++
+    })
+    await abrirHome(page)
+    await page.waitForLoadState('load')
+    await page.mouse.wheel(0, 1200)
+    await page.waitForTimeout(3_000)
+    expect(pedidos).toBe(0)
+    await expect(page.locator('[data-camada]').first()).toBeVisible()
+  })
+
   test('celular: a rolagem é a nativa do toque (sem Lenis nem roda normalizada)', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile-375', 'tela de celular')
     await page.route('**/*.mp4', (r) => r.abort())

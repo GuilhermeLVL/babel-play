@@ -15,6 +15,51 @@
   line-gap-override: 0%;
 }
 
+/* Reserva de métrica para a Inter (corpo) e a Archivo (títulos), pelo mesmo motivo: com `swap`, o primeiro
+   desenho sai na Arial e, quando a fonte chega, o texto quebrava em outro ponto e a tela inteira pulava
+   (CLS 0,9 no /app na primeira visita, auditoria de 14/12/2026). Os números deixam a Arial com a largura e
+   as alturas da fonte de verdade; foram medidos com fontkit num texto em português, por faixa de peso
+   (Arial nos pesos até 500, Arial Bold de 600 a 900). Sem Arial (Android), cai no `sans-serif`, como antes. */
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 100 500;
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 106%;
+  ascent-override: 91.4%;
+  descent-override: 22.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 103.5%;
+  ascent-override: 93.6%;
+  descent-override: 23.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Archivo Fallback';
+  font-weight: 100 500;
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 99.2%;
+  ascent-override: 88.5%;
+  descent-override: 21.2%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Archivo Fallback';
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 104%;
+  ascent-override: 84.4%;
+  descent-override: 20.2%;
+  line-gap-override: 0%;
+}
+
 @font-face {
   font-family: 'Inter';
   font-style: normal;

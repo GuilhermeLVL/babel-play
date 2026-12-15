@@ -582,7 +582,7 @@
     --epic: #8A3F9A;
     --epic-soft: #EBDDF0;
     --epic-ink: #7A3489;
-    --font-display-val: "Archivo", sans-serif;
+    --font-display-val: "Archivo", "Archivo Fallback", sans-serif;
     --anel: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
     --radius-card: 24px;
     --radius-btn: 20px;

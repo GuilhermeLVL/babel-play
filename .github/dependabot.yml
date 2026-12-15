@@ -1,45 +1,76 @@
-# Dependabot — Fase 5 do lançamento ampliou para a imagem Docker.
+# Dependabot — atualizações AGRUPADAS e semanais (item 6 da esteira, 15/12/2026).
 #
-# npm: produção e desenvolvimento em PRs separados (um bump de devDependency não pode segurar uma
-# correção de segurança de runtime). github-actions: as actions são fixadas por SHA, e é o
-# Dependabot que as atualiza (o comentário ao lado do SHA diz a versão). docker: as imagens-base do
-# Dockerfile (node:22-slim) do self-host.
+# Antes: grupos sem corte por tipo de versão, horário aleatório e ignores que deixavam passar as
+# versões que quebram (pglite 0.5.16, transformers 4.3.1, onnxruntime-web 1.30, TypeScript 5.9).
+# Resultado: 7 PRs parados, vários vermelhos para sempre. Agora:
+#   - toda segunda 06:00 (America/Sao_Paulo), um PR por grupo: npm produção, npm dev e
+#     github-actions, cada um só com patch+minor. MAJOR nunca entra em grupo: vem num PR próprio,
+#     e o auto-merge (.github/workflows/dependabot-auto-merge.yml) nunca o liga;
+#   - limite baixo de PRs abertos por ecossistema;
+#   - os pacotes que quebram ficam no `ignore` com o motivo e o que precisa mudar para liberar.
 #
 # COOLDOWN (auditoria de segurança 2026-09-26, Semgrep `dependabot-missing-cooldown`): uma versão
 # precisa ter 7 dias de publicada antes de virar PR. É a janela em que um pacote sequestrado costuma
-# ser denunciado e retirado (A03:2025, cadeia de suprimentos). Atualização DE SEGURANÇA não espera:
-# o cooldown do Dependabot só vale para as atualizações de versão.
+# ser denunciado e retirado (A03:2025, cadeia de suprimentos).
+#
+# ATUALIZAÇÕES DE SEGURANÇA (docs do GitHub, "Dependabot options reference", conferido 15/12/2026):
+#   - `cooldown` não vale para elas ("only available for version updates, not security updates");
+#   - `open-pull-requests-limit` não vale para elas (limite fixo e separado de 10 PRs);
+#   - os `groups` abaixo não têm `applies-to`, então valem só para versão (o padrão é
+#     `version-updates`); a correção de segurança continua vindo num PR próprio, sem esperar a segunda;
+#   - os ALERTAS (aba Security) não dependem deste arquivo e continuam aparecendo para tudo.
+#   - `ignore`: a doc não diz que poupa as correções de segurança, e o dependabot-core aplica as
+#     condições de `ignore` também a elas. Ou seja: para os pacotes ignorados abaixo, um alerta continua aparecendo, mas o PR
+#     automático de correção pode não vir. Tratar à mão (é o mesmo pacote que pede migração própria).
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Sao_Paulo
     cooldown:
       default-days: 7
-    open-pull-requests-limit: 5
+    # Conta os PRs de versão (grupos + majors avulsos); os de segurança têm limite próprio.
+    open-pull-requests-limit: 3
     groups:
-      dev:
-        dependency-type: development
       producao:
         dependency-type: production
         update-types: [minor, patch]
-    # Seguradas de propósito (20/11/2026); cada uma volta numa migração própria. Sem isto, os
-    # grupos reabrem toda semana trazendo-as junto e o PR inteiro fica impossível de mergear.
+      dev:
+        dependency-type: development
+        update-types: [minor, patch]
     ignore:
-      # Runtime de IA: o ort-wasm-simd-threaded.jsep.wasm da 1.31 tem 28,2 MiB (Worker aceita 25 MiB).
-      - dependency-name: onnxruntime-web
-        versions: ['>=1.31.0']
+      # PGlite acima de 0.5.10: o close() da 0.5.16 espera a transação aberta terminar e
+      # tests/worker/ciclo-do-cliente.test.ts estoura os 20 s (PR #251). Para liberar: o ciclo do
+      # cliente no Worker (server/db, worker.ts) precisa encerrar/abortar a transação antes do
+      # close(), o teste passar com a versão nova, e então trocar este limite.
+      - dependency-name: '@electric-sql/pglite'
+        versions: ['>=0.5.11']
+      # Runtime de IA: transformers, onnxruntime-web e o VAD andam JUNTOS. O transformers fixa um
+      # onnxruntime-web exato (hoje 1.26.0-dev…); o package.json fixa o MESMO no topo e no
+      # `overrides` do @ricky0123/vad-web. Subir um só (PR #251: transformers 4.3.1 + ort 1.30.0)
+      # aninha um segundo onnxruntime-web no lockfile e reprova tests/ort-uma-copia.test.ts. Além
+      # disso o ort-wasm-simd-threaded.jsep.wasm da 1.31 tem 28,2 MiB (o Worker aceita 25 MiB).
+      # Para liberar: migração própria que sobe os três, alinha o `overrides`, roda
+      # tests/ort-uma-copia.test.ts e `npm run worker:build` (tamanho).
       - dependency-name: '@huggingface/transformers'
-        versions: ['>=4.3.2']
+        versions: ['>=4.2.1']
+      - dependency-name: onnxruntime-web
       - dependency-name: '@ricky0123/vad-web'
         versions: ['>=0.0.31']
-      # pglite 0.5.17: close() trava com transação aberta (tests/worker/ciclo-do-cliente.test.ts).
-      - dependency-name: '@electric-sql/pglite'
-        versions: ['>=0.5.17']
-      # Majors de ferramentas e do servidor: migração própria.
+      # TypeScript 5.9: o lib.dom novo exige views sobre ArrayBuffer (BlobPart/BodyInit) e o
+      # typecheck dá 17 erros (PR #252, job `estatico`; reproduzido só com typescript@5.9.3).
+      # Para liberar: ajustar os Uint8Array/Float32Array<ArrayBufferLike> que o `npm run
+      # typecheck` aponta com a 5.9 e trocar este limite. O major (6.x) também fica de fora aqui.
       - dependency-name: typescript
-        update-types: [version-update:semver-major]
+        versions: ['>=5.9.0']
+      # Prettier 3.9+: segurado desde 20/11/2026; sobe num PR próprio (reformata o repositório).
+      - dependency-name: prettier
+        versions: ['>=3.9.0']
+      # Majors de ferramentas e do servidor: migração própria, não PR do robô.
       - dependency-name: vite
         update-types: [version-update:semver-major]
       - dependency-name: vitest
@@ -62,22 +93,32 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: '@types/express'
         update-types: [version-update:semver-major]
-      - dependency-name: prettier
-        versions: ['>=3.9.0']
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Sao_Paulo
     cooldown:
       default-days: 7
+    open-pull-requests-limit: 2
     groups:
       # init e analyze do CodeQL precisam da MESMA versão (o analyze recusa a config de outra
-      # versão do init): sobem juntos num PR só.
+      # versão do init): sobem juntos num PR só, inclusive no major. Vem antes do grupo geral
+      # porque a dependência entra no PRIMEIRO grupo que casar.
       codeql:
         patterns: ['github/codeql-action*']
+      actions:
+        patterns: ['*']
+        update-types: [minor, patch]
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Sao_Paulo
     cooldown:
       default-days: 7
+    open-pull-requests-limit: 1

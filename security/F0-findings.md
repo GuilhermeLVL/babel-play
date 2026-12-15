@@ -1,6 +1,6 @@
 # F0 — Reconhecimento e inventário: achados
 
-Data: 15/12/2026. Código: `origin/main` = `c0873e6b`. Staging: `https://frasy-staging.guigui-cruzeiro.workers.dev`, versão
+Data: 15/12/2026. Código: `origin/main` = `52a1bb41`. Staging: `https://frasy-staging.guigui-cruzeiro.workers.dev`, versão
 `0.1.0+76b528e` (atrás da `main`: sem #258, #259, #260, #261). Produção: só um GET de cabeçalhos da home.
 
 Método: só leitura de código, ferramentas locais (Docker/OrbStack) e GETs passivos no staging. Nada foi atacado, nada
@@ -217,7 +217,7 @@ schema, teto de `max_tokens` no servidor e `redirect: 'manual'` (`server/ai/prox
   "adulto" (premiado, créditos, placar)?
 - H5. Sessão sem revogação no servidor (`server/lib/auth.ts:139`, só `jwtVerify`): token roubado vale até o `exp`
   mesmo depois do logout. Medir a validade configurada no Supabase.
-- H6. O `ASAAS_WEBHOOK_TOKEN` do staging é diferente do da produção? (`server/routes/billing.ts:1320`; não verificável
+- H6. O `ASAAS_WEBHOOK_TOKEN` do staging é diferente do da produção? (`server/routes/billing.ts:1325`; não verificável
   sem painel).
 
 **F2 — injeção e uploads**

@@ -1,0 +1,1722 @@
+{
+ "version": "1.188.0",
+ "configs": [
+  "p/owasp-top-ten",
+  "p/secrets",
+  "p/typescript",
+  "p/nodejsscan",
+  "p/javascript"
+ ],
+ "scanned": 5951,
+ "errors": 85,
+ "results": [
+  {
+   "check_id": "yaml.github-actions.security.run-shell-injection.run-shell-injection",
+   "severity": "ERROR",
+   "path": ".github/workflows/publicar-modelos.yml",
+   "line": 55,
+   "message": "Using variable interpolation `${{...}}` with `github` context data in a `run:` step could allow an attacker to inject their own code into the runner. This would allow them to steal secrets and code. `github` context data can have arbitrary user input and should be treated as untrusted. Instead, use "
+  },
+  {
+   "check_id": "yaml.github-actions.security.run-shell-injection.run-shell-injection",
+   "severity": "ERROR",
+   "path": ".github/workflows/publicar-supertonic.yml",
+   "line": 51,
+   "message": "Using variable interpolation `${{...}}` with `github` context data in a `run:` step could allow an attacker to inject their own code into the runner. This would allow them to steal secrets and code. `github` context data can have arbitrary user input and should be treated as untrusted. Instead, use "
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "docs/auditoria/eval/desempenho-2026-10/scripts/aplicado/lib.mjs",
+   "line": 152,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "docs/auditoria/eval/desempenho-2026-10/scripts/aplicado/lib.mjs",
+   "line": 153,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "docs/auditoria/eval/desempenho-2026-10/scripts/lib.mjs",
+   "line": 140,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "docs/auditoria/eval/desempenho-2026-10/scripts/lib.mjs",
+   "line": 141,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "docs/auditoria/eval/desempenho-2026-10/scripts/parado.mjs",
+   "line": 25,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "docs/auditoria/eval/desempenho-2026-10/scripts/parado.mjs",
+   "line": 26,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "docs/auditoria/eval/desempenho-2026-10/scripts/parado.mjs",
+   "line": 37,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "docs/auditoria/eval/desempenho-2026-10/scripts/parado.mjs",
+   "line": 38,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "docs/auditoria/eval/desempenho-2026-10/scripts/servidor.mjs",
+   "line": 57,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack",
+   "severity": "WARNING",
+   "path": "scripts/baixar-modelos-bergamot.mjs",
+   "line": 89,
+   "message": "String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks. A timing attack allows the attacker to learn potentially sensitive information by, for example, measuring how long it takes for the application to respond to a request.  More info: https://nodejs.org/en/learn/getti"
+  },
+  {
+   "check_id": "python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args",
+   "severity": "ERROR",
+   "path": "scripts/eval-fala/baixar-bancada.py",
+   "line": 215,
+   "message": "Detected subprocess function 'run' with user controlled data. A malicious actor could leverage this to perform command injection. You may consider using 'shlex.quote()'."
+  },
+  {
+   "check_id": "python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args",
+   "severity": "ERROR",
+   "path": "scripts/eval-fala/baixar-bancada.py",
+   "line": 216,
+   "message": "Detected subprocess function 'run' with user controlled data. A malicious actor could leverage this to perform command injection. You may consider using 'shlex.quote()'."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack",
+   "severity": "WARNING",
+   "path": "scripts/eval-fala/bancada/bergamot.mjs",
+   "line": 135,
+   "message": "String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks. A timing attack allows the attacker to learn potentially sensitive information by, for example, measuring how long it takes for the application to respond to a request.  More info: https://nodejs.org/en/learn/getti"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.generic.error_disclosure.generic_error_disclosure",
+   "severity": "WARNING",
+   "path": "scripts/eval-fala/bancada/navegador/rodar.mjs",
+   "line": 424,
+   "message": "Error messages with stack traces may expose sensitive information about the application."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack",
+   "severity": "WARNING",
+   "path": "scripts/eval-fala/bancada/parakeet.mjs",
+   "line": 65,
+   "message": "String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks. A timing attack allows the attacker to learn potentially sensitive information by, for example, measuring how long it takes for the application to respond to a request.  More info: https://nodejs.org/en/learn/getti"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack",
+   "severity": "WARNING",
+   "path": "scripts/eval-fala/teste-cego-ptbr/nucleo.mjs",
+   "line": 378,
+   "message": "String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks. A timing attack allows the attacker to learn potentially sensitive information by, for example, measuring how long it takes for the application to respond to a request.  More info: https://nodejs.org/en/learn/getti"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/eval-ia/ajustar-nivel.mjs",
+   "line": 111,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/eval-ia/concordancia.mjs",
+   "line": 58,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/eval-voz/comum.mjs",
+   "line": 46,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.generic.hardcoded_secrets.node_username",
+   "severity": "WARNING",
+   "path": "scripts/livros/_rede.mjs",
+   "line": 17,
+   "message": "A hardcoded username in plain text is identified. Store it properly in an environment variable."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/livros/_rede.mjs",
+   "line": 92,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.generic.error_disclosure.generic_error_disclosure",
+   "severity": "WARNING",
+   "path": "scripts/livros/curar-gutenberg.mjs",
+   "line": 117,
+   "message": "Error messages with stack traces may expose sensitive information about the application."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/perf/_supabase-usuario.mjs",
+   "line": 38,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/perf/app-no-worker-local.mjs",
+   "line": 164,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/perf/consultas/analisar.mjs",
+   "line": 153,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/perf/consultas/analisar.mjs",
+   "line": 153,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "scripts/perf/consultas/coletor.cjs",
+   "line": 81,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "scripts/perf/escala/carga-servidor.mjs",
+   "line": 313,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/perf/latencia-legenda/cenario-da-bancada.mjs",
+   "line": 12,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_injection.regex_injection_dos",
+   "severity": "ERROR",
+   "path": "scripts/perf/orcamento-bundle.mjs",
+   "line": 46,
+   "message": "User controlled data in RegExp() can make the application vulnerable to layer 7 DoS. If user input is used to create a regular expression without validation, it can be exploited to create a complex regular expression that takes an excessive amount of time to evaluate. This can lead to a Denial of Se"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.eval.eval_node.eval_nodejs",
+   "severity": "ERROR",
+   "path": "scripts/perf/suite/provedor-falso.mjs",
+   "line": 52,
+   "message": "User controlled data in eval() or similar functions may result in Server Side Injection or Remote Code Injection"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/perf/telas/_medidas.mjs",
+   "line": 58,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/polimento/_banco.mjs",
+   "line": 11,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/release.mjs",
+   "line": 52,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/trilha/filtrar.mjs",
+   "line": 41,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/trilha/lexemes.mjs",
+   "line": 238,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_injection.regex_injection_dos",
+   "severity": "ERROR",
+   "path": "scripts/vite/precomprimir.ts",
+   "line": 41,
+   "message": "User controlled data in RegExp() can make the application vulnerable to layer 7 DoS. If user input is used to create a regular expression without validation, it can be exploited to create a complex regular expression that takes an excessive amount of time to evaluate. This can lead to a Denial of Se"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/worker/fumaca.mjs",
+   "line": 692,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "scripts/worker/fumaca.mjs",
+   "line": 807,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "server/ai/glossario.ts",
+   "line": 88,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.eval.eval_node.eval_nodejs",
+   "severity": "ERROR",
+   "path": "server/ai/llmClient.ts",
+   "line": 351,
+   "message": "User controlled data in eval() or similar functions may result in Server Side Injection or Remote Code Injection"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "server/ai/moderacao/moderarSaidaDoTutor.ts",
+   "line": 133,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "server/ai/telemetriaDeIa.ts",
+   "line": 237,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "server/ai/telemetriaDeIa.ts",
+   "line": 259,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "server/crypto.ts",
+   "line": 89,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.good.good_helmet_checks.helmet_header_check_csp",
+   "severity": "INFO",
+   "path": "server/http/app.ts",
+   "line": 278,
+   "message": "Content Security Policy header is present. More Information: https://helmetjs.github.io/docs/csp/"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.generic.hardcoded_secrets.node_secret",
+   "severity": "ERROR",
+   "path": "server/lib/armazenamento.ts",
+   "line": 218,
+   "message": "A hardcoded secret is identified. Store it properly in an environment variable."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.generic.hardcoded_secrets.node_secret",
+   "severity": "ERROR",
+   "path": "server/lib/armazenamento.ts",
+   "line": 218,
+   "message": "A hardcoded secret is identified. Store it properly in an environment variable."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "server/lib/armazenamento.ts",
+   "line": 347,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "server/lib/auth.ts",
+   "line": 210,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "server/lib/convidado.ts",
+   "line": 411,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "server/lib/flags.ts",
+   "line": 196,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "server/lib/flags.ts",
+   "line": 197,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "server/lib/flags.ts",
+   "line": 354,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.generic.hardcoded_secrets.node_secret",
+   "severity": "ERROR",
+   "path": "server/lib/preflightProducao.ts",
+   "line": 136,
+   "message": "A hardcoded secret is identified. Store it properly in an environment variable."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.generic.hardcoded_secrets.node_secret",
+   "severity": "ERROR",
+   "path": "server/lib/preflightProducao.ts",
+   "line": 138,
+   "message": "A hardcoded secret is identified. Store it properly in an environment variable."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.generic.hardcoded_secrets.node_api_key",
+   "severity": "ERROR",
+   "path": "server/lib/preflightProducao.ts",
+   "line": 182,
+   "message": "A hardcoded API Key is identified. Store it properly in an environment variable."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.generic.hardcoded_secrets.node_api_key",
+   "severity": "ERROR",
+   "path": "server/lib/preflightProducao.ts",
+   "line": 184,
+   "message": "A hardcoded API Key is identified. Store it properly in an environment variable."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.generic.hardcoded_secrets.node_api_key",
+   "severity": "ERROR",
+   "path": "server/lib/preflightProducao.ts",
+   "line": 219,
+   "message": "A hardcoded API Key is identified. Store it properly in an environment variable."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.generic.hardcoded_secrets.node_api_key",
+   "severity": "ERROR",
+   "path": "server/lib/preflightProducao.ts",
+   "line": 224,
+   "message": "A hardcoded API Key is identified. Store it properly in an environment variable."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.generic.hardcoded_secrets.node_api_key",
+   "severity": "ERROR",
+   "path": "server/lib/preflightProducao.ts",
+   "line": 280,
+   "message": "A hardcoded API Key is identified. Store it properly in an environment variable."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.generic.hardcoded_secrets.node_api_key",
+   "severity": "ERROR",
+   "path": "server/lib/preflightProducao.ts",
+   "line": 320,
+   "message": "A hardcoded API Key is identified. Store it properly in an environment variable."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "server/lib/premiadoPorIp.ts",
+   "line": 84,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "server/routes/admin.ts",
+   "line": 53,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_sha1",
+   "severity": "WARNING",
+   "path": "server/routes/flags.ts",
+   "line": 49,
+   "message": "SHA1 is a a weak hash which is known to have collision. Use a strong hashing function."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "server/routes/metrics.ts",
+   "line": 360,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "server/routes/sessions.ts",
+   "line": 535,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/components/ChatTranscript.tsx",
+   "line": 301,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/components/RecompensaDesbloqueada.tsx",
+   "line": 75,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/components/RecompensaDesbloqueada.tsx",
+   "line": 77,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/components/RecompensaDesbloqueada.tsx",
+   "line": 78,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/components/RecompensaDesbloqueada.tsx",
+   "line": 79,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/components/minigames/CacaPalavrasDoPrototipo.tsx",
+   "line": 48,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/components/minigames/DueloDoPrototipo.tsx",
+   "line": 41,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/components/minigames/MemoriaDoPrototipo.tsx",
+   "line": 46,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/components/minigames/culturais/BaoDoPrototipo.tsx",
+   "line": 46,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/components/minigames/culturais/KarutaDoPrototipo.tsx",
+   "line": 38,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/components/minigames/culturais/KofferDoPrototipo.tsx",
+   "line": 52,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/components/minigames/culturais/KofferDoPrototipo.tsx",
+   "line": 327,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/components/minigames/culturais/RaliDoPrototipo.tsx",
+   "line": 194,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/components/minigames/culturais/TabuDoPrototipo.tsx",
+   "line": 50,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/components/minigames/culturais/VitendawiliDoPrototipo.tsx",
+   "line": 55,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/components/views/captura/assistente/TextoComMarcas.tsx",
+   "line": 55,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/components/views/diario/Diario.tsx",
+   "line": 87,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/anki/mapeador.ts",
+   "line": 76,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/anki/mapeador.ts",
+   "line": 148,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/assistente/palavrasAcimaDoNivel.ts",
+   "line": 116,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/assistente/palavrasAcimaDoNivel.ts",
+   "line": 116,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/assistente/telaDoAssistente.ts",
+   "line": 180,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/avatar/aparencia.ts",
+   "line": 25,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/avatar/aparencia.ts",
+   "line": 26,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/avatar/aparencia.ts",
+   "line": 27,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/avatar/aparencia.ts",
+   "line": 28,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/avatar/boca.ts",
+   "line": 140,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/avatar/boca.ts",
+   "line": 141,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/avatar/boca.ts",
+   "line": 142,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/avatar/elenco/texto.ts",
+   "line": 26,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/avatar/receitaArquivo.ts",
+   "line": 68,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/avatar/sinais/validar.ts",
+   "line": 81,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/fala/correcaoDeNomes.ts",
+   "line": 84,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/fala/correcaoDeNomes.ts",
+   "line": 85,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/learning/cloze.ts",
+   "line": 49,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack",
+   "severity": "WARNING",
+   "path": "src/core/learning/pistaDeJogo.ts",
+   "line": 53,
+   "message": "String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks. A timing attack allows the attacker to learn potentially sensitive information by, for example, measuring how long it takes for the application to respond to a request.  More info: https://nodejs.org/en/learn/getti"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/learning/quality.ts",
+   "line": 1104,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/learning/quality.ts",
+   "line": 1104,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/core/learning/trilha.ts",
+   "line": 107,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/leitura/ajusteDeSelecao.ts",
+   "line": 52,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/leitura/ajusteDeSelecao.ts",
+   "line": 53,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/leitura/ajusteDeSelecao.ts",
+   "line": 66,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/leitura/ajusteDeSelecao.ts",
+   "line": 67,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/leitura/audiolivro.ts",
+   "line": 191,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/leitura/audiolivro.ts",
+   "line": 195,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/leitura/narracao.ts",
+   "line": 34,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/leitura/textoDaLeitura.ts",
+   "line": 43,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/livros/backup.ts",
+   "line": 69,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/core/minigames/bingo.ts",
+   "line": 47,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/core/minigames/escuta.ts",
+   "line": 67,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/core/minigames/itemSource.ts",
+   "line": 72,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/core/minigames/rodada.ts",
+   "line": 501,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/core/minigames/shiritori.ts",
+   "line": 47,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/core/minigames/termo.ts",
+   "line": 477,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/core/minigames/termo.ts",
+   "line": 694,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/moderacao/legendaSegura.ts",
+   "line": 152,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/moderacao/legendaSegura.ts",
+   "line": 201,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/moderacao/legendaSegura.ts",
+   "line": 214,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.generic.hardcoded_secrets.node_password",
+   "severity": "ERROR",
+   "path": "src/core/reembolso.ts",
+   "line": 254,
+   "message": "A hardcoded password in plain text is identified. Store it properly in an environment variable."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/core/selecao/revisao.ts",
+   "line": 48,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/texto/palavrasVistas.ts",
+   "line": 41,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/voz/kitten/en.ts",
+   "line": 207,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/voz/kitten/es.ts",
+   "line": 131,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/voz/kitten/es.ts",
+   "line": 131,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/core/voz/kitten/pt.ts",
+   "line": 210,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/data/efemero/nucleo.ts",
+   "line": 30,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/data/efemero/rotas/economia.ts",
+   "line": 148,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/data/efemero/servidor.ts",
+   "line": 111,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/gateway/adapters/bergamotLocal.ts",
+   "line": 244,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_injection.regex_injection_dos",
+   "severity": "ERROR",
+   "path": "src/gateway/adapters/bergamotWorker.ts",
+   "line": 212,
+   "message": "User controlled data in RegExp() can make the application vulnerable to layer 7 DoS. If user input is used to create a regular expression without validation, it can be exploited to create a complex regular expression that takes an excessive amount of time to evaluate. This can lead to a Denial of Se"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack",
+   "severity": "WARNING",
+   "path": "src/gateway/adapters/bergamotWorker.ts",
+   "line": 245,
+   "message": "String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks. A timing attack allows the attacker to learn potentially sensitive information by, for example, measuring how long it takes for the application to respond to a request.  More info: https://nodejs.org/en/learn/getti"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/gateway/adapters/groqWhisper.ts",
+   "line": 49,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/gateway/adapters/mymemory.ts",
+   "line": 74,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/gateway/adapters/opusMtLocal.ts",
+   "line": 266,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/gateway/adapters/parakeetLocal.ts",
+   "line": 221,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/gateway/adapters/parakeetLocal.ts",
+   "line": 246,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack",
+   "severity": "WARNING",
+   "path": "src/gateway/adapters/parakeetTdt.ts",
+   "line": 127,
+   "message": "String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks. A timing attack allows the attacker to learn potentially sensitive information by, for example, measuring how long it takes for the application to respond to a request.  More info: https://nodejs.org/en/learn/getti"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_injection.regex_injection_dos",
+   "severity": "ERROR",
+   "path": "src/gateway/adapters/parakeetWorker.ts",
+   "line": 192,
+   "message": "User controlled data in RegExp() can make the application vulnerable to layer 7 DoS. If user input is used to create a regular expression without validation, it can be exploited to create a complex regular expression that takes an excessive amount of time to evaluate. This can lead to a Denial of Se"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack",
+   "severity": "WARNING",
+   "path": "src/gateway/adapters/parakeetWorker.ts",
+   "line": 219,
+   "message": "String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks. A timing attack allows the attacker to learn potentially sensitive information by, for example, measuring how long it takes for the application to respond to a request.  More info: https://nodejs.org/en/learn/getti"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.timing_attack_node.node_timing_attack",
+   "severity": "WARNING",
+   "path": "src/gateway/adapters/pesosNoAparelho.ts",
+   "line": 99,
+   "message": "String comparisons using '===', '!==', '!=' and '==' is vulnerable to timing attacks. A timing attack allows the attacker to learn potentially sensitive information by, for example, measuring how long it takes for the application to respond to a request.  More info: https://nodejs.org/en/learn/getti"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/gateway/adapters/supertonicLocal.worker.ts",
+   "line": 82,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/gateway/adapters/supertonicLocal.worker.ts",
+   "line": 83,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/gateway/adapters/whisperLocal.ts",
+   "line": 616,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/gateway/alucinacao.ts",
+   "line": 92,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/gateway/alucinacao.ts",
+   "line": 92,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/gateway/alucinacao.ts",
+   "line": 156,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/gateway/sttRouter.ts",
+   "line": 320,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/gateway/sttRouter.ts",
+   "line": 606,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/T.tsx",
+   "line": 80,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/anki/lerBaralho.ts",
+   "line": 18,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/authPorta.ts",
+   "line": 106,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/authPorta.ts",
+   "line": 106,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/captura/ajudaDoMicrofone.ts",
+   "line": 20,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/captura/ajudaDoMicrofone.ts",
+   "line": 21,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/captura/ajudaDoMicrofone.ts",
+   "line": 23,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/captura/fontesDeAudio.ts",
+   "line": 747,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/captura/salvarSessao.ts",
+   "line": 158,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/captura/segmentosDaWebSpeech.ts",
+   "line": 67,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/captura/sentinelaDoModelo.ts",
+   "line": 31,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.generic.hardcoded_secrets.node_username",
+   "severity": "WARNING",
+   "path": "src/lib/captura/tiposDaFala.ts",
+   "line": 149,
+   "message": "A hardcoded username in plain text is identified. Store it properly in an environment variable."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/captura/trechosTocaveis.ts",
+   "line": 71,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/comemoracao/index.ts",
+   "line": 273,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/comemoracao/index.ts",
+   "line": 274,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/convidado.ts",
+   "line": 38,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/dispositivo/sonda.ts",
+   "line": 172,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/dispositivo/sonda.ts",
+   "line": 172,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/estudo/promptDoParceiro.ts",
+   "line": 210,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/estudo/promptDoParceiro.ts",
+   "line": 211,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/exportacao/modeloDoRelatorio.ts",
+   "line": 242,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/flags.ts",
+   "line": 54,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/galeria/perfis.ts",
+   "line": 257,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/ichat/contencao.ts",
+   "line": 57,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/ichat/contencao.ts",
+   "line": 57,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/ichat/conversas.ts",
+   "line": 75,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/ichat/pedido.ts",
+   "line": 136,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/ichat/pedido.ts",
+   "line": 136,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/ichat/pedido.ts",
+   "line": 136,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/imagens/criterios.ts",
+   "line": 84,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/import/filaDeImportacao.ts",
+   "line": 151,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/juice.ts",
+   "line": 211,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/juice.ts",
+   "line": 212,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/leitor/audiolivro/manifesto.ts",
+   "line": 62,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/leitor/audiolivro/reprodutor.ts",
+   "line": 73,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/leitor/selecao.ts",
+   "line": 312,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/livros/meusLivros.ts",
+   "line": 187,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/motorDeParticulas.ts",
+   "line": 248,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/motorDeParticulas.ts",
+   "line": 257,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/motorDeParticulas.ts",
+   "line": 258,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/motorDeParticulas.ts",
+   "line": 263,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/motorDeParticulas.ts",
+   "line": 264,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/motorDeParticulas.ts",
+   "line": 311,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/motorDeParticulas.ts",
+   "line": 351,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/motorDeParticulas.ts",
+   "line": 353,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/notificacoes.ts",
+   "line": 172,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/aguaCena.ts",
+   "line": 160,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/aguaCena.ts",
+   "line": 161,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/aguaCena.ts",
+   "line": 162,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/aguaCena.ts",
+   "line": 162,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/aguaCena.ts",
+   "line": 163,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/aguaCena.ts",
+   "line": 164,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/aguaCena.ts",
+   "line": 165,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/aguaCena.ts",
+   "line": 172,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/aguaCena.ts",
+   "line": 194,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/aguaCena.ts",
+   "line": 448,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/aguaCena.ts",
+   "line": 448,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/captura.ts",
+   "line": 256,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/captura.ts",
+   "line": 257,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/captura.ts",
+   "line": 264,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/personalizar.ts",
+   "line": 211,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/personalizar.ts",
+   "line": 212,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/personalizar.ts",
+   "line": 213,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/personalizar.ts",
+   "line": 214,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/personalizar.ts",
+   "line": 216,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/personalizar.ts",
+   "line": 218,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/personalizar.ts",
+   "line": 219,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/planos.ts",
+   "line": 118,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/planos.ts",
+   "line": 119,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/planos.ts",
+   "line": 120,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/planos.ts",
+   "line": 121,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/planos.ts",
+   "line": 123,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/planos.ts",
+   "line": 127,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/planos.ts",
+   "line": 128,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/sentidos.ts",
+   "line": 123,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/sentidos.ts",
+   "line": 161,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/polimento/sentidos.ts",
+   "line": 216,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/relatorioDeErros.ts",
+   "line": 92,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.crypto.crypto_node.node_insecure_random_generator",
+   "severity": "WARNING",
+   "path": "src/lib/sessaoDeCaptura.ts",
+   "line": 18,
+   "message": "crypto.pseudoRandomBytes()/Math.random() is a cryptographically weak random number generator."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/traducao/memoriaAproximada.ts",
+   "line": 323,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/traducao/prepararFala.ts",
+   "line": 127,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/traducaoDePalavra.ts",
+   "line": 69,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.eval.eval_node.eval_nodejs",
+   "severity": "ERROR",
+   "path": "src/lib/voz/filaDeFala.ts",
+   "line": 206,
+   "message": "User controlled data in eval() or similar functions may result in Server Side Injection or Remote Code Injection"
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/voz/vozKitten.ts",
+   "line": 71,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/voz/vozKitten.ts",
+   "line": 71,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/voz/vozNoAparelho.ts",
+   "line": 73,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  },
+  {
+   "check_id": "ajinabraham.njsscan.dos.regex_dos.regex_dos",
+   "severity": "WARNING",
+   "path": "src/lib/voz/vozNoAparelho.ts",
+   "line": 73,
+   "message": "Ensure that the regex used to compare with user supplied input is safe from regular expression denial of service."
+  }
+ ]
+}

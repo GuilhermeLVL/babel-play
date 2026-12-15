@@ -58,3 +58,8 @@ src/styles/polimento/agua.css
 src/lib/carteira.ts
 scripts/build-estatica.mjs
 server/ai/nucleo/assistenteAoVivo.ts
+
+# Auditoria de segurança: evidência bruta de ferramenta (fica byte a byte como saiu) e o inventário GERADO
+# por `node security/scripts/inventario-de-rotas.mjs`.
+security/evidence
+security/attack-surface.md

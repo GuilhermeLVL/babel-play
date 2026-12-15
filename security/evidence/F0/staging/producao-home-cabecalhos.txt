@@ -1,0 +1,3 @@
+HTTP/2 200 
+strict-transport-security: max-age=31536000; includeSubDomains
+content-security-policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://challenges.cloudflare.com; worker-src 'self'

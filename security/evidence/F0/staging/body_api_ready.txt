@@ -1,0 +1,1 @@
+{"status":"pronto","db":"up","migracoes":"desconhecida","boot":"ok","armazenamento":"ok","at":1797364042784}

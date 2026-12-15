@@ -1,0 +1,33 @@
+HTTP/2 200 
+date: Tue, 15 Dec 2026 19:47:24 GMT
+content-type: application/json; charset=utf-8
+cf-placement: remote-GRU
+cache-control: private, max-age=30
+etag: W/"FFs4ZVxzzz_2YFBjJzE24C"
+strict-transport-security: max-age=31536000; includeSubDomains
+vary: Authorization, x-babel-instalacao, x-babel-idioma, x-babel-versao
+content-security-policy: default-src 'self';base-uri 'self';font-src 'self' data: blob:;form-action 'self';frame-ancestors 'self';img-src 'self' https: data: blob:;object-src 'none';script-src 'self' 'wasm-unsafe-eval' blob:;script-src-attr 'none';style-src 'self' 'unsafe-inline';upgrade-insecure-requests;worker-src 'self' blob:;connect-src 'self' blob: data: https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net https://*.wiktionary.org https://api.openverse.org https://api.mymemory.translated.net https://standardebooks.org https://*.wikisource.org https://raw.githubusercontent.com https://ws-export.wmcloud.org http://127.0.0.1:8765 https://bqfjvcfjkyeehizydqfw.supabase.co;media-src 'self' blob: data:;frame-src 'self' blob:
+cross-origin-embedder-policy: credentialless
+cross-origin-opener-policy: same-origin
+cross-origin-resource-policy: same-origin
+document-isolation-policy: isolate-and-credentialless
+origin-agent-cluster: ?1
+ratelimit-limit: 60
+ratelimit-policy: 60;w=60
+ratelimit-remaining: 59
+ratelimit-reset: 36
+referrer-policy: no-referrer
+x-content-type-options: nosniff
+x-dns-prefetch-control: off
+x-download-options: noopen
+x-frame-options: SAMEORIGIN
+x-permitted-cross-domain-policies: none
+x-xss-protection: 0
+x-babel-versao: 0.1.0+76b528e
+x-request-id: 6c2d41da-a966-4b09-869c-aee6f3bf9f35
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=oFTIx6bKl1uBmH%2Fo2XptjwKDVr4JONWTPy0aALHgg85w%2BjSkroaHeBlXPTJwZ3GPPGf3Fs%2B3AAq1Lx8q5nSWE55uFQA1eNITXCNHN9vO4WbYzJ2HtEl5eguygFFNq8y4qX8lfpuWUTBfJ41cczJ2jn6IbH1XFhzMgjqTKDNqdEEQTgHDuNN80w%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a6a7f5b869db5446-CFC
+alt-svc: h3=":443"; ma=86400
+

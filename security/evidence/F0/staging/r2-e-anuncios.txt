@@ -1,0 +1,6 @@
+https://pub-e3b1825500e2432d831539425d18ec1a.r2.dev/                             404 text/html 27150B | <!doctype html><html lang="en">  <head>    <meta charset="UTF-8" />    <meta name="viewport" con
+https://pub-ac5ab3f5ce314d7e8895219738b45c5c.r2.dev/                             404 text/html 27150B | <!doctype html><html lang="en">  <head>    <meta charset="UTF-8" />    <meta name="viewport" con
+https://pub-e3b1825500e2432d831539425d18ec1a.r2.dev/?list-type=2                 404 text/html 27150B | <!doctype html><html lang="en">  <head>    <meta charset="UTF-8" />    <meta name="viewport" con
+https://pub-ac5ab3f5ce314d7e8895219738b45c5c.r2.dev/?list-type=2                 404 text/html 27150B | <!doctype html><html lang="en">  <head>    <meta charset="UTF-8" />    <meta name="viewport" con
+https://frasy-anuncios-staging.guigui-cruzeiro.workers.dev/                      404  0B | 
+https://frasy-anuncios-staging.guigui-cruzeiro.workers.dev/espaco.html           200 text/html 1174B | <!doctype html><!--  A PÁGINA DE ANÚNCIOS DO FRASY (rulings R32 e R35). Mora no Worker PRÓPRIO 

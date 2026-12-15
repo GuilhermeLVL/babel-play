@@ -1,0 +1,41 @@
+/assets/index-B__YlBDa.js              200 text/javascript 354074B | const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/PaginaDoInterpr
+/assets/index-B__YlBDa.js.map          404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/sw.js                                 200 text/javascript 9021B | /* Frasy: service worker mínimo (scripts/vite/serviceWorker.ts). Gerado no buil
+/sw.js.map                             404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/manifest.webmanifest                  404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/_headers                              404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/.env                                  404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/.env.production                       404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/.git/config                           404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/.git/HEAD                             404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/package.json                          404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/wrangler.jsonc                        404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/docs                                  404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/openapi.json                          404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/swagger.json                          404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/api/docs                              401 application/json; charset=utf-8 28B | {"error":"não autenticado"}
+/api/openapi.json                      401 application/json; charset=utf-8 28B | {"error":"não autenticado"}
+/graphql                               404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/api/graphql                           401 application/json; charset=utf-8 28B | {"error":"não autenticado"}
+/admin                                 302  0B | 
+/app/admin                             200 text/html 10987B | <!doctype html><html lang="pt-BR">  <head>    <meta charset="UTF-8" />    <m
+/metrics                               404 application/json; charset=utf-8 54B | {"error":"rota inexistente","code":"rota_inexistente"}
+/api/metrics                           401 application/json; charset=utf-8 28B | {"error":"não autenticado"}
+/api/admin/flags                       401 application/json; charset=utf-8 28B | {"error":"não autenticado"}
+/api/admin/usuarios                    401 application/json; charset=utf-8 28B | {"error":"não autenticado"}
+/server.js                             404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/dist-server/server.js                 404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/robots.txt                            200 text/plain; charset=utf-8 26B | User-agent: *Disallow: /
+/sitemap.xml                           200 application/xml 3643B | <?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/sc
+/ads.txt                               404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/security.txt                          404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/.well-known/security.txt              404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/api                                   404 application/json; charset=utf-8 54B | {"error":"rota inexistente","code":"rota_inexistente"}
+/API/health                            404 application/json; charset=utf-8 54B | {"error":"rota inexistente","code":"rota_inexistente"}
+/api/health/                           200 application/json; charset=utf-8 100B | {"status":"ok","db":"up","banco":"postgres","boot":"ok","versao":"0.1.0+76b528e"
+/api/audio/loopback/support            401 application/json; charset=utf-8 28B | {"error":"não autenticado"}
+/anuncios/espaco.html                  404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/espaco.html                           404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/catalogo/fichas/                      404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi
+/i18n/en.json                          200 application/json 620086B | {  ", {nome}": ", {nome}",  ", é a mesma rodada.": ", it is the same round.",
+/source-map.json                       404 text/html 27358B | <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="vi

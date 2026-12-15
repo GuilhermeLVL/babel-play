@@ -1,0 +1,1 @@
+{"cadastro":true,"checkout":true,"anual":false}

@@ -1,0 +1,17 @@
+### GET /api/health Origin: https://evil.example
+HTTP/2 200 
+### OPTIONS /api/health (preflight)
+HTTP/2 401 
+### GET /api/flags Origin: https://evil.example
+HTTP/2 200 
+vary: Authorization, x-babel-instalacao, x-babel-idioma, x-babel-versao
+### OPTIONS /api/flags (preflight)
+HTTP/2 401 
+### GET /api/me Origin: https://evil.example
+HTTP/2 401 
+### OPTIONS /api/me (preflight)
+HTTP/2 401 
+### GET /api/vocab Origin: https://evil.example
+HTTP/2 401 
+### OPTIONS /api/vocab (preflight)
+HTTP/2 401 

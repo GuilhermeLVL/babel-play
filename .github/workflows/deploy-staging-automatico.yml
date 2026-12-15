@@ -35,8 +35,10 @@ jobs:
   # O SHA ainda é o topo da `main`? Se outro commit entrou depois, a CI dele publica o dele; este não volta o
   # staging para trás (a CI de um commit mais velho pode terminar depois da de um mais novo).
   conferir:
+    # `|| '1'`: variável inexistente vem vazia/nula e, comparada com '0', dava FALSO — o automático ficava
+    # sempre pulado (15/12/2026). Sem a variável, ligado; só `0` desliga.
     if: >-
-      ${{ vars.DEPLOY_STAGING_AUTOMATICO != '0'
+      ${{ (vars.DEPLOY_STAGING_AUTOMATICO || '1') != '0'
       && github.event.workflow_run.conclusion == 'success'
       && github.event.workflow_run.event == 'push'
       && github.event.workflow_run.head_branch == 'main'

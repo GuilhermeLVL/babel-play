@@ -223,6 +223,29 @@ html:not([data-dispositivo='quest']) .ns-painel.ns-painel.q-vivo[role='dialog'] 
 }
 .ns-painel .q-vivo-opcao .q-fim {
   margin-left: auto;
+  align-self: flex-start;
+  padding-top: 4px;
+  white-space: nowrap;
+}
+/* O painel é uma coluna flex com altura máxima: sem isto, as linhas ENCOLHEM até 48 px e o texto de duas ou três linhas
+   vaza por cima da linha de baixo (bug visto no sino, 15/12/2026). Elas ficam do tamanho do conteúdo e o painel rola. */
+.ns-painel.q-vivo > * {
+  flex-shrink: 0;
+}
+/* Aviso enxuto: título em até duas linhas, detalhe em uma (o resto vira reticências). */
+.ns-painel .q-vivo-texto :is(b, small) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.ns-painel .q-vivo-texto small {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+.ns-painel .q-vivo-opcao:has(.q-vivo-texto) {
+  padding-block: 8px;
 }
 .ns-painel .q-vivo-opcao.lida {
   opacity: 0.75;

@@ -629,7 +629,7 @@ export default function TrilhoDoQuest({
       type="button"
       className="q-item q-mais-botao"
       aria-haspopup="dialog"
-      aria-label={novos > 0 ? t('Mais') + ', ' + t('{n} não lidas', { n: novos }) : t('Mais')}
+      aria-label={novos > 0 ? t('Mais') + ', ' + tp(novos, '{n} não lida', '{n} não lidas') : t('Mais')}
       data-dica={t('Mais')}
       aria-expanded={maisAberto}
       aria-current={foraDoTrilho && !(lateral && activeView === 'settings') ? 'page' : undefined}

@@ -347,7 +347,8 @@ Ao apontar o Worker para um banco que já serviu um servidor Node, apague a linh
 e uma linha antiga deixaria o `/api/health` em `degraded`.
 
 `.github/workflows/deploy-worker.yml` (manual: Actions → deploy-worker → Run workflow; inputs `ambiente`
-`staging|production` e `ref` opcional) publica por **versões** do Cloudflare, com fumaça e rollback:
+`staging|production` e `ref` opcional; o staging também sai sozinho, ver "Staging automático" abaixo) publica por
+**versões** do Cloudflare, com fumaça e rollback:
 
 1. confere os secrets/vars do Environment (reprova dizendo o NOME que falta) e se o Worker já existe
    (`wrangler deployments list`; não existindo, este run vira o primeiro deploy, acima);
@@ -366,6 +367,28 @@ e uma linha antiga deixaria o `/api/health` em `degraded`.
 **Quem pode publicar qual ref.** O input `ref` é livre; o portão é o Environment: configure a política de
 ramos de deploy (só `main`/tags de release) e revisores obrigatórios no `production`. O workflow publica o SHA
 efetivamente baixado (`git rev-parse HEAD`), e é ele que vai em `GIT_SHA` e na fumaça.
+
+**Staging automático.** `.github/workflows/deploy-staging-automatico.yml`: quando a CI (`ci.yml`) de um `push` na
+`main` termina **verde**, o staging recebe aquele SHA sozinho, pelo mesmo job acima (`workflow_call`), com a mesma
+fumaça (a final confere `/api/health` → `versao` = `0.1.0+<sha7>`, com tentativas) e o mesmo rollback. Ninguém
+precisa mais rodar `gh workflow run deploy-worker.yml -f ambiente=staging -f ref=<sha>` depois do merge (o disparo
+manual continua valendo, para reimplantar um SHA ou testar uma branch). Salvaguardas:
+
+- **Só staging, por construção:** o chamador passa `ambiente: staging` literal, e o job do `deploy-worker.yml` só
+  roda fora de um `workflow_dispatch` quando o ambiente é `staging`. A **produção continua 100% manual**, com a
+  aprovação do dono no Environment `production`. `tests/deploy-staging-automatico.test.ts` confere as duas pontas.
+- **Só código mergeado:** o `workflow_run` roda com o YAML da branch padrão e com os secrets; a condição exige
+  `conclusion == success`, evento `push`, `head_branch == main` e o repositório de origem igual a este (PR e fork
+  nunca publicam).
+- **Nunca volta para trás:** antes de publicar, confere se o SHA ainda é o topo da `main`; se outro commit entrou
+  depois, não faz nada (a CI do mais novo publica o dele). Um automático por vez (`concurrency`
+  `deploy-staging-automatico`; o mais novo substitui o da fila) e, dentro dele, o grupo `deploy-worker-staging`
+  de sempre (um deploy manual de staging espera o automático e vice-versa). Se a CI do topo falhar, o staging fica
+  no último verde.
+
+**Desligar** (ex.: staging congelado para um teste): variável de repositório `DEPLOY_STAGING_AUTOMATICO=0`
+(`gh variable set DEPLOY_STAGING_AUTOMATICO --body 0`; religar com `--body 1` ou `gh variable delete
+DEPLOY_STAGING_AUTOMATICO`). Desligado, a CI continua rodando e o job `conferir` sai como pulado.
 
 Falha antes do passo 6 não mexe no tráfego (a versão fica no histórico, sem receber requisições). Um deploy por
 ambiente de cada vez (`concurrency`). Rollback só roda se o `versions deploy` teve sucesso e a fumaça final

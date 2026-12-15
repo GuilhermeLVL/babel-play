@@ -1,4 +1,7 @@
-# PUBLICAR O WORKER (Fase 4, T6) — MANUAL, por versões do Cloudflare e com rollback automático.
+# PUBLICAR O WORKER (Fase 4, T6) — por versões do Cloudflare e com rollback automático. MANUAL (workflow_dispatch)
+# para qualquer ambiente; o `deploy-staging-automatico.yml` o chama (workflow_call) só com `staging`, depois da CI
+# verde da `main`. A PRODUÇÃO SÓ SAI DAQUI À MÃO: o job `publicar` recusa qualquer outro ambiente que não venha
+# de um workflow_dispatch (ver o `if` dele).
 #
 # Fluxo: build do front → migrações do banco → `wrangler versions upload` (versão nova SEM tráfego, com
 # `GIT_SHA` e o alias de preview "fumaca") → fumaça na URL de preview → `wrangler versions deploy @100%` →
@@ -47,6 +50,16 @@ on:
         description: 'Ramo, tag ou SHA a publicar (vazio: o ref escolhido no disparo)'
         required: false
         default: ''
+  # Chamado pelo `deploy-staging-automatico.yml` (só staging; o `if` do job garante). Mesmos inputs do disparo manual.
+  workflow_call:
+    inputs:
+      ambiente:
+        type: string
+        required: true
+      ref:
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -54,13 +67,17 @@ permissions:
 env:
   ONNXRUNTIME_NODE_INSTALL: skip
 
-# Um deploy por ambiente de cada vez; o segundo espera (não cancela um deploy no meio).
-concurrency:
-  group: deploy-worker-${{ inputs.ambiente }}
-  cancel-in-progress: false
-
 jobs:
   publicar:
+    # PRODUÇÃO NUNCA NO AUTOMÁTICO, por construção: fora de um workflow_dispatch (o `github.event_name` de um
+    # workflow chamado é o do chamador, aqui `workflow_run`), o job só roda com `staging`; qualquer outro ambiente
+    # nem chega a pedir o Environment (e os secrets dele).
+    if: ${{ github.event_name == 'workflow_dispatch' || inputs.ambiente == 'staging' }}
+    # Um deploy por ambiente de cada vez; o segundo espera (não cancela um deploy no meio). No job, e não no topo,
+    # para valer também quando chamado (o automático tem o próprio grupo, com outro nome: sem impasse).
+    concurrency:
+      group: deploy-worker-${{ inputs.ambiente }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: ${{ inputs.ambiente }}

@@ -11,6 +11,7 @@
  * `anuncios_desligados`, `exibicao_expirada`, `exibicao_desconhecida`).
  */
 import type { EspacoPremiado, RecompensaDoPremiado } from '../../core/anuncios/premiado'
+import { obterTokenDoTurnstile } from '../../lib/turnstile'
 import { apiFetch, lerErro } from '../funil'
 import type { Falha } from './idade'
 
@@ -45,10 +46,12 @@ export async function iniciarPremiado(espaco: EspacoPremiado): Promise<{ ok: tru
 /** Avisa o servidor que a exibição terminou; ele credita a recompensa (uma vez só). */
 export async function concluirPremiado(exibicaoId: string): Promise<({ ok: true } & PremiadoConcluido) | Falha> {
   try {
+    /* A verificação humana (ação `premiado`): sem chave no build não há token e o corpo segue como antes. */
+    const turnstile = (await obterTokenDoTurnstile('premiado')) ?? undefined
     const r = await apiFetch('/api/anuncios/premiado/concluir', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ exibicaoId }),
+      body: JSON.stringify(turnstile ? { exibicaoId, turnstile } : { exibicaoId }),
     })
     if (!r.ok) return falha(r)
     const c = (await r.json()) as { jaCreditado: boolean; espaco: EspacoPremiado; recompensa: RecompensaDoPremiado }

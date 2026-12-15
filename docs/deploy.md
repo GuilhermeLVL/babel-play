@@ -469,7 +469,8 @@ app a embute por `<iframe credentialless sandbox>`.
   `--espera presente`). Os premiados fora de `ESPACOS_PREMIADOS_ATIVOS` (`nuvem-30`, `tema-24h`,
   `ajuda-premiada`) só a demonstração desenha; o provedor real os esconde (R39).
 - **Limitações:** Firefox não tem `credentialless` (sem anúncio, aceito). A recompensa do premiado não tem
-  verificação do Google na web: o servidor credita por exibição com teto (Task 5). O Express (Node) não
+  verificação do Google na web (o Ad Manager só tem SSV em apps): o servidor credita por exibição com teto (Task 5) e, com
+  `TURNSTILE_SECRET_KEY` no Worker, exige um token do Turnstile da ação `premiado` no `concluir` (`server/lib/turnstile.ts`). O Express (Node) não
   sobrepõe a CSP: anúncios só com o Worker.
 
 ### Bancada (staging, 21/10/2026)

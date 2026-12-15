@@ -28,7 +28,7 @@
  *    `tokenAdulto` daqui provisiona a conta com 31 dias de idade (o `nuvem-30` exige 30; ver
  *    `anuncios-premiado-antifraude.test.ts`, que também cobre os tetos por IP e por rede).
  */
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { type AppDeTeste, subirApp } from '../caracterizacao/_app'
 import { clienteSql } from '../harness/clienteSql'
@@ -739,5 +739,98 @@ describe('minutos-20: +20 min de Ao vivo no aparelho, atrás de `premiado_minuto
       const r = await iniciar(t, 'minutos-20')
       expect(r.status).toBe(contaNoFuso ? 429 : 200)
     })
+  })
+})
+
+/**
+ * VERIFICAÇÃO HUMANA NO CONCLUIR (auditoria de segurança de 14/12/2026): o Ad Manager não tem SSV na web, então o
+ * `concluir` exige um token do Turnstile da ação `premiado` quando o servidor tem `TURNSTILE_SECRET_KEY`. O siteverify
+ * do Cloudflare é simulado aqui; o resto das requisições segue para o app.
+ */
+describe('verificação humana (Turnstile) no concluir', () => {
+  const original = globalThis.fetch
+  let respostaDoCloudflare: { status: number; corpo: unknown } | 'rede-caiu'
+  let pedidosAoCloudflare: URLSearchParams[]
+
+  beforeEach(() => {
+    process.env.TURNSTILE_SECRET_KEY = 'segredo-de-teste'
+    pedidosAoCloudflare = []
+    respostaDoCloudflare = { status: 200, corpo: { success: true, action: 'premiado' } }
+    vi.stubGlobal('fetch', async (url: unknown, init?: RequestInit) => {
+      if (String(url).startsWith('https://challenges.cloudflare.com/')) {
+        pedidosAoCloudflare.push(new URLSearchParams(String(init?.body ?? '')))
+        if (respostaDoCloudflare === 'rede-caiu') throw new TypeError('fetch failed')
+        return new Response(JSON.stringify(respostaDoCloudflare.corpo), { status: respostaDoCloudflare.status })
+      }
+      return original(url as RequestInfo, init)
+    })
+  })
+  afterEach(() => {
+    delete process.env.TURNSTILE_SECRET_KEY
+    vi.unstubAllGlobals()
+  })
+
+  const concluirCom = (token: string, exibicaoId: string, turnstile?: string) =>
+    s.post('/api/anuncios/premiado/concluir', turnstile ? { exibicaoId, turnstile } : { exibicaoId }, token)
+
+  it('sem token: 403 verificacao_humana, nada é creditado e a vaga do IP não é gasta', async () => {
+    const t = await tokenAdulto('ad-ts-sem')
+    const id = await exibicao(t, 'loja-seeds')
+    const r = await concluirCom(t, id)
+    expect(r.status).toBe(403)
+    expect((await r.json()).code).toBe('verificacao_humana')
+    expect(await seedsDe('ad-ts-sem')).toBe(0)
+    expect(pedidosAoCloudflare).toHaveLength(0)
+    const { rows } = await client.execute(`SELECT count(*)::int AS n FROM usage_counters WHERE metric = 'premiado:ip'`)
+    expect(rows[0].n).toBe(0)
+  })
+
+  it('token válido da ação premiado: credita, e o servidor manda segredo, token e IP ao siteverify', async () => {
+    const t = await tokenAdulto('ad-ts-ok')
+    const id = await exibicao(t, 'loja-seeds')
+    const r = await concluirCom(t, id, 'token-bom')
+    expect(r.status).toBe(200)
+    expect(await seedsDe('ad-ts-ok')).toBe(15)
+    expect(pedidosAoCloudflare).toHaveLength(1)
+    expect(pedidosAoCloudflare[0].get('secret')).toBe('segredo-de-teste')
+    expect(pedidosAoCloudflare[0].get('response')).toBe('token-bom')
+    expect(pedidosAoCloudflare[0].get('remoteip')).toBeTruthy()
+  })
+
+  it('token de outra ação (o captcha do convidado) não vale', async () => {
+    respostaDoCloudflare = { status: 200, corpo: { success: true, action: '' } }
+    const t = await tokenAdulto('ad-ts-acao')
+    const id = await exibicao(t, 'loja-seeds')
+    const r = await concluirCom(t, id, 'token-do-convidado')
+    expect(r.status).toBe(403)
+    expect(await seedsDe('ad-ts-acao')).toBe(0)
+  })
+
+  it('token recusado pelo Cloudflare (expirado ou já usado): 403, e a exibição pode concluir depois com outro', async () => {
+    respostaDoCloudflare = { status: 200, corpo: { success: false, 'error-codes': ['timeout-or-duplicate'] } }
+    const t = await tokenAdulto('ad-ts-dup')
+    const id = await exibicao(t, 'loja-seeds')
+    expect((await concluirCom(t, id, 'token-velho')).status).toBe(403)
+    respostaDoCloudflare = { status: 200, corpo: { success: true, action: 'premiado' } }
+    expect((await concluirCom(t, id, 'token-novo')).status).toBe(200)
+    expect(await seedsDe('ad-ts-dup')).toBe(15)
+  })
+
+  it('Cloudflare fora do ar: 503 verificacao_indisponivel, sem creditar (fecha do lado seguro)', async () => {
+    respostaDoCloudflare = 'rede-caiu'
+    const t = await tokenAdulto('ad-ts-rede')
+    const id = await exibicao(t, 'loja-seeds')
+    const r = await concluirCom(t, id, 'token-bom')
+    expect(r.status).toBe(503)
+    expect((await r.json()).code).toBe('verificacao_indisponivel')
+    expect(await seedsDe('ad-ts-rede')).toBe(0)
+  })
+
+  it('sem TURNSTILE_SECRET_KEY a verificação fica desligada e o concluir segue como antes', async () => {
+    delete process.env.TURNSTILE_SECRET_KEY
+    const t = await tokenAdulto('ad-ts-desligada')
+    const id = await exibicao(t, 'loja-seeds')
+    expect((await concluirCom(t, id)).status).toBe(200)
+    expect(pedidosAoCloudflare).toHaveLength(0)
   })
 })

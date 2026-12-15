@@ -8,6 +8,7 @@
  *   sobre|contato|ajuda.html, guias.html, guias/<slug>.html
  *   404.html             o `not_found_handling: "404-page"` do `wrangler.jsonc` a devolve com status 404
  *   sitemap.xml, robots.txt, ads.txt (só com `ADSENSE_PUB_ID`)
+ *   .well-known/security.txt  o canal para avisar de falha de segurança (RFC 9116; SEC-F0-5)
  *
  * `.html` na raiz, e não `<rota>/index.html`: o Static Assets serve `planos.html` em `/planos` (sem barra
  * final), que é o endereço canônico. O app continua em `dist/index.html` e o Worker o serve em `/app`.
@@ -106,6 +107,24 @@ function sitemap(url: string, guias: Guia[], comDesempenho = false): string {
 /** O `robots.txt` da produção (fora dela, o Worker responde `Disallow: /`). */
 export function robots(url: string): string {
   return `User-agent: *\nDisallow: /api/\nDisallow: /app\nDisallow: /auth/\n\nSitemap: ${url}/sitemap.xml\n`;
+}
+
+/** Quanto o `security.txt` vale a partir do build: a RFC 9116 pede `Expires` a MENOS de um ano. */
+const VALIDADE_DO_SECURITY_TXT_MS = 364 * 24 * 3_600_000;
+
+/**
+ * O `/.well-known/security.txt` (RFC 9116; SEC-F0-5 da auditoria F0): onde avisar de uma falha de segurança.
+ * O contato é o e-mail que o site e a política de privacidade já publicam (`EMAIL_DE_CONTATO`), não um novo.
+ * `Expires` conta do dia do build: cada deploy o renova.
+ */
+export function securityTxt(url: string, hoje: Date = new Date()): string {
+  const expira = new Date(hoje.getTime() + VALIDADE_DO_SECURITY_TXT_MS);
+  return (
+    `Contact: mailto:${EMAIL_DE_CONTATO}\n` +
+    `Expires: ${expira.toISOString()}\n` +
+    'Preferred-Languages: pt, en\n' +
+    `Canonical: ${url}/.well-known/security.txt\n`
+  );
 }
 
 /** Todos os arquivos do site: caminho relativo a `dist/` → conteúdo. */
@@ -256,6 +275,7 @@ export function gerarSite(o: OpcoesDoSite): Map<string, string> {
   }
   arquivos.set('sitemap.xml', sitemap(url, o.guias, desempenho));
   arquivos.set('robots.txt', robots(url));
+  arquivos.set('.well-known/security.txt', securityTxt(url, o.hoje));
   if (o.adsensePubId) arquivos.set('ads.txt', `google.com, ${o.adsensePubId}, DIRECT, f08c47fec0942fa0\n`);
   return arquivos;
 }

@@ -120,6 +120,31 @@ function parametrosDe(caminho: string): string[] {
     .map((s) => s.slice(1))
 }
 
+/**
+ * As rotas de um router montado, descendo nos routers aninhados com o prefixo acumulado.
+ * Uma camada interna sem `route` e com `handle.stack` é outro router (`router.use('/x', outro)`).
+ */
+function descerNoRouter(
+  camada: CamadaExpress,
+  prefixo: string,
+  ordem: number,
+  cruas: Array<{ metodo: string; caminho: string; ordem: number }>,
+): void {
+  const sub = (camada.handle as { stack?: CamadaExpress[] })?.stack
+  if (!sub) return
+  for (const interna of sub) {
+    if (interna.route) {
+      const relativo = interna.route.path === '/' ? '' : interna.route.path
+      for (const verbo of Object.keys(interna.route.methods)) {
+        if (verbo === '_all') continue
+        cruas.push({ metodo: verbo.toUpperCase(), caminho: prefixo + relativo, ordem })
+      }
+      continue
+    }
+    for (const sufixo of caminhosDaCamada(interna)) descerNoRouter(interna, prefixo + sufixo, ordem, cruas)
+  }
+}
+
 /** Lê a matriz de um app já montado por `criarApp()`. */
 export function lerMatriz(app: unknown): Matriz {
   const pilha = ((app as { _router?: { stack: CamadaExpress[] } })._router?.stack ?? []) as CamadaExpress[]
@@ -148,19 +173,11 @@ export function lerMatriz(app: unknown): Matriz {
       }
       return
     }
-    const sub = (camada.handle as { stack?: CamadaExpress[] })?.stack
-    if (!sub) return
-    /* Router montado: o prefixo vem da camada, o resto de cada rota interna. */
-    for (const prefixo of caminhosDaCamada(camada)) {
-      for (const interna of sub) {
-        if (!interna.route) continue
-        const relativo = interna.route.path === '/' ? '' : interna.route.path
-        for (const verbo of Object.keys(interna.route.methods)) {
-          if (verbo === '_all') continue
-          cruas.push({ metodo: verbo.toUpperCase(), caminho: prefixo + relativo, ordem })
-        }
-      }
-    }
+    /* Router montado: o prefixo vem da camada, o resto de cada rota interna, EM QUALQUER PROFUNDIDADE
+       (SEC-F0-2: `billingRouter.use('/uso-creditos', creditosDeUsoRouter)` e `ankiRouter.use(ankiImportsRouter)`
+       ficavam de fora quando a leitura descia um nível só). A ordem é a da camada de TOPO: é ela que
+       decide a posição relativa ao `authMiddleware` e aos limitadores do app. */
+    for (const prefixo of caminhosDaCamada(camada)) descerNoRouter(camada, prefixo, ordem, cruas)
   })
 
   /* Uma rota pode aparecer DUAS vezes (um guard registrado no app e a rota real dentro do router; era o

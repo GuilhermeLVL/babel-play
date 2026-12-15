@@ -43,9 +43,7 @@ export function avaliarHealth(status, corpo) {
   if (corpo.status !== 'ok') return [item(nome, 'falha', `status "${corpo.status}" (esperado "ok")`)]
   if (corpo.db !== 'up') return [item(nome, 'falha', `db "${corpo.db}" (esperado "up")`)]
   const versao = typeof corpo.versao === 'string' && corpo.versao ? corpo.versao : null
-  return [
-    item(nome, versao ? 'ok' : 'aviso', `ok, db up, banco ${corpo.banco ?? '?'}, versão ${versao ?? '(ausente)'}`),
-  ]
+  return [item(nome, versao ? 'ok' : 'aviso', `ok, db up, versão ${versao ?? '(ausente)'}`)]
 }
 
 /** `GET /api/ready`: 200; `degradado` (R2 fora) não reprova, só avisa (ADR 0009). */

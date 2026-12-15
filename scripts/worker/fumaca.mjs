@@ -12,7 +12,7 @@
  * `FUMACA_PG_URL=postgres://…` usa um Postgres existente no lugar do Docker (job `worker` do ci.yml).
  *
  * As nove verificações:
- *   1. GET /api/health → 200 com `banco: 'postgres'`;
+ *   1. GET /api/health → 200 com `db: 'up'` (no Worker não há disco: banco de pé é o Postgres pelo Hyperdrive);
  *   2. JWT ES256 → GET /api/me 200 (e a idade adulta declarada, para as rotas de nuvem);
  *   3. POST /api/sessions + POST /api/sessions/:id/audio (1 MB) → 2xx; GET …/audio com Range → 206, 100 bytes;
  *   4. GET /cdn-cgi/local/scheduled?cron=17 3 * * * → 200 e a linha `job_fim` da poda das janelas no log;
@@ -376,7 +376,9 @@ async function verificacoes(base, w, token, provedor) {
   // 1. health
   const h = await fetch(`${base}/api/health`)
   const corpoH = await h.json()
-  confere(h.status === 200 && corpoH.banco === 'postgres', `health: ${h.status} ${JSON.stringify(corpoH)}`)
+  /* `banco` saiu do health público (SEC-F0-3). No Worker não há disco (`urlDoBanco` recusa o PGlite em arquivo), então
+     `db: 'up'` aqui já é o Postgres da `DATABASE_URL`. */
+  confere(h.status === 200 && corpoH.db === 'up', `health: ${h.status} ${JSON.stringify(corpoH)}`)
   /* Modo produção no LITERAL (o `define` do wrangler.jsonc): a CSP bloqueia em vez de só relatar. */
   confere(
     h.headers.get('content-security-policy') && !h.headers.get('content-security-policy-report-only'),
@@ -386,9 +388,7 @@ async function verificacoes(base, w, token, provedor) {
   confere(corpoH.versao === VERSAO, `versão no Worker: ${corpoH.versao}, package.json: ${VERSAO}`)
   const metricas = await fetch(`${base}/metrics`)
   confere(metricas.status === 404, `/metrics no Worker deveria ser 404, veio ${metricas.status}`)
-  console.log(
-    `✔ 1/9 GET /api/health → 200, banco=${corpoH.banco}, versão ${corpoH.versao}, CSP de produção; /metrics → 404`,
-  )
+  console.log(`✔ 1/9 GET /api/health → 200, db=${corpoH.db}, versão ${corpoH.versao}, CSP de produção; /metrics → 404`)
 
   // 2. JWT ES256 → /api/me
   const sub = `fumaca-${randomBytes(4).toString('hex')}`

@@ -9,7 +9,15 @@ import path from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { gerarSite, idDoAdsense, opcoesDoAmbiente, paginaLegal, robots, urlDoSite } from '../scripts/site/gerar'
+import {
+  gerarSite,
+  idDoAdsense,
+  opcoesDoAmbiente,
+  paginaLegal,
+  robots,
+  securityTxt,
+  urlDoSite,
+} from '../scripts/site/gerar'
 import { lerGuias } from '../scripts/site/guias'
 import { lerFrontmatter, markdownParaHtml } from '../scripts/site/markdown'
 import { guiasRelacionados, sumarioDoGuia } from '../scripts/site/paginas'
@@ -229,6 +237,28 @@ describe('sitemap, robots e ads.txt', () => {
     expect(site().get('robots.txt')).toBe(robots(URL_SITE))
     expect(robots(URL_SITE)).toContain('Disallow: /api/\nDisallow: /app\n')
     expect(robots(URL_SITE)).toContain(`Sitemap: ${URL_SITE}/sitemap.xml`)
+  })
+
+  /* SEC-F0-5 (auditoria F0): sem `security.txt`, quem achasse uma falha não tinha canal publicado para avisar. */
+  it('security.txt (RFC 9116): contato publicado, Expires no futuro e a menos de um ano, canonical do site', () => {
+    const txt = site().get('.well-known/security.txt')
+    expect(txt, 'o build não gerou /.well-known/security.txt').toBeTruthy()
+    const campos = Object.fromEntries(
+      txt!
+        .trim()
+        .split('\n')
+        .map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]),
+    )
+    /* O contato é o que o site já publica (privacidade, rodapé, /contato), não um e-mail novo. */
+    expect(campos.Contact).toBe('mailto:contato@frasy.com.br')
+    expect(readFileSync('public/privacidade.html', 'utf8')).toContain('contato@frasy.com.br')
+    expect(campos['Preferred-Languages']).toBe('pt, en')
+    expect(campos.Canonical).toBe(`${URL_SITE}/.well-known/security.txt`)
+    const expira = Date.parse(campos.Expires)
+    expect(expira).toBeGreaterThan(Date.now())
+    expect(expira - Date.now()).toBeLessThan(365 * 24 * 3_600_000)
+    /* Conta do dia do build (injetável): cada deploy renova. */
+    expect(securityTxt(URL_SITE, new Date('2026-01-01T00:00:00Z'))).toContain('Expires: 2026-12-31T00:00:00.000Z')
   })
 
   it('ads.txt só com ADSENSE_PUB_ID válido', () => {

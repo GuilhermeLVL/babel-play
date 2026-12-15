@@ -115,6 +115,26 @@ describe('matriz rota x guarda (lida do Express em tempo de execucao)', () => {
     expect(orfas, 'na allowlist e não é mais pública: apague a entrada').toEqual([])
   })
 
+  /**
+   * SEC-F0-2 (auditoria F0): a leitura descia UM nível de router, e as rotas de um router montado dentro de
+   * outro (`billingRouter.use('/uso-creditos', …)`, `ankiRouter.use(ankiImportsRouter)`,
+   * `meRouter.use(minutosAoVivoRouter)`) ficavam fora deste portão e do gerador de `idor.test.ts`.
+   */
+  it('enxerga rotas de routers aninhados, com o caminho completo', () => {
+    const chaves = m.rotas.map((r) => r.chave)
+    for (const chave of [
+      'POST /api/billing/uso-creditos/comprar',
+      'POST /api/billing/uso-creditos/estornar',
+      'POST /api/anki/imports/:id/notas',
+      'PUT /api/anki/perfis/:hash',
+      'POST /api/me/ganhos-de-minutos',
+    ]) {
+      expect(chaves, `${chave} fora da matriz: a leitura não desceu no router aninhado`).toContain(chave)
+      const r = m.rotas.find((x) => x.chave === chave)!
+      expect(r.privada, `${chave} deveria estar atrás do authMiddleware`).toBe(true)
+    }
+  })
+
   it('as razoes da allowlist sao razoes, e nao rotulos', () => {
     for (const [chave, razao] of Object.entries(PUBLICAS_POR_DESENHO)) {
       expect(razao.trim().length, `${chave} sem razão escrita`).toBeGreaterThan(40)

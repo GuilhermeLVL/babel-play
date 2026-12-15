@@ -29,6 +29,7 @@ const ARQUIVOS: Record<string, string> = {
   '/planos': '<html>planos</html>',
   '/sitemap.xml': '<?xml version="1.0"?><urlset/>',
   '/robots.txt': 'User-agent: *\nDisallow: /api/\n',
+  '/.well-known/security.txt': 'Contact: mailto:contato@frasy.com.br\n',
 }
 const assetsFetch = vi.fn(async (r: Request) => {
   const corpo = ARQUIVOS[new URL(r.url).pathname]
@@ -86,6 +87,14 @@ describe('site público no Worker', () => {
 
   it('/ads.txt sem o arquivo no build: 404', async () => {
     expect((await chamar('https://frasy.com.br/ads.txt')).status).toBe(404)
+  })
+
+  /* SEC-F0-5: o `security.txt` do build sai do ASSETS no mesmo caminho (nem vira app, nem 404). */
+  it('/.well-known/security.txt sai do ASSETS como está', async () => {
+    const r = await chamar('https://frasy.com.br/.well-known/security.txt')
+    expect(r.status).toBe(200)
+    expect(await r.text()).toContain('Contact: mailto:')
+    expect(pedidoAoAssets().pathname).toBe('/.well-known/security.txt')
   })
 
   it('páginas e sitemap saem do ASSETS como estão', async () => {

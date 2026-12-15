@@ -124,7 +124,11 @@ export default function BarraDaSelecao({
     };
     const fora = (e: PointerEvent) => {
       const alvo = e.target as Element | null;
-      if (alvo?.closest?.('.leitor-selecao, .leitor-balao, .leitor-painel, .leitor-topo, .leitor-base')) return;
+      /* As alças (`CamadaDeSelecao`) ajustam ESTE trecho: tocar nelas não é clicar fora. Sem elas na lista, descer o dedo
+         na alça fechava a barra e limpava a seleção, e a alça sumia antes do primeiro movimento (só o arrasto rápido a
+         recuperava, ao republicar o trecho). */
+      if (alvo?.closest?.('.leitor-selecao, .leitor-balao, .leitor-painel, .leitor-topo, .leitor-base, .leitor-alcas'))
+        return;
       fecharRef.current();
     };
     document.addEventListener('keydown', tecla);

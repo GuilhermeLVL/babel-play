@@ -47,6 +47,7 @@
   "{jogo}: {motivo} Os outros jogos continuam.": "{jogo}: {motivo} Los demás juegos siguen.",
   "{jogo}. Não serve para este conteúdo: {motivo}": "{jogo}. No sirve para este contenido: {motivo}",
   "{letra}, linha {l}, coluna {c}": "{letra}, fila {l}, columna {c}",
+  "{lista} e mais {n}.": "{lista} y {n} más.",
   "{min} min {s} s": "{min} min {s} s",
   "{n} a cada mil palavras": "{n} por cada mil palabras",
   "{n} anotações": {
@@ -198,6 +199,10 @@
   "{n} receberam Errei e voltam logo": {
     "one": "{n} recibió Otra vez y vuelve pronto",
     "other": "{n} recibieron Otra vez y vuelven pronto"
+  },
+  "{n} recompensas novas": {
+    "one": "{n} recompensa nueva",
+    "other": "{n} recompensas nuevas"
   },
   "{n} revisão": {
     "one": "{n} repaso",
@@ -2108,6 +2113,7 @@
   "Marcar esta pose como incorreta": "Marcar esta pose como incorrecta",
   "Marcar palavras": "Marcar palabras",
   "Marcar sem criar cartão": "Marcar sin crear tarjeta",
+  "Marcar todas como lidas": "Marcar todas como leídas",
   "Marque as palavras que amarram as ideias, as que mudam o rumo da frase.": "Marca las palabras que unen las ideas, las que cambian el rumbo de la frase.",
   "Masculina {n}": "Masculina {n}",
   "material": "material",

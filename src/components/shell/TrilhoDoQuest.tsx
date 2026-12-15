@@ -58,7 +58,7 @@ import { aoMudarIdentidade, estaAnonimo } from '../../lib/identidade';
 import { instalarMarcaDeMovimento } from '../../lib/movimento/animar';
 import { instalarOrigemDoToque } from '../../lib/movimento/revelar';
 import { useNavegacaoSimples } from '../../lib/navegacaoSimples';
-import { marcarLida, marcarTodasLidas, naoLidas, quando } from '../../lib/notificacoes';
+import { limparNotificacoes, marcarLida, marcarTodasLidas, naoLidas, quando } from '../../lib/notificacoes';
 import { comNomeDoPlano, planoDeEntradaAgora } from '../../lib/planoDeEntrada';
 import { instalarAgua } from '../../lib/polimento/agua';
 import { instalarPolimento } from '../../lib/polimento/base';
@@ -780,7 +780,7 @@ export default function TrilhoDoQuest({
                       className="q-linha"
                       aria-pressed={!a.lida}
                       onClick={() => {
-                        marcarLida(a.id);
+                        marcarLida(a.ids);
                         ir(a.ir as ViewType, a.dado);
                       }}
                     >
@@ -799,6 +799,11 @@ export default function TrilhoDoQuest({
                   {novos > 0 && (
                     <button type="button" className="q-ctl" onClick={() => marcarTodasLidas()}>
                       {t('Marcar todas como lidas')}
+                    </button>
+                  )}
+                  {avisos.length > 0 && (
+                    <button type="button" className="q-ctl" onClick={() => limparNotificacoes()}>
+                      {t('Limpar tudo')}
                     </button>
                   )}
                   <button type="button" className="q-ctl" onClick={() => ir('settings', { aba: 'notificacoes' })}>

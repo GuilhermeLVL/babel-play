@@ -80,6 +80,7 @@
   "{jogo}. Não serve para este conteúdo: {motivo}": "[{jogo}. Ñãö šérvé párá éšté çöñtéúdö: {motivo} ··················]",
   "{lapsos}, {pct}% de erro em {revisoes} revisões": "[{lapsos}, {pct}% dé érrö ém {revisoes} révíšõéš ···················]",
   "{letra}, linha {l}, coluna {c}": "[{letra}, líñhá {l}, çölüñá {c} ············]",
+  "{lista} e mais {n}.": "[{lista} é máíš {n}. ········]",
   "{m} × {parcela} + {ultima} no cartão (total {total})": "[{m} × {parcela} + {ultima} ñö çártãö (tötál {total}) ·····················]",
   "{mensal} por mês, depois do fim do ano pago.": "[{mensal} pör mêš, dépöíš dö fím dö áñö págö. ··················]",
   "{metodo} · você escolhe a cada cobrança": "[{metodo} · vöçê éšçölhé á çádá çöbráñçá ················]",
@@ -387,6 +388,10 @@
   "{n} receberam Errei e voltam logo": {
     "one": "[{n} réçébérám Érréí é völtám lögö ·············]",
     "other": "[{n} réçébérám Érréí é völtám lögö ·············]"
+  },
+  "{n} recompensas novas": {
+    "one": "[{n} réçömpéñšáš ñöváš ········]",
+    "other": "[{n} réçömpéñšáš ñöváš ········]"
   },
   "{n} repetem": {
     "one": "[{n} répétém ····]",

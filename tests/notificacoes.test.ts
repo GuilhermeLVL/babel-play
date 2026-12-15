@@ -4,12 +4,21 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { avisarTemporadaNova, notificacaoDaRecompensa } from '../src/lib/estado/useNotificacoes'
 import {
   _zerarNotificacoes,
+  agruparParaExibir,
+  arrumar,
+  arrumarNotificacoes,
+  diaLocal,
+  jaNotificado,
+  limparNotificacoes,
   marcarLida,
   marcarTodasLidas,
+  MAXIMO,
   naoLidas,
+  type Notificacao,
   notificacoes,
   notificar,
   quando,
+  retirar,
 } from '../src/lib/notificacoes'
 
 const base = { tipo: 'revisao' as const, icone: 'target' as const, detalhe: 'd', ir: 'study' }
@@ -86,5 +95,118 @@ describe('central de notificações', () => {
     expect(avisarTemporadaNova(new Date('2026-10-12T09:00:00-03:00'))).toBe(false)
     expect(notificacoes()).toHaveLength(1)
     expect(naoLidas()).toBe(0)
+  })
+})
+
+describe('central enxuta: vence, limpa, agrupa', () => {
+  beforeEach(() => _zerarNotificacoes())
+  const DIA = 86_400_000
+  const agora = new Date(2026, 11, 15, 12, 0).getTime()
+  const n = (o: Partial<Notificacao>): Notificacao => ({
+    id: o.chave ?? 'x',
+    chave: 'x',
+    tipo: 'revisao',
+    icone: 'target',
+    tom: '',
+    titulo: 'T',
+    detalhe: 'd',
+    em: agora,
+    ir: 'study',
+    lida: false,
+    ...o,
+  })
+
+  it('aviso de dia passado vence; o de hoje fica', () => {
+    const r = arrumar(
+      [
+        n({ chave: 'revisao:2026-12-15' }),
+        n({ chave: 'revisao:2026-12-14' }),
+        n({ chave: 'ofensiva:2026-12-10' }),
+        n({ chave: 'missao:2026-12-14' }),
+      ],
+      agora,
+    )
+    expect(r.filter((x) => !x.apagada).map((x) => x.chave)).toEqual(['revisao:2026-12-15'])
+  })
+
+  it('lida com mais de 7 dias e qualquer uma com mais de 30 saem; a lápide fica até 120 dias', () => {
+    const r = arrumar(
+      [
+        n({ chave: 'a', lida: true, em: agora - 8 * DIA }),
+        n({ chave: 'b', lida: false, em: agora - 8 * DIA }),
+        n({ chave: 'c', lida: false, em: agora - 31 * DIA }),
+        n({ chave: 'd', apagada: true, em: agora - 121 * DIA }),
+      ],
+      agora,
+    )
+    expect(r.filter((x) => !x.apagada).map((x) => x.chave)).toEqual(['b'])
+    expect(r.filter((x) => x.apagada).map((x) => x.chave)).toEqual(['a', 'c'])
+  })
+
+  it(`no máximo ${MAXIMO} no sino`, () => {
+    for (let i = 0; i < MAXIMO + 5; i++) notificar({ ...base, chave: `k${i}`, titulo: `T${i}` })
+    expect(notificacoes()).toHaveLength(MAXIMO)
+    expect(notificacoes()[0].titulo).toBe(`T${MAXIMO + 4}`)
+  })
+
+  it('limpar esvazia o sino e o mesmo fato não volta', () => {
+    notificar({ ...base, chave: 'temporada:t2', titulo: 'Temporada' })
+    notificar({ ...base, chave: 'a', titulo: 'A' })
+    limparNotificacoes()
+    expect(notificacoes()).toEqual([])
+    expect(naoLidas()).toBe(0)
+    expect(jaNotificado('temporada:t2')).toBe(true)
+    notificar({ ...base, chave: 'a', titulo: 'A' })
+    expect(notificacoes()).toEqual([])
+  })
+
+  it('atualização silenciosa não reacende a lida nem ressuscita a limpa', () => {
+    notificar({ ...base, chave: 'rev', titulo: '5 palavras' })
+    marcarLida(notificacoes()[0].id)
+    notificar({ ...base, chave: 'rev', titulo: '3 palavras', silenciosa: true })
+    expect(notificacoes()[0]).toMatchObject({ titulo: '3 palavras', lida: true })
+    limparNotificacoes()
+    notificar({ ...base, chave: 'rev', titulo: '1 palavra', silenciosa: true })
+    expect(notificacoes()).toEqual([])
+  })
+
+  it('retirar tira o fato que deixou de valer', () => {
+    notificar({ ...base, chave: 'rev', titulo: 'A' })
+    retirar('rev')
+    expect(notificacoes()).toEqual([])
+    expect(jaNotificado('rev')).toBe(false)
+  })
+
+  it('a faxina roda sozinha quando o dia vira', () => {
+    notificar({ ...base, chave: `revisao:${diaLocal()}`, titulo: 'A' })
+    expect(notificacoes()).toHaveLength(1)
+    arrumarNotificacoes(Date.now() + DIA)
+    expect(notificacoes()).toEqual([])
+  })
+
+  it('recompensas do mesmo dia viram uma linha; marcar a linha marca todas', () => {
+    const premio = { tipo: 'conquista' as const, icone: 'award' as const, detalhe: '+5', ir: 'loja' }
+    notificar({ ...premio, chave: 'recompensa:a', titulo: 'Conquista: A' })
+    notificar({ ...premio, chave: 'recompensa:b', titulo: 'Conquista: B' })
+    notificar({ ...premio, chave: 'recompensa:c', titulo: 'Conquista: C' })
+    notificar({ ...base, chave: 'revisao:x', titulo: 'Rev' })
+    const linhas = agruparParaExibir(notificacoes())
+    expect(linhas.map((l) => l.titulo)).toEqual(['Rev', '3 recompensas novas'])
+    expect(linhas[1].detalhe).toBe('Conquista: C · Conquista: B e mais 1.')
+    expect(naoLidas(linhas)).toBe(2)
+    marcarLida(linhas[1].ids)
+    expect(naoLidas()).toBe(1)
+  })
+
+  it('uma recompensa sozinha continua como está', () => {
+    notificar({
+      tipo: 'conquista',
+      icone: 'award',
+      detalhe: '+5',
+      ir: 'loja',
+      chave: 'recompensa:a',
+      titulo: 'Conquista: A',
+    })
+    expect(agruparParaExibir(notificacoes())[0]).toMatchObject({ titulo: 'Conquista: A' })
   })
 })

@@ -1032,9 +1032,14 @@ billingRouter.post('/teste', async (req, res) => {
       )
       return
     }
-    /* A marca já usada responde aqui, antes da consulta ao Supabase: o caso comum do abuso não custa uma ida à rede. */
+    /* A marca já usada responde aqui, antes da consulta ao Supabase: o caso comum do abuso não custa uma ida à rede.
+       Mas a marca pode ser DESTA conta: o 2º de dois toques simultâneos passou do `doUsuario` acima antes de o 1º
+       gravar, e chega aqui depois (marca e teste gravados juntos). Relido, o teste ativo desta conta é a resposta,
+       como no fim desta rota — não `teste_ja_usado` (reprovou o postgres-real em 15/12/2026). */
     if (await testesPremiumRepo.marcaExiste(marca)) {
-      await usado(null)
+      const agoraExiste = await testesPremiumRepo.doUsuario(destino)
+      if (agoraExiste && testeAtivo(agoraExiste)) jaAtivo(agoraExiste)
+      else await usado(agoraExiste)
       return
     }
     let confirmado: boolean

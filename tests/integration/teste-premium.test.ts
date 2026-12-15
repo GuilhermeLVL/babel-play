@@ -477,6 +477,43 @@ describe('o teto por IP sob concorrência (TOCTOU, revisão do PR #130)', () => 
     // Um começou; o outro devolveu o MESMO teste (ou perdeu a corrida e foi devolvido): só uma vaga fica gasta.
     expect(await contadorDoIp()).toBe(1)
   })
+
+  it('o 2º toque que vê a marca do 1º já gravada devolve o MESMO teste, não 409 (a corrida forçada)', async () => {
+    /* A ordem que reprovou o caso de cima no postgres-real (15/12/2026, [200, 409]): os dois toques passam do "a conta
+       já testou?" antes de o 1º gravar, e o 2º só pergunta "a marca já existe?" DEPOIS que o 1º gravou marca e teste.
+       A marca é desta mesma conta: a resposta certa é o teste que acabou de começar, não `teste_ja_usado`. A barreira
+       na consulta da marca força essa ordem: os dois chegam juntos; o 1º segue, o 2º espera o teste do 1º existir. */
+    const { _definirConsultaDeEmailConfirmado } = await s.load('../../server/lib/testePremium')
+    const { testesPremiumRepo } = await s.load('../../server/db/repositories/testesPremium')
+    const { asUserId } = await s.load('../../server/lib/authContext')
+    _definirConsultaDeEmailConfirmado(async () => true)
+    process.env.TESTES_PREMIUM_POR_IP_DIA = '5'
+    onTestFinished(() => {
+      _definirConsultaDeEmailConfirmado(null)
+      process.env.TESTES_PREMIUM_POR_IP_DIA = '0'
+    })
+    await zerarContadorDoIp()
+    await declarar('t-toque-forcado', 30)
+    const conta = asUserId('t-toque-forcado')
+    const marcaExiste = testesPremiumRepo.marcaExiste.bind(testesPremiumRepo)
+    let chegaram = 0
+    let soltar: () => void = () => {}
+    const osDois = new Promise<void>((r) => (soltar = r))
+    vi.spyOn(testesPremiumRepo, 'marcaExiste').mockImplementation(async (marca: unknown) => {
+      const ordem = ++chegaram
+      if (ordem === 2) soltar()
+      await osDois
+      if (ordem === 2) while (!(await testesPremiumRepo.doUsuario(conta))) await new Promise((r) => setTimeout(r, 5))
+      return marcaExiste(marca as string)
+    })
+    const [a, b] = await Promise.all([testar('t-toque-forcado'), testar('t-toque-forcado')])
+    expect(chegaram).toBe(2)
+    expect([a.status, b.status]).toEqual([200, 200])
+    // Um começou, o outro (quem chegou 2º à marca, seja `a` ou `b`) devolveu o mesmo teste.
+    expect([a.corpo.jaEstavaAtivo, b.corpo.jaEstavaAtivo].filter(Boolean)).toEqual([true])
+    expect(b.corpo.teste.iniciadoEm).toBe(a.corpo.teste.iniciadoEm)
+    expect(await contadorDoIp()).toBe(1)
+  })
 })
 
 describe('retenção da marca (LGPD)', () => {

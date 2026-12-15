@@ -3,6 +3,16 @@
 # verde da `main`. A PRODUÇÃO SÓ SAI DAQUI À MÃO: o job `publicar` recusa qualquer outro ambiente que não venha
 # de um workflow_dispatch (ver o `if` dele).
 #
+# PRODUÇÃO NUM DISPARO (15/12/2026): `gh workflow run deploy-worker.yml --ref main -f ambiente=production -f ref=<sha>`
+# faz tudo, em ordem, e cada etapa só começa se a anterior terminou verde:
+#   1. `conferir-ci` (todo disparo manual, staging ou produção): o SHA tem execução do `ci.yml`, evento `push`
+#      na `main`, com `conclusion == success`. Senão, reprova dizendo o porquê. ESCAPE de emergência: `forcar=true`
+#      com `motivo` (obrigatório) pula SÓ esta conferência e deixa o aviso, com o motivo, no resumo do run
+#      (desde o PR #260, vulnerabilidade nova reprova a CI da main; isso não pode travar uma correção urgente).
+#      O caminho automático do staging não passa por aqui: ele já só dispara depois da CI verde.
+#   2. `backup` (só produção): o `backup-pg-dump.yml` inteiro (workflow_call), antes das migrações. Falhou = não publica.
+#   3. `publicar`: o fluxo abaixo, no SHA conferido no passo 1 (não no ref, que pode ter andado nesse meio tempo).
+#
 # Fluxo: build do front → migrações do banco → `wrangler versions upload` (versão nova SEM tráfego, com
 # `GIT_SHA` e o alias de preview "fumaca") → fumaça na URL de preview → `wrangler versions deploy @100%` →
 # fumaça na URL final → `wrangler triggers deploy` (crons, rotas, workers_dev/preview_urls) → se a fumaça final
@@ -50,6 +60,14 @@ on:
         description: 'Ramo, tag ou SHA a publicar (vazio: o ref escolhido no disparo)'
         required: false
         default: ''
+      forcar:
+        description: 'EMERGÊNCIA: publicar sem conferir a CI verde do SHA (exige motivo)'
+        type: boolean
+        default: false
+      motivo:
+        description: 'Por que forçar (obrigatório com forcar; vai para o resumo do run)'
+        required: false
+        default: ''
   # Chamado pelo `deploy-staging-automatico.yml` (só staging; o `if` do job garante). Mesmos inputs do disparo manual.
   workflow_call:
     inputs:
@@ -68,11 +86,97 @@ env:
   ONNXRUNTIME_NODE_INSTALL: skip
 
 jobs:
+  # A CI DO SHA PASSOU? Só no disparo manual (o automático do staging já nasce de uma CI verde: não confere de novo).
+  # Resolve o ref no SHA (o mesmo `git rev-parse HEAD` do `publicar`, que depois baixa ESTE SHA) e pergunta à API do
+  # Actions se há execução do `ci.yml`, evento `push`, ramo `main`, para ele, com `conclusion == success`.
+  conferir-ci:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      # `forcar` sem motivo reprova antes de tudo (nem baixa o código).
+      - name: Escape de emergência tem motivo?
+        env:
+          FORCAR: ${{ inputs.forcar }}
+          MOTIVO: ${{ inputs.motivo }}
+        run: |
+          if [ "$FORCAR" = "true" ] && [ -z "${MOTIVO//[[:space:]]/}" ]; then
+            echo "::error::forcar=true exige o input motivo (ex.: -f motivo='correção urgente do login; CI vermelha só por CVE')"
+            exit 1
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - name: SHA a publicar
+        id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: CI verde deste SHA na main?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.sha.outputs.sha }}
+          FORCAR: ${{ inputs.forcar }}
+          MOTIVO: ${{ inputs.motivo }}
+          AMBIENTE: ${{ inputs.ambiente }}
+        run: |
+          set -euo pipefail
+          if [ "$FORCAR" = "true" ]; then
+            echo "::warning::CI NÃO CONFERIDA (forcar=true) para ${SHA:0:7} em $AMBIENTE. Motivo: $MOTIVO"
+            {
+              echo "> [!WARNING]"
+              echo "> **Deploy FORÇADO: a CI deste SHA NÃO foi conferida** (\`forcar=true\`)."
+              echo
+              echo "- Ambiente: \`$AMBIENTE\`"
+              echo "- SHA: \`$SHA\`"
+              echo "- Quem disparou: $GITHUB_ACTOR"
+              echo "- Motivo:"
+              echo
+              printf '> %s\n' "$MOTIVO"
+              echo
+              echo "Confira a CI deste SHA assim que der e registre o incidente (docs/runbook.md)."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          execucoes=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&event=push&branch=main&per_page=20" \
+            --jq '.workflow_runs | map({status, conclusion, html_url})')
+          verde=$(printf '%s' "$execucoes" | jq -r 'map(select(.conclusion == "success")) | first | .html_url // empty')
+          if [ -n "$verde" ]; then
+            echo "::notice::CI verde de ${SHA:0:7} na main: $verde"
+            echo "CI verde de \`${SHA:0:7}\` na main: $verde" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          ultima=$(printf '%s' "$execucoes" | jq -r 'first | if . == null then "" else "\(.status)/\(.conclusion // "-") \(.html_url)" end')
+          if [ -z "$ultima" ]; then
+            echo "::error::${SHA:0:7} não tem execução da CI (ci.yml, push na main). Só se publica o que entrou na main com CI verde; emergência: -f forcar=true -f motivo='...'"
+          else
+            echo "::error::a CI de ${SHA:0:7} na main não está verde (última: $ultima). Espere ela terminar ou corrija; emergência: -f forcar=true -f motivo='...'"
+          fi
+          exit 1
+
+  # BACKUP ANTES DA PRODUÇÃO: o mesmo workflow do backup diário (pg_dump → R2, conferido), como etapa deste disparo.
+  # Os secrets dele são do repositório (não do Environment): `secrets: inherit`. Staging não faz backup.
+  backup:
+    needs: conferir-ci
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ambiente == 'production' }}
+    uses: ./.github/workflows/backup-pg-dump.yml
+    secrets: inherit
+
   publicar:
+    needs: [conferir-ci, backup]
     # PRODUÇÃO NUNCA NO AUTOMÁTICO, por construção: fora de um workflow_dispatch (o `github.event_name` de um
     # workflow chamado é o do chamador, aqui `workflow_run`), o job só roda com `staging`; qualquer outro ambiente
     # nem chega a pedir o Environment (e os secrets dele).
-    if: ${{ github.event_name == 'workflow_dispatch' || inputs.ambiente == 'staging' }}
+    # No disparo manual, só depois da CI conferida (ou forçada com motivo); na produção, só depois do backup verde.
+    # `!cancelled()` porque os dois `needs` saem pulados no automático (e um `needs` pulado pularia este job).
+    if: >-
+      ${{ !cancelled()
+      && (github.event_name == 'workflow_dispatch' || inputs.ambiente == 'staging')
+      && (github.event_name != 'workflow_dispatch' || needs.conferir-ci.result == 'success')
+      && (inputs.ambiente != 'production' || needs.backup.result == 'success') }}
     # Um deploy por ambiente de cada vez; o segundo espera (não cancela um deploy no meio). No job, e não no topo,
     # para valer também quando chamado (o automático tem o próprio grupo, com outro nome: sem impasse).
     concurrency:
@@ -89,9 +193,10 @@ jobs:
     steps:
       # QUEM PODE PUBLICAR QUAL REF é decidido pelo Environment (política de ramos de deploy + revisores
       # obrigatórios; ver docs/deploy.md), não por este input. O SHA publicado é o do que foi baixado.
+      # O SHA que o `conferir-ci` conferiu (no automático ele é pulado e vale o `ref`, já o SHA da CI verde).
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ needs.conferir-ci.outputs.sha || inputs.ref }}
       - name: SHA efetivamente baixado
         run: |
           echo "SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"

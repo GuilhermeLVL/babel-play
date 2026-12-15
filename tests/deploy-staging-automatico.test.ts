@@ -77,15 +77,16 @@ describe('deploy-worker.yml (manual e chamado)', () => {
   it('continua manual para staging e produção, e aceita a chamada do automático', () => {
     const manual = deploy.on.workflow_dispatch as { inputs: Record<string, { options?: string[] }> }
     expect(manual.inputs.ambiente!.options).toEqual(['staging', 'production'])
-    expect(Object.keys(manual.inputs)).toEqual(['ambiente', 'ref'])
+    /* `forcar`/`motivo`: o escape da conferência de CI (tests/deploy-producao-num-clique.test.ts). */
+    expect(Object.keys(manual.inputs)).toEqual(['ambiente', 'ref', 'forcar', 'motivo'])
     const chamada = deploy.on.workflow_call as { inputs: Record<string, unknown> }
     expect(Object.keys(chamada.inputs)).toEqual(['ambiente', 'ref'])
     expect(deploy.jobs.publicar!.environment).toBe('${{ inputs.ambiente }}')
   })
 
   it('fora de um workflow_dispatch, o job só roda com staging (a produção automática é impossível)', () => {
-    expect(deploy.jobs.publicar!.if).toBe(
-      "${{ github.event_name == 'workflow_dispatch' || inputs.ambiente == 'staging' }}",
+    expect(deploy.jobs.publicar!.if).toContain(
+      "(github.event_name == 'workflow_dispatch' || inputs.ambiente == 'staging')",
     )
   })
 

@@ -16,7 +16,9 @@ print. Eles ficam em `.secrets.staging.json` (ignorado pelo git) e seguem para o
 ## Publicar
 
 ```bash
-gh workflow run deploy-worker.yml --ref cloudflare/migracao -f ambiente=staging -f ref=cloudflare/migracao
+# o disparo manual exige CI verde do SHA na main; uma branch fora da main precisa do escape (ver docs/deploy.md)
+gh workflow run deploy-worker.yml --ref cloudflare/migracao -f ambiente=staging -f ref=cloudflare/migracao \
+  -f forcar=true -f motivo='testar cloudflare/migracao no staging'
 gh run watch   # escolha o run
 ```
 

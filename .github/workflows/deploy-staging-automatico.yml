@@ -66,6 +66,11 @@ jobs:
     needs: conferir
     if: ${{ needs.conferir.outputs.topo == 'true' }}
     uses: ./.github/workflows/deploy-worker.yml
+    # O job chamado `conferir-ci` pede `actions: read` (só roda no disparo manual, mas o GitHub confere as permissões
+    # de todos os jobs do chamado ao carregar). Nada além de leitura.
+    permissions:
+      contents: read
+      actions: read
     with:
       ambiente: staging
       ref: ${{ github.event.workflow_run.head_sha }}

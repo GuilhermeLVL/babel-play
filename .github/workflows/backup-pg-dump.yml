@@ -36,6 +36,9 @@ on:
   schedule:
     - cron: '0 6 * * *'
   workflow_dispatch:
+  # Chamado pelo `deploy-worker.yml` antes de publicar a PRODUÇÃO (job `backup`, com `secrets: inherit`): o deploy
+  # só segue se este backup terminar verde. Mesmos passos e mesmo destino do diário (o do dia é sobrescrito).
+  workflow_call:
 
 permissions:
   contents: read

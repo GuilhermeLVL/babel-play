@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm'
 import type { Request, Response } from 'express'
 
-import { bancoEmbutido, db } from '../db/db'
+import { db } from '../db/db'
 import { migracoesAplicadas } from '../db/manutencao'
 import { contarDependenciaDegradada } from '../http/metricas'
 import { armazenamentoDoAmbiente, armazenamentoExterno } from '../lib/armazenamento'
@@ -26,12 +26,10 @@ import { versaoDoApp } from '../lib/versao'
  * nenhum dos existentes — o `HEALTHCHECK` e o `uptime.yml` leem o status HTTP e ignoram o resto.
  * Serve para quem opera confirmar, pelo domínio público, qual build está no ar depois de um deploy.
  *
- * E `banco: 'pglite' | 'postgres'` (Fase 1 da migração para o Postgres): o TIPO do banco, nunca a URL.
- * Substitui o que se conferia no SQLite pelo `journal_mode`; diz se o processo subiu no PGlite
- * embutido (uma máquina só) ou num Postgres de verdade.
+ * O TIPO DO BANCO (`banco: 'pglite' | 'postgres'`) SAIU DAQUI (SEC-F0-3, auditoria F0): dizia a um estranho o
+ * motor do banco. Quem opera lê o mesmo campo em `GET /api/ops/saude` (com `OPS_SAUDE_TOKEN`). O `versao`
+ * fica: o deploy confere o sha nele, e é risco aceito (`openspec/changes/endurecimento-f0`).
  */
-/* Na chamada, não no import (Fase 2, boot preguiçoso): o tipo depende da `DATABASE_URL`. */
-const tipoDeBanco = (): 'pglite' | 'postgres' => (bancoEmbutido() ? 'pglite' : 'postgres')
 
 export async function healthHandler(_req: Request, res: Response): Promise<void> {
   const boot = await bootStatus()
@@ -49,14 +47,13 @@ export async function healthHandler(_req: Request, res: Response): Promise<void>
       res.status(503).json({
         status: 'degraded',
         db: 'up',
-        banco: tipoDeBanco(),
         ...bootPayload,
         versao: versaoDoApp(),
         at: Date.now(),
       })
       return
     }
-    res.json({ status: 'ok', db: 'up', banco: tipoDeBanco(), ...bootPayload, versao: versaoDoApp(), at: Date.now() })
+    res.json({ status: 'ok', db: 'up', ...bootPayload, versao: versaoDoApp(), at: Date.now() })
   } catch (err) {
     // Detalhe do erro só no log do servidor — a resposta não vaza caminho/driver do banco.
     // `db: 'down'` cobre os dois casos (inacessível e schema quebrado); distinguir na
@@ -69,9 +66,7 @@ export async function healthHandler(_req: Request, res: Response): Promise<void>
       status: 503,
       error: String(err).slice(0, 300),
     })
-    res
-      .status(503)
-      .json({ status: 'degraded', db: 'down', banco: tipoDeBanco(), ...bootPayload, versao: versaoDoApp() })
+    res.status(503).json({ status: 'degraded', db: 'down', ...bootPayload, versao: versaoDoApp() })
   }
 }
 

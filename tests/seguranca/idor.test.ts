@@ -84,6 +84,19 @@ const STATUS_FORA_DO_PADRAO: Record<string, { status: number; razao: string }> =
     razao:
       '`vocabRepo.review` lança "card não encontrado" quando o `get` escopado não acha, e o `catch` da rota transforma em 400. Deveria ser 404 (é a mesma condição de `PATCH /api/vocab/:id`), mas não vaza nem altera nada — é forma de resposta, não isolamento.',
   },
+  /* SEC-F0-2: os perfis do Mapeador entraram na matriz quando a leitura passou a descer em router aninhado. O `:hash` não é
+     id de recurso alheio: é o hash da ESTRUTURA do baralho (o mesmo arquivo dá o mesmo hash para qualquer pessoa), e a
+     chave real é `(user_id, hash)`. */
+  'PUT /api/anki/perfis/:hash': {
+    status: 200,
+    razao:
+      '`ankiPerfisRepo.gravar(req.userId, hash, …)` faz upsert no perfil DO PRÓPRIO B com aquele hash, e a resposta lista só os perfis de B. O perfil de A com o mesmo hash fica intacto — o caso confere relendo os papéis de A.',
+  },
+  'DELETE /api/anki/perfis/:hash': {
+    status: 204,
+    razao:
+      '`ankiPerfisRepo.apagar(req.userId, hash)` é escopado por `user_id` e idempotente: apaga o de B (se houver) e responde 204 igual para hash inexistente. O perfil de A continua lá — o caso confere relendo a lista de A.',
+  },
 }
 
 describe('IDOR — usuario B contra os recursos de A', () => {
@@ -207,6 +220,59 @@ describe('IDOR — usuario B contra os recursos de A', () => {
     const baralhoExiste = (id: string) => async () => {
       const decks = (await (await s.get('/api/anki/decks', ta)).json()) as Array<{ id: string }>
       return decks.some((d) => d.id === id)
+    }
+
+    /** Uma nota de `.apkg` já lida pelo navegador, no formato do lote de `/api/anki/imports/:id/notas`. */
+    const notaAnki = (palavra: string) => ({
+      notetype: 'Basic',
+      campos: ['Front', 'Back'],
+      camposBrutos: { Front: palavra, Back: `traducao ${MARCADOR}` },
+      frente: palavra,
+      verso: `traducao ${MARCADOR}`,
+      tags: [],
+    })
+    /** Um import de A ABERTO (estado `gravando`), pela própria rota de abrir. Um baralho por import. */
+    let contadorDeImport = 0
+    const novoImport = async (): Promise<{ importId: string }> => {
+      const n = ++contadorDeImport
+      const r = await s.post(
+        '/api/anki/imports',
+        {
+          arquivo: `import-${MARCADOR}-${n}.apkg`,
+          bytes: 1234,
+          formato: 'collection.anki21b',
+          nomeNoArquivo: null,
+          campos: ['Front', 'Back'],
+          totalNoArquivo: 1,
+          truncado: false,
+          idiomaOrigem: 'en',
+          idiomaAlvo: 'pt',
+          amostra: [{ frente: 'meadow', verso: `traducao ${MARCADOR}` }],
+        },
+        ta,
+      )
+      if (r.status !== 200) throw new Error(`semeadura de import falhou: ${r.status}`)
+      return (await r.json()) as { importId: string }
+    }
+    const importIntacto = (id: string, notasLidas: number) => async () => {
+      const imp = await ankiRepo.lerImport(A, id)
+      return imp?.estado === 'gravando' && imp.notasLidas === notasLidas
+    }
+
+    /** Um perfil de mapeamento de A (flag `anki_mapeador` ligada para todos: só a posse impede B). */
+    let contadorDePerfil = 0
+    const novoPerfil = async (): Promise<string> => {
+      await (await s.load('../../server/lib/flags')).definirFlag('anki_mapeador', { habilitada: true }, 'teste')
+      const hash = (++contadorDePerfil).toString(16).padStart(16, 'a')
+      const r = await s.put(`/api/anki/perfis/${hash}`, { papeis: ['palavra', 'significado'] }, ta)
+      if (r.status !== 200) throw new Error(`semeadura de perfil falhou: ${r.status}`)
+      return hash
+    }
+    const perfilIntacto = (hash: string) => async () => {
+      const r = (await (await s.get('/api/anki/perfis', ta)).json()) as {
+        perfis: Array<{ estruturaHash: string; papeis: string[] }>
+      }
+      return r.perfis.find((p) => p.estruturaHash === hash)?.papeis.join() === 'palavra,significado'
     }
 
     /** Uma credencial de IA de A (o segredo vai cifrado para `secrets`; a rota nunca o devolve). */
@@ -441,9 +507,7 @@ describe('IDOR — usuario B contra os recursos de A', () => {
           },
         }
       },
-      /* A bandeira (flag `estudo_revisao_v2`): flag ligada para todos, de propósito, para que só a posse impeça B. O perfil do
-         Mapeador (`/api/anki/perfis/:hash`) não entra na matriz do censo; o isolamento dele está em
-         `caracterizacao/anki-perfis-na-conta.test.ts`. */
+      /* A bandeira (flag `estudo_revisao_v2`): flag ligada para todos, de propósito, para que só a posse impeça B. */
       /* O clipe de áudio na conta: com a flag ligada, A sobe um clipe e o caso confere que B não o lê, não o troca e não o apaga. */
       'PUT /api/vocab/:id/audio': async () => {
         const id = await novoCartao('willow')
@@ -524,6 +588,33 @@ describe('IDOR — usuario B contra os recursos de A', () => {
       'GET /api/anki/imports/:id': async () => {
         const { deckId, importId } = await novoBaralho()
         return { caminho: `/api/anki/imports/${importId}`, aindaExiste: baralhoExiste(deckId) }
+      },
+      /* SEC-F0-2: a importação em lotes (`ankiImportsRouter`, montado DENTRO do `ankiRouter`). A abre o import pela rota;
+         B tenta mandar lote e fechar no import de A. "Intacto" é o import de A continuar aberto e com as mesmas notas lidas. */
+      'POST /api/anki/imports/:id/notas': async () => {
+        const { importId } = await novoImport()
+        return {
+          caminho: `/api/anki/imports/${importId}/notas`,
+          corpo: { notas: [notaAnki('meadow')] },
+          aindaExiste: importIntacto(importId, 0),
+        }
+      },
+      'POST /api/anki/imports/:id/fechar': async () => {
+        const { importId } = await novoImport()
+        await s.post(`/api/anki/imports/${importId}/notas`, { notas: [notaAnki('harbor')] }, ta)
+        return { caminho: `/api/anki/imports/${importId}/fechar`, corpo: {}, aindaExiste: importIntacto(importId, 1) }
+      },
+      'PUT /api/anki/perfis/:hash': async () => {
+        const hash = await novoPerfil()
+        return {
+          caminho: `/api/anki/perfis/${hash}`,
+          corpo: { papeis: ['frase', 'significado'] },
+          aindaExiste: perfilIntacto(hash),
+        }
+      },
+      'DELETE /api/anki/perfis/:hash': async () => {
+        const hash = await novoPerfil()
+        return { caminho: `/api/anki/perfis/${hash}`, aindaExiste: perfilIntacto(hash) }
       },
       'DELETE /api/ai/credentials/:id': async () => {
         const id = await novaCredencial()

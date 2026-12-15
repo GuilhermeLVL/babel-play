@@ -238,7 +238,7 @@ DATABASE_URL=postgres://postgres:teste@localhost:5433/postgres npm run db:migrat
 
 # 3. subir (http://localhost:8787); /api/* vai ao Express, o resto aos assets (SPA)
 npm run worker:dev
-curl -s localhost:8787/api/health            # {"status":"ok","db":"up","banco":"postgres",…}
+curl -s localhost:8787/api/health            # {"status":"ok","db":"up","boot":"ok","versao":…}
 curl "localhost:8787/cdn-cgi/local/scheduled?cron=17+3+*+*+*"   # dispara o cron daquela expressão
 docker stop pg-worker
 ```
@@ -321,7 +321,7 @@ quebra no workerd) vem do `overrides` do `package.json`, para Node e Worker.
 
 **Fumaça** (`npm run fumaca:worker`, ou `WRANGLER_FUMACA=1 npx vitest run tests/worker/fumaca.test.ts`): sobe
 um Postgres 17 próprio (`pg-worker-fumaca`, porta 5434), migra, gera uma chave ES256 servida num JWKS local no
-papel do Supabase, sobe o `wrangler dev` e confere health (`banco: 'postgres'`), JWT → `/api/me`, upload de
+papel do Supabase, sobe o `wrangler dev` e confere health (`db: 'up'`), JWT → `/api/me`, upload de
 1 MB + leitura com `Range` (206) e um cron; também a CSP de produção, a versão, `/metrics` 404, os baldes do
 limitador por `CF-Connecting-IP` (um `X-Forwarded-For` forjado é ignorado) e, num segundo `wrangler dev` com
 `METRICS_ENABLED=1` sem token, o `503 boot_falhou`. Derruba tudo no fim, inclusive no Ctrl-C. `--verboso`

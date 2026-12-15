@@ -38,7 +38,7 @@ const CABECALHOS_BONS = {
 
 describe('avaliarHealth', () => {
   it('ok com status ok, db up e versão', () => {
-    const [i] = avaliarHealth(200, { status: 'ok', db: 'up', banco: 'postgres', versao: '0.1.0+abc1234' })
+    const [i] = avaliarHealth(200, { status: 'ok', db: 'up', versao: '0.1.0+abc1234' })
     expect(i.estado).toBe('ok')
     expect(i.detalhe).toContain('0.1.0+abc1234')
   })

@@ -35,6 +35,8 @@ beforeAll(async () => {
   writeFileSync(path.join(dist, 'assets', 'so-gz-1.css'), 'a{}')
   writeFileSync(path.join(dist, 'assets', 'so-gz-1.css.gz'), 'GZCSS')
   writeFileSync(path.join(dist, 'fora.txt.br'), 'NAO')
+  mkdirSync(path.join(dist, '.well-known'))
+  writeFileSync(path.join(dist, '.well-known', 'security.txt'), 'Contact: mailto:contato@frasy.com.br\n')
   const app = express()
   montarSpa(app, dist)
   servidor = await new Promise((r) => {
@@ -72,6 +74,16 @@ describe('cache da SPA', () => {
 
   it('o resto fica no padrão do Express (revalida)', async () => {
     expect(await cache('/termos.html')).toBe('public, max-age=0')
+  })
+
+  /* SEC-F0-5: o `/.well-known/security.txt` do build também vale no self-host. O `send` do `express.static`, com o
+     `dotfiles` padrão, só recusa quando o NOME DO ARQUIVO começa com ponto; a pasta `.well-known` passa. Se isso mudar
+     (ex.: `dotfiles: 'ignore'` explícito), o pedido cairia no fallback da SPA e este caso pega. */
+  it('/.well-known/security.txt é servido como texto, não o index.html', async () => {
+    const r = await fetch(`${base}/.well-known/security.txt`)
+    expect(r.status).toBe(200)
+    expect(r.headers.get('content-type')).toMatch(/^text\/plain/)
+    expect(await r.text()).toBe('Contact: mailto:contato@frasy.com.br\n')
   })
 
   it('cacheDoArquivo aceita separador do Windows', () => {

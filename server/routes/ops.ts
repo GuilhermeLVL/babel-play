@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto'
 
 import { type Request, type Response, Router } from 'express'
 
+import { bancoEmbutido } from '../db/db'
 import { coletarSaude } from '../lib/saudeDoNegocio'
 
 /**
@@ -31,7 +32,8 @@ export async function saudeHandler(req: Request, res: Response): Promise<void> {
     return
   }
   res.setHeader('Cache-Control', 'no-store')
-  res.json(await coletarSaude())
+  /* `banco` (o TIPO, nunca a URL) morava no `/api/health` público; saiu de lá pela SEC-F0-3 e vive aqui, atrás do token. */
+  res.json({ ...(await coletarSaude()), banco: bancoEmbutido() ? 'pglite' : 'postgres' })
 }
 
 opsRouter.get('/saude', saudeHandler)

@@ -252,6 +252,12 @@ test.describe('Leitor: a seleção firme', () => {
     const alvo = await ponto(f, 'He saw', 0.5)
     await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2)
     await page.mouse.down()
+    /* Segurar a alça antes de arrastar (a mão faz isso) não pode desfazer o trecho. Era a intermitência deste teste: o
+       `pointerdown` na alça contava como "clique fora" da barra, que fechava e limpava a seleção; a alça sumia e o arrasto
+       seguinte ficava sem alvo (o `mouse.move` travava até o timeout). Só passava quando o 1º movimento chegava antes. */
+    await page.waitForTimeout(300)
+    await expect(alca).toBeVisible()
+    await expect(page.getByTestId('barra-da-selecao')).toBeVisible()
     await page.mouse.move(alvo.x, alvo.y + 22 + alvo.h / 2, { steps: 6 })
     await page.mouse.up()
     await expect.poll(() => selecionado(f)).toBe(`${FRASE1} He`)

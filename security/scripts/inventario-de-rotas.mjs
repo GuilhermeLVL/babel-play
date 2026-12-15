@@ -514,7 +514,8 @@ if (process.argv.includes('--json')) {
   process.exit(0);
 }
 
-const esc = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+/* Barra invertida primeiro: senão um `\|` no texto vira `\\|` e quebra a célula (CodeQL js/incomplete-sanitization). */
+const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const out = [];
 out.push(
   '<!-- GERADO por security/scripts/inventario-de-rotas.mjs — não edite a tabela à mão; a seção "Conferência manual" é escrita à mão em security/attack-surface.manual.md e anexada. -->',

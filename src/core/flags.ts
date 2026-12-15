@@ -169,7 +169,7 @@ export function compararVersoes(a: string, b: string): number {
 // ───────────────────────────── avaliação ─────────────────────────────
 
 /** Prefixo das entradas de `ids` que miram uma instalação (`inst:<uuid>`); sem ele, a entrada é id de conta. */
-export const PREFIXO_DA_INSTALACAO = 'inst:';
+export const MARCA_DA_INSTALACAO = 'inst:';
 
 /** A flag está ligada para este contexto? Pura. */
 export function avaliarFlag(
@@ -186,7 +186,7 @@ export function avaliarFlag(
   if (r.ids?.length) {
     const ids = new Set(r.ids);
     if (ctx.userId && ids.has(ctx.userId)) return true;
-    if (ctx.instalacao && ids.has(`${PREFIXO_DA_INSTALACAO}${ctx.instalacao}`)) return true;
+    if (ctx.instalacao && ids.has(MARCA_DA_INSTALACAO + ctx.instalacao)) return true;
   }
 
   if (r.planos && !r.planos.includes(ctx.plano)) return false;

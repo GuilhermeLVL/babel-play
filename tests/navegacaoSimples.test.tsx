@@ -142,7 +142,7 @@ describe('flag ligada: o cabeçalho', () => {
     })
     const { ir } = casca('play')
     const sino = await screen.findByTestId('sino')
-    expect(sino.getAttribute('aria-label')).toBe('Avisos, 1 não lidas')
+    expect(sino.getAttribute('aria-label')).toBe('Avisos, 1 não lida')
     fireEvent.click(sino)
     const painel = screen.getByTestId('painel-de-avisos')
     expect(painel.getAttribute('role')).toBe('dialog')

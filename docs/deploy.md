@@ -347,8 +347,17 @@ Ao apontar o Worker para um banco que já serviu um servidor Node, apague a linh
 e uma linha antiga deixaria o `/api/health` em `degraded`.
 
 `.github/workflows/deploy-worker.yml` (manual: Actions → deploy-worker → Run workflow; inputs `ambiente`
-`staging|production` e `ref` opcional; o staging também sai sozinho, ver "Staging automático" abaixo) publica por
-**versões** do Cloudflare, com fumaça e rollback:
+`staging|production`, `ref` opcional e o escape `forcar`/`motivo`; o staging também sai sozinho, ver "Staging
+automático" abaixo) publica por **versões** do Cloudflare, com fumaça e rollback. No disparo manual, antes de tudo:
+
+- **CI verde do SHA** (job `conferir-ci`, staging e produção): resolve o `ref` no SHA e exige, pela API do Actions,
+  uma execução do `ci.yml` com evento `push` na `main` para aquele `head_sha` e `conclusion == success`. CI ainda
+  rodando, vermelha ou inexistente (ex.: uma branch que não entrou na `main`) reprova com o motivo e o link. O
+  `publicar` baixa exatamente esse SHA, não o `ref` (que pode ter andado no meio tempo).
+- **Backup** (job `backup`, só produção): o `backup-pg-dump.yml` inteiro (`workflow_call`, `secrets: inherit`), antes
+  das migrações. Se ele não terminar verde, nada é publicado.
+
+Depois, o job `publicar`:
 
 1. confere os secrets/vars do Environment (reprova dizendo o NOME que falta) e se o Worker já existe
    (`wrangler deployments list`; não existindo, este run vira o primeiro deploy, acima);
@@ -363,6 +372,27 @@ e uma linha antiga deixaria o `/api/health` em `degraded`.
    triggers … must be applied with `wrangler triggers deploy`"); é este passo que aplica mudança de cron ou rota;
 8. se a fumaça final falhar: `wrangler rollback` para o deploy anterior (o job fica vermelho). Falha só no
    passo 7 não desfaz a versão (ela passou na fumaça): reexecute o comando.
+
+**Produção num disparo.** Um comando só (o backup manual antes deixou de existir):
+
+```bash
+gh workflow run deploy-worker.yml --ref main -f ambiente=production -f ref=<sha completo>
+gh run watch "$(gh run list -w deploy-worker.yml -L1 --json databaseId -q '.[0].databaseId')"
+```
+
+Ordem e portões: `conferir-ci` (CI verde do SHA) → `backup` (pg_dump → `frasy-backups`, conferido) → aprovação do
+dono no Environment `production` → `publicar`. Cada etapa só começa com a anterior verde. O backup do deploy vai
+para uma chave só dele, `diario/AAAA-MM-DD-deploy-HHMMSS.dump` (retenção de 14 dias do `diario/`; o resumo do run
+mostra a chave): nunca sobrescreve o dump do dia nem o de um deploy anterior, e não mexe no `semanal/`. A aprovação
+vem depois do backup (job que chama workflow não aceita `environment`): aprove logo, porque o dump é do momento do
+disparo e tudo o que for gravado até a migração não está nele.
+
+**Escape de emergência (`forcar`).** Desde o PR #260, uma vulnerabilidade nova reprova a CI da `main`, e isso não
+pode travar uma correção urgente. `-f forcar=true -f motivo='<por quê>'` pula **só** a conferência da CI (o backup e
+a fumaça continuam); sem `motivo`, o run reprova no primeiro passo. O run deixa um aviso destacado no resumo
+(`$GITHUB_STEP_SUMMARY`) com o SHA, quem disparou e o motivo. Para testar uma branch no staging (que não tem CI de
+`push` na `main`), o mesmo escape:
+`gh workflow run deploy-worker.yml -f ambiente=staging -f ref=<branch> -f forcar=true -f motivo='testar <branch>'`.
 
 **Quem pode publicar qual ref.** O input `ref` é livre; o portão é o Environment: configure a política de
 ramos de deploy (só `main`/tags de release) e revisores obrigatórios no `production`. O workflow publica o SHA
@@ -389,6 +419,9 @@ manual continua valendo, para reimplantar um SHA ou testar uma branch). Salvagua
 **Desligar** (ex.: staging congelado para um teste): variável de repositório `DEPLOY_STAGING_AUTOMATICO=0`
 (`gh variable set DEPLOY_STAGING_AUTOMATICO --body 0`; religar com `--body 1` ou `gh variable delete
 DEPLOY_STAGING_AUTOMATICO`). Desligado, a CI continua rodando e o job `conferir` sai como pulado.
+
+O caminho automático não roda `conferir-ci` (ele já nasce de uma CI verde) nem `backup` (staging não faz backup);
+o chamador dá ao job a permissão `actions: read` que o `conferir-ci` declara.
 
 Falha antes do passo 6 não mexe no tráfego (a versão fica no histórico, sem receber requisições). Um deploy por
 ambiente de cada vez (`concurrency`). Rollback só roda se o `versions deploy` teve sucesso e a fumaça final
@@ -629,6 +662,9 @@ volta com conferência de sha256. Sem algum secret o primeiro passo reprova dize
   (`aws-1-sa-east-1.pooler.supabase.com`, porta 5432, usuário `postgres.<ref>`); o `pg_dump` funciona nele.
 - **Retenção:** 8 semanas. A regra `semanal` (`semanal/` expira em 56 dias) é ligada no `frasy-backups` por
   `scripts/cloudflare/r2.mjs` (ver "R2: criar/conferir buckets").
+- **Antes de cada deploy de produção** o `deploy-worker.yml` chama este workflow (`workflow_call`, input
+  `antes_do_deploy`), que grava em `diario/AAAA-MM-DD-deploy-HHMMSS.dump` (ver "Produção num disparo"). Para
+  voltar ao estado de antes de um deploy, é esse o dump.
 - **Restaurar** num banco novo (credenciais por `PG*`, nunca na linha de comando):
 
 ```bash

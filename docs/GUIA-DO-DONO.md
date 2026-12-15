@@ -392,7 +392,8 @@ FASE C  O resto: guias, livros, parceiro de leitura, decisões de produto
 - **Passos:**
   1. **Primeiro run** (cria o Worker): [Actions → deploy-worker → Run workflow](https://github.com/GuilhermeLVL/babel-play/actions/workflows/deploy-worker.yml)
      com `ambiente=production` (ou `gh workflow run deploy-worker.yml -f ambiente=production -f ref=<sha completo>`).
-     Aprove como _reviewer_. O run só cria o Worker e para (sem fumaça).
+     Aprove como _reviewer_. O run só cria o Worker e para (sem fumaça). Todo run de produção confere antes a CI
+     verde do SHA na `main` e faz o backup do banco ([deploy.md, "Produção num disparo"](deploy.md)).
   2. Envie os secrets (A9, passo 3).
   3. **Segundo run** do mesmo workflow: agora segue o fluxo por versões, com fumaça e rollback automático.
   4. `npx wrangler tail -c wrangler.jsonc` não deve mostrar `ABORTADO`; `curl -s https://<URL>/api/ready` dá 200.

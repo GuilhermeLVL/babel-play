@@ -24,7 +24,8 @@ janela fora do ar. Mesmo assim, evite deploy no pico (à noite, horário de Bras
       o boot aborta sem as obrigatórias (`server/lib/config.ts`) — e o rollback automático volta a versão, mas
       a fumaça já terá reprovado.
 - [ ] Backup em dia: o último `backup-pg-dump.yml` está verde e o `semanal/AAAA-MM-DD.dump` no `frasy-backups` tem
-      menos de 8 dias (runbook §0.1, alerta 2).
+      menos de 8 dias (runbook §0.1, alerta 2). O deploy de produção faz um backup novo antes de publicar (job
+      `backup` do `deploy-worker.yml`) e só segue se ele passar; este item confere que a rotina diária está viva.
 - [ ] Mudança de risco (billing, auth, dados de menor, migration grande)? Avise antes e deixe à mão as
       chaves de emergência (`CHECKOUT_ENABLED`, `SIGNUP_ENABLED`, `AI_ENABLED`).
 

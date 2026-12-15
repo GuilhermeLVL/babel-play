@@ -12,7 +12,7 @@
  *    agregado arredondado a 5, com os grupos de menos de 5 suprimidos e sem detalhe por dia.
  */
 import { sql } from 'drizzle-orm'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { type AppDeTeste, subirApp } from './_app'
 
@@ -38,6 +38,11 @@ describe('medição de uso (modo público)', () => {
     ) as Array<{ dimensao: string; valor: string; pessoas: number }>
 
   beforeAll(async () => {
+    /* O RELÓGIO FIXO. Os relatos caem em "ontem" e o caso do bloco fechado semeia 05/12 à mão: com o relógio real,
+       em 06/12 (UTC) os dois eram o mesmo dia e a semente batia na chave primária das células (falhou na CI em
+       06/12/2026). Com "hoje" em 10/12 os relatos vão para 09/12, dentro do bloco 0 e longe da semente. */
+    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true })
+    vi.setSystemTime(new Date('2026-12-10T12:00:00Z'))
     s = await subirApp({ modo: 'publico' })
     ;({ db, linhas } = await s.load('../../server/db/db'))
     const { usersRepo } = await s.load('../../server/db/repositories/users')
@@ -47,6 +52,7 @@ describe('medição de uso (modo público)', () => {
   })
   afterAll(async () => {
     await s.encerrar()
+    vi.useRealTimers()
   })
 
   it('flag desligada: 404 e nada gravado', async () => {

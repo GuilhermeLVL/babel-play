@@ -381,8 +381,11 @@ gh run watch "$(gh run list -w deploy-worker.yml -L1 --json databaseId -q '.[0].
 ```
 
 Ordem e portões: `conferir-ci` (CI verde do SHA) → `backup` (pg_dump → `frasy-backups`, conferido) → aprovação do
-dono no Environment `production` → `publicar`. Cada etapa só começa com a anterior verde. O backup grava no mesmo
-lugar do diário (`diario/AAAA-MM-DD.dump`, ou `semanal/` na segunda), sobrescrevendo o do dia com um mais novo.
+dono no Environment `production` → `publicar`. Cada etapa só começa com a anterior verde. O backup do deploy vai
+para uma chave só dele, `diario/AAAA-MM-DD-deploy-HHMMSS.dump` (retenção de 14 dias do `diario/`; o resumo do run
+mostra a chave): nunca sobrescreve o dump do dia nem o de um deploy anterior, e não mexe no `semanal/`. A aprovação
+vem depois do backup (job que chama workflow não aceita `environment`): aprove logo, porque o dump é do momento do
+disparo e tudo o que for gravado até a migração não está nele.
 
 **Escape de emergência (`forcar`).** Desde o PR #260, uma vulnerabilidade nova reprova a CI da `main`, e isso não
 pode travar uma correção urgente. `-f forcar=true -f motivo='<por quê>'` pula **só** a conferência da CI (o backup e
@@ -659,6 +662,9 @@ volta com conferência de sha256. Sem algum secret o primeiro passo reprova dize
   (`aws-1-sa-east-1.pooler.supabase.com`, porta 5432, usuário `postgres.<ref>`); o `pg_dump` funciona nele.
 - **Retenção:** 8 semanas. A regra `semanal` (`semanal/` expira em 56 dias) é ligada no `frasy-backups` por
   `scripts/cloudflare/r2.mjs` (ver "R2: criar/conferir buckets").
+- **Antes de cada deploy de produção** o `deploy-worker.yml` chama este workflow (`workflow_call`, input
+  `antes_do_deploy`), que grava em `diario/AAAA-MM-DD-deploy-HHMMSS.dump` (ver "Produção num disparo"). Para
+  voltar ao estado de antes de um deploy, é esse o dump.
 - **Restaurar** num banco novo (credenciais por `PG*`, nunca na linha de comando):
 
 ```bash

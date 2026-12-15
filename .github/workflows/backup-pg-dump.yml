@@ -37,14 +37,23 @@ on:
     - cron: '0 6 * * *'
   workflow_dispatch:
   # Chamado pelo `deploy-worker.yml` antes de publicar a PRODUÇÃO (job `backup`, com `secrets: inherit`): o deploy
-  # só segue se este backup terminar verde. Mesmos passos e mesmo destino do diário (o do dia é sobrescrito).
+  # só segue se este backup terminar verde. Mesmos passos; a chave é ÚNICA (`diario/AAAA-MM-DD-deploy-HHMMSS.dump`,
+  # mesma retenção de 14 dias do `diario/`) para nunca sobrescrever o dump do dia nem o de um deploy anterior
+  # (deploy A estraga os dados, hotfix B no mesmo dia: o dump de antes do A continua lá).
   workflow_call:
+    inputs:
+      antes_do_deploy:
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
 
+# O backup de um deploy tem grupo próprio (por run): na fila do grupo comum, um cron ou outro deploy chegando
+# cancelaria o pendente, e o deploy cairia sem publicar por um motivo confuso. Dois pg_dump ao mesmo tempo não brigam.
 concurrency:
-  group: backup-pg-dump
+  group: backup-pg-dump${{ inputs.antes_do_deploy && format('-deploy-{0}', github.run_id) || '' }}
   cancel-in-progress: false
 
 # O `npm ci` do onnxruntime-node baixa binários de CUDA do nuget.org; o runner não tem GPU (ver ci.yml).
@@ -100,6 +109,7 @@ jobs:
           R2_S3_ENDPOINT: ${{ secrets.R2_S3_ENDPOINT }}
           R2_S3_ACCESS_KEY_ID: ${{ secrets.R2_S3_ACCESS_KEY_ID }}
           R2_S3_SECRET_ACCESS_KEY: ${{ secrets.R2_S3_SECRET_ACCESS_KEY }}
+          ANTES_DO_DEPLOY: ${{ inputs.antes_do_deploy }}
         run: |
           set -euo pipefail
           # A CA vai para um arquivo só do dono; o libpq lê por PGSSLROOTCERT.
@@ -121,6 +131,10 @@ jobs:
           dia=$(date -u +%F)
           # Segunda (ou disparo manual numa segunda) vai para `semanal/`, guardado 8 semanas; os outros dias, `diario/`, 14 dias.
           if [ "$(date -u +%u)" = "1" ]; then pasta=semanal; else pasta=diario; fi
-          npx tsx scripts/backup/enviar-ao-r2.ts "$dump" "$pasta/$dia.dump"
+          chave="$pasta/$dia.dump"
+          # Antes de um deploy: chave única em `diario/` (ver o `workflow_call` no topo); não mexe no `semanal/`.
+          if [ "$ANTES_DO_DEPLOY" = "true" ]; then chave="diario/$dia-deploy-$(date -u +%H%M%S).dump"; fi
+          npx tsx scripts/backup/enviar-ao-r2.ts "$dump" "$chave"
+          echo "Backup enviado: \`frasy-backups/$chave\`" >> "$GITHUB_STEP_SUMMARY"
           rm -f "$RUNNER_TEMP/supabase-ca.pem"
           rm -rf "$RUNNER_TEMP/backups"

@@ -3,7 +3,9 @@
  * `motivo` obrigatório), a produção roda o `backup-pg-dump.yml` antes e só publica com os dois verdes. O caminho
  * automático do staging (workflow_call) não confere de novo nem faz backup.
  */
-import { readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import yaml from 'js-yaml'
@@ -43,6 +45,7 @@ describe('deploy-worker.yml: backup antes da produção', () => {
     const job = deploy.jobs.backup!
     expect(job.uses).toBe('./.github/workflows/backup-pg-dump.yml')
     expect(job.secrets).toBe('inherit')
+    expect((job as { with?: Record<string, unknown> }).with).toEqual({ antes_do_deploy: true })
     expect(job.needs).toBe('conferir-ci')
     expect(job.if).toBe("${{ github.event_name == 'workflow_dispatch' && inputs.ambiente == 'production' }}")
   })
@@ -54,6 +57,23 @@ describe('deploy-worker.yml: backup antes da produção', () => {
     expect(publicar.if).toContain("(inputs.ambiente != 'production' || needs.backup.result == 'success')")
     /* A trava de sempre continua: fora do disparo manual, só staging. */
     expect(publicar.if).toContain("(github.event_name == 'workflow_dispatch' || inputs.ambiente == 'staging')")
+  })
+})
+
+describe('backup-pg-dump.yml chamado pelo deploy', () => {
+  const texto = ler('backup-pg-dump.yml')
+
+  it('grava numa chave única em diario/ (nunca sobrescreve o do dia nem o semanal/)', () => {
+    expect(backup.on.workflow_call!.inputs!.antes_do_deploy).toMatchObject({ type: 'boolean', default: false })
+    expect(texto).toContain(
+      'if [ "$ANTES_DO_DEPLOY" = "true" ]; then chave="diario/$dia-deploy-$(date -u +%H%M%S).dump"; fi',
+    )
+    expect(texto).toContain('ANTES_DO_DEPLOY: ${{ inputs.antes_do_deploy }}')
+  })
+
+  it('o backup do deploy tem grupo de concorrência próprio (a fila do cron não o cancela)', () => {
+    const conc = (backup as unknown as { concurrency: { group: string } }).concurrency
+    expect(conc.group).toBe("backup-pg-dump${{ inputs.antes_do_deploy && format('-deploy-{0}', github.run_id) || '' }}")
   })
 })
 
@@ -113,5 +133,85 @@ describe('deploy-worker.yml: escape forcar + motivo', () => {
   it('os inputs entram no shell por env, nunca interpolados no run', () => {
     for (const passo of conferir.steps!) expect(passo.run ?? '').not.toMatch(/\$\{\{\s*inputs\./)
     expect(passoDaCi.env!.MOTIVO).toBe('${{ inputs.motivo }}')
+  })
+})
+
+/* O script do passo, rodado de verdade com um `gh` falso que responde a lista de execuções do ci.yml. */
+const temJq = spawnSync('jq', ['--version']).status === 0
+describe.skipIf(!temJq)('deploy-worker.yml: o passo da CI, executado', () => {
+  const SHA = 'a'.repeat(40)
+  const rodar = (execucoes: object[] | null, extra: Record<string, string> = {}) => {
+    const dir = mkdtempSync(join(tmpdir(), 'conferir-ci-'))
+    const gh = join(dir, 'gh')
+    writeFileSync(
+      gh,
+      `#!/usr/bin/env bash
+printf '%s\\n' "$*" >> "${dir}/chamadas"
+e=""; while [ $# -gt 0 ]; do [ "$1" = --jq ] && { e="$2"; shift; }; shift; done
+printf '%s' "$RESPOSTA" | jq -c "$e"
+`,
+    )
+    chmodSync(gh, 0o755)
+    const script = join(dir, 'passo.sh')
+    writeFileSync(script, passoDaCi.run!)
+    const resumo = join(dir, 'resumo.md')
+    writeFileSync(resumo, '')
+    const r = spawnSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', script], {
+      encoding: 'utf8',
+      env: {
+        PATH: `${dir}:${process.env.PATH}`,
+        RESPOSTA: JSON.stringify({ workflow_runs: execucoes ?? [] }),
+        GITHUB_REPOSITORY: 'dono/repo',
+        GITHUB_STEP_SUMMARY: resumo,
+        GITHUB_ACTOR: 'dono',
+        SHA,
+        FORCAR: 'false',
+        MOTIVO: '',
+        AMBIENTE: 'production',
+        ...extra,
+      },
+    })
+    const chamadas = (() => {
+      try {
+        return readFileSync(join(dir, 'chamadas'), 'utf8')
+      } catch {
+        return ''
+      }
+    })()
+    return { status: r.status, saida: r.stdout + r.stderr, resumo: readFileSync(resumo, 'utf8'), chamadas }
+  }
+  const exec = (conclusion: string | null, status = 'completed') => ({
+    status,
+    conclusion,
+    html_url: `u-${conclusion}`,
+  })
+
+  it('verde: passa, e pergunta pelo SHA certo', () => {
+    const r = rodar([exec('failure'), exec('success')])
+    expect(r.status).toBe(0)
+    expect(r.saida).toContain('u-success')
+    expect(r.chamadas).toContain(`head_sha=${SHA}&event=push&branch=main`)
+  })
+
+  it('sem execução: reprova', () => {
+    const r = rodar([])
+    expect(r.status).toBe(1)
+    expect(r.saida).toContain('não tem execução da CI')
+  })
+
+  it('vermelha ou ainda rodando: reprova dizendo o estado', () => {
+    expect(rodar([exec('failure')]).saida).toContain('completed/failure')
+    const r = rodar([exec(null, 'in_progress')])
+    expect(r.status).toBe(1)
+    expect(r.saida).toContain('in_progress/-')
+  })
+
+  it('forcar: não consulta a API, passa e deixa o motivo no resumo (anotação numa linha só)', () => {
+    const r = rodar([exec('failure')], { FORCAR: 'true', MOTIVO: 'CVE nova\n::stop-commands::x' })
+    expect(r.status).toBe(0)
+    expect(r.chamadas).toBe('')
+    expect(r.resumo).toContain('[!WARNING]')
+    expect(r.resumo).toContain('CVE nova')
+    expect(r.saida).not.toMatch(/^::stop-commands::/m)
   })
 })

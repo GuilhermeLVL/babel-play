@@ -10,7 +10,8 @@
 #      com `motivo` (obrigatório) pula SÓ esta conferência e deixa o aviso, com o motivo, no resumo do run
 #      (desde o PR #260, vulnerabilidade nova reprova a CI da main; isso não pode travar uma correção urgente).
 #      O caminho automático do staging não passa por aqui: ele já só dispara depois da CI verde.
-#   2. `backup` (só produção): o `backup-pg-dump.yml` inteiro (workflow_call), antes das migrações. Falhou = não publica.
+#   2. `backup` (só produção): o `backup-pg-dump.yml` inteiro (workflow_call), antes das migrações, numa chave única
+#      (`diario/AAAA-MM-DD-deploy-HHMMSS.dump`). Falhou = não publica.
 #   3. `publicar`: o fluxo abaixo, no SHA conferido no passo 1 (não no ref, que pode ter andado nesse meio tempo).
 #
 # Fluxo: build do front → migrações do banco → `wrangler versions upload` (versão nova SEM tráfego, com
@@ -125,7 +126,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$FORCAR" = "true" ]; then
-            echo "::warning::CI NÃO CONFERIDA (forcar=true) para ${SHA:0:7} em $AMBIENTE. Motivo: $MOTIVO"
+            # Na anotação o motivo vai numa linha só: uma quebra de linha nele viraria comando do runner (`::…::`).
+            echo "::warning::CI NÃO CONFERIDA (forcar=true) para ${SHA:0:7} em $AMBIENTE. Motivo: ${MOTIVO//[$'\r\n']/ }"
             {
               echo "> [!WARNING]"
               echo "> **Deploy FORÇADO: a CI deste SHA NÃO foi conferida** (\`forcar=true\`)."
@@ -157,12 +159,16 @@ jobs:
           fi
           exit 1
 
-  # BACKUP ANTES DA PRODUÇÃO: o mesmo workflow do backup diário (pg_dump → R2, conferido), como etapa deste disparo.
-  # Os secrets dele são do repositório (não do Environment): `secrets: inherit`. Staging não faz backup.
+  # BACKUP ANTES DA PRODUÇÃO: o mesmo workflow do backup diário (pg_dump → R2, conferido), como etapa deste disparo,
+  # numa chave só dele (`diario/AAAA-MM-DD-deploy-HHMMSS.dump`). Os secrets dele são do repositório (não do
+  # Environment): `secrets: inherit`. Staging não faz backup. A aprovação do Environment vem DEPOIS (no `publicar`;
+  # job que chama workflow não aceita `environment`): aprove logo, o dump é do momento do disparo.
   backup:
     needs: conferir-ci
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.ambiente == 'production' }}
     uses: ./.github/workflows/backup-pg-dump.yml
+    with:
+      antes_do_deploy: true
     secrets: inherit
 
   publicar:

@@ -1,0 +1,72 @@
+# STAGING AUTOMÁTICO: quando a CI de um `push` na `main` termina VERDE, publica aquele SHA no staging, pelo mesmo
+# job do deploy manual (`deploy-worker.yml`, via workflow_call): build, migrações, versão sem tráfego, fumaça no
+# preview, 100%, fumaça na URL final (que já confere `/api/health` → `versao` = `0.1.0+<sha7>`, com tentativas) e
+# rollback se ela falhar.
+#
+# SÓ STAGING. A produção continua 100% manual (Actions → deploy-worker → Run workflow, com aprovação do dono). Aqui o
+# ambiente é um literal, e o `deploy-worker.yml` recusa, fora de um workflow_dispatch, qualquer ambiente que não
+# seja `staging` (tests/deploy-staging-automatico.test.ts confere as duas pontas).
+#
+# SEGURANÇA DO `workflow_run`: ele roda com o YAML da branch padrão e com acesso aos secrets. Só serve `push` na
+# `main` deste repositório (nunca PR nem fork); o código publicado é o `head_sha` daquele push, já revisado e mergeado.
+#
+# DESLIGAR: variável de repositório `DEPLOY_STAGING_AUTOMATICO=0`
+#   gh variable set DEPLOY_STAGING_AUTOMATICO --body 0     (religar: --body 1, ou `gh variable delete`)
+# Passo a passo: docs/deploy.md ("Staging automático").
+name: deploy-staging-automatico
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Um automático de cada vez, do começo (conferência do topo) ao fim (deploy): um SHA mais velho não passa na frente
+# de um mais novo. Com um rodando, só um fica na fila, e o mais novo substitui o da fila (o mais velho é cancelado).
+# O grupo tem outro nome que o `deploy-worker-staging` do job chamado (mesmo nome = impasse); este espera por ele.
+concurrency:
+  group: deploy-staging-automatico
+  cancel-in-progress: false
+
+jobs:
+  # O SHA ainda é o topo da `main`? Se outro commit entrou depois, a CI dele publica o dele; este não volta o
+  # staging para trás (a CI de um commit mais velho pode terminar depois da de um mais novo).
+  conferir:
+    if: >-
+      ${{ vars.DEPLOY_STAGING_AUTOMATICO != '0'
+      && github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_branch == 'main'
+      && github.event.workflow_run.head_repository.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      topo: ${{ steps.topo.outputs.topo }}
+    steps:
+      - name: O SHA ainda é o topo da main?
+        id: topo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          topo=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$topo" = "$SHA" ]; then
+            echo "topo=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::publicando ${SHA:0:7} no staging (CI verde, topo da main)"
+          else
+            echo "topo=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::${SHA:0:7} não é mais o topo da main (${topo:0:7}): a CI do mais novo publica; nada a fazer"
+          fi
+
+  publicar:
+    needs: conferir
+    if: ${{ needs.conferir.outputs.topo == 'true' }}
+    uses: ./.github/workflows/deploy-worker.yml
+    with:
+      ambiente: staging
+      ref: ${{ github.event.workflow_run.head_sha }}
+    secrets: inherit

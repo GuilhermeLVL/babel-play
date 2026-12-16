@@ -1,0 +1,7 @@
+# HIPOTESES/H-F4-placar — 2026-12-16T17:55:18Z — commit 7a85f0ae
+[F4] placar em série: [200,429]
+[F4] placar em paralelo: {"gravados":1,"st":[200,429,429,429,429,429,429,429,429,429,429,429,429,429,429,429,429,429,429,429]}
+ ✓ security/evidence/F4/HIPOTESES/H-F4-placar/corrida-do-placar.poc.ts > H-F4-placar — envios simultâneos ao placar (corrida na trava por IP) > em série: o 2º é 429 (controle) 56ms
+ ✓ security/evidence/F4/HIPOTESES/H-F4-placar/corrida-do-placar.poc.ts > H-F4-placar — envios simultâneos ao placar (corrida na trava por IP) > 20 em paralelo do mesmo IP: conta quantos são gravados 37ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)

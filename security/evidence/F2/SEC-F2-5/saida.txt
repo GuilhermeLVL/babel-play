@@ -1,0 +1,13 @@
+[SEC-F2-5] ACEITA   http://[fe90::1]/ — link-local fe80::/10 fora do prefixo "fe80"
+[SEC-F2-5] ACEITA   http://[febf::1]/ — link-local fe80::/10 fora do prefixo "fe80"
+[SEC-F2-5] ACEITA   http://[fec0::1]/ — site-local fec0::/10 (obsoleto, ainda roteado em redes antigas)
+[SEC-F2-5] ACEITA   http://[ff02::1]/ — multicast ff00::/8
+[SEC-F2-5] ACEITA   http://[2002:7f00:1::]/ — 6to4 embutindo 127.0.0.1
+[SEC-F2-5] ACEITA   http://[2002:a9fe:a9fe::]/ — 6to4 embutindo 169.254.169.254
+[SEC-F2-5] ACEITA   http://[2001:0:4136:e378:8000:63bf:80ff:fffe]/ — Teredo 2001::/32
+[SEC-F2-5] ACEITA   http://[::ffff:0:127.0.0.1]/ — IPv4-traduzido ::ffff:0:0:0/96 (127.0.0.1)
+[SEC-F2-5] ACEITA   http://[100::1]/ — descarte 100::/64
+[SEC-F2-5] ACEITA   http://192.0.2.1/ — TEST-NET-1
+[SEC-F2-5] ACEITA   http://198.51.100.1/ — TEST-NET-2
+[SEC-F2-5] ACEITA   http://203.0.113.1/ — TEST-NET-3
+      Tests  12 passed (12)

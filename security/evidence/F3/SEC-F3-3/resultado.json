@@ -1,0 +1,36 @@
+{
+  "chamadasAoProvedorCanceladas": 30,
+  "caracteresEnviadosAoProvedor": 140120,
+  "recusaQueParouOAtacante": {
+    "status": 429,
+    "corpo": {
+      "error": "A nuvem está cheia agora; o app segue com o motor local e volta à nuvem sozinho.",
+      "code": "nuvem_ocupada",
+      "detalhes": {
+        "motivo": "minuto",
+        "retryAfter": 2
+      }
+    }
+  },
+  "cotaDoAtacanteAntes": {},
+  "cotaDoAtacanteDepois": {},
+  "gastoGlobalUsd": [
+    0,
+    0
+  ],
+  "chamadasNoOrcamento": [
+    0,
+    0
+  ],
+  "vitima": {
+    "status": 429,
+    "corpo": {
+      "error": "A nuvem está cheia agora; o app segue com o motor local e volta à nuvem sozinho.",
+      "code": "nuvem_ocupada",
+      "detalhes": {
+        "motivo": "minuto",
+        "retryAfter": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+[SEC-F2-6 cpu] arquivo de 676 bytes → 5006 ms de leitura; totalNoArquivo=30000000, notas=50000, truncado=true (sem LIMIT na view, não termina)
+ ✓ security/evidence/F2/SEC-F2-6/apkg-com-view.poc.ts > SEC-F2-6 — SQLite do .apkg com VIEW fura o teto > CPU: view recursiva de 30 milhões de linhas num arquivo de KB 5025ms
+[SEC-F2-6 memória] arquivo de 697 bytes → 200 notas, 800 M caracteres retidos no resultado; heap -22 MB, rss 407 MB a mais
+ ✓ security/evidence/F2/SEC-F2-6/apkg-com-view.poc.ts > SEC-F2-6 — SQLite do .apkg com VIEW fura o teto > memória: 200 notas de 2 MB geradas pela view passam do teto de 300 MB 707ms
+      Tests  2 passed (2)

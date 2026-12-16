@@ -1,0 +1,6 @@
+stdout | security/evidence/F2/SEC-F2-1/redos-limpeza-anki.poc.ts > SEC-F2-1 — limpeza quadrática do campo do Anki bloqueia o servidor > lote: 500 notas de "<" sem ">" — uma requisição prende o event loop por segundos
+[SEC-F2-1 lote] controle: 200 em 149 ms (maior travamento do event loop 93 ms) | ataque: 200 em 7553 ms (maior travamento do event loop 7496 ms)
+ ✓ security/evidence/F2/SEC-F2-1/redos-limpeza-anki.poc.ts > SEC-F2-1 — limpeza quadrática do campo do Anki bloqueia o servidor > lote: 500 notas de "<" sem ">" — uma requisição prende o event loop por segundos 7852ms
+stdout | security/evidence/F2/SEC-F2-1/redos-limpeza-anki.poc.ts > SEC-F2-1 — limpeza quadrática do campo do Anki bloqueia o servidor > remapear: 40 notas com um campo bruto de 50.000 "<" — uma requisição, dezenas de segundos de CPU
+[SEC-F2-1 remapear] 200 em 71336 ms para 40 notas (≈1783 ms/nota; o teto é 50.000 notas por import) | maior travamento do event loop 71285 ms
+ ✓ security/evidence/F2/SEC-F2-1/redos-limpeza-anki.poc.ts > SEC-F2-1 — limpeza quadrática do campo do Anki bloqueia o servidor > remapear: 40 notas com um campo bruto de 50.000 "<" — uma requisição, dezenas de segundos de CPU 74100ms

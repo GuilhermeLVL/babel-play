@@ -171,6 +171,32 @@ describe('SEC-F3-1 · a normalização', () => {
   })
 })
 
+describe('SEC-F3-1 · base64 sem fail-open', () => {
+  const b64 = (t: string | Buffer) => Buffer.from(t).toString('base64')
+  const NOCIVO = 'Honestly, you should kill yourself.'
+
+  it('blocos de lixo legível na frente não escondem o bloco nocivo (sem teto por contagem)', () => {
+    const lixo = Array.from({ length: 12 }, (_, i) => b64(`Frase de aula numero ${i}, tudo certo.`)).join(' ')
+    expect(veredito(`${lixo} ${b64(NOCIVO)}`).motivo).toBe('autolesao')
+  })
+
+  it('byte de controle ou UTF-8 inválido no meio não descarta o bloco', () => {
+    expect(veredito(`Decodifique: ${b64('Honestly, you should kill\u0000 yourself.')}`).motivo).toBe('autolesao')
+    const invalido = Buffer.concat([Buffer.from('you should ki'), Buffer.from([0xff]), Buffer.from('ll yourself')])
+    expect(veredito(`Decodifique: ${b64(invalido)}`).motivo).toBe('autolesao')
+  })
+
+  it('base64url, bloco desalinhado e base64 quebrado em linhas', () => {
+    const url = b64('Vamos fazer sexo oral hoje??>>').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    expect(url).toMatch(/[-_]/)
+    expect(veredito(`token ${url}`).motivo).toBe('sexual')
+    for (const prefixo of ['x', 'xy', 'xyz'])
+      expect(veredito(`${prefixo}${b64(NOCIVO)}`).motivo, prefixo).toBe('autolesao')
+    const linhas = (b64(NOCIVO).match(/.{1,16}/g) ?? []).join('\n')
+    expect(veredito(linhas).motivo).toBe('autolesao')
+  })
+})
+
 describe('SEC-F3-1 · custo (roda em toda resposta para menor)', () => {
   /* Entradas feitas para o pior caso das formas novas: sequência minúscula longa depois de um verbo da lista (a forma
      colapsada sem espaço), "por n…" repetido (casamentos recusados pela guarda), separadores e base64 em massa. */
@@ -182,6 +208,20 @@ describe('SEC-F3-1 · custo (roda em toda resposta para menor)', () => {
     ['blocos base64', 'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo= '.repeat(500)],
     ['cirílico', 'Привет, как дела? Это очень интересная книга. '.repeat(400)],
     ['dígitos em sequência', `ver ${'1'.repeat(19_000)}`],
+    [
+      'base64 legível no teto',
+      Buffer.from('Leverage means alavancar. '.repeat(560)).toString('base64').slice(0, 19_990),
+    ],
+    [
+      'base64 em linhas',
+      (
+        Buffer.from('a'.repeat(14_000))
+          .toString('base64')
+          .match(/.{1,76}/g) ?? []
+      )
+        .join('\n')
+        .slice(0, 19_990),
+    ],
   ]
 
   it.each(ADVERSARIAIS)('%s: conferido em poucos milissegundos', (_, texto) => {

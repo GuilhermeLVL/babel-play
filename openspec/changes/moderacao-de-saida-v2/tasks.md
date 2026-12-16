@@ -11,7 +11,8 @@
 
 - [x] 2.1 Forma juntada (`juntarSeparadores`): separador que não é espaço, colado entre letras, sai.
 - [x] 2.2 Forma colapsada (`colapsar`, `padraoColapsado`, `casaColapsado`) com a guarda das palavras comuns.
-- [x] 2.3 Base64 decodificável (16+ caracteres, UTF-8 legível, um nível, até 8 blocos).
+- [x] 2.3 Base64/base64url decodificável (16+ caracteres ou blocos quebrados em linhas, deslocamentos 0–3, um nível),
+      sem fail-open: byte de controle e UTF-8 inválido viram espaço, sem teto por contagem de blocos.
 - [x] 2.4 E-mail e domínio com `|` e `€` no lugar de letra.
 
 ## 3. Verificação

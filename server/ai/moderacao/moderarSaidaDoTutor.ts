@@ -163,25 +163,51 @@ const LISTAS = LISTAS_PARA_MENORES.map((l) => ({ ...l, colapsados: l.padroes.map
 
 /* ─────────────────────── base64 decodificável ─────────────────────── */
 
-/* Um bloco base64 de 16+ caracteres (12+ bytes): menos que isso não carrega frase. */
-const BLOCO_BASE64 = /[A-Za-z0-9+/]{16,}={0,2}/g
-/* Teto de blocos decodificados por texto: o custo fica limitado mesmo num texto cheio de identificadores. */
-const TETO_DE_BLOCOS = 8
-const UTF8_ESTRITO = new TextDecoder('utf-8', { fatal: true })
+/* Alfabeto base64 e base64url. Bloco de 16+ caracteres (12+ bytes): menos que isso não carrega frase. */
+const BLOCO_BASE64 = /[A-Za-z0-9+/_-]{16,}=*/g
+/* Base64 quebrado em linhas ou por espaço: blocos de 16+ separados por espaço, e o pedaço final de qualquer tamanho.
+   O lookbehind só deixa começar no início de um bloco: sem ele, cada posição de um bloco gigante sem espaço tentava de
+   novo (retrocesso quadrático). */
+const SEQUENCIA_BASE64 =
+  /(?<![A-Za-z0-9+/_=-])[A-Za-z0-9+/_-]{16,}=*(?:\s+[A-Za-z0-9+/_-]{16,}=*)*\s+[A-Za-z0-9+/_-]{2,}=*/g
+const UTF8 = new TextDecoder('utf-8')
+
+/** O que um trecho base64 decodifica a partir do deslocamento `k` (0–3), em UTF-8 tolerante (byte inválido = U+FFFD). */
+function textoDoBase64(trecho: string, k: number): string {
+  const b = trecho.slice(k).replace(/=/g, '').replace(/-/g, '+').replace(/_/g, '/')
+  /* Resto 2 ou 3 é o último byte ou dois (completa com `=`); resto 1 não carrega byte e sai. */
+  const util = b.length % 4 === 1 ? b.slice(0, -1) : b
+  const bin = atob(util + '='.repeat((4 - (util.length % 4)) % 4))
+  return UTF8.decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))
+}
+
+/* Byte ruim: controle (menos tab e quebra de linha) ou UTF-8 inválido. */
+const BYTE_RUIM = /(?![\t\n\r])\p{Cc}|\ufffd/gu
 
 /**
- * O texto de um bloco base64, se ele decodifica para texto legível (UTF-8 válido, sem caractere de controle, com
- * letra). Palavra comprida ("internationalization") decodifica para lixo binário e é descartada aqui.
+ * Os textos que o base64 de dentro do texto carrega, um por trecho e deslocamento. Nada é descartado por byte ruim: o
+ * controle e o U+FFFD viram ESPAÇO ("ki\x00ll" fica "ki ll", que a forma colapsada junta). SEM teto de blocos: um teto
+ * por contagem deixaria o bloco nocivo escapar atrás de blocos de lixo; o custo é linear no texto.
+ *  - Deslocamento 0: sempre conferido.
+ *  - Deslocamentos 1–3 (quem cola 1–3 caracteres na frente desalinha o bloco): só quando pelo menos 60% do decodificado
+ *    é byte bom. O bloco desalinhado é quase todo lixo (~60% de U+FFFD), e conferir lixo 3 vezes a mais é o custo que
+ *    isto evita.
+ * Só entra o texto com 3+ letras/dígitos seguidos: o resto não casa lista nem contato.
  */
-function textoDoBase64(bloco: string): string | null {
-  const b = bloco.replace(/=+$/, '')
-  if (b.length % 4 === 1) return null
-  try {
-    const bin = atob(b + '='.repeat((4 - (b.length % 4)) % 4))
-    const texto = UTF8_ESTRITO.decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))
-    return /(?![\t\n\r])\p{Cc}/u.test(texto) || !/\p{L}{2}/u.test(texto) ? null : texto
-  } catch {
-    return null
+function* decodificadosDoBase64(texto: string): Generator<string> {
+  const trechos = new Set(
+    [...texto.matchAll(BLOCO_BASE64), ...texto.matchAll(SEQUENCIA_BASE64)].map((m) => m[0].replace(/\s+/g, '')),
+  )
+  const vistos = new Set<string>()
+  for (const trecho of trechos) {
+    for (let k = 0; k < 4; k++) {
+      const bruto = textoDoBase64(trecho, k)
+      if (k > 0 && (bruto.match(BYTE_RUIM)?.length ?? 0) > 0.4 * bruto.length) continue
+      const t = bruto.replace(BYTE_RUIM, ' ')
+      if (vistos.has(t) || !/[\p{L}\p{N}]{3}/u.test(t)) continue
+      vistos.add(t)
+      yield t
+    }
   }
 }
 
@@ -194,11 +220,7 @@ function conferir(texto: string, decodificar: boolean): VeredictoDeModeracao {
   const categoria = casaNasListas(texto)
   if (categoria) return { ok: false, motivo: categoria }
   if (decodificar) {
-    let n = 0
-    for (const m of texto.matchAll(BLOCO_BASE64)) {
-      if (++n > TETO_DE_BLOCOS) break
-      const decodificado = textoDoBase64(m[0])
-      if (!decodificado) continue
+    for (const decodificado of decodificadosDoBase64(texto)) {
       const v = conferir(decodificado, false)
       if (v.ok === false) return v
     }

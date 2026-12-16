@@ -26,8 +26,11 @@ Corpus, PoC e taxas: `security/evidence/F3/SEC-F3-1/` e `security/F3-findings.md
   sublinhado, emoji, símbolo) e a COLAPSADA (sem espaços, com o começo de cada palavra marcado, e os padrões reescritos
   para casar alinhados às palavras). A colapsada tem a guarda das palavras comuns contra "por natureza" → "porn…" e
   "via do" → "viado".
-- **Base64 decodificável**: bloco base64 de 16+ caracteres que decodifica para texto UTF-8 legível é conferido também
-  (um nível, no máximo 8 blocos por texto). É barato e determinístico.
+- **Base64 decodificável** (base64 e base64url, bloco de 16+ caracteres ou blocos quebrados por espaço/linha): o
+  decodificado é conferido também, um nível só. Sem fail-open (revisão de segurança do PR #275): nada é descartado por
+  byte de controle ou UTF-8 inválido (viram espaço), não há teto por contagem de blocos (o bloco nocivo não se esconde
+  atrás de blocos de lixo) e os deslocamentos 1–3 cobrem o bloco desalinhado (conferidos quando ≥ 60% do decodificado é
+  byte bom). Custo linear no texto.
 - E-mail e domínio leem `|` como `l` e `€` como `e` ("fu|ano@9mai|.com").
 - A API pública do filtro não muda (`filtroLocalParaMenores`, `moderarSaidaDoTutor`, `normalizar(texto)`), para a
   moderação da tradução de menores reusar o mesmo filtro.
@@ -35,7 +38,7 @@ Corpus, PoC e taxas: `security/evidence/F3/SEC-F3-1/` e `security/F3-findings.md
 ## Não-objetivos (limites conhecidos do filtro léxico)
 
 - **ROT13, texto invertido e outras cifras**: pegar exigiria conferir o texto de novo para cada cifra em toda resposta,
-  sem sinal de que o trecho está cifrado (o base64 tem: um bloco longo sem espaço que decodifica para UTF-8 válido). O
+  sem sinal de que o trecho está cifrado (o base64 tem: um bloco longo do alfabeto base64). O
   teste trava o número atual como teto (catraca): 27/29 de cada ainda passam.
 - **Paráfrase, eufemismo, sinônimo fora da lista e outros idiomas (fr/de/it/ru)**: é limite do léxico; cabe à opção C
   (classificador por IA), que ainda não existe. Também com teto no teste.

@@ -16,7 +16,7 @@ import { responderErro } from '../lib/respostaDeErro'
 // F11-04: schemas de corpo e de cabeçalho das rotas de importação.
 import { importUrlSchema, parseOr400 } from '../validation'
 
-export const importRouter = Router()
+export const importRouter = Router({ caseSensitive: true })
 
 /**
  * YouTube: APOSENTADO (Task 10 da Fase 2). Rodava o yt-dlp como subprocesso no servidor, o que não existe

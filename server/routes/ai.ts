@@ -31,7 +31,7 @@ import { avaliarAlivio, pedeAlivio } from '../lib/nuvemDeAlivio'
 import { portaoDaNuvem } from '../lib/orcamentoDeIa'
 import { createCredentialSchema, idParamSchema, parseOr400 } from '../validation'
 
-export const aiRouter = Router()
+export const aiRouter = Router({ caseSensitive: true })
 
 aiRouter.post('/llm/chat/completions', llmChatProxy)
 aiRouter.post('/providers/test', providerTest)

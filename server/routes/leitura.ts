@@ -38,7 +38,7 @@ const consultaSchema = z
   })
   .strip()
 
-export const leituraRouter = Router()
+export const leituraRouter = Router({ caseSensitive: true })
 
 leituraRouter.get('/anotacoes', async (req, res) => {
   const q = consultaSchema.safeParse(req.query)

@@ -37,7 +37,7 @@ import { janelaDoDia } from '../lib/usageQuota'
 import { parseOr400 } from '../validation'
 import { armazenamentoDeMidia } from './sessions'
 
-export const responsavelRouter = Router()
+export const responsavelRouter = Router({ caseSensitive: true })
 
 const tokenSchema = z.string().min(16).max(128)
 

@@ -104,7 +104,7 @@ export async function rotulosConhecidos(): Promise<RotulosConhecidos> {
   return { gatilhos, variantes }
 }
 
-export const metricasOfertasRouter = Router()
+export const metricasOfertasRouter = Router({ caseSensitive: true })
 
 metricasOfertasRouter.post('/ofertas', async (req: Request, res: Response) => {
   const lote = validarLoteDeOfertas(req.body, await rotulosConhecidos())

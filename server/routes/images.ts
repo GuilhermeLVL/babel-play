@@ -3,7 +3,7 @@ import { Router } from 'express'
 
 import { imageSearchQuerySchema, parseOr400 } from '../validation'
 
-export const imagesRouter = Router()
+export const imagesRouter = Router({ caseSensitive: true })
 
 // Shape compacto que o cliente consome (uma imagem por card de hover).
 interface ImageResult {

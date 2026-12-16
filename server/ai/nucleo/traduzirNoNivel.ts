@@ -39,11 +39,18 @@ import {
   reservarLegendaPronta,
 } from '../../lib/alivioExtras'
 import { erroDeRota } from '../../lib/erroDeRota'
+import { ehMenor } from '../../lib/idade'
 import { log } from '../../lib/logger'
 import { portaoDaNuvem, registrarGastoDeIa } from '../../lib/orcamentoDeIa'
 import { estimarTokens } from '../../lib/usageQuota'
 import { planoDeAdmissao } from '../admissao'
-import { cabeNoCache, type ConsultaDeTraducao, guardarTraducao, lerTraducao } from '../cacheDeTraducao'
+import {
+  cabeNoCache,
+  type ConsultaDeTraducao,
+  contextoDoPedido,
+  guardarTraducao,
+  lerTraducao,
+} from '../cacheDeTraducao'
 import { clienteDesistiu, recusaCancelada } from '../cancelamento'
 import { type AdmissaoDaCascata, admitirCascata, encerrarAdmissao, percorrerCascata } from '../cascata'
 import { FUNCOES_DE_IA, maxTokensDaTraducao } from '../funcoesDeIa'
@@ -58,6 +65,7 @@ import { codigoDeIdioma, type RastroDeIa } from '../telemetriaDeIa'
 import { type ContextoDeIa, recusaDeQuemPede } from './contexto'
 import { decisor, type GanchosDoNucleo } from './ganchos'
 import { recusaDeErro, type RecusaDeIa, recusaNuvemOcupada, recusaPortaoFechado, recusar } from './recusa'
+import { recusaSeSaidaBarrada } from './saidaFiltrada'
 
 const TRADUCAO = FUNCOES_DE_IA.traducao
 /** O rótulo de log e de métrica é o da rota do app; a `/v1` terá o dela (change `api-e-mcp`). */
@@ -254,6 +262,10 @@ async function traduzir(
   const guardada = leitura?.guardada
   if (guardada) {
     rastro.anotar({ cacheHit: true })
+    /* PERFIL PROTEGIDO (SEC-F3-2): o que vem do cache compartilhado também passa pela moderação de saída — entrada
+       gravada antes da checagem de `guardarTraducao`, ou lista do moderador que mudou. Como no parceiro de leitura. */
+    const barradaDoCache = await recusaSeSaidaBarrada(ctx, 'traducao', await ehMenor(ctx.userId), guardada.texto)
+    if (barradaDoCache) return decidir(barradaDoCache)
     log('info', {
       event: leitura?.nivel === 'l2' ? 'mt_cache_hit_l2' : 'mt_cache_hit',
       route: ROTA,
@@ -274,7 +286,8 @@ async function traduzir(
   const messages: MensagemDeChat[] = falada
     ? [
         { role: 'system', content: systemComunicativo(nuance.tgt, nuance.src, opcoesDaNuance) },
-        { role: 'user', content: userComunicativo(text, contexto, opcoesDaNuance) },
+        /* O contexto que a CHAVE do cache leva, e nenhum outro (SEC-F3-2): a fala curta vai sem ele. */
+        { role: 'user', content: userComunicativo(text, contextoDoPedido(consulta), opcoesDaNuance) },
       ]
     : mensagensDeTextoEscrito(text, nuance.tgt, nuance.src, opcoesDaNuance)
 
@@ -455,6 +468,10 @@ async function traduzirAdmitido(
       latencyMs: Date.now() - t0,
       requestId: ctx.requestId,
     })
+    /* PERFIL PROTEGIDO (SEC-F3-2): a tradução nova passa pela mesma moderação do tutor antes de sair. Barrou: 502
+       `saida_filtrada`, a cota fica consumida (o provedor cobrou) e nada vai ao cache. */
+    const barrada = await recusaSeSaidaBarrada(ctx, 'traducao', await ehMenor(ctx.userId), entregue.texto)
+    if (barrada) return decidir(barrada)
     const traducao = decidir({ ok: true, texto: entregue.texto, modelo: entregue.model, doCache: false })
     /* DEPOIS de decidir: quem pediu não espera o disco. Aguardado assim mesmo, para a função só
        terminar com o L2 gravado (um teste que esvazia o cache logo depois não vê gravação atrasada).
@@ -464,7 +481,7 @@ async function traduzirAdmitido(
        tradução da reserva — outro modelo, às vezes o barato — 30 dias sob a chave do primário, e o
        pagante recebia a do barato como se fosse a da nuance. Agora ela vai para a chave de quem a
        escreveu: serve a quem PLANEJA aquele modelo (o Grátis, se é o barato), e o pagante volta a
-       tentar a nuance no próximo pedido. */
+       tentar a nuance no próximo pedido. Só vai ao cache o que passa em `podeCompartilhar` (SEC-F3-2). */
     if (p.usaCache)
       await guardarTraducao({ ...consulta, modelo: entregue.model }, { texto: entregue.texto, modelo: entregue.model })
     return traducao

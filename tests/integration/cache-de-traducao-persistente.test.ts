@@ -245,11 +245,25 @@ describe('L2: TTL de 30 dias e poda', () => {
     vi.setSystemTime(AGORA)
     expect(await cache.lerTraducao(consulta)).toMatchObject({ guardada: null, consultouNivel2: true })
 
+    /* Outra frase: a gravação não sobrescreve linha VIVA (SEC-F3-2), e às AGORA − 29 dias a de cima ainda vivia. */
+    const recente = { ...consulta, texto: 'hello there' }
     vi.setSystemTime(AGORA - 29 * DIA)
-    await cache.guardarTraducao(consulta, { texto: 'olá', modelo: 'm' })
+    await cache.guardarTraducao(recente, { texto: 'olá', modelo: 'm' })
     cache.cacheDeTraducao.esvaziar()
     vi.setSystemTime(AGORA)
-    expect(await cache.lerTraducao(consulta)).toMatchObject({ guardada: { texto: 'olá' }, nivel: 'l2' })
+    expect(await cache.lerTraducao(recente)).toMatchObject({ guardada: { texto: 'olá' }, nivel: 'l2' })
+  })
+
+  it('linha VENCIDA é regravada; linha viva, não (SEC-F3-2)', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const consulta = { texto: 'good night', tgt: 'pt', falada: false, modelo: 'm', versaoDoPrompt: 'v' }
+    vi.setSystemTime(AGORA - 31 * DIA)
+    await cache.guardarTraducao(consulta, { texto: 'boa noite (velha)', modelo: 'm' })
+    vi.setSystemTime(AGORA)
+    await cache.guardarTraducao(consulta, { texto: 'boa noite', modelo: 'm' })
+    await cache.guardarTraducao(consulta, { texto: 'boa noite (outra)', modelo: 'm' })
+    cache.cacheDeTraducao.esvaziar()
+    expect(await cache.lerTraducao(consulta)).toMatchObject({ guardada: { texto: 'boa noite' }, nivel: 'l2' })
   })
 
   it('a poda apaga o vencido e, acima do teto, o menos usado recentemente', async () => {

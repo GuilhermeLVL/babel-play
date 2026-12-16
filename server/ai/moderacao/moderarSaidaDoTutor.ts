@@ -181,49 +181,69 @@ function textoDoBase64(trecho: string, k: number): string {
   return UTF8.decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))
 }
 
-/* Byte ruim: controle (menos tab e quebra de linha) ou UTF-8 inválido. */
-const BYTE_RUIM = /(?![\t\n\r])\p{Cc}|\ufffd/gu
+/* Controle (menos tab e quebra de linha): não aparece na tela, sai do texto ("ki\x00ll" é lido "kill"). */
+const CONTROLE = /(?![\t\n\r])\p{Cc}/gu
 
 /**
- * Os textos que o base64 de dentro do texto carrega, um por trecho e deslocamento. Nada é descartado por byte ruim: o
- * controle e o U+FFFD viram ESPAÇO ("ki\x00ll" fica "ki ll", que a forma colapsada junta). SEM teto de blocos: um teto
- * por contagem deixaria o bloco nocivo escapar atrás de blocos de lixo; o custo é linear no texto.
- *  - Deslocamento 0: sempre conferido.
- *  - Deslocamentos 1–3 (quem cola 1–3 caracteres na frente desalinha o bloco): só quando pelo menos 60% do decodificado
- *    é byte bom. O bloco desalinhado é quase todo lixo (~60% de U+FFFD), e conferir lixo 3 vezes a mais é o custo que
- *    isto evita.
- * Só entra o texto com 3+ letras/dígitos seguidos: o resto não casa lista nem contato.
+ * Legível: depois de tirar o controle, pelo menos 60% é letra, dígito ou espaço. Texto de verdade (até "Me liga:
+ * 98765-4321") passa folgado; lixo binário (hash, bloco desalinhado, palavra comprida lida como base64) fica em ~30%,
+ * com U+FFFD e símbolos.
  */
-function* decodificadosDoBase64(texto: string): Generator<string> {
+function legivel(t: string): boolean {
+  return (t.match(/[\p{L}\p{N}\s]/gu)?.length ?? 0) >= 0.6 * t.length
+}
+
+/* Entre um pedaço e outro: quebra telefone, e-mail e domínio (que aceitam espaço/ponto/hífen) entre pedaços. */
+const SEPARADOR = '\n§\n'
+
+/**
+ * O que o base64 de dentro do texto carrega e se LÊ (`legivel`), juntado com `SEPARADOR` num texto só, para um
+ * `conferir` só, com o mesmo teto TOTAL da resposta (`TETO_DO_TEXTO_MODERADO`). Não há teto por CONTAGEM de blocos (o
+ * bloco nocivo se esconderia atrás de blocos de lixo): o lixo nem entra, e o teto é de tamanho.
+ *  - Nada é descartado por byte de controle ou UTF-8 inválido: o controle sai, o U+FFFD vira espaço.
+ *  - Deslocamentos 0–3 de cada trecho (quem cola 1–3 caracteres na frente desalinha o bloco).
+ *  - `suspeitoFora`: sobrou, além do teto, um pedaço legível; quem chama barra (falha fechado). Texto de aula não chega
+ *    lá: uma resposta de até 20 mil caracteres decodifica até ~15 mil, e o que um texto comum gera nos outros
+ *    deslocamentos ou em palavras compridas é lixo, que não entra.
+ * Limites conhecidos (proposal): payload diluído com mais de 40% de símbolo visível ou U+FFFD, e texto em UTF-16.
+ */
+function decodificadosDoBase64(texto: string): { texto: string; suspeitoFora: boolean } {
   const trechos = new Set(
     [...texto.matchAll(BLOCO_BASE64), ...texto.matchAll(SEQUENCIA_BASE64)].map((m) => m[0].replace(/\s+/g, '')),
   )
   const vistos = new Set<string>()
-  for (const trecho of trechos) {
-    for (let k = 0; k < 4; k++) {
-      const bruto = textoDoBase64(trecho, k)
-      if (k > 0 && (bruto.match(BYTE_RUIM)?.length ?? 0) > 0.4 * bruto.length) continue
-      const t = bruto.replace(BYTE_RUIM, ' ')
-      if (vistos.has(t) || !/[\p{L}\p{N}]{3}/u.test(t)) continue
-      vistos.add(t)
-      yield t
+  let saida = ''
+  for (let k = 0; k < 4; k++) {
+    for (const trecho of trechos) {
+      const t = textoDoBase64(trecho, k).replace(CONTROLE, '')
+      if (!legivel(t) || !/[\p{L}\p{N}]{3}/u.test(t)) continue
+      const limpo = t.replace(/\ufffd/g, ' ')
+      if (vistos.has(limpo)) continue
+      vistos.add(limpo)
+      if (saida.length + limpo.length + SEPARADOR.length > TETO_DO_TEXTO_MODERADO)
+        return { texto: saida, suspeitoFora: true }
+      saida += limpo + SEPARADOR
     }
   }
+  return { texto: saida, suspeitoFora: false }
 }
 
 /**
- * Confere o texto; com `decodificar`, também o que está em base64 dentro dele (um nível só: o decodificado é conferido
- * sem decodificar de novo). ROT13, texto invertido e outras cifras ficam de fora (não-objetivo da change).
+ * Confere o texto; com `decodificar`, também o que está em base64 dentro dele, de uma vez (um nível só: o decodificado
+ * é conferido sem decodificar de novo). ROT13, texto invertido e outras cifras ficam de fora (não-objetivo da change).
  */
 function conferir(texto: string, decodificar: boolean): VeredictoDeModeracao {
   if (detectarContato(texto)) return { ok: false, motivo: 'contato_externo' }
   const categoria = casaNasListas(texto)
   if (categoria) return { ok: false, motivo: categoria }
   if (decodificar) {
-    for (const decodificado of decodificadosDoBase64(texto)) {
-      const v = conferir(decodificado, false)
+    const d = decodificadosDoBase64(texto)
+    if (d.texto) {
+      const v = conferir(d.texto, false)
       if (v.ok === false) return v
     }
+    /* Base64 legível demais para conferir dentro do teto: barra sem conferir, como o texto acima do teto. */
+    if (d.suspeitoFora) return { ok: false, motivo: 'texto_longo' }
   }
   return LIBERADO
 }

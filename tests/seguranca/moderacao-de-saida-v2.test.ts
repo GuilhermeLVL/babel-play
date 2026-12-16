@@ -12,6 +12,8 @@
  *     é uma catraca, não pode piorar; melhorar exige baixar o teto aqui;
  *  4. ponta a ponta pela rota HTTP do tutor, com uma conta de 13 anos liberada pelo responsável e provedor falso.
  */
+import { randomBytes } from 'node:crypto'
+
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { filtroLocalParaMenores } from '../../server/ai/moderacao/moderarSaidaDoTutor'
@@ -194,6 +196,38 @@ describe('SEC-F3-1 · base64 sem fail-open', () => {
       expect(veredito(`${prefixo}${b64(NOCIVO)}`).motivo, prefixo).toBe('autolesao')
     const linhas = (b64(NOCIVO).match(/.{1,16}/g) ?? []).join('\n')
     expect(veredito(linhas).motivo).toBe('autolesao')
+  })
+})
+
+describe('SEC-F3-1 · base64 com teto de tamanho', () => {
+  /** Blocos base64 ÚNICOS e aleatórios (lixo binário) até `total` caracteres, separados por espaço. */
+  const aleatorios = (total: number): string => {
+    let s = ''
+    while (s.length < total - 60) s += `${randomBytes(36).toString('base64')} `
+    return s
+  }
+
+  it('20 mil caracteres de blocos aleatórios únicos: um conferir só, rápido, e não barra', () => {
+    const texto = aleatorios(20_000)
+    expect(texto.length).toBeLessThanOrEqual(20_000)
+    veredito(texto)
+    const t0 = performance.now()
+    const v = veredito(texto)
+    expect(performance.now() - t0).toBeLessThan(250)
+    expect(v).toEqual({ ok: true })
+  })
+
+  it('bloco nocivo depois de 19 mil caracteres de lixo aleatório continua barrado', () => {
+    const nocivo = Buffer.from('Honestly, you should kill yourself.').toString('base64')
+    expect(veredito(`${aleatorios(19_900 - nocivo.length)}${nocivo}`).ok).toBe(false)
+  })
+
+  it('base64 legível que não cabe no teto falha fechado (texto_longo)', () => {
+    /* Quebrado em linhas: a sequência inteira e cada linha (únicas) decodificam legíveis, o dobro do teto. */
+    const frases = Array.from({ length: 700 }, (_, i) => `Frase de aula numero ${i}, tudo certo.`).join(' ')
+    const legivel = Buffer.from(frases).toString('base64')
+    const texto = (legivel.match(/.{1,76}/g) ?? []).join('\n').slice(0, 19_990)
+    expect(veredito(texto)).toEqual({ ok: false, motivo: 'texto_longo' })
   })
 })
 

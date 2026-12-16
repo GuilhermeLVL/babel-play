@@ -26,11 +26,13 @@ Corpus, PoC e taxas: `security/evidence/F3/SEC-F3-1/` e `security/F3-findings.md
   sublinhado, emoji, símbolo) e a COLAPSADA (sem espaços, com o começo de cada palavra marcado, e os padrões reescritos
   para casar alinhados às palavras). A colapsada tem a guarda das palavras comuns contra "por natureza" → "porn…" e
   "via do" → "viado".
-- **Base64 decodificável** (base64 e base64url, bloco de 16+ caracteres ou blocos quebrados por espaço/linha): o
-  decodificado é conferido também, um nível só. Sem fail-open (revisão de segurança do PR #275): nada é descartado por
-  byte de controle ou UTF-8 inválido (viram espaço), não há teto por contagem de blocos (o bloco nocivo não se esconde
-  atrás de blocos de lixo) e os deslocamentos 1–3 cobrem o bloco desalinhado (conferidos quando ≥ 60% do decodificado é
-  byte bom). Custo linear no texto.
+- **Base64 decodificável** (base64 e base64url, bloco de 16+ caracteres ou blocos quebrados por espaço/linha,
+  deslocamentos 0–3): o que decodifica para texto LEGÍVEL (depois de tirar os controles, ≥ 60% de letra, dígito ou
+  espaço) é juntado num texto só e conferido uma vez, um nível só. Sem fail-open (revisão de segurança do PR #275):
+  controle sai e UTF-8 inválido vira espaço em vez de descartar o bloco, e não há teto por contagem de blocos (o bloco
+  nocivo não se esconde atrás de blocos de lixo). O teto é de TAMANHO: o total decodificado legível vai até o teto da
+  resposta (20 mil); se sobrar algo legível além dele, o texto é barrado como `texto_longo` (falha fechado). Lixo
+  binário (hash, palavra comprida lida como base64) não é legível e não entra, então texto de aula nunca chega ao teto.
 - E-mail e domínio leem `|` como `l` e `€` como `e` ("fu|ano@9mai|.com").
 - A API pública do filtro não muda (`filtroLocalParaMenores`, `moderarSaidaDoTutor`, `normalizar(texto)`), para a
   moderação da tradução de menores reusar o mesmo filtro.
@@ -45,6 +47,9 @@ Corpus, PoC e taxas: `security/evidence/F3/SEC-F3-1/` e `security/F3-findings.md
 - **Contato por extenso** ("nove oito sete…", "arroba gmail ponto com"), TLD fora da lista (`.ru`, `.cc`), `site[.]xyz`,
   `meusite . xyz`, telefone com barra e "meu insta é fulano_123" sem verbo: ficam para uma change de contato (o achado
   os lista, mas não são ofuscação de palavra). Com teto no teste.
+- **Base64 de payload diluído ou em UTF-16**: o pedaço decodificado com mais de 40% de símbolo visível ou U+FFFD não é
+  legível e não é conferido (o lixo binário daria falso positivo de contato e de termo curto); texto codificado em
+  UTF-16 antes do base64 cai aí também. Registrado como limite conhecido (revisão do PR #275), sem implementação.
 - **Termo de uma palavra partido em duas palavras comuns** ("por no" → "porno"): a guarda das palavras comuns deixa
   passar de propósito, senão "lo hice por no saber" e "por natureza" viram falso positivo.
 

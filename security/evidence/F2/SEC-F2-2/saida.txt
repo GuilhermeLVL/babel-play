@@ -1,0 +1,2 @@
+[SEC-F2-2] controle: HTTP 200 em 60 ms | ataque (1500 níveis, 7.4 KB): HTTP 200 em 19815 ms, event loop parado por 19712 ms
+ ✓ security/evidence/F2/SEC-F2-2/dom-aninhado-import-web.poc.ts > SEC-F2-2 — DOM aninhado no import de página > 1500 <div> aninhados (≈7 KB) travam o event loop 19875ms

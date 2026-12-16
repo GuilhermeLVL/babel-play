@@ -11,7 +11,7 @@ import { coletarSaude } from '../lib/saudeDoNegocio'
  * `OPS_SAUDE_TOKEN` em `Authorization: Bearer`, comparado em tempo constante. Sem o segredo configurado, 501; com o
  * errado, 401. A resposta é só checagens e contagens, nunca dado de uma pessoa.
  */
-export const opsRouter = Router()
+export const opsRouter = Router({ caseSensitive: true })
 
 function tokenConfere(recebido: string | undefined, esperado: string): boolean {
   if (!recebido) return false

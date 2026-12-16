@@ -40,7 +40,7 @@ import {
   replaceUtterancesSchema,
 } from '../validation'
 
-export const sessionsRouter = Router()
+export const sessionsRouter = Router({ caseSensitive: true })
 
 /**
  * Diretório de áudios gravados das sessões (fora do git; ver /data no .gitignore).

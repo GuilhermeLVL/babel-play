@@ -59,7 +59,7 @@ import {
   seedSpendSchema,
 } from '../validation'
 
-export const metricsRouter = Router()
+export const metricsRouter = Router({ caseSensitive: true })
 
 /**
  * PERFIL DE MÉTRICAS, opcionalmente com ESCOPO DE SESSÃO.

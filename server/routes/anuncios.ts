@@ -97,10 +97,11 @@ import { ehAdultoDeclarado } from '../lib/idade'
 import { log } from '../lib/logger'
 import { reservarConclusaoNoIp } from '../lib/premiadoPorIp'
 import { responderErro } from '../lib/respostaDeErro'
+import { segundosAteOFimDoDia, segundosAteOFimDoMes } from '../lib/retryAfter'
 import { conferirTurnstile } from '../lib/turnstile'
 import { parseOr400 } from '../validation'
 
-export const anunciosRouter = Router()
+export const anunciosRouter = Router({ caseSensitive: true })
 
 /** A ação do widget do Turnstile no premiado (o servidor confere: token de outra ação não vale). */
 export const ACAO_DO_TURNSTILE = 'premiado'
@@ -240,6 +241,7 @@ anunciosRouter.post('/premiado/iniciar', async (req, res) => {
       (await anunciosPremiadosRepo.pendentesDesde(req.userId, agora - PRAZO_DA_EXIBICAO_MS)) >=
       LIMITE_DE_PREMIADOS_PENDENTES
     ) {
+      res.setHeader('Retry-After', String(Math.ceil(PRAZO_DA_EXIBICAO_MS / 1000)))
       responderErro(res, 429, MENSAGENS.pendentes, 'exibicoes_pendentes')
       return
     }
@@ -249,6 +251,7 @@ anunciosRouter.post('/premiado/iniciar', async (req, res) => {
       corpo.espaco,
     )
     if (doEspacoNoMes >= (LIMITE_POR_ESPACO_NO_MES[corpo.espaco] ?? Number.POSITIVE_INFINITY)) {
+      res.setHeader('Retry-After', String(segundosAteOFimDoMes(agora)))
       responderErro(res, 429, MENSAGENS.tetoDoMes, 'teto_do_mes')
       return
     }
@@ -258,6 +261,8 @@ anunciosRouter.post('/premiado/iniciar', async (req, res) => {
         (t) => b.diaDe(t) === b.hoje,
       ).length
       if (feitas >= b.limite) {
+        res.setHeader('Retry-After', String(segundosAteOFimDoDia(agora)))
+        res.setHeader('Retry-After', String(segundosAteOFimDoDia(agora)))
         responderErro(res, 429, MENSAGENS.teto, 'teto_do_dia')
         return
       }
@@ -267,6 +272,7 @@ anunciosRouter.post('/premiado/iniciar', async (req, res) => {
       global >= TETO_GLOBAL_DE_PREMIADOS_POR_DIA ||
       doEspaco >= (LIMITE_POR_ESPACO[corpo.espaco] ?? Number.POSITIVE_INFINITY)
     ) {
+      res.setHeader('Retry-After', String(segundosAteOFimDoDia(agora)))
       responderErro(res, 429, MENSAGENS.teto, 'teto_do_dia')
       return
     }
@@ -308,6 +314,7 @@ anunciosRouter.post('/premiado/concluir', async (req, res) => {
     const pendente = (await anunciosPremiadosRepo.estado(req.userId, corpo.exibicaoId)) === 'pendente'
     const vaga = pendente ? await reservarConclusaoNoIp(req.ip ?? '', agora) : null
     if (pendente && !vaga) {
+      res.setHeader('Retry-After', String(segundosAteOFimDoDia(agora)))
       responderErro(res, 429, MENSAGENS.tetoDoIp, 'teto_do_ip')
       return
     }
@@ -358,10 +365,12 @@ anunciosRouter.post('/premiado/concluir', async (req, res) => {
       return
     }
     if (r.tipo === 'teto-do-mes') {
+      res.setHeader('Retry-After', String(segundosAteOFimDoMes(agora)))
       responderErro(res, 429, MENSAGENS.tetoDoMes, 'teto_do_mes')
       return
     }
     if (r.tipo === 'teto') {
+      res.setHeader('Retry-After', String(segundosAteOFimDoDia(agora)))
       responderErro(res, 429, MENSAGENS.teto, 'teto_do_dia')
       return
     }

@@ -15,7 +15,7 @@ import {
   rodadaSchema,
 } from '../validation'
 
-export const exercisesRouter = Router()
+export const exercisesRouter = Router({ caseSensitive: true })
 
 /**
  * O que já apareceu, agregado por item. É a leitura que faltava para a interface poder dizer

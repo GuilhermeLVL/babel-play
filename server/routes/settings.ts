@@ -42,7 +42,7 @@ async function conferirPosseDoPatchDeUi(
   return null
 }
 
-export const settingsRouter = Router()
+export const settingsRouter = Router({ caseSensitive: true })
 
 settingsRouter.get('/', async (req, res) => {
   res.json(await settingsRepo.ensure(req.userId))

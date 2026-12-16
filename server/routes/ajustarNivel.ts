@@ -18,7 +18,7 @@ import { erroDeRota } from '../lib/erroDeRota'
 import { flagLigada } from '../lib/flags'
 import { envelopeDeErro } from '../lib/respostaDeErro'
 
-export const ajustarNivelRouter = Router()
+export const ajustarNivelRouter = Router({ caseSensitive: true })
 
 ajustarNivelRouter.post('/', async (req: Request, res: Response) => {
   const rastro = abrirRastro(req, 'ajustar-nivel')

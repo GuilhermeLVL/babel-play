@@ -28,7 +28,7 @@ import { erroDeRota } from '../lib/erroDeRota'
 import { responderErro } from '../lib/respostaDeErro'
 import { abrirImportAnkiSchema, idParamSchema, lotesDeNotasSchema, parseOr400 } from '../validation'
 
-export const ankiImportsRouter = Router()
+export const ankiImportsRouter = Router({ caseSensitive: true })
 
 /** Erro inesperado (banco): loga inteiro, responde genérico com o `requestId`. */
 function falhaInterna(req: Request, res: Response, err: unknown): void {

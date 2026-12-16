@@ -47,7 +47,7 @@ async function loadLoopback(): Promise<LoopbackModule | null> {
 // zerada antes do `await`, tinha uma race (S-05) que deixava capturas órfãs.
 const exclusion = new LoopbackExclusion()
 
-export const audioRouter = Router()
+export const audioRouter = Router({ caseSensitive: true })
 
 // A UI usa isto para decidir se mostra a fonte "Áudio do computador (servidor local)".
 audioRouter.get('/loopback/support', async (_req, res) => {

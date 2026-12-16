@@ -17,7 +17,7 @@ import { flagLigada } from '../lib/flags'
 import { responderErro } from '../lib/respostaDeErro'
 import { ankiPerfilHashParamSchema, ankiPerfilSchema, parseOr400 } from '../validation'
 
-export const ankiPerfisRouter = Router()
+export const ankiPerfisRouter = Router({ caseSensitive: true })
 
 ankiPerfisRouter.use('/perfis', async (req, res, next) => {
   try {

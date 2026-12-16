@@ -30,7 +30,7 @@ import {
 } from '../lib/rateLimitStore'
 import { parseOr400 } from '../validation'
 
-export const errosRouter = Router()
+export const errosRouter = Router({ caseSensitive: true })
 
 /** Campos CURTOS de propósito: o diário é linha JSON, e stack inteira de bundle minificado é ruído. */
 const relatorioSchema = z
@@ -131,7 +131,7 @@ export const tetoDeFalhas = rateLimit({
   },
 })
 
-export const falhasDoClienteRouter = Router()
+export const falhasDoClienteRouter = Router({ caseSensitive: true })
 
 falhasDoClienteRouter.post('/', (req, res) => {
   const r = falhaSchema.safeParse(req.body)

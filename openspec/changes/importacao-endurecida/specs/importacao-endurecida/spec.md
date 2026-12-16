@@ -24,14 +24,20 @@ ANTES de limpar (SEC-F2-1, SEC-F4-2).
 
 ### Requirement: O import de página web tem teto de DOM
 
-`POST /api/import/web` SHALL recusar com 400, antes do `Readability`, a página com mais de 40.000 tags de abertura
-(contadas no HTML cru, antes de montar o DOM), com profundidade acima de 128 níveis ou com peso (soma das
-profundidades dos elementos) acima de 800.000 (SEC-F2-2).
+`POST /api/import/web` SHALL recusar com 400, antes do `Readability`, a página com mais de 30.000 tags de abertura
+(contadas no HTML cru, antes de montar o DOM) ou cujo documento inteiro (todos os elementos do topo) tenha mais de
+15.000 elementos, profundidade acima de 64 níveis ou peso (soma das profundidades dos elementos) acima de 150.000
+(SEC-F2-2). O pior caso dentro dos tetos SHALL custar da ordem de um artigo longo de enciclopédia, que SHALL passar.
 
 #### Scenario: Página pequena com aninhamento profundo
 
 - **WHEN** a página buscada tem 1.500 `<div>` aninhados (≈7 KB)
 - **THEN** a rota responde 400 em menos de 1 s
+
+#### Scenario: Artigo longo
+
+- **WHEN** a página é um artigo de enciclopédia longo (~11 mil elementos, ~450 KB)
+- **THEN** a rota responde 200, e o pior caso hostil dentro dos tetos fica abaixo de 4× o tempo dele
 
 #### Scenario: Artigo comum
 

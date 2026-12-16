@@ -13,11 +13,13 @@
 
 ## 2. SEC-F2-2: import web com tetos de DOM
 
-- [x] 2.1 `server/import/web.ts`: teto de tags de abertura no HTML cru (40.000) antes do `parseHTML`; profundidade (128) e
-      peso (800.000) no DOM antes do `Readability`; `maxElemsToParse`.
+- [x] 2.1 `server/import/web.ts`: teto de tags de abertura no HTML cru (30.000) antes do `parseHTML`; elementos (15.000),
+      profundidade (64) e peso (150.000) no DOM antes do `Readability`; `maxElemsToParse`.
 - [x] 2.2 Regressão pela rota (`importacao-endurecida-web.test.ts`, servidor em loopback): 1.500 `<div>` aninhados → 400
-      em menos de 1 s (antes ~47 s neste Mac); acima de cada teto → 400; artigo comum → 200; pior caso dentro dos tetos
-      (três formas) abaixo de 3 s.
+      em menos de 1 s (antes ~47 s neste Mac); acima de cada teto → 400; artigo comum → 200; artigo longo → 200.
+- [x] 2.4 CI: o pior caso dentro dos tetos antigos levou 4–9 s com cobertura. Tetos apertados (pior caso local ~1 s → ~300
+      ms) e o teste passou a comparar com uma linha de base medida no mesmo processo (o artigo longo): cinco formas de pior
+      caso e a cadeia no teto de tags abaixo de max(4× a linha de base, 1,5 s). Com cobertura: ~550 ms contra ~410 ms.
 - [x] 2.3 Revisão de segurança: a conta de profundidade/peso parte do DOCUMENTO (todos os elementos do topo), não do
       `documentElement`. Regressão: cadeia de 1.500 `<div>` irmã do `<html>` (ou ao lado de um fragmento sem `<html>`) →
       400 em menos de 1 s (antes: 3,6 s e 6,5 s).

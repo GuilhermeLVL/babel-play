@@ -17,23 +17,32 @@ const MAX_REDIRECTS = 5
 /**
  * TETOS DE DOM (SEC-F2-2). O teto de bytes sozinho não bastava: uma página de 7 KB com 1.500 `<div>` aninhados prendia o
  * processo ~20 s, porque o custo do `linkedom` cresce com a profundidade e o do `Readability` com a soma das
- * profundidades (ele lê o texto de cada nó, que é a subárvore inteira, e repete a passada até 4 vezes). Os dois rodam
- * síncronos, sem como interromper no meio, então os tetos vêm ANTES:
- *  - elementos: as tags de abertura no HTML cru, contadas antes do `parseHTML` (o DOM não tem mais elementos do que
- *    isso, e é o que limita a profundidade que o `linkedom` chega a montar); o mesmo número vai ao `Readability`
- *    (`maxElemsToParse`) como segunda trava;
- *  - profundidade e PESO (a soma da profundidade de cada elemento, que é o que o `Readability` paga): medidos no DOM já
- *    montado, numa passada iterativa que para no primeiro estouro, antes do `Readability`. Página real raramente passa
- *    de 40 níveis; um artigo longo de enciclopédia (~30 mil elementos, ~15 níveis em média) pesa por volta de 450 mil.
- * Pior caso medido dentro dos tetos: ~1 s, qualquer que seja a forma (antes: 20 s com 7 KB, sem limite com 4 MB).
+ * profundidades (ele lê o texto de cada nó, que é a subárvore inteira, e repete a passada até 4 vezes quando o texto
+ * achado é curto, que é o que uma página hostil faz). Os dois rodam síncronos, sem como interromper no meio, então os
+ * tetos vêm ANTES:
+ *  - tags no HTML cru (`MAX_TAGS_NO_HTML`), contadas antes do `parseHTML`: o DOM não tem mais elementos do que isso,
+ *    e é o que limita a profundidade que o `linkedom` chega a montar (30 mil níveis ≈ 300 ms de parse);
+ *  - elementos, profundidade e PESO (a soma da profundidade de cada elemento, que é o que o `Readability` paga): medidos no DOM já
+ *    montado, numa passada iterativa que para no primeiro estouro, antes do `Readability`; `maxElemsToParse` do
+ *    `Readability` fica como segunda trava.
+ * Calibragem (Mac de dev): o pior caso hostil dentro dos tetos custa ~200–300 ms no `Readability`, qualquer que seja a
+ * forma; um artigo de enciclopédia longo sintético (60 seções × 10 parágrafos com links e notas, 446 KB, ~11.600
+ * elementos, 14 níveis, peso ~130 mil) passa e custa ~165 ms. Página real raramente passa de 40 níveis. O dobro
+ * daquele artigo é recusado: é o preço de o pior caso não prender o processo (no Worker, CPU cobrada).
  * Estourar responde 400, como as outras falhas de importação.
  */
-export const MAX_ELEMENTOS_DO_DOM = 40_000
-export const MAX_PROFUNDIDADE_DO_DOM = 128
-export const MAX_PESO_DO_DOM = 800_000
+export const MAX_ELEMENTOS_DO_DOM = 15_000
+export const MAX_TAGS_NO_HTML = 2 * MAX_ELEMENTOS_DO_DOM
+export const MAX_PROFUNDIDADE_DO_DOM = 64
+export const MAX_PESO_DO_DOM = 150_000
 const PAGINA_COMPLEXA_DEMAIS = 'página complexa demais para importar (estrutura grande ou aninhada demais)'
 
-/** Tags de abertura (`<` seguido de letra) no HTML cru; para de contar assim que passa de `max`. */
+/**
+ * Tags de abertura (`<` seguido de letra) no HTML cru; para de contar assim que passa de `max`. Conta também o que
+ * está dentro de `<script>`, `<style>` e comentários (`a<b` num script): pular essas regiões exigiria reproduzir as
+ * regras do `htmlparser2` (`<!-->` fecha o comentário, `<style/>` não abre texto cru…), e errar para menos abriria a
+ * brecha que este teto fecha. Por isso o teto do HTML cru é o dobro do de elementos do DOM.
+ */
 function tagsDeAberturaAcimaDe(html: string, max: number): boolean {
   const re = /<[a-z]/gi
   let n = 0
@@ -42,7 +51,7 @@ function tagsDeAberturaAcimaDe(html: string, max: number): boolean {
 }
 
 /**
- * Se a árvore abaixo de `raiz` passa da profundidade ou do peso (soma das profundidades) máximos. Iterativa: sem
+ * Se a árvore abaixo de `raiz` passa do número de elementos, da profundidade ou do peso (soma das profundidades) máximos. Iterativa: sem
  * recursão, sem pilha a estourar; para no primeiro estouro.
  *
  * A raiz é o DOCUMENTO, não o `documentElement`: o `linkedom` aceita fragmento sem `<html>`, e aí o documento tem
@@ -50,13 +59,15 @@ function tagsDeAberturaAcimaDe(html: string, max: number): boolean {
  * lado dele). Subir por `parentNode` (o pai de um elemento do topo é o documento, que não é `parentElement`) faz
  * todos os irmãos do topo entrarem no mesmo orçamento.
  */
-function domPesadoDemais(raiz: ParentNode, maxProfundidade: number, maxPeso: number): boolean {
+function domPesadoDemais(raiz: ParentNode, maxElementos: number, maxProfundidade: number, maxPeso: number): boolean {
   let no: ParentNode | null = raiz
   let prof = 0
   let peso = 0
+  let elementos = 0
   while (no) {
     const filho: Element | null = no.firstElementChild
     if (filho) {
+      if (++elementos > maxElementos) return true
       if (++prof > maxProfundidade) return true
       if ((peso += prof) > maxPeso) return true
       no = filho
@@ -70,6 +81,7 @@ function domPesadoDemais(raiz: ParentNode, maxProfundidade: number, maxPeso: num
     }
     if (!atual) return false
     no = atual.nextElementSibling
+    if (++elementos > maxElementos) return true
     if ((peso += prof) > maxPeso) return true
   }
   return false
@@ -175,9 +187,9 @@ export async function extractArticle(rawUrl: string): Promise<{ title: string; t
   const declaredLen = Number(res.headers.get('content-length') || 0)
   if (declaredLen > MAX_HTML_BYTES) throw new Error('página grande demais para importar (> 4MB)')
   const html = decodificarHtml(await lerComTeto(res, MAX_HTML_BYTES), res.headers.get('content-type'))
-  if (tagsDeAberturaAcimaDe(html, MAX_ELEMENTOS_DO_DOM)) throw new Error(PAGINA_COMPLEXA_DEMAIS)
+  if (tagsDeAberturaAcimaDe(html, MAX_TAGS_NO_HTML)) throw new Error(PAGINA_COMPLEXA_DEMAIS)
   const { document: doc } = parseHTML(html)
-  if (domPesadoDemais(doc as unknown as ParentNode, MAX_PROFUNDIDADE_DO_DOM, MAX_PESO_DO_DOM)) {
+  if (domPesadoDemais(doc as unknown as ParentNode, MAX_ELEMENTOS_DO_DOM, MAX_PROFUNDIDADE_DO_DOM, MAX_PESO_DO_DOM)) {
     throw new Error(PAGINA_COMPLEXA_DEMAIS)
   }
   /* O linkedom não define `baseURI`/`documentURI` e o Readability os usa para resolver links relativos. */

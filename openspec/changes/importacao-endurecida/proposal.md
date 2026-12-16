@@ -22,9 +22,10 @@ A F2/F4 da auditoria de segurança (`security/F2-findings.md` e `security/F4-fin
   cortado no teto do fio (`TETOS_DA_NOTA.campoBruto`) antes de limpar; na entrada, o schema já recusa acima dos tetos
   (frente 2.000, verso/exemplo 4.000, campo bruto 50.000), antes de qualquer limpeza.
 - **Import web com tetos de DOM (SEC-F2-2):** antes do `parseHTML`, conta as tags de abertura do HTML cru (teto de
-  40.000); depois dele e antes do `Readability`, uma passada iterativa recusa profundidade acima de 128 níveis ou peso
-  (soma das profundidades, o que o `Readability` paga) acima de 800.000; o `Readability` recebe `maxElemsToParse` como
-  segunda trava. Estourar responde 400, como as outras falhas da rota.
+  30.000, inclusive dentro de `<script>`, para nunca contar a menos); depois dele e antes do `Readability`, uma passada
+  iterativa a partir do DOCUMENTO (todos os elementos do topo) recusa mais de 15.000 elementos, profundidade acima de 64
+  níveis ou peso (soma das profundidades, o que o `Readability` paga) acima de 150.000; o `Readability` recebe
+  `maxElemsToParse` como segunda trava. Estourar responde 400, como as outras falhas da rota.
 - **`.apkg` adulterado (SEC-F2-6):** antes da primeira consulta, `notes`, `cards`, `col`, `fields`, `notetypes` e `decks`
   precisam ser TABELAS comuns em `sqlite_master` (nada de view, tabela virtual ou coluna gerada/oculta em
   `table_xinfo`); senão a leitura é recusada com mensagem clara. `lerBaralhoNoNavegador` ganha um prazo de 3 minutos:
@@ -33,9 +34,11 @@ A F2/F4 da auditoria de segurança (`security/F2-findings.md` e `security/F4-fin
 ## Decisões e riscos aceitos
 
 - **Sem `worker_threads` com prazo no import web.** Não existe no Worker (produção); os tetos limitam o pior caso medido
-  dentro deles a ~1,3 s (antes: 20 s com 7 KB e sem limite com 4 MB). Os tetos podem recusar uma página real gigantesca
-  (mais de 40 mil elementos, ou peso acima de 800 mil, ~1,8× o de um artigo longo de enciclopédia); a mensagem diz que a
-  página é complexa demais.
+  dentro deles a ~260–330 ms pela rota no Mac de dev (antes: 20 s com 7 KB e sem limite com 4 MB), da ordem de um
+  artigo de enciclopédia longo sintético (60 seções × 10 parágrafos, ~11.600 elementos, peso ~130 mil, ~240 ms), que
+  passa. Uma página real maior que isso (~1,3× esse artigo em elementos ou peso, ou HTML com mais de 30 mil `<` seguidos
+  de letra contando scripts inline) é recusada com a mensagem de página complexa demais. Não havia página real grande de
+  fixture no repositório; a calibragem é sintética.
 - **`extrairMidia`, imagem com `>` cru dentro das aspas do `src`** (`src="a>b.jpg"`): agora a tag acaba no primeiro `>`.
   HTML serializado escapa `>` como `&gt;` em atributo; caso fora do uso real, e só afeta a lista de nomes de mídia.
 - **Mensagens novas sem chave de i18n:** seguem o padrão das mensagens de erro do leitor e do import web (texto pt-BR

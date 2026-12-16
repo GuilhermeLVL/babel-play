@@ -1,0 +1,4 @@
+[SEC-F2-4] POST /api/ai/llm/chat/completions → HTTP 200 content-type=text/html; charset=utf-8
+[SEC-F2-4] content-security-policy=null
+[SEC-F2-4] x-content-type-options=nosniff corpo=<!doctype html><h1>Frasy</h1><script>alert(document.domain)</script>
+ ✓ security/evidence/F2/SEC-F2-4/proxy-byok-repassa-content-type.poc.ts > SEC-F2-4 — Content-Type do provedor repassado > o servidor responde text/html escolhido pelo provedor, sob o domínio do app 68ms

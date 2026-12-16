@@ -1,0 +1,9 @@
+# SEC-F4-3 — 2026-12-16T17:56:17Z — commit 7a85f0ae
+[F4] feedback: {"porStatus":{"400":30,"429":2},"primeiro429":31,"retryAfter":null}
+ ✓ security/evidence/F4/SEC-F4-3/retry-after.poc.ts > SEC-F4-3 — 429 sem Retry-After > feedback de IA: 31º pedido é 429 sem Retry-After 87ms
+[F4] placar: {"porStatus":{"200":1,"429":1},"primeiro429":2,"retryAfter":null}
+[F4] controle exportar: {"porStatus":{"200":5,"429":1},"primeiro429":6,"retryAfter":"221"}
+ ✓ security/evidence/F4/SEC-F4-3/retry-after.poc.ts > SEC-F4-3 — 429 sem Retry-After > placar: 2º envio é 429 sem Retry-After 29ms
+ ✓ security/evidence/F4/SEC-F4-3/retry-after.poc.ts > SEC-F4-3 — 429 sem Retry-After > controle: o limitador de exportação manda Retry-After 52ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)

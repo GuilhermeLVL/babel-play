@@ -85,6 +85,27 @@ export const creditsRepo = {
     return rows[0] ?? null
   },
 
+  /**
+   * As compras PENDENTES deste pacote, da mais nova para a mais antiga (SEC-F4-4): `/comprar` reaproveita a cobrança
+   * que ainda se paga em vez de abrir outra a cada clique. Só as do Asaas com id de pagamento (a concessão não entra).
+   */
+  async comprasPendentesDoPacote(userId: UserId, sku: string, limite = 2) {
+    return db
+      .select()
+      .from(creditPurchases)
+      .where(
+        and(
+          eq(creditPurchases.userId, userId),
+          eq(creditPurchases.sku, sku),
+          eq(creditPurchases.status, 'pendente'),
+          eq(creditPurchases.provider, 'asaas'),
+          isNull(creditPurchases.deletedAt),
+        ),
+      )
+      .orderBy(desc(creditPurchases.createdAt))
+      .limit(limite)
+  },
+
   /** Estorno: a compra deixa de conceder. Evento inverso, nunca DELETE. */
   async cancelarCompra(providerPaymentId: string) {
     const agora = Date.now()

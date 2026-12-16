@@ -43,7 +43,18 @@ import {
   type PagamentoAsaas,
 } from './asaas'
 import { asUserId, type UserId } from './authContext'
+import { type AdocaoDeTentativa, adocaoPeloAsaas, type Tentativa } from './checkoutIdempotente'
 import { log } from './logger'
+
+/**
+ * A LINHA ESTÁ PAGA PELA COBRANÇA REGISTRADA? Ativa (ou atrasada) com período por vencer, ou sem período (a do
+ * admin). `trialing` é checkout nunca pago; `canceled` não tem cobrança viva. É o que separa uma tentativa
+ * substituível (pode ser trocada pela que foi paga) de uma assinatura que já está cobrando.
+ */
+function pagaPelaRegistrada(atual: Subscription): boolean {
+  if (atual.status !== 'active' && atual.status !== 'past_due') return false
+  return atual.currentPeriodEnd == null || atual.currentPeriodEnd > Date.now()
+}
 
 /**
  * O período que um pagamento confirmado concede: o ciclo mais cinco dias para a próxima cobrança
@@ -233,6 +244,9 @@ export async function aplicarEvento(
   /* O conferidor dos eventos de ASSINATURA, com o mesmo padrão do de pagamento. É o último parâmetro
      para não mudar a chamada de quem já passava os outros. */
   verificarAssinatura: VerificadorDeAssinatura | undefined = asaasConfigurado() ? conferirAssinatura : undefined,
+  /* SEC-F4-4: adotar a assinatura PAGA que não é a registrada (e cancelar a tentativa não paga que estava). Sem
+     `ASAAS_API_KEY`, nada é adotado — o comportamento anterior. */
+  adocao: AdocaoDeTentativa | undefined = asaasConfigurado() ? adocaoPeloAsaas : undefined,
 ): Promise<ResultadoDoEvento> {
   if (ev.event.startsWith('ESTORNO_') && !interno) {
     log('warn', { event: 'billing_evento_interno_no_webhook', error: ev.event, requestId })
@@ -266,6 +280,9 @@ export async function aplicarEvento(
       let vNumero = ev.payment?.installmentNumber
       let vTipo = ev.payment?.billingType
       let userIdEfetivo = userId
+      /* O pagamento foi CONFERIDO na API (dono, valor e assinatura vêm dela)? Só assim uma assinatura que não é a
+         registrada pode ser adotada como a da conta (SEC-F4-4). */
+      let conferidoNaApi = false
       if (verificar && vId) {
         const real = await verificar(vId)
         if (!real) {
@@ -291,6 +308,7 @@ export async function aplicarEvento(
         vNumero = real.installmentNumber
         vTipo = real.billingType
         if (real.externalReference) userIdEfetivo = asUserId(real.externalReference)
+        conferidoNaApi = Boolean(real.externalReference)
       }
 
       /* PARCELA DO 12x (C5): `installment` presente e `subscription` ausente. Vem ANTES da compra
@@ -460,8 +478,45 @@ export async function aplicarEvento(
         log('warn', { event: 'billing_periodo_mantido', error: nota, requestId })
         motivo = motivo ? `${motivo}; ${nota}` : nota
       }
+      /* A linha lida, fora do estreitamento do predicado abaixo (que, no `false`, a daria como `null`). */
+      const linha: Subscription | null = atual
       if (canceladaSemRenovar(atual, { assinatura: vSub })) {
         return manterCancelada(userIdEfetivo, atual, vale.fim, base, motivo, requestId)
+      }
+      /**
+       * A ASSINATURA PAGA QUE NÃO É A REGISTRADA (SEC-F4-4) — uma tentativa anterior desta MESMA conta (o dono vem da
+       * API), paga numa corrida com o `/assinar` seguinte ou órfã de antes da trava. O plano é concedido pelo valor
+       * pago, como sempre (acima); o que faltava: se a linha NÃO está paga pela registrada (é uma tentativa em
+       * `trialing`, ou uma linha cancelada) e a paga continua VIVA no Asaas, ela passa a ser a registrada — senão o
+       * "Cancelar" do app cancelaria a tentativa não paga e a paga seguiria cobrando todo mês, sem como parar. A
+       * tentativa que estava registrada (não paga) é cancelada no Asaas depois. Linha paga pela registrada não é
+       * adotada (concede pelo valor, divergência no motivo); registrada COM pagamento, mesmo fora do período, é
+       * `nao-aplicado` (duas cobranças pagas: fila do admin).
+       */
+      const registrada: Tentativa | null = linha?.providerSubscriptionId
+        ? { assinatura: linha.providerSubscriptionId }
+        : linha?.providerInstallmentId
+          ? { parcelamento: linha.providerInstallmentId }
+          : null
+      const outraTentativa = Boolean(
+        vSub && registrada && linha?.providerSubscriptionId !== vSub && linha && !pagaPelaRegistrada(linha),
+      )
+      /* DUAS COBRANÇAS PAGAS da mesma conta (a registrada também tem pagamento: renovação atrasada dela, ou duas
+         tentativas pagas antes do 1º webhook): nada é adotado nem concedido por conta própria — a pessoa está pagando
+         em dobro e alguém precisa estornar uma. Fica `nao-aplicado`, na fila do admin, com as duas no motivo. */
+      if (adocao && conferidoNaApi && outraTentativa && registrada && (await adocao.registradaPaga(registrada))) {
+        const aRegistrada =
+          'assinatura' in registrada ? registrada.assinatura : `parcelamento ${registrada.parcelamento}`
+        const nota = `duas-cobrancas-pagas: ${vSub} paga e a registrada ${aRegistrada} também tem pagamento; estorne uma no painel do Asaas e reprocesse`
+        log('error', { event: 'billing_duas_cobrancas_pagas', error: nota, requestId })
+        return { estado: 'nao-aplicado', motivo: motivo ? `${motivo}; ${nota}` : nota }
+      }
+      const adotar = Boolean(adocao && conferidoNaApi && outraTentativa && vSub && (await adocao.viva(vSub)))
+      if (adotar && registrada) {
+        const antes = 'assinatura' in registrada ? registrada.assinatura : `parcelamento ${registrada.parcelamento}`
+        const nota = `tentativa-adotada: ${vSub} (paga) passa a ser a registrada no lugar de ${antes}`
+        log('warn', { event: 'billing_tentativa_adotada', error: nota, requestId })
+        motivo = motivo ? `${motivo}; ${nota}` : nota
       }
       await subscriptionsRepo.upsert(userIdEfetivo, {
         plan: plano,
@@ -477,7 +532,27 @@ export async function aplicarEvento(
         /* Chegada a troca, a assinatura registrada passa a cobrar o plano novo: `planoDaCobranca` anda junto,
            ou o próximo valor fora da matriz (juros) seria lido contra o preço do plano antigo. */
         ...(trocaChegou ? { trocaPara: null, trocaAPartirDe: null, planoDaCobranca: plano } : {}),
+        /* A ADOTADA cobra o que foi pago: o plano e o ciclo saem do valor, na versão que o leu. */
+        ...(adotar
+          ? {
+              provider: 'asaas',
+              providerSubscriptionId: vSub,
+              providerInstallmentId: null,
+              meio: 'assinatura' as const,
+              planoDaCobranca: plano,
+              cicloDaCobranca: ciclo,
+              matrizDaCobranca: versao,
+            }
+          : {}),
       })
+      if (adotar && adocao && registrada) {
+        const deslocada = await adocao.encerrarDeslocada(registrada)
+        if (deslocada !== 'cancelada') {
+          const nota = `tentativa-deslocada-nao-cancelada (${deslocada}): cancele no painel do Asaas`
+          log('warn', { event: 'billing_tentativa_deslocada', error: nota, requestId })
+          motivo = `${motivo}; ${nota}`
+        }
+      }
       return { estado: 'aplicado', motivo }
     }
     /**

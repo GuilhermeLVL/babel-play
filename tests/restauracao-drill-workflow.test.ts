@@ -40,7 +40,7 @@ describe('restauracao-drill.yml', () => {
   })
 
   it('restaura num postgres:17 de serviço', () => {
-    expect(job.services?.postgres.image.startsWith('postgres:17')).toBe(true)
+    expect(job.services?.postgres.image).toMatch(/(^|\/)postgres:17$/)
   })
 
   it('não leva credencial real: só os segredos do Environment', () => {

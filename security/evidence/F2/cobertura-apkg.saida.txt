@@ -1,0 +1,5 @@
+[cobertura] 10004 entradas, 868678 bytes → 24 ms, notas=1, temMidia=true
+ ✓ security/evidence/F2/cobertura-apkg.poc.ts > cobertura F2 — .apkg > 10.000 entradas + zip slip + SVG com script: nada é extraído, leitura rápida 186ms
+[cobertura] frente="casa<script>alert(1)</script>" verso="housex"
+ ✓ security/evidence/F2/cobertura-apkg.poc.ts > cobertura F2 — .apkg > HTML/JS no campo: tags somem, mas entidades viram texto com "<" (inerte no React; ver F2-findings) 4ms
+      Tests  2 passed (2)

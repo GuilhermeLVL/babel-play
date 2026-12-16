@@ -1,0 +1,15 @@
+# SEC-F4-1 — 2026-12-16T17:55:21Z — commit 7a85f0ae
+[F4] exportar minúsculo: {"porStatus":{"200":5,"429":2},"primeiro429":6,"retryAfter":"276"}
+[F4] exportar MAIÚSCULO (depois do 429): {"porStatus":{"200":30},"primeiro429":0,"retryAfter":null}
+ ✓ security/evidence/F4/SEC-F4-1/caixa-do-caminho.poc.ts > SEC-F4-1 — variação de caixa no caminho > GET /api/me/exportar: 5/h no balde; /api/me/EXPORTAR continua exportando depois do 429 386ms
+[F4] busca de imagem minúsculo: {"porStatus":{"200":60,"429":2},"primeiro429":61,"retryAfter":"60"}
+[F4] busca de imagem MAIÚSCULO (depois do 429): {"porStatus":{"200":100},"primeiro429":0,"retryAfter":null}
+ ✓ security/evidence/F4/SEC-F4-1/caixa-do-caminho.poc.ts > SEC-F4-1 — variação de caixa no caminho > GET /api/images/search: 60/min no balde; /api/images/SEARCH segue respondendo 35494ms
+[F4] lote anki minúsculo: {"porStatus":{"400":200,"429":5},"primeiro429":201,"retryAfter":"60"}
+[F4] lote anki MAIÚSCULO (depois do 429): {"porStatus":{"400":400},"primeiro429":0,"retryAfter":null}
+ ✓ security/evidence/F4/SEC-F4-1/caixa-do-caminho.poc.ts > SEC-F4-1 — variação de caixa no caminho > POST /api/anki/imports/:id/notas: 200/min; /api/anki/IMPORTS/:id/notas não tem limitador NENHUM 600ms
+[F4] remapear minúsculo: {"porStatus":{"400":10,"429":2},"primeiro429":11,"retryAfter":"60"}
+[F4] remapear MAIÚSCULO (depois do 429): {"porStatus":{"400":60},"primeiro429":0,"retryAfter":null}
+ ✓ security/evidence/F4/SEC-F4-1/caixa-do-caminho.poc.ts > SEC-F4-1 — variação de caixa no caminho > POST /api/anki/decks/:id/remapear: 10/min; /api/anki/DECKS/:id/remapear cai só no writeLimiter (120/min) 80ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)

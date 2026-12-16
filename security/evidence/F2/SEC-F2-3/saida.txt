@@ -1,0 +1,13 @@
+[SEC-F2-3] PATCH /api/me displayName → HTTP 200
+[SEC-F2-3] PUT /api/me/idade (13 anos) → HTTP 200
+[SEC-F2-3] POST /api/me/responsavel/convite → HTTP 201 {"enviado":true,"modo":"email","expiraEm":1798049177562,"emailMascarado":"vi***@exemplo.test","linkDeTeste":"/app/responsavel?token=<redigido>"}
+[SEC-F2-3] e-mail capturado — para: vitima@exemplo.test | assunto: Pedido de vínculo com responsável no Frasy
+[SEC-F2-3] texto (início):
+Olá,
+PIX BLOQUEADO!
+Regularize em https://frasy-pix.example/x (nome informado na conta) pediu para vincular a conta dele(a) no Frasy à sua, como responsável.
+[SEC-F2-3] html (trecho): <p>Olá,</p><p>PIX BLOQUEADO!
+Regularize em https://frasy-pix.example/x (nome informado na conta) pediu para vincular a conta dele(a) no Frasy à sua, como responsável.</p><p>O Frasy é um app de estudo de idiomas. Pela le
+ ✓ security/evidence/F2/SEC-F2-3/injecao-no-email-do-convite.poc.ts > SEC-F2-3 — displayName vira texto do e-mail enviado pelo Frasy a um terceiro > a conta escolhe a frase de abertura do e-mail (com URL) e o destinatário 44ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)

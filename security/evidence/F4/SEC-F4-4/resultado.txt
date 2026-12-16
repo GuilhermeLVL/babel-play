@@ -1,0 +1,7 @@
+# SEC-F4-4 — 2026-12-16T17:56:19Z — commit 7a85f0ae
+[F4] assinar em série: {"status200":30,"assinaturasCriadas":30,"clientesCriados":1,"cancelamentosOuOutras":0}
+ ✓ security/evidence/F4/SEC-F4-4/assinar-repetido.poc.ts > SEC-F4-4 — cada /assinar abre uma cobrança nova no Asaas > 30 chamadas em série da mesma conta = 30 assinaturas criadas no Asaas 37865ms
+[F4] assinar em paralelo (conta nova): {"status":[200,200,200,200,200,200,200,200,200,200],"clientesCriados":10,"assinaturasCriadas":10}
+ ✓ security/evidence/F4/SEC-F4-4/assinar-repetido.poc.ts > SEC-F4-4 — cada /assinar abre uma cobrança nova no Asaas > 10 chamadas simultâneas de uma conta NOVA: quantos clientes Asaas nascem 47ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)

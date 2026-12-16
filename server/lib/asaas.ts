@@ -80,6 +80,25 @@ export async function criarCliente(
   })
 }
 
+/**
+ * O CLIENTE QUE ESTA CONTA JÁ TEM no Asaas, achado pelo `externalReference` (o nosso userId, gravado por
+ * `criarCliente`). Um cliente por conta (SEC-F4-4): `/comprar` não guarda o id do cliente em lugar nenhum, e
+ * uma tentativa que caiu depois de criar o cliente também não — sem esta busca, cada checkout criava outro
+ * cadastro para o mesmo CPF. `null` = a conta ainda não tem cliente (ou só tem removidos).
+ */
+export async function buscarClientePorReferencia(userId: UserId): Promise<string | null> {
+  try {
+    const r = await chamar<{ data?: Array<{ id: string; deleted?: boolean }> }>(
+      `/customers?externalReference=${encodeURIComponent(String(userId))}&limit=10`,
+    )
+    return r.data?.find((c) => !c.deleted)?.id ?? null
+  } catch (err) {
+    // 404 = nada achado (a listagem devolve `data: []`, mas um 404 não pode virar 502 no checkout). Erro real sobe.
+    if (String(err).includes('HTTP 404')) return null
+    throw err
+  }
+}
+
 /** Uma cobrança como a listagem do Asaas a devolve — só os campos que a tela de faturas lê. */
 export interface CobrancaListadaAsaas {
   id: string
@@ -93,6 +112,8 @@ export interface CobrancaListadaAsaas {
   confirmedDate?: string
   invoiceUrl?: string
   transactionReceiptUrl?: string
+  /** Cobrança REMOVIDA (o Asaas marca, não apaga): não se paga mais. */
+  deleted?: boolean
 }
 
 /**
@@ -421,6 +442,8 @@ export interface PagamentoAsaas {
   billingType?: string
   /** Cobrança REMOVIDA (o Asaas marca, não apaga). É o que confirma um `PAYMENT_DELETED`. */
   deleted?: boolean
+  /** O link da fatura: é o que `/comprar` devolve de novo quando reaproveita a cobrança pendente (SEC-F4-4). */
+  invoiceUrl?: string
   /**
    * Os estornos da cobrança, quando o Asaas os lista no pagamento (o estorno PARCIAL pode manter o status `RECEIVED`). Lido só
    * para decidir se o estorno pedido pela pessoa saiu. Formato CONFERIDO no sandbox (14/12/2026): lista de `{ status, value,

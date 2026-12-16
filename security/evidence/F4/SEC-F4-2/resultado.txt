@@ -1,0 +1,9 @@
+# SEC-F4-2 — 2026-12-16T17:56:00Z — commit 7a85f0ae
+stdout | security/evidence/F4/SEC-F4-2/cpu-do-lote-anki.poc.ts > SEC-F4-2 — o lote patológico custa segundos de CPU e pode ser repetido > lote normal × lote patológico (mesmas 480 notas, ~5 MB)
+[F4] lote normal: {"status":400,"ms":58,"bytes":4815477}
+[F4] lote patológico: {"status":400,"ms":6383,"bytes":4827452}
+[F4] lote patológico repetido no MESMO import (nada reservado): {"status":400,"ms":6600,"bytes":4827452}
+[F4] GET /api/health durante o lote (informativo; bloqueio NÃO provado): {"status":200,"ms":3}
+ ✓ security/evidence/F4/SEC-F4-2/cpu-do-lote-anki.poc.ts > SEC-F4-2 — o lote patológico custa segundos de CPU e pode ser repetido > lote normal × lote patológico (mesmas 480 notas, ~5 MB) 13082ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)

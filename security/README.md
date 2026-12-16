@@ -27,6 +27,8 @@ reproduzível com um comando. Fase atual: **F0** (reconhecimento) — ver `F0-fi
 - `F0-findings.md` — achados, triagem das ferramentas, cobertura, lacunas e hipóteses para F1–F4.
 - `scripts/` — `inventario-de-rotas.mjs` (estático), `matriz-em-execucao.ts` (lê o Express montado), `f0-varreduras.sh`.
 - `evidence/F0/<ferramenta>/` — saída das varreduras e respostas do staging.
+- `F2-findings.md` e `evidence/F2/` — injeção e uploads (app local); PoCs fora do `npm test`:
+  `npx vitest run -c security/evidence/F2/vitest.config.ts`.
 
 ## Reproduzir
 

@@ -24,9 +24,8 @@ const MAX_REDIRECTS = 5
  *    e é o que limita a profundidade que o `linkedom` chega a montar (30 mil níveis ≈ 300 ms de parse);
  *  - profundidade ESTIMADA no HTML cru (`MAX_PROFUNDIDADE_ESTIMADA_NO_HTML` = 16 × o teto do DOM), numa passada linear
  *    também antes do `parseHTML`: o parse de uma cadeia de ~30 mil `<div>` custa ~3 s na CI com cobertura (cresce com a
- *    profundidade) e só depois o teto do DOM recusaria. A estimativa ignora void, autofechados (`/>`), tags de
- *    fechamento opcional (o parser fecha sozinho) e o miolo de script/style/textarea/title/comentário; `</x>` desce com
- *    piso em 0. Errar para MENOS é seguro (o teto do DOM continua valendo); por isso o teto é folgado;
+ *    profundidade) e só depois o teto do DOM recusaria. A estimativa ignora elementos void (`<br/>` incluso; `<div/>` NÃO é fechado em HTML: o linkedom o abre e aninha o seguinte, medido), tags de
+ *    fechamento opcional (o parser fecha sozinho) e o miolo de script/style/textarea/title/comentário; `</x>` só desce se houver `<x>` aberto. Errar para menos é seguro para a CORREÇÃO (o teto do DOM continua valendo), mas não para o TEMPO (o parse caro já teria sido pago); por isso as dúvidas contam a favor da recusa (texto cru sem fechamento segue a varredura; `<!--` sem `-->` para, pois o parser engole o resto como comentário, medido) e o teto é folgado;
  *  - elementos, profundidade e PESO (a soma da profundidade de cada elemento, que é o que o `Readability` paga): medidos no DOM já
  *    montado, numa passada iterativa que para no primeiro estouro, antes do `Readability`; `maxElemsToParse` do
  *    `Readability` fica como segunda trava.
@@ -96,12 +95,15 @@ const TAGS_DE_TEXTO_CRU = new Set(['script', 'style', 'textarea', 'title'])
 
 /**
  * Estima a profundidade de aninhamento no HTML cru, numa passada linear (sem regex com backtracking), e diz se passa de
- * `max`. Ver "TETOS DE DOM". É estimativa: erra para menos em HTML malformado, e o teto do DOM cobre o resto.
+ * `max`. Ver "TETOS DE DOM". É estimativa: erra para menos em HTML malformado (só a correção fica coberta pelo teto do DOM, não o tempo do parse).
  */
 export function profundidadeEstimadaAcimaDe(html: string, max: number): boolean {
   const n = html.length
   let i = 0
-  let prof = 0
+  // Pilha dos abertos + contagem por nome: `</x>` só desce se houver `<x>` aberto (o parser ignora fechamento solto) e
+  // desempilha até ele (custo amortizado linear).
+  const pilha: string[] = []
+  const abertos = new Map<string, number>()
   while ((i = html.indexOf('<', i)) !== -1) {
     const c = html.charCodeAt(i + 1)
     if (c === 33 /* ! */) {
@@ -131,20 +133,28 @@ export function profundidadeEstimadaAcimaDe(html: string, max: number): boolean 
     if (fimTag === -1) return false
     i = fimTag + 1
     if (fecha) {
-      if (!TAGS_VOID.has(nome) && !TAGS_FECHAM_SOZINHAS.has(nome) && prof > 0) prof--
+      if ((abertos.get(nome) ?? 0) > 0) {
+        let topo: string | undefined
+        while ((topo = pilha.pop()) !== undefined) {
+          abertos.set(topo, (abertos.get(topo) ?? 1) - 1)
+          if (topo === nome) break
+        }
+      }
       continue
     }
-    if (html.charCodeAt(fimTag - 1) === 47 /* / */ || TAGS_VOID.has(nome)) continue
+    if (TAGS_VOID.has(nome)) continue
     if (TAGS_DE_TEXTO_CRU.has(nome)) {
       const fimTexto = new RegExp(`</${nome}`, 'gi')
       fimTexto.lastIndex = i
       const m = fimTexto.exec(html)
-      if (!m) return false
-      i = m.index
+      // Sem fechamento: segue logo depois da abertura (errar para mais é inofensivo; o parser pode tratar o resto como texto).
+      if (m) i = m.index
       continue
     }
     if (TAGS_FECHAM_SOZINHAS.has(nome)) continue
-    if (++prof > max) return true
+    pilha.push(nome)
+    abertos.set(nome, (abertos.get(nome) ?? 0) + 1)
+    if (pilha.length > max) return true
   }
   return false
 }

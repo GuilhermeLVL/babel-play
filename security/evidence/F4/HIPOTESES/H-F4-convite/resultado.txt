@@ -1,0 +1,7 @@
+# HIPOTESES/H-F4-convite — 2026-12-16T17:55:15Z — commit 7a85f0ae
+[F4] convites em série: [201,201,201,201,201,429,429]
+[F4] convites em paralelo: {"aceitos":5,"porStatus":{"201":5,"429":25}}
+ ✓ security/evidence/F4/HIPOTESES/H-F4-convite/corrida-do-convite.poc.ts > H-F4-convite — convites simultâneos (corrida no teto de 5 por dia) > em série: o 6º é 429 (controle) 58ms
+ ✓ security/evidence/F4/HIPOTESES/H-F4-convite/corrida-do-convite.poc.ts > H-F4-convite — convites simultâneos (corrida no teto de 5 por dia) > 30 em paralelo: conta quantos são aceitos 72ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)

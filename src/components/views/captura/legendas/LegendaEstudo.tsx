@@ -912,7 +912,10 @@ export default function LegendaEstudo({
       ) : (
         <>
           <div className="le-topo" role="toolbar" aria-label={t('Controles da legenda')}>
-            <span className="le-estado">{estado}</span>
+            {/* O estado encolhe (com reticências) antes dos botões: em 240 px o "Fechar" ficava fora da janela. */}
+            <span className="le-estado">
+              <span className="le-estado-txt">{estado}</span>
+            </span>
             {/* O aviso do salvar ocupa o lugar da legenda das marcas, no topo: nunca por cima do texto. */}
             {aviso ? (
               <span className="le-aviso" title={aviso}>

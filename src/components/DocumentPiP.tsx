@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { APPEARANCE_ATTRS, applyAppearance, readAppearance, type StyledElement } from '../lib/appearanceSync';
-import { prepararJanela } from '../lib/legendas/janelaDoNavegador';
+import { comReserva, estiloDoConteiner, prepararJanela, RESERVAS_DA_JANELA } from '../lib/legendas/janelaDoNavegador';
 
 /**
  * "Relay" de legendas: renderiza os filhos numa janela Document Picture-in-Picture — uma janela
@@ -16,16 +16,29 @@ import { prepararJanela } from '../lib/legendas/janelaDoNavegador';
  * A API só existe no Chromium (Chrome/Edge). Sem ela, quem consome usa o PiP de vídeo ou o painel
  * (`caminhoDaJanela`, em `lib/legendas/janelaDoNavegador`).
  */
+/** O fundo do `body` da janela, com reserva se for um token (`var(--canvas)`). */
+function fundoDoBody(fundo: string): string {
+  return comReserva(fundo, document, fundo.includes('--canvas') ? RESERVAS_DA_JANELA.canvas : '');
+}
+
 interface DocumentPiPProps {
   /** A janela já aberta (no gesto). `null` = nada a mostrar. */
   janela: Window | null;
   /** A janela fechou (X do navegador, ou foi fechada por fora). */
   aoFechar: () => void;
   backgroundColor?: string;
+  /** O título da janela (a barra da PiP e o leitor de tela). */
+  titulo?: string;
   children: React.ReactNode;
 }
 
-export default function DocumentPiP({ janela, aoFechar, backgroundColor = '#141210', children }: DocumentPiPProps) {
+export default function DocumentPiP({
+  janela,
+  aoFechar,
+  backgroundColor = '#141210',
+  titulo = 'Frasy',
+  children,
+}: DocumentPiPProps) {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   /* O `aoFechar` mais recente: o ouvinte do `pagehide` vive tanto quanto a janela, e o closure velho
      chamava a versão do primeiro render. */
@@ -33,13 +46,16 @@ export default function DocumentPiP({ janela, aoFechar, backgroundColor = '#1412
   aoFecharRef.current = aoFechar;
   const fundoRef = useRef(backgroundColor);
   fundoRef.current = backgroundColor;
+  const tituloRef = useRef(titulo);
+  tituloRef.current = titulo;
 
   useEffect(() => {
     if (!janela) return;
-    const desligarEstilos = prepararJanela(janela);
-    janela.document.body.style.backgroundColor = fundoRef.current;
+    const desligarEstilos = prepararJanela(janela, document, tituloRef.current);
+    janela.document.body.style.backgroundColor = fundoDoBody(fundoRef.current);
     const div = janela.document.createElement('div');
-    div.className = 'w-screen h-screen overflow-hidden relative';
+    /* O estilo crítico vai INLINE, com reserva: mesmo que uma folha falte, nada de "Times", fundo branco ou altura zero. */
+    Object.assign(div.style, estiloDoConteiner(fundoRef.current));
     janela.document.body.appendChild(div);
     setContainer(div);
 
@@ -84,7 +100,7 @@ export default function DocumentPiP({ janela, aoFechar, backgroundColor = '#1412
 
   // Cor de fundo dinâmica sem reabrir a janela.
   useEffect(() => {
-    if (janela?.document.body) janela.document.body.style.backgroundColor = backgroundColor;
+    if (janela?.document.body) janela.document.body.style.backgroundColor = fundoDoBody(backgroundColor);
   }, [backgroundColor, janela]);
 
   if (!janela || !container) return null;

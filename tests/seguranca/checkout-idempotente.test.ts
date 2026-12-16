@@ -36,18 +36,23 @@ interface Pagamento {
   status: string
   value: number
   subscription?: string
+  installment?: string
   externalReference: string
   dueDate: string
   invoiceUrl: string
   deleted: boolean
+  paymentDate?: string
+  confirmedDate?: string
 }
 
 const asaas = {
   clientes: new Map<string, Cliente>(),
   assinaturas: new Map<string, Assinatura>(),
   pagamentos: new Map<string, Pagamento>(),
-  criados: { clientes: 0, assinaturas: 0, avulsas: 0 },
+  criados: { clientes: 0, assinaturas: 0, avulsas: 0, parcelamentos: 0 },
   removidas: [] as string[],
+  /** Ids cujo DELETE responde 500 (o cancelamento que falha). */
+  deleteFalha: new Set<string>(),
   n: 0,
 }
 const hoje = () => new Date().toISOString().slice(0, 10)
@@ -69,6 +74,29 @@ function novaAssinatura(externalReference: string, value: number, cycle = 'MONTH
   return a
 }
 const pagamentosDa = (sub: string) => [...asaas.pagamentos.values()].filter((p) => p.subscription === sub)
+const parcelasDo = (ins: string) => [...asaas.pagamentos.values()].filter((p) => p.installment === ins)
+const diasAtras = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString().slice(0, 10)
+
+/** O 12x como o Asaas cria: 12 parcelas pendentes do mesmo parcelamento. Devolve a 1ª. */
+function novoParcelamento(externalReference: string, total: number): Pagamento {
+  const ins = `ins_${++asaas.n}`
+  let primeira: Pagamento | undefined
+  for (let i = 0; i < 12; i++) {
+    const p: Pagamento = {
+      id: `pay_${++asaas.n}`,
+      status: 'PENDING',
+      value: Math.round((total / 12) * 100) / 100,
+      installment: ins,
+      externalReference,
+      dueDate: new Date(Date.now() + i * 30 * 86_400_000).toISOString().slice(0, 10),
+      invoiceUrl: `http://127.0.0.1/fatura/${asaas.n}`,
+      deleted: false,
+    }
+    asaas.pagamentos.set(p.id, p)
+    primeira ??= p
+  }
+  return primeira as Pagamento
+}
 
 let servidor: Server
 
@@ -97,11 +125,25 @@ function responder(metodo: string, url: URL, corpo: any): [number, unknown] {
     if (!a) return [404, { errors: [{ code: 'not_found' }] }]
     if (metodo === 'GET') return [200, a]
     if (metodo === 'DELETE') {
+      if (asaas.deleteFalha.has(a.id)) return [500, { erro: 'falha simulada' }]
       asaas.removidas.push(a.id)
       a.deleted = true
       for (const p of pagamentosDa(a.id)) if (p.status === 'PENDING') p.deleted = true
       return [200, { deleted: true, id: a.id }]
     }
+  }
+  if ((m = /^\/installments\/([^/]+)\/payments$/.exec(caminho)) && metodo === 'GET') {
+    const parcelas = parcelasDo(m[1])
+    return parcelas.length ? [200, { data: parcelas }] : [404, { errors: [{ code: 'not_found' }] }]
+  }
+  if ((m = /^\/installments\/([^/]+)$/.exec(caminho)) && metodo === 'DELETE') {
+    asaas.removidas.push(m[1])
+    for (const p of parcelasDo(m[1])) if (p.status === 'PENDING') p.deleted = true
+    return [200, { deleted: true, id: m[1] }]
+  }
+  if (metodo === 'POST' && caminho === '/payments' && corpo.installmentCount) {
+    asaas.criados.parcelamentos++
+    return [200, novoParcelamento(corpo.externalReference, corpo.totalValue)]
   }
   if (metodo === 'POST' && caminho === '/payments') {
     asaas.criados.avulsas++
@@ -132,6 +174,9 @@ let subs: any
 let idades: any
 let ent: any
 let aplicarEvento: any
+let checkout: any
+let asaasLib: any
+let dbMod: any
 const salvo: Record<string, string | undefined> = {}
 
 function rota(caminho: string): (req: any, res: any) => Promise<void> {
@@ -189,6 +234,9 @@ beforeAll(async () => {
   ;({ idadesRepo: idades } = (await h.load('../../server/db/repositories/idades')) as any)
   ;({ aplicarEvento } = (await h.load('../../server/lib/billingEventos')) as any)
   ent = await h.load('../../server/lib/entitlements')
+  checkout = await h.load('../../server/lib/checkoutIdempotente')
+  asaasLib = await h.load('../../server/lib/asaas')
+  dbMod = await h.load('../../server/db/db')
 }, 60_000)
 
 afterAll(async () => {
@@ -201,8 +249,9 @@ afterAll(async () => {
 })
 
 beforeEach(() => {
-  asaas.criados = { clientes: 0, assinaturas: 0, avulsas: 0 }
+  asaas.criados = { clientes: 0, assinaturas: 0, avulsas: 0, parcelamentos: 0 }
   asaas.removidas = []
+  asaas.deleteFalha.clear()
 })
 
 const adulto = (u: string) => idades.declarar(asUserId(u), '1990-01-01')
@@ -342,4 +391,211 @@ describe('SEC-F4-4 — /comprar reaproveita a cobrança pendente e o cliente da 
     expect(asaas.criados.avulsas).toBe(1)
     expect(asaas.criados.clientes).toBe(1)
   }, 60_000)
+})
+
+/* ------------------------------------------------------------------ revisão do PR #274 */
+
+/** A linha que o código antigo deixava: tentativa registrada `trialing`, com o plano da cobrança gravado. */
+async function linhaTrialing(u: string, ids: { assinatura?: string; parcelamento?: string }, extra: object = {}) {
+  await subs.upsert(asUserId(u), {
+    provider: 'asaas',
+    providerCustomerId: `cus_${u}`,
+    providerSubscriptionId: ids.assinatura ?? null,
+    providerInstallmentId: ids.parcelamento ?? null,
+    meio: ids.parcelamento ? 'parcelamento' : 'assinatura',
+    plan: 'premium',
+    status: 'trialing',
+    planoDaCobranca: 'premium',
+    cicloDaCobranca: ids.parcelamento ? 'anual' : 'mensal',
+    matrizDaCobranca: 'atual',
+    ...extra,
+  })
+}
+const evPago = (id: string, p: Pagamento) => ({
+  id,
+  event: 'PAYMENT_RECEIVED',
+  payment: { id: p.id, subscription: p.subscription, value: p.value, externalReference: p.externalReference },
+})
+
+describe('revisão — linha cancelada (estorno/chargeback) não trava a conta', () => {
+  it('assinatura viva com mensalidades RECEBIDAS antigas: /assinar cancela a velha e cria a nova (não 409)', async () => {
+    const u = 'f44-estornada'
+    await adulto(u)
+    const velha = novaAssinatura(u, 19.9)
+    for (const p of pagamentosDa(velha.id)) Object.assign(p, { status: 'RECEIVED', paymentDate: diasAtras(60) })
+    await linhaTrialing(u, { assinatura: velha.id }, { status: 'canceled', cancelAtPeriodEnd: 0 })
+    const r = await chamar('/assinar', u, pedido)
+    expect(r.statusCode, JSON.stringify(r.body)).toBe(200)
+    expect(asaas.removidas, 'a viva da linha cancelada não pode seguir gerando fatura').toEqual([velha.id])
+    expect(asaas.criados.assinaturas).toBe(1)
+    // E a nova, pedida de novo, é reaproveitada (a linha segue `canceled` até o webhook).
+    const deNovo = await chamar('/assinar', u, pedido)
+    expect(deNovo.body).toMatchObject({ assinatura: r.body.assinatura, reaproveitada: true })
+  })
+
+  it('mas pagamento RECENTE numa linha cancelada ainda é "em confirmação" (409)', async () => {
+    const u = 'f44-cancelada-recente'
+    await adulto(u)
+    const a = novaAssinatura(u, 19.9)
+    for (const p of pagamentosDa(a.id)) Object.assign(p, { status: 'CONFIRMED', confirmedDate: hoje() })
+    await linhaTrialing(u, { assinatura: a.id }, { status: 'canceled' })
+    const r = await chamar('/assinar', u, pedido)
+    expect(r.statusCode).toBe(409)
+    expect(r.body.code).toBe('pagamento_em_confirmacao')
+    expect(asaas.removidas).toEqual([])
+  })
+})
+
+describe('revisão — o 12x em situacaoDaTentativa', () => {
+  const anual12x = { ...pedido, ciclo: 'anual', meio: 'parcelamento' }
+
+  it('12x repetido = 1 parcelamento; trocar para o anual à vista remove o 12x pendente', async () => {
+    const u = 'f44-12x'
+    await adulto(u)
+    const r1 = await chamar('/assinar', u, anual12x)
+    const r2 = await chamar('/assinar', u, anual12x)
+    expect(r1.statusCode).toBe(200)
+    expect(r2.body).toMatchObject({ parcelamento: r1.body.parcelamento, reaproveitada: true })
+    expect(asaas.criados.parcelamentos).toBe(1)
+    const avista = await chamar('/assinar', u, { ...pedido, ciclo: 'anual' })
+    expect(avista.statusCode).toBe(200)
+    expect(asaas.removidas).toEqual([r1.body.parcelamento])
+    expect(parcelasDo(r1.body.parcelamento).every((p) => p.deleted)).toBe(true)
+  })
+
+  it('12x com a 1ª parcela paga numa linha trialing: 409 em confirmação, nada removido', async () => {
+    const u = 'f44-12x-pago'
+    await adulto(u)
+    const r1 = await chamar('/assinar', u, anual12x)
+    parcelasDo(r1.body.parcelamento)[0].status = 'CONFIRMED'
+    const r2 = await chamar('/assinar', u, pedido)
+    expect(r2.statusCode).toBe(409)
+    expect(asaas.removidas).toEqual([])
+  })
+})
+
+describe('revisão — adoção no webhook', () => {
+  it('DUAS tentativas pagas: nada é adotado nem concedido, evento nao-aplicado (fila do admin)', async () => {
+    const u = 'f44-duas-pagas'
+    await adulto(u)
+    const s = novaAssinatura(u, 19.9)
+    const r = novaAssinatura(u, 19.9)
+    pagamentosDa(r.id)[0].status = 'CONFIRMED'
+    const pagoS = pagamentosDa(s.id)[0]
+    pagoS.status = 'RECEIVED'
+    await linhaTrialing(u, { assinatura: r.id })
+    const res = await aplicarEvento(evPago('evt_f44_duas', pagoS), 'req-f44')
+    expect(res.estado).toBe('nao-aplicado')
+    expect(res.motivo).toContain('duas-cobrancas-pagas')
+    expect((await subs.getActive(asUserId(u))).providerSubscriptionId).toBe(r.id)
+    expect(await ent.getPlanForUser(asUserId(u))).toBe('free')
+    expect(asaas.removidas).toEqual([])
+  })
+
+  it('registrada com renovação ATRASADA (ativa, período vencido, já paga antes): nao-aplicado, não adota', async () => {
+    const u = 'f44-renovacao-atrasada'
+    await adulto(u)
+    const r = novaAssinatura(u, 19.9)
+    Object.assign(pagamentosDa(r.id)[0], { status: 'RECEIVED', paymentDate: diasAtras(40) })
+    const s = novaAssinatura(u, 19.9)
+    const pagoS = pagamentosDa(s.id)[0]
+    pagoS.status = 'RECEIVED'
+    await linhaTrialing(u, { assinatura: r.id }, { status: 'active', currentPeriodEnd: Date.now() - 86_400_000 })
+    const res = await aplicarEvento(evPago('evt_f44_atrasada', pagoS), 'req-f44')
+    expect(res.estado).toBe('nao-aplicado')
+    expect((await subs.getActive(asUserId(u))).providerSubscriptionId).toBe(r.id)
+    expect(asaas.removidas).toEqual([])
+  })
+
+  it('viva=false (a paga já foi removida no Asaas): concede pelo valor, mas não adota nem cancela nada', async () => {
+    const u = 'f44-paga-removida'
+    await adulto(u)
+    const s = novaAssinatura(u, 19.9)
+    const pagoS = pagamentosDa(s.id)[0]
+    pagoS.status = 'RECEIVED'
+    s.deleted = true
+    const r = novaAssinatura(u, 19.9)
+    await linhaTrialing(u, { assinatura: r.id })
+    const res = await aplicarEvento(evPago('evt_f44_removida', pagoS), 'req-f44')
+    expect(res.estado).toBe('aplicado')
+    expect(res.motivo ?? '').not.toContain('tentativa-adotada')
+    expect(await ent.getPlanForUser(asUserId(u))).toBe('premium')
+    expect((await subs.getActive(asUserId(u))).providerSubscriptionId).toBe(r.id)
+    expect(asaas.removidas).toEqual([])
+  })
+
+  it('registrada era um 12x pendente: a assinatura paga é adotada e o parcelamento removido', async () => {
+    const u = 'f44-adota-sobre-12x'
+    await adulto(u)
+    const ins = novoParcelamento(u, 149.9).installment as string
+    const s = novaAssinatura(u, 19.9)
+    const pagoS = pagamentosDa(s.id)[0]
+    pagoS.status = 'RECEIVED'
+    await linhaTrialing(u, { parcelamento: ins })
+    const res = await aplicarEvento(evPago('evt_f44_sobre_12x', pagoS), 'req-f44')
+    expect(res.estado).toBe('aplicado')
+    expect(res.motivo).toContain('tentativa-adotada')
+    const sub = await subs.getActive(asUserId(u))
+    expect(sub).toMatchObject({ providerSubscriptionId: s.id, providerInstallmentId: null, meio: 'assinatura' })
+    expect(asaas.removidas).toEqual([ins])
+  })
+
+  it('encerrarDeslocada que devolve "paga" ou "falhou" fica no motivo, sem deixar de conceder', async () => {
+    for (const resultado of ['paga', 'falhou'] as const) {
+      const u = `f44-deslocada-${resultado}`
+      await adulto(u)
+      const s = novaAssinatura(u, 19.9)
+      const pagoS = pagamentosDa(s.id)[0]
+      pagoS.status = 'RECEIVED'
+      const r = novaAssinatura(u, 19.9)
+      await linhaTrialing(u, { assinatura: r.id })
+      const adocao = { ...checkout.adocaoPeloAsaas, encerrarDeslocada: async () => resultado }
+      const res = await aplicarEvento(
+        evPago(`evt_f44_desl_${resultado}`, pagoS),
+        'req-f44',
+        asaasLib.buscarPagamento,
+        false,
+        asaasLib.conferirAssinatura,
+        adocao,
+      )
+      expect(res.estado).toBe('aplicado')
+      expect(res.motivo).toContain(`tentativa-deslocada-nao-cancelada (${resultado})`)
+      expect(await ent.getPlanForUser(asUserId(u))).toBe('premium')
+      expect((await subs.getActive(asUserId(u))).providerSubscriptionId).toBe(s.id)
+    }
+  })
+
+  it('adocaoPeloAsaas.encerrarDeslocada de verdade: "paga" com pagamento, "falhou" com o DELETE em 500', async () => {
+    const paga = novaAssinatura('f44-enc', 19.9)
+    pagamentosDa(paga.id)[0].status = 'CONFIRMED'
+    expect(await checkout.adocaoPeloAsaas.encerrarDeslocada({ assinatura: paga.id })).toBe('paga')
+    const falha = novaAssinatura('f44-enc', 19.9)
+    asaas.deleteFalha.add(falha.id)
+    expect(await checkout.adocaoPeloAsaas.encerrarDeslocada({ assinatura: falha.id })).toBe('falhou')
+    const ok = novaAssinatura('f44-enc', 19.9)
+    expect(await checkout.adocaoPeloAsaas.encerrarDeslocada({ assinatura: ok.id })).toBe('cancelada')
+    expect(asaas.removidas).toEqual([ok.id])
+  })
+})
+
+describe('revisão — a trava', () => {
+  it('é solta quando fn lança: o próximo checkout da conta entra na hora', async () => {
+    await expect(
+      checkout.comTravaDeCheckout('f44-trava', async () => {
+        throw new Error('falha no meio')
+      }),
+    ).rejects.toThrow('falha no meio')
+    const { sql } = await import('drizzle-orm')
+    const sobrou = dbMod.linhas(
+      await dbMod.db.execute(sql`SELECT chave FROM travas WHERE chave = 'g:checkout:f44-trava'`),
+    )
+    expect(sobrou).toEqual([])
+    const t0 = Date.now()
+    expect(await checkout.comTravaDeCheckout('f44-trava', async () => 'ok')).toBe('ok')
+    expect(Date.now() - t0).toBeLessThan(1_000)
+  })
+
+  it('o prazo cobre o pior caso: 8 chamadas de 15 s com folga', () => {
+    expect(checkout.PRAZO_DA_TRAVA_MS).toBeGreaterThanOrEqual(8 * 15_000 * 2)
+  })
 })

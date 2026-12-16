@@ -25,3 +25,12 @@
 - [x] 4.1 `aplicarEvento` adota a assinatura paga (conferida na API, mesma conta, viva) quando a linha não está paga pela registrada,
       e cancela a tentativa não paga deslocada. Regressão: órfã paga concede o Premium, vira a registrada e a outra é cancelada.
 - [x] 4.2 Suítes de billing e planos existentes verdes (PGlite e Postgres real).
+
+## 5. Revisão do PR #274
+
+- [x] 5.1 Linha `canceled`: só pagamento recente (3 dias) conta como "em confirmação"; a assinatura viva sem fatura pendente é cancelada antes da nova.
+      Regressão: estornada com mensalidades antigas recebidas não trava em 409.
+- [x] 5.2 Webhook: registrada também paga (duas cobranças pagas, renovação atrasada) → `nao-aplicado`, nada adotado nem concedido.
+- [x] 5.3 Prazo da trava 300 s; `/comprar` confere no máximo 2 compras pendentes.
+- [x] 5.4 Testes: duas pagas, `viva=false`, `encerrarDeslocada` paga/falhou, 12x na situação e na adoção, trava solta quando `fn` lança.
+- [x] 5.5 `tests/seguranca/checkout-idempotente.test.ts` na lista `ARQUIVOS` do job `postgres-real` (`.github/workflows/ci.yml`).

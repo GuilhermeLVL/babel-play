@@ -35,11 +35,12 @@ Sem migração: a lease usa a tabela `travas` que já existe.
 
 - **Lease, não `SELECT … FOR UPDATE` nem trava consultiva.** O checkout conversa com o Asaas (até 15 s por chamada);
   segurar uma transação aberta por isso prenderia uma conexão do Hyperdrive (e o PGlite inteiro), e o Hyperdrive não
-  suporta trava consultiva. A lease vence em 120 s (mais que o pior caso do checkout) se o processo morrer no meio.
+  suporta trava consultiva. A lease vence em 300 s (mais que o dobro do pior caso: 8 chamadas de 15 s) se o processo morrer no meio.
 - **O webhook decide pelo valor pago, como antes.** Um valor fora da matriz numa assinatura que não é a registrada
   continua `nao-aplicado` (fila do admin, com o motivo) — registrado, não perdido.
-- **Linha paga por DUAS assinaturas (legado)**: a não registrada não é adotada; concede pelo valor e o motivo registra
-  a divergência para revisão humana.
+- **Duas cobranças pagas da mesma conta** (a registrada também tem pagamento): nada é adotado nem concedido; o evento
+  fica `nao-aplicado` (fila do admin) para estornar uma delas. Numa linha `canceled`, só pagamento dos últimos 3 dias
+  conta como "em confirmação" — os antigos (antes de um estorno/chargeback) não travam a conta.
 - **Corrida residual de milissegundos** entre conferir que a tentativa não tem pagamento e cancelá-la: se o pagamento
   entrar exatamente aí, o webhook concede pelo valor (a tentativa foi removida, então não é adotada nem renova).
 - **Linha cancelada cuja assinatura antiga segue VIVA e paga no Asaas** (cancelada só no nosso banco): `/assinar` responde

@@ -43,10 +43,14 @@ import { log } from './logger'
 /* ------------------------------------------------------------------ a trava (lease) por conta */
 
 /**
- * Prazo da lease: depois disso, um checkout que não soltou a linha é dado como morto. Maior que o pior caso de um
- * checkout (cinco chamadas ao Asaas de até 15 s cada), para a lease nunca vencer com o dono ainda trabalhando.
+ * Prazo da lease: depois disso, um checkout que não soltou a linha é dado como morto. Folga sobre o pior caso, para a
+ * lease nunca vencer com o dono ainda trabalhando: cada chamada ao Asaas tem teto de 15 s (`asaas.ts`), o `/assinar`
+ * faz no máximo 8 (conferir, listar, cancelar — a remoção do 12x repete uma vez —, buscar e criar o cliente, criar a
+ * cobrança, ler a 1ª fatura = 120 s) e o `/comprar`, no máximo 5 (`COMPRAS_PENDENTES_CONFERIDAS` + 3 = 75 s).
  */
-export const PRAZO_DA_TRAVA_MS = 120_000
+export const PRAZO_DA_TRAVA_MS = 300_000
+/** Quantas compras pendentes do mesmo pacote `/comprar` confere no Asaas (cada uma é uma chamada). */
+export const COMPRAS_PENDENTES_CONFERIDAS = 2
 /** Quanto quem chega com a lease tomada espera por ela antes de responder 409 `checkout_em_andamento`. */
 export const ESPERA_MAXIMA_MS = 25_000
 const PASSO_DA_ESPERA_MS = 100
@@ -105,6 +109,21 @@ export async function comTravaDeCheckout<T>(conta: string, fn: () => Promise<T>)
 /** Status de cobrança que querem dizer "o dinheiro entrou" (o webhook concede por eles). */
 const STATUS_PAGO = new Set(['CONFIRMED', 'RECEIVED', 'RECEIVED_IN_CASH'])
 const paga = (c: CobrancaListadaAsaas) => STATUS_PAGO.has(c.status)
+
+/**
+ * Quanto tempo um pagamento confirmado conta como "o webhook ainda vem" numa linha CANCELADA. Nela, a assinatura viva
+ * pode ter mensalidades pagas de MESES atrás (estorno ou chargeback revogam a linha sem remover a assinatura no
+ * Asaas): contá-las travaria a conta em 409 para sempre. O webhook chega em minutos; três dias é folga larga.
+ */
+export const JANELA_DE_CONFIRMACAO_MS = 3 * 86_400_000
+
+/** O pagamento entrou nos últimos `JANELA_DE_CONFIRMACAO_MS`? Sem data legível, conta como recente (o lado seguro). */
+function pagaHaPouco(c: CobrancaListadaAsaas, agora: number): boolean {
+  if (!paga(c)) return false
+  const data = c.confirmedDate ?? c.paymentDate ?? c.clientPaymentDate
+  const ms = data ? Date.parse(`${data.slice(0, 10)}T00:00:00Z`) : NaN
+  return !Number.isFinite(ms) || ms >= agora - JANELA_DE_CONFIRMACAO_MS
+}
 
 /** Uma tentativa de cobrança registrada na linha: a assinatura recorrente OU o parcelamento do 12x. */
 export type Tentativa = { assinatura: string } | { parcelamento: string }
@@ -173,11 +192,18 @@ export async function situacaoDaTentativa(
       return { tipo: 'nenhuma' }
     }
     const cobrancas = (await listarCobrancasDaAssinatura(id, 10)).filter((c) => !c.deleted)
-    /* Viva E com dinheiro entrando: é a assinatura que está cobrando esta pessoa. Criar outra seria cobrar duas vezes. */
-    if (cobrancas.some(paga)) return { tipo: 'em_confirmacao' }
+    /* Viva E com dinheiro entrando: o webhook vem aí, e criar outra seria cobrar duas vezes. Na `trialing` (nunca
+       paga) qualquer pagamento é esse; na `canceled`, só o RECENTE — os antigos são de antes do estorno/chargeback
+       que a cancelou, e contá-los travaria a conta em 409 para sempre. */
+    const agora = Date.now()
+    const emConfirmacao =
+      atual.status === 'trialing' ? cobrancas.some(paga) : cobrancas.some((c) => pagaHaPouco(c, agora))
+    if (emConfirmacao) return { tipo: 'em_confirmacao' }
     const pendente = primeiraPendente(cobrancas)
     const valorConfere = typeof assinatura.value !== 'number' || Math.abs(assinatura.value - pedido.preco) < 0.005
     const link = pendente?.invoiceUrl ?? null
+    /* Viva sem fatura pendente (só as pagas antigas da cancelada, ou vencidas) também é `pendente` com `mesma: false`:
+       é cancelada antes da nova — uma assinatura viva numa linha cancelada geraria a fatura do mês que vem. */
     return { tipo: 'pendente', tentativa: { assinatura: id }, link, mesma: mesmaCobranca && valorConfere && !!link }
   }
 
@@ -208,6 +234,12 @@ export async function cancelarTentativa(t: Tentativa): Promise<void> {
  * os conferidores: os testes passam o seu; sem `ASAAS_API_KEY`, nada é adotado (comportamento anterior).
  */
 export interface AdocaoDeTentativa {
+  /**
+   * A tentativa REGISTRADA também tem pagamento? Então são duas cobranças pagas da mesma conta (renovação atrasada da
+   * registrada, ou duas tentativas pagas antes do 1º webhook): nada é adotado nem concedido, o evento fica
+   * `nao-aplicado` e vai para a fila do admin (estornar uma delas). Erro sobe (500, reentrega).
+   */
+  registradaPaga: (t: Tentativa) => Promise<boolean>
   /** A assinatura paga continua viva no Asaas (vai renovar)? Só então ela vira a registrada. Erro sobe (500, reentrega). */
   viva: (assinatura: string) => Promise<boolean>
   /**
@@ -217,18 +249,30 @@ export interface AdocaoDeTentativa {
   encerrarDeslocada: (t: Tentativa) => Promise<'cancelada' | 'paga' | 'falhou'>
 }
 
+/** As cobranças (não removidas) de uma tentativa; o parcelamento que não existe mais no Asaas (404) não tem nenhuma. */
+async function cobrancasDa(t: Tentativa): Promise<CobrancaListadaAsaas[]> {
+  const todas =
+    'assinatura' in t ? await listarCobrancasDaAssinatura(t.assinatura, 10) : await parcelasOuNada(t.parcelamento)
+  return todas.filter((c) => !c.deleted)
+}
+
 export const adocaoPeloAsaas: AdocaoDeTentativa = {
+  async registradaPaga(t) {
+    try {
+      return (await cobrancasDa(t)).some(paga)
+    } catch (err) {
+      // A assinatura registrada que não existe mais no Asaas não tem pagamento a disputar.
+      if (String(err).includes('HTTP 404')) return false
+      throw err
+    }
+  },
   async viva(assinatura) {
     const a = await conferirAssinatura(assinatura)
     return Boolean(a && !a.deleted && (!a.status || a.status === 'ACTIVE'))
   },
   async encerrarDeslocada(t) {
     try {
-      const cobrancas =
-        'assinatura' in t
-          ? await listarCobrancasDaAssinatura(t.assinatura, 10)
-          : await listarCobrancasDoParcelamento(t.parcelamento, 24)
-      if (cobrancas.filter((c) => !c.deleted).some(paga)) return 'paga'
+      if ((await cobrancasDa(t)).some(paga)) return 'paga'
       await cancelarTentativa(t)
       return 'cancelada'
     } catch (err) {

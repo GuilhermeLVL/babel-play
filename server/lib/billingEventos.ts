@@ -489,8 +489,9 @@ export async function aplicarEvento(
        * pago, como sempre (acima); o que faltava: se a linha NÃO está paga pela registrada (é uma tentativa em
        * `trialing`, ou uma linha cancelada) e a paga continua VIVA no Asaas, ela passa a ser a registrada — senão o
        * "Cancelar" do app cancelaria a tentativa não paga e a paga seguiria cobrando todo mês, sem como parar. A
-       * tentativa que estava registrada (não paga) é cancelada no Asaas depois. Linha paga pela registrada (duas
-       * assinaturas pagas ao mesmo tempo) não é adotada: fica a divergência no motivo, para revisão humana.
+       * tentativa que estava registrada (não paga) é cancelada no Asaas depois. Linha paga pela registrada não é
+       * adotada (concede pelo valor, divergência no motivo); registrada COM pagamento, mesmo fora do período, é
+       * `nao-aplicado` (duas cobranças pagas: fila do admin).
        */
       const registrada: Tentativa | null = linha?.providerSubscriptionId
         ? { assinatura: linha.providerSubscriptionId }
@@ -500,6 +501,16 @@ export async function aplicarEvento(
       const outraTentativa = Boolean(
         vSub && registrada && linha?.providerSubscriptionId !== vSub && linha && !pagaPelaRegistrada(linha),
       )
+      /* DUAS COBRANÇAS PAGAS da mesma conta (a registrada também tem pagamento: renovação atrasada dela, ou duas
+         tentativas pagas antes do 1º webhook): nada é adotado nem concedido por conta própria — a pessoa está pagando
+         em dobro e alguém precisa estornar uma. Fica `nao-aplicado`, na fila do admin, com as duas no motivo. */
+      if (adocao && conferidoNaApi && outraTentativa && registrada && (await adocao.registradaPaga(registrada))) {
+        const aRegistrada =
+          'assinatura' in registrada ? registrada.assinatura : `parcelamento ${registrada.parcelamento}`
+        const nota = `duas-cobrancas-pagas: ${vSub} paga e a registrada ${aRegistrada} também tem pagamento; estorne uma no painel do Asaas e reprocesse`
+        log('error', { event: 'billing_duas_cobrancas_pagas', error: nota, requestId })
+        return { estado: 'nao-aplicado', motivo: motivo ? `${motivo}; ${nota}` : nota }
+      }
       const adotar = Boolean(adocao && conferidoNaApi && outraTentativa && vSub && (await adocao.viva(vSub)))
       if (adotar && registrada) {
         const antes = 'assinatura' in registrada ? registrada.assinatura : `parcelamento ${registrada.parcelamento}`

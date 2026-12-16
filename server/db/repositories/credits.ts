@@ -89,7 +89,7 @@ export const creditsRepo = {
    * As compras PENDENTES deste pacote, da mais nova para a mais antiga (SEC-F4-4): `/comprar` reaproveita a cobrança
    * que ainda se paga em vez de abrir outra a cada clique. Só as do Asaas com id de pagamento (a concessão não entra).
    */
-  async comprasPendentesDoPacote(userId: UserId, sku: string, limite = 5) {
+  async comprasPendentesDoPacote(userId: UserId, sku: string, limite = 2) {
     return db
       .select()
       .from(creditPurchases)

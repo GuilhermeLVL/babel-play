@@ -62,6 +62,7 @@ import { aplicarEvento, eventoSchema, providerRefDoEvento, referenciaDoEvento } 
 import {
   cancelarTentativa,
   CheckoutEmAndamento,
+  COMPRAS_PENDENTES_CONFERIDAS,
   comTravaDeCheckout,
   situacaoDaTentativa,
 } from '../lib/checkoutIdempotente'
@@ -339,7 +340,11 @@ billingRouter.post('/comprar', async (req, res) => {
       /* A COBRANÇA DESTE PACOTE QUE AINDA SE PAGA é devolvida de novo, em vez de abrir outra a cada clique. Só a que o
        Asaas diz PENDENTE: a vencida, a removida e a já paga ficam como estão (a paga o webhook credita; a vencida
        ainda pode ser paga e creditar, por isso a compra dela NÃO é cancelada aqui) e uma nova nasce. */
-      for (const compra of await creditsRepo.comprasPendentesDoPacote(destino, pacote.sku)) {
+      for (const compra of await creditsRepo.comprasPendentesDoPacote(
+        destino,
+        pacote.sku,
+        COMPRAS_PENDENTES_CONFERIDAS,
+      )) {
         if (!compra.providerPaymentId) continue
         const cobranca = await buscarPagamento(compra.providerPaymentId)
         if (cobranca && !cobranca.deleted && cobranca.status === 'PENDING' && cobranca.invoiceUrl) {

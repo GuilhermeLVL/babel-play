@@ -95,6 +95,7 @@ export async function lerApkg(
 
   const db = await abrirColecao(zip.entradas, formato, teto, deps.abrirSqlite, avisar);
   try {
+    conferirTabelas(db);
     return lerColecao(db, formato, temMidia, avisar, deps.mapeamento);
   } finally {
     db.close();
@@ -140,6 +141,29 @@ function descomprimirZstd(comprimido: Uint8Array, nome: string, teto: number): U
     zstd.push(comprimido.subarray(i, i + FATIA_ZSTD), i + FATIA_ZSTD >= comprimido.length);
   }
   return juntarPedacos(pedacos);
+}
+
+/** As tabelas que a leitura consulta. */
+const TABELAS_DA_COLECAO = ['notes', 'cards', 'col', 'fields', 'notetypes', 'decks'];
+
+const COLECAO_ADULTERADA = 'este .apkg não é um baralho do Anki válido (a coleção foi alterada); arquivo recusado';
+
+/**
+ * O SQLITE DO ARQUIVO É DE QUEM O FEZ (SEC-F2-6). O teto de 300 MB conta os bytes descompactados, mas uma VIEW (ou
+ * tabela virtual, ou coluna gerada) calcula o conteúdo na hora da consulta, fora de qualquer teto: um `.apkg` de 700
+ * bytes com `notes` como view recursiva prendia o worker para sempre, ou gerava 400 MB de texto. Uma coleção de
+ * verdade só tem tabelas comuns, então qualquer outra coisa com o nome de uma tabela que a leitura consulta é recusada
+ * antes da primeira consulta. (Nomes no SQLite não diferenciam maiúsculas: `NOTES` também é `notes`.)
+ */
+function conferirTabelas(db: Database): void {
+  const lista = TABELAS_DA_COLECAO.map((t) => `'${t}'`).join(', ');
+  const objetos = consultar(db, `SELECT name, type, sql FROM sqlite_master WHERE lower(name) IN (${lista})`);
+  for (const o of objetos) {
+    if (o.type !== 'table' || /^\s*create\s+virtual\b/i.test(String(o.sql ?? ''))) throw new Error(COLECAO_ADULTERADA);
+    // `hidden` ≠ 0 em `table_xinfo`: coluna gerada (calculada na leitura) ou oculta.
+    const colunas = consultar(db, `SELECT hidden FROM pragma_table_xinfo(?)`, [String(o.name)]);
+    if (colunas.some((c) => Number(c.hidden) !== 0)) throw new Error(COLECAO_ADULTERADA);
+  }
 }
 
 /** Todas as linhas de uma consulta, como objetos coluna → valor. */

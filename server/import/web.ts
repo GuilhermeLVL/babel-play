@@ -15,6 +15,60 @@ const MAX_HTML_BYTES = 4 * 1024 * 1024
 const MAX_REDIRECTS = 5
 
 /**
+ * TETOS DE DOM (SEC-F2-2). O teto de bytes sozinho não bastava: uma página de 7 KB com 1.500 `<div>` aninhados prendia o
+ * processo ~20 s, porque o custo do `linkedom` cresce com a profundidade e o do `Readability` com a soma das
+ * profundidades (ele lê o texto de cada nó, que é a subárvore inteira, e repete a passada até 4 vezes). Os dois rodam
+ * síncronos, sem como interromper no meio, então os tetos vêm ANTES:
+ *  - elementos: as tags de abertura no HTML cru, contadas antes do `parseHTML` (o DOM não tem mais elementos do que
+ *    isso, e é o que limita a profundidade que o `linkedom` chega a montar); o mesmo número vai ao `Readability`
+ *    (`maxElemsToParse`) como segunda trava;
+ *  - profundidade e PESO (a soma da profundidade de cada elemento, que é o que o `Readability` paga): medidos no DOM já
+ *    montado, numa passada iterativa que para no primeiro estouro, antes do `Readability`. Página real raramente passa
+ *    de 40 níveis; um artigo longo de enciclopédia (~30 mil elementos, ~15 níveis em média) pesa por volta de 450 mil.
+ * Pior caso medido dentro dos tetos: ~1 s, qualquer que seja a forma (antes: 20 s com 7 KB, sem limite com 4 MB).
+ * Estourar responde 400, como as outras falhas de importação.
+ */
+export const MAX_ELEMENTOS_DO_DOM = 40_000
+export const MAX_PROFUNDIDADE_DO_DOM = 128
+export const MAX_PESO_DO_DOM = 800_000
+const PAGINA_COMPLEXA_DEMAIS = 'página complexa demais para importar (estrutura grande ou aninhada demais)'
+
+/** Tags de abertura (`<` seguido de letra) no HTML cru; para de contar assim que passa de `max`. */
+function tagsDeAberturaAcimaDe(html: string, max: number): boolean {
+  const re = /<[a-z]/gi
+  let n = 0
+  while (re.exec(html)) if (++n > max) return true
+  return false
+}
+
+/**
+ * Se a árvore abaixo de `raiz` passa da profundidade ou do peso (soma das profundidades) máximos. Iterativa: sem
+ * recursão, sem pilha a estourar; para no primeiro estouro.
+ */
+function domPesadoDemais(raiz: Element, maxProfundidade: number, maxPeso: number): boolean {
+  let no: Element | null = raiz
+  let prof = 0
+  let peso = 0
+  while (no) {
+    const filho: Element | null = no.firstElementChild
+    if (filho) {
+      if (++prof > maxProfundidade) return true
+      if ((peso += prof) > maxPeso) return true
+      no = filho
+      continue
+    }
+    while (no && no !== raiz && !no.nextElementSibling) {
+      no = no.parentElement
+      prof--
+    }
+    if (!no || no === raiz) return false
+    no = no.nextElementSibling
+    if ((peso += prof) > maxPeso) return true
+  }
+  return false
+}
+
+/**
  * Busca a página validando CADA salto de redirect contra a guarda anti-SSRF completa
  * (`server/ai/ssrf.ts`, que resolve TODOS os IPs). A versão anterior deste arquivo tinha uma
  * guarda própria mais fraca (1 IP só, redirects seguidos às cegas) — achado da auditoria:
@@ -114,11 +168,23 @@ export async function extractArticle(rawUrl: string): Promise<{ title: string; t
   const declaredLen = Number(res.headers.get('content-length') || 0)
   if (declaredLen > MAX_HTML_BYTES) throw new Error('página grande demais para importar (> 4MB)')
   const html = decodificarHtml(await lerComTeto(res, MAX_HTML_BYTES), res.headers.get('content-type'))
+  if (tagsDeAberturaAcimaDe(html, MAX_ELEMENTOS_DO_DOM)) throw new Error(PAGINA_COMPLEXA_DEMAIS)
   const { document: doc } = parseHTML(html)
+  if (domPesadoDemais(doc.documentElement as unknown as Element, MAX_PROFUNDIDADE_DO_DOM, MAX_PESO_DO_DOM)) {
+    throw new Error(PAGINA_COMPLEXA_DEMAIS)
+  }
   /* O linkedom não define `baseURI`/`documentURI` e o Readability os usa para resolver links relativos. */
   for (const chave of ['baseURI', 'documentURI']) Object.defineProperty(doc, chave, { value: url.href })
   const htmlLang = doc.documentElement.getAttribute('lang') || undefined
-  const article = new Readability(doc as unknown as Document).parse()
+  let article: ReturnType<Readability['parse']>
+  try {
+    article = new Readability(doc as unknown as Document, { maxElemsToParse: MAX_ELEMENTOS_DO_DOM }).parse()
+  } catch (err) {
+    // O `Readability` lança "Aborting parsing document; N elements found" acima de `maxElemsToParse`.
+    if (err instanceof Error && /elements found/.test(err.message))
+      throw new Error(PAGINA_COMPLEXA_DEMAIS, { cause: err })
+    throw err
+  }
   const text = article?.textContent?.trim()
   if (!text) throw new Error('não consegui extrair o texto principal desta página')
   return {

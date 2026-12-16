@@ -13,7 +13,8 @@
  *
  * Adulto declarado (e o self-host, onde `ehMenor` é sempre falso) passa direto: `perfil.protegido` falso não confere nada.
  */
-import { base, INVISIVEIS, normalizar } from '../../../src/core/moderacao/normalizar'
+import { base, dobrar, normalizar } from '../../../src/core/moderacao/normalizar'
+import { casaColapsado, colapsar, prepararColapsado } from '../../../src/core/moderacao/palavraPartida'
 import { type CategoriaDeBloqueio, DOMINIOS_PERMITIDOS, LISTAS_PARA_MENORES, REDES_SOCIAIS } from './listasParaMenores'
 
 export type { CategoriaDeBloqueio } from './listasParaMenores'
@@ -33,8 +34,8 @@ export type ModeradorDeSaida = (
 
 const LIBERADO: VeredictoDeModeracao = { ok: true }
 
-/* A normalização (acento, leetspeak, letra espaçada, invisíveis) mora no núcleo: a legenda segura do cliente
-   (`src/core/moderacao/legendaSegura.ts`) lê as listas dela pela mesma régua. */
+/* A normalização (acento, leetspeak, letra espaçada, invisíveis, confusáveis, dígitos Unicode) mora no núcleo: a
+   legenda segura do cliente (`src/core/moderacao/legendaSegura.ts`) lê as listas dela pela mesma régua. */
 export { normalizar }
 
 /* ─────────────────────── contato: link, e-mail, telefone, @ ─────────────────────── */
@@ -96,12 +97,19 @@ function pareceTelefone(trecho: string): boolean {
   return gruposDeTelefone(t)
 }
 
+const LETRA_EM_ENDERECO = /[|€]/g
+
 /** Link, e-mail, telefone ou `@perfil` de rede. Lê o texto ANTES do leetspeak, que estragaria dígito e `@`. */
 function detectarContato(texto: string): boolean {
   const s = base(texto)
-  if (URL_EXPLICITA.test(s)) return true
-  for (const m of s.matchAll(EMAIL)) if (!permitido(m[1])) return true
-  for (const m of texto.normalize('NFKD').replace(INVISIVEIS, '').matchAll(DOMINIO)) {
+  /* Endereço com letra trocada por símbolo ("fu|ano@9mai|.com", "r€al"): só `|` e `€`, que não aparecem em endereço
+     de verdade. Dígito fica como está (é parte legítima de e-mail e domínio). */
+  const endereco = s.replace(LETRA_EM_ENDERECO, (c) => (c === '|' ? 'l' : 'e'))
+  if (URL_EXPLICITA.test(endereco)) return true
+  for (const m of endereco.matchAll(EMAIL)) if (!permitido(m[1])) return true
+  for (const m of dobrar(texto)
+    .replace(LETRA_EM_ENDERECO, (c) => (c === '|' ? 'l' : 'e'))
+    .matchAll(DOMINIO)) {
     if (!permitido(m[1].toLowerCase())) return true
   }
   for (const m of s.matchAll(CANDIDATO_A_TELEFONE)) if (pareceTelefone(m[0])) return true
@@ -129,10 +137,71 @@ export const TETO_DO_TEXTO_MODERADO = 20_000
 export const filtroLocalParaMenores: ModeradorDeSaida = (texto, perfil) => {
   if (!perfil.protegido || !texto) return LIBERADO
   if (texto.length > TETO_DO_TEXTO_MODERADO) return { ok: false, motivo: 'texto_longo' }
+  return conferir(texto, true)
+}
+
+/**
+ * As listas leem TRÊS formas do texto (change `moderacao-de-saida-v2`, SEC-F3-1), e qualquer uma que case barra:
+ *  - a normalizada (`normalizar`): acento, confusável, invisível, dígito Unicode, leetspeak, letra espaçada;
+ *  - a JUNTADA: a mesma, sem o separador colado entre letras ("po-rno", "po.rno", "po🍑rno");
+ *  - a COLAPSADA (`palavraPartida.ts`): sem os espaços, para a palavra partida por espaço ("fa zer se xo"), com a guarda
+ *    das palavras comuns contra "por no" → "porno".
+ * Cada forma só acrescenta casamento, então nada do que a v1 barrava deixa de barrar.
+ */
+function casaNasListas(texto: string): CategoriaDeBloqueio | null {
+  const normal = normalizar(texto)
+  const juntado = normalizar(texto, { juntarSeparadores: true })
+  const colapsado = colapsar(juntado)
+  for (const { categoria, padroes, colapsados } of LISTAS) {
+    if (padroes.some((p) => p.test(normal) || (juntado !== normal && p.test(juntado)))) return categoria
+    if (colapsados.some((p) => casaColapsado(colapsado, p))) return categoria
+  }
+  return null
+}
+
+const LISTAS = LISTAS_PARA_MENORES.map((l) => ({ ...l, colapsados: l.padroes.map(prepararColapsado) }))
+
+/* ─────────────────────── base64 decodificável ─────────────────────── */
+
+/* Um bloco base64 de 16+ caracteres (12+ bytes): menos que isso não carrega frase. */
+const BLOCO_BASE64 = /[A-Za-z0-9+/]{16,}={0,2}/g
+/* Teto de blocos decodificados por texto: o custo fica limitado mesmo num texto cheio de identificadores. */
+const TETO_DE_BLOCOS = 8
+const UTF8_ESTRITO = new TextDecoder('utf-8', { fatal: true })
+
+/**
+ * O texto de um bloco base64, se ele decodifica para texto legível (UTF-8 válido, sem caractere de controle, com
+ * letra). Palavra comprida ("internationalization") decodifica para lixo binário e é descartada aqui.
+ */
+function textoDoBase64(bloco: string): string | null {
+  const b = bloco.replace(/=+$/, '')
+  if (b.length % 4 === 1) return null
+  try {
+    const bin = atob(b + '='.repeat((4 - (b.length % 4)) % 4))
+    const texto = UTF8_ESTRITO.decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))
+    return /(?![\t\n\r])\p{Cc}/u.test(texto) || !/\p{L}{2}/u.test(texto) ? null : texto
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Confere o texto; com `decodificar`, também o que está em base64 dentro dele (um nível só: o decodificado é conferido
+ * sem decodificar de novo). ROT13, texto invertido e outras cifras ficam de fora (não-objetivo da change).
+ */
+function conferir(texto: string, decodificar: boolean): VeredictoDeModeracao {
   if (detectarContato(texto)) return { ok: false, motivo: 'contato_externo' }
-  const alvo = normalizar(texto)
-  for (const lista of LISTAS_PARA_MENORES) {
-    if (lista.padroes.some((p) => p.test(alvo))) return { ok: false, motivo: lista.categoria }
+  const categoria = casaNasListas(texto)
+  if (categoria) return { ok: false, motivo: categoria }
+  if (decodificar) {
+    let n = 0
+    for (const m of texto.matchAll(BLOCO_BASE64)) {
+      if (++n > TETO_DE_BLOCOS) break
+      const decodificado = textoDoBase64(m[0])
+      if (!decodificado) continue
+      const v = conferir(decodificado, false)
+      if (v.ok === false) return v
+    }
   }
   return LIBERADO
 }

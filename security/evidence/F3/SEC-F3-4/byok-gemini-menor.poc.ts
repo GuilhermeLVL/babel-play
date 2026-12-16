@@ -108,6 +108,6 @@ describe('SEC-F3-4 · BYOK: chat geral sem guarda de menor, Gemini alcançável'
     expect(res.statusCode).toBe(200)
     expect(corpo).toContain(SAIDA) // passou cru
     // Controle: o mesmo texto no tutor seria trocado pela frase fixa.
-    expect(filtroLocalParaMenores(SAIDA, { protegido: true }).ok).toBe(false)
+    expect((await filtroLocalParaMenores(SAIDA, { protegido: true })).ok).toBe(false)
   })
 })

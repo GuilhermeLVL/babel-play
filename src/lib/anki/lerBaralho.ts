@@ -9,6 +9,13 @@ import type { MapeamentoDaLeitura, ProgressoDaLeitura } from './lerApkg';
 
 const EH_TEXTO = /\.(txt|csv|tsv)$/i;
 
+/**
+ * PRAZO DA LEITURA (SEC-F2-6): a leitura no worker é síncrona e não tem como se interromper; um arquivo hostil que
+ * passasse pelas travas de `lerApkg` prenderia o worker (e a importação) para sempre. Passado o prazo, o worker é
+ * encerrado daqui. Folgado para um baralho real perto do teto de 300 MB num celular lento.
+ */
+export const PRAZO_DA_LEITURA_MS = 3 * 60_000;
+
 export async function lerBaralhoNoNavegador(
   arquivo: File,
   aoProgredir?: (p: ProgressoDaLeitura) => void,
@@ -18,8 +25,18 @@ export async function lerBaralhoNoNavegador(
   if (EH_TEXTO.test(arquivo.name)) return lerTextoAnki(await arquivo.text());
 
   const worker = new Worker(new URL('./leitorDeApkg.worker.ts', import.meta.url), { type: 'module' });
+  let prazo: ReturnType<typeof setTimeout> | undefined;
   try {
     return await new Promise<LeituraAnki>((resolve, reject) => {
+      prazo = setTimeout(
+        () =>
+          reject(
+            new Error(
+              'a leitura do baralho demorou demais e foi interrompida; confira se o arquivo é um .apkg do Anki',
+            ),
+          ),
+        PRAZO_DA_LEITURA_MS,
+      );
       worker.onmessage = (evento: MessageEvent<MensagemDoLeitor>) => {
         const m = evento.data;
         if (m.tipo === 'progresso') aoProgredir?.(m.progresso);
@@ -35,6 +52,7 @@ export async function lerBaralhoNoNavegador(
       worker.postMessage({ arquivo, mapeamento } satisfies MensagemParaOLeitor);
     });
   } finally {
+    clearTimeout(prazo);
     worker.terminate();
   }
 }

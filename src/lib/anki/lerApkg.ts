@@ -95,6 +95,7 @@ export async function lerApkg(
 
   const db = await abrirColecao(zip.entradas, formato, teto, deps.abrirSqlite, avisar);
   try {
+    conferirTabelas(db);
     return lerColecao(db, formato, temMidia, avisar, deps.mapeamento);
   } finally {
     db.close();
@@ -140,6 +141,55 @@ function descomprimirZstd(comprimido: Uint8Array, nome: string, teto: number): U
     zstd.push(comprimido.subarray(i, i + FATIA_ZSTD), i + FATIA_ZSTD >= comprimido.length);
   }
   return juntarPedacos(pedacos);
+}
+
+/** As tabelas que a leitura consulta. */
+const TABELAS_DA_COLECAO = ['notes', 'cards', 'col', 'fields', 'notetypes', 'decks'];
+
+const COLECAO_ADULTERADA = 'este .apkg não é um baralho do Anki válido (a coleção foi alterada); arquivo recusado';
+
+/**
+ * O SQLITE DO ARQUIVO É DE QUEM O FEZ (SEC-F2-6). O teto de 300 MB conta os bytes descompactados, mas uma VIEW (ou
+ * tabela virtual, ou coluna gerada) calcula o conteúdo na hora da consulta, fora de qualquer teto: um `.apkg` de 700
+ * bytes com `notes` como view recursiva prendia o worker para sempre, ou gerava 400 MB de texto. Uma coleção de
+ * verdade só tem tabelas comuns, então qualquer outra coisa com o nome de uma tabela que a leitura consulta é recusada
+ * antes da primeira consulta. (Nomes no SQLite não diferenciam maiúsculas: `NOTES` também é `notes`.)
+ *
+ * O TIPO VEM DO SCHEMA JÁ INTERPRETADO, não da coluna `type` do `sqlite_master`: com `writable_schema` o arquivo grava
+ * ali o que quiser (`type = 'table'` numa linha cujo `sql` é `CREATE VIEW`), e o SQLite monta o objeto pelo `sql`.
+ * `pragma_table_list` (SQLite ≥ 3.37; o `sql.js` do projeto traz 3.54) devolve o que o SQLite de fato montou
+ * (`table`/`view`/`virtual`/`shadow`). Por cima, a linha crua ainda precisa ser coerente com uma tabela comum
+ * (`rootpage > 0`, `sql` começando com `CREATE TABLE`), e nenhuma coluna pode ser gerada ou oculta (`table_xinfo`).
+ */
+function conferirTabelas(db: Database): void {
+  try {
+    conferirTabelasNoSchema(db);
+  } catch (e) {
+    /* Linha do `sqlite_master` incoerente (o `type` diz uma coisa e o `sql` monta outra) o próprio SQLite 3.54 recusa
+       ao carregar o schema ("malformed database schema"): também é coleção adulterada, com a mesma mensagem. */
+    if (e instanceof Error && e.message === COLECAO_ADULTERADA) throw e;
+    throw new Error(COLECAO_ADULTERADA, { cause: e });
+  }
+}
+
+function conferirTabelasNoSchema(db: Database): void {
+  const lista = TABELAS_DA_COLECAO.map((t) => `'${t}'`).join(', ');
+  const montadas = consultar(db, `SELECT schema, name, type FROM pragma_table_list WHERE lower(name) IN (${lista})`);
+  for (const t of montadas) {
+    if (t.schema !== 'main' || t.type !== 'table') throw new Error(COLECAO_ADULTERADA);
+    // `hidden` ≠ 0 em `table_xinfo`: coluna gerada (calculada na leitura) ou oculta.
+    const colunas = consultar(db, `SELECT hidden FROM pragma_table_xinfo(?)`, [String(t.name)]);
+    if (colunas.some((c) => Number(c.hidden) !== 0)) throw new Error(COLECAO_ADULTERADA);
+  }
+  const cruas = consultar(db, `SELECT type, rootpage, sql FROM sqlite_master WHERE lower(name) IN (${lista})`);
+  for (const o of cruas) {
+    const sql = String(o.sql ?? '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (o.type !== 'table' || !(Number(o.rootpage) > 0) || !/^create table /i.test(sql)) {
+      throw new Error(COLECAO_ADULTERADA);
+    }
+  }
 }
 
 /** Todas as linhas de uma consulta, como objetos coluna → valor. */

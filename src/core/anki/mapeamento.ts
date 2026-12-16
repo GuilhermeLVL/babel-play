@@ -7,6 +7,7 @@ import {
   type PapelNaImportacao,
   textosDaNota,
 } from './mapeador';
+import { TETOS_DA_NOTA } from './tetos';
 import type { NotaAnki } from './tipos';
 
 /** Separador de campos de uma nota do Anki. */
@@ -147,8 +148,10 @@ export function remapearNota(
   if (!campos || typeof campos !== 'object' || Array.isArray(campos)) return null;
   const valores = Object.values(campos as Record<string, unknown>);
   if (valores.length !== papeis.length) return null;
+  /* O campo bruto é cortado no teto do fio ANTES de limpar (SEC-F2-1): o schema já recusa acima dele na entrada, mas
+     uma linha antiga ou adulterada no banco não pode fazer o remapear limpar campos de tamanho arbitrário. */
   return textosDaNota(
-    valores.map((v) => limparELacunas(typeof v === 'string' ? v : '').texto),
+    valores.map((v) => limparELacunas(typeof v === 'string' ? v.slice(0, TETOS_DA_NOTA.campoBruto) : '').texto),
     papeis,
   );
 }

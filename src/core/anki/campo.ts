@@ -52,36 +52,57 @@ function decodificarEntidadesDoCampo(s: string): string {
 }
 
 /**
+ * CUSTO LINEAR (SEC-F2-1/SEC-F4-2). Um regex do tipo `<[^>]+>` ou `\[[^\]]*\]` é quadrático quando o fechamento NÃO
+ * existe: cada abertura varre até o fim da string e volta (`'<'.repeat(50_000)` levava ~0,9 s; `'漢['` ~7 s). O
+ * servidor reaplica esta limpeza a tudo que o cliente manda, então isso era um jeito barato de prender o processo.
+ *
+ * A saída NÃO muda: todo casamento desses regexes termina no caractere de fechamento, então nenhum casamento passa do
+ * ÚLTIMO fechamento da string. Aplicar o regex só ao trecho até ele dá exatamente os mesmos casamentos, e o resto vai
+ * intacto. Dentro desse trecho toda abertura tem um fechamento adiante: a tentativa casa (e consome) em vez de varrer e
+ * falhar, e o custo total fica linear.
+ */
+function ateOUltimo(s: string, fechamento: string, aplicar: (trecho: string) => string): string {
+  const fim = s.lastIndexOf(fechamento);
+  if (fim < 0) return s;
+  return aplicar(s.slice(0, fim + 1)) + s.slice(fim + 1);
+}
+
+/**
  * Limpa o HTML que o Anki guarda no campo.
  *
  * Os campos vêm com marcação de verdade (`<b>`, `<br>`, `<div>`, `[sound:...]`, `<img>`). Jogar
  * isso num cartão de vocabulário produziria uma "palavra" com tags no meio — e a régua de
  * qualidade depois a reprovaria por ruído, o que seria culpar o dado pelo nosso descuido.
+ *
+ * Os regexes com fechamento (`]`, `>`) rodam por `ateOUltimo`, que os mantém lineares (ver acima).
  */
 export function limparCampo(bruto: string): string {
-  const semTagsNemLacunas = (bruto ?? '')
-    // Referências de mídia viram nada: não importamos os arquivos, então o marcador só atrapalha.
-    .replace(/\[sound:[^\]]*\]/gi, ' ')
-    .replace(/<img[^>]*>/gi, ' ')
+  let s = bruto ?? '';
+  // Referências de mídia viram nada: não importamos os arquivos, então o marcador só atrapalha.
+  s = ateOUltimo(s, ']', (t) => t.replace(/\[sound:[^\]]*\]/gi, ' '));
+  s = ateOUltimo(s, '>', (t) => t.replace(/<img[^>]*>/gi, ' '));
+  s = s
     // Quebras viram espaço ANTES de as tags sumirem, senão "luz<br>claridade" vira "luzclaridade".
     .replace(/<br\s*\/?>/gi, ' ')
-    .replace(/<\/(div|p|li|tr)>/gi, ' ')
-    .replace(/<[^>]+>/g, '')
-    /*
-     * FURIGANA (S10): `漢字[かんじ]` é a notação padrão de decks de japonês — o Anki a exibe com
-     * ruby text, mas em texto puro os colchetes sobram. `漢字[かんじ]` precisa virar `漢字`.
-     *
-     * A REGRA PRECISA DE ESCOPO: um colchete comum, tipo definição informal `"[informal]"` ou
-     * gramática `"to run [away]"`, NÃO é furigana e não pode ser comido — cortaria conteúdo
-     * legítimo do baralho. O que distingue os dois casos é o caractere IMEDIATAMENTE ANTES do `[`:
-     * furigana sempre segue um caractere Han/Hiragana/Katakana (a "palavra base" que a leitura
-     * anota); colchete de definição segue espaço, letra latina ou pontuação. Por isso o `$1` no
-     * replace: o caractere-gatilho é capturado e devolvido, só o `[...]` some.
-     *
-     * Roda DEPOIS de `[sound:...]` já ter sido tratado acima — senão um som citado logo após um
-     * caractere CJK (`猫[sound:cat.mp3]`) seria mordido por este regex também.
-     */
-    .replace(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])\[[^\]]*\]/gu, '$1');
+    .replace(/<\/(div|p|li|tr)>/gi, ' ');
+  s = ateOUltimo(s, '>', (t) => t.replace(/<[^>]+>/g, ''));
+  /*
+   * FURIGANA (S10): `漢字[かんじ]` é a notação padrão de decks de japonês — o Anki a exibe com
+   * ruby text, mas em texto puro os colchetes sobram. `漢字[かんじ]` precisa virar `漢字`.
+   *
+   * A REGRA PRECISA DE ESCOPO: um colchete comum, tipo definição informal `"[informal]"` ou
+   * gramática `"to run [away]"`, NÃO é furigana e não pode ser comido — cortaria conteúdo
+   * legítimo do baralho. O que distingue os dois casos é o caractere IMEDIATAMENTE ANTES do `[`:
+   * furigana sempre segue um caractere Han/Hiragana/Katakana (a "palavra base" que a leitura
+   * anota); colchete de definição segue espaço, letra latina ou pontuação. Por isso o `$1` no
+   * replace: o caractere-gatilho é capturado e devolvido, só o `[...]` some.
+   *
+   * Roda DEPOIS de `[sound:...]` já ter sido tratado acima — senão um som citado logo após um
+   * caractere CJK (`猫[sound:cat.mp3]`) seria mordido por este regex também.
+   */
+  const semTagsNemLacunas = ateOUltimo(s, ']', (t) =>
+    t.replace(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])\[[^\]]*\]/gu, '$1'),
+  );
 
   /*
    * ENTIDADES POR ÚLTIMO, depois das tags terem sumido — não antes. Se `&lt;div&gt;` (HTML
@@ -121,16 +142,27 @@ export function extrairMidia(bruto: string): RefsDeMidia {
   const sons: string[] = [];
   const imagens: string[] = [];
 
+  // Linear: ver `ateOUltimo` (som) e o laço por tag abaixo (imagem).
   const reSom = /\[sound:([^\]]+)\]/gi;
+  const ateOUltimoColchete = texto.slice(0, texto.lastIndexOf(']') + 1);
   let m: RegExpExecArray | null;
-  while ((m = reSom.exec(texto))) {
+  while ((m = reSom.exec(ateOUltimoColchete))) {
     const nome = decodificarEntidades(m[1].trim());
     if (nome && !sons.includes(nome)) sons.push(nome);
   }
 
-  const reImg = /<img[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>/gi;
-  while ((m = reImg.exec(texto))) {
-    const nome = decodificarEntidades((m[1] ?? m[2] ?? m[3] ?? '').trim());
+  /* Uma tag `<img` vai até o PRIMEIRO `>` depois dela, e o `src` é procurado só dentro dela. O regex antigo varria o
+     resto da string a cada `<img` sem `src` (quadrático: `'<img'.repeat(50_000)` levava ~9 s). Única diferença: um
+     `>` cru DENTRO das aspas do `src` (`src="a>b.jpg"`) agora encerra a tag — HTML serializado o escapa como `&gt;`. */
+  const reAbertura = /<img/gi;
+  const reSrc = /^<img[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>$/i;
+  while ((m = reAbertura.exec(texto))) {
+    const fim = texto.indexOf('>', m.index);
+    if (fim < 0) break;
+    const src = reSrc.exec(texto.slice(m.index, fim + 1));
+    reAbertura.lastIndex = fim + 1;
+    if (!src) continue;
+    const nome = decodificarEntidades((src[1] ?? src[2] ?? src[3] ?? '').trim());
     if (nome && !imagens.includes(nome)) imagens.push(nome);
   }
 
@@ -150,14 +182,28 @@ export function extrairMidia(bruto: string): RefsDeMidia {
  */
 export function extrairCloze(bruto: string): { texto: string; lacunas: Lacuna[] } {
   const lacunas: Lacuna[] = [];
-  const re = /\{\{c(\d+)::([\s\S]*?)\}\}/g;
-  const texto = (bruto ?? '').replace(re, (_all, ord: string, conteudo: string) => {
+  /* Linear (SEC-F2-1): o regex `\{\{c(\d+)::([\s\S]*?)\}\}` varria até o fim a cada abertura sem `}}` (quadrático).
+     Mesma regra com `indexOf`: a lacuna vai até o PRIMEIRO `}}` depois da abertura; sem `}}` adiante, nenhuma
+     abertura seguinte fecha também, e o laço para. */
+  const bruta = bruto ?? '';
+  const reAbertura = /\{\{c(\d+)::/g;
+  let texto = '';
+  let desde = 0;
+  let m: RegExpExecArray | null;
+  while ((m = reAbertura.exec(bruta))) {
+    const inicio = m.index + m[0].length;
+    const fim = bruta.indexOf('}}', inicio);
+    if (fim < 0) break;
+    const conteudo = bruta.slice(inicio, fim);
     const i = conteudo.indexOf('::');
     const resposta = i >= 0 ? conteudo.slice(0, i) : conteudo;
     const dica = i >= 0 ? conteudo.slice(i + 2) : undefined;
-    lacunas.push({ ordinal: Number(ord), resposta, dica });
-    return resposta;
-  });
+    lacunas.push({ ordinal: Number(m[1]), resposta, dica });
+    texto += bruta.slice(desde, m.index) + resposta;
+    desde = fim + 2;
+    reAbertura.lastIndex = desde;
+  }
+  texto += bruta.slice(desde);
   lacunas.sort((a, b) => a.ordinal - b.ordinal);
   return { texto, lacunas };
 }

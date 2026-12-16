@@ -42,7 +42,7 @@ import {
 import { ankiImportsRouter } from './ankiImports'
 import { ankiPerfisRouter } from './ankiPerfis'
 
-export const ankiRouter = Router()
+export const ankiRouter = Router({ caseSensitive: true })
 
 /**
  * `ankiRepo` não expõe "achar UM deck por id" — só `listarBaralhos` (que já escopa por userId).

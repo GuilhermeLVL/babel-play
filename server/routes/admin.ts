@@ -31,7 +31,7 @@ import { responderErro } from '../lib/respostaDeErro'
 import { modoDeReconciliacao, reconciliarVencidos } from '../lib/storageQuota'
 import { idParamSchema, parseOr400 } from '../validation'
 
-export const adminRouter = Router()
+export const adminRouter = Router({ caseSensitive: true })
 
 // ── Leitura (admin + support) ────────────────────────────────────────────────
 

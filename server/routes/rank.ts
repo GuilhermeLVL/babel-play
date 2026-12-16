@@ -26,7 +26,7 @@ import { hashDaOrigem, rankRepo, sanearApelido, TETO_DE_COMBO, TETO_DE_PONTOS } 
 import { erroDeRota } from '../lib/erroDeRota'
 import { responderErro } from '../lib/respostaDeErro'
 
-export const rankRouter = Router()
+export const rankRouter = Router({ caseSensitive: true })
 
 /* Os jogos que existem, do core — e não uma lista repetida aqui. A versão Cloudflare tinha um
    `Set` escrito à mão com os nove nomes, que envelheceria em silêncio no dia em que um jogo

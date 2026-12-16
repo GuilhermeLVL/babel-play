@@ -28,7 +28,7 @@ import { getEntitlements } from '../lib/entitlements'
 import { erroDeRota } from '../lib/erroDeRota'
 import { log } from '../lib/logger'
 
-export const tutorRouter = Router()
+export const tutorRouter = Router({ caseSensitive: true })
 
 /**
  * A resposta do TUTOR sai com `assinatura` (`server/ai/assinaturaDoTutor.ts`): o cliente a devolve com o turno

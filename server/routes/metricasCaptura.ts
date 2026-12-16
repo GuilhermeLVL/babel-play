@@ -272,7 +272,7 @@ function validarV2(c: Record<string, unknown>): RelatorioDeCaptura | null {
   return base && { ...base, campo }
 }
 
-export const metricasCapturaRouter = Router()
+export const metricasCapturaRouter = Router({ caseSensitive: true })
 
 metricasCapturaRouter.post('/captura', (req: Request, res: Response) => {
   const relatorio = validarRelatorioDeCaptura(req.body)

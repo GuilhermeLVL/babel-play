@@ -29,7 +29,7 @@ import { log } from '../lib/logger'
 import { responderErro } from '../lib/respostaDeErro'
 import { parseOr400 } from '../validation'
 
-export const creditosDeUsoRouter = Router()
+export const creditosDeUsoRouter = Router({ caseSensitive: true })
 
 const comprarSchema = z
   .object({

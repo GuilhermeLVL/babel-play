@@ -61,6 +61,7 @@ import {
 } from '../lib/rateLimitStore'
 import { requestIdMiddleware } from '../lib/requestId'
 import { responderErro } from '../lib/respostaDeErro'
+import { garantirRetryAfterNo429 } from '../lib/retryAfter'
 import { ehWorker } from '../lib/runtime'
 import { CABECALHO_DA_VERSAO, versaoDoApp } from '../lib/versao'
 import { adminRouter } from '../routes/admin'
@@ -87,6 +88,7 @@ import { sessionsRouter } from '../routes/sessions'
 import { settingsRouter } from '../routes/settings'
 import { tutorRouter } from '../routes/tutor'
 import { vocabRouter } from '../routes/vocab'
+import { caminhoCanonico } from './caminhoCanonico'
 import { diretivasDeCsp } from './csp'
 import { isolamentoDeOrigem } from './isolamento'
 import {
@@ -136,7 +138,7 @@ function interpretarTrustProxy(valor: string): boolean | number | string {
  * Pelo caminho COMPLETO (`baseUrl + path`): o limitador é montado sobre uma lista de prefixos, e dentro
  * dele `req.path` é relativo ao prefixo que casou.
  */
-/** Os routers filhos casam sem caixa: a regex também, senão `/REMAPEAR` pula o balde (revisão de 27/11/2026). */
+/** Os routers são case-sensitive (`caseSensitive: true`), então `/REMAPEAR` nem chega aqui (404); a regex `/i` é só cinto e suspensório. */
 function ehRemapearDoAnki(req: express.Request): boolean {
   return req.method === 'POST' && /^\/api\/anki\/decks\/[^/]+\/remapear\/?$/i.test(req.baseUrl + req.path)
 }
@@ -150,6 +152,8 @@ export function criarApp(opcoes: OpcoesDoApp = {}): express.Express {
   /* `/API/admin` e `/api/admin` são rotas DIFERENTES: as listas de rota (segundo fator, teto de corpo, origem, convidado)
      comparam o texto da URL, e o roteamento sem caixa do Express deixava a variante em maiúsculas passar por elas. */
   app.set('case sensitive routing', true)
+  /* `/api/me//exportar` também escapava do limitador de sub-prefixo (SEC-F4-1): colapsa as barras ANTES de tudo. */
+  app.use(caminhoCanonico())
 
   /**
    * TRUST PROXY — e por que ele NÃO liga sozinho (Fase 4 da rodada de saneamento).
@@ -193,6 +197,8 @@ export function criarApp(opcoes: OpcoesDoApp = {}): express.Express {
   // qualquer log emitido no ciclo do request pode ser amarrado a ele, inclusive falhas de
   // parsing do corpo. Volta ao cliente no header `x-request-id`.
   app.use(requestIdMiddleware)
+  /* Todo 429 sai com `Retry-After` (SEC-F4-3), seja de limitador ou de teto escrito à mão. */
+  app.use(garantirRetryAfterNo429())
 
   /* VERSÃO EM TODA RESPOSTA DA API (P0-7b). Aqui, logo depois do `requestId` e antes de qualquer
      guarda, para ir também no 401, no 429 e no 404 — o cliente compara com a versão do bundle e

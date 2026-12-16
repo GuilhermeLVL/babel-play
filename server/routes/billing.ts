@@ -87,7 +87,7 @@ import { creditosDeUsoRouter } from './creditosDeUso'
 
 /* ------------------------------------------------------------------ rotas do usuário (atrás do auth) */
 
-export const billingRouter = Router()
+export const billingRouter = Router({ caseSensitive: true })
 
 /* Créditos de uso (economia-de-uso, fase 3): compra, saldo, extrato e estorno do não usado, atrás de `creditos_de_uso`. */
 billingRouter.use('/uso-creditos', creditosDeUsoRouter)
@@ -1269,7 +1269,7 @@ function tokenConfere(recebido: string | undefined, esperado: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-export const asaasWebhookRouter = Router()
+export const asaasWebhookRouter = Router({ caseSensitive: true })
 
 /**
  * O 401 DO WEBHOOK CONTA COMO FALHA DE AUTENTICAÇÃO (S26-12, auditoria de segurança de 26/09/2026).

@@ -63,7 +63,7 @@ import {
 } from '../validation'
 import { armazenamentoDeMidia } from './sessions'
 
-export const vocabRouter = Router()
+export const vocabRouter = Router({ caseSensitive: true })
 
 /**
  * O BARALHO INTEIRO, com ETag pela VERSÃO dos dados (fix/rotas-caras, auditoria de prontidão

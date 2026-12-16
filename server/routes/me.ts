@@ -56,7 +56,7 @@ import { minutosAoVivoRouter } from './minutosAoVivo'
 // poderia divergir da que grava e serve os arquivos.
 import { armazenamentoDeMidia } from './sessions'
 
-export const meRouter = Router()
+export const meRouter = Router({ caseSensitive: true })
 /* economia-de-uso: saldo de Ao vivo, ganhos por estudo e permissão de créditos (atrás das flags; desligadas = 404). */
 meRouter.use(minutosAoVivoRouter)
 

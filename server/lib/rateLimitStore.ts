@@ -127,6 +127,9 @@ export function createDbRateLimitStore(metric: string = METRIC_RATELIMIT) {
 
   return {
     localKeys: false,
+    /* Prefixo por balde: o `singleCount` da lib compara `prefix + chave` entre os limitadores da mesma requisição, e dois
+       baldes DISTINTOS com a mesma chave (o writeLimiter e o do remapear do Anki) não são dupla contagem. */
+    prefix: `${metric}:`,
 
     init(opts: StoreOptions) {
       if (opts?.windowMs) windowMs = opts.windowMs

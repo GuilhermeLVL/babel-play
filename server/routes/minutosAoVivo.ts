@@ -20,7 +20,7 @@ import { estadoDeProtecao } from '../lib/idade'
 import { responderErro } from '../lib/respostaDeErro'
 import { parseOr400 } from '../validation'
 
-export const minutosAoVivoRouter = Router()
+export const minutosAoVivoRouter = Router({ caseSensitive: true })
 
 const desligada = (res: Parameters<typeof responderErro>[0]) =>
   responderErro(res, 404, 'recurso indisponível', 'recurso_indisponivel')

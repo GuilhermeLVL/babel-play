@@ -1,0 +1,49 @@
+# CI NO TOPO DA MAIN (16/12/2026). O merge feito pelo GITHUB_TOKEN (o auto-merge do Dependabot, `dependabot-auto-merge.yml`)
+# não dispara o `push` da `main`: o commit fica sem CI, e sem CI verde do topo o staging automático não publica nada
+# (ele só publica o topo) e o deploy da produção recusa o SHA. Este vigia olha o topo a cada 15 min e, se ele não tem
+# NENHUMA execução do ci.yml na `main`, dispara o ci.yml por `workflow_dispatch` (o único evento que o GITHUB_TOKEN pode
+# disparar). A CI verde dele segue o caminho normal: `deploy-staging-automatico.yml` → staging.
+#
+# Espera o commit ter 10 min antes de disparar: num merge comum, o `push` cria a execução em segundos, e não há corrida.
+name: ci-no-topo-da-main
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-no-topo-da-main
+  cancel-in-progress: false
+
+jobs:
+  vigiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: O topo da main tem CI?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Idade calculada no jq (`now`): sem `date -d`, que só existe no GNU.
+          topo=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" \
+            --jq '.sha + " " + ((now - (.commit.committer.date | fromdateiso8601)) | floor | tostring)')
+          sha=${topo%% *}
+          idade=${topo#* }
+          execucoes=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$sha&branch=main&per_page=20" \
+            --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | length')
+          if [ "$execucoes" -gt 0 ]; then
+            echo "topo ${sha:0:7} já tem $execucoes execução(ões) do ci.yml; nada a fazer"
+          elif [ "$idade" -lt 600 ]; then
+            echo "topo ${sha:0:7} sem CI, mas tem ${idade}s (< 10 min): o push pode estar criando a execução; espero o próximo"
+          else
+            echo "::notice::topo ${sha:0:7} sem CI há ${idade}s (merge sem push, ex.: Dependabot): disparando o ci.yml na main"
+            gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main
+          fi

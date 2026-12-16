@@ -89,8 +89,9 @@ describe('deploy-worker.yml: CI verde do SHA', () => {
     expect(conferir.outputs!.sha).toBe('${{ steps.sha.outputs.sha }}')
   })
 
-  it('pergunta à API do Actions pela execução do ci.yml, push na main, do head_sha, com conclusion success', () => {
-    expect(passoDaCi.run).toContain('actions/workflows/ci.yml/runs?head_sha=$SHA&event=push&branch=main')
+  it('pergunta à API do Actions pela execução do ci.yml (push ou disparo manual) na main, do head_sha, com conclusion success', () => {
+    expect(passoDaCi.run).toContain('actions/workflows/ci.yml/runs?head_sha=$SHA&branch=main')
+    expect(passoDaCi.run).toContain('select(.event == "push" or .event == "workflow_dispatch")')
     expect(passoDaCi.run).toContain('select(.conclusion == "success")')
     expect(passoDaCi.run).toMatch(/::error::.*não está verde/)
     expect(passoDaCi.run).toMatch(/::error::.*não tem execução da CI/)
@@ -180,7 +181,8 @@ printf '%s' "$RESPOSTA" | jq -c "$e"
     })()
     return { status: r.status, saida: r.stdout + r.stderr, resumo: readFileSync(resumo, 'utf8'), chamadas }
   }
-  const exec = (conclusion: string | null, status = 'completed') => ({
+  const exec = (conclusion: string | null, status = 'completed', event = 'push') => ({
+    event,
     status,
     conclusion,
     html_url: `u-${conclusion}`,
@@ -190,7 +192,19 @@ printf '%s' "$RESPOSTA" | jq -c "$e"
     const r = rodar([exec('failure'), exec('success')])
     expect(r.status).toBe(0)
     expect(r.saida).toContain('u-success')
-    expect(r.chamadas).toContain(`head_sha=${SHA}&event=push&branch=main`)
+    expect(r.chamadas).toContain(`head_sha=${SHA}&branch=main`)
+  })
+
+  it('o disparo manual da CI na main (merge do Dependabot, sem push) conta como verde', () => {
+    const r = rodar([exec('success', 'completed', 'workflow_dispatch')])
+    expect(r.status).toBe(0)
+    expect(r.saida).toContain('u-success')
+  })
+
+  it('CI de PR do mesmo SHA não conta', () => {
+    const r = rodar([exec('success', 'completed', 'pull_request')])
+    expect(r.status).toBe(1)
+    expect(r.saida).toContain('não tem execução da CI')
   })
 
   it('sem execução: reprova', () => {

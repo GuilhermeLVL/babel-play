@@ -7,6 +7,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Só para a `main`: o merge feito pelo GITHUB_TOKEN (auto-merge do Dependabot) não dispara o `push`, e o topo da
+  # `main` ficava sem CI — sem CI verde, nem o staging automático nem o deploy publicam. O `ci-no-topo-da-main.yml`
+  # dispara este workflow por aqui (16/12/2026). Conta como o `push` para o deploy.
+  workflow_dispatch:
 
 # UMA EXECUÇÃO POR RAMO (11/10/2026). O commit novo de um PR cancela a execução do anterior do mesmo PR
 # — menos na `main`, onde toda execução termina: é o `ci.yml` verde do SHA que o `deploy-worker.yml`

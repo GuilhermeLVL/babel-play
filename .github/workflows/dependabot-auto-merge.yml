@@ -17,8 +17,8 @@ name: Dependabot auto-merge
 # pede. Sem `pull_request_target` e sem checkout: nenhum código do PR é executado aqui.
 #
 # Efeito colateral conhecido: o merge feito pelo GITHUB_TOKEN não dispara workflows de `push` na
-# `main` (regra do GitHub contra laços). A CI já rodou no PR; a próxima mudança humana na `main`
-# roda o resto.
+# `main` (regra do GitHub contra laços). Sem CI no topo, o staging automático parava; o
+# `ci-no-topo-da-main.yml` (a cada 15 min) dispara o ci.yml por `workflow_dispatch` nesse caso.
 on:
   pull_request:
     types: [opened, synchronize, reopened]

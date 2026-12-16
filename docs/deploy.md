@@ -408,8 +408,12 @@ manual continua valendo, para reimplantar um SHA ou testar uma branch). Salvagua
   roda fora de um `workflow_dispatch` quando o ambiente é `staging`. A **produção continua 100% manual**, com a
   aprovação do dono no Environment `production`. `tests/deploy-staging-automatico.test.ts` confere as duas pontas.
 - **Só código mergeado:** o `workflow_run` roda com o YAML da branch padrão e com os secrets; a condição exige
-  `conclusion == success`, evento `push`, `head_branch == main` e o repositório de origem igual a este (PR e fork
-  nunca publicam).
+  `conclusion == success`, evento `push` (ou `workflow_dispatch`, ver abaixo), `head_branch == main` e o repositório
+  de origem igual a este (PR e fork nunca publicam).
+- **Merge do Dependabot:** o merge feito pelo GITHUB_TOKEN não gera `push`, e o topo da `main` ficava sem CI (e o
+  staging, parado). `.github/workflows/ci-no-topo-da-main.yml` olha o topo a cada 15 min e, se ele não tem execução
+  do `ci.yml` há 10 min, dispara o `ci.yml` na `main` por `workflow_dispatch`. Essa execução conta como a do `push`
+  para o staging automático e para a conferência de CI do deploy da produção (CI de PR nunca conta).
 - **Nunca volta para trás:** antes de publicar, confere se o SHA ainda é o topo da `main`; se outro commit entrou
   depois, não faz nada (a CI do mais novo publica o dele). Um automático por vez (`concurrency`
   `deploy-staging-automatico`; o mais novo substitui o da fila) e, dentro dele, o grupo `deploy-worker-staging`

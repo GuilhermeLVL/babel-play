@@ -7,8 +7,9 @@
 # ambiente é um literal, e o `deploy-worker.yml` recusa, fora de um workflow_dispatch, qualquer ambiente que não
 # seja `staging` (tests/deploy-staging-automatico.test.ts confere as duas pontas).
 #
-# SEGURANÇA DO `workflow_run`: ele roda com o YAML da branch padrão e com acesso aos secrets. Só serve `push` na
-# `main` deste repositório (nunca PR nem fork); o código publicado é o `head_sha` daquele push, já revisado e mergeado.
+# SEGURANÇA DO `workflow_run`: ele roda com o YAML da branch padrão e com acesso aos secrets. Só serve `push` (ou o
+# disparo manual do `ci-no-topo-da-main.yml`) na `main` deste repositório (nunca PR nem fork); o código publicado é
+# o `head_sha` daquela execução, já revisado e mergeado.
 #
 # DESLIGAR: variável de repositório `DEPLOY_STAGING_AUTOMATICO=0`
 #   gh variable set DEPLOY_STAGING_AUTOMATICO --body 0     (religar: --body 1, ou `gh variable delete`)
@@ -40,7 +41,7 @@ jobs:
     if: >-
       ${{ (vars.DEPLOY_STAGING_AUTOMATICO || '1') != '0'
       && github.event.workflow_run.conclusion == 'success'
-      && github.event.workflow_run.event == 'push'
+      && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
       && github.event.workflow_run.head_branch == 'main'
       && github.event.workflow_run.head_repository.full_name == github.repository }}
     runs-on: ubuntu-latest

@@ -13,7 +13,6 @@ import { describe, expect, it } from 'vitest'
 const PASTA = join(process.cwd(), 'server', 'ai', 'nucleo')
 
 const EXCECOES: Record<string, string> = {
-  'traduzirNoNivel.ts': 'tradução de legenda/texto de terceiros, não é texto próprio do modelo para a pessoa (4.1)',
   'transcrever.ts': 'devolve a transcrição da fala da própria pessoa, não texto gerado por LLM',
   'sintetizarVoz.ts': 'devolve áudio sintetizado de um texto que já passou pelo filtro de quem o pediu',
   'saidaFiltrada.ts': 'é o próprio filtro (define recusaSeSaidaBarrada)',

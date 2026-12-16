@@ -35,8 +35,12 @@ export const cacheDeTraducaoRepo = {
     return rows[0] ?? null
   },
 
-  /** Grava (ou regrava, recomeçando o TTL) a tradução da chave. */
-  async gravar(l: LinhaDoCacheDeTraducao): Promise<void> {
+  /**
+   * Grava a tradução da chave. A linha que já existe só é regravada (recomeçando o TTL) se foi criada ANTES de
+   * `vencidaAntesDe` — vencida, à espera da poda. Linha viva não é sobrescrita (SEC-F3-2): quem grava depois não troca
+   * o que já está sendo servido a todas as contas. Sem `vencidaAntesDe`, nunca sobrescreve.
+   */
+  async gravar(l: LinhaDoCacheDeTraducao, vencidaAntesDe = 0): Promise<void> {
     await db
       .insert(tabela)
       .values({ ...l, acertos: 0 })
@@ -49,6 +53,7 @@ export const cacheDeTraducaoRepo = {
           usadoEm: l.usadoEm,
           acertos: 0,
         },
+        setWhere: lt(tabela.criadoEm, vencidaAntesDe),
       })
   },
 

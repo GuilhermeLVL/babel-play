@@ -18,10 +18,17 @@
 - [x] 2.2 Regressão pela rota (`importacao-endurecida-web.test.ts`, servidor em loopback): 1.500 `<div>` aninhados → 400
       em menos de 1 s (antes ~47 s neste Mac); acima de cada teto → 400; artigo comum → 200; pior caso dentro dos tetos
       (três formas) abaixo de 3 s.
+- [x] 2.3 Revisão de segurança: a conta de profundidade/peso parte do DOCUMENTO (todos os elementos do topo), não do
+      `documentElement`. Regressão: cadeia de 1.500 `<div>` irmã do `<html>` (ou ao lado de um fragmento sem `<html>`) →
+      400 em menos de 1 s (antes: 3,6 s e 6,5 s).
 
 ## 3. SEC-F2-6: `.apkg` com VIEW no leitor do navegador
 
 - [x] 3.1 `lerApkg`: `conferirTabelas` recusa view, tabela virtual e coluna gerada/oculta nas tabelas que a leitura consulta.
+- [x] 3.1b Revisão de segurança: o tipo vem de `pragma_table_list` (schema já interpretado; o `sql.js` traz SQLite 3.54),
+      não da coluna `type` do `sqlite_master` (gravável com `writable_schema`); a linha crua ainda exige `rootpage > 0` e
+      `CREATE TABLE`; schema incoerente ("malformed") vira a mesma recusa clara. Regressão: `writable_schema` com `type`
+      mentindo → recusa com mensagem (antes: erro cru do SQLite).
 - [x] 3.2 `lerBaralhoNoNavegador`: prazo de 3 minutos, com `worker.terminate()` e mensagem amigável.
 - [x] 3.3 Regressão (`importacao-endurecida-campo.test.ts`, com `tests/harness/lerApkgNode.ts`): `notes` como VIEW recursiva
       recusada em menos de 1 s; `NOTES` em maiúsculas, coluna gerada e `cards` como VIEW recusados; coleção comum segue lida.

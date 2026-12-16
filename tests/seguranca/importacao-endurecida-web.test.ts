@@ -77,6 +77,28 @@ describe('import web com tetos de DOM (SEC-F2-2)', () => {
     expect(r.ms).toBeLessThan(1_000) // antes: ~20.000 ms
   }, 60_000)
 
+  it('elemento de topo IRMÃO do <html>: o aninhamento dele também conta (400 em menos de 1 s)', async () => {
+    // O linkedom deixa a cadeia de `<div>` depois do `</html>` como irmã do `documentElement`, no topo do documento,
+    // e o Readability a lê (antes: ~7 s com 1.500 níveis, fora da conta que só descia do `documentElement`).
+    const r = await importar('/irmao-do-html', `<html><body>oi</body></html>${'<div>'.repeat(1_500)}${TEXTO.repeat(5)}`)
+    expect(r.status).toBe(400)
+    expect(r.ms).toBeLessThan(1_000)
+  }, 60_000)
+
+  it('fragmento sem <html> (o `<p>` vira o documentElement): a cadeia ao lado também conta', async () => {
+    const r = await importar('/fragmento', `<p>a</p>${'<div>'.repeat(1_500)}${TEXTO.repeat(5)}`)
+    expect(r.status).toBe(400)
+    expect(r.ms).toBeLessThan(1_000)
+  }, 60_000)
+
+  it('o peso soma todos os elementos do topo do documento, não só o <html>', async () => {
+    const prof = 100
+    const cadeia = `${'<div>'.repeat(prof)}texto texto, texto.${'</div>'.repeat(prof)}`
+    const copias = Math.ceil(MAX_PESO_DO_DOM / ((prof * (prof + 1)) / 2)) + 5
+    const r = await importar('/fragmento-pesado', `<html><body>oi</body></html>${cadeia.repeat(copias)}${TEXTO}`)
+    expect(r.status).toBe(400)
+  }, 60_000)
+
   it(`aninhamento logo acima do teto (${MAX_PROFUNDIDADE_DO_DOM + 5} níveis): 400`, async () => {
     const r = await importar(
       '/no-limite',

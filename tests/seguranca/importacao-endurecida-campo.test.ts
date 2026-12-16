@@ -129,6 +129,29 @@ describe('leitor de .apkg recusa coleção adulterada (SEC-F2-6)', () => {
     await expect(lerApkg(arquivo)).rejects.toThrow(/não é um baralho do Anki válido/)
   })
 
+  it('`sqlite_master` adulterado (writable_schema): linha diz "table", o SQLite monta VIEW — recusada', async () => {
+    const SQL = await abrirSqlite()
+    const db = new SQL.Database()
+    db.run(`CREATE TABLE col (id integer primary key, models text, decks text)`)
+    db.run(`INSERT INTO col VALUES (1, ?, '{}')`, [MODELO])
+    db.run(`CREATE TABLE cards (id integer primary key, nid integer, did integer, ord integer)`)
+    db.run(NOTAS_COMUNS)
+    db.run('PRAGMA writable_schema = ON')
+    // A linha continua `type = 'table'`; o `sql` vira uma view recursiva (`rootpage = 0`, senão o SQLite recusa o schema).
+    db.run(`UPDATE sqlite_master SET sql = ?, rootpage = 0 WHERE name = 'notes'`, [
+      `CREATE VIEW notes AS WITH RECURSIVE r(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM r LIMIT 200)
+         SELECT x AS id, 'g' || x AS guid, 1 AS mid, 'casa' || char(31) || 'house' AS flds, '' AS tags FROM r`,
+    ])
+    db.run('PRAGMA writable_schema = OFF')
+    const bytes = db.export()
+    db.close()
+    const arquivo = zipSync({ 'collection.anki2': bytes, media: new TextEncoder().encode('{}') })
+    /* Com o SQLite do `sql.js` do projeto (3.54) a linha incoerente já faz o schema ser recusado ("malformed"); se
+       uma versão a aceitasse, `pragma_table_list` diria "view". Nos dois casos a leitura recusa com a mensagem clara
+       (antes, o erro cru do SQLite vazava da primeira consulta). */
+    await expect(lerApkg(arquivo)).rejects.toThrow(/não é um baralho do Anki válido/)
+  })
+
   it('coleção comum continua sendo lida', async () => {
     const arquivo = await apkg(NOTAS_COMUNS, [
       `INSERT INTO notes VALUES (1, 'g1', 1, 'house' || char(31) || 'casa', '')`,

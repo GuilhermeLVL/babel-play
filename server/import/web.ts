@@ -44,9 +44,14 @@ function tagsDeAberturaAcimaDe(html: string, max: number): boolean {
 /**
  * Se a árvore abaixo de `raiz` passa da profundidade ou do peso (soma das profundidades) máximos. Iterativa: sem
  * recursão, sem pilha a estourar; para no primeiro estouro.
+ *
+ * A raiz é o DOCUMENTO, não o `documentElement`: o `linkedom` aceita fragmento sem `<html>`, e aí o documento tem
+ * VÁRIOS elementos no topo (`<p>a</p><div><div>…` deixa o `<p>` como `documentElement` e a cadeia de `<div>` ao
+ * lado dele). Subir por `parentNode` (o pai de um elemento do topo é o documento, que não é `parentElement`) faz
+ * todos os irmãos do topo entrarem no mesmo orçamento.
  */
-function domPesadoDemais(raiz: Element, maxProfundidade: number, maxPeso: number): boolean {
-  let no: Element | null = raiz
+function domPesadoDemais(raiz: ParentNode, maxProfundidade: number, maxPeso: number): boolean {
+  let no: ParentNode | null = raiz
   let prof = 0
   let peso = 0
   while (no) {
@@ -57,12 +62,14 @@ function domPesadoDemais(raiz: Element, maxProfundidade: number, maxPeso: number
       no = filho
       continue
     }
-    while (no && no !== raiz && !no.nextElementSibling) {
-      no = no.parentElement
+    let atual: Element | null = no === raiz ? null : (no as Element)
+    while (atual && !atual.nextElementSibling) {
+      const pai: ParentNode | null = atual.parentNode as ParentNode | null
       prof--
+      atual = !pai || pai === raiz ? null : (pai as Element)
     }
-    if (!no || no === raiz) return false
-    no = no.nextElementSibling
+    if (!atual) return false
+    no = atual.nextElementSibling
     if ((peso += prof) > maxPeso) return true
   }
   return false
@@ -170,7 +177,7 @@ export async function extractArticle(rawUrl: string): Promise<{ title: string; t
   const html = decodificarHtml(await lerComTeto(res, MAX_HTML_BYTES), res.headers.get('content-type'))
   if (tagsDeAberturaAcimaDe(html, MAX_ELEMENTOS_DO_DOM)) throw new Error(PAGINA_COMPLEXA_DEMAIS)
   const { document: doc } = parseHTML(html)
-  if (domPesadoDemais(doc.documentElement as unknown as Element, MAX_PROFUNDIDADE_DO_DOM, MAX_PESO_DO_DOM)) {
+  if (domPesadoDemais(doc as unknown as ParentNode, MAX_PROFUNDIDADE_DO_DOM, MAX_PESO_DO_DOM)) {
     throw new Error(PAGINA_COMPLEXA_DEMAIS)
   }
   /* O linkedom não define `baseURI`/`documentURI` e o Readability os usa para resolver links relativos. */

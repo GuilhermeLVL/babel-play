@@ -143,8 +143,10 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          execucoes=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&event=push&branch=main&per_page=20" \
-            --jq '.workflow_runs | map({status, conclusion, html_url})')
+          # `push` ou `workflow_dispatch` na main: o disparo manual é o que o `ci-no-topo-da-main.yml` faz quando o merge
+          # do Dependabot (GITHUB_TOKEN) não gera `push`. CI de PR nunca conta.
+          execucoes=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&branch=main&per_page=20" \
+            --jq '.workflow_runs | map(select(.event == "push" or .event == "workflow_dispatch") | {status, conclusion, html_url})')
           verde=$(printf '%s' "$execucoes" | jq -r 'map(select(.conclusion == "success")) | first | .html_url // empty')
           if [ -n "$verde" ]; then
             echo "::notice::CI verde de ${SHA:0:7} na main: $verde"
@@ -153,7 +155,7 @@ jobs:
           fi
           ultima=$(printf '%s' "$execucoes" | jq -r 'first | if . == null then "" else "\(.status)/\(.conclusion // "-") \(.html_url)" end')
           if [ -z "$ultima" ]; then
-            echo "::error::${SHA:0:7} não tem execução da CI (ci.yml, push na main). Só se publica o que entrou na main com CI verde; emergência: -f forcar=true -f motivo='...'"
+            echo "::error::${SHA:0:7} não tem execução da CI (ci.yml, push ou disparo manual na main). Só se publica o que entrou na main com CI verde; emergência: -f forcar=true -f motivo='...'"
           else
             echo "::error::a CI de ${SHA:0:7} na main não está verde (última: $ultima). Espere ela terminar ou corrija; emergência: -f forcar=true -f motivo='...'"
           fi

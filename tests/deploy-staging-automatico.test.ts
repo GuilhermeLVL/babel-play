@@ -42,11 +42,14 @@ describe('deploy-staging-automatico.yml', () => {
     expect(auto.permissions).toEqual({ contents: 'read' })
   })
 
-  it('exige CI verde, evento push na main deste repositório e o interruptor ligado', () => {
+  it('exige CI verde, evento push (ou o disparo do ci-no-topo-da-main) na main deste repositório e o interruptor ligado', () => {
     const cond = auto.jobs.conferir!.if!
     expect(cond).toContain("(vars.DEPLOY_STAGING_AUTOMATICO || '1') != '0'")
     expect(cond).toContain("github.event.workflow_run.conclusion == 'success'")
-    expect(cond).toContain("github.event.workflow_run.event == 'push'")
+    expect(cond).toContain(
+      "(github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')",
+    )
+    expect(cond).not.toContain('pull_request')
     expect(cond).toContain("github.event.workflow_run.head_branch == 'main'")
     expect(cond).toContain('github.event.workflow_run.head_repository.full_name == github.repository')
   })

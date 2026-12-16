@@ -1,0 +1,100 @@
+<header class="pg-topo">
+  <a class="pg-marca" href="legenda-pip.html">Frasy</a>
+  <nav class="pg-nav" aria-label="Protótipos da legenda flutuante">
+    <a href="legenda-pip.html">Comparar</a>
+    <a href="legenda-pip-a.html" {{ATUAL_A}}>A. Faixa</a>
+    <a href="legenda-pip-b.html" {{ATUAL_B}}>B. Conversa</a>
+    <a href="legenda-pip-c.html" {{ATUAL_C}}>C. Cartão</a>
+  </nav>
+</header>
+
+<main class="pg">
+  <section class="pg-intro">
+    <h1>{{TITULO}}</h1>
+    <p>{{DESCRICAO}}</p>
+  </section>
+
+  <section class="pg-palco" id="palco" data-cenario="chamada" aria-label="Simulação do que a pessoa está assistindo">
+    <div class="pg-cena pg-cena--chamada" aria-hidden="true">
+      <div class="pg-ladrilho"><b>M</b><span>Maya</span></div>
+      <div class="pg-ladrilho"><b>J</b><span>Jordan</span></div>
+      <div class="pg-ladrilho"><b>P</b><span>Priya</span></div>
+      <div class="pg-ladrilho pg-ladrilho--voce"><b>B</b><span>Você</span></div>
+    </div>
+    <div class="pg-cena pg-cena--filme" aria-hidden="true"><div class="pg-farol"></div><div class="pg-mar"></div></div>
+    <div class="pg-cena pg-cena--jogo" aria-hidden="true"><div class="pg-mira"></div><div class="pg-hud"><i></i><i></i><i></i></div><div class="pg-mapa"></div></div>
+    <div class="pg-cena pg-cena--aula" aria-hidden="true"><div class="pg-slide"><b>Como a memória funciona</b><span>Revisar logo antes de esquecer</span><i></i><i></i><i></i></div></div>
+
+    <div class="pg-painel" id="painel">
+      <div class="pg-painel-alca" id="painel-alca" tabindex="0" role="group" aria-label="Painel da legenda na página. Arraste ou use as setas para mover.">
+        <span aria-hidden="true" class="pg-pontos"></span>
+        <span>Painel na página</span>
+      </div>
+      <div class="pg-painel-corpo" id="doca">
+        <div class="pg-na-janela" id="pg-na-janela" hidden>
+          <p>A legenda está na janela flutuante.</p>
+          <button type="button" class="pg-btn" id="pg-trazer">Trazer de volta</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="pg-controles" aria-label="Controles da demonstração">
+    <fieldset>
+      <legend>O que está tocando</legend>
+      <div class="pg-chips">
+        <label><input type="radio" name="cenario" value="chamada" checked /> Chamada</label>
+        <label><input type="radio" name="cenario" value="filme" /> Filme ou série</label>
+        <label><input type="radio" name="cenario" value="jogo" /> Jogo</label>
+        <label><input type="radio" name="cenario" value="aula" /> Aula ou podcast</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Janela flutuante</legend>
+      <div class="pg-linha">
+        <label for="pg-tamanho">Tamanho</label>
+        <select id="pg-tamanho">
+          <option value="240x120">240 × 120 (mínima)</option>
+          <option value="360x200">360 × 200</option>
+          <option value="480x270" selected>480 × 270</option>
+          <option value="800x450">800 × 450</option>
+          <option value="320x560">320 × 560 (coluna)</option>
+        </select>
+      </div>
+      <button type="button" class="pg-btn pg-btn--forte" id="pg-abrir">Abrir janela flutuante</button>
+      <p class="pg-nota" id="pg-sem-pip" hidden>Este navegador não tem janela flutuante de documento (só o Chrome e o Edge têm). A legenda fica no painel arrastável sobre o vídeo.</p>
+      <p class="pg-nota">Painel na página:</p>
+      <div class="pg-chips pg-chips--mini">
+        <button type="button" class="pg-btn" data-painel="240x120">240×120</button>
+        <button type="button" class="pg-btn" data-painel="360x200">360×200</button>
+        <button type="button" class="pg-btn" data-painel="480x270">480×270</button>
+        <button type="button" class="pg-btn" data-painel="320x520">Coluna</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Mostrar o estado</legend>
+      <div class="pg-chips pg-chips--mini">
+        <button type="button" class="pg-btn" data-forcar="parada">Parada</button>
+        <button type="button" class="pg-btn" data-forcar="permissao">Pedindo permissão</button>
+        <button type="button" class="pg-btn" data-forcar="ouvindo">Ouvindo, sem fala</button>
+        <button type="button" class="pg-btn" data-forcar="aoVivo">Ao vivo</button>
+        <button type="button" class="pg-btn" data-forcar="pausada">Pausada</button>
+        <button type="button" class="pg-btn" data-forcar="erroPermissao">Permissão negada</button>
+        <button type="button" class="pg-btn" data-forcar="erroSemAudio">Aba sem som</button>
+        <button type="button" class="pg-btn" data-forcar="semConexao">Sem conexão</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Simular ao começar</legend>
+      <label class="pg-caixa"><input type="checkbox" id="sim-negar" /> Recusar a permissão</label>
+      <label class="pg-caixa"><input type="checkbox" id="sim-semaudio" /> Aba sem áudio</label>
+      <label class="pg-caixa"><input type="checkbox" id="sim-offline" /> Sem internet</label>
+      <label class="pg-caixa"><input type="checkbox" id="sim-movimento" /> Sem animação</label>
+    </fieldset>
+
+    <p class="pg-nota">Tudo é simulado: nenhum som é capturado e nada sai para a rede. Atalhos (com o foco na legenda ou na janela): Espaço pausa, ← revê a última frase, S salva a frase, T troca original/tradução, + e − mudam a letra, Esc fecha.</p>
+  </aside>
+</main>

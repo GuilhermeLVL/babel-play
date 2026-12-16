@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Legenda flutuante: três protótipos | Frasy</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --canvas: #e6e2d6; --surface: #f5f2ea; --ink: #26241f; --ink-muted: #5e5a50;
+    --accent: #f04e23; --accent-ink: #b0330f; --border: #c6bfac;
+    --letra: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --corpo: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 15px/1.55 var(--corpo); -webkit-font-smoothing: antialiased; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
+  h1 { margin: 0 0 6px; font: 800 34px/1.1 var(--letra); letter-spacing: -0.015em; }
+  h2 { margin: 0; font: 800 24px/1.15 var(--letra); }
+  h3 { margin: 18px 0 6px; font: 700 16px var(--letra); }
+  p { max-width: 74ch; }
+  .lead { color: var(--ink-muted); font-size: 17px; margin-top: 0; }
+  a { color: var(--accent-ink); font-weight: 600; }
+  .conceito { margin-top: 36px; padding-top: 22px; border-top: 2px solid var(--ink); }
+  .cab { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .letra { font: 900 44px/1 var(--letra); color: var(--accent-ink); }
+  .abrir { display: inline-block; padding: 8px 14px; border-radius: 10px; background: var(--accent-ink); color: #fff; text-decoration: none; font: 700 14px var(--letra); }
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; }
+  .duas ul { margin: 0; padding-left: 18px; }
+  .fotos { display: flex; gap: 14px; align-items: flex-start; overflow-x: auto; padding: 12px 2px 8px; }
+  figure { margin: 0; flex: none; }
+  figure img { display: block; border-radius: 8px; box-shadow: 0 0 0 1px rgba(0,0,0,.25), 0 10px 24px -12px rgba(0,0,0,.45); }
+  figcaption { margin-top: 5px; color: var(--ink-muted); font-size: 12.5px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; background: var(--surface); border-radius: 12px; overflow: hidden; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; font-size: 14px; }
+  th { font: 700 14px var(--letra); }
+  tbody tr:last-child td { border-bottom: 0; }
+  .nota { padding: 14px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+  .nota li { margin-bottom: 4px; }
+  code { font-size: 13px; }
+  @media (max-width: 760px) { .duas { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Legenda flutuante: três protótipos</h1>
+  <p class="lead">A janela flutuante de hoje abre sem estilo, corta o botão de começar e mostra uma faixa escura com o resto branco. Estes três protótipos refazem a experiência do zero, cada um com uma ideia diferente, e todos abrem numa janela Picture-in-Picture de verdade no Chrome (no Safari e no Firefox viram um painel arrastável).</p>
+  <p>Em cada protótipo: escolha o que está tocando (chamada, filme, jogo, aula), clique em <b>Começar a ouvir</b> e depois em <b>Abrir janela flutuante</b>. Os botões de "Mostrar o estado" mostram parada, permissão, silêncio, pausa, erros e sem internet. Tudo é simulado: nada é capturado e nada sai para a rede.</p>
+
+  <section class="conceito" id="a">
+    <div class="cab"><span class="letra">A</span><h2>Faixa de cinema</h2><a class="abrir" href="legenda-pip-a.html">Abrir o protótipo A</a></div>
+    <p>Só a frase de agora, grande e centrada, com a tradução embaixo. O estado (ao vivo, ouvindo, pausada, sem internet) fica sempre num selinho; os controles aparecem quando o mouse passa ou o foco entra. Quatro jeitos de ler seguem o que está tocando: <b>cinema</b> (duas falas, travessão na troca, some no silêncio longo), <b>conversa</b> (nome de quem fala), <b>jogo</b> (tradução primeiro, some sozinha em 3 s) e <b>aula</b> (rola tudo). Frase longa rola para cima como legenda de TV. ← abre "Revendo", com anterior e seguinte.</p>
+    <div class="duas">
+      <div><h3>Melhor para</h3><ul><li>Filme e série: não tampa a cena, ritmo de legenda de verdade.</li><li>Jogo: um olhar rápido, quase nada na tela.</li></ul></div>
+      <div><h3>Fraco em</h3><ul><li>Chamada rápida: o histórico é curto; rever é uma frase por vez.</li><li>Controles escondidos: quem não passa o mouse demora a achar (o selinho de estado ajuda).</li></ul></div>
+    </div>
+    <div class="fotos">
+      <figure><img src="legenda-pip-shots/a-escuro-240x120-aoVivo.png" width="240" height="120" alt="A em 240 por 120, ao vivo" /><figcaption>240×120, chamada</figcaption></figure>
+      <figure><img src="legenda-pip-shots/a-escuro-240x120-parada.png" width="240" height="120" alt="A em 240 por 120, parada, com o botão Começar a ouvir" /><figcaption>240×120, parada</figcaption></figure>
+      <figure><img src="legenda-pip-shots/a-escuro-360x200-aoVivo.png" width="360" height="200" alt="A em 360 por 200" /><figcaption>360×200</figcaption></figure>
+      <figure><img src="legenda-pip-shots/a-escuro-480x270-aoVivo-filme.png" width="480" height="270" alt="A no modo cinema, frase longa" /><figcaption>480×270, filme (frase longa)</figcaption></figure>
+      <figure><img src="legenda-pip-shots/a-escuro-800x450-aoVivo.png" width="800" height="450" alt="A em 800 por 450" /><figcaption>800×450</figcaption></figure>
+    </div>
+    <div class="fotos">
+      <figure><img src="legenda-pip-shots/a-escuro-240x120-aoVivo-jogo.png" width="240" height="120" alt="A no modo jogo" /><figcaption>jogo</figcaption></figure>
+      <figure><img src="legenda-pip-shots/a-escuro-480x270-aoVivo-aula.png" width="480" height="270" alt="A no modo aula" /><figcaption>aula</figcaption></figure>
+      <figure><img src="legenda-pip-shots/a-escuro-480x270-rever.png" width="480" height="270" alt="A revendo a frase anterior" /><figcaption>rever (←)</figcaption></figure>
+      <figure><img src="legenda-pip-shots/a-escuro-480x270-palavra.png" width="480" height="270" alt="A com o cartão da palavra aberto" /><figcaption>palavra tocada</figcaption></figure>
+      <figure><img src="legenda-pip-shots/a-escuro-480x270-pausada.png" width="480" height="270" alt="A pausada" /><figcaption>pausada</figcaption></figure>
+      <figure><img src="legenda-pip-shots/a-escuro-360x200-erroSemAudio.png" width="360" height="200" alt="A com erro: aba sem som" /><figcaption>aba sem som</figcaption></figure>
+      <figure><img src="legenda-pip-shots/a-claro-480x270-aoVivo.png" width="480" height="270" alt="A no tema claro" /><figcaption>tema claro</figcaption></figure>
+      <figure><img src="legenda-pip-shots/a-painel-360x200.png" width="360" alt="A no painel arrastável" /><figcaption>painel (sem a API)</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="conceito" id="b">
+    <div class="cab"><span class="letra">B</span><h2>Conversa</h2><a class="abrir" href="legenda-pip-b.html">Abrir o protótipo B</a></div>
+    <p>A legenda vira uma transcrição que se lê como chat: cor e inicial por pessoa, "agora", "há 9 s", três pontinhos enquanto alguém fala. Dá para subir e reler sem perder nada ("3 novas" leva de volta), voltar 10 segundos (← realça o trecho), salvar frase por frase e alternar EN, PT ou EN+PT no topo. Quando a pergunta é para você numa chamada, a fala ganha a marca "para você" e aparecem três ideias curtas de resposta em inglês, com a tradução, para copiar e falar ou colar. Na janela baixa vira "mini conversa": só as últimas falas, controles por cima ao passar o mouse.</p>
+    <div class="duas">
+      <div><h3>Melhor para</h3><ul><li>Chamada: várias pessoas, falas rápidas, e a hora de responder.</li><li>Aula e podcast: rever o que passou sem pausar.</li></ul></div>
+      <div><h3>Fraco em</h3><ul><li>Filme: muito texto na tela, puxa o olho para fora da cena.</li><li>Janela muito pequena: cabe pouco; o forte dele é o histórico.</li></ul></div>
+    </div>
+    <div class="fotos">
+      <figure><img src="legenda-pip-shots/b-escuro-240x120-aoVivo.png" width="240" height="120" alt="B em 240 por 120" /><figcaption>240×120</figcaption></figure>
+      <figure><img src="legenda-pip-shots/b-escuro-240x120-parada.png" width="240" height="120" alt="B parada" /><figcaption>240×120, parada</figcaption></figure>
+      <figure><img src="legenda-pip-shots/b-escuro-360x200-aoVivo.png" width="360" height="200" alt="B em 360 por 200" /><figcaption>360×200</figcaption></figure>
+      <figure><img src="legenda-pip-shots/b-claro-480x270-aoVivo.png" width="480" height="270" alt="B em 480 por 270, tema claro" /><figcaption>480×270, claro (o padrão do B)</figcaption></figure>
+      <figure><img src="legenda-pip-shots/b-escuro-800x450-aoVivo.png" width="800" height="450" alt="B em 800 por 450" /><figcaption>800×450</figcaption></figure>
+    </div>
+    <div class="fotos">
+      <figure><img src="legenda-pip-shots/b-extra-ideias.png" width="480" height="270" alt="B com ideias de resposta" /><figcaption>pergunta para você: ideias de resposta</figcaption></figure>
+      <figure><img src="legenda-pip-shots/b-escuro-320x560-aoVivo.png" width="320" height="560" alt="B em coluna" /><figcaption>320×560</figcaption></figure>
+      <figure><img src="legenda-pip-shots/b-escuro-480x270-aoVivo-aula.png" width="480" height="270" alt="B numa aula" /><figcaption>aula</figcaption></figure>
+      <figure><img src="legenda-pip-shots/b-escuro-480x270-rever.png" width="480" height="270" alt="B voltando 10 segundos" /><figcaption>voltar 10 s (←)</figcaption></figure>
+      <figure><img src="legenda-pip-shots/b-escuro-480x270-semConexao.png" width="480" height="270" alt="B sem internet" /><figcaption>sem internet</figcaption></figure>
+      <figure><img src="legenda-pip-shots/b-extra-mini.png" width="300" height="150" alt="B na mini conversa com os controles por cima" /><figcaption>mini conversa (mouse em cima)</figcaption></figure>
+      <figure><img src="legenda-pip-shots/b-painel-360x200.png" width="360" alt="B no painel arrastável" /><figcaption>painel (sem a API)</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="conceito" id="c">
+    <div class="cab"><span class="letra">C</span><h2>Cartão que se adapta</h2><a class="abrir" href="legenda-pip-c.html">Abrir o protótipo C</a></div>
+    <p>Um cartão só, que troca de forma pelo tamanho da janela, só com CSS (container queries): <b>tira</b> (disco, frase e dois botões numa linha), <b>quadrado</b> (a frase grande e o trilho embaixo), <b>coluna</b> (o trilho vira a lista "Antes" e aparecem as palavras novas) e <b>grande</b> (palavras da conversa ao lado). O cartão fica parado na última frase completa, com tradução e palavras tocáveis; o que está sendo dito corre numa linha pequena embaixo, então nada pula enquanto você lê. O disco é o play/pausa e mostra o nível do som. O trilho, um pedaço por frase na cor de quem fala, deixa voltar no tempo com um toque.</p>
+    <div class="duas">
+      <div><h3>Melhor para</h3><ul><li>Quem muda a janela de tamanho conforme o momento: um desenho para tudo.</li><li>Aprender: frase estável para ler, palavras da sessão juntas para salvar.</li></ul></div>
+      <div><h3>Fraco em</h3><ul><li>Filme: o cartão tem moldura, menos "cinema" que o A.</li><li>Na tira, a frase em andamento aparece direto (não cabe a linha do agora).</li></ul></div>
+    </div>
+    <div class="fotos">
+      <figure><img src="legenda-pip-shots/c-escuro-240x120-aoVivo.png" width="240" height="120" alt="C na forma tira" /><figcaption>240×120, tira</figcaption></figure>
+      <figure><img src="legenda-pip-shots/c-escuro-240x120-parada.png" width="240" height="120" alt="C parada" /><figcaption>240×120, parada</figcaption></figure>
+      <figure><img src="legenda-pip-shots/c-escuro-360x200-aoVivo.png" width="360" height="200" alt="C quadrado baixo" /><figcaption>360×200</figcaption></figure>
+      <figure><img src="legenda-pip-shots/c-escuro-480x270-aoVivo.png" width="480" height="270" alt="C quadrado" /><figcaption>480×270, quadrado</figcaption></figure>
+      <figure><img src="legenda-pip-shots/c-escuro-800x450-aoVivo.png" width="800" height="450" alt="C grande" /><figcaption>800×450, grande</figcaption></figure>
+    </div>
+    <div class="fotos">
+      <figure><img src="legenda-pip-shots/c-extra-coluna.png" width="320" height="560" alt="C em coluna, tema claro" /><figcaption>320×560, coluna</figcaption></figure>
+      <figure><img src="legenda-pip-shots/c-extra-voltar.png" width="480" height="270" alt="C revendo uma frase pelo trilho" /><figcaption>voltando pelo trilho</figcaption></figure>
+      <figure><img src="legenda-pip-shots/c-escuro-480x270-aoVivo-filme.png" width="480" height="270" alt="C num filme" /><figcaption>filme</figcaption></figure>
+      <figure><img src="legenda-pip-shots/c-escuro-240x120-aoVivo-jogo.png" width="240" height="120" alt="C num jogo" /><figcaption>jogo</figcaption></figure>
+      <figure><img src="legenda-pip-shots/c-escuro-480x270-semConexao.png" width="480" height="270" alt="C sem internet" /><figcaption>sem internet</figcaption></figure>
+      <figure><img src="legenda-pip-shots/c-escuro-480x270-palavra.png" width="480" height="270" alt="C com o cartão da palavra" /><figcaption>palavra tocada</figcaption></figure>
+      <figure><img src="legenda-pip-shots/c-painel-360x200.png" width="360" alt="C no painel arrastável" /><figcaption>painel (sem a API)</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="conceito" id="comparar">
+    <h2>Lado a lado</h2>
+    <table>
+      <thead><tr><th></th><th>A. Faixa</th><th>B. Conversa</th><th>C. Cartão</th></tr></thead>
+      <tbody>
+        <tr><th>Chamada</th><td>Boa no modo conversa (3 falas com nome); não ajuda a responder.</td><td>A melhor: quem disse o quê, "para você" e ideias de resposta.</td><td>Boa: frase estável e trilho; sem ideias de resposta.</td></tr>
+        <tr><th>Filme ou série</th><td>A melhor: centrada, travessão, some no silêncio.</td><td>Fraca: texto demais para a cena.</td><td>Boa em janela larga; a moldura pesa um pouco.</td></tr>
+        <tr><th>Jogo</th><td>A melhor: tradução primeiro, some sozinha.</td><td>Mini conversa funciona, mas é mais densa.</td><td>Boa: a tira cabe num canto, com o disco à mão.</td></tr>
+        <tr><th>Aula ou podcast</th><td>Rola tudo no modo aula.</td><td>A melhor para reler e salvar frase por frase.</td><td>Boa: coluna com "Antes" e palavras novas.</td></tr>
+        <tr><th>Aprender</th><td>Palavra tocável e rever uma frase por vez.</td><td>Salvar por frase, voltar 10 s.</td><td>Palavras da sessão juntas, frase que não pula.</td></tr>
+        <tr><th>Risco</th><td>Controles escondidos.</td><td>Ocupa atenção; histórico só da sessão (retenção zero).</td><td>Quatro formas para manter e testar.</td></tr>
+      </tbody>
+    </table>
+    <h3>Sugestão</h3>
+    <p>Usar o <b>C</b> como base (é o único que se resolve sozinho em qualquer tamanho), com o <b>modo cinema do A</b> quando o que toca é filme ou série e as <b>ideias de resposta do B</b> quando a fala é para a pessoa numa chamada. Antes de decidir, vale ver os três com alguém do público (incluindo um adolescente) numa chamada e num episódio de verdade.</p>
+  </section>
+
+  <section class="conceito" id="tecnica">
+    <h2>O que os protótipos provaram sobre a janela flutuante</h2>
+    <ul class="nota">
+      <li><b>Todo o CSS vai junto.</b> A janela nova não tem folha nenhuma. Os protótipos copiam um <code>&lt;style&gt;</code> inteiro (com Archivo e Inter em <code>data:</code> URL) para a janela antes de mover a legenda; nada depende de <code>&lt;link&gt;</code> nem de CSS carregado depois (o "sem estilo, fonte Times" de hoje vem disso).</li>
+      <li><b>O layout é da janela, não da página.</b> A raiz da legenda tem <code>container-type: size</code> e ocupa 100% da janela; tudo se adapta por container query, então funciona igual na PiP, no painel e no celular.</li>
+      <li><b>Nada sai da área.</b> Em cada estado, a ação principal (Começar a ouvir, Tentar de novo, Continuar) fica dentro da janela; na janela baixa o cartaz vira uma linha só.</li>
+      <li><b>Fundo translúcido só no painel.</b> A janela flutuante do sistema é opaca; lá a opção aparece desligada e explicada.</li>
+      <li><b>Pegadinhas achadas:</b> elementos criados na página e movidos para a PiP continuam com o <code>Element</code> da página (testes com <code>instanceof</code> da janela falham); <code>--window-size</code> no Chromium também muda o tamanho inicial da PiP; o Chrome pode limitar o tamanho máximo (800×450 às vezes abre 783×439, conforme a tela).</li>
+      <li><b>Como foi verificado:</b> <code>node docs/prototipos/legenda-pip-src/verificar.mjs</code> abre cada protótipo no Chromium com tela, numa PiP real, em 240×120, 360×200, 480×270, 800×450 e 320×560, passa pelos 8 estados nos temas escuro e claro, confere que nenhum controle sai da janela, que a fonte é Archivo/Inter, roda o axe (contraste AA, nomes de botões, ARIA), testa os atalhos, a palavra, o menu, a letra em 150% e o painel sem a API (tamanhos, arrastar, movimento reduzido).</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

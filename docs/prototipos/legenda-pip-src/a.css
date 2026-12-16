@@ -1,0 +1,444 @@
+/* PROTÓTIPO A: FAIXA DE CINEMA. A letra é a protagonista; o resto se esconde. */
+
+/* ---------- Barra: o estado fica sempre à vista; os controles aparecem com mouse ou foco ---------- */
+.a-barra {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 18;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 5px 0 6px;
+  pointer-events: none;
+}
+.a-barra > * {
+  pointer-events: auto;
+}
+.a-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  margin-top: 4px;
+  padding: 0 9px 0 8px;
+  border-radius: 99px;
+  background: var(--fx-sup);
+  color: var(--fx-tinta-2);
+  font: 600 11.5px/1 var(--fx-corpo);
+  white-space: nowrap;
+}
+.a-estado[data-tom='vivo'] {
+  color: var(--fx-tinta);
+}
+.a-estado[data-tom='aviso'] {
+  color: var(--fx-nova);
+}
+.a-estado[data-tom='calmo'] .fx-pulso {
+  background: var(--fx-tinta-3);
+}
+.a-semrede svg {
+  width: 14px;
+  height: 14px;
+}
+.a-ctrl {
+  display: flex;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 12px;
+  background: var(--fx-sup);
+  box-shadow: var(--fx-sombra);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.18s, transform 0.18s var(--fx-curva);
+}
+.fx-raiz:hover .a-ctrl,
+.fx-raiz:focus-within .a-ctrl,
+.fx-raiz[data-estado='pausada'] .a-ctrl {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: none) {
+  .a-ctrl {
+    opacity: 1;
+    transform: none;
+  }
+}
+.a-idioma {
+  gap: 4px;
+  padding: 0 7px;
+  font-size: 11.5px;
+}
+.a-idioma svg {
+  width: 15px;
+  height: 15px;
+}
+@container fx (max-width: 340px) {
+  .a-opcional {
+    display: none !important;
+  }
+}
+
+/* ---------- Palco da legenda ---------- */
+.a-palco {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 30px 14px 10px;
+  overflow: hidden;
+  /* A frase longa rola para cima: o começo esmaece sob a barra, o fim fica sempre à vista. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 30px);
+}
+.a-falas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  transition: opacity 0.6s;
+}
+.a-fala {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 46ch;
+  margin-inline: auto;
+  text-align: center;
+}
+.a-orig {
+  margin: 0;
+  color: var(--fx-tinta);
+  font: 650 calc(clamp(15px, 4.1cqw + 2cqh, 32px) * var(--escala)) / 1.22 var(--fx-letra);
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.a-trad {
+  margin: 0.15em 0 0;
+  color: var(--fx-tinta-2);
+  font: 400 calc(clamp(13px, 3.1cqw + 1.4cqh, 23px) * var(--escala)) / 1.3 var(--fx-corpo);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.a-trad[data-vazia='1'] {
+  color: var(--fx-tinta-3);
+  font-size: calc(12px * var(--escala));
+}
+.a-trad:empty {
+  display: none;
+}
+.a-fala[data-final='0'] .a-orig {
+  color: color-mix(in srgb, var(--fx-tinta) 88%, var(--fx-fundo));
+}
+.a-cursor {
+  display: inline-block;
+  width: 0.42em;
+  height: 0.85em;
+  margin-left: 0.12em;
+  border-radius: 2px;
+  background: var(--fx-acento);
+  vertical-align: -0.08em;
+  animation: a-pisca 1s steps(2, jump-none) infinite;
+}
+.a-conserto {
+  background: linear-gradient(var(--fx-acento), var(--fx-acento)) 0 100% / 100% 2px no-repeat;
+  animation: a-sublinha 0.5s var(--fx-curva);
+}
+@keyframes a-pisca {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes a-sublinha {
+  from {
+    background-size: 0 2px;
+  }
+}
+
+/* Cinema: a fala anterior fica menor e apagada; o travessão marca troca de quem fala. */
+.a-quem {
+  display: none;
+}
+.fx-raiz[data-modo='cinema'] .a-fala[data-troca='1'] .a-orig::before {
+  content: '– ';
+  color: var(--fx-tinta-3);
+}
+.fx-raiz[data-modo='cinema'] .a-fala[data-antiga='1'] .a-orig,
+.fx-raiz[data-modo='conversa'] .a-fala[data-antiga='1'] .a-orig {
+  color: var(--fx-tinta-2);
+  font-size: calc(clamp(13px, 2.8cqw + 1.3cqh, 21px) * var(--escala));
+}
+.fx-raiz[data-modo='cinema'] .a-fala[data-antiga='1'] .a-trad,
+.fx-raiz[data-modo='conversa'] .a-fala[data-antiga='1'] .a-trad {
+  color: var(--fx-tinta-3);
+  font-size: calc(clamp(12px, 2.4cqw + 1cqh, 18px) * var(--escala));
+}
+.fx-raiz[data-silencio][data-modo='cinema'] .a-falas {
+  opacity: 0.35;
+}
+
+/* Cinema: a fala anterior mostra só as 2 últimas linhas (a frase inteira está em Rever, tecla ←);
+   com "as duas", fica só a tradução dela, que é o que chegou atrasado. */
+.fx-raiz[data-modo='cinema'] .a-fala[data-antiga='1'] {
+  max-height: 2.7em;
+  overflow: hidden;
+  justify-content: flex-end;
+  font-size: calc(clamp(13px, 2.4cqw + 1cqh, 18px) * var(--escala));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 0.9em);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 0.9em);
+}
+.fx-raiz[data-modo='cinema'][data-mostrar='ambas'] .a-fala[data-antiga='1']:has(.a-trad[data-vazia='0']) .a-orig {
+  display: none;
+}
+
+/* Janela baixinha: só as duas últimas falas e sem nomes (o travessão marca a troca). */
+@container fx (max-height: 170px) {
+  .fx-raiz:not([data-modo='aula']) .a-fala:not(:nth-last-child(-n + 2)) {
+    display: none;
+  }
+  .fx-raiz .a-quem {
+    display: none !important;
+  }
+  .fx-raiz .a-fala[data-troca='1'] .a-orig::before {
+    content: '– ';
+    color: var(--fx-tinta-3);
+  }
+  .a-palco {
+    padding-top: 22px;
+  }
+  .fx-raiz:not([data-modo='aula']) .a-fala[data-antiga='1'] {
+    max-height: 2.7em;
+    overflow: hidden;
+    justify-content: flex-end;
+    font-size: calc(12px * var(--escala));
+  }
+  .fx-raiz:not([data-modo='aula']) .a-fala[data-antiga='1'] :is(.a-orig, .a-trad) {
+    font-size: inherit !important;
+  }
+  .fx-raiz[data-mostrar='ambas']:not([data-modo='aula']) .a-fala[data-antiga='1']:has(.a-trad[data-vazia='0']) .a-orig {
+    display: none;
+  }
+}
+
+/* Conversa e aula: nome de quem fala, texto à esquerda. */
+.fx-raiz[data-modo='conversa'] .a-fala,
+.fx-raiz[data-modo='aula'] .a-fala {
+  max-width: none;
+  text-align: left;
+}
+.fx-raiz[data-modo='conversa'] .a-quem,
+.fx-raiz[data-modo='aula'] .a-quem {
+  display: block;
+  margin-bottom: 1px;
+  color: var(--fx-acento-tinta);
+  font: 700 calc(11.5px * var(--escala)) / 1.2 var(--fx-letra);
+}
+.fx-raiz[data-modo='conversa'] .a-fala[data-troca='0'] .a-quem,
+.fx-raiz[data-modo='aula'] .a-fala[data-troca='0'] .a-quem {
+  display: none;
+}
+.fx-raiz[data-modo='conversa'] .a-fala:first-child .a-quem,
+.fx-raiz[data-modo='aula'] .a-fala:first-child .a-quem {
+  display: block;
+}
+.fx-raiz[data-modo='conversa'] .a-orig,
+.fx-raiz[data-modo='aula'] .a-orig {
+  text-wrap: pretty;
+}
+.fx-raiz[data-modo='conversa'] .a-trad,
+.fx-raiz[data-modo='aula'] .a-trad {
+  text-wrap: pretty;
+}
+
+/* Aula: tudo rola; o fim segue a fala, a menos que a pessoa suba para reler. */
+.fx-raiz[data-modo='aula'] .a-palco {
+  display: block;
+  overflow-y: auto;
+  padding-right: 10px;
+  scrollbar-width: thin;
+}
+.fx-raiz[data-modo='aula'] .a-falas {
+  min-height: 100%;
+  justify-content: flex-end;
+  gap: 0.7em;
+}
+.fx-raiz[data-modo='aula'] .a-orig {
+  font-size: calc(clamp(14px, 2.6cqw + 1.4cqh, 24px) * var(--escala));
+  font-weight: 600;
+}
+.fx-raiz[data-modo='aula'] .a-trad {
+  font-size: calc(clamp(13px, 2.2cqw + 1.2cqh, 20px) * var(--escala));
+}
+
+/* Jogo: uma fala, tradução primeiro e grande, original pequeno; some sozinha no silêncio. */
+.fx-raiz[data-modo='jogo'] .a-trad {
+  order: -1;
+  margin: 0 0 0.1em;
+  color: var(--fx-tinta);
+  font: 650 calc(clamp(15px, 4.1cqw + 2cqh, 30px) * var(--escala)) / 1.2 var(--fx-letra);
+}
+.fx-raiz[data-modo='jogo'] .a-trad[data-vazia='1'] {
+  display: none;
+}
+.fx-raiz[data-modo='jogo'] .a-orig {
+  color: var(--fx-tinta-2);
+  font: 500 calc(clamp(12px, 2.4cqw + 1.2cqh, 19px) * var(--escala)) / 1.25 var(--fx-corpo);
+}
+.fx-raiz[data-modo='jogo'] .a-fala:has(.a-trad[data-vazia='1']) .a-orig {
+  color: var(--fx-tinta);
+  font: 650 calc(clamp(15px, 4.1cqw + 2cqh, 30px) * var(--escala)) / 1.2 var(--fx-letra);
+}
+.fx-raiz[data-silencio][data-modo='jogo'] .a-falas {
+  opacity: 0;
+}
+
+/* Original / tradução / as duas. */
+.fx-raiz[data-mostrar='original'] .a-trad {
+  display: none;
+}
+.fx-raiz[data-mostrar='traducao'] .a-fala:has(.a-trad[data-vazia='0']) .a-orig {
+  display: none;
+}
+.fx-raiz[data-mostrar='traducao'] .a-orig {
+  color: var(--fx-tinta-3);
+  font-size: calc(13px * var(--escala));
+  font-weight: 500;
+}
+.fx-raiz[data-mostrar='traducao'] .a-trad {
+  color: var(--fx-tinta);
+  font: 650 calc(clamp(15px, 4.1cqw + 2cqh, 30px) * var(--escala)) / 1.22 var(--fx-letra);
+}
+
+/* ---------- Ouvindo, sem fala ---------- */
+.a-vazio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: auto;
+  max-width: 34ch;
+  color: var(--fx-tinta-2);
+  font-size: calc(13px * var(--escala));
+  text-align: left;
+}
+.a-ondas {
+  display: inline-flex;
+  color: var(--fx-acento-tinta);
+}
+
+/* ---------- Pausada ---------- */
+.a-pausa {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 34px 8px 8px;
+  background: color-mix(in srgb, var(--fx-fundo) 62%, transparent);
+}
+.a-pausa-dica {
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--fx-sup);
+  color: var(--fx-tinta);
+  font: 600 12.5px var(--fx-corpo);
+}
+@container fx (max-height: 150px) {
+  .a-pausa {
+    flex-direction: row;
+    gap: 10px;
+  }
+}
+
+/* ---------- Rever ---------- */
+.a-revisao {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px 8px;
+  overflow-y: auto;
+  background: var(--fx-fundo);
+}
+.fx-raiz[data-revendo] .a-barra {
+  display: none;
+}
+.a-rev-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.a-rev-rot {
+  color: var(--fx-acento-tinta);
+  font: 700 calc(12px * var(--escala)) / 1.2 var(--fx-letra);
+}
+.a-rev-nav {
+  display: inline-flex;
+  gap: 2px;
+}
+.a-rev-texto {
+  flex: 1 0 auto;
+}
+.a-rev-texto .a-orig {
+  font-size: calc(clamp(14px, 2.6cqw + 1.6cqh, 26px) * var(--escala));
+  text-wrap: pretty;
+}
+.a-rev-texto .a-trad {
+  font-size: calc(clamp(13px, 2.2cqw + 1.3cqh, 20px) * var(--escala));
+  text-wrap: pretty;
+}
+.fx-raiz[data-mostrar='original'] .a-rev-texto .a-trad {
+  display: block;
+}
+.a-rev-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.a-rev-vivo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  overflow: hidden;
+  color: var(--fx-tinta-3);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@container fx (max-height: 170px) {
+  .a-rev-vivo {
+    display: none;
+  }
+}
+
+/* ---------- Ir para o agora (aula) ---------- */
+.a-fim {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 14;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--fx-acento);
+  color: var(--fx-sobre-acento);
+  font: 700 12.5px var(--fx-corpo);
+  box-shadow: var(--fx-sombra);
+}
+
+/* Cartaz com o tom do cinema: título grande, botão laranja. */
+.fx-raiz[data-conceito='a'] .fx-cartaz {
+  background: var(--fx-fundo);
+}

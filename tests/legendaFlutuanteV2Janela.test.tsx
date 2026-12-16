@@ -58,7 +58,7 @@ describe('legenda_flutuante_v2 desligada: a janela de hoje', () => {
   it('a Document PiP é pedida no tamanho do formato, como hoje', () => {
     const { result } = renderHook(() => useJanelaFlutuante(base))
     act(() => result.current.abrir())
-    expect(requestWindow).toHaveBeenCalledWith({ width: 600, height: 170 })
+    expect(requestWindow).toHaveBeenCalledWith({ width: 600, height: 170, preferInitialWindowPlacement: true })
   })
 
   it('na tela estreita o caminho segue o do navegador (sem botão novo nem painel novo)', () => {
@@ -82,14 +82,14 @@ describe('legenda_flutuante_v2 ligada', () => {
   it('a Document PiP abre no tamanho da v2 (M, 480×270) e mostra a lista', () => {
     const { result } = renderHook(() => useJanelaFlutuante({ ...base, v2: true }))
     act(() => result.current.abrir())
-    expect(requestWindow).toHaveBeenCalledWith({ width: 480, height: 270 })
+    expect(requestWindow).toHaveBeenCalledWith({ width: 480, height: 270, preferInitialWindowPlacement: true })
   })
 
   it('o último tamanho que a pessoa deixou vale na próxima abertura', () => {
     localStorage.setItem('babel.legendasFlutuantes.tamanhos', JSON.stringify({ estudo: { largura: 640, altura: 360 } }))
     const { result } = renderHook(() => useJanelaFlutuante({ ...base, v2: true }))
     act(() => result.current.abrir())
-    expect(requestWindow).toHaveBeenCalledWith({ width: 640, height: 360 })
+    expect(requestWindow).toHaveBeenCalledWith({ width: 640, height: 360, preferInitialWindowPlacement: true })
   })
 
   it.each([

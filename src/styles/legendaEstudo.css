@@ -76,8 +76,16 @@
   font: 600 12px var(--font-body);
   color: var(--ink-muted);
   white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.le-estado-txt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .le-estado::before {
+  flex: none;
   content: '';
   width: 8px;
   height: 8px;

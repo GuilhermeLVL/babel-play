@@ -449,10 +449,11 @@ export function useJanelaFlutuante(o: Opcoes) {
     }
   }, []);
 
+  const tituloDaJanela = `${t('Legendas flutuantes')} · Frasy`;
   const elemento: ReactNode = o.ativo ? (
     <>
       {caminho === 'documento' && v2 && (
-        <DocumentPiP janela={janela} aoFechar={fechar} backgroundColor="var(--canvas)">
+        <DocumentPiP janela={janela} aoFechar={fechar} backgroundColor="var(--canvas)" titulo={tituloDaJanela}>
           <ComAvatarNoPip janela={janela}>
             <Suspense fallback={null}>
               <LegendaEstudo
@@ -472,7 +473,7 @@ export function useJanelaFlutuante(o: Opcoes) {
         </DocumentPiP>
       )}
       {caminho === 'documento' && !v2 && (
-        <DocumentPiP janela={janela} aoFechar={fechar} backgroundColor="#141210">
+        <DocumentPiP janela={janela} aoFechar={fechar} backgroundColor="#141210" titulo={tituloDaJanela}>
           <ComAvatarNoPip janela={janela}>
             <LegendasFlutuantes
               naJanela

@@ -51,14 +51,14 @@ describe('useJanelaFlutuante', () => {
     })
     act(() => result.current.abrir())
     expect(estadoNoPedido, 'ainda nenhum estado mudou quando a janela foi pedida').toBeNull()
-    expect(requestWindow).toHaveBeenCalledWith({ width: 600, height: 170 })
+    expect(requestWindow).toHaveBeenCalledWith({ width: 600, height: 170, preferInitialWindowPlacement: true })
     expect(result.current.ativo).toBe('documento')
   })
 
   it('sem fala nenhuma a janela abre BAIXA (só o "ouvindo"), na largura do formato', () => {
     const { result } = renderHook(() => useJanelaFlutuante({ ...opcoes, falas: [] }))
     act(() => result.current.abrir())
-    expect(requestWindow).toHaveBeenCalledWith({ width: 600, height: 96 })
+    expect(requestWindow).toHaveBeenCalledWith({ width: 600, height: 96, preferInitialWindowPlacement: true })
   })
 
   it('abriu e fechou antes de o navegador responder: a janela que chega é fechada, e nada fica aberto', async () => {

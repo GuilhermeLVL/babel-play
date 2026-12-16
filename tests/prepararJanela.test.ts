@@ -11,7 +11,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { absolutizarUrls, prepararJanela } from '../src/lib/legendas/janelaDoNavegador'
+import { absolutizarUrls, comReserva, estiloDoConteiner, prepararJanela } from '../src/lib/legendas/janelaDoNavegador'
 
 /** Uma janela "PiP" de mentira: um documento à parte, como o `about:blank` da Document PiP. */
 function janelaFalsa(): Window {
@@ -36,6 +36,9 @@ const esperar = () => new Promise((r) => setTimeout(r, 0))
 
 afterEach(() => {
   document.head.innerHTML = ''
+  document.body.innerHTML = ''
+  document.documentElement.removeAttribute('lang')
+  document.documentElement.removeAttribute('dir')
 })
 
 describe('prepararJanela: o CSS vai como texto, sem a janela baixar nada', () => {
@@ -128,5 +131,87 @@ describe('prepararJanela: o CSS vai como texto, sem a janela baixar nada', () =>
     expect(win.document.head.querySelector('link')).toBeNull()
     expect(textoDosEstilos(win.document).replace(/\s+/g, ' ')).toMatch(/order: 2.*order: 1/)
     parar()
+  })
+})
+
+/**
+ * A FOLHA PRINCIPAL NO <BODY> (auditoria de 16/12/2026, `docs/auditorias/legenda-pip-2026-12-16.md`): em produção o esqueleto do
+ * Início (`scripts/vite/esqueletoDoInicio.ts`) põe o `index-*.css` depois do `#root`. A cópia só do `<head>` deixava a janela
+ * sem tokens, sem Tailwind e sem a Inter: "Times", fundo branco e 30 px de altura.
+ */
+describe('prepararJanela: as folhas do documento inteiro', () => {
+  it('a folha do <body> (a do esqueleto) chega à janela, DEPOIS das do <head> (a ordem da cascata)', () => {
+    document.head.appendChild(linkCarregado('/assets/LiveCapture-a.css', ['.cabeca { order: 1; }']))
+    const root = document.createElement('div')
+    root.id = 'root'
+    document.body.append(root, linkCarregado('/assets/index-abc.css', ['.corpo { order: 2; }']))
+    const win = janelaFalsa()
+    const parar = prepararJanela(win)
+    expect(textoDosEstilos(win.document).replace(/\s+/g, ' ')).toMatch(/order: 1.*order: 2/)
+    parar()
+  })
+
+  it('a folha que entra no <body> depois de a janela abrir também chega; a que sai, sai', async () => {
+    const win = janelaFalsa()
+    const parar = prepararJanela(win)
+    const s = document.createElement('style')
+    s.textContent = '.tardia { color: red; }'
+    document.body.appendChild(s)
+    await esperar()
+    expect(textoDosEstilos(win.document)).toContain('.tardia')
+    s.remove()
+    await esperar()
+    expect(textoDosEstilos(win.document)).not.toContain('.tardia')
+    parar()
+  })
+
+  it('um <style> dentro de um componente (não filho direto do <body>) não é folha da página', () => {
+    const comp = document.createElement('div')
+    const s = document.createElement('style')
+    s.textContent = '.do-componente { color: red; }'
+    comp.appendChild(s)
+    document.body.appendChild(comp)
+    const win = janelaFalsa()
+    const parar = prepararJanela(win)
+    expect(textoDosEstilos(win.document)).not.toContain('.do-componente')
+    parar()
+  })
+
+  it('a janela recebe o idioma, a direção e um título', () => {
+    document.documentElement.setAttribute('lang', 'ar')
+    document.documentElement.setAttribute('dir', 'rtl')
+    const win = janelaFalsa()
+    const parar = prepararJanela(win, document, 'Legendas flutuantes · Frasy')
+    expect(win.document.documentElement.getAttribute('lang')).toBe('ar')
+    expect(win.document.documentElement.getAttribute('dir')).toBe('rtl')
+    expect(win.document.title).toBe('Legendas flutuantes · Frasy')
+    parar()
+  })
+})
+
+describe('o estilo crítico do contêiner, com reserva', () => {
+  it('um token vira var() com o valor da página como reserva', () => {
+    document.documentElement.style.setProperty('--canvas', '#17130f')
+    expect(comReserva('var(--canvas)')).toBe('var(--canvas, #17130f)')
+    document.documentElement.style.removeProperty('--canvas')
+  })
+
+  it('sem o token nem na página, a reserva fixa; cor concreta fica como está', () => {
+    expect(comReserva('var(--canvas)', document, '#e6e2d6')).toBe('var(--canvas, #e6e2d6)')
+    expect(comReserva('#141210')).toBe('#141210')
+  })
+
+  it('o contêiner ocupa a janela e nunca fica sem fonte nem fundo (não depende do Tailwind)', () => {
+    const e = estiloDoConteiner('var(--canvas)')
+    expect(e).toMatchObject({
+      position: 'fixed',
+      top: '0',
+      left: '0',
+      width: '100%',
+      height: '100%',
+      overflow: 'hidden',
+    })
+    expect(e.background).toMatch(/^var\(--canvas, #/)
+    expect(e.fontFamily).toMatch(/^var\(--font-body, .*sans-serif\)$/)
   })
 })

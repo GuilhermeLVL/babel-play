@@ -44,14 +44,28 @@
  * `normalizarFrase`, e a variação que sobra (vírgula no meio, uma letra) o cliente resolve antes de
  * a frase chegar aqui.
  *
+ * O QUE VAI AO PROMPT É O QUE ENTRA NA CHAVE (SEC-F3-2, change `cache-de-traducao-seguro`). A fala curta ignorava o
+ * contexto só na chave, mas o contexto ia ao prompt: uma instrução escrita no contexto produzia uma tradução que era
+ * guardada sob a chave de "thank you" puro e servida a todas as contas por 30 dias. Agora `contextoDoPedido` decide
+ * UMA vez: a fala curta vai ao modelo SEM contexto (a premissa de sempre: ela não depende dele), a longa vai com ele,
+ * saneado, e a chave leva exatamente essas linhas.
+ *
+ * SÓ SE COMPARTILHA SAÍDA LIMPA (`podeCompartilhar`). O cache não tem dono: o que entra é servido a quem disser a mesma
+ * frase, menor inclusive. Antes de gravar (L1 e L2), a tradução passa por uma checagem de FORMA (não pode ser muito
+ * mais longa que a fonte) e pela MESMA moderação de saída do tutor, como para perfil protegido; no L2, também pelo
+ * filtro de dado pessoal, agora aplicado à TRADUÇÃO. E a gravação no L2 não sobrescreve linha viva: a primeira
+ * tradução válida vale até vencer.
+ *
  * O L2 é carregado PREGUIÇOSAMENTE (import dinâmico do repositório): este módulo é importado
  * estaticamente por testes que ainda não apontaram o `DATABASE_URL` para o banco efêmero, e importar
  * `server/db/db` aqui ligaria o processo ao banco errado. Falha do L2 vira falta, nunca erro de rota.
  */
 import { createHash } from 'node:crypto'
 
+import { linhasDeContexto } from '../../src/lib/traducao/promptComunicativo'
 import type { cacheDeTraducaoRepo } from '../db/repositories/cacheDeTraducao'
 import { log } from '../lib/logger'
+import { moderarSaidaDoTutor } from './moderacao/moderarSaidaDoTutor'
 
 export interface TraducaoGuardada {
   texto: string
@@ -143,6 +157,34 @@ export function podePersistir(p: { texto: string; falada: boolean }): boolean {
   return palavras > 0 && palavras <= teto && !PARECE_DADO_PESSOAL.test(p.texto)
 }
 
+/**
+ * O contexto que vai ao PROMPT e à CHAVE — a mesma decisão nos dois lugares (SEC-F3-2). Texto escrito e fala de até
+ * `MAX_PALAVRAS_SEM_CONTEXTO` palavras: nenhum. Fala mais longa: as linhas saneadas de `linhasDeContexto`.
+ */
+export function contextoDoPedido(p: { texto: string; falada: boolean; contexto?: ReadonlyArray<string> }): string[] {
+  if (!p.falada || contarPalavras(p.texto) <= MAX_PALAVRAS_SEM_CONTEXTO) return []
+  return linhasDeContexto(p.contexto)
+}
+
+/** Quantas vezes o comprimento da fonte (mais uma folga fixa) uma tradução pode ter para ir ao cache. */
+const RAZAO_MAXIMA_DE_COMPRIMENTO = 4
+const FOLGA_DE_COMPRIMENTO = 40
+
+/**
+ * Se a tradução pode ir ao cache COMPARTILHADO (L1 e L2). Errar para o lado de não guardar custa só uma tradução paga
+ * de novo; guardar uma resposta desandada ou injetada a serve a todo mundo. Três portas:
+ *   - FORMA: tradução muito mais longa que a fonte é resposta que desandou ou obedeceu a uma instrução;
+ *   - MODERAÇÃO: a mesma do tutor para perfil protegido (`moderarSaidaDoTutor`), qualquer que seja quem pediu — o cache
+ *     não sabe quem vai ler;
+ *   - L2 (`persistir`): o filtro de dado pessoal também na TRADUÇÃO, não só na frase de origem.
+ */
+export async function podeCompartilhar(fonte: string, traducao: string, persistir: boolean): Promise<boolean> {
+  if (!traducao.trim()) return false
+  if (traducao.length > fonte.length * RAZAO_MAXIMA_DE_COMPRIMENTO + FOLGA_DE_COMPRIMENTO) return false
+  if (persistir && PARECE_DADO_PESSOAL.test(traducao)) return false
+  return (await moderarSaidaDoTutor(traducao, { protegido: true })).ok !== false
+}
+
 export interface ConsultaDeTraducao {
   texto: string
   src?: string
@@ -166,13 +208,14 @@ export interface ConsultaDeTraducao {
 }
 
 export function chaveDeTraducao(p: ConsultaDeTraducao): string {
-  const semContexto = !p.falada || contarPalavras(p.texto) <= MAX_PALAVRAS_SEM_CONTEXTO
+  /* As linhas EXATAS que vão ao prompt (saneadas, sem normalizar caixa): contexto diferente no prompt, chave diferente. */
+  const contexto = contextoDoPedido(p)
   const partes = [
     normalizarFrase(p.texto),
     (p.src ?? '').toLowerCase(),
     p.tgt.toLowerCase(),
     p.falada ? 'fala' : 'texto',
-    semContexto ? '' : (p.contexto ?? []).map(normalizarContexto).join('\u0001'),
+    contexto.length ? JSON.stringify(contexto) : '',
     p.modelo,
     p.versaoDoPrompt ?? '',
     ...(p.registro ? [`registro:${p.registro}`] : []),
@@ -241,28 +284,42 @@ export async function lerTraducao(c: ConsultaDeTraducao): Promise<LeituraDoCache
 }
 
 /**
- * Guarda no L1 e, se a frase pode (`podePersistir`), no L2. Tradução de mais do dobro do teto da
- * fonte não entra (resposta que desandou). Nunca lança.
+ * Guarda no L1 e, se a frase pode (`podePersistir`), no L2 — só o que passa em `podeCompartilhar`. Tradução de mais
+ * do dobro do teto da fonte não entra (resposta que desandou). No L2, linha viva da mesma chave não é sobrescrita.
+ * Nunca lança.
  */
 export async function guardarTraducao(c: ConsultaDeTraducao, valor: TraducaoGuardada): Promise<void> {
   if (!cabeNoCache(c.texto) || valor.texto.length > MAX_CARACTERES_NO_CACHE * 2) return
+  const persistir = podePersistir(c)
+  try {
+    if (!(await podeCompartilhar(c.texto, valor.texto, persistir))) {
+      log('info', { event: 'mt_cache_recusado' })
+      return
+    }
+  } catch (err) {
+    log('warn', { event: 'mt_cache_checagem_falhou', error: mensagem(err) })
+    return
+  }
   const chave = chaveDeTraducao(c)
   cacheDeTraducao.guardar(chave, valor)
-  if (!podePersistir(c)) return
+  if (!persistir) return
   try {
     const agora = Date.now()
     await (
       await nivelPersistente()
-    ).gravar({
-      chave,
-      origem: (c.src ?? '').toLowerCase(),
-      destino: c.tgt.toLowerCase(),
-      modelo: valor.modelo,
-      versaoPrompt: c.versaoDoPrompt ?? '',
-      traducao: valor.texto,
-      criadoEm: agora,
-      usadoEm: agora,
-    })
+    ).gravar(
+      {
+        chave,
+        origem: (c.src ?? '').toLowerCase(),
+        destino: c.tgt.toLowerCase(),
+        modelo: valor.modelo,
+        versaoPrompt: c.versaoDoPrompt ?? '',
+        traducao: valor.texto,
+        criadoEm: agora,
+        usadoEm: agora,
+      },
+      agora - TTL_PERSISTENTE_MS,
+    )
   } catch (err) {
     log('warn', { event: 'mt_cache_l2_gravacao_falhou', error: mensagem(err) })
   }

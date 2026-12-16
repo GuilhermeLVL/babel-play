@@ -45,6 +45,8 @@ import {
   alterarValorDaAssinatura,
   asaasConfigurado,
   buscarAssinatura,
+  buscarClientePorReferencia,
+  buscarPagamento,
   criarAssinatura,
   criarCliente,
   criarCobrancaAvulsa,
@@ -57,6 +59,12 @@ import {
 import { authRequired, emailDaRequisicao } from '../lib/auth'
 import { asUserId, type UserId } from '../lib/authContext'
 import { aplicarEvento, eventoSchema, providerRefDoEvento, referenciaDoEvento } from '../lib/billingEventos'
+import {
+  cancelarTentativa,
+  CheckoutEmAndamento,
+  comTravaDeCheckout,
+  situacaoDaTentativa,
+} from '../lib/checkoutIdempotente'
 import { anualLigado, checkoutLigado } from '../lib/config'
 import { memoDoRequest } from '../lib/contextoDeConvidado'
 import { emailDescartavel } from '../lib/dominiosDescartaveis'
@@ -326,26 +334,56 @@ billingRouter.post('/comprar', async (req, res) => {
   }
 
   try {
-    // Mesmo cliente Asaas da assinatura, quando já existe: um CPF, um cadastro no provedor.
-    const atual = await subscriptionsRepo.getActive(destino)
-    const clienteId =
-      atual?.providerCustomerId ?? (await criarCliente(destino, dados.nome, dados.cpfCnpj, dados.email)).id
+    /* SEC-F4-4: a mesma trava por conta de `/assinar` (as duas rotas podem criar o cliente Asaas da conta). */
+    await comTravaDeCheckout(destino, async () => {
+      /* A COBRANÇA DESTE PACOTE QUE AINDA SE PAGA é devolvida de novo, em vez de abrir outra a cada clique. Só a que o
+       Asaas diz PENDENTE: a vencida, a removida e a já paga ficam como estão (a paga o webhook credita; a vencida
+       ainda pode ser paga e creditar, por isso a compra dela NÃO é cancelada aqui) e uma nova nasce. */
+      for (const compra of await creditsRepo.comprasPendentesDoPacote(destino, pacote.sku)) {
+        if (!compra.providerPaymentId) continue
+        const cobranca = await buscarPagamento(compra.providerPaymentId)
+        if (cobranca && !cobranca.deleted && cobranca.status === 'PENDING' && cobranca.invoiceUrl) {
+          log('info', {
+            event: 'billing_compra_reaproveitada',
+            route: '/api/billing/comprar',
+            requestId: req.requestId,
+          })
+          res.json({ linkDePagamento: cobranca.invoiceUrl, cobranca: cobranca.id, reaproveitada: true })
+          return
+        }
+      }
+      // Um cliente Asaas por conta: o da assinatura, ou o que o Asaas já tem com o nosso `externalReference`.
+      const atual = await subscriptionsRepo.getActive(destino)
+      const clienteId =
+        atual?.providerCustomerId ??
+        (await buscarClientePorReferencia(destino)) ??
+        (await criarCliente(destino, dados.nome, dados.cpfCnpj, dados.email)).id
 
-    const cobranca = await criarCobrancaAvulsa(
-      destino,
-      clienteId,
-      centavosParaReais(pacote.precoCentavos),
-      `Frasy — ${pacote.nome}`,
-    )
-    await creditsRepo.registrarCompra(destino, {
-      sku: pacote.sku as import('../db/repositories/credits').SkuDeCredito,
-      creditos: pacote.creditos,
-      valorCentavos: pacote.precoCentavos,
-      providerPaymentId: cobranca.id,
+      const cobranca = await criarCobrancaAvulsa(
+        destino,
+        clienteId,
+        centavosParaReais(pacote.precoCentavos),
+        `Frasy — ${pacote.nome}`,
+      )
+      await creditsRepo.registrarCompra(destino, {
+        sku: pacote.sku as import('../db/repositories/credits').SkuDeCredito,
+        creditos: pacote.creditos,
+        valorCentavos: pacote.precoCentavos,
+        providerPaymentId: cobranca.id,
+      })
+      log('info', { event: 'billing_compra_criada', route: '/api/billing/comprar', requestId: req.requestId })
+      res.json({ linkDePagamento: cobranca.invoiceUrl ?? null, cobranca: cobranca.id })
     })
-    log('info', { event: 'billing_compra_criada', route: '/api/billing/comprar', requestId: req.requestId })
-    res.json({ linkDePagamento: cobranca.invoiceUrl ?? null, cobranca: cobranca.id })
   } catch (err) {
+    if (err instanceof CheckoutEmAndamento) {
+      responderErro(
+        res,
+        409,
+        'outra compra desta conta ainda está em andamento; tente de novo em instantes',
+        'checkout_em_andamento',
+      )
+      return
+    }
     res.status(502).json({ error: `falha ao criar cobrança: ${erroDeRota(err, { event: 'billing_error' })}` })
   }
 })
@@ -508,42 +546,81 @@ billingRouter.post('/assinar', async (req, res) => {
   }
 
   try {
-    // Reusa o cliente Asaas já criado numa tentativa anterior — recomeçar o checkout não duplica.
-    const atual = await subscriptionsRepo.getActive(destino)
-    if (jaPagaNoAsaas(atual)) {
-      /* O NOME DO PLANO QUE ESTÁ PAGO (planos v3): com três planos pagos, "já tem o Premium" mentia para
+    /* SEC-F4-4: UM CHECKOUT POR VEZ POR CONTA (a lease de `checkoutIdempotente.ts`). Sem ela, dez pedidos simultâneos
+       de uma conta nova liam "sem linha" ao mesmo tempo e criavam dez clientes e dez assinaturas no Asaas. Com ela,
+       quem chega depois espera e encontra a tentativa do primeiro — e devolve o MESMO link. */
+    await comTravaDeCheckout(destino, async () => {
+      const atual = await subscriptionsRepo.getActive(destino)
+      if (jaPagaNoAsaas(atual)) {
+        /* O NOME DO PLANO QUE ESTÁ PAGO (planos v3): com três planos pagos, "já tem o Premium" mentia para
          quem paga o Essencial ou o Ao Vivo. Linha com nome fora da matriz cai no genérico. */
-      const planoPago = normalizarPlano(atual?.plan)
-      const qual = ehPlanoPago(planoPago) ? `o ${rotuloDoPlano(planoPago)}` : 'um plano'
-      responderErro(
-        res,
-        409,
-        `esta conta já tem ${qual} pago; para trocar de ciclo, use Planos → Sua assinatura`,
-        'ja_assinante',
-      )
-      return
-    }
-    const clienteId =
-      atual?.providerCustomerId ?? (await criarCliente(destino, dados.nome, dados.cpfCnpj, dados.email)).id
-    const descricao = `Frasy ${rotuloDoPlano(plano)}${ciclo === 'anual' ? ' anual' : ''}`
+        const planoPago = normalizarPlano(atual?.plan)
+        const qual = ehPlanoPago(planoPago) ? `o ${rotuloDoPlano(planoPago)}` : 'um plano'
+        responderErro(
+          res,
+          409,
+          `esta conta já tem ${qual} pago; para trocar de ciclo, use Planos → Sua assinatura`,
+          'ja_assinante',
+        )
+        return
+      }
+      /* A TENTATIVA ANTERIOR (SEC-F4-4): cada chamada criava uma assinatura recorrente nova e a anterior ficava órfã,
+       cobrando todo mês. Agora: a mesma tentativa (plano, ciclo, meio e preço) devolve o link dela; outra é CANCELADA
+       no Asaas antes de a nova nascer; uma já paga (webhook a caminho) não deixa criar nada. */
+      const anterior = await situacaoDaTentativa(atual, { plano, ciclo, meio, versao, preco })
+      if (anterior.tipo === 'em_confirmacao') {
+        responderErro(
+          res,
+          409,
+          'o pagamento da sua assinatura anterior está sendo confirmado; aguarde alguns minutos antes de assinar de novo',
+          'pagamento_em_confirmacao',
+        )
+        return
+      }
+      if (anterior.tipo === 'pendente' && anterior.mesma) {
+        log('info', {
+          event: 'billing_assinatura_reaproveitada',
+          route: '/api/billing/assinar',
+          requestId: req.requestId,
+        })
+        res.json({
+          linkDePagamento: anterior.link,
+          ...('assinatura' in anterior.tentativa ? { assinatura: anterior.tentativa.assinatura } : {}),
+          ...('parcelamento' in anterior.tentativa ? { parcelamento: anterior.tentativa.parcelamento } : {}),
+          ciclo,
+          meio,
+          reaproveitada: true,
+        })
+        return
+      }
+      // Falhou o cancelamento: sobe (502) e NADA novo é criado — melhor uma tentativa a mais do que duas vivas.
+      if (anterior.tipo === 'pendente') await cancelarTentativa(anterior.tentativa)
 
-    /* A COBRANÇA NO ASAAS: a assinatura recorrente (mensal ou `YEARLY`) ou o parcelamento do 12x no
+      /* UM CLIENTE ASAAS POR CONTA: o da linha, ou o que o Asaas já tem com o nosso `externalReference` (o de um
+       `/comprar`, ou de uma tentativa que caiu depois de criá-lo). Só sem nenhum dos dois nasce um cadastro. */
+      const clienteId =
+        atual?.providerCustomerId ??
+        (await buscarClientePorReferencia(destino)) ??
+        (await criarCliente(destino, dados.nome, dados.cpfCnpj, dados.email)).id
+      const descricao = `Frasy ${rotuloDoPlano(plano)}${ciclo === 'anual' ? ' anual' : ''}`
+
+      /* A COBRANÇA NO ASAAS: a assinatura recorrente (mensal ou `YEARLY`) ou o parcelamento do 12x no
        cartão. Cada uma devolve o link da 1ª fatura por um caminho — e a linha guarda SÓ o id do fluxo
        desta tentativa (o outro fica nulo), para o cancelamento e as faturas saberem onde perguntar. */
-    let ids: { providerSubscriptionId: string | null; providerInstallmentId: string | null }
-    let link: string | null
-    if (meio === 'parcelamento') {
-      const parcela = await criarParcelamento(destino, clienteId, preco, PARCELAS_DO_ANUAL, descricao)
-      if (!parcela.installment) throw new Error('o Asaas não devolveu o id do parcelamento')
-      ids = { providerSubscriptionId: null, providerInstallmentId: parcela.installment }
-      link = parcela.invoiceUrl ?? null
-    } else {
-      const assinatura = await criarAssinatura(destino, clienteId, preco, descricao, ciclo)
-      ids = { providerSubscriptionId: assinatura.id, providerInstallmentId: null }
-      link = (await primeiraCobranca(assinatura.id))?.invoiceUrl ?? null
-    }
+      let ids: { providerSubscriptionId: string | null; providerInstallmentId: string | null }
+      let link: string | null
+      if (meio === 'parcelamento') {
+        const parcela = await criarParcelamento(destino, clienteId, preco, PARCELAS_DO_ANUAL, descricao)
+        if (!parcela.installment) throw new Error('o Asaas não devolveu o id do parcelamento')
+        ids = { providerSubscriptionId: null, providerInstallmentId: parcela.installment }
+        link = parcela.invoiceUrl ?? null
+      } else {
+        const assinatura = await criarAssinatura(destino, clienteId, preco, descricao, ciclo)
+        ids = { providerSubscriptionId: assinatura.id, providerInstallmentId: null }
+        link = (await primeiraCobranca(assinatura.id))?.invoiceUrl ?? null
+      }
 
-    /* NÃO conceder aqui (GAP-001, auditoria 2026-09-13): a promoção é EXCLUSIVA do webhook, quando o
+      /* NÃO conceder aqui (GAP-001, auditoria 2026-09-13): a promoção é EXCLUSIVA do webhook, quando o
        pagamento confirmar. O webhook decide o plano E O CICLO pelo VALOR pago (billingEventos.ts),
        então iniciar o checkout nunca pode dar plano (nem o ano) de graça.
        - Assinatura NOVA: grava a INTENÇÃO em `trialing`, que NÃO concede (entitlements.subConcede) e
@@ -558,42 +635,52 @@ billingRouter.post('/assinar', async (req, res) => {
        - Nos DOIS casos grava `planoDaCobranca` (planos v4, migração 0008) e `cicloDaCobranca` (0019): o plano e o ciclo que ESTA cobrança cobra, junto
          do id dela. Não concede nada; é o que o webhook usa para desempatar a parcela ambígua do 12x (R$ 12,49 =
          Plus e Premium) — `plan` da linha existente pode ser o de outra cobrança. */
-    await subscriptionsRepo.upsert(
-      destino,
-      atual
-        ? {
-            provider: 'asaas',
-            providerCustomerId: clienteId,
-            ...ids,
-            meio,
-            cancelAtPeriodEnd: 0,
-            planoDaCobranca: plano,
-            cicloDaCobranca: ciclo,
-            matrizDaCobranca: versao,
-          }
-        : {
-            provider: 'asaas',
-            providerCustomerId: clienteId,
-            ...ids,
-            meio,
-            ciclo,
-            plan: plano,
-            status: 'trialing',
-            planoDaCobranca: plano,
-            cicloDaCobranca: ciclo,
-            matrizDaCobranca: versao,
-          },
-    )
+      await subscriptionsRepo.upsert(
+        destino,
+        atual
+          ? {
+              provider: 'asaas',
+              providerCustomerId: clienteId,
+              ...ids,
+              meio,
+              cancelAtPeriodEnd: 0,
+              planoDaCobranca: plano,
+              cicloDaCobranca: ciclo,
+              matrizDaCobranca: versao,
+            }
+          : {
+              provider: 'asaas',
+              providerCustomerId: clienteId,
+              ...ids,
+              meio,
+              ciclo,
+              plan: plano,
+              status: 'trialing',
+              planoDaCobranca: plano,
+              cicloDaCobranca: ciclo,
+              matrizDaCobranca: versao,
+            },
+      )
 
-    log('info', { event: 'billing_assinatura_criada', route: '/api/billing/assinar', requestId: req.requestId })
-    res.json({
-      linkDePagamento: link,
-      ...(ids.providerSubscriptionId ? { assinatura: ids.providerSubscriptionId } : {}),
-      ...(ids.providerInstallmentId ? { parcelamento: ids.providerInstallmentId } : {}),
-      ciclo,
-      meio,
+      log('info', { event: 'billing_assinatura_criada', route: '/api/billing/assinar', requestId: req.requestId })
+      res.json({
+        linkDePagamento: link,
+        ...(ids.providerSubscriptionId ? { assinatura: ids.providerSubscriptionId } : {}),
+        ...(ids.providerInstallmentId ? { parcelamento: ids.providerInstallmentId } : {}),
+        ciclo,
+        meio,
+      })
     })
   } catch (err) {
+    if (err instanceof CheckoutEmAndamento) {
+      responderErro(
+        res,
+        409,
+        'outro pedido de assinatura desta conta ainda está em andamento; tente de novo em instantes',
+        'checkout_em_andamento',
+      )
+      return
+    }
     res.status(502).json({ error: `falha ao criar assinatura: ${erroDeRota(err, { event: 'billing_error' })}` })
   }
 })

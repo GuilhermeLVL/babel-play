@@ -104,6 +104,7 @@ export function profundidadeEstimadaAcimaDe(html: string, max: number): boolean 
   // desempilha até ele (custo amortizado linear).
   const pilha: string[] = []
   const abertos = new Map<string, number>()
+  const fechamentos = new Map<string, { re: RegExp; em: number }>()
   while ((i = html.indexOf('<', i)) !== -1) {
     const c = html.charCodeAt(i + 1)
     if (c === 33 /* ! */) {
@@ -144,11 +145,18 @@ export function profundidadeEstimadaAcimaDe(html: string, max: number): boolean 
     }
     if (TAGS_VOID.has(nome)) continue
     if (TAGS_DE_TEXTO_CRU.has(nome)) {
-      const fimTexto = new RegExp(`</${nome}`, 'gi')
-      fimTexto.lastIndex = i
-      const m = fimTexto.exec(html)
+      // Próximo `</nome` por nome, com cache para ficar O(n): o achado vale enquanto estiver à frente de `i`, e uma busca
+      // que falhou vale para qualquer posição depois (sem fechamento adiante). Sem isso, N aberturas sem fechamento
+      // varreriam o resto do HTML N vezes.
+      let c = fechamentos.get(nome)
+      if (!c) fechamentos.set(nome, (c = { re: new RegExp(`</${nome}`, 'gi'), em: -1 }))
+      if (c.em !== Infinity && c.em < i) {
+        c.re.lastIndex = i
+        const m = c.re.exec(html)
+        c.em = m ? m.index : Infinity
+      }
       // Sem fechamento: segue logo depois da abertura (errar para mais é inofensivo; o parser pode tratar o resto como texto).
-      if (m) i = m.index
+      if (c.em !== Infinity) i = c.em
       continue
     }
     if (TAGS_FECHAM_SOZINHAS.has(nome)) continue

@@ -77,4 +77,19 @@ describe('profundidadeEstimadaAcimaDe', () => {
     expect(acima('<html><body>' + '<div></b>'.repeat(29_990))).toBe(true)
     expect(performance.now() - t0).toBeLessThan(200)
   })
+
+  for (const tag of ['title', 'script', 'style', 'textarea']) {
+    it(`<${tag}> sem fechamento repetido 29.000 vezes + texto até ~4 MB é linear (< 200 ms)`, () => {
+      const html = `<${tag}>`.repeat(29_000) + 'x'.repeat(4 * 1024 * 1024)
+      const t0 = performance.now()
+      acima(html)
+      expect(performance.now() - t0).toBeLessThan(200)
+    })
+  }
+
+  it('texto cru com fechamento: o cache não faz perder o miolo seguinte nem o fechamento mais à frente', () => {
+    const divs = '<div>'.repeat(MAX + 50)
+    expect(acima(`<script>${divs}</script><script>${divs}</script>`)).toBe(false)
+    expect(acima(`<script>${divs}</script>${divs}<script>x</script>`)).toBe(true)
+  })
 })

@@ -26,6 +26,7 @@ import {
   MAX_ELEMENTOS_DO_DOM,
   MAX_PESO_DO_DOM,
   MAX_PROFUNDIDADE_DO_DOM,
+  MAX_PROFUNDIDADE_ESTIMADA_NO_HTML,
   MAX_TAGS_NO_HTML,
 } from '../../server/import/web'
 import { type AppDeTeste, subirApp } from '../caracterizacao/_app'
@@ -208,5 +209,15 @@ describe('import web com tetos de DOM (SEC-F2-2)', () => {
     const r = await importar('/parse-caro', `<html><body>${'<div>'.repeat(MAX_TAGS_NO_HTML - 10)}texto</body></html>`)
     expect(r.status).toBe(400)
     expect(r.ms).toBeLessThan(teto)
+  }, 60_000)
+
+  it(`cadeia de ${MAX_TAGS_NO_HTML - 10} níveis é recusada pela estimativa de profundidade, antes do parse: 400 rápido`, async () => {
+    expect(MAX_TAGS_NO_HTML - 10).toBeGreaterThan(MAX_PROFUNDIDADE_ESTIMADA_NO_HTML)
+    const r = await importar(
+      '/cadeia-antes-do-parse',
+      `<html><body>${'<div>'.repeat(MAX_TAGS_NO_HTML - 10)}texto</body></html>`,
+    )
+    expect(r.status).toBe(400)
+    expect(r.ms).toBeLessThan(200)
   }, 60_000)
 })

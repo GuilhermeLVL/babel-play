@@ -20,6 +20,9 @@
 - [x] 2.4 CI: o pior caso dentro dos tetos antigos levou 4–9 s com cobertura. Tetos apertados (pior caso local ~1 s → ~300
       ms) e o teste passou a comparar com uma linha de base medida no mesmo processo (o artigo longo): cinco formas de pior
       caso e a cadeia no teto de tags abaixo de max(4× a linha de base, 1,5 s). Com cobertura: ~550 ms contra ~410 ms.
+- [x] 2.5 CI da main: a cadeia de 29.990 `<div>` passava o teto de tags e o parse (~3 s com cobertura) vinha antes da recusa
+      por profundidade. `profundidadeEstimadaAcimaDe` (teto 1.024 = 16 × 64) recusa antes do `parseHTML`; testes unitários
+      em `importacao-endurecida-profundidade.test.ts` e a rota recusa em menos de 200 ms.
 - [x] 2.3 Revisão de segurança: a conta de profundidade/peso parte do DOCUMENTO (todos os elementos do topo), não do
       `documentElement`. Regressão: cadeia de 1.500 `<div>` irmã do `<html>` (ou ao lado de um fragmento sem `<html>`) →
       400 em menos de 1 s (antes: 3,6 s e 6,5 s).

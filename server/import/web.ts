@@ -22,6 +22,10 @@ const MAX_REDIRECTS = 5
  * tetos vêm ANTES:
  *  - tags no HTML cru (`MAX_TAGS_NO_HTML`), contadas antes do `parseHTML`: o DOM não tem mais elementos do que isso,
  *    e é o que limita a profundidade que o `linkedom` chega a montar (30 mil níveis ≈ 300 ms de parse);
+ *  - profundidade ESTIMADA no HTML cru (`MAX_PROFUNDIDADE_ESTIMADA_NO_HTML` = 16 × o teto do DOM), numa passada linear
+ *    também antes do `parseHTML`: o parse de uma cadeia de ~30 mil `<div>` custa ~3 s na CI com cobertura (cresce com a
+ *    profundidade) e só depois o teto do DOM recusaria. A estimativa ignora elementos void (`<br/>` incluso; `<div/>` NÃO é fechado em HTML: o linkedom o abre e aninha o seguinte, medido), tags de
+ *    fechamento opcional (o parser fecha sozinho) e o miolo de script/style/textarea/title/comentário; `</x>` só desce se houver `<x>` aberto. Errar para menos é seguro para a CORREÇÃO (o teto do DOM continua valendo), mas não para o TEMPO (o parse caro já teria sido pago); por isso as dúvidas contam a favor da recusa (texto cru sem fechamento segue a varredura; `<!--` sem `-->` para, pois o parser engole o resto como comentário, medido) e o teto é folgado;
  *  - elementos, profundidade e PESO (a soma da profundidade de cada elemento, que é o que o `Readability` paga): medidos no DOM já
  *    montado, numa passada iterativa que para no primeiro estouro, antes do `Readability`; `maxElemsToParse` do
  *    `Readability` fica como segunda trava.
@@ -35,6 +39,7 @@ export const MAX_ELEMENTOS_DO_DOM = 15_000
 export const MAX_TAGS_NO_HTML = 2 * MAX_ELEMENTOS_DO_DOM
 export const MAX_PROFUNDIDADE_DO_DOM = 64
 export const MAX_PESO_DO_DOM = 150_000
+export const MAX_PROFUNDIDADE_ESTIMADA_NO_HTML = 16 * MAX_PROFUNDIDADE_DO_DOM
 const PAGINA_COMPLEXA_DEMAIS = 'página complexa demais para importar (estrutura grande ou aninhada demais)'
 
 /**
@@ -47,6 +52,118 @@ function tagsDeAberturaAcimaDe(html: string, max: number): boolean {
   const re = /<[a-z]/gi
   let n = 0
   while (re.exec(html)) if (++n > max) return true
+  return false
+}
+
+const TAGS_VOID = new Set([
+  'area',
+  'base',
+  'br',
+  'col',
+  'embed',
+  'hr',
+  'img',
+  'input',
+  'link',
+  'meta',
+  'source',
+  'track',
+  'wbr',
+  'param',
+  'keygen',
+])
+/** Fechamento opcional: o parser fecha sozinho, então não entram na estimativa de profundidade. */
+const TAGS_FECHAM_SOZINHAS = new Set([
+  'p',
+  'li',
+  'dt',
+  'dd',
+  'tr',
+  'td',
+  'th',
+  'option',
+  'thead',
+  'tbody',
+  'tfoot',
+  'rp',
+  'rt',
+  'optgroup',
+  'colgroup',
+  'caption',
+])
+const TAGS_DE_TEXTO_CRU = new Set(['script', 'style', 'textarea', 'title'])
+
+/**
+ * Estima a profundidade de aninhamento no HTML cru, numa passada linear (sem regex com backtracking), e diz se passa de
+ * `max`. Ver "TETOS DE DOM". É estimativa: erra para menos em HTML malformado (só a correção fica coberta pelo teto do DOM, não o tempo do parse).
+ */
+export function profundidadeEstimadaAcimaDe(html: string, max: number): boolean {
+  const n = html.length
+  let i = 0
+  // Pilha dos abertos + contagem por nome: `</x>` só desce se houver `<x>` aberto (o parser ignora fechamento solto) e
+  // desempilha até ele (custo amortizado linear).
+  const pilha: string[] = []
+  const abertos = new Map<string, number>()
+  const fechamentos = new Map<string, { re: RegExp; em: number }>()
+  while ((i = html.indexOf('<', i)) !== -1) {
+    const c = html.charCodeAt(i + 1)
+    if (c === 33 /* ! */) {
+      if (html.startsWith('<!--', i)) {
+        const fim = html.indexOf('-->', i + 2)
+        if (fim === -1) return false
+        i = fim + 3
+      } else {
+        i += 2
+      }
+      continue
+    }
+    const fecha = c === 47 /* / */
+    let j = i + (fecha ? 2 : 1)
+    const ini = j
+    for (; j < n; j++) {
+      const k = html.charCodeAt(j)
+      const letra = (k | 32) >= 97 && (k | 32) <= 122
+      if (!(letra || (j > ini && ((k >= 48 && k <= 57) || k === 45 || k === 58)))) break
+    }
+    if (j === ini) {
+      i += 1
+      continue
+    }
+    const nome = html.slice(ini, j).toLowerCase()
+    const fimTag = html.indexOf('>', j)
+    if (fimTag === -1) return false
+    i = fimTag + 1
+    if (fecha) {
+      if ((abertos.get(nome) ?? 0) > 0) {
+        let topo: string | undefined
+        while ((topo = pilha.pop()) !== undefined) {
+          abertos.set(topo, (abertos.get(topo) ?? 1) - 1)
+          if (topo === nome) break
+        }
+      }
+      continue
+    }
+    if (TAGS_VOID.has(nome)) continue
+    if (TAGS_DE_TEXTO_CRU.has(nome)) {
+      // Próximo `</nome` por nome, com cache para ficar O(n): o achado vale enquanto estiver à frente de `i`, e uma busca
+      // que falhou vale para qualquer posição depois (sem fechamento adiante). Sem isso, N aberturas sem fechamento
+      // varreriam o resto do HTML N vezes.
+      let c = fechamentos.get(nome)
+      if (!c) fechamentos.set(nome, (c = { re: new RegExp(`</${nome}`, 'gi'), em: -1 }))
+      if (c.em !== Infinity && c.em < i) {
+        c.re.lastIndex = i
+        const m = c.re.exec(html)
+        c.em = m ? m.index : Infinity
+      }
+      // Sem fechamento: segue logo depois da abertura (errar para mais é inofensivo; o parser pode tratar o resto como texto).
+      if (c.em !== Infinity) i = c.em
+      continue
+    }
+    if (TAGS_FECHAM_SOZINHAS.has(nome)) continue
+    pilha.push(nome)
+    abertos.set(nome, (abertos.get(nome) ?? 0) + 1)
+    if (pilha.length > max) return true
+  }
   return false
 }
 
@@ -187,7 +304,11 @@ export async function extractArticle(rawUrl: string): Promise<{ title: string; t
   const declaredLen = Number(res.headers.get('content-length') || 0)
   if (declaredLen > MAX_HTML_BYTES) throw new Error('página grande demais para importar (> 4MB)')
   const html = decodificarHtml(await lerComTeto(res, MAX_HTML_BYTES), res.headers.get('content-type'))
-  if (tagsDeAberturaAcimaDe(html, MAX_TAGS_NO_HTML)) throw new Error(PAGINA_COMPLEXA_DEMAIS)
+  if (
+    tagsDeAberturaAcimaDe(html, MAX_TAGS_NO_HTML) ||
+    profundidadeEstimadaAcimaDe(html, MAX_PROFUNDIDADE_ESTIMADA_NO_HTML)
+  )
+    throw new Error(PAGINA_COMPLEXA_DEMAIS)
   const { document: doc } = parseHTML(html)
   if (domPesadoDemais(doc as unknown as ParentNode, MAX_ELEMENTOS_DO_DOM, MAX_PROFUNDIDADE_DO_DOM, MAX_PESO_DO_DOM)) {
     throw new Error(PAGINA_COMPLEXA_DEMAIS)

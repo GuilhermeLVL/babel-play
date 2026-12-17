@@ -27,12 +27,19 @@ ANTES de limpar (SEC-F2-1, SEC-F4-2).
 `POST /api/import/web` SHALL recusar com 400, antes do `Readability`, a página com mais de 30.000 tags de abertura
 (contadas no HTML cru, antes de montar o DOM) ou cujo documento inteiro (todos os elementos do topo) tenha mais de
 15.000 elementos, profundidade acima de 64 níveis ou peso (soma das profundidades dos elementos) acima de 150.000
-(SEC-F2-2). O pior caso dentro dos tetos SHALL custar da ordem de um artigo longo de enciclopédia, que SHALL passar.
+(SEC-F2-2). Também antes do `parseHTML`, uma estimativa linear de profundidade no HTML cru (ignora void, `/>`, tags de
+fechamento opcional e o miolo de script/style/textarea/title/comentário) SHALL recusar com 400 a página estimada acima
+de 1.024 níveis, para que uma cadeia de ~30 mil `<div>` não pague o parse. O pior caso dentro dos tetos SHALL custar da ordem de um artigo longo de enciclopédia, que SHALL passar.
 
 #### Scenario: Página pequena com aninhamento profundo
 
 - **WHEN** a página buscada tem 1.500 `<div>` aninhados (≈7 KB)
 - **THEN** a rota responde 400 em menos de 1 s
+
+#### Scenario: Cadeia de 29.990 `<div>` (dentro do teto de tags)
+
+- **WHEN** a página tem 29.990 `<div>` aninhados
+- **THEN** a rota responde 400 em menos de 200 ms, sem montar o DOM
 
 #### Scenario: Artigo longo
 

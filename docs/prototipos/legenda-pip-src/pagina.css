@@ -1,0 +1,411 @@
+/* A página de demonstração (não vai para a janela flutuante). Tokens do tema babel do Frasy. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+:root {
+  --canvas: #e6e2d6;
+  --surface: #f5f2ea;
+  --ink: #26241f;
+  --ink-muted: #5e5a50;
+  --accent: #f04e23;
+  --accent-ink: #b0330f;
+  --border: #c6bfac;
+  --letra: 'Archivo', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --corpo: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 400 14px/1.5 var(--corpo);
+  -webkit-font-smoothing: antialiased;
+}
+.pg-topo {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.pg-marca {
+  font: 800 20px/1 var(--letra);
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+.pg-marca::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.pg-nav {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.pg-nav a {
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: var(--ink-muted);
+  font: 600 13.5px var(--letra);
+  text-decoration: none;
+}
+.pg-nav a:hover {
+  background: var(--canvas);
+}
+.pg-nav a[aria-current='page'] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.pg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-areas: 'intro intro' 'palco controles';
+  gap: 16px 24px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+}
+.pg-intro {
+  grid-area: intro;
+  max-width: 72ch;
+}
+.pg-intro h1 {
+  margin: 0 0 4px;
+  font: 800 28px/1.15 var(--letra);
+  letter-spacing: -0.01em;
+}
+.pg-intro p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+.pg-controles {
+  grid-area: controles;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pg-controles fieldset {
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.pg-controles legend {
+  padding: 0 4px;
+  font: 700 13.5px var(--letra);
+}
+.pg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pg-chips label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pg-chips label:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+.pg-chips input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+.pg-linha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.pg-linha select {
+  flex: 1;
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  font: 500 13px var(--corpo);
+  color: var(--ink);
+}
+.pg-btn {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: 600 12.5px var(--corpo);
+  cursor: pointer;
+}
+.pg-btn:hover {
+  border-color: var(--ink-muted);
+}
+.pg-btn--forte {
+  width: 100%;
+  min-height: 40px;
+  border-color: var(--accent-ink);
+  background: var(--accent-ink);
+  color: #fff;
+  font: 700 14px var(--letra);
+}
+.pg-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.pg-btn:focus-visible,
+.pg-chips label:has(input:focus-visible),
+.pg-painel-alca:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+.pg-nota {
+  margin: 8px 0 4px;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+}
+.pg-caixa {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  font-size: 13px;
+}
+.pg-caixa input {
+  accent-color: var(--accent-ink);
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- Palco: o que a pessoa está assistindo ---------- */
+.pg-palco {
+  grid-area: palco;
+  position: relative;
+  min-height: 620px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #1d1a16;
+}
+.pg-cena {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+.pg-palco[data-cenario='chamada'] .pg-cena--chamada,
+.pg-palco[data-cenario='filme'] .pg-cena--filme,
+.pg-palco[data-cenario='jogo'] .pg-cena--jogo,
+.pg-palco[data-cenario='aula'] .pg-cena--aula {
+  display: grid;
+}
+.pg-cena--chamada {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 8px;
+  background: #202124;
+}
+.pg-ladrilho {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #3c4043;
+}
+.pg-ladrilho b {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: #5f6368;
+  color: #fff;
+  font: 600 34px var(--corpo);
+}
+.pg-ladrilho:nth-child(1) b {
+  background: #7b4ba8;
+}
+.pg-ladrilho:nth-child(2) b {
+  background: #3e6b44;
+}
+.pg-ladrilho:nth-child(3) b {
+  background: #c98a12;
+}
+.pg-ladrilho span {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  color: #fff;
+  font-size: 13px;
+}
+.pg-cena--filme {
+  background: linear-gradient(180deg, #0b1626 0%, #1b2f4a 55%, #0d1a2b 56%, #08111c 100%);
+  border-block: 56px solid #000;
+}
+.pg-farol {
+  position: absolute;
+  left: 62%;
+  bottom: 44%;
+  width: 26px;
+  height: 120px;
+  background: repeating-linear-gradient(180deg, #e9e2d0 0 22px, #b8402a 22px 40px);
+  clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+}
+.pg-farol::before {
+  content: '';
+  position: absolute;
+  left: -260px;
+  top: -6px;
+  width: 300px;
+  height: 18px;
+  background: linear-gradient(270deg, rgba(255, 236, 170, 0.75), transparent);
+  clip-path: polygon(100% 30%, 100% 70%, 0 100%, 0 0);
+}
+.pg-cena--jogo {
+  background: radial-gradient(120% 80% at 50% 110%, #3f6a3a 0 40%, transparent 41%), linear-gradient(180deg, #7fb2d9, #c9e0ee 60%, #3f6a3a 61%);
+}
+.pg-mira {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+.pg-hud {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  display: flex;
+  gap: 6px;
+}
+.pg-hud i {
+  width: 70px;
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.8);
+}
+.pg-mapa {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 120px;
+  height: 120px;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 10px;
+  background: rgba(20, 40, 20, 0.55);
+}
+.pg-cena--aula {
+  place-items: center;
+  background: #2b2f36;
+}
+.pg-slide {
+  display: grid;
+  gap: 10px;
+  width: 70%;
+  padding: 36px 40px;
+  border-radius: 6px;
+  background: #fbfaf6;
+  color: #22252b;
+}
+.pg-slide b {
+  font: 800 30px/1.1 var(--letra);
+}
+.pg-slide span {
+  color: #555;
+  font-size: 17px;
+}
+.pg-slide i {
+  height: 10px;
+  width: 80%;
+  border-radius: 5px;
+  background: #e2e0da;
+}
+
+/* ---------- O painel arrastável (reserva sem a API, e a prévia) ---------- */
+.pg-painel {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.pg-painel-alca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 14px 14px 0 0;
+  background: #2b251f;
+  color: #d9cfbf;
+  font: 600 11.5px var(--corpo);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.pg-pontos {
+  width: 14px;
+  height: 8px;
+  background: radial-gradient(circle, #a39887 1.2px, transparent 1.6px) 0 0 / 4.6px 4px;
+}
+.pg-painel-corpo {
+  position: relative;
+  width: 480px;
+  height: 270px;
+  min-width: 200px;
+  min-height: 100px;
+  max-width: 900px;
+  max-height: 700px;
+  overflow: hidden;
+  resize: both;
+  border-radius: 0 0 14px 14px;
+}
+.pg-na-janela {
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 12px;
+  background: #2b251f;
+  color: #f3ece0;
+  text-align: center;
+}
+.pg-na-janela[hidden] {
+  display: none;
+}
+.pg-na-janela p {
+  margin: 0;
+}
+.pg-na-janela:not([hidden]) ~ .fx-raiz {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .pg {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'intro' 'palco' 'controles';
+  }
+}

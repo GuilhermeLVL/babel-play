@@ -1,0 +1,456 @@
+/* BASE DA LEGENDA (vai inteira para dentro da janela flutuante).
+   Regra de ouro: tudo o que a legenda precisa está neste <style>, inclusive as fontes (data: URL),
+   e nada depende de folha da página. A janela não herda nada: por isso o reset e o font em botões. */
+
+html.fx-doc,
+html.fx-doc body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #17130f;
+}
+html.fx-doc[data-tema='claro'],
+html.fx-doc[data-tema='claro'] body {
+  background: #f5f2ea;
+}
+
+.fx-raiz,
+.fx-raiz *,
+.fx-raiz *::before,
+.fx-raiz *::after {
+  box-sizing: border-box;
+}
+
+.fx-raiz {
+  --escala: 1;
+  --fx-letra: 'Archivo', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fx-corpo: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fx-curva: cubic-bezier(0.16, 1, 0.3, 1);
+  --fx-raio: 14px;
+  --fx-raio-btn: 10px;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  container-name: fx;
+  font: 400 14px/1.4 var(--fx-corpo);
+  color: var(--fx-tinta);
+  background: var(--fx-fundo);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Escuro: os tons quentes do Frasy (tema babel). Contraste AA medido contra --fx-fundo. */
+.fx-raiz[data-tema='escuro'] {
+  color-scheme: dark;
+  --fx-fundo: #17130f;
+  --fx-fundo-vidro: rgba(23, 19, 15, 0.74);
+  --fx-sup: #211c17;
+  --fx-sup-2: #2b251f;
+  --fx-linha: #3a3229;
+  --fx-tinta: #f3ece0; /* 16,4:1 */
+  --fx-tinta-2: #b5aa98; /* 8,0:1 */
+  --fx-tinta-3: #978c7a; /* 5,4:1 */
+  --fx-acento: #ff6b3d;
+  --fx-acento-tinta: #ff8c66; /* 7,4:1 */
+  --fx-sobre-acento: #1b0f09; /* 6,6:1 sobre o acento */
+  --fx-acento-suave: #3b2219;
+  --fx-nova: #f0c77e;
+  --fx-nova-fundo: rgba(240, 199, 126, 0.14);
+  --fx-bom: #a9d8a6;
+  --fx-erro: #ffada8;
+  --fx-erro-fundo: #361a18;
+  --fx-foco: #ffc7a8;
+  --fx-sombra: 0 18px 40px -12px rgba(0, 0, 0, 0.6);
+}
+.fx-raiz[data-tema='claro'] {
+  color-scheme: light;
+  --fx-fundo: #f5f2ea;
+  --fx-fundo-vidro: rgba(245, 242, 234, 0.8);
+  --fx-sup: #fffdf8;
+  --fx-sup-2: #ebe7db;
+  --fx-linha: #c6bfac;
+  --fx-tinta: #26241f; /* 14,1:1 */
+  --fx-tinta-2: #5e5a50; /* 6,3:1 */
+  --fx-tinta-3: #6e6a5f; /* 5,0:1 */
+  --fx-acento: #b0330f;
+  --fx-acento-tinta: #b0330f; /* 5,6:1 */
+  --fx-sobre-acento: #ffffff; /* 6,3:1 */
+  --fx-acento-suave: #fbddd3;
+  --fx-nova: #845a00;
+  --fx-nova-fundo: #f4e7cb;
+  --fx-bom: #3a6340;
+  --fx-erro: #a3241f;
+  --fx-erro-fundo: #ffe3e3;
+  --fx-foco: #8a2a0b;
+  --fx-sombra: 0 18px 40px -14px rgba(38, 36, 31, 0.35);
+}
+.fx-raiz[data-translucido] {
+  background: var(--fx-fundo-vidro);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+
+:where(.fx-raiz) :where(button, select, input) {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+:where(.fx-raiz) :where(button) {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fx-raiz :focus {
+  outline: none;
+}
+.fx-raiz :focus-visible {
+  outline: 2px solid var(--fx-foco);
+  outline-offset: 2px;
+}
+.fx-raiz [hidden] {
+  display: none !important;
+}
+.fx-raiz svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fx-so-leitor {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Botões ---------- */
+.fx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--fx-raio-btn);
+  background: transparent;
+  color: var(--fx-tinta);
+  font: 600 13px/1 var(--fx-corpo);
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
+}
+.fx-btn:hover {
+  background: var(--fx-sup-2);
+}
+.fx-btn[aria-pressed='true'] {
+  background: var(--fx-acento-suave);
+  color: var(--fx-acento-tinta);
+}
+.fx-btn--icone {
+  padding: 0;
+  width: 32px;
+}
+.fx-btn--cheio {
+  min-height: 36px;
+  padding: 0 14px;
+  background: var(--fx-acento);
+  color: var(--fx-sobre-acento);
+  font: 700 14px/1 var(--fx-letra);
+}
+.fx-btn--cheio:hover {
+  background: var(--fx-acento);
+  filter: brightness(1.08);
+}
+.fx-btn--linha {
+  border: 1px solid var(--fx-linha);
+}
+.fx-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Palavra tocável ---------- */
+.fx-nova {
+  padding: 0 1px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--fx-nova-fundo);
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-decoration: underline dotted var(--fx-nova);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+.fx-junto {
+  white-space: nowrap;
+}
+.fx-nova:hover {
+  text-decoration-style: solid;
+}
+.fx-nova.fx-salva {
+  text-decoration-style: solid;
+  text-decoration-color: var(--fx-bom);
+}
+
+/* ---------- Cartão da palavra (folha que sobe de baixo, nunca sai da janela) ---------- */
+.fx-folha {
+  position: absolute;
+  inset: auto 6px 6px 6px;
+  z-index: 30;
+  max-height: calc(100% - 12px);
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--fx-linha);
+  border-radius: 12px;
+  background: var(--fx-sup);
+  color: var(--fx-tinta);
+  box-shadow: var(--fx-sombra);
+  animation: fx-sobe 0.22s var(--fx-curva);
+}
+.fx-folha-topo {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.fx-folha-termo {
+  flex: 1;
+  min-width: 0;
+  font: 700 calc(17px * var(--escala)) / 1.2 var(--fx-letra);
+  overflow-wrap: anywhere;
+}
+.fx-folha-sig {
+  margin: 2px 0 0;
+  color: var(--fx-tinta-2);
+  font-size: calc(14px * var(--escala));
+}
+.fx-folha-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+@container fx (max-height: 150px) {
+  .fx-folha {
+    inset: 4px;
+    max-height: none;
+    padding: 6px 8px;
+  }
+  .fx-folha-acoes {
+    margin-top: 4px;
+  }
+}
+
+/* ---------- Aviso curto (toast) ---------- */
+.fx-aviso {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 8px;
+  z-index: 40;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  margin-inline: auto;
+  padding: 6px 10px;
+  border-radius: 99px;
+  background: var(--fx-tinta);
+  color: var(--fx-fundo);
+  font: 600 12.5px/1.25 var(--fx-corpo);
+  text-align: center;
+  box-shadow: var(--fx-sombra);
+  animation: fx-sobe 0.2s var(--fx-curva);
+  pointer-events: none;
+}
+
+/* ---------- Menu de ajustes (dentro da janela, rola se faltar altura) ---------- */
+.fx-menu {
+  position: absolute;
+  z-index: 35;
+  top: 4px;
+  right: 4px;
+  width: min(260px, calc(100% - 8px));
+  max-height: calc(100% - 8px);
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--fx-linha);
+  border-radius: 12px;
+  background: var(--fx-sup);
+  box-shadow: var(--fx-sombra);
+  font-size: 13px;
+  overflow-x: hidden;
+  animation: fx-sobe 0.18s var(--fx-curva);
+}
+.fx-menu-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  min-height: 36px;
+  padding: 2px 0;
+}
+.fx-menu-linha > span {
+  color: var(--fx-tinta-2);
+  white-space: nowrap;
+}
+.fx-menu-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+  font: 700 14px var(--fx-letra);
+}
+.fx-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--fx-sup-2);
+}
+.fx-seg .fx-btn {
+  min-height: 28px;
+  min-width: 28px;
+  padding: 0 7px;
+  font-size: 12px;
+}
+.fx-seg .fx-btn[aria-pressed='true'] {
+  background: var(--fx-sup);
+  color: var(--fx-tinta);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.fx-atalhos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 8px;
+  margin: 6px 0 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--fx-linha);
+  color: var(--fx-tinta-2);
+  font-size: 12px;
+}
+.fx-atalhos kbd {
+  justify-self: start;
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--fx-linha);
+  border-radius: 5px;
+  color: var(--fx-tinta);
+  font: 600 11px/1.5 var(--fx-corpo);
+  text-align: center;
+}
+
+/* ---------- Estados que não são legenda (parada, permissão, erros) ---------- */
+.fx-cartaz {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  text-align: center;
+  overflow: auto;
+}
+.fx-cartaz-titulo {
+  margin: 0;
+  font: 700 calc(16px * var(--escala)) / 1.2 var(--fx-letra);
+  text-wrap: balance;
+}
+.fx-cartaz-texto {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--fx-tinta-2);
+  font-size: calc(13px * var(--escala));
+  text-wrap: pretty;
+}
+.fx-cartaz-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.fx-cartaz[data-tipo='erro'] .fx-cartaz-titulo {
+  color: var(--fx-erro);
+}
+/* Janela baixinha: o cartaz vira uma linha só (título + botão), sem texto de apoio. */
+@container fx (max-height: 150px) {
+  .fx-cartaz {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 6px 8px;
+  }
+  .fx-cartaz-texto {
+    display: none;
+  }
+  .fx-cartaz-titulo {
+    font-size: calc(14px * var(--escala));
+  }
+  .fx-cartaz-acoes {
+    margin: 0;
+  }
+}
+
+.fx-pulso {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fx-acento);
+  flex: none;
+}
+.fx-pulso[data-vivo] {
+  animation: fx-pulsa 1.4s ease-in-out infinite;
+}
+.fx-girando {
+  animation: fx-gira 1s linear infinite;
+}
+
+@keyframes fx-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes fx-pulsa {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes fx-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-raiz *,
+  .fx-raiz *::before,
+  .fx-raiz *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+.fx-raiz[data-sem-movimento] *,
+.fx-raiz[data-sem-movimento] *::before,
+.fx-raiz[data-sem-movimento] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}

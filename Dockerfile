@@ -8,7 +8,7 @@
 # Node 22 é o que o CI fixa (.github/workflows/ci.yml).
 
 # ─── build ────────────────────────────────────────────────────────────────────
-FROM public.ecr.aws/docker/library/node:22-slim AS build
+FROM public.ecr.aws/docker/library/node:26-slim AS build
 WORKDIR /app
 
 # Camada de dependências separada do código: só reinstala quando o lock muda.
@@ -80,7 +80,7 @@ RUN test -n "$VITE_SUPABASE_URL" && test -n "$VITE_SUPABASE_ANON_KEY" || \
 RUN npm run build
 
 # ─── runtime ──────────────────────────────────────────────────────────────────
-FROM public.ecr.aws/docker/library/node:22-slim AS runtime
+FROM public.ecr.aws/docker/library/node:26-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 

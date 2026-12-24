@@ -84,7 +84,7 @@ export function assinarCenas(f: () => void): () => void {
 }
 
 /* ── O QUE ACABOU DE ACONTECER: um gesto do palco, por cima da cena atual ─────── */
-export type Reacao = 'errou' | 'lembrou';
+export type Reacao = 'errou' | 'lembrou' | 'balancou';
 const reacoes = new Set<(r: Reacao) => void>();
 export const reagirNoPalco = (r: Reacao): void => reacoes.forEach((f) => f(r));
 export function assinarReacoes(f: (r: Reacao) => void): () => void {

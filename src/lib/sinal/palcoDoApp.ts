@@ -194,7 +194,8 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
       /* A palavra desmorona: caiu da memória. A próxima carta monta a cena dela por cima. */
       S.go(S.dust(-S.VH * 0.44), 900);
       S.push(0, -5);
-    } else S.push(0, 3.2, 2);
+    } else if (r === 'balancou') S.push(2.6, 0, 0);
+    else S.push(0, 3.2, 2);
   });
 
   S.run(() => {

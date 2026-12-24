@@ -13,9 +13,12 @@ import {
 } from 'react';
 
 import { type NivelDoJogo, regrasDoJogo } from '../../../core/minigames/regras';
+import { FLAG_VISUAL_SINAL } from '../../../core/planos';
 import { definirJogoEmCurso } from '../../../lib/comemoracao';
 import { perfilDoDispositivo } from '../../../lib/dispositivo/perfil';
 import { recursosDoAparelho } from '../../../lib/dispositivo/recursos';
+import { noHeadset } from '../../../lib/dispositivo/telaNovaDoQuest';
+import { useFlag } from '../../../lib/flags';
 import { numero, t } from '../../../lib/i18n';
 import { useNivelDoJogo } from '../../../lib/jogos/nivelDoJogo';
 import { contagem321, entradaDeCamera } from '../../../lib/juice';
@@ -23,6 +26,7 @@ import { limparRetorno } from '../../../lib/polimento/jogos';
 import type { AgeProfileType } from '../../../lib/profile';
 import { CabecalhoDeTela, Tela } from '../../ui';
 import { InterruptorDoQuest } from '../../views/play/quest/pecasDoQuest';
+import MesaSinal from '../../views/sinal/MesaSinal';
 import ComoSeJoga from '../ComoSeJoga';
 import { jaFezTour, marcarTourFeito } from '../passosDosJogos';
 import ExplicacaoDoJogo from '../polimento/ExplicacaoDoJogo';
@@ -137,6 +141,7 @@ export default function CascaDaRodada({
   conteudo,
   children,
 }: CascaDaRodadaProps) {
+  const sinal = useFlag(FLAG_VISUAL_SINAL) && !noHeadset();
   const palcoRef = useRef<HTMLElement | null>(null);
   /* O nível desta rodada (Fácil, Médio, Difícil): aparece no cabeçalho quando não é o de sempre. */
   const nivel = useNivelDoJogo(jogo);
@@ -231,8 +236,36 @@ export default function CascaDaRodada({
     [pronto, passo, explicando, onb, acabou, jogo, nivel],
   );
 
+  const palco = (extra = '') => (
+        <section
+          ref={palcoRef}
+          /* O palco é o do protótipo (`section.palco-jogo.px-partida[data-qj]`, `jogos.js:130`). */
+          className={`palco-jogo px-partida${acabou ? ' pj-acabou' : ''} ${extra}`.trim()}
+          data-qj={jogo}
+          id="palco"
+          aria-busy={!pronto && !acabou}
+          style={pronto || acabou ? undefined : { pointerEvents: 'none' }}
+        >
+          {children}
+        </section>
+  );
+
   return (
     <Contexto.Provider value={estado}>
+      {sinal ? (
+        <MesaSinal
+          jogo={jogo}
+          nome={titulo.replace(/\s*[:(].*$/, '')}
+          acabou={acabou}
+          nivel={jogoTemNiveisNoDesenho(jogo) ? nomeDoNivel(nivel) : undefined}
+          palco={({ className }) => palco(className)}
+          aoVoltar={() => (acabou ? onSair() : setPasso('sair'))}
+          aoPausar={pausar}
+          aoTrocarNivel={() => setOnb({ pagina: 2, primeira: false })}
+          aoComoSeJoga={() => setOnb({ pagina: 0, primeira: false })}
+          aoRecomecar={onRecomecar}
+        />
+      ) : (
       <Tela largura="larga">
         <CabecalhoDeTela
           voltar={{ rotulo: t('Jogar'), aoClicar: () => (acabou ? onSair() : setPasso('sair')) }}
@@ -287,18 +320,9 @@ export default function CascaDaRodada({
             </>
           }
         />
-        <section
-          ref={palcoRef}
-          /* O palco é o do protótipo (`section.palco-jogo.px-partida[data-qj]`, `jogos.js:130`). */
-          className={`palco-jogo px-partida${acabou ? ' pj-acabou' : ''}`}
-          data-qj={jogo}
-          id="palco"
-          aria-busy={!pronto && !acabou}
-          style={pronto || acabou ? undefined : { pointerEvents: 'none' }}
-        >
-          {children}
-        </section>
+        {palco()}
       </Tela>
+      )}
 
       {passo && (
         <DialogoDePausa

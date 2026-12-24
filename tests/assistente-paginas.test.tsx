@@ -11,7 +11,7 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const estado = vi.hoisted(() => ({ flag: true, plano: 'plus', consentiu: true, protegido: false }))
-vi.mock('../src/lib/flags', () => ({ useFlag: () => estado.flag }))
+vi.mock('../src/lib/flags', () => ({ useFlag: (f: string) => f !== 'visual_sinal' && estado.flag }))
 vi.mock('../src/lib/entitlements', () => ({
   getEntitlements: () => ({ plan: estado.plano }),
   onPlanChange: () => () => {},

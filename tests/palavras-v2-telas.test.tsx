@@ -13,7 +13,7 @@ import type { MemoriaPorBaralho } from '../src/core/palavras/memoriaDoBaralho'
 import type { VocabCard } from '../src/types'
 
 const mundo = vi.hoisted(() => ({ flag: true }))
-vi.mock('../src/lib/flags', () => ({ useFlag: () => mundo.flag }))
+vi.mock('../src/lib/flags', () => ({ useFlag: (f: string) => f !== 'visual_sinal' && mundo.flag }))
 
 const rede = vi.hoisted(() => ({
   lote: vi.fn(),

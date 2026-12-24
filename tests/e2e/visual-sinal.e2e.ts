@@ -44,18 +44,50 @@ for (const tamanho of [
   })
 }
 
-test('livros: o primeiro toque põe o livro na vitrine, o segundo abre', async ({ page }) => {
+test('livros: tocar numa capa põe o livro na vitrine, com o Ler ao lado', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await comFlags(page, { visual_sinal: true })
   await page.goto('/livros')
-  const vitrine = page.getByTestId('livro-em-vista')
-  await expect(vitrine).toBeVisible({ timeout: 60_000 })
-  const segundo = page.locator('.lv-cartao').nth(1)
-  const titulo = (await segundo.locator('b').textContent())!
-  await segundo.click()
-  await expect(vitrine.getByRole('heading')).toHaveText(titulo)
-  await expect(segundo).toHaveAttribute('aria-pressed', 'true')
-  await segundo.click()
-  await expect(page.getByTestId('livro-detalhe')).toBeVisible()
-  await expect(page.getByTestId('ler-livro')).toBeVisible()
+  const capa = page.locator('.st-cp').nth(1)
+  await expect(capa).toBeVisible({ timeout: 60_000 })
+  const titulo = (await capa.locator('b').textContent())!
+  await capa.click()
+  await expect(page.locator('.st-vp').getByRole('heading')).toHaveText(titulo)
+  await expect(page.locator('.st-vp').getByRole('button', { name: /^(Ler|Continuar a ler)$/ })).toBeVisible()
+})
+
+/** A MESA DOS JOGOS: uma rodada inteira de Memória, do convite ao fim, com o placar no alto. */
+test('jogar: a rodada acontece na mesa e termina com os números', async ({ page }) => {
+  test.slow()
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.addInitScript(() => localStorage.setItem('babel_tour_memory', '1'))
+  await comFlags(page, { visual_sinal: true })
+  await page.goto('/jogar')
+  await page.locator('#grade-de-jogos [data-jogo=memory]').click({ timeout: 60_000 })
+  await page.getByTestId('jogar-este').click()
+  const mesa = page.locator('[data-jogo-na-mesa=memory]')
+  await expect(mesa).toBeVisible()
+  await expect(mesa.locator('[data-pj=pontos]')).toHaveText('0')
+
+  const pares = await mesa.locator('.carta').evaluateAll((cs) => cs.map((c) => (c as HTMLElement).dataset.par!))
+  for (const par of new Set(pares)) {
+    for (const i of pares.flatMap((p, k) => (p === par ? [k] : []))) await mesa.locator('.carta').nth(i).click()
+    await expect(mesa.locator(`.carta.par[data-par="${par}"]`)).toHaveCount(2)
+  }
+  await expect(page.locator('[data-fim-da-rodada=memory]')).toBeVisible({ timeout: 15_000 })
+  await expect(page.locator('[data-fim-da-rodada=memory] h2')).toHaveText('Rodada perfeita.')
+})
+
+test('conversar: a tela pronta e os ajustes, com os mesmos recursos de antes', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await comFlags(page, { visual_sinal: true })
+  await page.goto('/interprete')
+  const pronta = page.getByTestId('conversa-pronta')
+  await expect(pronta).toBeVisible({ timeout: 60_000 })
+  await pronta.getByTestId('ajustes-da-conversa').click()
+  await expect(page.getByTestId('voz-em-uso')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Trocar os lados' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await pronta.getByTestId('modo-legendar').click()
+  await expect(page).toHaveURL(/\/capturar/)
 })

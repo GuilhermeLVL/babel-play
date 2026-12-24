@@ -71,6 +71,7 @@ const EXCECOES: Array<{ motivo: string; chaves: string[] }> = [
       'frasy.avatar.interprete.*',
       'frasy.avatar.modo.*',
       'frasy.avatar.protegido',
+      'frasy.historias.jeito',
       'frasy.leituraAtiva.avisoDoMicrofone',
       'frasy.leituraAtiva.modo',
       'frasy.livros.idioma',

@@ -1,10 +1,8 @@
 /**
- * ONDE A PESSOA PAROU NA HISTÓRIA, neste aparelho e desta conta (a marca do dono é a regra de `armazemLocalPorConta.ts`):
- * o que outra conta deixou não aparece e sai na leitura. Sem disco, vale só nesta visita.
+ * ONDE A PESSOA PAROU NA HISTÓRIA, neste aparelho. É da CONTA: a chave está no conjunto "meus-livros" de
+ * `armazensDoAparelhoDaConta.ts`, que a guarda apaga na troca de conta e adota junto com os livros do visitante.
+ * Sem disco, vale só nesta visita.
  */
-import { registrarArmazemPorConta } from '../armazemLocalPorConta';
-import { donoDaIdentidade } from '../identidade';
-
 const CHAVE = 'frasy.historias.progresso';
 const CHAVE_DO_JEITO = 'frasy.historias.jeito';
 
@@ -17,31 +15,22 @@ export interface ProgressoDaHistoria {
 }
 export const SEM_PROGRESSO: ProgressoDaHistoria = { ep: 0, trecho: 0, vistos: {} };
 
-interface Guardado {
-  dono: string;
-  livros: Record<string, ProgressoDaHistoria>;
-}
+type Guardado = Record<string, ProgressoDaHistoria>;
 
-function ler(): Guardado | null {
-  const dono = donoDaIdentidade();
-  if (!dono) return null;
+function ler(): Guardado {
   try {
-    const g = JSON.parse(localStorage.getItem(CHAVE) ?? 'null') as Guardado | null;
-    if (g?.dono === dono && g.livros) return g;
-    if (g) localStorage.removeItem(CHAVE);
+    const g = JSON.parse(localStorage.getItem(CHAVE) ?? 'null') as unknown;
+    return g && typeof g === 'object' && !Array.isArray(g) ? (g as Guardado) : {};
   } catch {
-    /* sem disco ou corrompido: começa do zero */
+    return {}; /* sem disco ou corrompido: começa do zero */
   }
-  return { dono, livros: {} };
 }
 
-export const lerProgresso = (livroId: string): ProgressoDaHistoria => ler()?.livros[livroId] ?? SEM_PROGRESSO;
+export const lerProgresso = (livroId: string): ProgressoDaHistoria => ler()[livroId] ?? SEM_PROGRESSO;
 
 export function gravarProgresso(livroId: string, p: ProgressoDaHistoria): void {
-  const g = ler();
-  if (!g) return;
   try {
-    localStorage.setItem(CHAVE, JSON.stringify({ ...g, livros: { ...g.livros, [livroId]: p } }));
+    localStorage.setItem(CHAVE, JSON.stringify({ ...ler(), [livroId]: p }));
   } catch {
     /* sem disco: vale nesta visita */
   }
@@ -67,17 +56,3 @@ export function gravarJeito(j: JeitoDeVer): void {
     /* sem disco: vale nesta visita */
   }
 }
-
-const apagar = () => {
-  try {
-    localStorage.removeItem(CHAVE);
-  } catch {
-    /* nada a apagar */
-  }
-};
-registrarArmazemPorConta({
-  nome: 'historias',
-  apagarTudo: apagar,
-  purgarDeOutros: () => void ler(),
-  destruir: apagar,
-});

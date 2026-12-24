@@ -1,7 +1,7 @@
-import type { Caixa, Cena, Motor, TemaDoMotor } from '../../historia/motor/motor';
+import type { Caixa, Camera, Cena, Motor, TemaDoMotor } from '../../historia/motor/motor';
 
 /** Um estado das partículas que o motor sabe alcançar. */
-export type Estado = Cena & { py?: number; lim?: number; vai?: number; auto?: number };
+export type Estado = Cena & { py?: number; lim?: number; vai?: number; auto?: number; obj?: string };
 type Lugar = Partial<Caixa> & { s?: number; r?: number };
 
 /** O motor das histórias com as formas do app. As medidas são as do mundo das partículas (`VW` × `VH`). */
@@ -12,7 +12,7 @@ export interface MotorDoApp extends Omit<Motor, 'go'> {
   fundo: string;
   B: unknown;
   A: unknown;
-  go(cena: Estado, ms?: number): void;
+  go(cena: Estado, ms?: number, camera?: Camera): void;
   push(x: number, y: number, z?: number): void;
   wave(o?: Record<string, number>): Estado;
   line(o?: { y?: number; amp?: number; th?: number; hot?: number; x0?: number; x1?: number }): Estado;

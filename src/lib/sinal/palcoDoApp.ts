@@ -9,6 +9,8 @@ const luminancia = (c: string) => {
   const [r, g, b] = hex(c).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
+/** Objetos deitados precisam ser vistos um pouco de cima: de frente, um livro aberto é só um risco. */
+const INCLINA: Partial<Record<string, number>> = { livro: 0.62, notebook: 0.3, mala: 0.16, controle: 0.12 };
 /** Quanto tempo o palco vazio espera a poeira baixar antes de parar de gastar a placa de vídeo. */
 const ADORMECE_MS = 1600;
 
@@ -128,7 +130,10 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
     void montar(eu.cena, m)
       .then((e) => {
         /* Entre pedir e montar a pessoa pode ter mudado de tela: vale a última. */
-        if (e && eu === pedido) S.go(e, o.parado ? 1 : ms);
+        if (!e || eu !== pedido) return;
+        const rx = eu.cena.tipo === 'objeto' ? (INCLINA[eu.cena.nome] ?? 0.02) : 0.02;
+        S.giro.rx = rx;
+        S.go(e, o.parado ? 1 : ms, e.obj ? { rx } : undefined);
       })
       .catch(() => S.dim(0)); /* a folha não abriu: a tela segue sem o desenho */
   };

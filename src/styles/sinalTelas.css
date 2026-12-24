@@ -1264,6 +1264,9 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
   min-height: 44px;
 }
 .st .st-ptr-barra .st-b {
+  flex: none;
+}
+.st .st-ptr-barra .st-b {
   padding: 0 14px;
   font-size: 15px;
 }
@@ -2812,7 +2815,14 @@ html[data-visual='sinal'] main .st-trazer .lv-chip {
   font: 400 15px/1.5 var(--font-body, inherit) !important;
   color: var(--dim) !important;
 }
-html[data-visual='sinal'] main .st-trazer .lv-nota svg {
+html[data-visual='sinal'] main .st-trazer .q-ctl {
+  width: auto;
+  height: 48px;
+  min-height: 0;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+html[data-visual='sinal'] main .st-trazer :is(.lv-nota, .lv-direitos, .q-ctl) svg {
   display: none;
 }
 @media (max-width: 959px) {

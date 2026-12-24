@@ -218,6 +218,29 @@ export default tseslint.config(
     },
   },
   {
+    // O motor de partículas das histórias animadas (`src/lib/historia/motor/`, LEIA-ME.md): JS de navegador com os
+    // tipos em `.d.ts` ao lado. Globais declarados à mão, como na extensão; o resto do lint vale igual.
+    files: ['src/lib/historia/motor/*.js'],
+    languageOptions: {
+      sourceType: 'module',
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        console: 'readonly',
+        performance: 'readonly',
+        innerWidth: 'readonly',
+        innerHeight: 'readonly',
+        devicePixelRatio: 'readonly',
+        requestAnimationFrame: 'readonly',
+        cancelAnimationFrame: 'readonly',
+        setInterval: 'readonly',
+        clearInterval: 'readonly',
+        setTimeout: 'readonly',
+        AbortController: 'readonly',
+      },
+    },
+  },
+  {
     // A extensão do Chrome/Edge (`extensao/`, MV3): roda no navegador (service worker, offscreen, worklet,
     // content script), não no app nem no Node. Globais declarados à mão; fora do app, dentro do lint.
     files: ['extensao/**/*.js'],

@@ -47,7 +47,7 @@ const filho = spawn(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'server.
     // login e fora de produção (`flagsLigadasNoDev` em server/lib/flags.ts). `FLAGS_LIGADAS_NO_DEV=` (vazio) desliga.
     // Outra lista substitui esta: `FLAGS_LIGADAS_NO_DEV=navegacao_simples npm run dev:local` abre o app com a navegação
     // "O Início é o menu" (openspec navegacao-mais-simples).
-    FLAGS_LIGADAS_NO_DEV: process.env.FLAGS_LIGADAS_NO_DEV ?? 'ia_de_estudo,parceiro_de_leitura',
+    FLAGS_LIGADAS_NO_DEV: process.env.FLAGS_LIGADAS_NO_DEV ?? 'ia_de_estudo,parceiro_de_leitura,livro_em_historia',
   },
   // `inherit`: os logs do servidor saem no seu terminal, sem arquivo intermediário.
   stdio: 'inherit',

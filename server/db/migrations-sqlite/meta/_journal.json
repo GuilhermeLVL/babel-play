@@ -743,6 +743,13 @@
       "when": 1794800032018,
       "tag": "0107_audio_reservado_do_cartao",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "6",
+      "when": 1794800033018,
+      "tag": "0108_flag_livro_em_historia",
+      "breakpoints": true
     }
   ]
 }

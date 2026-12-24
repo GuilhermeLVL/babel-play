@@ -1,0 +1,634 @@
+/* O LIVRO EM HISTÓRIA ANIMADA (flag `livro_em_historia`): tela cheia por cima do app. Só tokens do tema: as partículas
+   e a tela usam as mesmas cores (`src/lib/historia/coresDoTema.ts`). Prefixo `.hq`. */
+.hq {
+  --hq-fala: var(--ink);
+  --hq-apoio: var(--ink-muted);
+  --hq-toque: var(--accent-ink);
+  --hq-peca: color-mix(in srgb, var(--ink) 8%, var(--canvas));
+  --hq-peca-sobre: color-mix(in srgb, var(--ink) 15%, var(--canvas));
+  --hq-fio: color-mix(in srgb, var(--ink) 22%, var(--canvas));
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: max(18px, env(safe-area-inset-top)) max(3vw, 18px) max(18px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  background: var(--canvas);
+  color: var(--hq-fala);
+  font-family: var(--font-body, inherit);
+  outline: none;
+  user-select: none;
+}
+.hq-palco {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.hq > :not(.hq-palco) {
+  position: relative;
+}
+/* O véu: o desenho pode chegar perto do texto, nunca passar na frente dele. */
+.hq-texto,
+.hq-folha {
+  isolation: isolate;
+}
+.hq-texto::before,
+.hq-folha::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -34px -50vw -110px;
+  background: linear-gradient(transparent, var(--canvas) 38px);
+  pointer-events: none;
+}
+.hq button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.hq button:disabled {
+  cursor: default;
+}
+.hq button:focus-visible {
+  outline: 3px solid var(--hq-toque);
+  outline-offset: 2px;
+}
+.hq svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* ── o alto ── */
+.hq-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+}
+.hq-topo > * {
+  pointer-events: auto;
+}
+.hq-topo p {
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--canvas) 86%, transparent);
+  line-height: 1.35;
+}
+.hq-topo p b {
+  margin-right: 8px;
+  font-weight: 600;
+  font-size: 17px;
+}
+.hq-topo p span {
+  color: var(--hq-apoio);
+  font-size: 15px;
+}
+.hq-topo > div {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+.hq .hq-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--hq-fio);
+  border-radius: 12px;
+  background: var(--canvas);
+  font-weight: 600;
+  font-size: 16px;
+}
+.hq .hq-botao:hover {
+  background: var(--hq-peca);
+}
+.hq .hq-botao.cheio {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--canvas);
+}
+.hq-espera {
+  margin: auto;
+  color: var(--hq-apoio);
+  font-size: 18px;
+}
+
+/* ── o texto do trecho ── */
+.hq-texto {
+  width: min(1060px, 100%);
+  margin: auto auto 0;
+  text-align: center;
+  pointer-events: none;
+}
+.hq-texto button {
+  pointer-events: auto;
+}
+.hq-original {
+  margin: 0;
+  font-weight: 500;
+  font-size: clamp(23px, 2.5vw, 38px);
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+/* Palavra no meio de uma frase não é botão de 56 px: sem o `!important`, a regra dos diálogos do Quest (`quest*.css`,
+   `[role="dialog"] button`) separa as palavras e abre as linhas. */
+.hq-original button {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  letter-spacing: inherit;
+  opacity: 0.28;
+  transition: opacity 0.35s;
+}
+.hq-original button.dita {
+  opacity: 1;
+}
+.hq-original button.dita.forte,
+.hq-original button:hover {
+  color: var(--hq-toque);
+}
+.hq-traducao {
+  margin: 10px 0 0;
+  color: var(--hq-apoio);
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.hq-texto.longo .hq-original {
+  font-size: clamp(19px, 1.95vw, 30px);
+  line-height: 1.32;
+}
+.hq-texto.longo .hq-traducao {
+  font-size: clamp(15px, 1.1vw, 17px);
+}
+.hq-palavra {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 14px 0 0;
+  padding: 8px 8px 8px 18px;
+  border: 1px solid var(--hq-fio);
+  border-radius: 14px;
+  background: var(--canvas);
+  font-size: 17px;
+}
+
+/* ── os controles ── */
+.hq-controles {
+  width: min(760px, 100%);
+  margin: 0 auto;
+}
+.hq-linha {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--hq-fio);
+  overflow: hidden;
+}
+.hq-linha i {
+  display: block;
+  height: 100%;
+  background: var(--hq-toque);
+  transition: width 0.4s;
+}
+.hq-botoes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.hq-botoes button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--hq-apoio);
+  font-size: 15.5px;
+}
+.hq-botoes button:hover:not(:disabled) {
+  background: var(--hq-peca);
+  color: var(--ink);
+}
+.hq-botoes button:disabled {
+  opacity: 0.35;
+}
+.hq-botoes button[aria-pressed='true'] {
+  color: var(--ink);
+}
+.hq-botoes button.cheio,
+.hq-botoes button.cheio:hover {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--canvas);
+}
+.hq-conta {
+  min-width: 74px;
+  text-align: center;
+  color: var(--hq-apoio);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.hq-aviso {
+  margin: 8px 0 0;
+  text-align: center;
+  color: var(--hq-apoio);
+  font-size: 15px;
+}
+
+/* ── as folhas: episódios, jogo e fim ── */
+.hq-folha {
+  width: min(1120px, 100%);
+  max-height: 100%;
+  margin: auto auto 0;
+  padding: 0 2px 4px;
+  text-align: center;
+}
+.hq-folha h2 {
+  margin: 0 0 18px;
+  font: 600 clamp(24px, 2.5vw, 38px) / 1.15 var(--font-display, inherit);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.hq-episodios {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.hq-episodios button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-content: start;
+  gap: 4px 12px;
+  width: 100%;
+  height: 100%;
+  padding: 15px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--hq-peca);
+  text-align: left;
+}
+.hq-episodios button:hover {
+  background: var(--hq-peca-sobre);
+}
+.hq-episodios button.atual {
+  background: var(--ink);
+  color: var(--canvas);
+}
+.hq-episodios .n {
+  min-width: 18px;
+  color: var(--hq-toque);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.15;
+}
+.hq-episodios .atual .n {
+  color: inherit;
+}
+.hq-episodios b {
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.hq-episodios small {
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+.hq-episodios .s {
+  grid-column: 2 / 4;
+  font-size: 15px;
+  line-height: 1.38;
+  opacity: 0.8;
+}
+.hq .hq-link {
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--hq-apoio);
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.hq .hq-link:hover {
+  color: var(--ink);
+}
+.hq-apoio {
+  max-width: 760px;
+  margin: 10px auto 0;
+  color: var(--hq-apoio);
+  font-size: 16px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.hq-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* ── o jogo ── */
+.hq-passos {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+.hq-passos i {
+  width: 34px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--hq-fio);
+}
+.hq-passos .atual {
+  background: var(--ink);
+}
+.hq-passos .ok {
+  background: var(--hq-toque);
+}
+.hq-passos .nao {
+  background: var(--ink-muted);
+}
+.hq-frase {
+  max-width: 900px;
+  margin: 0 auto;
+  font-weight: 500;
+  font-size: clamp(20px, 2vw, 31px);
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.hq-frase b {
+  color: var(--hq-toque);
+  font-weight: 600;
+}
+.hq-lacuna {
+  display: inline-block;
+  width: 4.5em;
+  border-bottom: 3px solid var(--hq-toque);
+}
+.hq-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.hq-opcoes button {
+  min-width: min(210px, 29vw);
+  min-height: 58px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--hq-peca);
+  font-weight: 500;
+  font-size: 20px;
+}
+.hq-opcoes button:hover:not(:disabled) {
+  background: var(--hq-peca-sobre);
+}
+.hq-opcoes button.ok {
+  background: var(--hq-toque);
+  color: var(--canvas);
+}
+.hq-opcoes button.nao {
+  text-decoration: line-through;
+}
+.hq-opcoes button.apagada {
+  opacity: 0.45;
+}
+.hq-veredito {
+  min-height: 27px;
+  margin: 14px 0 6px;
+  font-size: 18px;
+}
+.hq-resultado {
+  margin: -6px 0 0;
+  font-size: 18px;
+  text-wrap: balance;
+}
+.hq-palavras {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.hq-palavras button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border: 1px solid var(--hq-fio);
+  border-radius: 99px;
+  background: var(--canvas);
+  font-size: 16px;
+}
+.hq-palavras button:hover {
+  background: var(--hq-peca);
+}
+.hq-palavras button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--canvas);
+}
+
+/* O pedido ocupa o alto; o nome do episódio volta quando ele sai. */
+.hq:has(.hq-desafio) .hq-topo p span {
+  visibility: hidden;
+}
+
+/* ── a interação: a cor de destaque é o que diz "isto se toca" ── */
+.hq > .hq-desafio {
+  position: absolute;
+  top: max(20px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 1;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 10px 18px;
+  border: 2px solid var(--hq-toque);
+  border-radius: 99px;
+  background: var(--canvas);
+  color: var(--hq-toque);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.3;
+  transform: translateX(-50%);
+}
+.hq > .hq-desafio.ok {
+  background: var(--hq-toque);
+  color: var(--canvas);
+}
+.hq > .hq-jogaveis {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hq-jogaveis button {
+  position: absolute;
+  translate: -50% -50%;
+}
+.hq-peixe {
+  min-height: 52px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--hq-toque);
+  pointer-events: auto;
+  animation: hq-nada 5.6s ease-in-out infinite;
+}
+.hq .hq-peixe {
+  color: var(--canvas);
+  font-weight: 600;
+  font-size: clamp(19px, 1.6vw, 24px);
+}
+.hq-alvo {
+  aspect-ratio: 1;
+  border: 3px dashed var(--hq-toque);
+  border-radius: 28px;
+  background: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.hq-alvo[data-visivel] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.hq-alvo:hover {
+  background: color-mix(in srgb, var(--hq-toque) 14%, transparent);
+}
+.hq .hq-jogaveis .ganhou {
+  scale: 1.25;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    scale 0.45s,
+    opacity 0.45s;
+}
+.hq .hq-jogaveis .fora,
+.hq .hq-jogaveis .errou {
+  scale: 0.7;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    scale 0.3s,
+    opacity 0.3s;
+}
+@keyframes hq-nada {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(22px, -16px);
+  }
+  50% {
+    transform: translate(40px, 6px);
+  }
+  75% {
+    transform: translate(10px, 18px);
+  }
+}
+
+@media (max-width: 1000px) {
+  .hq-episodios {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 699px) {
+  .hq {
+    padding-inline: 14px;
+  }
+  .hq-topo .hq-botao span,
+  .hq-botoes button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .hq-topo .hq-botao {
+    padding: 0 12px;
+  }
+  .hq-topo p b {
+    display: block;
+    font-size: 16px;
+  }
+  /* Sete controles em 360 px: 44 px cada um (o `!important` vence os 56 px dos diálogos do Quest). */
+  .hq-botoes {
+    gap: 2px;
+  }
+  .hq-botoes button:not(.cheio) {
+    min-width: 44px !important;
+    padding: 0;
+  }
+  .hq-conta {
+    min-width: 64px;
+  }
+  .hq-episodios {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .hq-episodios button {
+    padding: 11px 14px;
+  }
+  .hq-folha h2 {
+    margin-bottom: 12px;
+  }
+  .hq-opcoes {
+    flex-direction: column;
+  }
+  .hq-opcoes button {
+    width: 100%;
+    min-height: 52px;
+  }
+  .hq > .hq-desafio {
+    top: 76px;
+    width: max-content;
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hq-peixe {
+    animation: none;
+  }
+}
+.animations-off .hq-peixe,
+.performance-mode .hq-peixe {
+  animation: none;
+}

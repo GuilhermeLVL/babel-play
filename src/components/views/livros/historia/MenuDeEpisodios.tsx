@@ -1,0 +1,65 @@
+import { Check } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+
+import { minutosDoEpisodio, type PacoteDaHistoria } from '../../../../core/historia/tipos';
+import type { ProgressoDaHistoria } from '../../../../lib/historia/progresso';
+import { t } from '../../../../lib/i18n';
+
+/** A ENTRADA DA HISTÓRIA: os episódios do capítulo, o que já foi visto e de onde continuar. */
+export default function MenuDeEpisodios({
+  pacote,
+  progresso,
+  aoAbrir,
+  aoVerResumo,
+}: {
+  pacote: PacoteDaHistoria;
+  progresso: ProgressoDaHistoria;
+  aoAbrir: (ep: number, trecho: number) => void;
+  aoVerResumo: () => void;
+}) {
+  const sugerido = useRef<HTMLButtonElement>(null);
+  useEffect(() => sugerido.current?.focus({ preventScroll: true }), []);
+
+  const { ep, trecho, vistos } = progresso;
+  const noMeio = trecho > 0 && vistos[ep] == null;
+  const tudoVisto = pacote.episodios.every((_, i) => vistos[i] != null);
+  return (
+    <div className="hq-folha" data-testid="historia-menu">
+      <h2>
+        {tudoVisto ? t('Você terminou o capítulo.') : noMeio ? t('Continue de onde parou.') : t('Escolha um episódio.')}
+      </h2>
+      <ol className="hq-episodios">
+        {pacote.episodios.map((e, i) => {
+          const visto = vistos[i] != null;
+          const continuar = i === ep && noMeio;
+          return (
+            <li key={e.titulo}>
+              <button
+                ref={i === ep ? sugerido : undefined}
+                type="button"
+                className={i === ep ? 'atual' : undefined}
+                onClick={() => aoAbrir(i, continuar ? trecho : 0)}
+              >
+                <span className="n" aria-hidden>
+                  {visto ? <Check /> : i + 1}
+                </span>
+                <b>{e.titulo}</b>
+                <small>{t('{n} min', { n: minutosDoEpisodio(e) })}</small>
+                <span className="s">
+                  {continuar
+                    ? t('Continuar do trecho {n}', { n: trecho + 1 })
+                    : visto
+                      ? t('Visto, {n} de {total} no jogo', { n: vistos[i], total: 5 })
+                      : e.resumo}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <button type="button" className="hq-link" onClick={aoVerResumo}>
+        {t('Ver só o resumo animado, {n} min', { n: minutosDoEpisodio(pacote.resumo) })}
+      </button>
+    </div>
+  );
+}

@@ -114,3 +114,11 @@ Fora do aplicativo: só o repositório carrega `tests/fixtures/bancada-captura/f
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modificações: cada clipe foi aparado na
 voz, normalizado em nível e gravado em µ-law 8 bits (o JSON ao lado lista as falas e a referência
 de cada uma).
+
+## História animada — `public/historias/alice-1/`
+
+- **Texto:** _Alice's Adventures in Wonderland_, Lewis Carroll (†1898), capítulo 1, em domínio público. A divisão em
+  episódios e a tradução para o português são do Frasy.
+- **Imagens** (`cenas.webp`, `porta.webp`, `desenhos.webp`): feitas para o Frasy com IA (Higgsfield, conta do dono).
+- **Voz** (`emma/*.mp3`): sintetizada com o Kokoro-82M, voz `bf_emma`, licença **Apache 2.0**.
+  <https://huggingface.co/hexgrad/Kokoro-82M>

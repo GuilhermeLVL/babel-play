@@ -1,13 +1,25 @@
-import { ArrowLeft, BookmarkCheck, BookmarkPlus, BookOpen, ExternalLink, ImagePlus, ShieldCheck } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookmarkCheck,
+  BookmarkPlus,
+  BookOpen,
+  Clapperboard,
+  ExternalLink,
+  ImagePlus,
+  ShieldCheck,
+} from 'lucide-react';
 import React, { lazy, Suspense, useState } from 'react';
 
 import { capaDoLivro } from '../../../core/livros/capas';
 import { tamanhoDe } from '../../../core/livros/catalogo';
 import type { LivroDoCatalogo, Pessoa } from '../../../core/livros/tipos';
-import { FLAG_LEITOR_DESTAQUE_VOCAB } from '../../../core/planos';
+import { FLAG_LEITOR_DESTAQUE_VOCAB, FLAG_LIVRO_EM_HISTORIA } from '../../../core/planos';
 import { useFlag } from '../../../lib/flags';
+import { pastaDaHistoria } from '../../../lib/historia/pacotes';
 import { t } from '../../../lib/i18n';
+import { useLangConfig } from '../../../lib/langConfig';
 import { direcaoDoTexto } from '../../../lib/languages';
+import { lazyComRecarga } from '../../../lib/lazyComRecarga';
 import { idDoCatalogo } from '../../../lib/livros/abrir';
 import { useCapaLocal } from '../../../lib/livros/capasLocais';
 import { guardarMeuLivro, removerMeuLivro, useMeusLivros } from '../../../lib/livros/meusLivros';
@@ -19,6 +31,8 @@ import TrocarCapa from './TrocarCapa';
 
 /* A % de palavras conhecidas antes de abrir (flag `leitor_destaque_vocab`): só carrega com a flag ligada. */
 const ConhecidasDoLivro = lazy(() => import('./ConhecidasDoLivro'));
+/* A história animada (flag `livro_em_historia`): o motor de partículas e a tela só descem quando a pessoa pede. */
+const HistoriaDoLivro = lazyComRecarga(() => import('./historia/HistoriaDoLivro'));
 
 const comAno = (p: Pessoa) => (p.anoMorte != null ? `${p.nome} (†${p.anoMorte})` : p.nome);
 const numero = (n: number) => n.toLocaleString('pt-BR');
@@ -46,6 +60,10 @@ export default function DetalheDoLivro({
 }) {
   const meus = useMeusLivros();
   const contarConhecidas = useFlag(FLAG_LEITOR_DESTAQUE_VOCAB);
+  const { mine } = useLangConfig();
+  const historiaLigada = useFlag(FLAG_LIVRO_EM_HISTORIA);
+  const historia = historiaLigada ? pastaDaHistoria(livro.id, mine) : null;
+  const [vendoHistoria, setVendoHistoria] = useState(false);
   const [trocando, setTrocando] = useState(false);
   const capaLocal = useCapaLocal(idDoCatalogo(livro.id));
   const capaDoCatalogo = capaDoLivro(livro);
@@ -116,6 +134,11 @@ export default function DetalheDoLivro({
             <button type="button" className="q-ctl pri" onClick={aoLer} data-testid="ler-livro">
               <BookOpen aria-hidden /> {t('Ler')}
             </button>
+            {historia && (
+              <button type="button" className="q-ctl" onClick={() => setVendoHistoria(true)} data-testid="ver-historia">
+                <Clapperboard aria-hidden /> {t('Ver a história')}
+              </button>
+            )}
             <button type="button" className="q-ctl" onClick={alternarGuardado} aria-pressed={guardado}>
               {guardado ? <BookmarkCheck aria-hidden /> : <BookmarkPlus aria-hidden />}
               {guardado ? t('Em Meus livros') : t('Guardar em Meus livros')}
@@ -197,6 +220,19 @@ export default function DetalheDoLivro({
           </p>
         </div>
       </div>
+      {historia && vendoHistoria && (
+        <Suspense fallback={null}>
+          <HistoriaDoLivro
+            livroId={livro.id}
+            pasta={historia}
+            aoFechar={() => setVendoHistoria(false)}
+            aoLer={() => {
+              setVendoHistoria(false);
+              aoLer();
+            }}
+          />
+        </Suspense>
+      )}
       {trocando && (
         <TrocarCapa livroId={idDoCatalogo(livro.id)} titulo={livro.titulo} aoFechar={() => setTrocando(false)} />
       )}

@@ -16,17 +16,17 @@ Sinal, mas ainda no arranjo antigo · **falta** = precisa de desenho próprio.
 | Menu | Seis nomes no alto (embaixo no celular), número em Cartões, Buscar | pronto |
 | Início | Partículas mostram o que dá para fazer agora, quatro caminhos, "Continuar" | pronto |
 | Ao vivo, esperando | Microfone em partículas, um botão | pronto |
-| Ao vivo, legendando | O som ao centro, histórico, palavras e ideias ao lado | acabamento (o som real já move as partículas) |
-| Conversar | Duas metades, a onda de quem fala | acabamento |
+| Ao vivo, legendando | O som ao centro, histórico, palavras e ideias ao lado | pronto (a fala de agora em destaque, os avisos embaixo dela) |
+| Conversar | Duas metades, a onda de quem fala | pronto no computador (no celular, com as metades viradas, fica sem onda) |
 | Cartões, Hoje | A palavra que está saindo da memória, um botão | pronto |
-| Cartões, rodada | A palavra se desfaz e se refaz conforme a resposta | acabamento |
-| Cartões, Palavras | Vitrine da palavra em 3D e a lista | acabamento |
+| Cartões, rodada | A palavra se desfaz e se refaz conforme a resposta | pronto |
+| Cartões, Palavras | Vitrine da palavra em 3D e a lista | pronto |
 | Jogar | Vitrine do jogo em partículas e a grade com desenho por jogo | pronto (falta o jogo por dentro) |
-| Biblioteca, Gravações | Vitrine e lista com desenho | pronto (o desenho ainda é por tipo; no protótipo é pelo assunto) |
-| Biblioteca, Livros | Vitrine e capas em partículas | acabamento |
-| Gravação aberta | Texto, Estudar, Resumo, com o som desenhado embaixo | acabamento |
-| Leitor de livros | Página, narração, tradução no toque | acabamento |
-| Progresso | Minutos em colunas, curva da memória que se arrasta, mapa de palavras | acabamento |
+| Biblioteca, Gravações | Vitrine e lista com desenho | pronto (o desenho sai do assunto do título) |
+| Biblioteca, Livros | Vitrine e capas em partículas | pronto (um desenho por livro) |
+| Gravação aberta | Texto, Estudar, Resumo, com o som desenhado embaixo | pronto (falta a aba Leitura por dentro) |
+| Leitor de livros | Página, narração, tradução no toque | pronto (a página nasce nas cores do app; painéis no acabamento) |
+| Progresso | Minutos em colunas, curva da memória que se arrasta, mapa de palavras | pronto |
 | Estilo | Temas, letra, matéria das partículas | acabamento (é a tela Personalizar) |
 | Ajuda guiada | Partículas que apontam o próximo passo de quem travou | falta |
 
@@ -64,17 +64,14 @@ Sinal, mas ainda no arranjo antigo · **falta** = precisa de desenho próprio.
 
 - **Um palco só** (`src/lib/sinal/palcoDoApp.ts`): um canvas atrás de todas as telas. A tela reserva um espaço com `<CenaSinal cena={…} />` e
   diz o que mostrar; trocar de tela é uma transição, não um corte. Sem cena à vista ele dorme e não gasta a placa de vídeo.
-- **Os desenhos são nossos** (`public/sinal/desenhos.webp`, 145 kB, um por jogo e um por tipo de mídia; origem em `docs/FONTES.md`).
+- **Os desenhos são nossos** (`public/sinal/desenhos.webp`, 145 kB, um por jogo e um por tipo de mídia; `public/sinal/assuntos/`, um arquivo de uns 5 kB por assunto, baixado só quando aparece; origem em `docs/FONTES.md`).
 - **A informação nunca está só nas partículas**: a frase ao lado sempre diz a mesma coisa. Sem WebGL, a tela funciona igual.
 - **Desligar a flag** devolve o app de antes, sem migração.
 
 ## 4. Ordem do que falta
 
-1. Cartões: a rodada e Palavras.
-2. Ao vivo legendando e Conversar, com a onda de quem fala.
-3. Progresso: colunas e curva da memória em partículas.
-4. Gravação aberta e leitor.
-5. Livros, com a capa em partículas; o desenho de cada gravação pelo assunto dela.
-6. Jogos por dentro, começando pelo Corredor (`2026-12-24-jogos-no-traco-do-sinal.md`).
-7. Entrada: login, idade e primeiros passos. Depois Planos, Personalizar e Ajustes no arranjo novo.
-8. Ajuda guiada. Site público. Medir num celular de verdade antes de ligar a flag para alguém.
+1. Jogos por dentro, começando pelo Corredor (`2026-12-24-jogos-no-traco-do-sinal.md`).
+2. Entrada: login, idade e primeiros passos.
+3. Planos, Personalizar e Ajustes no arranjo novo.
+4. Ajuda guiada. Site público.
+5. Medir num celular de verdade antes de ligar a flag para alguém.

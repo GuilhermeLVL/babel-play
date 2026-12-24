@@ -185,8 +185,8 @@ export function assuntoDoLivro(
   l: Pick<LivroDoCatalogo, 'id' | 'titulo'> & Partial<Pick<LivroDoCatalogo, 'categorias' | 'titulosAlternativos'>>,
 ): Assunto {
   const titulos = [l.titulo, ...(l.titulosAlternativos ?? [])].map(limparTitulo);
+  /* Em chinês e japonês não há espaço entre palavras: o trecho vale em qualquer lugar. */
   for (const s of titulos)
-    /* Em chinês e japonês não há espaço entre palavras: o trecho vale em qualquer lugar. */
     for (const [assunto, trechos] of REGRAS)
       if (trechos.some((p) => (/^[ -~]/.test(p) ? s.includes(` ${p}`) : s.includes(p)))) return assunto;
   const daPalavra = assuntoDoTitulo(l.titulo);

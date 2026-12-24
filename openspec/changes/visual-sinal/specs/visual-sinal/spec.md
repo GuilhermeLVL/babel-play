@@ -25,6 +25,33 @@ simular som.
 - **WHEN** a captura está gravando e alguém fala
 - **THEN** a linha sobe no ritmo da fala e desce no silêncio
 
+Em Conversar, cada pessoa SHALL ter a sua onda, e só a de quem fala cresce com o volume. A faixa da gravação aberta SHALL sair dos tempos das
+falas da própria gravação.
+
+#### Scenario: A outra pessoa fala
+
+- **WHEN** o app está ouvindo a outra pessoa em Conversar
+- **THEN** a onda dela acompanha o volume e a de quem segura o aparelho fica rente à linha
+
+### Requirement: Cada livro e cada gravação têm o seu desenho
+
+O desenho de um livro SHALL sair do que ele conta, e o de uma gravação, do assunto do título. Sem assunto reconhecido, MUST valer o desenho da
+categoria ou do tipo de mídia. A capa que a PESSOA escolheu SHALL vencer o desenho.
+
+#### Scenario: A mesma obra em outro idioma
+
+- **WHEN** a pessoa vê a edição de um livro em outro idioma
+- **THEN** o desenho é o mesmo
+
+### Requirement: O gráfico da memória não mexe na agenda
+
+A curva da memória SHALL usar a mesma conta que agenda as revisões, e mover os pontos dela MUST NOT mudar a agenda.
+
+#### Scenario: Arrastar uma revisão
+
+- **WHEN** a pessoa arrasta uma revisão na curva
+- **THEN** a chance de lembrar é recalculada e nenhum cartão muda de data
+
 ### Requirement: A informação nunca está só nas partículas
 
 Tudo o que o palco mostra SHALL estar também em texto na tela, e o palco MUST ser invisível para o leitor de tela.

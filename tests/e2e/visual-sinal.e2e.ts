@@ -43,3 +43,19 @@ for (const tamanho of [
     await expect(conta.getByRole('button', { name: 'Perguntar ao assistente' })).toHaveCount(1)
   })
 }
+
+test('livros: o primeiro toque põe o livro na vitrine, o segundo abre', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await comFlags(page, { visual_sinal: true })
+  await page.goto('/livros')
+  const vitrine = page.getByTestId('livro-em-vista')
+  await expect(vitrine).toBeVisible({ timeout: 60_000 })
+  const segundo = page.locator('.lv-cartao').nth(1)
+  const titulo = (await segundo.locator('b').textContent())!
+  await segundo.click()
+  await expect(vitrine.getByRole('heading')).toHaveText(titulo)
+  await expect(segundo).toHaveAttribute('aria-pressed', 'true')
+  await segundo.click()
+  await expect(page.getByTestId('livro-detalhe')).toBeVisible()
+  await expect(page.getByTestId('ler-livro')).toBeVisible()
+})

@@ -5,9 +5,10 @@
 - [x] 2.3 Menu com nomes, menu da conta com o que saiu do trilho, Início
 - [x] 2.4 Ao vivo esperando, Cartões em Hoje, Jogar e Biblioteca no arranjo do protótipo
 - [x] 2.5 Acabamento em todas as outras telas
-- [ ] 3.1 Rodada de Cartões e Palavras
-- [ ] 3.2 Ao vivo legendando e Conversar
-- [ ] 3.3 Progresso em partículas
-- [ ] 3.4 Gravação aberta, Livros e leitor
-- [ ] 3.5 Entrada, Planos, Personalizar e Ajustes no arranjo novo
+- [x] 3.1 Rodada de Cartões e Palavras
+- [x] 3.2 Ao vivo legendando e Conversar
+- [x] 3.3 Progresso em partículas
+- [x] 3.4 Gravação aberta, Livros e leitor
+- [ ] 3.5 Jogos por dentro, começando pelo Corredor
+- [ ] 3.6 Entrada, Planos, Personalizar e Ajustes no arranjo novo
 - [ ] 4.1 Medir num celular médio de verdade antes de ligar para alguém

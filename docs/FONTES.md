@@ -130,3 +130,8 @@ de cada uma).
 - **Desenhos:** as nove cenas foram geradas em 24/12/2026 no Higgsfield (Nano Banana 3), na conta do dono, com a folha do
   próprio Frasy como referência; os desenhos soltos são do nosso conjunto (três deles, desenhados para este capítulo). O leque é um recorte da cena `d3`.
 - **Narração:** a mesma voz do capítulo 1, inclusive no resumo.
+
+## Desenhos do Sinal: `public/sinal/desenhos.webp` e `public/sinal/assuntos/*.webp`
+
+Conjunto próprio do Frasy, em linóleo preto e laranja: um desenho por jogo, por tipo de mídia e por assunto de livro ou gravação. Feitos para o
+Frasy com IA (Higgsfield, conta do dono). Qual desenho vai em qual livro foi escolhido à mão em `src/core/livros/assuntoDoLivro.ts`.

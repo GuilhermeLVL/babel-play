@@ -36,6 +36,17 @@ export function gravarProgresso(livroId: string, p: ProgressoDaHistoria): void {
   }
 }
 
+/** Cada capítulo guarda o seu lugar; o primeiro usa o id do livro, como antes de haver outros. */
+export const chaveDoCapitulo = (livroId: string, capitulo: number) =>
+  capitulo === 0 ? livroId : `${livroId}#${capitulo + 1}`;
+
+/** O capítulo a abrir: o mais adiantado que a pessoa já começou. */
+export function capituloAtual(livroId: string, quantos: number): number {
+  const g = ler();
+  for (let c = quantos - 1; c > 0; c--) if (g[chaveDoCapitulo(livroId, c)]) return c;
+  return 0;
+}
+
 /** Voz e tradução ligadas ou não: preferência do APARELHO, não da conta. */
 export interface JeitoDeVer {
   voz: boolean;

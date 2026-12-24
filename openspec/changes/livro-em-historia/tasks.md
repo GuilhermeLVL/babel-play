@@ -11,6 +11,7 @@
 - [x] 2.3 Palavra tocada mostra a tradução e entra nos cartões
 - [x] 2.4 Progresso por conta neste aparelho; voz e tradução por aparelho
 - [x] 2.5 Tema claro e escuro, celular, teclado, menos movimento e aparelho sem WebGL 2
+- [x] 2.6 Capítulo 2 inteiro (5 episódios e resumo) e a troca de capítulo no menu e no fim
 
 ## 3. Prova
 

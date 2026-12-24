@@ -1,6 +1,6 @@
 import { type EpisodioDaHistoria, type PacoteDaHistoria, palavrasDoTrecho } from './tipos';
 
-const CENA = /^(c[0-8]|porta|desenhos)$/;
+const CENA = /^([cd][0-8]|porta|desenhos)$/;
 
 function errosDoEpisodio(e: EpisodioDaHistoria, nome: string, desenhos: number): string[] {
   const erros: string[] = [];

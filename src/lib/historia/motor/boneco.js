@@ -1,4 +1,4 @@
-import { CENAS } from './cenas.js';
+import { CENAS } from './todasAsCenas.js';
 
 /* ===== boneco: anima um desenho parado =====
    Cada peça tem um contorno (em pontos da imagem), uma junta e um pai. O movimento é contínuo: nada de trocar pose. */

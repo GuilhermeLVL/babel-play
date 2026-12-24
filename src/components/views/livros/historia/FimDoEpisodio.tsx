@@ -15,6 +15,7 @@ export default function FimDoEpisodio({
   total,
   extras,
   proximo,
+  proximoCapitulo,
   config,
   aoSeguir,
   aoRever,
@@ -28,6 +29,8 @@ export default function FimDoEpisodio({
   extras: number;
   /** O título do próximo episódio; ausente = este foi o último. */
   proximo?: string;
+  /** O número do próximo capítulo animado, quando há. */
+  proximoCapitulo?: number;
   config: LangConfig;
   aoSeguir: () => void;
   aoRever: () => void;
@@ -72,8 +75,17 @@ export default function FimDoEpisodio({
         })}
       </div>
       <div className="hq-acoes">
-        <button ref={seguir} type="button" className="hq-botao cheio" onClick={proximo ? aoSeguir : aoLer}>
-          {proximo ? t('Próximo: {titulo}', { titulo: proximo }) : t('Continuar no livro')}
+        <button
+          ref={seguir}
+          type="button"
+          className="hq-botao cheio"
+          onClick={proximo || proximoCapitulo ? aoSeguir : aoLer}
+        >
+          {proximo
+            ? t('Próximo: {titulo}', { titulo: proximo })
+            : proximoCapitulo
+              ? t('Ir para o capítulo {n}', { n: proximoCapitulo })
+              : t('Continuar no livro')}
         </button>
         <button type="button" className="hq-botao" onClick={aoRever}>
           {t('Ver de novo')}

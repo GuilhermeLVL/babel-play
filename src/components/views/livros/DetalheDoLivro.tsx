@@ -15,7 +15,7 @@ import { tamanhoDe } from '../../../core/livros/catalogo';
 import type { LivroDoCatalogo, Pessoa } from '../../../core/livros/tipos';
 import { FLAG_LEITOR_DESTAQUE_VOCAB, FLAG_LIVRO_EM_HISTORIA } from '../../../core/planos';
 import { useFlag } from '../../../lib/flags';
-import { pastaDaHistoria } from '../../../lib/historia/pacotes';
+import { capitulosDaHistoria } from '../../../lib/historia/pacotes';
 import { t } from '../../../lib/i18n';
 import { useLangConfig } from '../../../lib/langConfig';
 import { direcaoDoTexto } from '../../../lib/languages';
@@ -62,7 +62,7 @@ export default function DetalheDoLivro({
   const contarConhecidas = useFlag(FLAG_LEITOR_DESTAQUE_VOCAB);
   const { mine } = useLangConfig();
   const historiaLigada = useFlag(FLAG_LIVRO_EM_HISTORIA);
-  const historia = historiaLigada ? pastaDaHistoria(livro.id, mine) : null;
+  const historia = historiaLigada ? capitulosDaHistoria(livro.id, mine) : null;
   const [vendoHistoria, setVendoHistoria] = useState(false);
   const [trocando, setTrocando] = useState(false);
   const capaLocal = useCapaLocal(idDoCatalogo(livro.id));
@@ -224,7 +224,7 @@ export default function DetalheDoLivro({
         <Suspense fallback={null}>
           <HistoriaDoLivro
             livroId={livro.id}
-            pasta={historia}
+            capitulos={historia}
             aoFechar={() => setVendoHistoria(false)}
             aoLer={() => {
               setVendoHistoria(false);

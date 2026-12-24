@@ -37,7 +37,7 @@ export type InteracaoDoTrecho =
   | { tipo: 'pescar'; opcoes: string[]; pt: string };
 
 export interface TrechoDaHistoria {
-  /** `c0` a `c8` e `porta` (cenas), ou `desenhos` (desenhos soltos, em `desenhos`). */
+  /** `c0` a `c8` (capítulo 1), `d0` a `d8` (capítulo 2) e `porta` (cenas), ou `desenhos` (desenhos soltos, em `desenhos`). */
   cena: string;
   en: string;
   pt: string;

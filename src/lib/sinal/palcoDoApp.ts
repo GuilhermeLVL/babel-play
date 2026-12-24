@@ -2,6 +2,7 @@ import { criarMotor, type TemaDoMotor } from '../historia/motor/motor';
 import { assinarCenas, assinarReacoes, type CenaDoSinal, cenaPedida, type Pedido } from './cenas';
 import type { CoresDoSinal } from './coresDoTema';
 import { desenho } from './desenhos';
+import { assinarGosto, gosto, materiaPara } from './gosto';
 import { acrescentarFormas, type Estado } from './palco/formas';
 
 const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
@@ -25,16 +26,14 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
     claro: false,
     c: ['#000000', '#ffffff', '#ff6633'],
     hex,
-    mat: 0,
-    esc: 1,
-    st: { flu: 1 },
-    fis: { k: 38, c: 7.2, w: 0.22, f: 3.2, g: 0, t: 0, u: 0 },
+    ...materiaPara(undefined, gosto()),
     fonte: 'Geist',
   };
   const pintar = () => {
     const c = o.cores();
     tema.c = [c.fundo, c.traco, c.destaque];
     tema.claro = luminancia(c.fundo) > 0.35;
+    Object.assign(tema, materiaPara(document.documentElement.dataset.theme, gosto()));
   };
   pintar();
   /* A palavra em partículas é desenhada com a letra do app: esperar por ela evita uma palavra na letra de reserva. */
@@ -100,7 +99,16 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
         return e && { ...e, lim: 0.42, vai: 1, auto: 0.5 };
       }
       case 'texto': {
-        const e = S.text(cena.texto, { y, w: m.w * 0.94, h: m.h * 0.82, hot: cena.destaque ? 1 : 0 });
+        const palavras = cena.texto.split(' ');
+        const e = S.text(cena.texto, {
+          y,
+          w: m.w * 0.94,
+          h: m.h * 0.82,
+          hot: cena.destaque ? 1 : 0,
+          ...(cena.duasCores && palavras.length > 1
+            ? { lines: [[[palavras.slice(0, -1).join(' '), 0]], [[palavras.at(-1) as string, 1]]] }
+            : {}),
+        });
         return cena.borrao ? S.borra(e, cena.borrao * 0.16) : e;
       }
       case 'mapa':
@@ -124,6 +132,11 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
         return S.medida(Math.max(0, Math.min(1, cena.fracao)), cena.texto, { y, r: S.VH * Math.min(m.h * 0.42, 0.19) });
       case 'forma':
         return S.forma(cena.nome, { y, r: S.VH * m.h * 0.4 });
+      case 'movimento':
+        return S.com(
+          cena.objeto ? S.objeto(cena.objeto, { y, s }) : S.forma(cena.forma ?? 'helice', { y, r: S.VH * m.h * 0.34 }),
+          ...cena.movimento,
+        );
     }
   };
 
@@ -171,6 +184,10 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
     if (nova !== pedido) mostrar(1300);
   });
 
+  const pararGosto = assinarGosto(() => {
+    pintar();
+    acordar();
+  });
   const pararReacoes = assinarReacoes((r) => {
     if (!pedido || o.parado || S.dorme) return;
     if (r === 'errou') {
@@ -243,6 +260,7 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
     encerrar() {
       parar();
       pararReacoes();
+      pararGosto();
       window.clearTimeout(espera);
       window.removeEventListener('resize', aoRedimensionar);
       window.removeEventListener('pointerdown', aoTocar, true);

@@ -2412,3 +2412,324 @@ html[data-visual='sinal'] main .st-conversa kbd {
     margin-top: 16px;
   }
 }
+
+/* ── ESTILO ─────────────────────────────────────────────────────────────────── */
+.st-gosto {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 396px;
+  gap: 0 48px;
+}
+.st-gosto-palco {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.st .st-gosto-palco h1 {
+  font-size: clamp(34px, 4.6vw, 64px);
+  max-width: 12ch;
+}
+.st-gosto-palco p {
+  max-width: 44ch;
+  margin-top: 12px !important;
+  color: var(--dim);
+}
+html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
+  width: min(100%, 380px);
+  min-height: 50px;
+  margin: 16px 0 10px;
+  padding: 0;
+  border: 0 !important;
+  border-bottom: 2px solid var(--ink) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  font-size: 17px;
+}
+.st-prova .st-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 10px;
+}
+.st-gosto-painel {
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 4px 30px;
+  scrollbar-width: none;
+}
+.st .st-gosto-painel h2 {
+  margin: 20px 0 9px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.4;
+  color: var(--dim);
+}
+.st-seg.inteiro {
+  display: flex;
+  width: 100%;
+}
+.st-seg.inteiro + .st-seg.inteiro {
+  margin-top: 14px;
+}
+.st .st-seg.inteiro button {
+  flex: 1;
+}
+.st .st-chs.livre {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 6px;
+}
+.st-temas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 8px;
+}
+.st .st-temas button {
+  align-self: start;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.st-temas i {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 58px;
+  padding: 0 14px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent);
+  font-style: normal;
+  font-size: 19px;
+  font-weight: 600;
+}
+.st-temas u {
+  width: 12px;
+  height: 26px;
+  border-radius: 2px;
+}
+.st-temas [aria-pressed='true'] i {
+  box-shadow:
+    0 0 0 2px var(--canvas),
+    0 0 0 4px var(--hot);
+}
+.st-temas [aria-pressed='true'] span {
+  font-weight: 600;
+}
+.st-temas small {
+  display: block;
+  font-size: 13px;
+  color: var(--dim);
+}
+.st-regua {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.st-regua input {
+  width: 100%;
+  height: 32px;
+  accent-color: var(--hot);
+}
+.st-lista button {
+  display: grid !important;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  border-top: 1px solid var(--line) !important;
+  text-align: left;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+}
+.st-lista span {
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--dim);
+}
+.st-lista button:hover {
+  color: var(--hot-t);
+}
+.st-desenhar {
+  display: flex;
+  gap: 8px;
+}
+.st-desenhar input {
+  flex: 1;
+}
+.st-rola {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  padding-top: 8px;
+}
+@media (max-width: 959px) {
+  .st-gosto {
+    display: block;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .st-gosto-palco {
+    height: auto;
+  }
+  .st-gosto-palco .st-cena-cheia {
+    flex: none;
+    height: 24vh;
+  }
+  .st-gosto-painel {
+    margin-top: 18px;
+    overflow: visible;
+  }
+}
+
+/* ── RECOMPENSAS: conquistas, maestria, temporada e loja ─────────────────────── */
+.st-fio {
+  display: block;
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--hot) var(--f, 0%), color-mix(in srgb, var(--ink) 14%, transparent) var(--f, 0%));
+}
+.st-vi .st-fio {
+  max-width: 420px;
+}
+.st .st-premios.so-texto > li > button {
+  justify-content: flex-start;
+  padding: 16px 18px;
+}
+.st-premios.so-texto .st-fio {
+  margin-top: auto;
+}
+.st-premios small {
+  min-height: 0;
+}
+.st-premios [data-pronto] small {
+  color: var(--hot-t);
+}
+.st-premios.so-texto b {
+  margin: 0 0 4px;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.st-regras {
+  width: min(460px, calc(100vw - 48px));
+  max-height: min(60vh, 520px);
+  overflow: auto;
+  padding: 4px 10px !important;
+}
+.st-regras li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.st-regras li:first-child {
+  border: 0;
+}
+.st-regras b {
+  font-weight: 600;
+}
+.st-regras span {
+  grid-row: 2;
+  font-size: 14px;
+  color: var(--dim);
+}
+.st-regras em {
+  font-style: normal;
+  font-size: 14px;
+  color: var(--hot-t);
+}
+.st-nivel,
+.st-texto {
+  width: min(320px, calc(100vw - 48px));
+  padding: 8px 10px 10px !important;
+}
+.st-nivel p,
+.st-nivel li {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--dim);
+}
+.st-trilha {
+  flex: 1;
+  min-height: 0;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.st-trilha > div {
+  flex: 1 0 44px;
+  max-height: 62px;
+  display: grid;
+  grid-template-columns: 56px 1fr 1fr;
+  gap: 12px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+.st-trilha .st-trilha-topo {
+  flex: none;
+  min-height: 36px;
+  border: 0;
+  font-size: 14px;
+  color: var(--dim);
+}
+.st-degrau b {
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--dim);
+}
+.st-degrau[data-feito] b {
+  color: var(--hot-t);
+}
+.st .st-degrau button {
+  min-height: 44px;
+  text-align: left;
+  font-weight: 500;
+}
+.st-degrau small {
+  margin-left: 10px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.st .st-degrau button[data-estado='resgatar'] small {
+  color: var(--hot-t);
+}
+.st .st-degrau button:is([data-estado='longe'], [data-estado='assinatura']) {
+  color: var(--dim);
+}
+/* a amostra da peça, no lugar das partículas */
+.st-amostra {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+.st-amostra .px-arte {
+  width: min(100%, 440px);
+  height: 220px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  border: 0 !important;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 5%, var(--canvas)) !important;
+}
+.st .px-segurar {
+  position: relative;
+  overflow: hidden;
+}

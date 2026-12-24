@@ -26,6 +26,7 @@ export type ObjetoDoSinal =
   | 'sacola'
   | 'globo'
   | 'casa';
+export type FormaDoSinal = 'anel' | 'helice' | 'galaxia' | 'cristal' | 'esfera' | 'nuvem';
 export type CenaDoSinal =
   | { tipo: 'onda' }
   | { tipo: 'som' }
@@ -34,7 +35,14 @@ export type CenaDoSinal =
   | { tipo: 'objeto'; nome: ObjetoDoSinal }
   | { tipo: 'desenho'; nome: NomeDoDesenho }
   /** `borrao`: 0 = nítida, 1 = quase poeira. Em Cartões é o quanto a palavra já saiu da memória. */
-  | { tipo: 'texto'; texto: string; destaque?: boolean; borrao?: number }
+  | {
+      tipo: 'texto';
+      texto: string;
+      destaque?: boolean;
+      borrao?: number;
+      /** A última palavra na cor da casa, numa linha só dela. */
+      duasCores?: boolean;
+    }
   /** Uma coluna por valor; `sel` leva o destaque. O chão é a base do lugar e a mais alta (ou a meta) toca o topo. */
   | { tipo: 'colunas'; valores: number[]; meta: number; sel: number }
   /** A curva da memória, já calculada (`core/learning/curvaDaMemoria.ts`): o lugar inteiro é o gráfico. */
@@ -42,7 +50,9 @@ export type CenaDoSinal =
   /** As palavras num mapa: lugar em fração do espaço (0 a 1) e firmeza (0 a 1) de cada uma. */
   | { tipo: 'mapa'; pontos: [x: number, y: number, firmeza: number][] }
   | { tipo: 'medida'; fracao: number; texto: string }
-  | { tipo: 'forma'; nome: 'anel' | 'helice' | 'galaxia' | 'cristal' | 'esfera' | 'nuvem' };
+  /** Uma forma (ou um objeto) com um dos movimentos do motor: o laboratório da tela Estilo. */
+  | { tipo: 'movimento'; forma?: FormaDoSinal; objeto?: ObjetoDoSinal; movimento: readonly number[] }
+  | { tipo: 'forma'; nome: FormaDoSinal };
 
 export interface Pedido {
   cena: CenaDoSinal;

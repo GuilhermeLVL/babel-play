@@ -14,6 +14,9 @@ export interface LojaProps {
   setTheme: (t: ThemeType, opcoes?: { semCirculo?: boolean }) => void;
   fonte: FonteType;
   setFonte: (f: FonteType) => void;
+  /** Claro ou escuro, e a troca (com o círculo): a tela Estilo do desenho do Sinal mostra os dois. */
+  escuro?: boolean;
+  aoTrocarModo?: () => void;
   menuPosition: MenuPositionType;
   setMenuPosition: (p: MenuPositionType) => void;
   onOpenStudio: () => void;

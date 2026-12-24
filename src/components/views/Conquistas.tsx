@@ -30,12 +30,16 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
+import { FLAG_VISUAL_SINAL } from '../../core/planos';
 import { conquistasDesbloqueadas, dataDaConquista } from '../../lib/conquistasPosse';
+import { useFlag } from '../../lib/flags';
 import { data, t } from '../../lib/i18n';
 import { CATALOGO_DA_LOJA } from '../../lib/loja';
 import type { DerivedProgress } from '../../lib/progress';
 import { iconeDaConquista } from '../iconesDaConquista';
 import { IconeEmBloco, TituloDeSecao, type TomDoIcone } from '../ui';
+import { Painel } from './sinal/pecas';
+import { EstanteSinal, Fio, linhaDeGanho } from './sinal/RecompensasSinal';
 
 /**
  * DESAFIOS — como se ganha, como se sobe e o que se conquista, em números.
@@ -99,6 +103,7 @@ export default function Conquistas({ progress, ctx, parteNoQuest }: ConquistasPr
     if (parteNoQuest) setParteQ(parteNoQuest.parte);
   }, [parteNoQuest]);
   const [pilarQ, setPilarQ] = useState<string>('todos');
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   const feitas = conquistasDesbloqueadas();
   const lista: ProgressoDeConquista[] = useMemo(() => {
     if (!ctx)
@@ -313,6 +318,101 @@ export default function Conquistas({ progress, ctx, parteNoQuest }: ConquistasPr
       ))}
     </section>
   );
+
+  if (sinal) {
+    const daVez = pilarQ === 'todos' ? lista : lista.filter((p) => p.conquista.pilar === pilarQ);
+    /* a mais perto de sair vem primeiro; as feitas ficam no fim */
+    const emOrdem = [...daVez].sort((a, b) => Number(ehFeita(a)) - Number(ehFeita(b)) || b.pct - a.pct);
+    const de = (id: string) => lista.find((p) => p.conquista.id === id) as ProgressoDeConquista;
+    const oculta = (p: ProgressoDeConquista) => !!p.conquista.secreta && !ehFeita(p);
+    return (
+      <EstanteSinal<string>
+        nome="conquistas-no-quest"
+        rotulo={t('Conquistas')}
+        premios={emOrdem.map((p) => ({
+          id: p.conquista.id,
+          nome: oculta(p) ? t('Conquista secreta') : p.conquista.nome,
+          linha: oculta(p) ? p.conquista.dica : p.conquista.desc,
+          pronto: ehFeita(p),
+          ...(oculta(p) ? {} : { fracao: ehFeita(p) ? 1 : p.pct / 100 }),
+        }))}
+        filtros={[
+          { id: 'todos', rotulo: t('Todas') },
+          ...porPilar.map((g) => ({ id: g.pilar.id as string, rotulo: t(g.pilar.nome) })),
+        ]}
+        filtro={pilarQ}
+        aoFiltrar={setPilarQ}
+        cena={(id) => {
+          const p = de(id);
+          return ehFeita(p) || oculta(p)
+            ? { tipo: 'objeto', nome: ehFeita(p) ? 'trofeu' : 'lupa' }
+            : { tipo: 'medida', fracao: p.pct / 100, texto: `${p.atual}/${p.meta}` };
+        }}
+        vazio={t('Nenhuma conquista aqui.')}
+        sobre={(id) => {
+          const p = de(id);
+          const { conquista } = p;
+          const quando = dataDaConquista(conquista.id);
+          const exclusivo = conquista.recompensa.cosmetico
+            ? CATALOGO_DA_LOJA.find((i) => i.id === conquista.recompensa.cosmetico)
+            : null;
+          return (
+            <>
+              <h2>{oculta(p) ? t('Conquista secreta') : conquista.nome}</h2>
+              <p className="st-hj">{oculta(p) ? conquista.dica : conquista.desc}</p>
+              {!oculta(p) && (
+                <p className="st-mt">
+                  {ehFeita(p)
+                    ? quando
+                      ? t('Feita em {data}', { data: dataCurta(quando) })
+                      : t('Feita')
+                    : [
+                        linhaDeGanho(conquista.recompensa.seeds, conquista.recompensa.xp),
+                        exclusivo && t('e {nome}, que não se compra', { nome: exclusivo.nome }),
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                </p>
+              )}
+              <div className="st-ac">
+                <Painel rotulo={t('Como ganhar Seeds e XP')} classe="st-b o" nome="como-ganhar">
+                  <ul className="st-regras">
+                    {REGRAS.map((r) => (
+                      <li key={r.id}>
+                        <b>{r.como}</b>
+                        <span>
+                          {r.unidade}
+                          {r.teto ? `, ${r.teto}` : ''}
+                        </span>
+                        <em>{r.id === 'conquista' ? t('varia') : linhaDeGanho(r.seeds, r.xp)}</em>
+                      </li>
+                    ))}
+                  </ul>
+                </Painel>
+                <Painel rotulo={t('Nível {n}', { n: progress.level })} nome="como-subir">
+                  <div className="st-nivel">
+                    <h3>{t('Nível {n}', { n: progress.level })}</h3>
+                    <Fio fracao={progress.levelPct / 100} rotulo={t('XP do nível')} />
+                    <p>
+                      {t('{a} de {b} XP. Cada nível custa 100 XP a mais que o anterior.', {
+                        a: progress.xpIntoLevel,
+                        b: progress.xpForLevel,
+                      })}
+                    </p>
+                    <ul>
+                      {proximosNiveis.map((n) => (
+                        <li key={n}>{t('Nível {n} aos {xp} XP', { n, xp: levelFloor(n) })}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </Painel>
+              </div>
+            </>
+          );
+        }}
+      />
+    );
+  }
 
   return (
     <div className="qp-pilha" data-testid="conquistas-no-quest">

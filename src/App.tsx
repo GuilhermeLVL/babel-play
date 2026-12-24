@@ -803,6 +803,8 @@ export default function App() {
                   setTheme={setTheme}
                   fonte={fonte}
                   setFonte={setFonte}
+                  escuro={darkMode}
+                  aoTrocarModo={toggleDarkMode}
                   menuPosition={menuPosition}
                   setMenuPosition={setMenuPosition}
                   onOpenStudio={abrirEstudio}

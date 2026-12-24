@@ -71,11 +71,14 @@ export function TelaSinal({
 /** Palco à esquerda (a cena e do que se trata), opções à direita: a mesma forma em Palavras, Jogar, Gravações e Livros. */
 export function VitrineSinal({
   cena,
+  palco,
   sobre,
   rotulo,
   children,
 }: {
   cena: CenaDoSinal | null;
+  /** O que não é partícula no palco, no lugar da cena (a amostra de uma peça). */
+  palco?: ReactNode;
   sobre: ReactNode;
   rotulo: string;
   children: ReactNode;
@@ -83,7 +86,7 @@ export function VitrineSinal({
   return (
     <div className="st-vit">
       <aside className="st-vp" aria-label={rotulo}>
-        {cena ? <CenaSinal className="st-vs" cena={cena} /> : <div className="st-vs" />}
+        {cena ? <CenaSinal className="st-vs" cena={cena} /> : <div className="st-vs">{palco}</div>}
         <div className="st-vi">{sobre}</div>
       </aside>
       <div className="st-vl">{children}</div>

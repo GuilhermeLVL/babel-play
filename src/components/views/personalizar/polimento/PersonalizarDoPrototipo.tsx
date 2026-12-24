@@ -4,11 +4,13 @@ import { Map as MapIcon, Shirt, ShoppingBag, Sprout, Trophy } from 'lucide-react
 import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
+import { FLAG_VISUAL_SINAL } from '../../../../core/planos';
 import type { MaestriaNoServidor } from '../../../../data/api';
 import type { ThemeType } from '../../../../lib/appearance';
 import { useCarteira } from '../../../../lib/carteira';
 import { contarConquistas } from '../../../../lib/conquistas';
 import { edicaoEstatica } from '../../../../lib/edicaoEstatica';
+import { useFlag } from '../../../../lib/flags';
 import { type ContextoDeEquipar, equiparItem, equipavel, estaEquipado } from '../../../../lib/galeria/equipar';
 import { estadoDaColecao } from '../../../../lib/galeria/progressao';
 import { numero, t } from '../../../../lib/i18n';
@@ -30,6 +32,8 @@ import Conquistas from '../../Conquistas';
 import ComprarCreditos from '../../loja/ComprarCreditos';
 import type { LojaProps } from '../../loja/propsDaLoja';
 import PainelDeMaestria from '../../maestria/PainelDeMaestria';
+import EstiloSinal from '../../sinal/EstiloSinal';
+import { Seg, TelaSinal } from '../../sinal/pecas';
 import ColecaoDoPrototipo from './ColecaoDoPrototipo';
 import { FolhaDeCreditos, FolhaDoVisual, secaoDoTipo } from './FolhasDoPersonalizar';
 import LojaDoPrototipo from './LojaDoPrototipo';
@@ -76,7 +80,10 @@ export default function PersonalizarDoPrototipo({
   aoTrocarDeAba,
   equiparCtx,
   onEntrar,
+  escuro = false,
+  aoTrocarModo,
 }: LojaProps) {
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   const [aba, setAbaInterna] = useState<AbaDaLojaV2>(normalizarAbaDaLojaV2(abaInicial) ?? 'colecao');
   useEffect(() => {
     const alvo = normalizarAbaDaLojaV2(abaInicial);
@@ -241,7 +248,8 @@ export default function PersonalizarDoPrototipo({
     />
   );
   /* As abas que ficam como em produção moram no miolo de sempre (`.tela` é o escopo de `questBase.css`). */
-  const comoEmProducao = (miolo: ReactNode) => (
+  const comoEmProducao = (miolo: ReactNode) =>
+    sinal ? miolo : (
     <div className="tela qp-miolo">
       <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} className="qp-pilha">
         {miolo}
@@ -250,7 +258,26 @@ export default function PersonalizarDoPrototipo({
   );
 
   let corpo: ReactNode;
-  if (aba === 'colecao')
+  if (aba === 'colecao' && sinal)
+    corpo = (
+      <EstiloSinal
+        nivel={nivel}
+        saldo={saldo}
+        theme={theme}
+        fonte={fonte}
+        setFonte={setFonte}
+        escuro={escuro}
+        aoTrocarModo={aoTrocarModo}
+        emProva={emProva}
+        versao={versao}
+        aoProvar={provarTema}
+        aoEquipar={equiparTema}
+        aoIrPara={setAba}
+        aoAbrirVisual={setFolha}
+        aoAbrirEstudio={onOpenStudio}
+      />
+    );
+  else if (aba === 'colecao')
     corpo = (
       <ColecaoDoPrototipo
         nivel={nivel}
@@ -295,12 +322,92 @@ export default function PersonalizarDoPrototipo({
         />
         {/* Sem conta e sem cobrança (self-host), a tela diz que não há o que vender em vez de esconder os Créditos.
             Perfil protegido não vê oferta nenhuma, nem a nota (mesma regra de `mostrarCreditos`). */}
-        {!authRequired && !perfilProtegido() && !edicaoEstatica() && (
+        {!sinal && !authRequired && !perfilProtegido() && !edicaoEstatica() && (
           <div style={{ marginTop: 24 }}>
             <ComprarCreditos />
           </div>
         )}
       </>
+    );
+
+  const folhas = (
+    <>
+      {folha && (
+        <FolhaDoVisual
+          secao={folha}
+          theme={theme}
+          setTheme={setTheme}
+          fonte={fonte}
+          setFonte={setFonte}
+          nivel={nivel}
+          saldo={saldo}
+          ageProfile={ageProfile}
+          setAgeProfile={setAgeProfile}
+          menuPosition={menuPosition}
+          setMenuPosition={setMenuPosition}
+          onOpenStudio={onOpenStudio}
+          aoIrPara={(a) => {
+            setFolha(null);
+            setAba(a);
+          }}
+          aoFechar={() => {
+            setFolha(null);
+            aoMudar();
+          }}
+        />
+      )}
+      {creditosAbertos && (
+        <FolhaDeCreditos
+          nivel={nivel}
+          saldo={saldo}
+          carteira={carteira}
+          ctxEquipar={ctxEquipar}
+          equipadoAtual={(i) => estaEquipado(i, { theme, fonte, menuPosition })}
+          aoMudar={aoMudar}
+          aoFechar={() => setCreditosAbertos(false)}
+        />
+      )}
+    </>
+  );
+  /* No desenho do Sinal (flag `visual_sinal`), a mesma tela com a barra do protótipo: as áreas à esquerda, as Seeds à direita. */
+  if (sinal)
+    return (
+      <TelaSinal
+        nome="estilo"
+        data-testid="personalizar-no-quest"
+        data-area={aba}
+        barra={
+          <>
+            <Seg<AbaDaLojaV2>
+              rotulo={t('Personalizar')}
+              valor={aba}
+              opcoes={abas.map((a) => ({
+                id: a.id,
+                rotulo: <span id={`aba-${a.id}`}>{a.id === 'colecao' ? t('Estilo') : a.rotulo}</span>,
+              }))}
+              aoTrocar={setAba}
+            />
+            {mostrarCreditos ? (
+              <button
+                type="button"
+                className="st-lk e"
+                data-testid="saldo-de-seeds"
+                aria-label={t('{n} Seeds. Abrir os Créditos', { n: numero(mostrado) })}
+                onClick={() => setCreditosAbertos(true)}
+              >
+                {t('{n} Seeds', { n: numero(mostrado) })}
+              </button>
+            ) : (
+              <span className="st-sm e" data-testid="saldo-de-seeds">
+                {t('{n} Seeds', { n: numero(mostrado) })}
+              </span>
+            )}
+          </>
+        }
+      >
+        {!semConta || aba === 'colecao' ? corpo : <div className="st-rola">{corpo}</div>}
+        {folhas}
+      </TelaSinal>
     );
 
   const redesenhada = REDESENHADA.has(aba) && !(semConta && aba !== 'colecao');
@@ -365,41 +472,7 @@ export default function PersonalizarDoPrototipo({
 
       {corpo}
 
-      {folha && (
-        <FolhaDoVisual
-          secao={folha}
-          theme={theme}
-          setTheme={setTheme}
-          fonte={fonte}
-          setFonte={setFonte}
-          nivel={nivel}
-          saldo={saldo}
-          ageProfile={ageProfile}
-          setAgeProfile={setAgeProfile}
-          menuPosition={menuPosition}
-          setMenuPosition={setMenuPosition}
-          onOpenStudio={onOpenStudio}
-          aoIrPara={(a) => {
-            setFolha(null);
-            setAba(a);
-          }}
-          aoFechar={() => {
-            setFolha(null);
-            aoMudar();
-          }}
-        />
-      )}
-      {creditosAbertos && (
-        <FolhaDeCreditos
-          nivel={nivel}
-          saldo={saldo}
-          carteira={carteira}
-          ctxEquipar={ctxEquipar}
-          equipadoAtual={(i) => estaEquipado(i, { theme, fonte, menuPosition })}
-          aoMudar={aoMudar}
-          aoFechar={() => setCreditosAbertos(false)}
-        />
-      )}
+      {folhas}
     </div>
   );
 }

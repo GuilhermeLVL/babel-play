@@ -1,9 +1,11 @@
 import { Check, Gamepad2, Sprout } from 'lucide-react';
-import { Fragment, type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { Fragment, type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
+import { FLAG_VISUAL_SINAL } from '../../../../core/planos';
 import type { ThemeType } from '../../../../lib/appearance';
 import { tocarPreviaDoEfeito } from '../../../../lib/comemoracao';
+import { useFlag } from '../../../../lib/flags';
 import { comprarPecaComSeeds } from '../../../../lib/galeria/comprarPeca';
 import { numero, t } from '../../../../lib/i18n';
 import { CATALOGO_DA_LOJA, COR_DA_RARIDADE, estadoDoItem, type ItemDaLoja } from '../../../../lib/loja';
@@ -21,6 +23,7 @@ import {
 import EspacoDeAnuncio from '../../../anuncios/EspacoDeAnuncio';
 import MiniaturaDoItem from '../../../MiniaturaDoItem';
 import { toast } from '../../../Toast';
+import { EstanteSinal } from '../../sinal/RecompensasSinal';
 
 /**
  * A LOJA DO PROTÓTIPO (`telas2.js:384-403, 429-477`, `telas2.css:190-247`; itens D42–D44).
@@ -131,6 +134,7 @@ export default function LojaDoPrototipo({
   /** "Ganhar jogando" leva ao Jogar (`telas2.js:592`). */
   aoGanhar: () => void;
 }) {
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   const [cat, setCat] = useState<Categoria>('tudo');
   const [comprando, setComprando] = useState<string | null>(null);
   const [recemComprados] = useState(() => new Set<string>());
@@ -213,6 +217,114 @@ export default function LojaDoPrototipo({
     }
     toast.info(t('Prévia aplicada na vitrine da Coleção.'));
   };
+
+  const segurar = (item: ItemDaLoja) => ({
+    'aria-busy': comprando === item.id || undefined,
+    onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
+      const b = e.currentTarget;
+      if (!comprando) armarCompra(b, () => void comprar(item, b));
+    },
+    /* Pelo teclado, segurar Enter ou Espaço vale o mesmo que segurar o dedo. */
+    onKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => {
+      if ((e.key !== 'Enter' && e.key !== ' ') || e.repeat || comprando) return;
+      e.preventDefault();
+      const b = e.currentTarget;
+      armarCompra(b, () => void comprar(item, b));
+    },
+    onKeyUp: (e: React.KeyboardEvent<HTMLButtonElement>) => {
+      if (e.key === 'Enter' || e.key === ' ') e.currentTarget.dispatchEvent(new Event('pointerup'));
+    },
+  });
+
+  if (sinal) {
+    const de = (id: string) => itens.find((i) => i.id === id) as ItemDaLoja;
+    const tem = (i: ItemDaLoja) => estadoDoItem(i, nivel, saldo).estado === 'equipavel';
+    return (
+      <>
+        <EspacoDeAnuncio espaco="loja-seeds" formato="premiado" />
+        {temaEmProva && <EspacoDeAnuncio espaco="tema-24h" formato="premiado" />}
+        <EstanteSinal<Categoria>
+          nome="prateleira-de-seeds"
+          rotulo={t('Categoria')}
+          premios={itens.map((i) => ({
+            id: i.id,
+            nome: i.nome,
+            linha: tem(i) ? t('Na sua coleção') : t('{n} Seeds', { n: numero(i.precoSeeds ?? 0) }),
+            pronto: tem(i),
+            ...(tem(i) ? {} : { fracao: Math.min(1, saldo / Math.max(1, i.precoSeeds ?? 0)) }),
+          }))}
+          filtros={CATEGORIAS.map((c) => ({ id: c.id, rotulo: t(c.nome) }))}
+          filtro={cat}
+          aoFiltrar={setCat}
+          cena={() => null}
+          palco={(id) => {
+            const arte = arteDoItem(de(id));
+            return (
+              <div className="px-item st-amostra" data-item-id={id}>
+                <div className="px-arte" data-arte={arte}>
+                  {arte ? ARTE[arte] : <MiniaturaDoItem item={de(id)} tam="grande" />}
+                </div>
+              </div>
+            );
+          }}
+          vazio={t('Nada nesta prateleira ainda')}
+          sobre={(id) => {
+            const item = de(id);
+            const preco = item.precoSeeds ?? 0;
+            const falta = Math.max(0, preco - saldo);
+            const arte = arteDoItem(item);
+            return (
+              <>
+                <h2>{item.nome}</h2>
+                <p className="st-mt">
+                  {[t(categoriaDe(item)), t('{n} Seeds', { n: numero(preco) })].join('\u00a0 · \u00a0')}
+                </p>
+                <p className="st-hj">{item.desc}</p>
+                <div className="st-ac">
+                  {tem(item) ? (
+                    <button type="button" className="st-b" data-px="usar" onClick={() => aoUsar(item)}>
+                      {t('Usar')}
+                    </button>
+                  ) : falta ? (
+                    <>
+                      <button type="button" className="st-b" data-px="ganhar" onClick={aoGanhar}>
+                        {t('Ganhar jogando')}
+                      </button>
+                      <span className="st-sm">{t('Faltam {n} Seeds', { n: numero(falta) })}</span>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="st-b px-segurar"
+                      data-px-comprar={item.nome}
+                      {...segurar(item)}
+                    >
+                      <span className="px-segurar-fundo" aria-hidden="true" />
+                      <span>{t('Segure para comprar')}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="st-lk"
+                    data-px-previa={arte ?? item.tipo}
+                    onClick={(e) =>
+                      previa(
+                        item,
+                        arte,
+                        e.currentTarget.closest('.st-vp')?.querySelector<HTMLElement>('.px-arte') ?? e.currentTarget,
+                      )
+                    }
+                  >
+                    {t('Ver prévia')}
+                  </button>
+                </div>
+              </>
+            );
+          }}
+        />
+      </>
+    );
+  }
 
   return (
     <>
@@ -316,22 +428,7 @@ export default function LojaDoPrototipo({
                           type="button"
                           className="q-ctl pri px-segurar"
                           data-px-comprar={item.nome}
-                          aria-busy={comprando === item.id || undefined}
-                          onPointerDown={(e) => {
-                            const b = e.currentTarget;
-                            if (!comprando) armarCompra(b, () => void comprar(item, b));
-                          }}
-                          /* Pelo teclado, segurar Enter ou Espaço vale o mesmo que segurar o dedo. */
-                          onKeyDown={(e) => {
-                            if ((e.key !== 'Enter' && e.key !== ' ') || e.repeat || comprando) return;
-                            e.preventDefault();
-                            const b = e.currentTarget;
-                            armarCompra(b, () => void comprar(item, b));
-                          }}
-                          onKeyUp={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ')
-                              e.currentTarget.dispatchEvent(new Event('pointerup'));
-                          }}
+                          {...segurar(item)}
                         >
                           <span className="px-segurar-fundo" aria-hidden="true" />
                           <span>{t('Segure para comprar')}</span>

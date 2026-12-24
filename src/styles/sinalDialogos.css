@@ -134,6 +134,77 @@ html[data-visual='sinal'] dialog :is(.selo, .etiqueta, .badge, .q-chip, [class*=
   text-transform: none !important;
   color: var(--accent-ink) !important;
 }
+/* "Meu visual": a seção escolhida direto, sem o resumo do que já está vestido */
+html[data-visual='sinal'] dialog .qp-equipados {
+  display: none;
+}
+html[data-visual='sinal'] dialog :is(.cartao, .q-cartao, .q-linha, .q-tile, .q-aviso) {
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--ink) 5%, var(--canvas)) !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] dialog :is(.q-linha, .q-tile)[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent) !important;
+}
+html[data-visual='sinal'] dialog :is(.label-mono, .q-rotulo) {
+  font-family: var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+/* ── o recado que passa (toast) e as novidades: uma linha preta e branca no pé, sem ícone ── */
+html[data-visual='sinal'] .toast,
+html[data-visual='sinal'] .novidade-discreta {
+  inset: auto auto 28px 50% !important;
+  translate: -50% 0;
+  width: max-content !important;
+  max-width: min(620px, calc(100vw - 28px)) !important;
+  min-height: 52px;
+  padding: 8px 20px !important;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+  box-shadow: 0 14px 40px color-mix(in srgb, #000 34%, transparent) !important;
+  font-size: 15px !important;
+}
+html[data-visual='sinal'] .toast:not(.on) {
+  visibility: hidden;
+}
+html[data-visual='sinal'] :is(.toast > svg, .novidade-icone, .novidade-texto svg) {
+  display: none !important;
+}
+html[data-visual='sinal'] :is(.toast, .novidade-discreta) :is(b, small, span) {
+  color: inherit !important;
+}
+html[data-visual='sinal'] :is(.toast, .novidade-discreta) small {
+  font-family: inherit !important;
+  font-size: 14px !important;
+  opacity: 0.72;
+}
+html[data-visual='sinal'] :is(.toast, .novidade-discreta) button:is(button, .btn, .btn-outline) {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (max-width: 720px) {
+  html[data-visual='sinal'] .toast,
+  html[data-visual='sinal'] .novidade-discreta {
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
 @media (max-width: 640px) {
   html[data-visual='sinal'] dialog.st-dlg {
     padding: 24px 20px 22px !important;

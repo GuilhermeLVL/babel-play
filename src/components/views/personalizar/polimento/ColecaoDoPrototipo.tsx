@@ -24,7 +24,7 @@ import type { AbaDaLojaV2 } from '../../../../lib/rotas';
 /** De onde vem um tema que ainda não é seu (`ROTULO_DO_TEMA`, `telas2.js:299`). */
 type Origem = 'seu' | 'nivel' | 'loja' | 'temporada' | 'conquista';
 
-function origemDoTema(item: ItemDaLoja, nivel: number, saldo: number): Origem {
+export function origemDoTema(item: ItemDaLoja, nivel: number, saldo: number): Origem {
   if (estadoDoItem(item, nivel, saldo).estado === 'equipavel') return 'seu';
   if (item.exclusivoDe || item.origemMaestria) return 'conquista';
   if (item.origemTemporada) return 'temporada';
@@ -32,7 +32,7 @@ function origemDoTema(item: ItemDaLoja, nivel: number, saldo: number): Origem {
   return 'loja';
 }
 
-function rotuloDaOrigem(item: ItemDaLoja, origem: Origem): string {
+export function rotuloDaOrigem(item: ItemDaLoja, origem: Origem): string {
   switch (origem) {
     case 'seu':
       return t('Na sua coleção');
@@ -48,7 +48,7 @@ function rotuloDaOrigem(item: ItemDaLoja, origem: Origem): string {
 }
 
 /** Onde se consegue o tema (`ver-na-loja`, `telas2.js:588`; lá, sempre a Loja). */
-const ABA_DA_ORIGEM: Record<Origem, AbaDaLojaV2> = {
+export const ABA_DA_ORIGEM: Record<Origem, AbaDaLojaV2> = {
   seu: 'colecao',
   nivel: 'loja',
   loja: 'loja',

@@ -243,10 +243,11 @@ export default function MesaSinal({
         {!acabou && (
           <div className="st-mesa-pe">
             <div ref={setPe} className="st-mesa-ajudas" />
-            <button type="button" className="st-lk" data-pj="como" onClick={aoComoSeJoga}>
+            <button type="button" className="st-lk st-mesa-como" data-pj="como" onClick={aoComoSeJoga}>
               {t('Como se joga')}
             </button>
             <Painel rotulo={t('Rodada')} nome="opcoes-da-rodada">
+              <Item aoClicar={aoComoSeJoga}>{t('Como se joga')}</Item>
               <Item aoClicar={aoPausar} detalhe="Esc">
                 {t('Pausar')}
               </Item>

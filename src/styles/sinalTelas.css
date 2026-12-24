@@ -2844,3 +2844,29 @@ html[data-visual='sinal'] main .st-trazer :is(.lv-nota, .lv-direitos, .q-ctl) sv
     overflow: visible;
   }
 }
+
+/* ── celular: o que apertava ────────────────────────────────────────────────── */
+.st .st-vh > .st-b {
+  flex: none;
+  padding: 0 14px;
+}
+.st .st-vh > input {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 959px) {
+  .st-bar > .st-seg {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .st-bar > .st-seg > button {
+    flex: 0 0 auto;
+  }
+  .st-avisos-do-vivo > * {
+    flex-wrap: wrap;
+  }
+  .st-avisos-do-vivo .btn {
+    margin-left: 0 !important;
+  }
+}

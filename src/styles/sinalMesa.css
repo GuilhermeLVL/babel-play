@@ -1037,29 +1037,106 @@ html[data-visual='sinal'] main .st-mesa .st-mesa-fim h2 {
   gap: 10px;
   margin-top: 22px;
 }
+/* ── celular: o jogo fica com a tela toda ── */
 @media (max-width: 959px) {
+  .st.st-mesa {
+    padding-bottom: 10px;
+  }
   .st-mesa-corpo {
     display: flex;
     flex-direction: column-reverse;
   }
   .st-mesa-cena {
     flex: none;
-    height: 17vh;
+    height: clamp(72px, 13vh, 130px);
   }
   .st-mesa-jogo {
     flex: 1;
   }
+  .st .st-mesa-titulo {
+    font-size: 26px;
+  }
   .st-mesa .st-bar {
     flex-wrap: wrap;
+    gap: 4px 14px;
   }
   .st-mesa-barra {
     flex: 1 0 100%;
+  }
+  .st-mesa-como {
+    display: none;
+  }
+  .st-mesa-pe {
+    flex-wrap: nowrap;
+    align-items: flex-end;
+  }
+  html[data-visual='sinal'] main .st-mesa .pj-instr {
+    margin-top: 6px !important;
+    font-size: 15px !important;
+  }
+  html[data-visual='sinal'] main .st-mesa .pj-miolo {
+    padding: 14px 0 8px !important;
+    gap: 10px;
+  }
+  html[data-visual='sinal'] main .st-mesa .tabuleiro {
+    gap: 8px;
+  }
+  html[data-visual='sinal'] main .st-mesa .carta {
+    min-height: clamp(56px, 10vh, 92px);
+    padding: 4px;
+    font-size: 14px !important;
   }
   html[data-visual='sinal'] main .st-mesa .caca {
     flex-direction: column;
     gap: 12px;
   }
   html[data-visual='sinal'] main .st-mesa .grade-caca {
-    grid-template-columns: repeat(var(--n), min(9.4vw, 40px));
+    grid-template-columns: repeat(var(--n), min(9.4vw, 4.3vh, 40px));
+  }
+  html[data-visual='sinal'] main .st-mesa .pistas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 16px;
+  }
+  html[data-visual='sinal'] main .st-mesa .pistas li {
+    padding: 2px 0;
+    font-size: 16px !important;
+  }
+  .st-mesa[data-jogo-na-mesa='termo'] :is(.st-mesa-cena, .pj-instr) {
+    display: none;
+  }
+  html[data-visual='sinal'] main .st-mesa .pj-carta {
+    min-height: 74px;
+    padding: 6px;
+    font-size: 15px !important;
+    overflow-wrap: anywhere;
+  }
+  html[data-visual='sinal'] main .st-mesa .rl-quadra {
+    height: 26vh;
+  }
+  html[data-visual='sinal'] main .st-mesa :is(.ml-cena, .ml-palco, .ml-mala, .ml-corpo, .ml-slots) {
+    position: static !important;
+    height: auto !important;
+    transform: none !important;
+  }
+  html[data-visual='sinal'] main .st-mesa .ml-slot {
+    min-height: 54px;
+  }
+  html[data-visual='sinal'] main .st-mesa .pj-cova {
+    width: 76px;
+  }
+}
+@media (max-width: 760px) {
+  /* a barra de baixo volta quando a rodada acaba; "Voltar" está no alto */
+  html:has(.st-mesa:not([data-acabou])) .s-nav {
+    display: none;
+  }
+  html[data-visual='sinal']:has(.st-mesa:not([data-acabou])) .q-casca > main {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html[data-visual='sinal'] main .st-mesa .st-ajudas .btn {
+    padding: 0 11px;
+    font-size: 14px;
   }
 }

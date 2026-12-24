@@ -1562,7 +1562,11 @@ html[data-visual='sinal'] .px-vivo:not(.px-pronto) > .cel-rola > :not(.cel-conve
   width: 100%;
   box-shadow: none !important;
 }
-html[data-visual='sinal'] .px-vivo:not(.px-pronto) > .cel-rola > :not(.cel-conversa, .aviso-info) :is(.border, [class*='border-']):not(button) {
+html[data-visual='sinal']
+  .px-vivo:not(.px-pronto)
+  > .cel-rola
+  > :not(.cel-conversa, .aviso-info)
+  :is(.border, [class*='border-']):not(button) {
   border-color: transparent !important;
   background: none !important;
 }
@@ -1575,4 +1579,274 @@ html[data-visual='sinal'] .px-vivo:not(.px-pronto) > .cel-rola > :not(.cel-conve
     flex: 1 1 100%;
     width: 100%;
   }
+}
+
+/* ── LIVROS: o livro em vista à esquerda, busca e prateleiras à direita ─────── */
+.s-livros {
+  display: grid;
+  grid-template-columns: minmax(270px, 32fr) minmax(0, 68fr);
+  gap: 20px clamp(28px, 4vw, 64px);
+  align-items: start;
+}
+.s-livros > :last-child > * + * {
+  margin-top: 26px;
+}
+html[data-visual='sinal'] .lv-campo-nivel,
+html[data-visual='sinal'] main .lv .q-campo > span {
+  font: 500 14px/1.3 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[data-visual='sinal'] .lv > .q-cab:has(.lv-chamada-trazer) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-visual='sinal'] .lv .q-aba svg {
+  display: none;
+}
+.s-vitrine .s-resumo {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+html[data-visual='sinal'] .lv-cartao {
+  padding: 0 0 8px;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: none !important;
+  box-shadow: none !important;
+  gap: 10px;
+}
+html[data-visual='sinal'] .s-capa {
+  aspect-ratio: 1;
+  padding: 9%;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+}
+.s-capa .s-desenho {
+  width: 100%;
+  height: 100%;
+}
+html[data-visual='sinal'] .lv-cartao[aria-pressed='true'] .s-capa {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+html[data-visual='sinal'] .lv-cartao:hover .s-capa {
+  background: color-mix(in srgb, var(--ink) 9%, var(--surface));
+}
+html[data-visual='sinal'] .lv-cartao-texto b {
+  font: 600 16px/1.22 var(--font-display, inherit) !important;
+  letter-spacing: -0.015em;
+}
+html[data-visual='sinal'] .lv-selos {
+  gap: 0 10px;
+}
+html[data-visual='sinal'] .lv-cartao .lv-selo {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--ink-muted) !important;
+  font: 500 14px/1.3 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+}
+.s-cena-do-livro {
+  height: clamp(220px, 46vh, 420px);
+}
+@media (max-width: 900px) {
+  .s-livros {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .s-livros .s-cena-da-vitrine,
+  .s-cena-do-livro {
+    height: 22vh;
+  }
+}
+html[data-visual='sinal'] .lv > .q-cab > .lv-chamada-trazer {
+  display: none;
+}
+@media (max-width: 760px) {
+  html[data-visual='sinal'] .lv .q-aba {
+    padding-inline: 12px !important;
+    white-space: nowrap;
+  }
+}
+
+/* ── GRAVAÇÕES no computador: escolher, filtrar, buscar e ordenar numa linha só ── */
+@media (min-width: 901px) {
+  html[data-visual='sinal'] .q-bib:has(> .q-bib-corpo) {
+    display: flex !important;
+    flex-direction: row;
+    align-content: flex-start;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 12px;
+  }
+  html[data-visual='sinal'] .q-bib:has(> .q-bib-corpo) > .q-cab {
+    display: contents;
+  }
+  html[data-visual='sinal'] .q-bib:has(> .q-bib-corpo) > :is(.q-abas, .q-campo) {
+    margin: 0 !important;
+  }
+  html[data-visual='sinal'] .q-bib > .q-campo {
+    flex: 1 1 220px;
+    order: 2;
+  }
+  html[data-visual='sinal'] .q-bib > .q-abas {
+    order: 1;
+  }
+  html[data-visual='sinal'] .q-bib .fs-bib-ordem {
+    order: 3;
+    margin: 0 !important;
+  }
+  html[data-visual='sinal'] .q-bib > .q-bib-corpo {
+    order: 4;
+    flex: 1 1 100%;
+    margin-top: 12px;
+  }
+  html[data-visual='sinal'] .q-bib .fs-bib-sobre {
+    display: none;
+  }
+}
+
+/* a aba escolhida continua legível com o ponteiro em cima */
+html[data-visual='sinal']
+  :is(.q-aba, .aba, .seg button):is([aria-selected='true'], [aria-pressed='true'], [aria-checked='true']):hover {
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+}
+
+/* ── GRAVAÇÃO ABERTA: o texto primeiro; embaixo, a gravação desenhada ───────── */
+html[data-visual='sinal'] body:has(.px-sessao) .s-barra,
+html[data-visual='sinal'] .px-sessao .qs-sub,
+html[data-visual='sinal'] .px-sessao .qs-titulo .q-sobre {
+  display: none;
+}
+html[data-visual='sinal'] .px-sessao .q-cab {
+  align-items: center;
+}
+html[data-visual='sinal'] main .px-sessao .q-cab h1 {
+  font-size: clamp(26px, 2.9vw, 40px) !important;
+}
+html[data-visual='sinal'] .px-sessao .qs-falas.t-padrao {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  max-width: 1000px;
+}
+html[data-visual='sinal'] .px-sessao .qs-fala,
+html[data-visual='sinal'] .px-sessao .qs-fala.ativa {
+  align-items: flex-start;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] .px-sessao .qs-fala-texto {
+  min-height: 0;
+  padding: 10px 0 !important;
+  border: 0 !important;
+  background: none !important;
+  gap: 3px;
+}
+html[data-visual='sinal'] .px-sessao .qs-meta {
+  font: 500 14px/1.4 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+}
+html[data-visual='sinal'] .px-sessao .qs-falas:not(.f-serif, .f-mono) .qs-o {
+  font-family: var(--font-body, inherit) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.012em;
+}
+html[data-visual='sinal'] .px-sessao .qs-falas.s-medio .qs-o {
+  font-size: clamp(20px, 1.75vw, 25px) !important;
+  line-height: 1.32 !important;
+}
+html[data-visual='sinal'] .px-sessao .qs-t {
+  font-weight: 400 !important;
+}
+html[data-visual='sinal'] .px-sessao .qs-falas.t-padrao .ativa .qs-t {
+  color: var(--accent-ink);
+}
+html[data-visual='sinal'] .px-sessao .qs-falas.t-padrao .ativa .qs-o {
+  font-weight: 500 !important;
+}
+html[data-visual='sinal'] .px-sessao .qs-acoes-da-fala .q-ctl {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  box-shadow: none !important;
+  color: var(--ink-muted) !important;
+}
+@media (hover: hover) {
+  html[data-visual='sinal'] .px-sessao .qs-fala:not(.ativa, :hover, :focus-within) .qs-acoes-da-fala {
+    opacity: 0;
+  }
+}
+html[data-visual='sinal'] .px-sessao .qs-barra .q-chip {
+  padding-inline: 0 !important;
+  margin-right: 18px;
+  box-shadow: none !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--ink-muted);
+}
+@media (min-width: 761px) {
+  html[data-visual='sinal'] .q-palco.px-sessao:has(.px-player) {
+    padding-bottom: 0 !important;
+  }
+}
+html[data-visual='sinal'] .px-sessao .px-player {
+  bottom: 0 !important;
+  margin: 0 !important;
+  padding: 10px 0 14px !important;
+  border: 0 !important;
+  border-top: 1px solid var(--s-linha) !important;
+  border-radius: 0 !important;
+  background: var(--canvas) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.s-faixa-do-som {
+  flex: 1 1 200px;
+  min-width: 0;
+  height: 56px;
+  margin-inline: 10px;
+  cursor: pointer;
+}
+html[data-visual='sinal'] .px-sessao .q-grade.g4 .q-tile .s-desenho {
+  width: 100%;
+  height: 132px;
+}
+@media (max-width: 760px) {
+  html[data-visual='sinal'] .px-sessao .px-player {
+    bottom: var(--s-rodape, calc(58px + env(safe-area-inset-bottom, 0px))) !important;
+  }
+  .s-faixa-do-som {
+    order: -1;
+    flex: 1 1 100%;
+    height: 40px;
+    margin: 0;
+  }
+  /* no celular os botões da fala ficam na folha dela (tocar na fala abre) */
+  html[data-visual='sinal'] .px-sessao .qs-fala:not(.ativa) .qs-acoes-da-fala {
+    display: none;
+  }
+}
+html[data-visual='sinal'] .px-sessao .cobertura {
+  padding: 0 !important;
+  margin: 0 0 6px !important;
+  font: 400 16px/1.4 var(--font-body, inherit) !important;
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] .px-sessao .cobertura > :not(:first-child):not(:last-child) {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--accent-ink) !important;
+  font: inherit !important;
 }

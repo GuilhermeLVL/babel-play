@@ -19,13 +19,14 @@ import {
   useRef,
 } from 'react';
 
-import { FLAG_ESCUTA_PLAYER_COMPACTO } from '../../../core/planos';
+import { FLAG_ESCUTA_PLAYER_COMPACTO, FLAG_VISUAL_SINAL } from '../../../core/planos';
 import type { FalaDaAnalise } from '../../../lib/analise/tiposDaAnalise';
 import { noHeadset } from '../../../lib/dispositivo/telaNovaDoQuest';
 import { useFlag } from '../../../lib/flags';
 import { t } from '../../../lib/i18n';
 import { mediaErrorMessage } from '../../../lib/mediaErrors';
 import { Recording } from '../../../types';
+import FaixaDoSom from '../../sinal/FaixaDoSom';
 import { toast } from '../../Toast';
 
 export interface PropsDoPlayerInterativo {
@@ -97,6 +98,7 @@ export default function PlayerInterativo(props: PropsDoPlayerInterativo) {
   const refDoPlayer = useAlturaDoPlayer();
   /* PLAYER COMPACTO (flag `escuta_player_compacto`, openspec `leitura-assistida`): uma barra só; desligada, o player de hoje. */
   const compacto = useFlag(FLAG_ESCUTA_PLAYER_COMPACTO);
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   const {
     recording,
     parsedSentences,
@@ -248,9 +250,14 @@ export default function PlayerInterativo(props: PropsDoPlayerInterativo) {
       >
         <SkipForward aria-hidden />
       </button>
-      <span className="qs-trilho px-trilho-do-player">
-        <span className="qs-posicao" style={{ width: `${largura}%` }} />
-      </span>
+      {/* No desenho do Sinal (flag `visual_sinal`) o trilho é a própria gravação desenhada; tocar nela leva àquela fala. */}
+      {sinal ? (
+        <FaixaDoSom falas={parsedSentences} atual={largura > 0 ? naFala : -1} aoIr={irPara} />
+      ) : (
+        <span className="qs-trilho px-trilho-do-player">
+          <span className="qs-posicao" style={{ width: `${largura}%` }} />
+        </span>
+      )}
       <span className="q-tempo px-onde" role="status">
         {falhou
           ? t('Não deu para carregar o áudio desta sessão.')

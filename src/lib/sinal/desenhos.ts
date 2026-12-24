@@ -1,3 +1,5 @@
+import type { Assunto } from '../../core/sinal/assuntos';
+
 /**
  * OS DESENHOS DO SINAL (openspec `visual-sinal`): linóleo preto e laranja, do conjunto próprio do Frasy (ver `docs/FONTES.md`).
  * Uma folha só, com um desenho por jogo (o nome é o id do jogo) e um por tipo de mídia. Viram partículas no palco (`cena`
@@ -34,20 +36,25 @@ const ORDEM = [
   'estante',
   'diario',
 ] as const;
-export type NomeDoDesenho = (typeof ORDEM)[number];
+/** Um desenho da folha (jogos e tipos de mídia) ou um assunto (`core/sinal/assuntos.ts`, um arquivo cada). */
+export type NomeDoDesenho = (typeof ORDEM)[number] | `assunto:${Assunto}`;
+export const desenhoDoAssunto = (a: Assunto): NomeDoDesenho => `assunto:${a}`;
 
-let folha: Promise<HTMLImageElement> | null = null;
-function carregar(): Promise<HTMLImageElement> {
-  folha ??= new Promise<HTMLImageElement>((ok, erro) => {
+const imagens = new Map<string, Promise<HTMLImageElement>>();
+function carregar(arquivo: string): Promise<HTMLImageElement> {
+  const pronta = imagens.get(arquivo);
+  if (pronta) return pronta;
+  const nova = new Promise<HTMLImageElement>((ok, erro) => {
     const m = new Image();
     m.onload = () => ok(m);
     m.onerror = () => {
-      folha = null;
-      erro(new Error('sinal: a folha de desenhos não abriu'));
+      imagens.delete(arquivo);
+      erro(new Error(`sinal: o desenho ${arquivo} não abriu`));
     };
-    m.src = `${import.meta.env.BASE_URL}sinal/desenhos.webp`;
+    m.src = `${import.meta.env.BASE_URL}sinal/${arquivo}.webp`;
   });
-  return folha;
+  imagens.set(arquivo, nova);
+  return nova;
 }
 
 const celulas = new Map<NomeDoDesenho, HTMLCanvasElement>();
@@ -55,8 +62,9 @@ const celulas = new Map<NomeDoDesenho, HTMLCanvasElement>();
 export async function desenho(nome: NomeDoDesenho): Promise<HTMLCanvasElement> {
   const pronta = celulas.get(nome);
   if (pronta) return pronta;
-  const f = await carregar();
-  const i = ORDEM.indexOf(nome);
+  const assunto = nome.startsWith('assunto:') ? nome.slice(8) : null;
+  const f = await carregar(assunto ? `assuntos/${assunto}` : 'desenhos');
+  const i = assunto ? 0 : (ORDEM as readonly string[]).indexOf(nome);
   const c = document.createElement('canvas');
   c.width = c.height = LADO;
   c

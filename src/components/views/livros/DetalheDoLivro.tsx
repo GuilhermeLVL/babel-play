@@ -10,10 +10,11 @@ import {
 } from 'lucide-react';
 import React, { lazy, Suspense, useState } from 'react';
 
+import { assuntoDoLivro } from '../../../core/livros/assuntoDoLivro';
 import { capaDoLivro } from '../../../core/livros/capas';
 import { tamanhoDe } from '../../../core/livros/catalogo';
 import type { LivroDoCatalogo, Pessoa } from '../../../core/livros/tipos';
-import { FLAG_LEITOR_DESTAQUE_VOCAB, FLAG_LIVRO_EM_HISTORIA } from '../../../core/planos';
+import { FLAG_LEITOR_DESTAQUE_VOCAB, FLAG_LIVRO_EM_HISTORIA, FLAG_VISUAL_SINAL } from '../../../core/planos';
 import { useFlag } from '../../../lib/flags';
 import { capitulosDaHistoria } from '../../../lib/historia/pacotes';
 import { t } from '../../../lib/i18n';
@@ -23,6 +24,8 @@ import { lazyComRecarga } from '../../../lib/lazyComRecarga';
 import { idDoCatalogo } from '../../../lib/livros/abrir';
 import { useCapaLocal } from '../../../lib/livros/capasLocais';
 import { guardarMeuLivro, removerMeuLivro, useMeusLivros } from '../../../lib/livros/meusLivros';
+import { desenhoDoAssunto } from '../../../lib/sinal/desenhos';
+import CenaSinal from '../../sinal/CenaSinal';
 import BaixarEpubDaFonte from './BaixarEpubDaFonte';
 import { autoresDe, CapaDoLivro, rotuloDoTempo } from './CartaoDoLivro';
 import OutrosIdiomasDaObra from './OutrosIdiomasDaObra';
@@ -67,6 +70,7 @@ export default function DetalheDoLivro({
   const [trocando, setTrocando] = useState(false);
   const capaLocal = useCapaLocal(idDoCatalogo(livro.id));
   const capaDoCatalogo = capaDoLivro(livro);
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   const guardado = meus.some((m) => m.id === livro.id);
   const anoDoSelo = Math.max(...livro.autores.map((a) => a.anoMorte ?? 0));
   const selo = [
@@ -111,8 +115,18 @@ export default function DetalheDoLivro({
 
       <div className="lv-detalhe-corpo">
         <div className="lv-detalhe-capa">
-          <CapaDoLivro livro={livro} grande decorativa={false} />
-          {capaDoCatalogo && !capaLocal && <small className="lv-capa-credito">{capaDoCatalogo.credito}</small>}
+          {/* No desenho do Sinal (flag `visual_sinal`) o livro aberto é o desenho dele em partículas; a capa da pessoa vence. */}
+          {sinal && !capaLocal ? (
+            <CenaSinal
+              className="s-cena-do-livro"
+              cena={{ tipo: 'desenho', nome: desenhoDoAssunto(assuntoDoLivro(livro)) }}
+            />
+          ) : (
+            <CapaDoLivro livro={livro} grande decorativa={false} />
+          )}
+          {capaDoCatalogo && !capaLocal && !sinal && (
+            <small className="lv-capa-credito">{capaDoCatalogo.credito}</small>
+          )}
           <button type="button" className="q-chip" onClick={() => setTrocando(true)} data-testid="trocar-capa-abrir">
             <ImagePlus aria-hidden /> {t('Trocar capa')}
           </button>

@@ -39,6 +39,7 @@ import Reading from './Reading';
  * que `lazyComRecarga` existe para evitar.
  */
 const PlayLobby = lazyComRecarga(() => import('./Play'));
+import { FLAG_VISUAL_SINAL } from '../../core/planos';
 import { buildGateway } from '../../gateway';
 import { getActiveProfile } from '../../gateway/activeProfile';
 import { useMetricasDaSessao } from '../../lib/analise/metricasDaSessao';
@@ -51,6 +52,7 @@ import { usePalavrasConhecidas } from '../../lib/captura/usePalavrasConhecidas';
 import { consentiuNuvem } from '../../lib/consentimentoDeNuvem';
 import { noHeadset } from '../../lib/dispositivo/telaNovaDoQuest';
 import { getEntitlements } from '../../lib/entitlements';
+import { useFlag } from '../../lib/flags';
 import { numero, t } from '../../lib/i18n';
 import { planoDeProva } from '../../lib/polimento/planos';
 import type { DerivedProgress } from '../../lib/progress';
@@ -133,6 +135,7 @@ export default function Analysis({
   metrics: AppMetrics | null;
 }) {
   /* `selectedWord` foi removido junto com o overlay de pronúncia inalcançável que ele guardava. */
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   const [showExportModal, setShowExportModal] = useState<boolean>(false);
   const currentTab = subTab === 'study' ? 'practice' : subTab;
   /* A REVISÃO SAIU DAQUI em 10/10/2026: `Study` era montado dentro da sessão (o alias 'study' da aba
@@ -652,6 +655,7 @@ export default function Analysis({
   /** As palavras que ESTA gravação pôs no caderno (o deck inteiro vem do backend). */
   const palavrasDaSessao = vocabCards.filter((c) => c.sourceSessionId === recording.id);
 
+  /* No desenho do Sinal (flag `visual_sinal`) o texto abre a tela: o que estudar vai para "Estudar", e o resumo, para "Resumo". */
   const procedencia = provenanceLabel(realUtterances[0]?.engine);
   // No perfil padrão os nomes são os do protótipo; kids e sênior mantêm a linguagem deles.
   const pro = ageProfile === 'pro';
@@ -661,7 +665,9 @@ export default function Analysis({
       rotulo: pro
         ? recording.type === 'document'
           ? 'Texto'
-          : 'Transcrição'
+          : sinal
+            ? t('Texto')
+            : 'Transcrição'
         : copyDoPerfil(
             recording.type === 'document' ? 'sessionTab.transcript.doc' : 'sessionTab.transcript',
             ageProfile,
@@ -675,13 +681,13 @@ export default function Analysis({
     },
     {
       id: 'practice',
-      rotulo: pro ? 'Jogos' : copyDoPerfil('sessionTab.practice', ageProfile),
+      rotulo: pro ? (sinal ? t('Estudar') : 'Jogos') : copyDoPerfil('sessionTab.practice', ageProfile),
       icone: <Gamepad2 aria-hidden />,
       contagem: prontosDaSessao?.id === recording.id ? prontosDaSessao.n : undefined,
     },
     {
       id: 'overview',
-      rotulo: pro ? 'Visão geral & métricas' : copyDoPerfil('sessionTab.overview', ageProfile),
+      rotulo: pro ? (sinal ? t('Resumo') : 'Visão geral & métricas') : copyDoPerfil('sessionTab.overview', ageProfile),
       icone: <BarChart3 aria-hidden />,
     },
   ];
@@ -844,7 +850,7 @@ export default function Analysis({
     >
       <CoberturaDoConteudo trechos={cobertura?.trechos ?? null} idioma={cobertura?.idioma} tipo="sessao" />
       {/* PARA ESTUDAR DESTA SESSÃO (`frases-i-mais-1`): frases com 1 palavra nova e as palavras novas, pelo fluxo da folha. */}
-      {currentTab === 'transcript' && estadoDaTranscricao === 'pronta' && (
+      {currentTab === (sinal ? 'practice' : 'transcript') && estadoDaTranscricao === 'pronta' && (
         <ParaEstudarDaSessao
           falas={falasCruas}
           idioma={cobertura?.idioma}
@@ -854,14 +860,16 @@ export default function Analysis({
               ? undefined
               : (i) => {
                   const f = parsedSentences[i];
-                  if (f) seekTo(f.startTime, i);
+                  if (!f) return;
+                  if (sinal) onSubTabChange('transcript');
+                  seekTo(f.startTime, i);
                 }
           }
         />
       )}
       {/* O RESUMO DA SESSÃO (IA de estudo, etapa 2): na revisão, com a transcrição pronta e falas suficientes. Atrás
           da flag `ia_de_estudo` (a porta não renderiza nada desligada). */}
-      {currentTab === 'transcript' &&
+      {currentTab === (sinal ? 'overview' : 'transcript') &&
         estadoDaTranscricao === 'pronta' &&
         parsedSentences.length >= MIN_FALAS_DO_RESUMO && (
           <ResumoDaSessao

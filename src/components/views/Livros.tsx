@@ -287,6 +287,7 @@ export default function Livros({
               }}
               menor={menor}
               aoAbrir={(l) => abrirDetalheDoLivro(l)}
+              aoLer={(l) => void abrirLivroNoLeitor(l)}
               aoTrazer={() => setAba('trazer')}
             />
           ) : (

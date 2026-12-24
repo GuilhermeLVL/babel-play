@@ -19,10 +19,12 @@ import {
 import { Fragment, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 
 import { FLAG_VISUAL_SINAL } from '../../../../core/planos';
+import { assuntoDoTitulo } from '../../../../core/sinal/assuntos';
 import { noCelular } from '../../../../lib/dispositivo/telaNovaDoQuest';
 import { useFlag } from '../../../../lib/flags';
 import { idiomaDaInterface, numero, t, tp } from '../../../../lib/i18n';
 import { type ComoRedesenhar, redesenharBib } from '../../../../lib/polimento/biblioteca';
+import { desenhoDoAssunto, type NomeDoDesenho } from '../../../../lib/sinal/desenhos';
 import type { Recording } from '../../../../types';
 import AncoraNoCelular from '../../../anuncios/AncoraNoCelular';
 import EspacoDeAnuncio from '../../../anuncios/EspacoDeAnuncio';
@@ -111,6 +113,12 @@ export interface ConteudoNaBiblioteca {
   /** "Trazer ou capturar": abre "Trazer uma fonte" (`telas.js:439`). */
   aoTrazer: () => void;
 }
+
+/** O desenho de uma gravação no Sinal: pelo assunto do título; sem assunto reconhecido, o do tipo de mídia. */
+const desenhoDaGravacao = (g: { title: string; type: NomeDoDesenho }): NomeDoDesenho => {
+  const assunto = assuntoDoTitulo(g.title);
+  return assunto ? desenhoDoAssunto(assunto) : g.type;
+};
 
 export default function BibliotecaDoQuest({
   gravacoes,
@@ -441,7 +449,7 @@ export default function BibliotecaDoQuest({
                   onDoubleClick={duploCliqueAbre ? () => aoAbrir(g) : undefined}
                 >
                   {sinal ? (
-                    <DesenhoSinal nome={g.type} />
+                    <DesenhoSinal nome={desenhoDaGravacao(g)} />
                   ) : (
                     <span className="q-ic" aria-hidden>
                       <Icone />
@@ -594,7 +602,9 @@ export default function BibliotecaDoQuest({
           aria-label={t('Gravação selecionada')}
         >
           {/* No desenho do Sinal (flag `visual_sinal`) a gravação escolhida aparece em partículas, no alto do painel. */}
-          {sinal && <CenaSinal className="s-cena-da-vitrine" cena={{ tipo: 'desenho', nome: selecionada.type }} />}
+          {sinal && (
+            <CenaSinal className="s-cena-da-vitrine" cena={{ tipo: 'desenho', nome: desenhoDaGravacao(selecionada) }} />
+          )}
           <div className="q-bib-topo">
             <span className="q-ic" aria-hidden>
               <IconeDaSelecionada />

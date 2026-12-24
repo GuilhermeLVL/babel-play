@@ -356,7 +356,7 @@ export default function TranscricaoDoQuest({
                   onClick={() => (oculta && aoRevelarFala ? aoRevelarFala() : aoAbrirFala(fala))}
                 >
                   <span className="qs-meta">
-                    <span className="qs-quem">{fala.speaker}</span>
+                    {fala.speaker !== '-' && <span className="qs-quem">{fala.speaker}</span>}
                     {fala.time && <span className="qs-tempo tn">{fala.time}</span>}
                     {traducao.polida && <span className="q-tag">{t('Polida')}</span>}
                   </span>

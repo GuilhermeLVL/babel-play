@@ -1,7 +1,8 @@
 import type { DesenhoDoTrecho, MomentoForte, TrechoDaHistoria } from '../../core/historia/tipos';
 import { boneco, type ContextoDoBoneco, montaCena, type Peca } from './motor/boneco';
-import { CENAS, sn, su } from './motor/cenas';
+import { sn, su } from './motor/cenas';
 import { type Caixa, type Camera, type Cena, criarMotor, type TemaDoMotor } from './motor/motor';
+import { CENAS } from './motor/todasAsCenas';
 
 /** Como as partículas viajam de uma cena para a outra: [tipo, força, foco x, foco y, ms]. 1 mergulho, 2 vento, 3 queda, 4 portal, 5 redemoinho, 6 poeira. */
 type Passagem = [number, number, number, number, number];

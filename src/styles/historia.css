@@ -273,6 +273,25 @@
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
+.hq-capitulos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.hq .hq-capitulos button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid color-mix(in srgb, currentcolor 26%, transparent);
+  border-radius: 99px;
+  background: none;
+  font-weight: 600;
+}
+.hq .hq-capitulos [aria-pressed='true'] {
+  border-color: currentcolor;
+  background: color-mix(in srgb, currentcolor 12%, transparent);
+}
+
 .hq-episodios {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -281,6 +300,10 @@
   padding: 0;
   list-style: none;
   text-align: left;
+}
+/* cinco episódios cabem numa linha só; sem isto o último ficaria sozinho */
+.hq-episodios:has(li:nth-child(5)) {
+  grid-template-columns: repeat(5, 1fr);
 }
 .hq-episodios button {
   display: grid;
@@ -566,7 +589,8 @@
 }
 
 @media (max-width: 1000px) {
-  .hq-episodios {
+  .hq-episodios,
+  .hq-episodios:has(li:nth-child(5)) {
     grid-template-columns: 1fr 1fr;
   }
 }
@@ -600,7 +624,8 @@
   .hq-conta {
     min-width: 64px;
   }
-  .hq-episodios {
+  .hq-episodios,
+  .hq-episodios:has(li:nth-child(5)) {
     grid-template-columns: 1fr;
     gap: 7px;
   }

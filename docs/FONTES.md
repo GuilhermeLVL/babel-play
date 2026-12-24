@@ -122,3 +122,11 @@ de cada uma).
 - **Imagens** (`cenas.webp`, `porta.webp`, `desenhos.webp`): feitas para o Frasy com IA (Higgsfield, conta do dono).
 - **Voz** (`emma/*.mp3`): sintetizada com o Kokoro-82M, voz `bf_emma`, licença **Apache 2.0**.
   <https://huggingface.co/hexgrad/Kokoro-82M>
+
+### Capítulo 2 — `public/historias/alice-2/`
+
+- **Texto:** o mesmo livro, capítulo 2 ("The Pool of Tears"), em domínio público, da edição da Standard Ebooks (CC0). A
+  divisão em trechos e a tradução para o português são do Frasy.
+- **Desenhos:** as nove cenas foram geradas em 24/12/2026 no Higgsfield (Nano Banana 3), na conta do dono, com a folha do
+  próprio Frasy como referência; os desenhos soltos são do nosso conjunto. O leque é um recorte da cena `d3`.
+- **Narração:** a mesma voz do capítulo 1, inclusive no resumo.

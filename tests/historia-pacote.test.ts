@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { errosDoPacote } from '../src/core/historia/conferir'
 import { montarRodadas, partirNaPalavra } from '../src/core/historia/jogo'
 import { minutosDoEpisodio, type PacoteDaHistoria } from '../src/core/historia/tipos'
-import { pastaDaHistoria } from '../src/lib/historia/pacotes'
+import { capitulosDaHistoria } from '../src/lib/historia/pacotes'
 
 const RAIZ = path.resolve('public/historias')
 const pacotes = readdirSync(RAIZ).map((nome) => ({
@@ -25,16 +25,20 @@ describe.each(pacotes)('o pacote $nome', ({ nome, pasta, pacote }) => {
 
   it('tem todos os arquivos que promete', () => {
     const arquivos = [...pacote.episodios, pacote.resumo].flatMap((e) => Object.values(e.vozes).flatMap((v) => v.audio))
-    const faltam = ['cenas.webp', 'porta.webp', 'desenhos.webp', ...arquivos].filter(
-      (a) => !existsSync(path.join(pasta, a)),
-    )
+    const faltam = [
+      'cenas.webp',
+      'desenhos.webp',
+      ...(pacote.capitulo === 1 ? ['porta.webp'] : []),
+      ...arquivos,
+    ].filter((a) => !existsSync(path.join(pasta, a)))
     expect(faltam).toEqual([])
   })
 
   it('é de um livro do catálogo, e só para quem lê a tradução dele', () => {
     expect(catalogo.livros.some((l) => l.id === pacote.livro)).toBe(true)
-    expect(pastaDaHistoria(pacote.livro, `${pacote.traducao}-BR`)).toBe(`/historias/${nome}/`)
-    expect(pastaDaHistoria(pacote.livro, 'ja')).toBeNull()
+    const capitulos = capitulosDaHistoria(pacote.livro, `${pacote.traducao}-BR`)
+    expect(capitulos?.[pacote.capitulo - 1]).toBe(`/historias/${nome}/`)
+    expect(capitulosDaHistoria(pacote.livro, 'ja')).toBeNull()
   })
 
   it('tem episódios curtos, cada um com jogo completo', () => {
@@ -53,8 +57,8 @@ describe.each(pacotes)('o pacote $nome', ({ nome, pasta, pacote }) => {
 })
 
 it('livro sem história não oferece história', () => {
-  expect(pastaDaHistoria('pg-1513', 'pt-BR')).toBeNull()
-  expect(pastaDaHistoria('toString', 'pt-BR')).toBeNull()
+  expect(capitulosDaHistoria('pg-1513', 'pt-BR')).toBeNull()
+  expect(capitulosDaHistoria('toString', 'pt-BR')).toBeNull()
 })
 
 it('partir na palavra não confunde pedaço de palavra', () => {

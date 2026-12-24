@@ -11,7 +11,14 @@ import { aoMudarOTema, coresDoTema } from '../../../../lib/historia/coresDoTema'
 import { criarNarrador, type Narrador } from '../../../../lib/historia/narrador';
 import { carregarHistoria } from '../../../../lib/historia/pacotes';
 import type { Palco } from '../../../../lib/historia/palco';
-import { gravarJeito, gravarProgresso, lerJeito, lerProgresso } from '../../../../lib/historia/progresso';
+import {
+  capituloAtual,
+  chaveDoCapitulo,
+  gravarJeito,
+  gravarProgresso,
+  lerJeito,
+  lerProgresso,
+} from '../../../../lib/historia/progresso';
 import { criarTocador, type EstadoDoTocador, type Tocador } from '../../../../lib/historia/tocador';
 import { t } from '../../../../lib/i18n';
 import { useLangConfig } from '../../../../lib/langConfig';
@@ -41,12 +48,45 @@ const abertura = (p: PacoteDaHistoria): TrechoDaHistoria => ({
  */
 export default function HistoriaDoLivro({
   livroId,
+  capitulos,
+  aoFechar,
+  aoLer,
+}: {
+  livroId: string;
+  /** A pasta de cada capítulo já animado, na ordem. */
+  capitulos: string[];
+  aoFechar: () => void;
+  aoLer: () => void;
+}) {
+  const [capitulo, setCapitulo] = useState(() => capituloAtual(livroId, capitulos.length));
+  return (
+    <CapituloDaHistoria
+      key={capitulo}
+      livroId={chaveDoCapitulo(livroId, capitulo)}
+      pasta={capitulos[capitulo]}
+      capitulo={capitulo}
+      quantos={capitulos.length}
+      aoTrocarDeCapitulo={setCapitulo}
+      aoFechar={aoFechar}
+      aoLer={aoLer}
+    />
+  );
+}
+
+function CapituloDaHistoria({
+  livroId,
   pasta,
+  capitulo,
+  quantos,
+  aoTrocarDeCapitulo,
   aoFechar,
   aoLer,
 }: {
   livroId: string;
   pasta: string;
+  capitulo: number;
+  quantos: number;
+  aoTrocarDeCapitulo: (capitulo: number) => void;
   aoFechar: () => void;
   aoLer: () => void;
 }) {
@@ -345,6 +385,9 @@ export default function HistoriaDoLivro({
         <MenuDeEpisodios
           pacote={pacote}
           progresso={progresso}
+          capitulo={capitulo}
+          quantos={quantos}
+          aoTrocarDeCapitulo={aoTrocarDeCapitulo}
           aoAbrir={(ep, de) => abrir(ep, de)}
           aoVerResumo={() => abrir('resumo')}
         />
@@ -441,8 +484,9 @@ export default function HistoriaDoLivro({
           total={placar.total}
           extras={extras}
           proximo={pacote.episodios[aberto + 1]?.titulo}
+          proximoCapitulo={capitulo + 1 < quantos ? capitulo + 2 : undefined}
           config={config}
-          aoSeguir={() => abrir(aberto + 1)}
+          aoSeguir={() => (pacote.episodios[aberto + 1] ? abrir(aberto + 1) : aoTrocarDeCapitulo(capitulo + 1))}
           aoRever={() => abrir(aberto)}
           aoLer={aoLer}
         />

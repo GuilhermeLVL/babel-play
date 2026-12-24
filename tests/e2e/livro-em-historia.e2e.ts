@@ -96,3 +96,19 @@ test('os controles cabem na tela e o foco não sai da história', async ({ page 
   for (let i = 0; i < 40; i++) await page.keyboard.press('Tab')
   expect(await page.evaluate(() => !!document.activeElement?.closest('[data-testid=historia]'))).toBe(true)
 })
+
+test('o capítulo 2: trocar no menu, ler e voltar nele depois', async ({ page }) => {
+  await comFlags(page, { livro_em_historia: true })
+  await abrirHistoria(page)
+  await page.getByRole('button', { name: 'Capítulo 2' }).click()
+  await expect(page.getByTestId('historia-menu').getByRole('listitem')).toHaveCount(5, { timeout: 60_000 })
+  await page.getByRole('button', { name: /Cada vez maior/ }).click()
+  await irAoTrecho(page, 3)
+  await page.getByTestId('historia-fechar').click()
+
+  await page.getByTestId('ver-historia').click()
+  await expect(page.getByRole('button', { name: 'Capítulo 2' })).toHaveAttribute('aria-pressed', 'true', {
+    timeout: 60_000,
+  })
+  await expect(page.getByText('Continuar do trecho 3')).toBeVisible()
+})

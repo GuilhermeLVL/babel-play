@@ -9,11 +9,18 @@ import { t } from '../../../../lib/i18n';
 export default function MenuDeEpisodios({
   pacote,
   progresso,
+  capitulo,
+  quantos,
+  aoTrocarDeCapitulo,
   aoAbrir,
   aoVerResumo,
 }: {
   pacote: PacoteDaHistoria;
   progresso: ProgressoDaHistoria;
+  capitulo: number;
+  /** Quantos capítulos do livro já têm história. */
+  quantos: number;
+  aoTrocarDeCapitulo: (capitulo: number) => void;
   aoAbrir: (ep: number, trecho: number) => void;
   aoVerResumo: () => void;
 }) {
@@ -25,6 +32,15 @@ export default function MenuDeEpisodios({
   const tudoVisto = pacote.episodios.every((_, i) => vistos[i] != null);
   return (
     <div className="hq-folha" data-testid="historia-menu">
+      {quantos > 1 && (
+        <div className="hq-capitulos" role="group" aria-label={t('Capítulos')}>
+          {Array.from({ length: quantos }, (_, i) => (
+            <button key={i} type="button" aria-pressed={i === capitulo} onClick={() => aoTrocarDeCapitulo(i)}>
+              {t('Capítulo {n}', { n: i + 1 })}
+            </button>
+          ))}
+        </div>
+      )}
       <h2>
         {tudoVisto ? t('Você terminou o capítulo.') : noMeio ? t('Continue de onde parou.') : t('Escolha um episódio.')}
       </h2>

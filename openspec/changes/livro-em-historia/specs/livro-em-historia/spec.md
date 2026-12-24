@@ -30,6 +30,21 @@ SHALL poder pausar, voltar, avançar e desligar a voz ou a tradução, e retomar
 - **WHEN** o arquivo de voz falha
 - **THEN** a história segue no ritmo da leitura e a tela avisa que está sem voz
 
+### Requirement: O livro pode ter mais de um capítulo animado
+
+O sistema SHALL listar os capítulos animados do livro na entrada da história, guardar o lugar da pessoa em cada um e, ao
+abrir, mostrar o mais adiantado que ela já começou.
+
+#### Scenario: Trocar de capítulo
+
+- **WHEN** a pessoa escolhe outro capítulo na entrada
+- **THEN** os episódios dele aparecem, com o progresso que ela já tinha nele
+
+#### Scenario: Fim do último episódio
+
+- **WHEN** o último episódio de um capítulo termina e há um próximo capítulo animado
+- **THEN** o botão principal leva a ele; sem próximo, leva ao livro
+
 ### Requirement: As interações nunca prendem a história
 
 Alguns trechos SHALL oferecer uma interação na cor de destaque (tocar no desenho certo ou pescar a palavra). Sem resposta, a história MUST

@@ -38,7 +38,9 @@ import {
 } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from 'react';
 
+import { FLAG_VISUAL_SINAL } from '../../../../core/planos';
 import { useRevisaoEmCurso } from '../../../../lib/anuncios/pausas';
+import { useFlag } from '../../../../lib/flags';
 import { t, tp } from '../../../../lib/i18n';
 import {
   andarBarra,
@@ -52,9 +54,12 @@ import {
 } from '../../../../lib/polimento/revisao';
 import { sentir } from '../../../../lib/polimento/sentidos';
 import type { CenaDoCartao } from '../../../../lib/revisao/cena';
+import { reagirNoPalco } from '../../../../lib/sinal/cenas';
 import type { VocabCard } from '../../../../types';
 import FraseComLacuna from '../../../FraseComLacuna';
+import CenaSinal from '../../../sinal/CenaSinal';
 import { Dialogo, fecharDialogoDe } from '../../../ui';
+import CenaDaRodada from '../../sinal/CenaDaRodada';
 import { Cena, Eq, FraseMarcada, OrigemDoDiario } from '../enxuta/pecas';
 
 /**
@@ -283,6 +288,7 @@ export function FimDaRodadaNoQuest({
   children?: ReactNode;
 }) {
   const raiz = useRef<HTMLDivElement>(null);
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   useLayoutEffect(() => {
     if (raiz.current) entradaDoFim(raiz.current);
   }, []);
@@ -327,6 +333,7 @@ export function FimDaRodadaNoQuest({
           </button>
         </div>
       )}
+      {sinal && <CenaSinal className="s-cena-da-rodada" cena={{ tipo: 'objeto', nome: 'trofeu' }} />}
       <div className="q-cartao fundo qr-fecho">
         <span className="q-ic">
           <PartyPopper aria-hidden />
@@ -601,6 +608,8 @@ export function RodadaDoQuest({
 }) {
   /* A sessão está na tela: nenhum anúncio até o fim dela (política de anúncios, `revisao_em_andamento`). */
   useRevisaoEmCurso();
+  /* No desenho do Sinal (flag `visual_sinal`) a palavra é escrita em partículas, no lugar do cartão. */
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   const raiz = useRef<HTMLDivElement>(null);
   const saindo = useRef(false);
   const barraAntes = useRef((indice / Math.max(1, total)) * 100);
@@ -618,6 +627,7 @@ export function RodadaDoQuest({
   const darNota = async (n: NotaDoQuest, origem: Element | null) => {
     if (saindo.current) return;
     saindo.current = true;
+    reagirNoPalco(n.classe === 'e' ? 'errou' : 'lembrou');
     sentir(n.classe === 'e' ? 'desliga' : n.classe === 'd' ? 'aba' : 'liga');
     if (raiz.current)
       await sairComANota(raiz.current, {
@@ -647,6 +657,7 @@ export function RodadaDoQuest({
         const n = vivo.current.notas.find((x) => x.classe === qual);
         if (n) {
           sentir(qual === 'e' ? 'desliga' : 'liga');
+          reagirNoPalco(qual === 'e' ? 'errou' : 'lembrou');
           n.aoDar(null);
         }
       },
@@ -932,6 +943,9 @@ export function RodadaDoQuest({
         )}
       </div>
 
+      {sinal && formato !== 'active-production' && (
+        <CenaDaRodada cartao={cartao} verso={verso} escondida={lacuna || formato === 'mc'} />
+      )}
       <section className={`q-cartao qr-cartao flash ${pele}`} aria-label={t('Cartão')} data-ct-carta={cartao.id}>
         <span className="ct-selos">
           <span className="q-tag off qr-selo">{selo}</span>

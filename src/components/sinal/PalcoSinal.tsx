@@ -22,11 +22,14 @@ export default function PalcoSinal() {
           return;
         }
         palco = p;
+        /* As telas escondem o texto que o palco escreve em partículas, e só quando ele está de pé. */
+        if (p) document.documentElement.dataset.palco = 'de-pe';
         if (p) largar = aoMudarOTema(() => p.pintar());
       })
       .catch(() => undefined); /* sem o motor, as telas seguem com o texto */
     return () => {
       vivo = false;
+      delete document.documentElement.dataset.palco;
       largar();
       palco?.encerrar();
       c.remove();

@@ -1,5 +1,5 @@
 import { criarMotor, type TemaDoMotor } from '../historia/motor/motor';
-import { assinarCenas, type CenaDoSinal, cenaPedida, type Pedido } from './cenas';
+import { assinarCenas, assinarReacoes, type CenaDoSinal, cenaPedida, type Pedido } from './cenas';
 import type { CoresDoSinal } from './coresDoTema';
 import { desenho } from './desenhos';
 import { acrescentarFormas, type Estado } from './palco/formas';
@@ -97,8 +97,10 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
         const e = S.volume(await desenho(cena.nome), { y, s, id: cena.nome });
         return e && { ...e, lim: 0.42, vai: 1, auto: 0.5 };
       }
-      case 'texto':
-        return S.text(cena.texto, { y, w: m.w * 0.94, h: m.h * 0.82, hot: cena.destaque ? 1 : 0 });
+      case 'texto': {
+        const e = S.text(cena.texto, { y, w: m.w * 0.94, h: m.h * 0.82, hot: cena.destaque ? 1 : 0 });
+        return cena.borrao ? S.borra(e, cena.borrao * 0.16) : e;
+      }
       case 'medida':
         return S.medida(Math.max(0, Math.min(1, cena.fracao)), cena.texto, { y, r: S.VH * Math.min(m.h * 0.42, 0.19) });
       case 'forma':
@@ -140,6 +142,15 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
   const parar = assinarCenas(() => {
     const nova = cenaPedida();
     if (nova !== pedido) mostrar(1300);
+  });
+
+  const pararReacoes = assinarReacoes((r) => {
+    if (!pedido || o.parado || S.dorme) return;
+    if (r === 'errou') {
+      /* A palavra desmorona: caiu da memória. A próxima carta monta a cena dela por cima. */
+      S.go(S.dust(-S.VH * 0.44), 900);
+      S.push(0, -5);
+    } else S.push(0, 3.2, 2);
   });
 
   S.run(() => {
@@ -200,6 +211,7 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
     },
     encerrar() {
       parar();
+      pararReacoes();
       window.clearTimeout(espera);
       window.removeEventListener('resize', aoRedimensionar);
       window.removeEventListener('pointerdown', aoTocar, true);

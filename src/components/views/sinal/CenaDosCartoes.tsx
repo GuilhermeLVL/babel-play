@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 
 import { fetchDeck } from '../../../data/api';
+import type { VocabCard } from '../../../types';
 import CenaSinal from '../../sinal/CenaSinal';
+import { borraoDoCartao } from './CenaDaRodada';
 
 /** Palavra comprida demais vira um borrão de pontos: acima disto, a cena mostra outra. */
 const CABE = 12;
@@ -11,7 +13,7 @@ const CABE = 12;
  * não chega, o número do dia; em dia, o troféu. É enfeite do que o título logo abaixo já diz.
  */
 export default function CenaDosCartoes({ hoje, total }: { hoje: number; total: number }) {
-  const [palavra, setPalavra] = useState<string | null>(null);
+  const [palavra, setPalavra] = useState<VocabCard | null>(null);
   useEffect(() => {
     if (!hoje) return;
     let vivo = true;
@@ -21,7 +23,7 @@ export default function CenaDosCartoes({ hoje, total }: { hoje: number; total: n
         const daVez = cartoes
           .filter((c) => c.word.length <= CABE)
           .sort((a, b) => (a.dueAtMs ?? 9e15) - (b.dueAtMs ?? 9e15))[0];
-        setPalavra(daVez?.word ?? null);
+        setPalavra(daVez ?? null);
       })
       .catch(() => undefined);
     return () => {
@@ -30,5 +32,14 @@ export default function CenaDosCartoes({ hoje, total }: { hoje: number; total: n
   }, [hoje]);
   if (!total) return <CenaSinal className="s-cena-dos-cartoes" cena={{ tipo: 'objeto', nome: 'fone' }} />;
   if (!hoje) return <CenaSinal className="s-cena-dos-cartoes" cena={{ tipo: 'objeto', nome: 'trofeu' }} />;
-  return <CenaSinal className="s-cena-dos-cartoes" cena={{ tipo: 'texto', texto: palavra ?? String(hoje) }} />;
+  return (
+    <CenaSinal
+      className="s-cena-dos-cartoes"
+      cena={{
+        tipo: 'texto',
+        texto: palavra?.word ?? String(hoje),
+        borrao: palavra ? borraoDoCartao(palavra) : 0,
+      }}
+    />
+  );
 }

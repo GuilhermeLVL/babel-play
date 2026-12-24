@@ -31,7 +31,8 @@ export type CenaDoSinal =
   | { tipo: 'som' }
   | { tipo: 'objeto'; nome: ObjetoDoSinal }
   | { tipo: 'desenho'; nome: NomeDoDesenho }
-  | { tipo: 'texto'; texto: string; destaque?: boolean }
+  /** `borrao`: 0 = nítida, 1 = quase poeira. Em Cartões é o quanto a palavra já saiu da memória. */
+  | { tipo: 'texto'; texto: string; destaque?: boolean; borrao?: number }
   | { tipo: 'medida'; fracao: number; texto: string }
   | { tipo: 'forma'; nome: 'anel' | 'helice' | 'galaxia' | 'cristal' | 'esfera' | 'nuvem' };
 
@@ -63,3 +64,17 @@ export function assinarCenas(f: () => void): () => void {
   ouvintes.add(f);
   return () => ouvintes.delete(f);
 }
+
+/* ── O QUE ACABOU DE ACONTECER: um gesto do palco, por cima da cena atual ─────── */
+export type Reacao = 'errou' | 'lembrou';
+const reacoes = new Set<(r: Reacao) => void>();
+export const reagirNoPalco = (r: Reacao): void => reacoes.forEach((f) => f(r));
+export function assinarReacoes(f: (r: Reacao) => void): () => void {
+  reacoes.add(f);
+  return () => reacoes.delete(f);
+}
+
+/** Palavra comprida vira risco: acima disto a tela mostra o texto, e o palco, nada. */
+const LETRAS_NO_PALCO = 18;
+export const cabeNoPalco = (texto: string | null | undefined): texto is string =>
+  !!texto && texto.length <= LETRAS_NO_PALCO;

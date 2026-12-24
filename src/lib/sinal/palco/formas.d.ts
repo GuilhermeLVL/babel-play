@@ -23,6 +23,7 @@ export interface MotorDoApp extends Omit<Motor, 'go'> {
   volume(imagem: CanvasImageSource & { width: number; height: number }, o?: Lugar & { id?: string }): Estado | null;
   forma(nome: 'anel' | 'helice' | 'galaxia' | 'cristal' | 'esfera' | 'nuvem', o?: Lugar): Estado;
   dust(y?: number): Estado;
+  borra(e: Estado, quanto: number): Estado;
   com(e: Estado, ...movimento: number[]): Estado;
 }
 export function acrescentarFormas(

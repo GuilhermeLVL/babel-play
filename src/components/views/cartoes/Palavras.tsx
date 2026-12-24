@@ -20,9 +20,11 @@ import {
 } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
+import { chanceDeLembrar } from '../../../core/learning/estadoDoCartao';
 import { baralhosEmUso, normalizarNomeDeBaralho } from '../../../core/palavras/baralhosPessoais';
 import { etiquetasDepoisDoLote } from '../../../core/palavras/lote';
-import { FLAG_ESTUDO_PALAVRAS_V2 } from '../../../core/planos';
+import { FLAG_ESTUDO_PALAVRAS_V2, FLAG_VISUAL_SINAL } from '../../../core/planos';
+import { idiomaDoCartao } from '../../../core/texto/idioma';
 import { updateCard } from '../../../data/api';
 import { aplicarEmLote } from '../../../data/rotas/palavrasEmLote';
 import { cartaoDificil, cartoesDoConteudo } from '../../../lib/conteudo/cartoes';
@@ -31,8 +33,13 @@ import { useFlag } from '../../../lib/flags';
 import { numero, t, tp } from '../../../lib/i18n';
 import { anima, polido, reduz } from '../../../lib/polimento/base';
 import { sentir } from '../../../lib/polimento/sentidos';
+import { cabeNoPalco } from '../../../lib/sinal/cenas';
+import { falar } from '../../../lib/tts';
+import { haVozPara } from '../../../lib/voz/haVoz';
 import type { Recording, VocabCard } from '../../../types';
+import CenaSinal from '../../sinal/CenaSinal';
 import { toast } from '../../Toast';
+import { borraoDoCartao } from '../sinal/CenaDaRodada';
 
 /**
  * A ABA "PALAVRAS": O NAVEGADOR DE CARTÕES — porte de `ctPalavras`, `ctTabela`, `ctFiltros`,
@@ -120,6 +127,8 @@ export default function Palavras({
 }) {
   /* Flag `estudo_palavras_v2`: Suspensas à vista, filtro por etiqueta e ações em massa pelo servidor (um pedido, posse conferida). */
   const v2 = useFlag(FLAG_ESTUDO_PALAVRAS_V2);
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  const [vista, setVista] = useState<string | null>(null);
   const [etiqueta, setEtiqueta] = useState<string | null>(null);
   const [etiquetando, setEtiquetando] = useState(false);
   const [novaEtiqueta, setNovaEtiqueta] = useState('');
@@ -218,6 +227,9 @@ export default function Palavras({
   }, [desfazer]);
 
   const linhas = filtradas.slice(0, mostrar);
+  /* No desenho do Sinal (flag `visual_sinal`) a palavra apontada aparece grande, em partículas, ao lado da lista. */
+  const emVista = sinal && !selecionando ? (linhas.find((c) => c.id === vista) ?? linhas[0]) : undefined;
+  const chanceEmVista = emVista ? chanceDeLembrar(emVista) : null;
   const total = doConteudo.filter((c) => c.inDeck).length;
   const ligados = (ordem !== 'vence' ? 1 : 0) + (estado === 'suspensa' ? 1 : 0) + (etiquetaValida ? 1 : 0);
   const limpar = () => {
@@ -533,93 +545,142 @@ export default function Palavras({
             </button>
           </div>
         ) : (
-          <div className="q-tabela-caixa">
-            <table className={`q-tabela qv-tabela ct-tabela ${selecionando ? 'ct-selecionando' : ''}`.trim()}>
-              <thead>
-                <tr>
-                  {selecionando && (
-                    <th className="ct-th-caixa">
-                      <button
-                        type="button"
-                        className="ct-caixa"
-                        role="checkbox"
-                        aria-checked={todasMarcadas}
-                        aria-label={t('Selecionar todas as {n} da lista', { n: numero(filtradas.length) })}
-                        onClick={marcarTodas}
-                      />
-                    </th>
+          <>
+            {emVista && (
+              <aside className="s-vitrine" aria-label={t('Palavra em vista')}>
+                {cabeNoPalco(emVista.word) && (
+                  <CenaSinal
+                    className="s-cena-da-vitrine s-escreve"
+                    cena={{ tipo: 'texto', texto: emVista.word, borrao: borraoDoCartao(emVista) }}
+                  />
+                )}
+                <h2 className="s-da-palavra" lang={emVista.srcLang || undefined}>
+                  {emVista.word}
+                </h2>
+                <p className="s-traducao">{emVista.translation || t('sem tradução')}</p>
+                {emVista.sentence && (
+                  <p className="s-frase" lang={emVista.srcLang || undefined}>
+                    {emVista.sentence}
+                  </p>
+                )}
+                <p className="s-chance">
+                  {chanceEmVista === null ? (
+                    t('Ainda sem revisão: a chance de lembrar aparece depois da primeira.')
+                  ) : (
+                    <>
+                      <b>{numero(Math.round(chanceEmVista * 100))}%</b> {t('de chance de lembrar agora')}
+                    </>
                   )}
-                  <th>{t('Palavra')}</th>
-                  <th>{t('Tradução')}</th>
-                  <th className="qv-extra">{t('Origem')}</th>
-                  <th className="qv-extra">{t('Volta')}</th>
-                  <th>{t('Estado')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {linhas.map((c) => {
-                  const [rotulo, tom] = estadoDe(c);
-                  const [IconeDaOrigem, nomeDaOrigem] = origem(c);
-                  const marcada = marcados.has(c.id);
-                  return (
-                    <tr
-                      key={c.id}
-                      className="clicavel"
-                      data-palavra={c.word}
-                      data-tocavel
-                      data-marcada={marcada ? '' : undefined}
-                      onClick={() => (selecionando ? marcar(c.id) : aoAbrir(c.id))}
+                </p>
+                <div className="s-vitrine-acoes">
+                  <button type="button" className="q-ctl pri" onClick={() => aoAbrir(emVista.id)}>
+                    {t('Abrir')}
+                  </button>
+                  {haVozPara(idiomaDoCartao(emVista)) && (
+                    <button
+                      type="button"
+                      className="q-ctl"
+                      onClick={() => falar(emVista.word, idiomaDoCartao(emVista), { rate: 0.9 })}
                     >
-                      {selecionando && (
-                        <td className="ct-td-caixa">
-                          {/* O toque sobe para a linha, que é quem marca. */}
-                          <button
-                            type="button"
-                            className="ct-caixa"
-                            role="checkbox"
-                            aria-checked={marcada}
-                            aria-label={t('Selecionar {palavra}', { palavra: c.word })}
-                          />
-                        </td>
-                      )}
-                      <td>
+                      {t('Ouvir')}
+                    </button>
+                  )}
+                </div>
+              </aside>
+            )}
+            <div className="q-tabela-caixa">
+              <table className={`q-tabela qv-tabela ct-tabela ${selecionando ? 'ct-selecionando' : ''}`.trim()}>
+                <thead>
+                  <tr>
+                    {selecionando && (
+                      <th className="ct-th-caixa">
                         <button
                           type="button"
-                          className="qv-palavra"
-                          aria-label={t('Abrir {palavra}', { palavra: c.word })}
-                          lang={c.srcLang || undefined}
-                          tabIndex={selecionando ? -1 : undefined}
-                        >
-                          {c.word}
-                        </button>
-                        {cartaoDificil(c as ComErros) && (
-                          <span
-                            className="ct-marca dif"
-                            title={t('Difícil: errada {n} vezes', { n: erros(c) })}
-                            aria-label={t('Difícil: errada {n} vezes', { n: erros(c) })}
-                            role="img"
-                          >
-                            <TriangleAlert aria-hidden />
-                          </span>
+                          className="ct-caixa"
+                          role="checkbox"
+                          aria-checked={todasMarcadas}
+                          aria-label={t('Selecionar todas as {n} da lista', { n: numero(filtradas.length) })}
+                          onClick={marcarTodas}
+                        />
+                      </th>
+                    )}
+                    <th>{t('Palavra')}</th>
+                    <th>{t('Tradução')}</th>
+                    <th className="qv-extra">{t('Origem')}</th>
+                    <th className="qv-extra">{t('Volta')}</th>
+                    <th>{t('Estado')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {linhas.map((c) => {
+                    const [rotulo, tom] = estadoDe(c);
+                    const [IconeDaOrigem, nomeDaOrigem] = origem(c);
+                    const marcada = marcados.has(c.id);
+                    return (
+                      <tr
+                        key={c.id}
+                        className="clicavel"
+                        data-palavra={c.word}
+                        data-tocavel
+                        data-marcada={marcada ? '' : undefined}
+                        data-em-vista={emVista?.id === c.id ? '' : undefined}
+                        onPointerEnter={sinal ? () => setVista(c.id) : undefined}
+                        onFocus={sinal ? () => setVista(c.id) : undefined}
+                        onClick={() => (selecionando ? marcar(c.id) : aoAbrir(c.id))}
+                      >
+                        {selecionando && (
+                          <td className="ct-td-caixa">
+                            {/* O toque sobe para a linha, que é quem marca. */}
+                            <button
+                              type="button"
+                              className="ct-caixa"
+                              role="checkbox"
+                              aria-checked={marcada}
+                              aria-label={t('Selecionar {palavra}', { palavra: c.word })}
+                            />
+                          </td>
                         )}
-                      </td>
-                      <td className={c.translation ? undefined : 'qv-apagado'}>{c.translation || t('sem tradução')}</td>
-                      <td className="qv-extra">
-                        <span className="ct-origem-da-linha">
-                          <IconeDaOrigem aria-hidden />
-                          {nomeDaOrigem}
-                        </span>
-                      </td>
-                      <td className="qv-extra ct-volta">{volta(c, inicioDeHoje)}</td>
-                      <td>
-                        <span className={`q-tag qv-estado ${tom}`}>{rotulo}</span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        <td>
+                          <button
+                            type="button"
+                            className="qv-palavra"
+                            aria-label={t('Abrir {palavra}', { palavra: c.word })}
+                            lang={c.srcLang || undefined}
+                            tabIndex={selecionando ? -1 : undefined}
+                          >
+                            {c.word}
+                          </button>
+                          {cartaoDificil(c as ComErros) && (
+                            <span
+                              className="ct-marca dif"
+                              title={t('Difícil: errada {n} vezes', { n: erros(c) })}
+                              aria-label={t('Difícil: errada {n} vezes', { n: erros(c) })}
+                              role="img"
+                            >
+                              <TriangleAlert aria-hidden />
+                            </span>
+                          )}
+                        </td>
+                        <td className={c.translation ? undefined : 'qv-apagado'}>
+                          {c.translation || t('sem tradução')}
+                        </td>
+                        <td className="qv-extra">
+                          <span className="ct-origem-da-linha">
+                            <IconeDaOrigem aria-hidden />
+                            {nomeDaOrigem}
+                          </span>
+                        </td>
+                        <td className="qv-extra ct-volta">{volta(c, inicioDeHoje)}</td>
+                        <td>
+                          <span className={`q-tag qv-estado ${tom}`}>{rotulo}</span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
       {!carregando && filtradas.length > linhas.length && (

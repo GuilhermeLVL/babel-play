@@ -35,6 +35,19 @@ export interface CartaoParaEstado {
   lastReview?: number | null;
 }
 
+/**
+ * A CHANCE DE LEMBRAR AGORA (0 a 1), pela curva do FSRS, ou `null` para quem nunca foi revisado: sem revisão não há o que
+ * estimar, e a tela não inventa um número.
+ */
+export function chanceDeLembrar(
+  c: Pick<CartaoParaEstado, 'fsrsStability' | 'stability' | 'lastReview'>,
+  agora: number = Date.now(),
+): number | null {
+  const estabilidade = c.fsrsStability || c.stability || 0;
+  if (estabilidade <= 0 || !c.lastReview) return null;
+  return retrievability(Math.max(0, (agora - c.lastReview) / DIA), estabilidade);
+}
+
 export function estadoDoCartao(c: CartaoParaEstado, agora: number = Date.now()): EstadoDoCartao {
   if (c.fsrsState === 'New') return 'nova';
   if (c.fsrsState !== 'Review') return 'aprendida';

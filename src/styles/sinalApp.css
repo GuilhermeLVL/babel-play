@@ -33,7 +33,7 @@ html[data-visual='sinal'] .q-casca {
   z-index: 1;
 }
 html[data-visual='sinal'] .q-casca > main,
-html[data-visual='sinal'] .px-tela > :is(div, section).bg-canvas {
+html[data-visual='sinal'] .px-tela .bg-canvas:has([data-cena-sinal]) {
   background: none;
 }
 html[data-visual='sinal'] body::before,
@@ -464,7 +464,7 @@ html[data-visual='sinal'] :is(.px-aura, .px-cursor, .fab, .q-sobre, .sobrancelha
   display: none !important;
 }
 html[data-visual='sinal'] :is(.q-palco, .tela, .rolagem) {
-  background: none;
+  background: none !important;
 }
 html[data-visual='sinal'] main :is(h1, h2, h3, .q-cab h1, .q-secao h2) {
   font-family: var(--font-display, inherit) !important;
@@ -1068,5 +1068,183 @@ html[data-visual='sinal'] .px-pronto > .cel-rola > .cel-conversa {
 @media (max-height: 860px) {
   .s-cena-pronta {
     height: 23vh;
+  }
+}
+
+/* ── A RODADA: a palavra no ar, sem cartão em volta ─────────────────────────── */
+.s-cena-da-rodada {
+  flex: none;
+  height: clamp(120px, 32vh, 320px);
+}
+/* o que o palco escreveu não se repete em letra; continua ali para o leitor de tela e volta à vista se não houver palco */
+html[data-palco] .s-escreve + .qr-cartao .termo,
+html[data-palco] [data-cx-lado='verso'] .s-escreve + .qr-cartao .cx-resposta-texto > b {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-palco] [data-cx-lado='verso'] .s-escreve + .qr-cartao .termo {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+html[data-visual='sinal'] main .qr-cartao {
+  flex: 1 0 auto;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  text-align: center;
+}
+html[data-visual='sinal'] main .qr-cartao .termo {
+  font: 500 clamp(26px, 3vw, 40px) / 1.1 var(--font-display, inherit) !important;
+  letter-spacing: -0.03em;
+}
+html[data-visual='sinal'] main .qr-cartao .exemplo {
+  font: 400 clamp(19px, 1.9vw, 26px) / 1.4 var(--font-body, inherit) !important;
+  letter-spacing: -0.012em;
+}
+html[data-visual='sinal'] .qr-cartao .cx-resposta-texto > b {
+  font: 500 clamp(26px, 3vw, 40px) / 1.15 var(--font-display, inherit) !important;
+  letter-spacing: -0.03em;
+  color: var(--accent-ink);
+}
+html[data-visual='sinal'] .qr-cartao .qr-principal {
+  min-height: 54px !important;
+  padding: 0 34px !important;
+  font-size: 17px !important;
+}
+html[data-visual='sinal'] .qr-cartao .fsrs {
+  max-width: 760px;
+  margin-inline: auto;
+  gap: 10px;
+}
+html[data-visual='sinal'] .qr-cartao .fsrs button {
+  min-height: 62px;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 1px var(--s-contorno) !important;
+  color: var(--ink) !important;
+  font: 600 16px/1.2 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] .qr-cartao .fsrs button small {
+  font: 400 14px/1.3 var(--font-body, inherit) !important;
+  color: inherit !important;
+  opacity: 0.75;
+}
+html[data-visual='sinal'] .qr-cartao .fsrs button:hover {
+  box-shadow: inset 0 0 0 1px var(--ink) !important;
+}
+html[data-visual='sinal'] .qr-cartao .fsrs button.b {
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+}
+html[data-visual='sinal'] .qr-cartao .fsrs button.b:hover {
+  background: var(--accent) !important;
+  color: var(--accent-contrast) !important;
+}
+html[data-visual='sinal'] main .q-barra {
+  height: 3px !important;
+  border: 0 !important;
+  border-radius: 2px;
+  background: var(--s-linha) !important;
+}
+html[data-visual='sinal'] main .q-barra > span {
+  background: var(--accent) !important;
+  border-radius: 2px;
+}
+html[data-visual='sinal'] :is(.cx-teclas, .cx-teclas kbd, .qr-conta, kbd) {
+  font-family: var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] .q-palco.ct-fim .qr-fecho {
+  justify-content: center;
+  padding: 0 !important;
+  background: none !important;
+  text-align: center;
+}
+html[data-visual='sinal'] .ct-fim .qr-fecho > .q-ic {
+  display: none;
+}
+html[data-visual='sinal'] main .ct-fim .qr-fecho h2 {
+  font-size: clamp(30px, 3.8vw, 52px) !important;
+}
+@media (max-width: 760px) {
+  .s-cena-da-rodada {
+    height: 23vh;
+  }
+}
+
+/* ── PALAVRAS: a vitrine da palavra em vista e a lista ──────────────────────── */
+html[data-visual='sinal'] #ct-tabela:has(> .s-vitrine) {
+  display: grid;
+  grid-template-columns: minmax(260px, 34fr) minmax(0, 66fr);
+  gap: 8px clamp(28px, 4vw, 64px);
+  align-items: start;
+}
+html[data-visual='sinal'] .s-vitrine .s-frase {
+  font-size: 18px;
+  line-height: 1.45;
+}
+.s-vitrine .s-chance {
+  margin-top: 14px;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+.s-vitrine .s-chance b {
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+html[data-palco] .s-escreve + h2.s-da-palavra {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-visual='sinal'] main .s-vitrine .s-traducao {
+  margin-top: 4px;
+  font: 500 clamp(24px, 2.4vw, 34px) / 1.12 var(--font-display, inherit);
+  letter-spacing: -0.03em;
+  color: var(--accent-ink);
+}
+html[data-visual='sinal'] main .q-tabela-caixa {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .q-tabela :is(th, td) {
+  background: none !important;
+  border-color: var(--s-linha) !important;
+  font-family: var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[data-visual='sinal'] main .q-tabela th {
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] main .q-tabela tr[data-em-vista] .qv-palavra {
+  color: var(--accent-ink) !important;
+}
+html[data-visual='sinal'] main .qv-palavra {
+  font: 600 17px/1.3 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] :is(.ct-quantas, .qv-quantas) {
+  font: 400 15px/1.4 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+@media (max-width: 900px) {
+  html[data-visual='sinal'] #ct-tabela:has(> .s-vitrine) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #ct-tabela .s-cena-da-vitrine {
+    height: 15vh;
   }
 }

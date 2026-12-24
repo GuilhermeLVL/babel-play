@@ -757,7 +757,6 @@ export default function CabecalhoSimples({
             {avatar}
           </div>
         </header>
-        {activeView === 'interprete' && <div className="s-barra">{seletorDoAoVivo}</div>}
         {painelDeAvisos}
         {painelDaConta}
         {vozAberta && (

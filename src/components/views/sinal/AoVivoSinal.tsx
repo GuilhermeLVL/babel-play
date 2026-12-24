@@ -445,12 +445,15 @@ export function EncerrarSinal({
   nFalas,
   tempo,
   retomada,
+  conversa,
   titulo,
   aoTrocarTitulo,
   aoContinuar,
   aoSalvar,
   aoDescartar,
 }: {
+  /** Veio do Conversar, e não do Legendar. */
+  conversa: boolean;
   nFalas: number;
   tempo: string;
   retomada: boolean;
@@ -466,9 +469,9 @@ export function EncerrarSinal({
   if (descartando)
     return (
       <DialogoBase key="descartar" classe="st-dlg" rotuloId={id} aoFechar={() => setDescartando(false)}>
-        <h2 id={id}>{t('Descartar esta captura?')}</h2>
+        <h2 id={id}>{conversa ? t('Descartar esta conversa?') : t('Descartar esta captura?')}</h2>
         <p>
-          {tp(nFalas, 'A fala desta captura some.', 'As {n} falas desta captura somem.', { n: numero(nFalas) })}{' '}
+          {tp(nFalas, 'A fala que você tem aqui some.', 'As {n} falas somem.', { n: numero(nFalas) })}{' '}
           {t('Não dá para desfazer.')}
         </p>
         <div className="st-dlg-pe">
@@ -489,7 +492,7 @@ export function EncerrarSinal({
           aoSalvar();
         }}
       >
-        <h2 id={id}>{t('Guardar esta captura?')}</h2>
+        <h2 id={id}>{conversa ? t('Guardar esta conversa?') : t('Guardar esta captura?')}</h2>
         <p>
           {tp(nFalas, '{n} fala', '{n} falas', { n: numero(nFalas) })}, {tempo}.{' '}
           {retomada && t('Ela continua na mesma gravação da biblioteca.')}

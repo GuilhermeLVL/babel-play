@@ -140,7 +140,7 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
     S.dorme = false;
     const m = medir(pedido.lugar);
     lugar = null;
-    if (!m.w || !m.h) return;
+    if (!m.w || !m.h) return void S.dim(0); /* o lugar está escondido (a tela de baixo): nada a desenhar */
     lugar = m;
     const comSom = pedido.cena.tipo === 'som' || pedido.cena.tipo === 'duo';
     const viva = pedido.cena.tipo === 'onda' || comSom;
@@ -189,6 +189,10 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
     /* O lugar ganhou tamanho (ou mudou bem) depois de a cena ser pedida: monta de novo, na medida certa. */
     if (!lugar || Math.abs(m.h - lugar.h) > 0.04 || Math.abs(m.w - lugar.w) > 0.06) {
       if (m.w && m.h) mostrar(lugar ? 700 : 1300);
+      else if (lugar) {
+        lugar = null;
+        S.dim(0);
+      }
       return;
     }
     /* Rolou para fora: some e descansa. O observador abaixo acorda. */

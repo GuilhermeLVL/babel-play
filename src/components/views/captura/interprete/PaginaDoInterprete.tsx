@@ -67,6 +67,8 @@ interface PropsDaPagina {
   aoEscolherIdiomas: () => void;
   /** O X da conversa volta para a tela de onde a pessoa veio (`direto.js:94`). */
   aoVoltar?: (() => void) | undefined;
+  /** Volta para "Legendar" (o seletor do Ao vivo no desenho do Sinal). */
+  aoLegendar?: (() => void) | undefined;
   /** "Praticar a conversa" (o botão "Praticar" da faixa). Ausente = não aparece. */
   pratica?: PraticaNaConversa;
   /** O desenho da tela, para o tamanho dos avatares da prévia (o mesmo que o da conversa). Padrão: computador. */
@@ -107,6 +109,7 @@ export default function PaginaDoInterprete({
   aoComecarVirtual,
   aoEscolherIdiomas,
   aoVoltar,
+  aoLegendar,
   pratica,
   layout = 'computador',
   aoEscolherOutroAvatar,
@@ -354,6 +357,7 @@ export default function PaginaDoInterprete({
           aoVirtual={aoComecarVirtual ? () => mudarEstadoDaTela({ folhaVirtual: true }) : undefined}
           aoEscolherIdioma={aoEscolherIdiomas}
           aoSair={() => aoVoltar?.()}
+          aoLegendar={aoLegendar}
           avatares={avatares.avatares}
           janelaFlutuante={janelaFlutuante}
           comEntrada

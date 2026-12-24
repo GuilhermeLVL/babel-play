@@ -2218,3 +2218,197 @@ html[data-visual='sinal'] main .st .st-onde :is(button, .q-chip) {
     font-size: calc(20px * var(--q-escala, 1)) !important;
   }
 }
+
+/* ── CONVERSAR ──────────────────────────────────────────────────────────────── */
+.st-conversa[data-em-curso] {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-pop);
+}
+.st-conversa[data-em-curso]:not([data-pagina]) {
+  position: fixed;
+  padding-top: 14px;
+}
+.st-conversa .st-bar > span.e:empty {
+  margin-left: auto;
+}
+.st-conversa .st-bar .st-lk.e {
+  margin-left: 0;
+}
+html[data-visual='sinal'] main .st-conversa kbd {
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: inherit;
+  font: inherit;
+  opacity: 0.55;
+}
+.st-duo {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(120px, 1fr) minmax(0, auto) auto / 1fr 1fr;
+  gap: 0 clamp(24px, 5vw, 80px);
+}
+.st-duo-onda {
+  grid-column: 1 / -1;
+  align-self: start;
+  height: clamp(110px, 34vh, 300px);
+  margin-inline: calc(var(--s-lado) * -1);
+}
+.st-voz {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.st .st-voz h2 {
+  padding-bottom: 4px;
+  font-family: inherit;
+  font-size: 15px;
+  letter-spacing: 0;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.st-voz h2 span {
+  margin-left: 8px;
+  font-weight: 400;
+}
+.st-voz ol {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  /* sempre no fim: as falas que saíram por cima estão em "Ver a conversa toda" */
+  justify-content: flex-end;
+  max-height: 46vh;
+  overflow: hidden;
+}
+.st-voz li {
+  flex: none;
+  font-size: clamp(18px, 2.1vw, 30px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+  animation: st-voz-chega 0.5s both;
+}
+@keyframes st-voz-chega {
+  from {
+    opacity: 0;
+    filter: blur(9px);
+  }
+}
+.st-voz li.t {
+  color: var(--dim);
+}
+.st-voz[data-lado='meu'] li.t {
+  color: var(--hot-t);
+}
+.st-voz li.q {
+  font-size: 17px;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+.st-voz li small {
+  display: block;
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+.st-voz li em {
+  font-style: normal;
+  color: var(--hot-t);
+}
+.st-voz li .st-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  letter-spacing: 0;
+}
+.st-voz-pe {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-top: 18px;
+}
+.st-duo-pe {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+}
+.st-avatares {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+.st-toda {
+  flex: 1;
+  min-height: 0;
+  width: min(100%, 980px);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+}
+.st-toda-topo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0 14px;
+}
+.st-toda-topo h1 {
+  font-size: clamp(28px, 2.8vw, 42px);
+}
+.st-toda-falas {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.st-toda-falas article {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.st .st-toda-falas h3 {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--dim);
+}
+.st-toda-falas article p {
+  font-size: clamp(18px, 1.7vw, 24px);
+  line-height: 1.35;
+}
+.st-toda-falas article p.t {
+  font-size: 17px;
+  color: var(--hot-t);
+}
+.st-toda-falas article .st-b {
+  margin-top: 10px;
+}
+/* no celular, um de frente para o outro: a coluna da outra pessoa fica virada para ela */
+@media (max-width: 959px) {
+  .st-duo {
+    grid-template: minmax(0, 1fr) clamp(70px, 14vh, 120px) minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+  .st-duo > .st-voz[data-virada] {
+    grid-row: 1;
+    rotate: 180deg;
+  }
+  .st-duo > .st-duo-onda {
+    grid-row: 2;
+    align-self: center;
+    height: 100%;
+  }
+  .st-voz ol {
+    max-height: none;
+    flex: 0 1 auto;
+  }
+  .st-conversa[data-em-curso] .st-bar > :is(.st-lk:first-child, time) {
+    display: none;
+  }
+  .st-voz > .st-b {
+    align-self: flex-start;
+    margin-top: 16px;
+  }
+}

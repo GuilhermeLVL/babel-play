@@ -4395,6 +4395,7 @@ export default function LiveCapture({
                 : {})}
               aoEscolherIdiomas={() => setIdiomasAbertos(true)}
               aoVoltar={() => onChangeView?.('hub')}
+              aoLegendar={() => onChangeView?.('capture')}
               {...(praticaDoInterprete ? { pratica: praticaDoInterprete } : {})}
               layout={noQuest ? 'quest' : noCelular ? 'celular' : 'computador'}
               aoEscolherOutroAvatar={onChangeView ? () => abrirMeuAvatar(onChangeView) : undefined}
@@ -4876,6 +4877,7 @@ export default function LiveCapture({
       )}
       {showSaveModal && !noQuest && comOndaDoSinal && (
         <EncerrarSinal
+          conversa={entrada === 'interprete'}
           nFalas={speechSegments.length}
           tempo={formatTime(timer)}
           retomada={!!resumeId}

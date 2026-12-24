@@ -77,7 +77,8 @@ html[data-visual='sinal'] dialog .dlg-pe {
   padding: 8px 30px 26px !important;
   border: 0 !important;
   background: none !important;
-  justify-content: flex-start;
+  /* o botão principal vem primeiro, à esquerda, como no protótipo; a ordem do teclado é a do DOM */
+  justify-content: flex-end;
   flex-direction: row-reverse;
   flex-wrap: wrap;
   gap: 10px;
@@ -121,6 +122,17 @@ html[data-visual='sinal'] dialog :is(.rot, .rotulo) {
   letter-spacing: 0 !important;
   text-transform: none !important;
   color: var(--ink) !important;
+}
+html[data-visual='sinal'] dialog :is(.selo, .etiqueta, .badge, .q-chip, [class*='uppercase']) {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font-family: var(--font-body, inherit) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--accent-ink) !important;
 }
 @media (max-width: 640px) {
   html[data-visual='sinal'] dialog.st-dlg {

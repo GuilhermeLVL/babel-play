@@ -23,6 +23,7 @@
     "lighthouse",
     "tailwindcss",
     "@fontsource-variable/archivo",
+    "@fontsource-variable/newsreader",
     "@fontsource-variable/baloo-2",
     "@fontsource-variable/caveat",
     "@fontsource-variable/geist",

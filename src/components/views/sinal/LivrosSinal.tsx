@@ -70,14 +70,13 @@ function Capa({ x }: { x: NaEstante }) {
   return (
     <span
       className={local ? 'st-cp foto' : 'st-cp'}
-      style={
-        {
-          '--c': matiz(x.titulo),
-          '--d': `url(${import.meta.env.BASE_URL}sinal/assuntos/${assunto}.webp)`,
-        } as React.CSSProperties
-      }
+      style={{ '--c': matiz(x.titulo) } as React.CSSProperties}
     >
-      {local ? <img src={local.url} alt="" /> : <u aria-hidden />}
+      <img
+        src={local ? local.url : `${import.meta.env.BASE_URL}sinal/assuntos/${assunto}.webp`}
+        alt=""
+        decoding="async"
+      />
       <b lang={x.idioma || undefined}>{x.titulo}</b>
       <small>{x.autor}</small>
       {p > 0 && <i style={{ '--f': `${p}%` } as React.CSSProperties} aria-hidden />}

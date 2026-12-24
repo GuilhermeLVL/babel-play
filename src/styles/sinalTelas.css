@@ -1138,16 +1138,14 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.st-cp > u {
+.st-cp > img {
   position: absolute;
   right: 4px;
   bottom: 6px;
   width: 58%;
   aspect-ratio: 1;
-  background: #fff;
+  filter: brightness(0) invert(1);
   opacity: 0.32;
-  -webkit-mask: var(--d) center / contain no-repeat;
-  mask: var(--d) center / contain no-repeat;
 }
 .st-cp > i {
   position: absolute;
@@ -1155,12 +1153,14 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
   height: 5px;
   background: linear-gradient(90deg, var(--hot) var(--f), #fff5 var(--f));
 }
-.st-cp > img {
-  position: absolute;
+.st-cp.foto > img {
   inset: 0;
   width: 100%;
   height: 100%;
+  aspect-ratio: auto;
   object-fit: cover;
+  filter: none;
+  opacity: 1;
 }
 .st-cp.foto :is(b, small) {
   opacity: 0;
@@ -1223,4 +1223,436 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
     width: 56px;
     height: 56px;
   }
+}
+
+/* ── A GRAVAÇÃO ABERTA ──────────────────────────────────────────────────────── */
+.st-gravacao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(290px, 27vw, 380px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px 40px;
+  padding-top: 12px;
+  padding-bottom: 3.5vh;
+}
+.st-gh {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 10px 20px;
+}
+.st .st-gh h1 {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.st-gh span {
+  font-size: 15px;
+  color: var(--dim);
+}
+.st-gh .st-seg {
+  margin-left: auto;
+}
+.st-ptr {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 10px;
+}
+.st-ptr-barra {
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
+.st .st-ptr-barra :is(input, .st-b) {
+  min-height: 44px;
+}
+.st .st-ptr-barra .st-b {
+  padding: 0 14px;
+  font-size: 15px;
+}
+.st-txs {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-radius: 10px;
+  scrollbar-width: thin;
+}
+.st-fala {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  padding: 11px 12px 11px 0;
+  border-radius: 8px;
+}
+.st-fala[hidden] {
+  display: none;
+}
+.st-fala:hover {
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.st-fala.on {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--hot) 17%, transparent), transparent);
+}
+.st-tp {
+  padding: 3px 0 0 6px;
+  font-size: 14px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.st .st-fala-texto {
+  display: grid;
+  gap: 1px;
+  text-align: left;
+  line-height: 1.45;
+}
+.st-quem {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dim);
+}
+.st-or {
+  font-size: calc(18px * var(--t, 1));
+}
+.st-tz {
+  font-size: calc(16px * var(--t, 1));
+  color: var(--hot-t);
+}
+.st-txs[data-jeito='lado'] .st-fala-texto {
+  grid-template-columns: 1fr 1fr;
+  gap: 0 28px;
+}
+.st-txs[data-jeito='lado'] .st-quem {
+  grid-column: 1/-1;
+}
+.st-txs:is(.s-pequeno) {
+  --t: 0.9;
+}
+.st-txs.s-grande {
+  --t: 1.2;
+}
+.st-txs.s-gigante {
+  --t: 1.45;
+}
+.st-txs.f-serif .st-or {
+  font-family: Newsreader, Georgia, serif;
+}
+.st-txs.f-mono .st-or {
+  font-family: 'Geist Mono', monospace;
+  letter-spacing: -0.03em;
+}
+.st-txs.t-sepia {
+  background: #efe2c8;
+  color: #3a2c18;
+  --dim: #6b5a3f;
+  --hot: #8a3a0c;
+  --hot-t: #8a3a0c;
+}
+.st-txs.t-contraste {
+  background: #000;
+  color: #fff;
+  --dim: #cfcfcf;
+}
+.st-txs.t-oceano {
+  background: #0b1b2b;
+  color: #dcebf7;
+  --dim: #93abc0;
+  --hot-t: #7fd0ff;
+}
+.st-txs.t-neon {
+  background: #0a0712;
+  color: #f2eaff;
+  --dim: #a99cc4;
+  --hot-t: #ff7ad9;
+}
+.st-ax {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 9%, var(--canvas));
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.st-fala:is(:hover, :focus-within) .st-ax {
+  opacity: 1;
+}
+.st-lab {
+  grid-column: 2;
+  grid-row: 2;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.st-lab .st-vs {
+  flex: none;
+  height: clamp(120px, 21vh, 190px);
+  min-height: 0;
+}
+.st-lae {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.st-lae > .st-seg {
+  flex: none;
+  margin-bottom: 6px;
+}
+.st-lae > ul {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.st-lae .st-vz {
+  padding: 12px 2px;
+}
+.st-lae em {
+  font-style: normal;
+  font-size: 14px;
+  color: var(--hot-t);
+  padding: 0 8px;
+}
+.st-pw li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 54px;
+}
+.st .st-pg {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 4px 8px 4px 2px;
+  line-height: 1.3;
+}
+.st-pg b {
+  font-weight: 600;
+  font-size: 16.5px;
+}
+.st-pg span {
+  font-size: 14.5px;
+  color: var(--dim);
+}
+.st .st-js {
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 14.5px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.st .st-js:hover {
+  color: var(--ink);
+}
+.st .st-ad {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  box-shadow: var(--fio);
+}
+.st .st-ad:hover {
+  background: var(--hot);
+  color: var(--accent-contrast);
+}
+.st-fz {
+  flex: none;
+  width: 64px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--hot) var(--f), var(--line) var(--f));
+}
+.st-fr li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.st .st-fr p {
+  line-height: 1.4;
+}
+.st .st-fr p button {
+  text-align: left;
+}
+.st-fr b {
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--hot);
+}
+.st-gpl {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.st .st-ic {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+.st .st-ic:hover {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.st .st-toca {
+  width: 52px;
+  height: 52px;
+  min-height: 0;
+  padding: 0;
+  background: var(--hot);
+  color: var(--accent-contrast);
+}
+.st-gpl canvas {
+  flex: 1;
+  min-width: 60px;
+  height: 38px;
+  cursor: pointer;
+}
+.st-tempo {
+  font-size: 15px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.st-pvg {
+  grid-column: 1/-1;
+  min-height: 0;
+  overflow: auto;
+}
+.st-pvg > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 64px;
+}
+.st :is(.st-pvg, .st-pe) h3 {
+  margin: 22px 0 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--dim);
+}
+.st-bar1 li {
+  display: grid;
+  grid-template-columns: minmax(80px, 150px) 1fr auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 34px;
+}
+.st-bar1 i {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--ink) var(--w), var(--line) var(--w));
+}
+.st-bar1 b {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* o que ainda não tem desenho próprio dentro da moldura (modo de leitura) ocupa as duas colunas */
+.st-gravacao > :not(.st-gh, .st-ptr, .st-lab, .st-gpl, .st-pvg) {
+  grid-column: 1/-1;
+}
+@media (max-width: 959px) {
+  .st-gravacao {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding-top: 6px;
+    padding-bottom: 8px;
+  }
+  .st-gh {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 8px;
+  }
+  .st-gh > div:nth-child(2) {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .st .st-gh h1 {
+    font-size: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .st-gh .st-seg {
+    grid-column: 1/-1;
+    grid-row: 3;
+    margin: 0;
+    width: 100%;
+  }
+  .st .st-gh .st-seg button {
+    flex: 1;
+  }
+  .st-gh > .st-b:nth-last-child(2) {
+    grid-column: 3;
+  }
+  .st-gravacao[data-aba='estudar'] .st-ptr {
+    display: none;
+  }
+  .st-lab {
+    grid-column: 1;
+  }
+  .st-lab .st-vs {
+    display: none;
+  }
+  .st-fala {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .st-ax {
+    position: static;
+    grid-column: 2;
+    opacity: 1;
+    background: none;
+    padding: 0;
+    margin: 4px 0 0 -6px;
+  }
+  .st-ptr-barra input {
+    display: none;
+  }
+  .st-ptr-barra .st-seg {
+    flex: 1;
+  }
+  .st .st-ptr-barra .st-seg button {
+    flex: 1;
+    padding: 0 4px;
+    font-size: 14.5px;
+  }
+  .st-gpl {
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+  .st-pvg > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.st-pw li + li {
+  border-top: 1px solid var(--line);
+}
+/* a palavra que já é da pessoa fica sublinhada, e não numa caixa */
+.st-fala .w[data-etiqueta]:not([data-etiqueta='conhecida'], [data-etiqueta='ignorada']) {
+  background: none !important;
+  color: inherit !important;
+  border: 0 !important;
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 var(--hot) !important;
+}
+.st-fala .w.dita {
+  color: var(--hot-t) !important;
+  background: none !important;
+}
+.st-pvg section > section,
+.st-pvg section > .q-cartao {
+  margin-top: 26px;
+  padding: 0 !important;
+  background: none !important;
 }

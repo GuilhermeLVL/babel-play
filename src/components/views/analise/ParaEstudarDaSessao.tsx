@@ -1,7 +1,7 @@
 import '../../../styles/para-estudar.css';
 
 import { Check, ChevronDown, Play } from 'lucide-react';
-import { useId, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useId, useMemo, useRef, useState } from 'react';
 
 import type { FraseIMais1, PalavraNovaDaSessao } from '../../../core/leitura/paraEstudarDaSessao';
 import { estadoNoCaderno } from '../../../core/vocabulario/etiquetas';
@@ -33,11 +33,22 @@ export interface PalavraParaGuardar {
  * (`alternarMarcacao`, a régua do cartão). O que a pessoa acabou de guardar fica na lista, com "Guardado", mesmo
  * que o caderno passe a contar a palavra como conhecida.
  */
+export interface ParaEstudarNaTela {
+  frases: readonly FraseIMais1[];
+  palavras: readonly PalavraNovaDaSessao[];
+  guardada: (chave: string, palavra: string) => boolean;
+  ocupada: (chave: string) => boolean;
+  falhou: (chave: string) => boolean;
+  guardar: (chave: string, item: { palavra: string; frase: string }) => void;
+  jaSei: (chave: string, palavra: string) => void;
+}
+
 export default function ParaEstudarDaSessao({
   falas,
   idioma,
   aoGuardar,
   aoIrParaFala,
+  desenhar,
 }: {
   /** As falas no texto original, na ordem da sessão (o índice é o que `aoIrParaFala` recebe). */
   falas: ReadonlyArray<{ texto: string; lang?: string | null }> | null;
@@ -46,6 +57,8 @@ export default function ParaEstudarDaSessao({
   aoGuardar: (item: PalavraParaGuardar) => Promise<boolean>;
   /** Leva o player até a fala. Ausente: a frase não é um botão. */
   aoIrParaFala?: (indice: number) => void;
+  /** Outro desenho para as mesmas listas e ações (o painel "Para estudar" do Sinal). Chamado também sem nada a sugerir. */
+  desenhar?: (d: ParaEstudarNaTela) => ReactNode;
 }) {
   const dados = useParaEstudarDaSessao(falas, idioma);
   const [aberta, setAberta] = useState(false);
@@ -95,7 +108,8 @@ export default function ParaEstudarDaSessao({
   }, [dados, retidas]);
 
   const s = useSnapshotDasEtiquetas();
-  if (!lista || (!lista.frases.length && !lista.palavras.length)) return null;
+  const semNada = !lista || (!lista.frases.length && !lista.palavras.length);
+  if (semNada && !desenhar) return null;
 
   const comTrava = async (chave: string, f: () => Promise<boolean>) => {
     if (emAndamento.current.has(chave)) return;
@@ -112,18 +126,30 @@ export default function ParaEstudarDaSessao({
     let ok = false;
     await comTrava(chave, async () => (ok = await aoGuardar(item)));
     if (!ok) return;
-    const f = lista.frases.findIndex((x) => x.chave === chave);
-    const p = lista.palavras.findIndex((x) => x.chave === chave);
+    const f = (lista?.frases ?? []).findIndex((x) => x.chave === chave);
+    const p = (lista?.palavras ?? []).findIndex((x) => x.chave === chave);
     setRetidas((m) =>
       new Map(m).set(chave, {
-        f: f >= 0 ? { item: lista.frases[f]!, pos: f } : undefined,
-        p: p >= 0 ? { item: lista.palavras[p]!, pos: p } : undefined,
+        f: f >= 0 ? { item: lista!.frases[f]!, pos: f } : undefined,
+        p: p >= 0 ? { item: lista!.palavras[p]!, pos: p } : undefined,
       }),
     );
   };
   const jaSei = (chave: string, palavra: string) =>
     comTrava(chave, async () => (await alternarMarcacao(palavra, lang, 'conhecida')) !== false);
   const noCaderno = (palavra: string) => !!estadoNoCaderno(s.caderno, palavra, lang);
+
+  if (desenhar)
+    return desenhar({
+      frases: lista?.frases ?? [],
+      palavras: lista?.palavras ?? [],
+      guardada: (chave, palavra) => guardadas.has(chave) || noCaderno(palavra),
+      ocupada: (chave) => ocupadas.has(chave),
+      falhou: (chave) => erros.has(chave),
+      guardar: (chave, item) => void guardar(chave, { ...item, lang }),
+      jaSei: (chave, palavra) => void jaSei(chave, palavra),
+    });
+  if (!lista) return null;
 
   const trocarAba = (a: Aba) => {
     setAba(a);

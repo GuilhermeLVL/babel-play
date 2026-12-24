@@ -71,6 +71,7 @@ import {
   type SttQuality,
   tamanhoDoDownloadMb,
 } from '../../gateway/sttRouter';
+import type { PalavraDaCaptura } from '../../hooks/usePalavrasDaCaptura';
 import {
   type AudioDevice,
   filterLoopbackDevices,
@@ -219,7 +220,7 @@ import { sentir } from '../../lib/polimento/sentidos';
 import { politicaDaLegendaAtual } from '../../lib/politicaDaLegenda';
 import { coreOnly } from '../../lib/profile';
 import { perfilProtegido } from '../../lib/protecaoDoMenor';
-import { type CenaDoSinal, informarNivelDoSom } from '../../lib/sinal/cenas';
+import { informarNivelDoSom } from '../../lib/sinal/cenas';
 import { play } from '../../lib/soundFx';
 // Identificação automática de voz (diarização leve): embedding WeSpeaker por enunciado
 // (worker WASM, 6,7MB) + agrupamento online → "Pessoa 1/2/3" com cor própria.
@@ -235,9 +236,9 @@ import AvisoDeNuvemSemConsentimento from '../AvisoDeNuvemSemConsentimento';
 // A conversa em balões (lados opostos, agrupamento por pessoa, estado vazio que ensina).
 // Um componente só serve a tela embutida E o Modo Foco — antes eram dois blocos que divergiam.
 import ChatTranscript from '../ChatTranscript';
-import CenaSinal from '../sinal/CenaSinal';
 import AvisoDaExtensao from './captura/AvisoDaExtensao';
 import { useAvatarDaLegenda } from './captura/legendas/AvatarDaLegenda';
+import AoVivoSinal, { EncerrarSinal, FimDaCapturaSinal } from './sinal/AoVivoSinal';
 
 /** O benchmark do aparelho agendado pela última saída da captura (cancelado por uma captura nova). */
 let benchmarkPendente: AbortController | null = null;
@@ -314,10 +315,6 @@ import { CampoLinha, Interruptor, Segmentos } from './vocab/Dialogo';
    para todo o resto (`lib/captura/legendaSemBaixar.ts`). */
 /* A oferta da nuvem grátis para aparelho fraco (A10): só existe no aparelho que precisa dela. */
 /* A FOLHA DA CENA (flag `cartao_com_cena`): só chega quando a pessoa pede "Guardar a cena". */
-/* A onda do Sinal (flag `visual_sinal`): só desce com a flag ligada. */
-/* O que as partículas mostram no Ao vivo do Sinal: o microfone esperando e, gravando, o som que entra. */
-const CENA_DO_MICROFONE: CenaDoSinal = { tipo: 'objeto', nome: 'microfone' };
-const CENA_DO_SOM: CenaDoSinal = { tipo: 'som' };
 const FolhaDaCena = lazyComRecarga(() => import('./captura/FolhaDaCena'));
 const OfertaDaNuvemDeAlivio = lazyComRecarga(() => import('./captura/OfertaDaNuvemDeAlivio'));
 /* O MODO INTÉRPRETE (E3 da Fase E): a tela, o controle e a fila de voz chegam só quando alguém entra nele. */
@@ -3566,9 +3563,52 @@ export default function LiveCapture({
     aoModeloMenor: /tiny/i.test(pecasDoInicio.stt) ? undefined : () => void usarModeloMenor(),
     aoSoTranscricao: adiarTradutor,
   };
-  const telaDoPrototipo = resumoNoQuest ?? (
+  /* NO DESENHO DO SINAL (flag `visual_sinal`) a tela é a do protótipo "Frasy Sinal" (`AoVivoSinal`): as mesmas propriedades, e
+     mais o que ela mostra a mais (a palavra da vez, as que acabaram de sair e as ideias de resposta). */
+  const TelaDaCaptura = (comOndaDoSinal && !noQuest ? AoVivoSinal : CapturaDoPrototipo) as typeof CapturaDoPrototipo;
+  const daPalavraDaCaptura = {
+    falas: speechSegments,
+    idioma: captureScenario === 'mic' ? sourceLang : idiomaObservado || targetLang,
+    nativo: langConfigRef.current.mine,
+    guardada: (palavra: string, lang: string) =>
+      estaNoCaderno(caderno, palavra, lang) ||
+      addedWords.some((w) => chaveAtiva(w, lang) === chaveAtiva(palavra, lang)),
+    aoGuardar: (p: PalavraDaCaptura) =>
+      void salvarNaLegenda({ palavra: p.palavra, frase: p.frase, lang: p.lang, traducao: p.traducao }),
+  };
+  const ultimaDaOutraPessoa = [...speechSegments].reverse().find((f) => !f.isPartial && podeResponderA(f.id));
+  const doSinal = {
+    ...daPalavraDaCaptura,
+    aoOuvirPalavra: (p: PalavraDaCaptura) => ouvirNaLegenda(p.palavra, p.lang, false),
+    comSomDoComputador: systemEnabled,
+    aoConversar: () => onChangeView?.('interprete'),
+    retomando: resumeId
+      ? {
+          titulo: customSessionTitle || (recordings ?? []).find((r) => r.id === resumeId)?.title || t('sessão'),
+          aoSair: handleExitResume,
+        }
+      : undefined,
+    aoIdeias: ultimaDaOutraPessoa ? () => doAssistente.pedirComoRespondo(ultimaDaOutraPessoa.id) : undefined,
+  };
+  const fimNoSinal = comOndaDoSinal && !noQuest && !isRecording && sessaoSalva && speechSegments.length > 0 && (
+    <FimDaCapturaSinal
+      {...daPalavraDaCaptura}
+      tempo={formatTime(timer)}
+      quantasFalas={speechSegments.length}
+      aoRevisar={() => onChangeView?.('study', { id: sessaoSalva.id })}
+      aoJogar={() => onChangeView?.('play', { id: sessaoSalva.id })}
+      aoAbrir={() => onChangeView?.('analysis', { id: sessaoSalva.id })}
+      aoNova={() => {
+        setSessaoSalva(null);
+        setSpeechSegments([]);
+        setTimer(0);
+      }}
+    />
+  );
+  const telaDoPrototipo = (resumoNoQuest ?? fimNoSinal) || (
     <>
-      <CapturaDoPrototipo
+      <TelaDaCaptura
+        {...(comOndaDoSinal && !noQuest ? doSinal : {})}
         gravando={isRecording}
         temFalas={speechSegments.length > 0}
         abrindo={abrindoCaptura}
@@ -3612,15 +3652,6 @@ export default function LiveCapture({
           noMaximo: escalaDaLegenda >= ESCALAS_DA_LEGENDA[ESCALAS_DA_LEGENDA.length - 1],
         }}
         noQuest={noQuest}
-        onda={
-          comOndaDoSinal && !noQuest ? (
-            isRecording ? (
-              <CenaSinal className="s-cena-gravando" cena={CENA_DO_SOM} nivel={lerNivelDaOnda} />
-            ) : (
-              <CenaSinal className="s-cena-pronta" cena={CENA_DO_MICROFONE} />
-            )
-          ) : undefined
-        }
         preparo={mioloDoPreparo(estadoDoPreparo)}
         avatar={noQuest ? undefined : avatarDaLegenda}
         pausa={telasEnxutas() ? { pausada: pausado, aoAlternar: alternarPausa } : undefined}
@@ -3842,7 +3873,7 @@ export default function LiveCapture({
       `}</style>
 
       {/* --- AVISO DE MODO RETOMAR --- */}
-      {resumeId && (
+      {resumeId && !comOndaDoSinal && (
         <div className="px-6 py-2.5 bg-accent-soft border-b border-accent/20 flex items-center justify-between gap-3 shrink-0 z-20 animate-in slide-in-from-top duration-200">
           <span className="text-[12px] font-bold text-accent-ink flex items-center gap-2">
             <RefreshCw className="w-3.5 h-3.5" />
@@ -4843,7 +4874,20 @@ export default function LiveCapture({
           aoDescartar={descartarCaptura}
         />
       )}
-      {showSaveModal && !noQuest && (
+      {showSaveModal && !noQuest && comOndaDoSinal && (
+        <EncerrarSinal
+          nFalas={speechSegments.length}
+          tempo={formatTime(timer)}
+          retomada={!!resumeId}
+          titulo={customSessionTitle}
+          aoTrocarTitulo={setCustomSessionTitle}
+          aoContinuar={continuarGravando}
+          /* A captura guardada mostra o que apareceu nela antes de abrir a gravação. */
+          aoSalvar={() => void handleFinalizeSave(false)}
+          aoDescartar={descartarCaptura}
+        />
+      )}
+      {showSaveModal && !noQuest && !comOndaDoSinal && (
         <EncerrarSessao
           nFalas={speechSegments.length}
           resumo={`${speechSegments.length} ${speechSegments.length === 1 ? 'fala' : 'falas'} · ${formatTime(timer)}`}

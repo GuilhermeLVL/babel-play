@@ -1,5 +1,6 @@
 import '../../styles/navegacaoSimples.css';
 import '../../styles/sinalApp.css';
+import '../../styles/sinalDialogos.css';
 
 import {
   Activity,
@@ -756,7 +757,7 @@ export default function CabecalhoSimples({
             {avatar}
           </div>
         </header>
-        {noAoVivo && <div className="s-barra">{seletorDoAoVivo}</div>}
+        {activeView === 'interprete' && <div className="s-barra">{seletorDoAoVivo}</div>}
         {painelDeAvisos}
         {painelDaConta}
         {vozAberta && (

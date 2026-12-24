@@ -608,7 +608,11 @@ export default function HistoricoDoPrototipo({
     },
     seguir: () => {
       /* Com o dedo na lista, nada a puxa: a pessoa está rolando, e a decisão é dela. */
-      if (noFim.current && !fixos.dedo && lista.current) irAoFim(lista.current);
+      const l = lista.current;
+      if (!noFim.current || fixos.dedo || !l) return;
+      /* A fala alta (letra grande, tela que encolheu) deixa o fim além da folga: o caminho até ele é rolagem nossa, não a pessoa saindo. */
+      if (l.scrollHeight - l.scrollTop - l.clientHeight > FOLGA_DO_FIM) fixos.irAoFimLonge();
+      else irAoFim(l);
     },
     /** Um dedo está na lista (do toque ao fim dele). */
     dedo: false,

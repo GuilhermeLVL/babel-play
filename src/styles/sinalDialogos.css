@@ -1,0 +1,141 @@
+/*
+ * AS JANELAS DO SINAL. No protótipo uma janela é um título, o que ela pergunta e os botões: sem ícone em bloco, sem fios entre
+ * as partes, sem caixa dentro de caixa. Vale para as janelas próprias do desenho (`.st-dlg`) e veste as que continuam as mesmas
+ * por dentro (`Dialogo`: `.dlg-cab`, `.dlg-corpo`, `.dlg-pe`).
+ */
+html[data-visual='sinal'] dialog.st-dlg {
+  width: min(520px, calc(100vw - 28px));
+  max-width: none;
+  padding: 30px 32px 28px !important;
+  overflow: auto;
+}
+.st-dlg h2 {
+  font-size: 32px;
+}
+.st-dlg p {
+  margin-top: 10px !important;
+  color: var(--dim);
+}
+.st-dlg label {
+  display: block;
+  margin-top: 22px;
+  font-weight: 500;
+}
+.st-dlg label input {
+  width: 100%;
+  margin-top: 8px;
+}
+.st-dlg-pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+.st-dlg-pe .e {
+  margin-left: auto;
+}
+
+html[data-visual='sinal'] dialog {
+  border-radius: 14px !important;
+  overscroll-behavior: contain;
+}
+html[data-visual='sinal'] dialog::backdrop {
+  background: color-mix(in srgb, var(--canvas) 72%, transparent);
+  backdrop-filter: blur(3px);
+}
+html[data-visual='sinal'] dialog .dlg-cab {
+  padding: 26px 30px 0 !important;
+  border: 0 !important;
+  background: none !important;
+  align-items: flex-start;
+}
+html[data-visual='sinal'] dialog .dlg-cab > :is(.ib, .q-ic):first-child {
+  display: none !important;
+}
+html[data-visual='sinal'] dialog .dlg-cab h2 {
+  font-family: var(--font-display, inherit);
+  font-size: 28px !important;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.032em;
+}
+html[data-visual='sinal'] dialog .dlg-cab p {
+  margin-top: 6px;
+  font-size: 15px !important;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas));
+}
+html[data-visual='sinal'] dialog .dlg-cab .x {
+  margin: -8px -12px 0 auto;
+  border: 0 !important;
+  background: none !important;
+}
+html[data-visual='sinal'] dialog .dlg-corpo {
+  padding: 20px 30px !important;
+}
+html[data-visual='sinal'] dialog .dlg-pe {
+  padding: 8px 30px 26px !important;
+  border: 0 !important;
+  background: none !important;
+  justify-content: flex-start;
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+/* a saída que não é botão fica do outro lado, quieta */
+html[data-visual='sinal'] dialog .dlg-pe > .link {
+  margin: 0 !important;
+}
+html[data-visual='sinal'] dialog :is(.btn, .q-ctl:not(.q-ico)) {
+  min-height: 46px;
+  padding-inline: 18px;
+  border-radius: 6px !important;
+  font-weight: 600;
+}
+html[data-visual='sinal'] dialog :is(.btn, .q-ctl) > svg:not(:only-child) {
+  display: none;
+}
+html[data-visual='sinal'] dialog :is(.btn-solid, .btn-primary, .q-ctl.pri) {
+  border: 0 !important;
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+}
+html[data-visual='sinal'] dialog :is(.btn-solid, .btn-primary, .q-ctl.pri):hover {
+  background: var(--accent) !important;
+  color: var(--accent-contrast) !important;
+}
+/* avisos: uma linha de texto, não uma caixa */
+html[data-visual='sinal'] dialog :is(.aviso-info, .aviso) {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] dialog .aviso-info > svg {
+  display: none;
+}
+html[data-visual='sinal'] dialog :is(.rot, .rotulo) {
+  font-family: var(--font-body, inherit) !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--ink) !important;
+}
+@media (max-width: 640px) {
+  html[data-visual='sinal'] dialog.st-dlg {
+    padding: 24px 20px 22px !important;
+  }
+  .st-dlg h2 {
+    font-size: 27px;
+  }
+  html[data-visual='sinal'] dialog .dlg-cab {
+    padding: 20px 20px 0 !important;
+  }
+  html[data-visual='sinal'] dialog .dlg-corpo {
+    padding: 16px 20px !important;
+  }
+  html[data-visual='sinal'] dialog .dlg-pe {
+    padding: 6px 20px 20px !important;
+  }
+}

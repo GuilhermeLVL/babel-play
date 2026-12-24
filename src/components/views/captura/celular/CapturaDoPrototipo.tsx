@@ -71,7 +71,6 @@ export default function CapturaDoPrototipo({
   noQuest = false,
   intencao,
   legendarAgora,
-  onda,
   avatar,
   preparo,
 }: {
@@ -118,8 +117,6 @@ export default function CapturaDoPrototipo({
   intencao?: { entrou: () => void; saiu: () => void };
   /** "Legendar agora" (quem já legendou o som do computador): só o som do computador, com o que já foi escolhido. */
   legendarAgora?: () => void;
-  /** A onda de partículas que segue o som que entra (flag `visual_sinal`). Ausente = a tela de antes. */
-  onda?: ReactNode;
   /** O avatar do modo legendar (flag `avatar_3d`): botão, faixa de presença e dica. Ausente = a tela de antes. */
   avatar?: { botao: ReactNode; presenca: ReactNode; dica: ReactNode };
   /**
@@ -262,7 +259,6 @@ export default function CapturaDoPrototipo({
         )}
       </div>
       {nivel.linha}
-      {onda}
       {/* Avisos e conversa numa área só: com vários avisos num celular baixo ela rola, e o cartão de preparo
           nunca cruza a fala (a conversa tem altura mínima). */}
       <div className="cel-rola">

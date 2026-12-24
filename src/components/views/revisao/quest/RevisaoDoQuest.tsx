@@ -604,6 +604,9 @@ export function RodadaDoQuest({
   aoDesfazer: () => void;
   aoMais: () => void;
   aoVoltar: () => void;
+  /** Só o desenho do Sinal mostra estes dois na tela; aqui eles moram na folha do "…". */
+  aoAdiar?: () => void;
+  aoPalavras?: () => void;
   children?: ReactNode;
 }) {
   /* A sessão está na tela: nenhum anúncio até o fim dela (política de anúncios, `revisao_em_andamento`). */

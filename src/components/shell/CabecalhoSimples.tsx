@@ -362,11 +362,16 @@ export default function CabecalhoSimples({
       className="ns-avatar"
       aria-haspopup="dialog"
       aria-expanded={aberto === 'conta'}
-      aria-label={t('Configurações e conta')}
+      aria-label={
+        comNomes && novos > 0
+          ? t('Configurações e conta') + ', ' + tp(novos, '{n} aviso novo', '{n} avisos novos')
+          : t('Configurações e conta')
+      }
       onClick={() => alternar('conta')}
       data-testid="avatar-da-conta"
     >
       {inicial ? <span aria-hidden="true">{inicial}</span> : <UserRound aria-hidden />}
+      {comNomes && novos > 0 && <i aria-hidden="true">{novos > 9 ? '9+' : novos}</i>}
     </button>
   );
 
@@ -465,7 +470,7 @@ export default function CabecalhoSimples({
 
   const painelDeAvisos = aberto === 'avisos' && (
     <Painel
-      ancora={botaoAvisos.current}
+      ancora={(comNomes ? botaoConta : botaoAvisos).current}
       folha={estreita}
       rotulo={t('Avisos')}
       aoFechar={fechar}
@@ -479,7 +484,7 @@ export default function CabecalhoSimples({
         <button
           type="button"
           className="q-ctl"
-          onClick={() => (fechar(), botaoAvisos.current?.focus())}
+          onClick={() => (fechar(), (comNomes ? botaoConta : botaoAvisos).current?.focus())}
           aria-label={t('Fechar')}
         >
           <X aria-hidden />
@@ -578,6 +583,17 @@ export default function CabecalhoSimples({
         ) : undefined,
       )}
       {linhaDeDestino('profile', UserRound, t('Seu perfil'))}
+      {comNomes && (
+        <button type="button" className="q-vivo-opcao" onClick={() => setAberto('avisos')} data-testid="abrir-avisos">
+          <span className="q-ic">
+            <Bell aria-hidden />
+          </span>
+          <span className="q-vivo-texto">
+            <b>{t('Avisos')}</b>
+          </span>
+          {novos > 0 && <span className="q-fim">{novos > 99 ? '99+' : novos}</span>}
+        </button>
+      )}
       {comNomes && doMenu('loja')}
       {comNomes && !semServidor && doMenu('planos')}
       {comNomes && diario && linhaDeDestino('diario', PenLine, t('Diário'))}
@@ -728,23 +744,15 @@ export default function CabecalhoSimples({
                 <span>{t('Buscar')}</span>
               </button>
             )}
-            {aoPerguntar && (
-              <button type="button" className="s-so-largo" onClick={aoPerguntar} data-testid="perguntar">
-                {t('Perguntar')}
-              </button>
-            )}
-            <button
-              ref={botaoAvisos}
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded={aberto === 'avisos'}
-              aria-label={novos > 0 ? t('Avisos') + ', ' + tp(novos, '{n} não lida', '{n} não lidas') : t('Avisos')}
-              onClick={() => alternar('avisos')}
-              data-testid="sino"
-            >
-              <Bell aria-hidden />
-              <span>{t('Avisos')}</span>
-              {novos > 0 && <i aria-hidden="true">{novos > 99 ? '99+' : novos}</i>}
+            <button type="button" className="s-so-largo" onClick={() => ir('ajuda')} data-testid="ajuda-no-cabecalho">
+              {t('Ajuda')}
+            </button>
+            <button type="button" onClick={() => ir('loja', { aba: 'meu-visual' })} aria-label={t('Estilo')} data-testid="estilo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+                <circle cx="12" cy="12" r="8.5" />
+                <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none" />
+              </svg>
+              <span>{t('Estilo')}</span>
             </button>
             {avatar}
           </div>

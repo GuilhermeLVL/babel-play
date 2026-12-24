@@ -62,6 +62,8 @@ export interface PedidoDeEstudo {
   livre?: boolean;
   /** No estudo livre, só as difíceis. */
   soDificeis?: boolean;
+  /** Outro tipo de cartão só nesta rodada. */
+  tipo?: 'lembrar' | 'digitar' | 'escolha';
 }
 
 /** "amanhã" ou "em N dias": quando a próxima revisão abre. */

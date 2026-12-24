@@ -12,7 +12,15 @@ const CABE = 12;
  * A PALAVRA QUE ESTÁ PARA SAIR DA MEMÓRIA, em partículas, no alto de Cartões (protótipo "Frasy Sinal"). Enquanto o caderno
  * não chega, o número do dia; em dia, o troféu. É enfeite do que o título logo abaixo já diz.
  */
-export default function CenaDosCartoes({ hoje, total }: { hoje: number; total: number }) {
+export default function CenaDosCartoes({
+  hoje,
+  total,
+  className = 's-cena-dos-cartoes',
+}: {
+  hoje: number;
+  total: number;
+  className?: string;
+}) {
   const [palavra, setPalavra] = useState<VocabCard | null>(null);
   useEffect(() => {
     if (!hoje) return;
@@ -30,11 +38,11 @@ export default function CenaDosCartoes({ hoje, total }: { hoje: number; total: n
       vivo = false;
     };
   }, [hoje]);
-  if (!total) return <CenaSinal className="s-cena-dos-cartoes" cena={{ tipo: 'objeto', nome: 'fone' }} />;
-  if (!hoje) return <CenaSinal className="s-cena-dos-cartoes" cena={{ tipo: 'objeto', nome: 'trofeu' }} />;
+  if (!total) return <CenaSinal className={className} cena={{ tipo: 'objeto', nome: 'fone' }} />;
+  if (!hoje) return <CenaSinal className={className} cena={{ tipo: 'objeto', nome: 'trofeu' }} />;
   return (
     <CenaSinal
-      className="s-cena-dos-cartoes"
+      className={className}
       cena={{
         tipo: 'texto',
         texto: palavra?.word ?? String(hoje),

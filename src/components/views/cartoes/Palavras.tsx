@@ -20,11 +20,9 @@ import {
 } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
-import { chanceDeLembrar } from '../../../core/learning/estadoDoCartao';
 import { baralhosEmUso, normalizarNomeDeBaralho } from '../../../core/palavras/baralhosPessoais';
 import { etiquetasDepoisDoLote } from '../../../core/palavras/lote';
 import { FLAG_ESTUDO_PALAVRAS_V2, FLAG_VISUAL_SINAL } from '../../../core/planos';
-import { idiomaDoCartao } from '../../../core/texto/idioma';
 import { updateCard } from '../../../data/api';
 import { aplicarEmLote } from '../../../data/rotas/palavrasEmLote';
 import { cartaoDificil, cartoesDoConteudo } from '../../../lib/conteudo/cartoes';
@@ -33,13 +31,9 @@ import { useFlag } from '../../../lib/flags';
 import { numero, t, tp } from '../../../lib/i18n';
 import { anima, polido, reduz } from '../../../lib/polimento/base';
 import { sentir } from '../../../lib/polimento/sentidos';
-import { cabeNoPalco } from '../../../lib/sinal/cenas';
-import { falar } from '../../../lib/tts';
-import { haVozPara } from '../../../lib/voz/haVoz';
 import type { Recording, VocabCard } from '../../../types';
-import CenaSinal from '../../sinal/CenaSinal';
 import { toast } from '../../Toast';
-import { borraoDoCartao } from '../sinal/CenaDaRodada';
+import PalavrasSinal from '../sinal/PalavrasSinal';
 
 /**
  * A ABA "PALAVRAS": O NAVEGADOR DE CARTÕES — porte de `ctPalavras`, `ctTabela`, `ctFiltros`,
@@ -107,6 +101,9 @@ export default function Palavras({
   aoExportar,
   aoMudar,
   rodape,
+  aoRevisar,
+  aoMais,
+  aoHoje,
 }: {
   /** O baralho inteiro (com as suspensas). */
   cartoes: VocabCard[];
@@ -124,11 +121,14 @@ export default function Palavras({
   aoMudar: (novos: VocabCard[]) => void;
   /** O que vem depois da tabela (o aviso de palavras sem tradução). */
   rodape?: ReactNode;
+  /** Só o desenho do Sinal: revisar esta palavra agora, as outras ações de Cartões, e voltar para "Hoje". */
+  aoRevisar?: (c: VocabCard) => void;
+  aoMais?: () => void;
+  aoHoje?: () => void;
 }) {
   /* Flag `estudo_palavras_v2`: Suspensas à vista, filtro por etiqueta e ações em massa pelo servidor (um pedido, posse conferida). */
   const v2 = useFlag(FLAG_ESTUDO_PALAVRAS_V2);
   const sinal = useFlag(FLAG_VISUAL_SINAL);
-  const [vista, setVista] = useState<string | null>(null);
   const [etiqueta, setEtiqueta] = useState<string | null>(null);
   const [etiquetando, setEtiquetando] = useState(false);
   const [novaEtiqueta, setNovaEtiqueta] = useState('');
@@ -227,9 +227,6 @@ export default function Palavras({
   }, [desfazer]);
 
   const linhas = filtradas.slice(0, mostrar);
-  /* No desenho do Sinal (flag `visual_sinal`) a palavra apontada aparece grande, em partículas, ao lado da lista. */
-  const emVista = sinal && !selecionando ? (linhas.find((c) => c.id === vista) ?? linhas[0]) : undefined;
-  const chanceEmVista = emVista ? chanceDeLembrar(emVista) : null;
   const total = doConteudo.filter((c) => c.inDeck).length;
   const ligados = (ordem !== 'vence' ? 1 : 0) + (estado === 'suspensa' ? 1 : 0) + (etiquetaValida ? 1 : 0);
   const limpar = () => {
@@ -403,6 +400,69 @@ export default function Palavras({
   ];
   const n = marcados.size;
 
+  if (sinal)
+    return (
+      <PalavrasSinal
+        carregando={carregando}
+        cartoes={filtradas}
+        total={total}
+        estado={estado}
+        estados={ESTADOS.map(([id, rotulo]) => ({ id, rotulo, n: conta[id] }))}
+        aoEstado={(e) => setEstado(e as Estado)}
+        ordem={ordem}
+        ordens={ORDENS.map(([id, rotulo]) => ({ id, rotulo }))}
+        aoOrdem={(o) => setOrdem(o as Ordem)}
+        etiqueta={etiquetaValida}
+        etiquetas={etiquetasEmUso.map(([id, n]) => ({ id, rotulo: id, n }))}
+        aoEtiqueta={(e) => setEtiqueta(etiquetaValida === e ? null : e)}
+        busca={busca}
+        aoBuscar={setBusca}
+        aoLimpar={limpar}
+        rotuloDoConteudo={rotuloDoConteudo}
+        volta={(c) => volta(c, inicioDeHoje)}
+        origem={(c) => origem(c)[1]}
+        selecao={{
+          ligada: selecionando,
+          ids: marcados,
+          ocupado,
+          ligar: () => {
+            setDesfazer(null);
+            setSelecionando(true);
+          },
+          sair: sairDaSelecao,
+          marcar,
+          marcarTodas,
+          suspender: () => void suspender(),
+          praticar,
+          exportar: () => aoExportar(selecionadas()),
+          etiquetar: v2
+            ? { valor: novaEtiqueta, mudar: setNovaEtiqueta, aplicar: () => void etiquetar() }
+            : undefined,
+          mover: v2
+            ? {
+                valor: nomeDoBaralho,
+                mudar: setNomeDoBaralho,
+                aplicar: () => void mover(),
+                tirar: () => void mover(true),
+                nomes: baralhosEmUso(cartoes).map((b) => b.nome),
+              }
+            : undefined,
+        }}
+        desfazer={desfazer ? { texto: desfazer.texto, acao: () => void desfazerAMassa() } : null}
+        aoSaber={async (c) => {
+          const feitos = await porNoBaralho([c.id], !c.inDeck);
+          if (!feitos.length) return toast.error(t('Não deu para mudar esta palavra.'));
+          sentir('sucesso');
+          if (c.inDeck) setDesfazer({ ids: [c.id], texto: t('“{palavra}” saiu da revisão.', { palavra: c.word }) });
+        }}
+        aoAbrir={aoAbrir}
+        aoRevisar={aoRevisar}
+        aoMais={aoMais}
+        aoHoje={aoHoje}
+        rodape={rodape}
+      />
+    );
+
   return (
     <section
       className="q-secao qv-catalogo ct-catalogo"
@@ -546,48 +606,6 @@ export default function Palavras({
           </div>
         ) : (
           <>
-            {emVista && (
-              <aside className="s-vitrine" aria-label={t('Palavra em vista')}>
-                {cabeNoPalco(emVista.word) && (
-                  <CenaSinal
-                    className="s-cena-da-vitrine s-escreve"
-                    cena={{ tipo: 'texto', texto: emVista.word, borrao: borraoDoCartao(emVista) }}
-                  />
-                )}
-                <h2 className="s-da-palavra" lang={emVista.srcLang || undefined}>
-                  {emVista.word}
-                </h2>
-                <p className="s-traducao">{emVista.translation || t('sem tradução')}</p>
-                {emVista.sentence && (
-                  <p className="s-frase" lang={emVista.srcLang || undefined}>
-                    {emVista.sentence}
-                  </p>
-                )}
-                <p className="s-chance">
-                  {chanceEmVista === null ? (
-                    t('Ainda sem revisão: a chance de lembrar aparece depois da primeira.')
-                  ) : (
-                    <>
-                      <b>{numero(Math.round(chanceEmVista * 100))}%</b> {t('de chance de lembrar agora')}
-                    </>
-                  )}
-                </p>
-                <div className="s-vitrine-acoes">
-                  <button type="button" className="q-ctl pri" onClick={() => aoAbrir(emVista.id)}>
-                    {t('Abrir')}
-                  </button>
-                  {haVozPara(idiomaDoCartao(emVista)) && (
-                    <button
-                      type="button"
-                      className="q-ctl"
-                      onClick={() => falar(emVista.word, idiomaDoCartao(emVista), { rate: 0.9 })}
-                    >
-                      {t('Ouvir')}
-                    </button>
-                  )}
-                </div>
-              </aside>
-            )}
             <div className="q-tabela-caixa">
               <table className={`q-tabela qv-tabela ct-tabela ${selecionando ? 'ct-selecionando' : ''}`.trim()}>
                 <thead>
@@ -623,9 +641,6 @@ export default function Palavras({
                         data-palavra={c.word}
                         data-tocavel
                         data-marcada={marcada ? '' : undefined}
-                        data-em-vista={emVista?.id === c.id ? '' : undefined}
-                        onPointerEnter={sinal ? () => setVista(c.id) : undefined}
-                        onFocus={sinal ? () => setVista(c.id) : undefined}
                         onClick={() => (selecionando ? marcar(c.id) : aoAbrir(c.id))}
                       >
                         {selecionando && (

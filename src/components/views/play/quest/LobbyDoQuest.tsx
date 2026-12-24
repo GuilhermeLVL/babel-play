@@ -39,9 +39,8 @@ import { CabecalhoComFicha } from '../../../conteudo/FichaDeConteudo';
 import { FAMILIAS, tomDoJogo } from '../../../minigames/ArteDosJogos';
 import MiniDoJogo from '../../../minigames/polimento/MiniDoJogo';
 import AbasDePraticar from '../../../shell/AbasDePraticar';
-import CenaSinal from '../../../sinal/CenaSinal';
-import DesenhoSinal from '../../../sinal/DesenhoSinal';
 import { toast } from '../../../Toast';
+import JogarSinal from '../../sinal/JogarSinal';
 import { descricaoDoJogo, type JogoUI, tituloDoJogo } from '../jogos';
 import { type JogoParaOQuest, type TileDoQuest, tilesDoQuest, type VozParaOQuest } from './jogosNoQuest';
 import { fecharPainelDe, InterruptorDoQuest, OpcoesDoQuest, PainelDoQuest } from './pecasDoQuest';
@@ -289,9 +288,8 @@ export default function LobbyDoQuest<J extends JogoDoLobby>({
   };
   const [painel, setPainel] = useState<null | 'filtros' | 'opcoes' | 'ordem'>(null);
   const palco = useRef<HTMLDivElement>(null);
-  /* No desenho do Sinal (flag `visual_sinal`) o jogo em vista aparece grande, em partículas, ao lado da grade. */
+  /* O desenho do Sinal (flag `visual_sinal`) tem tela própria (`JogarSinal`), com os mesmos painéis. */
   const sinal = useFlag(FLAG_VISUAL_SINAL);
-  const [emVista, setEmVista] = useState<string | null>(null);
 
   /* "Buscar e organizar": trocar de seção com o painel aberto volta ao topo e anima o miolo
      (`por(d, i, true)` de `enxuto.js:323-330`). Abrir não: a entrada do painel já pega as linhas. */
@@ -328,8 +326,6 @@ export default function LobbyDoQuest<J extends JogoDoLobby>({
   /* `fontes.js:248-250`: poucos presos, cada um com a sua saída; muitos (conteúdo pequeno), uma saída só. */
   const muitosPresos = semMaterial.length > 4;
 
-  const naVitrine = sinal ? (abrem.find((x) => x.jogo.chave === emVista) ?? abrem[0]) : undefined;
-
   const cartao = ({ jogo, grupo, tag, apagado, nota }: TileDoQuest<J>) => {
     const titulo = tituloDoJogo(jogo, ageProfile);
     const fixado = favoritos.includes(jogo.id);
@@ -358,7 +354,7 @@ export default function LobbyDoQuest<J extends JogoDoLobby>({
                 : aoVerOQueServe?.(jogo, motivo)
             }
           >
-            {sinal ? <DesenhoSinal nome={jogo.id} /> : <MiniDoJogo jogo={jogo.id} cor={tomDoJogo(jogo.id)} />}
+            <MiniDoJogo jogo={jogo.id} cor={tomDoJogo(jogo.id)} />
             <span className="qj-jogo-topo">
               <i className="qj-ponto" style={{ background: tomDoJogo(jogo.id) }} aria-hidden />
               <span className="q-tag off fx-tag-falta">
@@ -399,12 +395,9 @@ export default function LobbyDoQuest<J extends JogoDoLobby>({
           data-grupo={grupo}
           disabled={apagado}
           onClick={() => aoJogar(jogo)}
-          onPointerEnter={sinal ? () => setEmVista(jogo.chave) : undefined}
-          onFocus={sinal ? () => setEmVista(jogo.chave) : undefined}
-          data-em-vista={sinal && naVitrine?.jogo.chave === jogo.chave ? '' : undefined}
         >
           {/* A MINIATURA do protótipo (`minis.js:37-50`): a cena do jogo no alto do cartão, na cor do grupo. */}
-          {sinal ? <DesenhoSinal nome={jogo.id} /> : <MiniDoJogo jogo={jogo.id} cor={tomDoJogo(jogo.id)} />}
+          <MiniDoJogo jogo={jogo.id} cor={tomDoJogo(jogo.id)} />
           <span className="qj-jogo-topo">
             <i className="qj-ponto" style={{ background: tomDoJogo(jogo.id) }} aria-hidden />
             <span className={`q-tag${apagado || grupo === 'teclado' ? ' off' : ''}`}>{tag}</span>
@@ -685,6 +678,83 @@ export default function LobbyDoQuest<J extends JogoDoLobby>({
   ];
   const secaoAberta = secoes.find((x) => x.id === painel) ?? null;
 
+  /* "BUSCAR E ORGANIZAR" (`abrirOrganizar()` de `enxuto.js:313-343`): um painel só, com as três seções
+     dos painéis de sempre, uma por vez. O painel fica montado enquanto a seção troca. */
+  const organizador = (enxuta || sinal) && secaoAberta && (
+    <PainelDoQuest
+      largo
+      icone={SlidersHorizontal}
+      titulo={t('Buscar e organizar')}
+      sub={secaoAberta.sub}
+      classe="ex-organizar-dlg"
+      refDoPainel={organizar}
+      aoFechar={() => setPainel(null)}
+      abas={
+        <div className="ex-org-abas">
+          <div className="q-abas q-seg" role="tablist" aria-label={t('Seções')}>
+            {secoes.map(({ id, nome, curto, icone: Icone }, i) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                className="q-aba"
+                aria-selected={id === secaoAberta.id}
+                data-ex-secao={i}
+                aria-label={nome}
+                onClick={() => setPainel(id)}
+              >
+                <Icone aria-hidden />
+                <span>{curto}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      }
+      pe={secaoAberta.pe}
+    >
+      {secaoAberta.miolo}
+    </PainelDoQuest>
+  );
+
+  if (sinal)
+    return (
+      <JogarSinal
+        tiles={tiles}
+        ageProfile={ageProfile}
+        naTrilha={naTrilha}
+        ficha={ficha}
+        favoritos={favoritos}
+        avisos={avisosDoEstado}
+        aviso={
+          aviso ??
+          (correnteEncerrada && correnteEncerrada.rodadas > 1
+            ? {
+                texto: t('Sequência encerrada: {rodadas} rodadas, {pontos} pontos, {n}% de acerto no conjunto.', {
+                  rodadas: correnteEncerrada.rodadas,
+                  pontos: numero(correnteEncerrada.pontos),
+                  n: correnteEncerrada.precisao,
+                }),
+              }
+            : diagnostico?.ligado
+              ? { texto: diagnostico.itens.map((d) => d.texto).join(' · ') }
+              : undefined)
+        }
+        anuncio={anuncio}
+        trilha={trilha}
+        conta={notaDoBloqueio}
+        filtrado={filtrado || maisFiltrosLigados > 0}
+        aoLimpar={aoLimparFiltros}
+        aoJogar={aoJogar}
+        aoComoSeJoga={aoComoSeJoga}
+        aoFavoritar={aoFavoritar}
+        aoVerOQueServe={aoVerOQueServe}
+        aoSortear={aoPartidaRapida}
+        secoes={secoes.map((x) => ({ nome: x.nome, abrir: () => setPainel(x.id) }))}
+      >
+        {organizador}
+      </JogarSinal>
+    );
+
   return (
     <div ref={palco} className={`q-palco qj quest-jogar${enxuta ? ' ex-jogar' : ''}`} data-testid="lobby-do-quest">
       {/* O CABEÇALHO (`fontes.js:187-191`): o título, o seletor Cartões | Jogos (só na barra de cinco do
@@ -886,29 +956,6 @@ export default function LobbyDoQuest<J extends JogoDoLobby>({
         role={aoTrocarCategoria ? 'tabpanel' : undefined}
         aria-labelledby={aoTrocarCategoria ? `aba-${categoria}` : undefined}
       >
-        {naVitrine && (
-          <aside className="s-vitrine" aria-label={t('Jogo em vista')}>
-            <CenaSinal className="s-cena-da-vitrine" cena={{ tipo: 'desenho', nome: naVitrine.jogo.id }} />
-            <h2>{tituloDoJogo(naVitrine.jogo, ageProfile)}</h2>
-            <p className="s-vitrine-como">{naVitrine.tag}</p>
-            <p>{naVitrine.nota ?? descricaoDoJogo(naVitrine.jogo, ageProfile, naTrilha)}</p>
-            <div className="s-vitrine-acoes">
-              <button
-                type="button"
-                className="q-ctl pri"
-                disabled={naVitrine.apagado}
-                onClick={() => aoJogar(naVitrine.jogo)}
-              >
-                {t('Jogar')}
-              </button>
-              {aoComoSeJoga && (
-                <button type="button" className="s-link" onClick={() => aoComoSeJoga(naVitrine.jogo)}>
-                  {t('Como se joga')}
-                </button>
-              )}
-            </div>
-          </aside>
-        )}
         {abrem.length > 0 ? (
           <div className="q-grade g4">
             {abrem.map((tile, i) => (
@@ -1006,43 +1053,7 @@ export default function LobbyDoQuest<J extends JogoDoLobby>({
         </PainelDoQuest>
       )}
 
-      {/* "BUSCAR E ORGANIZAR" (`abrirOrganizar()` de `enxuto.js:313-343`): um painel só, com as três seções
-          dos painéis de sempre, uma por vez. O painel fica montado enquanto a seção troca. */}
-      {enxuta && secaoAberta && (
-        <PainelDoQuest
-          largo
-          icone={SlidersHorizontal}
-          titulo={t('Buscar e organizar')}
-          sub={secaoAberta.sub}
-          classe="ex-organizar-dlg"
-          refDoPainel={organizar}
-          aoFechar={() => setPainel(null)}
-          abas={
-            <div className="ex-org-abas">
-              <div className="q-abas q-seg" role="tablist" aria-label={t('Seções')}>
-                {secoes.map(({ id, nome, curto, icone: Icone }, i) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    className="q-aba"
-                    aria-selected={id === secaoAberta.id}
-                    data-ex-secao={i}
-                    aria-label={nome}
-                    onClick={() => setPainel(id)}
-                  >
-                    <Icone aria-hidden />
-                    <span>{curto}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          }
-          pe={secaoAberta.pe}
-        >
-          {secaoAberta.miolo}
-        </PainelDoQuest>
-      )}
+      {organizador}
     </div>
   );
 }

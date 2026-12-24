@@ -109,6 +109,7 @@ export default function Metrics({
   embutida = false,
   pedidoDeAdicionar = 0,
   conteudo = CONTEUDO_PADRAO,
+  aoMaisDeCartoes,
   rotuloDoConteudo = '',
 }: {
   recordings: Recording[];
@@ -139,6 +140,8 @@ export default function Metrics({
    */
   conteudo?: Conteudo;
   rotuloDoConteudo?: string;
+  /** Só o desenho do Sinal: abre as outras ações de Cartões (palavra nova, Anki, exportar). */
+  aoMaisDeCartoes?: () => void;
 }) {
   /* 'palavras' É A ABA DE ENTRADA (referência de design): a tela chamada Vocabulário abria num
      painel de analytics — retenção, WPM, CEFR, complexidade — e o acervo, que é o que o nome
@@ -634,6 +637,16 @@ export default function Metrics({
             setVocabCards((prev) => prev.map((c) => porId.get(c.id) ?? c));
           }}
           rodape={semTraducao}
+          aoRevisar={
+            onChangeView
+              ? (c) =>
+                  onChangeView('study', {
+                    seed: { text: c.word, word: c.word, lang: c.srcLang ?? '', exercise: 'review' } satisfies PracticeSeed,
+                  })
+              : undefined
+          }
+          aoMais={aoMaisDeCartoes}
+          aoHoje={() => onChangeView?.('cartoes')}
         />
         {dialogos}
         {gaveta}

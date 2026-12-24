@@ -127,7 +127,17 @@ html[data-visual='sinal'] .q-casca > main::before {
   width: 21px;
   height: 21px;
 }
+.s-lado > [data-testid='estilo'] {
+  gap: 8px;
+}
+.s-lado > [data-testid='estilo'] svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+}
 .s-lado .ns-avatar {
+  position: relative;
   width: 38px;
   height: 38px;
   margin-left: 6px;
@@ -137,6 +147,18 @@ html[data-visual='sinal'] .q-casca > main::before {
 }
 .s-lado .ns-avatar svg {
   display: block;
+}
+.s-lado .ns-avatar i {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 19px;
+  margin: 0;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font: 600 12px/19px var(--font-body, inherit);
 }
 /* o alvo do dedo continua com 44 px */
 .s-lado .ns-avatar::after {

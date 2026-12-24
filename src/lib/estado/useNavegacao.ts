@@ -82,6 +82,8 @@ export interface EstudoAberto {
   livre?: boolean;
   /** No estudo livre, só as palavras difíceis. */
   soDificeis?: boolean;
+  /** Outro tipo de cartão só nesta rodada ("Escrever a tradução", "Completar a frase"). */
+  tipo?: 'lembrar' | 'digitar' | 'escolha';
   /** "Praticar de outro jeito": a tela abre com a folha das práticas sobre este recorte, sem rodada. */
   praticar?: RecorteDaPratica;
   /**
@@ -176,6 +178,7 @@ export function useNavegacao(deps: DependenciasDaNavegacao): EstadoDaNavegacao {
         soNovas: data?.soNovas === true ? true : undefined,
         livre: data?.livre === true ? true : undefined,
         soDificeis: data?.soDificeis === true ? true : undefined,
+        tipo: data?.tipo === 'digitar' || data?.tipo === 'escolha' ? data.tipo : undefined,
         praticar: lerRecorteDaPratica(data?.praticar),
         conteudo: data?.conteudo ? lerConteudo(data.conteudo) : undefined,
       });

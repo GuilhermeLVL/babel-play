@@ -36,8 +36,8 @@ const ORDEM = [
   'estante',
   'diario',
 ] as const;
-/** Um desenho da folha (jogos e tipos de mídia) ou um assunto (`core/sinal/assuntos.ts`, um arquivo cada). */
-export type NomeDoDesenho = (typeof ORDEM)[number] | `assunto:${Assunto}`;
+/** Um desenho da folha (jogos e tipos de mídia), um assunto (`core/sinal/assuntos.ts`) ou uma palavra (`palavras.ts`). */
+export type NomeDoDesenho = (typeof ORDEM)[number] | `assunto:${Assunto}` | `palavra:${number}`;
 export const desenhoDoAssunto = (a: Assunto): NomeDoDesenho => `assunto:${a}`;
 
 const imagens = new Map<string, Promise<HTMLImageElement>>();
@@ -63,8 +63,9 @@ export async function desenho(nome: NomeDoDesenho): Promise<HTMLCanvasElement> {
   const pronta = celulas.get(nome);
   if (pronta) return pronta;
   const assunto = nome.startsWith('assunto:') ? nome.slice(8) : null;
-  const f = await carregar(assunto ? `assuntos/${assunto}` : 'desenhos');
-  const i = assunto ? 0 : (ORDEM as readonly string[]).indexOf(nome);
+  const palavra = nome.startsWith('palavra:') ? nome.slice(8) : null;
+  const f = await carregar(assunto ? `assuntos/${assunto}` : palavra ? `desenhos/${palavra}` : 'desenhos');
+  const i = assunto || palavra ? 0 : (ORDEM as readonly string[]).indexOf(nome);
   const c = document.createElement('canvas');
   c.width = c.height = LADO;
   c

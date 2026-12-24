@@ -20,17 +20,19 @@ export default function CenaDaRodada({
   cartao,
   verso,
   escondida,
+  className = 's-cena-da-rodada',
 }: {
   cartao: VocabCard;
   verso: boolean;
   escondida: boolean;
+  className?: string;
 }) {
   const texto = verso && !escondida ? cartao.translation : cartao.word;
-  if (escondida && !verso) return <CenaSinal className="s-cena-da-rodada" cena={{ tipo: 'forma', nome: 'anel' }} />;
+  if (escondida && !verso) return <CenaSinal className={className} cena={{ tipo: 'forma', nome: 'anel' }} />;
   if (!cabeNoPalco(texto)) return null;
   return (
     <CenaSinal
-      className="s-cena-da-rodada s-escreve"
+      className={`${className} s-escreve`}
       cena={{ tipo: 'texto', texto, destaque: verso, borrao: verso ? 0 : borraoDoCartao(cartao) }}
     />
   );

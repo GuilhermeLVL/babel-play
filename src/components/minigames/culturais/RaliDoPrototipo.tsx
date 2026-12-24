@@ -9,6 +9,7 @@ import { t } from '../../../lib/i18n';
 import { useNivelDoJogo } from '../../../lib/jogos/nivelDoJogo';
 import { anima, MOLA, polido, reduz } from '../../../lib/polimento/base';
 import { sentir } from '../../../lib/polimento/sentidos';
+import { useNaMesa } from '../../views/sinal/MesaSinal';
 import AjudasGerais from '../casca/AjudasGerais';
 import { useRodada } from '../casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from '../casca/HudDaRodada';
@@ -72,6 +73,7 @@ export default function RaliDoPrototipo({ items, onFinish, onExit }: Props) {
   const [saques, setSaques] = useState(0);
 
   const item = items[i] as MinigameItem | undefined;
+  useNaMesa(item && !item.clozed ? { desenhar: item.prompt } : null);
   const alvo = item?.answer ?? '';
 
   /* O que a cena mexe à mão, como no protótipo: as animações da bola não passam pelo React. */

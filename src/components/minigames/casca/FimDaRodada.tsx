@@ -12,6 +12,9 @@ import { guardarNivelDoJogo, lerNivelDoJogo } from '../../../lib/jogos/nivelDoJo
 import type { DerivedProgress } from '../../../lib/progress';
 import EspacoDeAnuncio from '../../anuncios/EspacoDeAnuncio';
 import { useIntersticial } from '../../anuncios/Intersticial';
+import { useMesa } from '../../views/sinal/MesaSinal';
+import { Numeros } from '../../views/sinal/pecas';
+import { Fio } from '../../views/sinal/RecompensasSinal';
 import { contagemDoPlacar, nomeCurtoDoJogo, textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
 import HudDaRodada from './HudDaRodada';
 import { nomeDoNivel } from './SeletorDeNivel';
@@ -67,6 +70,7 @@ export default function FimDaRodada({
   aoJogarDeNovo,
   aoVoltar,
 }: FimDaRodadaProps) {
+  const mesa = useMesa();
   const jogo = report.gameId;
   const resumo = summarize(report);
   const estrelas = estrelasDaRodada(resumo.precisao);
@@ -121,6 +125,92 @@ export default function FimDaRodada({
      em vez de serem pedidos atrás do modal, onde ninguém os vê. Escolhido por ser o menos invasivo: o baú, que é a
      comemoração da rodada, fica sozinho na tela, e os espaços aparecem no lugar deles quando ele fecha. */
   const comRecompensaAberta = useSyncExternalStore(assinarRecompensaAberta, recompensaAberta, semRecompensaAberta);
+
+  if (mesa)
+    return (
+      <>
+        <HudDaRodada
+          pontos={report.score}
+          sequencia={placar.sequenciaFinal}
+          acertos={resumo.acertos}
+          rotulo={contagemDoPlacar(feitos, total, unidade)}
+          progresso={total ? feitos / total : 1}
+        />
+        <div ref={fimRef} className="fim st-mesa-fim" data-fim-da-rodada={jogo} data-estrelas={estrelas}>
+          <h2>{tituloDoFim(estrelas)}.</h2>
+          <p>{erros === 0 && resumo.acertos > 0 ? t('Sem nenhum erro.') : nomeCurtoDoJogo(jogo)}</p>
+          <Numeros
+            itens={[
+              [
+                t('{a} de {b}', { a: resumo.acertos, b: Math.max(resumo.total, resumo.acertos) }),
+                t('acertos'),
+              ],
+              [numero(pontos), t('pontos')],
+              [`${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`, t('de jogo')],
+              multiplicador(placar.melhorSequencia) > 1 && [
+                `×${multiplicador(placar.melhorSequencia)}`,
+                t('melhor sequência'),
+              ],
+            ]}
+          />
+          {naoCreditou ? (
+            <p data-rodada-nao-creditada role="status">
+              {t('Não foi possível salvar — nada foi creditado')}
+            </p>
+          ) : (
+            <p data-xp-da-rodada={resumo.xp}>
+              {t('+{n} XP', { n: resumo.xp })}
+              {progress?.available &&
+                `, ${t('nível {n}, {a} de {b}', {
+                  n: progress.level,
+                  a: numero(progress.xpIntoLevel),
+                  b: numero(progress.xpForLevel),
+                })}`}
+              <Fio fracao={larguraDoXp / 100} rotulo={t('XP do nível')} />
+            </p>
+          )}
+          {!comRecompensaAberta && <EspacoDeAnuncio espaco="fim-premiado" formato="premiado" />}
+          {ajudaAcabou && !comRecompensaAberta && <EspacoDeAnuncio espaco="ajuda-premiada" formato="premiado" />}
+          <div className="st-acoes">
+            <button type="button" className="st-b" data-acao="recomecar" onClick={() => entre(aoJogarDeNovo)}>
+              {t('Jogar de novo')}
+            </button>
+            {proximo && (
+              <button
+                type="button"
+                className="st-b o"
+                data-pj="proximo"
+                data-id={proximo}
+                onClick={() => entre(() => aoProximo(proximo))}
+              >
+                {t('Próximo: {nome}', { nome: nomeCurtoDoJogo(proximo) })}
+              </button>
+            )}
+            <button type="button" className="st-lk" data-pj="jogos" onClick={aoVoltar}>
+              {t('Voltar aos jogos')}
+            </button>
+          </div>
+          {para && comSugestao && (
+            <button
+              type="button"
+              className="st-lk"
+              data-pj="trocar-nivel"
+              data-n={para}
+              onClick={() => {
+                guardarNivelDoJogo(jogo, para);
+                entre(aoJogarDeNovo);
+              }}
+            >
+              {sobe
+                ? t('Foi tranquilo? Jogar no {nivel}', { nivel: nomeDoNivel(para) })
+                : t('Ficou puxado? Jogar no {nivel}', { nivel: nomeDoNivel(para) })}
+            </button>
+          )}
+          {!comRecompensaAberta && <EspacoDeAnuncio espaco="fim-bloco" formato="nativo" pausa="fim_de_rodada" />}
+          {intersticial}
+        </div>
+      </>
+    );
 
   return (
     <>

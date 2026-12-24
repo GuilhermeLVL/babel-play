@@ -12,6 +12,7 @@ import { anima, EIO, polido, reduz } from '../../../lib/polimento/base';
 import { tremer } from '../../../lib/polimento/jogos';
 import { sentir } from '../../../lib/polimento/sentidos';
 import { zoomDoCorpo } from '../../../lib/zoomDoCorpo';
+import { useNaMesa } from '../../views/sinal/MesaSinal';
 import AjudasGerais from '../casca/AjudasGerais';
 import { useRodada } from '../casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from '../casca/HudDaRodada';
@@ -102,6 +103,7 @@ export default function BaoDoPrototipo({ items, onFinish, onExit }: Props) {
   const [, pintar] = useReducer((n: number) => n + 1, 0);
 
   const item = fila[s.i] as MinigameItem | undefined;
+  useNaMesa(item && !item.clozed ? { desenhar: item.prompt } : null);
   const palavra = item ? item.answer.trim().toUpperCase() : '';
   const ped = useMemo(() => partirEmPedacos(palavra), [palavra]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- as covas de cada palavra, mesmo que ela se repita

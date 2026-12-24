@@ -10,6 +10,7 @@ import { useNivelDoJogo } from '../../lib/jogos/nivelDoJogo';
 import { anima, limpar, MOLA_SUAVE, polido, reduz } from '../../lib/polimento/base';
 import { centro, tremer } from '../../lib/polimento/jogos';
 import { sentir } from '../../lib/polimento/sentidos';
+import { useNaMesa } from '../views/sinal/MesaSinal';
 import { useRodada } from './casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from './casca/HudDaRodada';
 import { falarNoJogo as falar } from './noQuest';
@@ -73,6 +74,9 @@ export default function MemoriaDoPrototipo({ items, onFinish }: Props) {
   /** As cartas com a face à vista (viradas agora, espiadas ou de par fechado). */
   const [viradas, setViradas] = useState<ReadonlySet<string>>(new Set());
   const [fechados, setFechados] = useState<ReadonlySet<number>>(new Set());
+  /* O par que acabou de fechar vira desenho. */
+  const ultimoPar = [...fechados].at(-1);
+  useNaMesa(ultimoPar === undefined ? null : { desenhar: pares[ultimoPar]?.answer, lang: pares[ultimoPar]?.lang });
   const [sequencia, setSequencia] = useState(0);
   const [espiadas, setEspiadas] = useState(() => vezesDaAjuda('memory', 'espiar', nivel));
 

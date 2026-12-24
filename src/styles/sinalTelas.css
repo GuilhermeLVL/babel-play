@@ -759,11 +759,7 @@
   height: 4px;
   margin-top: 9px;
   border-radius: 2px;
-  background: linear-gradient(
-    90deg,
-    var(--hot) var(--f),
-    color-mix(in srgb, var(--ink) 14%, transparent) var(--f)
-  );
+  background: linear-gradient(90deg, var(--hot) var(--f), color-mix(in srgb, var(--ink) 14%, transparent) var(--f));
 }
 .st-pl .marca {
   position: absolute;
@@ -1105,9 +1101,7 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
   aspect-ratio: 3/4;
   padding: 12px 9px 10px 14px;
   border-radius: 4px 9px 9px 4px;
-  background:
-    linear-gradient(90deg, #0002 5px, #0000 5px),
-    oklch(0.42 0.075 var(--c));
+  background: linear-gradient(90deg, #0002 5px, #0000 5px), oklch(0.42 0.075 var(--c));
   color: #fff;
   overflow: hidden;
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -2597,7 +2591,11 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
   height: 4px;
   margin-top: 10px;
   border-radius: 2px;
-  background: linear-gradient(90deg, var(--hot) var(--f, 0%), color-mix(in srgb, var(--ink) 14%, transparent) var(--f, 0%));
+  background: linear-gradient(
+    90deg,
+    var(--hot) var(--f, 0%),
+    color-mix(in srgb, var(--ink) 14%, transparent) var(--f, 0%)
+  );
 }
 .st-vi .st-fio {
   max-width: 420px;

@@ -153,6 +153,162 @@ html[data-visual='sinal'] dialog :is(.label-mono, .q-rotulo) {
   text-transform: none !important;
 }
 
+/* ── jogos: a pausa e "Como se joga" ── */
+html[data-visual='sinal'] dialog.qj-pausa {
+  width: min(440px, calc(100vw - 28px)) !important;
+}
+html[data-visual='sinal'] dialog .q-sobre {
+  display: none;
+}
+html[data-visual='sinal'] dialog .qj-painel-corpo {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+html[data-visual='sinal'] dialog .q-ctl {
+  justify-content: center;
+  border: 0 !important;
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent) !important;
+}
+html[data-visual='sinal'] dialog .q-ajuste {
+  padding: 6px 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+html[data-visual='sinal'] dialog .q-ajuste svg {
+  display: none;
+}
+html[data-visual='sinal'] dialog kbd {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  font-weight: 600;
+}
+html[data-visual='sinal'] dialog.pj-como-folha {
+  width: min(560px, calc(100vw - 28px)) !important;
+  max-width: none;
+}
+html[data-visual='sinal'] .pj-como-folha .folha-corpo {
+  padding: 30px 32px 28px !important;
+}
+html[data-visual='sinal'] .pj-como-folha :is(.label-mono, .pj-onb-treina svg, .pj-onb-ajudas svg, .pj-onb-pontos) {
+  display: none !important;
+}
+html[data-visual='sinal'] .pj-como-folha h2 {
+  font: 500 32px/1.06 var(--font-display, inherit) !important;
+  letter-spacing: -0.035em;
+  text-align: left;
+}
+html[data-visual='sinal'] .pj-como-folha :is(.pj-onb, section) {
+  align-items: stretch;
+  text-align: left;
+}
+html[data-visual='sinal'] .pj-como-folha :is(.pj-onb-texto, .pj-onb-treina, .pj-como-ajudas) {
+  margin: 12px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font-size: 17px !important;
+  line-height: 1.5;
+  text-align: left;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] .pj-como-folha ol {
+  counter-reset: passo;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-visual='sinal'] .pj-como-folha :is(ol, .pj-onb-ajudas) li {
+  padding: 12px 0 !important;
+  border: 0 !important;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 17%, transparent) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  font-size: 17px;
+}
+html[data-visual='sinal'] .pj-como-folha .pj-nivs {
+  margin-top: 16px;
+}
+html[data-visual='sinal'] .pj-como-folha .pj-niv {
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--ink) 6%, var(--canvas)) !important;
+  box-shadow: none !important;
+  text-align: left;
+}
+html[data-visual='sinal'] .pj-como-folha .pj-niv[aria-checked='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent) !important;
+}
+html[data-visual='sinal'] .pj-como-folha .pj-onb-ajudas em {
+  border: 0 !important;
+  background: none !important;
+  padding: 0 !important;
+  font: 400 14px/1.4 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] .pj-como-folha .pj-onb-pe {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  padding: 0;
+  border: 0;
+}
+html[data-visual='sinal'] .pj-como-folha .pj-link {
+  margin-left: auto;
+  min-height: 44px;
+  font: 500 15px/1.4 var(--font-body, inherit);
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas));
+  text-decoration: none;
+}
+html[data-visual='sinal'] .pj-como-folha .folha-pega {
+  display: none;
+}
+
+html[data-visual='sinal'] .pj-como-folha .px-mini,
+html[data-visual='sinal'] dialog .qj-painel-corpo svg {
+  display: none;
+}
+html[data-visual='sinal'] :is(dialog, main) .q-interruptor[aria-checked='true'] {
+  background: var(--accent) !important;
+  border-color: transparent !important;
+}
+/* ── a recompensa da rodada: o que é, e pronto ── */
+html[data-visual='sinal'] dialog .recompensa {
+  padding: 30px 32px 28px !important;
+  background: none !important;
+  text-align: left !important;
+}
+html[data-visual='sinal'] dialog .recompensa :is(.emoji, .label-mono) {
+  display: none;
+}
+html[data-visual='sinal'] dialog .recompensa h2 {
+  font: 500 32px/1.06 var(--font-display, inherit) !important;
+  letter-spacing: -0.035em;
+}
+html[data-visual='sinal'] dialog .recompensa .linha {
+  justify-content: flex-start !important;
+}
+html[data-visual='sinal'] dialog .recompensa .bloco {
+  width: auto;
+}
+html[data-visual='sinal'] dialog .recompensa .link {
+  min-height: 44px;
+  margin-left: 12px;
+  font-size: 15px;
+  text-decoration: none;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+
 /* ── o recado que passa (toast) e as novidades: uma linha preta e branca no pé, sem ícone ── */
 html[data-visual='sinal'] .toast,
 html[data-visual='sinal'] .novidade-discreta {

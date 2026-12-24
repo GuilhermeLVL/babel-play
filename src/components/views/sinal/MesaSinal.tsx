@@ -6,15 +6,20 @@ import { createPortal } from 'react-dom';
 import type { MinigameId } from '../../../core/minigames/types';
 import { EVENTO_DA_JOGADA } from '../../../lib/comemoracao/intensidade';
 import { t } from '../../../lib/i18n';
+import { useLangConfig } from '../../../lib/langConfig';
 import { cabeNoPalco, type CenaDoSinal, reagirNoPalco } from '../../../lib/sinal/cenas';
-import { useDesenhoDaPalavra } from '../../../lib/sinal/palavras';
+import type { NomeDoDesenho } from '../../../lib/sinal/desenhos';
+import { desenhoDaPalavra } from '../../../lib/sinal/palavras';
 import CenaSinal from '../../sinal/CenaSinal';
 import { Item, Painel, TelaSinal, VoltarSinal } from './pecas';
 
 /** O que está à direita da mesa: uma palavra (o desenho dela, ou ela escrita) ou um texto em partículas. */
 export interface NaMesa {
-  palavra?: string;
+  /** Uma palavra ou uma frase: vale o desenho da primeira palavra que tiver um. */
+  desenhar?: string;
+  /** O idioma dela; ausente = o de quem joga (a tradução, o significado). */
   lang?: string;
+  /** O texto em si, em partículas. */
   texto?: string;
 }
 interface Mesa {
@@ -38,6 +43,27 @@ export function useNaMesa(x: NaMesa | null): void {
     mostrar?.(chave ? (JSON.parse(chave) as NaMesa) : null);
   }, [mostrar, chave]);
   useEffect(() => () => mostrar?.(null), [mostrar]);
+}
+
+/** O desenho da primeira palavra da frase que tem um; `null` enquanto procura e quando nenhuma tem. */
+function useDesenhoDaFrase(frase: string | undefined, lang: string | undefined): NomeDoDesenho | null {
+  const { mine } = useLangConfig();
+  const idioma = lang ?? mine;
+  const [achado, setAchado] = useState<{ frase: string; nome: NomeDoDesenho | null } | null>(null);
+  useEffect(() => {
+    if (!frase) return;
+    let vivo = true;
+    void (async () => {
+      let nome = await desenhoDaPalavra(frase, idioma);
+      for (const palavra of nome ? [] : frase.split(/[\s,.;:!?…—]+/).filter((x) => x.length > 2))
+        if ((nome = await desenhoDaPalavra(palavra, idioma))) break;
+      if (vivo) setAchado({ frase, nome });
+    })().catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [frase, idioma]);
+  return frase && achado?.frase === frase ? achado.nome : null;
 }
 
 /** O placar, no alto da mesa: quanto já foi, o fio, a sequência e os pontos. */
@@ -123,6 +149,17 @@ const TITULO: Partial<Record<MinigameId, () => string>> = {
   conectores: () => t('Toque nos conectores'),
   retraducao: () => t('Diga de volta'),
   paresMinimos: () => t('Qual você ouviu?'),
+  karaoke: () => t('Repita em voz alta'),
+  blitz: () => t('Qual é a palavra?'),
+  karuta: () => t('Pegue a carta certa'),
+  choseong: () => t('Complete as vogais'),
+  tenis: () => t('Devolva a bola'),
+  koffer: () => t('Faça a mala na ordem'),
+  bao: () => t('Junte os pedaços'),
+  vitendawili: () => t('Que palavra fecha a frase?'),
+  shiritori: () => t('Siga a corrente'),
+  cadavre: () => t('Use as quatro numa frase'),
+  taboo: () => t('Descubra a palavra'),
 };
 
 /**
@@ -160,7 +197,7 @@ export default function MesaSinal({
   const [pe, setPe] = useState<HTMLElement | null>(null);
   const [aVista, mostrar] = useState<NaMesa | null>(null);
   const mesa = useMemo<Mesa>(() => ({ barra, pe, mostrar }), [barra, pe]);
-  const desenho = useDesenhoDaPalavra(aVista?.palavra, aVista?.lang ?? 'en');
+  const desenho = useDesenhoDaFrase(aVista?.desenhar, aVista?.lang);
 
   /* As partículas reagem à jogada: o acerto pula, o erro balança. */
   useEffect(() => {
@@ -178,7 +215,7 @@ export default function MesaSinal({
     ? { tipo: 'objeto', nome: 'trofeu' }
     : aVista?.texto && cabeNoPalco(aVista.texto)
       ? { tipo: 'texto', texto: aVista.texto }
-      : aVista?.palavra && desenho
+      : desenho
         ? { tipo: 'desenho', nome: desenho }
         : { tipo: 'desenho', nome: jogo };
 

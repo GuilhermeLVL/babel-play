@@ -86,6 +86,7 @@ const VALID_THEMES: readonly ThemeType[] = [
   'jardim',
   'observatorio',
   'agua',
+  'sinal',
 ];
 
 /**

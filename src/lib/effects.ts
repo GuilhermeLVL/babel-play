@@ -258,6 +258,18 @@ export const PARTICLE_PRESETS: Record<ThemeType, ParticlePreset> = {
     glow: false,
     colorToken: '--accent',
   },
+  // Sinal: poeira de tinta, quase parada (a cena de verdade é a onda, `lib/sinal/onda.ts`).
+  sinal: {
+    ambientCount: 16,
+    size: [0.8, 1.8],
+    driftX: 0.05,
+    driftY: 0.01,
+    wobble: 0.3,
+    wobbleSpeed: 0.008,
+    alpha: [0.12, 0.36],
+    glow: false,
+    colorToken: '--accent',
+  },
   observatorio: {
     ambientCount: 20,
     size: [0.8, 2],
@@ -285,6 +297,7 @@ export const FORMA_DO_TEMA: Partial<Record<ThemeType, FormaParticula>> = {
   jardim: 'coracao',
   observatorio: 'cometa',
   agua: 'circulo',
+  sinal: 'circulo',
 };
 
 /** A forma do tema em vigor no documento, ou `undefined` (sem tema com forma, ou skin escolhida). */

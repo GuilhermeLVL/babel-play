@@ -29,7 +29,7 @@ import {
 } from 'lucide-react';
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 
-import { FLAG_AVATAR_3D, FLAG_DIARIO } from '../../../core/planos';
+import { FLAG_AVATAR_3D, FLAG_DIARIO, FLAG_VISUAL_SINAL } from '../../../core/planos';
 import { tetoAnonimoDa } from '../../../core/tetoAnonimo';
 import type { AppMetrics } from '../../../data/api';
 import { useVoltouAoInicio } from '../../../lib/anuncios/pausas';
@@ -145,6 +145,8 @@ function TextoDoLadrilho({ titulo, frase }: { titulo: string; frase: string }) {
 
 /* O INÍCIO-MENU (flag `navegacao_simples`): pedaço à parte, que só desce com a flag ligada. */
 const InicioMenu = lazy(() => import('./InicioMenu'));
+/* A onda de partículas (flag `visual_sinal`): só desce com a flag ligada. */
+const OndaSinal = lazy(() => import('../../sinal/OndaSinal'));
 
 /** Quantas sessões recentes cabem sem virar a Biblioteca (as mesmas seis do Início de sempre). */
 const RECENTES = 6;
@@ -221,6 +223,7 @@ export default function InicioDoQuest({
   const voltouAoInicio = useVoltouAoInicio();
   const avatarLigado = useFlag(FLAG_AVATAR_3D);
   const diarioLigado = useFlag(FLAG_DIARIO);
+  const comOnda = useFlag(FLAG_VISUAL_SINAL);
   /* "O Início é o menu": a grade de destinos toma o lugar dos caminhos, da linha do progresso, da de Livros, do selo e do
      convite dos planos (agora blocos da grade). O resto do Início (missões, sessões, avisos) continua embaixo. */
   const menu = useNavegacaoSimples();
@@ -258,6 +261,11 @@ export default function InicioDoQuest({
 
   return (
     <div className="q-palco" data-testid="inicio-do-quest">
+      {comOnda && (
+        <Suspense fallback={<div className="sinal-onda sinal-no-inicio" />}>
+          <OndaSinal className="sinal-no-inicio" />
+        </Suspense>
+      )}
       <div className="q-cab">
         <div>
           <p className="q-sobre">{saudacao(new Date().getHours())}</p>

@@ -1,0 +1,6 @@
+- [x] 1.1 Flag `visual_sinal` (PG 0080, SQLite 0109), painel do admin e `docs/flags.md`
+- [x] 1.2 Tema `sinal` claro e escuro, no contraste mínimo de 4,5:1
+- [x] 1.3 A onda: motor, componente, menos movimento, contexto perdido
+- [x] 1.4 Início e captura (volume real)
+- [ ] 2.1 Medir a captura com e sem a onda num celular médio (`scripts/perf/`)
+- [ ] 2.2 O dono decide se o Sinal vira o tema padrão

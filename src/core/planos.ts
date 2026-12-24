@@ -1826,3 +1826,10 @@ export const FLAG_INTERPRETE_AO_VIVO = 'interprete_ao_vivo';
  * Nasce DESLIGADA e sem regra de plano; ligar é ato do dono.
  */
 export const FLAG_LIVRO_EM_HISTORIA = 'livro_em_historia';
+
+/**
+ * O VISUAL SINAL (openspec `visual-sinal`; migrações PG 0080 e SQLite 0109): o tema Sinal na coleção e a onda de
+ * partículas no Início e na captura, que se mexe com o volume real do som. Só desenho; nenhuma cota nem IA. Nasce
+ * DESLIGADA e sem regra de plano; ligar é ato do dono.
+ */
+export const FLAG_VISUAL_SINAL = 'visual_sinal';

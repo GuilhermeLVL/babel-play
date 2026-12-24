@@ -1,4 +1,9 @@
-import type { CoresDoPalco } from './palco';
+/** As três cores de tudo o que é feito de partículas, em `#rrggbb`. */
+export interface CoresDoSinal {
+  fundo: string;
+  traco: string;
+  destaque: string;
+}
 
 /** Qualquer cor de CSS (variável, `oklch`, `color-mix`) como `#rrggbb`: quem converte é o próprio navegador, num pixel. */
 function emHex(cor: string, fundo: string): string {
@@ -14,8 +19,8 @@ function emHex(cor: string, fundo: string): string {
   return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** As três cores da história, lidas do tema que está valendo em `el`. */
-export function coresDoTema(el: Element): CoresDoPalco {
+/** As três cores, lidas do tema que está valendo em `el`. */
+export function coresDoTema(el: Element): CoresDoSinal {
   const s = getComputedStyle(el);
   const token = (nome: string, reserva: string) => s.getPropertyValue(nome).trim() || reserva;
   const fundo = emHex(token('--canvas', '#0c0c0b'), '#000000');

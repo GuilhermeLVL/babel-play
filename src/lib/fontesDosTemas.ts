@@ -26,6 +26,7 @@ export const FONTES_POR_TEMA: Readonly<Record<string, readonly Pacote[]>> = {
   vercel: ['geist'],
   aurora: ['geist'],
   observatorio: ['geist'],
+  sinal: ['geist'],
   radio: ['rajdhani'],
   papel: ['merriweather'],
   neon: ['orbitron'],

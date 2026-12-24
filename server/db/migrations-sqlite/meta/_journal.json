@@ -750,6 +750,13 @@
       "when": 1794800033018,
       "tag": "0108_flag_livro_em_historia",
       "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "6",
+      "when": 1794800034018,
+      "tag": "0109_flag_visual_sinal",
+      "breakpoints": true
     }
   ]
 }

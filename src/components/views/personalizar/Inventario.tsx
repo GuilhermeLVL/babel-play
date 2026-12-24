@@ -53,6 +53,7 @@ import {
   type DestinoDeObtencao,
   estadoDoItem,
   type ItemDaLoja,
+  itemVisivel,
   ORIGEM,
   type OrigemDoItem,
   rotaDeObtencao,
@@ -282,7 +283,7 @@ export default function Inventario({
 
   const meus = colecao.possuidos;
   const meusIds = useMemo(() => new Set(meus.map((m) => m.id)), [meus]);
-  const acervo = verTudo ? CATALOGO_DA_LOJA : meus;
+  const acervo = (verTudo ? CATALOGO_DA_LOJA : meus).filter(itemVisivel);
   const daSecao = (tipos: string[]) => {
     /* Na ordem dos tipos da seção (partículas antes de fontes, como no protótipo), e não na do
        catálogo. `sort` é estável: dentro do tipo fica a ordem do catálogo. */

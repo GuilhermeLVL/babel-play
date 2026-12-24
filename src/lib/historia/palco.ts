@@ -1,4 +1,5 @@
 import type { DesenhoDoTrecho, MomentoForte, TrechoDaHistoria } from '../../core/historia/tipos';
+import type { CoresDoSinal } from '../sinal/coresDoTema';
 import { boneco, type ContextoDoBoneco, montaCena, type Peca } from './motor/boneco';
 import { CENAS, sn, su } from './motor/cenas';
 import { type Caixa, type Camera, type Cena, criarMotor, type TemaDoMotor } from './motor/motor';
@@ -42,12 +43,6 @@ export interface OpcoesDaCena {
   ms?: number;
 }
 
-export interface CoresDoPalco {
-  fundo: string;
-  traco: string;
-  destaque: string;
-}
-
 const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
 const luminancia = (c: string) => {
   const [r, g, b] = hex(c).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -63,7 +58,7 @@ export async function criarPalco(
   canvas: HTMLCanvasElement,
   o: {
     pasta: string;
-    cores: () => CoresDoPalco;
+    cores: () => CoresDoSinal;
     parado: boolean;
     volume: () => number;
     aoMoverAlvos?: (a: AlvoNaTela[]) => void;

@@ -138,6 +138,8 @@ const THEME_VOICES: Record<ThemeType, ThemeVoice> = {
   observatorio: { wave: 'triangle', root: -8, decay: 2.3, gain: 0.85, errorWave: 'sine' },
   // Água: gota caindo — senoide aguda, curta e redonda; erro abafado, como som debaixo d'água.
   agua: { wave: 'sine', root: 7, decay: 0.75, gain: 0.85, errorWave: 'sine' },
+  // Sinal: um toque seco de papel, curto e grave.
+  sinal: { wave: 'triangle', root: 2, decay: 0.55, gain: 0.8, errorWave: 'sine' },
 };
 
 /** O timbre de um tema (o pacote de sons que ele traz). Tema desconhecido cai no neutro. */

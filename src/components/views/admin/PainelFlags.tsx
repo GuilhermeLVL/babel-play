@@ -68,6 +68,7 @@ const FLAGS_SENSIVEIS = new Set([
   'interprete_voz_por_falante',
   'interprete_ao_vivo',
   'livro_em_historia',
+  'visual_sinal',
 ]);
 
 /** As regras da flag em palavras curtas, para ver de relance quem ela alcança. */

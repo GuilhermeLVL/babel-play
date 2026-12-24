@@ -246,6 +246,7 @@ import {
   FLAG_CARTAO_COM_AUDIO,
   FLAG_CARTAO_COM_CENA,
   FLAG_LEGENDA_FLUTUANTE_V2,
+  FLAG_VISUAL_SINAL,
 } from '../../core/planos';
 import { usePaginaVisivel } from '../../hooks/usePaginaVisivel';
 import {
@@ -311,6 +312,8 @@ import { CampoLinha, Interruptor, Segmentos } from './vocab/Dialogo';
    para todo o resto (`lib/captura/legendaSemBaixar.ts`). */
 /* A oferta da nuvem grátis para aparelho fraco (A10): só existe no aparelho que precisa dela. */
 /* A FOLHA DA CENA (flag `cartao_com_cena`): só chega quando a pessoa pede "Guardar a cena". */
+/* A onda do Sinal (flag `visual_sinal`): só desce com a flag ligada. */
+const OndaSinal = lazyComRecarga(() => import('../sinal/OndaSinal'));
 const FolhaDaCena = lazyComRecarga(() => import('./captura/FolhaDaCena'));
 const OfertaDaNuvemDeAlivio = lazyComRecarga(() => import('./captura/OfertaDaNuvemDeAlivio'));
 /* O MODO INTÉRPRETE (E3 da Fase E): a tela, o controle e a fila de voz chegam só quando alguém entra nele. */
@@ -520,7 +523,15 @@ export default function LiveCapture({
   const meterRef = useRef<{ stop: () => void } | null>(null); // medidor de mic p/ o motor navegador
   const pushLevel = (v: number) => {
     if (v > currentLevelRef.current) currentLevelRef.current = v;
+    if (v > nivelDaOndaRef.current) nivelDaOndaRef.current = v;
   };
+  /* A onda do Sinal lê o MESMO som por uma ref só dela: a janela flutuante zera a de cima quando amostra. */
+  const nivelDaOndaRef = useRef(0);
+  const lerNivelDaOnda = React.useCallback(() => {
+    const v = nivelDaOndaRef.current;
+    nivelDaOndaRef.current = v < 0.01 ? 0 : v * 0.86;
+    return v;
+  }, []);
   // Nome do perfil que de fato roda no gateway (Configurações → Perfil de IA).
   const activeProfileName = getActiveProfile().name;
   const [showConfigPanel, setShowConfigPanel] = useState(false);
@@ -3322,6 +3333,7 @@ export default function LiveCapture({
   /* A LEGENDA FLUTUANTE (PiP inteligente): um botão, Alt+L, e a melhor janela deste navegador. Com a v2 ("Modo estudo",
      flag `legenda_flutuante_v2`), também no celular, no tablet estreito e no Quest, dentro do app. */
   const legendaV2 = useFlag(FLAG_LEGENDA_FLUTUANTE_V2);
+  const comOndaDoSinal = useFlag(FLAG_VISUAL_SINAL);
   const flutuante = useJanelaFlutuante({
     ativo: !noQuest || legendaV2,
     v2: legendaV2,
@@ -3591,6 +3603,13 @@ export default function LiveCapture({
           noMaximo: escalaDaLegenda >= ESCALAS_DA_LEGENDA[ESCALAS_DA_LEGENDA.length - 1],
         }}
         noQuest={noQuest}
+        onda={
+          comOndaDoSinal && !noQuest ? (
+            <React.Suspense fallback={<div className="sinal-onda sinal-na-captura" />}>
+              <OndaSinal className="sinal-na-captura" nivel={lerNivelDaOnda} />
+            </React.Suspense>
+          ) : undefined
+        }
         preparo={mioloDoPreparo(estadoDoPreparo)}
         avatar={noQuest ? undefined : avatarDaLegenda}
         pausa={telasEnxutas() ? { pausada: pausado, aoAlternar: alternarPausa } : undefined}

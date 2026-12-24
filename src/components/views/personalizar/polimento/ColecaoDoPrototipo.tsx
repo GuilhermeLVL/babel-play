@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { FONTE_OPTIONS, type FonteType, type ThemeType } from '../../../../lib/appearance';
 import { lerPaletaAtiva, paletaPorId } from '../../../../lib/galeria/paletas';
 import { t } from '../../../../lib/i18n';
-import { CATALOGO_DA_LOJA, estadoDoItem, type ItemDaLoja, temPortaDeNivel } from '../../../../lib/loja';
+import { CATALOGO_DA_LOJA, estadoDoItem, type ItemDaLoja, itemVisivel, temPortaDeNivel } from '../../../../lib/loja';
 import { PARTICULAS_OPTIONS, readParticulas } from '../../../../lib/particulas';
 import { lerAmostras } from '../../../../lib/polimento/personalizar';
 import type { AbaDaLojaV2 } from '../../../../lib/rotas';
@@ -85,7 +85,7 @@ export default function ColecaoDoPrototipo({
 }) {
   const temas = useMemo(
     () =>
-      CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema').map((item) => {
+      CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema' && itemVisivel(i)).map((item) => {
         const origem = origemDoTema(item, nivel, saldo);
         return { item, id: item.alvo as ThemeType, origem };
       }),

@@ -20,6 +20,7 @@ import { filtrarMeusLivrosVisiveis, marcarAberto, useMeusLivros } from '../../li
 import { leitorMenor, tetoDoLeitor } from '../../lib/livros/quemLe';
 import type { AgeProfileType } from '../../lib/profile';
 import { navegarPara } from '../../lib/rotas';
+import CenaSinal from '../sinal/CenaSinal';
 import DetalheDoLivro from './livros/DetalheDoLivro';
 import EstanteEBackup from './livros/EstanteEBackup';
 import MeusLivros from './livros/MeusLivros';
@@ -236,8 +237,14 @@ export default function Livros({
         }
       >
         {aba === 'trazer' ? (
-          <div className="st-dentro">
-            <h1>{t('Traga um texto ou livro')}</h1>
+          <div className="st-trazer">
+            <div className="st-trazer-palco">
+              <CenaSinal className="st-cena-cheia" cena={{ tipo: 'objeto', nome: 'livro' }} />
+              <h1>{t('Traga um texto ou livro.')}</h1>
+              <p>
+                {t('Ele abre aqui na hora e fica em Seus livros, neste aparelho: o arquivo não vai para a internet.')}
+              </p>
+            </div>
             <TrazerOSeu aoAbrir={(l) => abrirLivroNoLeitor(l)} aoVerMeusLivros={() => setAba('meus')} />
           </div>
         ) : aba === 'meus' ? (

@@ -2731,3 +2731,106 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
   position: relative;
   overflow: hidden;
 }
+
+/* ── TRAZER UM LIVRO ────────────────────────────────────────────────────────── */
+.st-trazer {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(300px, 40fr) minmax(0, 60fr);
+  gap: 0 clamp(32px, 4.4vw, 72px);
+}
+.st-trazer-palco {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.st .st-trazer-palco h1 {
+  font-size: clamp(34px, 3.9vw, 58px);
+}
+.st-trazer-palco p {
+  max-width: 42ch;
+  margin: 12px 0 10px !important;
+  color: var(--dim);
+}
+html[data-visual='sinal'] main .st-trazer .lv-trazer {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  padding: 6px 0 24px !important;
+  border: 0 !important;
+  background: none !important;
+}
+/* o título e os três passos já estão ditos ao lado e na própria caixa */
+html[data-visual='sinal'] main .st-trazer .lv-trazer > :is(header, .lv-passos) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-visual='sinal'] main .st-trazer .lv-trazer > div {
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .st-trazer .lv-soltar {
+  min-height: clamp(200px, 34vh, 340px);
+  border: 1px dashed color-mix(in srgb, var(--ink) 38%, transparent) !important;
+  border-radius: 14px !important;
+  background: none !important;
+}
+html[data-visual='sinal'] main .st-trazer .lv-soltar.arrastando {
+  border: 2px solid var(--hot) !important;
+}
+html[data-visual='sinal'] main .st-trazer .lv-soltar > svg {
+  display: none;
+}
+html[data-visual='sinal'] main .st-trazer .lv-soltar b {
+  font: 500 clamp(22px, 2vw, 30px) / 1.15 var(--font-display, inherit);
+  letter-spacing: -0.03em;
+}
+html[data-visual='sinal'] main .st-trazer .lv-soltar .q-ctl {
+  flex: none;
+  height: 48px;
+  min-height: 48px;
+  margin-top: 10px;
+  border-radius: 6px !important;
+}
+html[data-visual='sinal'] main .st-trazer .lv-formatos {
+  margin-top: 18px;
+  gap: 4px;
+}
+html[data-visual='sinal'] main .st-trazer .lv-formatos-rotulo {
+  font-weight: 500;
+}
+html[data-visual='sinal'] main .st-trazer .lv-chip {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font: 400 15px/1.5 var(--font-body, inherit) !important;
+  color: var(--dim) !important;
+}
+html[data-visual='sinal'] main .st-trazer .lv-nota svg {
+  display: none;
+}
+@media (max-width: 959px) {
+  .st-trazer {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .st-trazer > * {
+    flex: none;
+  }
+  .st-trazer-palco .st-cena-cheia {
+    flex: none;
+    height: 20vh;
+  }
+  html[data-visual='sinal'] main .st-trazer .lv-trazer {
+    overflow: visible;
+  }
+}

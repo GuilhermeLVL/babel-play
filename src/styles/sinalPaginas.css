@@ -1,0 +1,365 @@
+/*
+ * AS PÁGINAS DE APOIO NO DESENHO DO SINAL (Ajustes, Perfil, Planos, Ajuda, Trazer um livro, Sobre): o protótipo não as desenhou,
+ * então elas seguem a gramática dele. O seletor vem no alto, à esquerda, como em toda tela; depois o título; e o conteúdo em
+ * linhas separadas por um fio, sem caixa dentro de caixa e sem ícone de enfeite. O miolo é o de sempre (`.q-palco`).
+ */
+html[data-visual='sinal'] main .q-palco {
+  --dim: color-mix(in srgb, var(--ink) 68%, var(--canvas));
+  --line: color-mix(in srgb, var(--ink) 17%, transparent);
+  --borda: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0 var(--s-lado) 60px !important;
+  font: 400 16px/1.5 var(--font-body, system-ui);
+}
+html[data-visual='sinal'] main .q-palco > * {
+  flex: none;
+  width: 100%;
+  max-width: 1000px;
+}
+html[data-visual='sinal'] main .q-palco > .q-abas:not(.q-seg) {
+  order: -2;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 0 26px !important;
+}
+html[data-visual='sinal'] main .q-palco > .q-cab {
+  order: -1;
+  max-width: none;
+  margin: 0 0 26px !important;
+  padding: 0 !important;
+}
+html[data-visual='sinal'] main .q-palco > .q-cab:first-child:not(:has(~ .q-abas)) {
+  margin-top: 14px !important;
+}
+html[data-visual='sinal'] main .q-palco > .q-cab h1 {
+  max-width: 22ch;
+  font: 500 clamp(34px, 4.2vw, 60px) / 1.04 var(--font-display, inherit) !important;
+  letter-spacing: -0.038em;
+  text-wrap: balance;
+}
+html[data-visual='sinal'] main .q-palco .q-cab p {
+  margin-top: 10px;
+  max-width: 60ch;
+  font-size: 17px;
+  color: var(--dim);
+}
+
+/* ── seções e linhas ── */
+html[data-visual='sinal'] main .q-palco .q-secao {
+  margin: 0 0 38px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+html[data-visual='sinal'] main .q-palco .q-secao > header {
+  margin: 0 0 10px !important;
+  padding: 0 !important;
+}
+html[data-visual='sinal'] main .q-palco :is(.q-secao > header h2, .q-cartao > h2, .q-cartao > header h2) {
+  font: 500 clamp(22px, 1.9vw, 28px) / 1.15 var(--font-display, inherit) !important;
+  letter-spacing: -0.028em;
+}
+html[data-visual='sinal'] main .q-palco .q-secao > header p {
+  margin-top: 4px;
+  font-size: 16px;
+  color: var(--dim);
+}
+html[data-visual='sinal'] main .q-palco :is(.q-ajustes, .qc-pilha) {
+  display: flex;
+  flex-direction: column;
+  gap: 0 !important;
+}
+html[data-visual='sinal'] main .q-palco :is(.q-ajuste, .q-linha):not([aria-pressed]) {
+  min-height: 68px;
+  padding: 12px 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .q-palco :is(.q-ajuste, .q-linha) b {
+  font-size: 17px;
+  font-weight: 500;
+}
+html[data-visual='sinal'] main .q-palco :is(.q-ajuste, .q-linha, .q-tile, .q-campo) small {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--dim);
+}
+html[data-visual='sinal'] main .q-palco .q-cartao {
+  padding: 0 !important;
+  margin: 0 0 34px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .q-palco .q-grade {
+  gap: 12px;
+}
+html[data-visual='sinal'] main .q-palco .q-tile,
+html[data-visual='sinal'] main .q-palco .q-linha[aria-pressed] {
+  min-height: 0;
+  padding: 18px 20px !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: color-mix(in srgb, var(--ink) 5%, var(--canvas)) !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .q-palco .q-tile:hover {
+  background: color-mix(in srgb, var(--ink) 9%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] main .q-palco :is(.q-tile, .q-linha)[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent) !important;
+}
+html[data-visual='sinal'] main .q-palco :is(.q-d, .q-tile span) {
+  font-size: 15px;
+  font-weight: 400;
+}
+html[data-visual='sinal'] main .q-palco .q-ic,
+html[data-visual='sinal'] main .q-palco :is(.q-ctl, .q-chip, .q-tag, .btn) > svg:not(:only-child) {
+  display: none !important;
+}
+html[data-visual='sinal'] main .q-palco h2 > svg {
+  display: none;
+}
+html[data-visual='sinal'] main .q-palco > .q-inst-par {
+  align-items: start;
+  gap: 0 48px;
+}
+
+/* ── botões, seletores e campos ── */
+html[data-visual='sinal'] main .q-palco :is(.q-ctl, .btn) {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: none !important;
+  box-shadow: var(--borda) !important;
+  color: var(--ink) !important;
+  font-size: 16px;
+  font-weight: 600;
+}
+html[data-visual='sinal'] main .q-palco :is(.q-ctl.pri, .btn-solid) {
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .q-palco :is(.q-ctl.pri, .btn-solid):hover {
+  background: var(--accent) !important;
+  color: var(--accent-contrast) !important;
+}
+html[data-visual='sinal'] main .q-palco .q-seletor {
+  min-height: 50px;
+  padding: 0 14px;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: none !important;
+  box-shadow: var(--borda) !important;
+  font-size: 16px;
+  font-weight: 500;
+}
+html[data-visual='sinal'] main .q-palco .q-campo > :is(label, span:first-child) {
+  font: 500 16px/1.4 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--ink) !important;
+}
+html[data-visual='sinal'] main .q-palco .q-chip {
+  min-height: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  font: 400 15px/1.5 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--dim) !important;
+}
+html[data-visual='sinal'] main .q-palco button.q-chip {
+  min-height: 44px;
+  font-weight: 500 !important;
+}
+html[data-visual='sinal'] main .q-palco kbd {
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  font: 500 15px/1.4 var(--font-body, inherit) !important;
+  color: var(--dim);
+}
+html[data-visual='sinal'] main .q-palco :is(.entre, .atalho) {
+  border-color: var(--line) !important;
+}
+html[data-visual='sinal'] main .q-palco .q-aviso {
+  padding: 14px 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  color: var(--dim);
+}
+html[data-visual='sinal'] main .q-palco .q-aviso > svg {
+  display: none;
+}
+
+/* ── perfil: a inicial sem moldura ── */
+html[data-visual='sinal'] main .q-palco .qc-inicial {
+  border: 0 !important;
+  background: color-mix(in srgb, var(--ink) 10%, var(--canvas)) !important;
+  color: var(--ink) !important;
+}
+
+/* ── planos: os cartões lado a lado são a escolha, então ficam ── */
+html[data-visual='sinal'] main .q-palco .px-plano {
+  padding: 26px 28px !important;
+  border-radius: 14px !important;
+  background: color-mix(in srgb, var(--ink) 5%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] main .q-palco .px-plano.px-premium {
+  box-shadow: inset 0 0 0 2px var(--accent) !important;
+}
+html[data-visual='sinal'] main .q-palco .px-plano h3 {
+  font: 500 30px/1.1 var(--font-display, inherit) !important;
+  letter-spacing: -0.032em;
+}
+
+/* ── vazio: a frase e o botão, no meio, sem caixa ── */
+html[data-visual='sinal'] main .q-palco .q-vazio {
+  max-width: none;
+  min-height: 60vh;
+  border: 0 !important;
+  background: none !important;
+}
+html[data-visual='sinal'] main .q-palco .q-vazio h2 {
+  font: 500 clamp(30px, 3.6vw, 52px) / 1.05 var(--font-display, inherit) !important;
+  letter-spacing: -0.036em;
+}
+
+/* ── trazer um livro ── */
+html[data-visual='sinal'] main .q-palco :is(.lv-solte, [data-solte], .lv-area) {
+  border: 1px dashed color-mix(in srgb, var(--ink) 38%, transparent) !important;
+  border-radius: 14px !important;
+  background: none !important;
+}
+
+/* ── o interruptor: ligado é a cor da casa ── */
+html[data-visual='sinal'] .q-interruptor[aria-checked='true'] {
+  background: none !important;
+}
+html[data-visual='sinal'] .q-interruptor[aria-checked='true']::before {
+  background: var(--accent) !important;
+}
+
+html[data-visual='sinal'] :is(main, dialog) .interruptor:is([aria-checked='true'], [aria-pressed='true'], .on) {
+  background: var(--accent) !important;
+}
+
+/* ── o menu da conta: só palavras ── */
+html[data-visual='sinal'] .ns-painel {
+  width: 300px;
+  padding: 10px !important;
+}
+html[data-visual='sinal'] .ns-painel .ns-painel-cab {
+  padding: 4px 4px 8px 12px;
+}
+html[data-visual='sinal'] .ns-painel .ns-painel-cab h2 {
+  font: 500 24px/1.1 var(--font-display, inherit) !important;
+  letter-spacing: -0.03em;
+}
+html[data-visual='sinal'] .ns-painel .ns-painel-cab .q-ctl {
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal']
+  .ns-painel
+  :is(.q-vivo-opcao > .q-ic, .ns-interruptor > .q-ic, .ns-interruptor > svg, .ns-interruptor b > svg) {
+  display: none !important;
+}
+html[data-visual='sinal'] .ns-painel .q-vivo-opcao {
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+}
+html[data-visual='sinal'] .ns-painel .q-vivo-opcao > .q-fim {
+  position: static !important;
+  align-self: center;
+  margin-left: auto;
+}
+html[data-visual='sinal'] .ns-painel .ns-interruptor {
+  padding-left: 12px !important;
+}
+html[data-visual='sinal'] .ns-painel b {
+  font-size: 16px !important;
+  font-weight: 500 !important;
+}
+html[data-visual='sinal'] .ns-painel kbd {
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  font: 400 14px/1 var(--font-body, inherit) !important;
+}
+
+/* ── buscar ── */
+html[data-visual='sinal'] dialog.paleta-cmd {
+  width: min(600px, calc(100vw - 28px)) !important;
+  margin-top: 12vh !important;
+}
+html[data-visual='sinal'] .paleta-cmd .cmd-busca {
+  padding: 0 20px !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 17%, transparent) !important;
+}
+html[data-visual='sinal'] .paleta-cmd :is(.cmd-busca > svg, .cmd-ico, .cmd-enter, .cmd-pe) {
+  display: none !important;
+}
+html[data-visual='sinal'] dialog.paleta-cmd .cmd-busca input {
+  min-height: 62px;
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+  font-size: 18px;
+  outline: none;
+}
+html[data-visual='sinal'] .paleta-cmd .cmd-lista {
+  max-height: 52vh;
+  padding: 8px !important;
+}
+html[data-visual='sinal'] .paleta-cmd .cmd-grupo {
+  padding: 12px 12px 4px !important;
+  font: 400 14px/1.4 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas));
+}
+html[data-visual='sinal'] .paleta-cmd .cmd-item {
+  min-height: 48px;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: none !important;
+  box-shadow: none !important;
+  font-weight: 500;
+}
+html[data-visual='sinal'] .paleta-cmd .cmd-item.foco {
+  background: color-mix(in srgb, var(--ink) 10%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] .paleta-cmd .cmd-t {
+  font-weight: 500;
+}
+html[data-visual='sinal'] .paleta-cmd .cmd-meta {
+  font: 400 14px/1.4 var(--font-body, inherit) !important;
+}
+@media (max-width: 720px) {
+  html[data-visual='sinal'] main .q-palco {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  html[data-visual='sinal'] main .q-palco > .q-abas:not(.q-seg) {
+    overflow-x: auto;
+  }
+}

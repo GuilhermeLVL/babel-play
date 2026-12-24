@@ -49,17 +49,13 @@ export function montarRodadas(e: EpisodioDaHistoria, sorteio: () => number = Mat
   const palavras = embaralhar(e.palavras, sorteio);
   const frases = palavras.filter((p) => trechoDaPalavra(e, p.en) >= 0).slice(0, 2);
   const desenhos = palavras.filter((p) => !frases.includes(p)).slice(0, 3);
-  const opcoes = (certa: PalavraDoEpisodio) =>
-    embaralhar(
-      [
-        certa,
-        ...embaralhar(
-          e.palavras.filter((p) => p !== certa && p.d !== certa.d),
-          sorteio,
-        ).slice(0, 2),
-      ],
-      sorteio,
-    );
+  /* Duas palavras podem ter o mesmo desenho ("tears" e "cry"): lado a lado, a pessoa não teria como escolher. */
+  const opcoes = (certa: PalavraDoEpisodio) => {
+    const escolhidas = [certa];
+    for (const p of embaralhar(e.palavras, sorteio))
+      if (escolhidas.length < 3 && !escolhidas.some((q) => q.d === p.d)) escolhidas.push(p);
+    return embaralhar(escolhidas, sorteio);
+  };
   const ordem: [RodadaDaHistoria['tipo'], PalavraDoEpisodio | undefined][] = [
     ['desenho', desenhos[0]],
     ['frase', frases[0]],

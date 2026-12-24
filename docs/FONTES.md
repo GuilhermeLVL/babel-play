@@ -135,3 +135,14 @@ de cada uma).
 
 Conjunto próprio do Frasy, em linóleo preto e laranja: um desenho por jogo, por tipo de mídia e por assunto de livro ou gravação. Feitos para o
 Frasy com IA (Higgsfield, conta do dono). Qual desenho vai em qual livro foi escolhido à mão em `src/core/livros/assuntoDoLivro.ts`.
+
+## Desenhos das palavras: `public/sinal/desenhos/*.webp` e `public/sinal/palavras/*.txt`
+
+- **Desenhos (923):** o mesmo conjunto próprio em linóleo, feito para o Frasy com IA (Higgsfield, conta do dono). Um arquivo por desenho,
+  carregado só quando a palavra aparece.
+- **Listas (dez idiomas):** qual palavra usa qual desenho. Os nomes saem das anotações do **Unicode CLDR** (Unicode License v3,
+  <https://www.unicode.org/license.txt>), com acertos e acréscimos feitos à mão. Palavra sem desenho aparece escrita.
+
+## Letra das capas dos livros: Newsreader
+
+`@fontsource-variable/newsreader`, da Production Type, licença **SIL Open Font License 1.1**. Só os títulos nas capas da estante do Sinal.

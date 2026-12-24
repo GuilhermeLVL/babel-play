@@ -32,7 +32,8 @@ html[data-visual='sinal'] .q-casca {
   position: relative;
   z-index: 1;
 }
-html[data-visual='sinal'] .q-casca > main {
+html[data-visual='sinal'] .q-casca > main,
+html[data-visual='sinal'] .px-tela > :is(div, section).bg-canvas {
   background: none;
 }
 html[data-visual='sinal'] body::before,
@@ -459,7 +460,7 @@ html[data-visual='sinal'] .q-casca > main::before {
 /* ── AS TELAS COM A MARCAÇÃO DE ANTES (`q-`, `.cartao`, `.btn`…), no acabamento do Sinal ─────────────
    O que sai de todas: a luz que segue o ponteiro, o botão flutuante do assistente (ele mora no alto, em "Perguntar"),
    sombra, degradê, contorno de caixa, a pílula e o rótulo miúdo em maiúsculas de máquina de escrever. */
-html[data-visual='sinal'] :is(.px-aura, .fab, .q-sobre, .sobrancelha) {
+html[data-visual='sinal'] :is(.px-aura, .px-cursor, .fab, .q-sobre, .sobrancelha) {
   display: none !important;
 }
 html[data-visual='sinal'] :is(.q-palco, .tela, .rolagem) {
@@ -606,4 +607,434 @@ html[data-visual='sinal'] :is(dialog, .q-vivo, .q-mais, .toast) {
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent),
     0 20px 50px color-mix(in srgb, #000 30%, transparent) !important;
+}
+
+/* ── AO VIVO: o microfone espera no meio da tela; começar é um botão só ─────── */
+html[data-visual='sinal'] .px-vivo {
+  background: none !important;
+  padding: 0 var(--s-lado) 20px !important;
+}
+html[data-visual='sinal'] .px-vivo-topo {
+  padding-inline: 0 !important;
+  background: none !important;
+  border: 0 !important;
+}
+.s-cena-pronta {
+  flex: none;
+  height: clamp(120px, 30vh, 300px);
+}
+/* o que precisa de resposta (autorizar a nuvem, microfone) não disputa com o convite: vem depois dele, sem caixa */
+html[data-visual='sinal'] .px-pronto > .cel-rola {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+html[data-visual='sinal'] .px-pronto > .cel-rola > .cel-conversa {
+  order: -1;
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+}
+html[data-visual='sinal'] .px-pronto .cel-conversa :is(.q-leg, .q-historico, .px-pronto-miolo) {
+  position: static;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  padding-block: 4px;
+}
+html[data-visual='sinal'] .px-pronto > .cel-rola > :not(.cel-conversa) {
+  width: auto;
+  max-width: 62ch;
+  border: 0 !important;
+  background: none !important;
+  color: var(--ink-muted);
+}
+.s-cena-gravando {
+  flex: none;
+  height: clamp(84px, 20vh, 190px);
+}
+html[data-visual='sinal'] .px-pronto .px-pronto-miolo > .q-ic {
+  display: none !important;
+}
+html[data-visual='sinal'] .px-pronto :is(.q-leg, .q-historico, .cel-conversa) {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] .px-pronto .px-pronto-miolo h2 {
+  font-size: clamp(32px, 4.4vw, 60px) !important;
+  line-height: 1.04 !important;
+}
+html[data-visual='sinal'] .px-pronto .px-pronto-miolo p {
+  max-width: 46ch;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] .px-vivo > .q-faixa {
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  padding-inline: 0 !important;
+}
+html[data-visual='sinal'] .px-pronto > .q-faixa {
+  justify-content: center;
+}
+html[data-visual='sinal'] .px-pronto > .q-faixa :is(.q-tempo, .q-espaco) {
+  display: none;
+}
+html[data-visual='sinal'] .px-pronto > .q-faixa .q-ctl.pri {
+  min-height: 58px;
+  padding: 0 42px;
+  font-size: 18px;
+}
+
+/* ── CARTÕES: a palavra que está saindo da memória, o convite e um botão ────── */
+.s-cena-dos-cartoes {
+  height: clamp(130px, 27vh, 260px);
+}
+html[data-visual='sinal'] main .ct-hoje.qv-convite {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 0 0 22px !important;
+  background: none !important;
+  text-align: center;
+}
+html[data-visual='sinal'] .ct-hoje .qv-contagem {
+  display: none !important;
+}
+html[data-visual='sinal'] .ct-hoje.qv-convite h2 {
+  font-size: clamp(30px, 3.8vw, 52px) !important;
+  line-height: 1.06 !important;
+  max-width: 22ch;
+  margin-inline: auto;
+}
+html[data-visual='sinal'] .ct-hoje.qv-convite p {
+  margin: 10px auto 0;
+  max-width: 46ch;
+}
+html[data-visual='sinal'] .ct-hoje.qv-convite .q-ctl.pri {
+  min-height: 54px;
+  padding: 0 38px;
+  font-size: 17px;
+}
+html[data-visual='sinal'] .ct-hoje-estado > .ct-atalhos {
+  justify-content: center;
+}
+html[data-visual='sinal'].px-com-cursor,
+html[data-visual='sinal'].px-com-cursor * {
+  cursor: auto !important;
+}
+html[data-visual='sinal'].px-com-cursor :is(button, a[href], [role='button'], summary, select, label):not(:disabled),
+html[data-visual='sinal'].px-com-cursor :is(button, a[href], [role='button']):not(:disabled) * {
+  cursor: pointer !important;
+}
+html[data-visual='sinal'].px-com-cursor :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea) {
+  cursor: text !important;
+}
+
+/* ── CONVERSAR: duas metades, uma para cada pessoa, e um botão ──────────────── */
+html[data-visual='sinal'] :is(.int, .int-faixa, .int-metade, .int-topo, .int-acoes) {
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] .int-faixa {
+  border: 0 !important;
+  padding-inline: var(--s-lado) !important;
+}
+html[data-visual='sinal'] .int-metade {
+  padding-inline: var(--s-lado) !important;
+  border-color: var(--s-linha) !important;
+}
+html[data-visual='sinal'] :is(.int-modo, .int-voz, .int-ib, .int-idioma-btn, .int-conferir-ler) {
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 1px var(--s-contorno) !important;
+  color: var(--ink) !important;
+  font: 500 15px/1.2 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[data-visual='sinal']
+  :is(.int-modo, .int-voz):is([aria-pressed='true'], [aria-checked='true'], [aria-expanded='true']) {
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+}
+html[data-visual='sinal'] :is(.int-idioma, .int-idioma-nome, .int-quem) {
+  font-family: var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[data-visual='sinal'] .int-quem {
+  font-weight: 500 !important;
+}
+html[data-visual='sinal'] :is(.int-traducao, .int-ao-vivo) {
+  font-family: var(--font-display, inherit) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.02em !important;
+}
+/* o botão de falar é o único redondo: é o que a mão procura sem olhar */
+html[data-visual='sinal'] .int-falar {
+  border: 0 !important;
+  background: var(--ink) !important;
+  background-image: none !important;
+  color: var(--canvas) !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+html[data-visual='sinal'] .int-falar:is(:hover, [aria-pressed='true'], [data-ouvindo]) {
+  background: var(--accent) !important;
+  color: var(--accent-contrast) !important;
+}
+html[data-visual='sinal'] .px-pronto .px-pronto-miolo {
+  width: 100%;
+  max-width: none;
+  justify-items: center;
+  text-align: center;
+}
+html[data-visual='sinal'] .px-vivo > .q-faixa {
+  margin-bottom: 0 !important;
+}
+
+/* ── JOGAR E BIBLIOTECA: a vitrine à esquerda (o que está em vista, em partículas) e a lista à direita ── */
+.s-desenho {
+  display: block;
+}
+.s-cena-da-vitrine {
+  height: clamp(150px, 34vh, 340px);
+}
+html[data-visual='sinal'] #grade-de-jogos:has(> .s-vitrine) {
+  display: grid;
+  grid-template-columns: minmax(250px, 31fr) minmax(0, 69fr);
+  gap: 8px clamp(28px, 4vw, 64px);
+  align-items: start;
+}
+html[data-visual='sinal'] #grade-de-jogos:has(> .s-vitrine) > .q-secao {
+  grid-column: 1 / -1;
+}
+html[data-visual='sinal'] .s-vitrine {
+  position: sticky;
+  top: 8px;
+}
+html[data-visual='sinal'] main .s-vitrine h2 {
+  margin: 10px 0 0;
+  font-size: clamp(28px, 2.9vw, 42px) !important;
+  line-height: 1.06;
+}
+.s-vitrine p {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.s-vitrine .s-vitrine-como {
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+.s-vitrine-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-top: 20px;
+}
+html[data-visual='sinal'] .s-vitrine-acoes .q-ctl.pri {
+  min-height: 50px;
+  padding: 0 34px;
+  font-size: 17px;
+}
+.s-vitrine .s-link {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: 500 15px/1.3 var(--font-body, inherit);
+  color: var(--ink-muted);
+}
+.s-vitrine .s-link:hover {
+  color: var(--ink);
+}
+html[data-visual='sinal'] #grade-de-jogos .q-grade.g4 {
+  grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)) !important;
+  gap: 12px !important;
+}
+html[data-visual='sinal'] #grade-de-jogos .q-tile {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 0;
+  padding: 10px 16px 14px !important;
+}
+html[data-visual='sinal'] #grade-de-jogos .q-tile .s-desenho {
+  width: 100%;
+  height: 112px;
+  margin-bottom: 6px;
+}
+html[data-visual='sinal'] #grade-de-jogos .q-tile[data-em-vista] {
+  box-shadow: inset 0 0 0 1.5px var(--accent) !important;
+}
+html[data-visual='sinal'] #grade-de-jogos .q-tile b {
+  font: 600 17px/1.2 var(--font-display, inherit) !important;
+  letter-spacing: -0.015em !important;
+}
+html[data-visual='sinal'] #grade-de-jogos .q-tile .q-d {
+  font-size: 14px;
+  line-height: 1.35;
+}
+/* como se joga e a conta da rodada estão na vitrine; no cartão fica só o que diferencia */
+html[data-visual='sinal']
+  :is(#grade-de-jogos .qj-ponto, #grade-de-jogos > .q-grade .q-tag, #grade-de-jogos .qj-conta, .qj-legenda) {
+  display: none !important;
+}
+
+html[data-visual='sinal'] .q-bib > .q-cab h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-visual='sinal'] .q-bib-corpo {
+  grid-template-columns: minmax(270px, 34fr) minmax(0, 66fr);
+  gap: 20px clamp(28px, 4vw, 64px);
+}
+html[data-visual='sinal'] .q-bib-det {
+  order: -1;
+  align-self: start;
+  grid-template-rows: none;
+  padding: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] .q-bib-topo > .q-ic {
+  display: none;
+}
+html[data-visual='sinal'] main .q-bib-det h2 {
+  font-size: clamp(26px, 2.7vw, 38px) !important;
+  line-height: 1.08;
+}
+html[data-visual='sinal'] .q-bib-fatos {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+}
+html[data-visual='sinal'] .q-bib-fatos > div {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+html[data-visual='sinal'] .q-bib-fatos dt {
+  font: 400 14px/1.3 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] .q-bib-fatos dd {
+  margin: 2px 0 0;
+  font: 500 18px/1.3 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] .q-bib .q-linha .s-desenho {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+html[data-visual='sinal'] .q-bib .q-linha[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--accent) !important;
+}
+@media (max-width: 900px) {
+  html[data-visual='sinal'] #grade-de-jogos:has(> .s-vitrine),
+  html[data-visual='sinal'] .q-bib-corpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-visual='sinal'] .s-vitrine,
+  html[data-visual='sinal'] .q-bib-det {
+    position: static !important;
+  }
+  .s-cena-da-vitrine {
+    height: 24vh;
+  }
+  html[data-visual='sinal'] #grade-de-jogos .q-grade.g4 {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
+/* o número da aba acompanha a cor dela (na escolhida ele sumia, tinta sobre tinta) e a fileira não esfuma as pontas */
+html[data-visual='sinal'] :is(.q-abas, .abas, .seg) .n {
+  background: none !important;
+  color: inherit !important;
+  opacity: 0.72;
+  font: inherit !important;
+}
+html[data-visual='sinal'] :is(.q-abas, .abas, .seg) {
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+html[data-visual='sinal'] main .q-cartao.q-bib-det {
+  background: none !important;
+}
+html[data-visual='sinal'] .q-bib .q-bib-fatos > div {
+  display: block !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+html[data-visual='sinal'] :is(.q-tag, .q-fim, .q-bib-tags, .q-selo) {
+  font-family: var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[data-visual='sinal'] main .q-tag {
+  padding-inline: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--accent-ink);
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+@media (max-width: 900px) {
+  html[data-visual='sinal'] .q-bib .s-cena-da-vitrine {
+    height: 17vh;
+  }
+  html[data-visual='sinal'] .q-bib-acoes {
+    display: flex !important;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  html[data-visual='sinal'] .q-bib-acoes > * {
+    flex: 0 0 auto;
+  }
+}
+
+/* ── PROGRESSO: os números soltos, sem caixa ────────────────────────────────── */
+html[data-visual='sinal'] main .qe-kpis {
+  gap: 10px 44px;
+}
+html[data-visual='sinal'] main .q-num {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .q-num b {
+  font: 500 clamp(28px, 3vw, 42px) / 1.15 var(--font-display, inherit) !important;
+  letter-spacing: -0.03em;
+}
+html[data-visual='sinal'] .q-bib .s-cena-da-vitrine {
+  height: clamp(130px, 25vh, 260px);
+}
+@media (max-width: 900px) {
+  html[data-visual='sinal'] .q-bib .s-cena-da-vitrine {
+    height: 17vh;
+  }
+  /* as fileiras sangravam para fora da margem para esfumar as pontas: aqui elas começam na margem */
+  html[data-visual='sinal'] main :is(.q-abas, .abas, .qe-kpis) {
+    margin-inline: 0 !important;
+    padding-inline: 3px !important;
+  }
 }

@@ -18,13 +18,17 @@ import {
 } from 'lucide-react';
 import { Fragment, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 
+import { FLAG_VISUAL_SINAL } from '../../../../core/planos';
 import { noCelular } from '../../../../lib/dispositivo/telaNovaDoQuest';
+import { useFlag } from '../../../../lib/flags';
 import { idiomaDaInterface, numero, t, tp } from '../../../../lib/i18n';
 import { type ComoRedesenhar, redesenharBib } from '../../../../lib/polimento/biblioteca';
 import type { Recording } from '../../../../types';
 import AncoraNoCelular from '../../../anuncios/AncoraNoCelular';
 import EspacoDeAnuncio from '../../../anuncios/EspacoDeAnuncio';
 import { CabecalhoComFicha } from '../../../conteudo/FichaDeConteudo';
+import CenaSinal from '../../../sinal/CenaSinal';
+import DesenhoSinal from '../../../sinal/DesenhoSinal';
 
 /**
  * A BIBLIOTECA NO QUEST — a maquete aprovada pelo dono em 01/10/2026 (tela 9), refeita em 02/10/2026
@@ -178,6 +182,7 @@ export default function BibliotecaDoQuest({
 
   /* `redesenharBib()` roda depois de o React pintar o que o toque pediu (`telas.js:436-454`). */
   const palco = useRef<HTMLDivElement>(null);
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   const movimento = useRef<{ como: ComoRedesenhar; dir: number } | null>(null);
   const redesenhar = (como: ComoRedesenhar, dir = 1) => {
     movimento.current = { como, dir };
@@ -234,7 +239,7 @@ export default function BibliotecaDoQuest({
   );
 
   /* LIVROS (26/10/2026): a porta do catálogo de livros mora aqui, ao lado do que a pessoa já tem. */
-  const botaoDosLivros = aoLivros && (
+  const botaoDosLivros = aoLivros && !sinal && (
     <button type="button" className="q-chip" onClick={aoLivros} data-testid="livros-na-biblioteca">
       <BookOpen aria-hidden /> {t('Livros')}
     </button>
@@ -435,9 +440,13 @@ export default function BibliotecaDoQuest({
                   }}
                   onDoubleClick={duploCliqueAbre ? () => aoAbrir(g) : undefined}
                 >
-                  <span className="q-ic" aria-hidden>
-                    <Icone />
-                  </span>
+                  {sinal ? (
+                    <DesenhoSinal nome={g.type} />
+                  ) : (
+                    <span className="q-ic" aria-hidden>
+                      <Icone />
+                    </span>
+                  )}
                   <span>
                     <b>{g.title}</b>
                     <small>
@@ -584,6 +593,8 @@ export default function BibliotecaDoQuest({
           className={`q-cartao q-bib-det${motivoSemJogo ? ' q-bib-det-motivo' : ''}`}
           aria-label={t('Gravação selecionada')}
         >
+          {/* No desenho do Sinal (flag `visual_sinal`) a gravação escolhida aparece em partículas, no alto do painel. */}
+          {sinal && <CenaSinal className="s-cena-da-vitrine" cena={{ tipo: 'desenho', nome: selecionada.type }} />}
           <div className="q-bib-topo">
             <span className="q-ic" aria-hidden>
               <IconeDaSelecionada />

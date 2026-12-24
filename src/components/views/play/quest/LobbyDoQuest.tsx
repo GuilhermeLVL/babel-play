@@ -24,9 +24,11 @@ import {
 } from 'lucide-react';
 import React, { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { FLAG_VISUAL_SINAL } from '../../../../core/planos';
 import { perfilDoDispositivo } from '../../../../lib/dispositivo/perfil';
 import { type RecursosDoAparelho, recursosDoAparelho } from '../../../../lib/dispositivo/recursos';
 import { noHeadset } from '../../../../lib/dispositivo/telaNovaDoQuest';
+import { useFlag } from '../../../../lib/flags';
 import { numero, t, tp } from '../../../../lib/i18n';
 import { telasEnxutas } from '../../../../lib/polimento/base';
 import { celular } from '../../../../lib/polimento/captura';
@@ -37,6 +39,8 @@ import { CabecalhoComFicha } from '../../../conteudo/FichaDeConteudo';
 import { FAMILIAS, tomDoJogo } from '../../../minigames/ArteDosJogos';
 import MiniDoJogo from '../../../minigames/polimento/MiniDoJogo';
 import AbasDePraticar from '../../../shell/AbasDePraticar';
+import CenaSinal from '../../../sinal/CenaSinal';
+import DesenhoSinal from '../../../sinal/DesenhoSinal';
 import { toast } from '../../../Toast';
 import { descricaoDoJogo, type JogoUI, tituloDoJogo } from '../jogos';
 import { type JogoParaOQuest, type TileDoQuest, tilesDoQuest, type VozParaOQuest } from './jogosNoQuest';
@@ -285,6 +289,9 @@ export default function LobbyDoQuest<J extends JogoDoLobby>({
   };
   const [painel, setPainel] = useState<null | 'filtros' | 'opcoes' | 'ordem'>(null);
   const palco = useRef<HTMLDivElement>(null);
+  /* No desenho do Sinal (flag `visual_sinal`) o jogo em vista aparece grande, em partículas, ao lado da grade. */
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  const [emVista, setEmVista] = useState<string | null>(null);
 
   /* "Buscar e organizar": trocar de seção com o painel aberto volta ao topo e anima o miolo
      (`por(d, i, true)` de `enxuto.js:323-330`). Abrir não: a entrada do painel já pega as linhas. */
@@ -321,6 +328,8 @@ export default function LobbyDoQuest<J extends JogoDoLobby>({
   /* `fontes.js:248-250`: poucos presos, cada um com a sua saída; muitos (conteúdo pequeno), uma saída só. */
   const muitosPresos = semMaterial.length > 4;
 
+  const naVitrine = sinal ? (abrem.find((x) => x.jogo.chave === emVista) ?? abrem[0]) : undefined;
+
   const cartao = ({ jogo, grupo, tag, apagado, nota }: TileDoQuest<J>) => {
     const titulo = tituloDoJogo(jogo, ageProfile);
     const fixado = favoritos.includes(jogo.id);
@@ -349,7 +358,7 @@ export default function LobbyDoQuest<J extends JogoDoLobby>({
                 : aoVerOQueServe?.(jogo, motivo)
             }
           >
-            <MiniDoJogo jogo={jogo.id} cor={tomDoJogo(jogo.id)} />
+            {sinal ? <DesenhoSinal nome={jogo.id} /> : <MiniDoJogo jogo={jogo.id} cor={tomDoJogo(jogo.id)} />}
             <span className="qj-jogo-topo">
               <i className="qj-ponto" style={{ background: tomDoJogo(jogo.id) }} aria-hidden />
               <span className="q-tag off fx-tag-falta">
@@ -390,9 +399,12 @@ export default function LobbyDoQuest<J extends JogoDoLobby>({
           data-grupo={grupo}
           disabled={apagado}
           onClick={() => aoJogar(jogo)}
+          onPointerEnter={sinal ? () => setEmVista(jogo.chave) : undefined}
+          onFocus={sinal ? () => setEmVista(jogo.chave) : undefined}
+          data-em-vista={sinal && naVitrine?.jogo.chave === jogo.chave ? '' : undefined}
         >
           {/* A MINIATURA do protótipo (`minis.js:37-50`): a cena do jogo no alto do cartão, na cor do grupo. */}
-          <MiniDoJogo jogo={jogo.id} cor={tomDoJogo(jogo.id)} />
+          {sinal ? <DesenhoSinal nome={jogo.id} /> : <MiniDoJogo jogo={jogo.id} cor={tomDoJogo(jogo.id)} />}
           <span className="qj-jogo-topo">
             <i className="qj-ponto" style={{ background: tomDoJogo(jogo.id) }} aria-hidden />
             <span className={`q-tag${apagado || grupo === 'teclado' ? ' off' : ''}`}>{tag}</span>
@@ -874,6 +886,29 @@ export default function LobbyDoQuest<J extends JogoDoLobby>({
         role={aoTrocarCategoria ? 'tabpanel' : undefined}
         aria-labelledby={aoTrocarCategoria ? `aba-${categoria}` : undefined}
       >
+        {naVitrine && (
+          <aside className="s-vitrine" aria-label={t('Jogo em vista')}>
+            <CenaSinal className="s-cena-da-vitrine" cena={{ tipo: 'desenho', nome: naVitrine.jogo.id }} />
+            <h2>{tituloDoJogo(naVitrine.jogo, ageProfile)}</h2>
+            <p className="s-vitrine-como">{naVitrine.tag}</p>
+            <p>{naVitrine.nota ?? descricaoDoJogo(naVitrine.jogo, ageProfile, naTrilha)}</p>
+            <div className="s-vitrine-acoes">
+              <button
+                type="button"
+                className="q-ctl pri"
+                disabled={naVitrine.apagado}
+                onClick={() => aoJogar(naVitrine.jogo)}
+              >
+                {t('Jogar')}
+              </button>
+              {aoComoSeJoga && (
+                <button type="button" className="s-link" onClick={() => aoComoSeJoga(naVitrine.jogo)}>
+                  {t('Como se joga')}
+                </button>
+              )}
+            </div>
+          </aside>
+        )}
         {abrem.length > 0 ? (
           <div className="q-grade g4">
             {abrem.map((tile, i) => (

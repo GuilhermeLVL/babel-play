@@ -1,6 +1,7 @@
 import { criarMotor, type TemaDoMotor } from '../historia/motor/motor';
 import { assinarCenas, type CenaDoSinal, cenaPedida, type Pedido } from './cenas';
 import type { CoresDoSinal } from './coresDoTema';
+import { desenho } from './desenhos';
 import { acrescentarFormas, type Estado } from './palco/formas';
 
 const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
@@ -52,7 +53,8 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
   window.addEventListener('pointerdown', aoTocar, true);
 
   let pedido: Pedido | null = null;
-  let lugar = { x: 0.5, y: 0.3 };
+  /** O lugar com que a cena atual foi montada; `null` = ainda sem tamanho (a tela está chegando). */
+  let lugar: { x: number; y: number; w: number; h: number } | null = null;
   let semCenaDesde = 0;
   let medida = '';
   let quadrosParado = 0;
@@ -69,7 +71,7 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
     };
   };
 
-  const montar = (cena: CenaDoSinal, m: { y: number; w: number; h: number }): Estado => {
+  const montar = async (cena: CenaDoSinal, m: { y: number; w: number; h: number }): Promise<Estado | null> => {
     const y = S.VH * (0.5 - m.y);
     /* O objeto cabe numa caixa de 0,52 da altura da janela com tamanho 1; a folga deixa espaço para girar. */
     const s = Math.min(m.h / 0.56, (m.w * S.VW) / S.VH / 0.62);
@@ -87,7 +89,12 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
       case 'som':
         return S.line({ y, amp: 1.05, th: 0.05, hot: 0.06, x0: -m.w / 2, x1: m.w / 2 });
       case 'objeto':
-        return S.objeto(cena.nome, { y, s });
+        /* balança de um lado para o outro em vez de dar a volta: de perfil, um controle ou um livro não se reconhece */
+        return { ...S.objeto(cena.nome, { y, s }), lim: 0.62, vai: 1, auto: 0.45 };
+      case 'desenho': {
+        const e = S.volume(await desenho(cena.nome), { y, s, id: cena.nome });
+        return e && { ...e, lim: 0.42, vai: 1, auto: 0.5 };
+      }
       case 'texto':
         return S.text(cena.texto, { y, w: m.w * 0.94, h: m.h * 0.82, hot: cena.destaque ? 1 : 0 });
       case 'medida':
@@ -105,18 +112,25 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
       S.dim(0);
       return;
     }
-    const m = medir(pedido.lugar);
-    if (!m.w || !m.h) return;
     semCenaDesde = 0;
     S.dorme = false;
-    lugar = { x: m.x, y: m.y };
+    const m = medir(pedido.lugar);
+    lugar = null;
+    if (!m.w || !m.h) return;
+    lugar = m;
     const viva = pedido.cena.tipo === 'onda' || pedido.cena.tipo === 'som';
     S.firme = !viva;
     S.viva = pedido.cena.tipo === 'som';
     S.level = 0.35;
     S.dim(1);
     S.off(viva && pedido.cena.tipo === 'onda' ? 0 : (m.x - 0.5) * S.VW, 0);
-    S.go(montar(pedido.cena, m), o.parado ? 1 : ms);
+    const eu = pedido;
+    void montar(eu.cena, m)
+      .then((e) => {
+        /* Entre pedir e montar a pessoa pode ter mudado de tela: vale a última. */
+        if (e && eu === pedido) S.go(e, o.parado ? 1 : ms);
+      })
+      .catch(() => S.dim(0)); /* a folha não abriu: a tela segue sem o desenho */
   };
   const parar = assinarCenas(() => {
     const nova = cenaPedida();
@@ -129,6 +143,11 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
       return;
     }
     const m = medir(pedido.lugar);
+    /* O lugar ganhou tamanho (ou mudou bem) depois de a cena ser pedida: monta de novo, na medida certa. */
+    if (!lugar || Math.abs(m.h - lugar.h) > 0.04 || Math.abs(m.w - lugar.w) > 0.06) {
+      if (m.w && m.h) mostrar(lugar ? 700 : 1300);
+      return;
+    }
     /* Rolou para fora: some e descansa. O observador abaixo acorda. */
     const fora = m.y + m.h / 2 < 0 || m.y - m.h / 2 > 1;
     if (fora) {

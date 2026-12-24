@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
 import { movimentoReduzido } from '../../lib/movimento/reduzido';
-import { marcarPalco } from '../../lib/sinal/cenas';
 import { aoMudarOTema, coresDoTema } from '../../lib/sinal/coresDoTema';
 import { criarPalcoDoApp } from '../../lib/sinal/palcoDoApp';
 
@@ -23,14 +22,12 @@ export default function PalcoSinal() {
           return;
         }
         palco = p;
-        marcarPalco(!!p);
         if (p) largar = aoMudarOTema(() => p.pintar());
       })
-      .catch(() => marcarPalco(false));
+      .catch(() => undefined); /* sem o motor, as telas seguem com o texto */
     return () => {
       vivo = false;
       largar();
-      marcarPalco(false);
       palco?.encerrar();
       c.remove();
     };

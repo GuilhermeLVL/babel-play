@@ -7,7 +7,6 @@ import { createPortal } from 'react-dom';
 import { partirNaPalavra } from '../../../../core/historia/jogo';
 import type { EpisodioDaHistoria, PacoteDaHistoria, TrechoDaHistoria } from '../../../../core/historia/tipos';
 import { empilharCamada } from '../../../../lib/camadasDeEscape';
-import { aoMudarOTema, coresDoTema } from '../../../../lib/sinal/coresDoTema';
 import { criarNarrador, type Narrador } from '../../../../lib/historia/narrador';
 import { carregarHistoria } from '../../../../lib/historia/pacotes';
 import type { Palco } from '../../../../lib/historia/palco';
@@ -23,6 +22,7 @@ import { criarTocador, type EstadoDoTocador, type Tocador } from '../../../../li
 import { t } from '../../../../lib/i18n';
 import { useLangConfig } from '../../../../lib/langConfig';
 import { movimentoReduzido } from '../../../../lib/movimento/reduzido';
+import { aoMudarOTema, coresDoTema } from '../../../../lib/sinal/coresDoTema';
 import FimDoEpisodio from './FimDoEpisodio';
 import InteracaoDoTrecho, { moverAlvos } from './InteracaoDoTrecho';
 import JogoDoEpisodio from './JogoDoEpisodio';

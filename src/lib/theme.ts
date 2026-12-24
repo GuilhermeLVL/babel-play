@@ -10,6 +10,7 @@
  *
  * Escrita sempre pelos dois: `persistTheme()`.
  */
+import { FLAG_VISUAL_SINAL } from '../core/planos';
 import { patchUiSettings } from '../data/api';
 import {
   applyCustomColors,
@@ -20,6 +21,7 @@ import {
   readCustomColors,
   type ThemeType,
 } from './appearance';
+import { flagLigada } from './flagsCache';
 import { carregarFontesDaFonte, carregarFontesDoTema } from './fontesDosTemas';
 import { applyParticulas, readParticulas } from './particulas';
 import { setSoundFonte, setSoundTheme } from './soundFx';
@@ -107,11 +109,24 @@ export function coerceTheme(value: unknown): ThemeType {
   return LEGACY_THEME_ALIASES[value] ?? DEFAULT_THEME;
 }
 
+/** O tema de quem nunca escolheu um: com a flag `visual_sinal` ligada, o Sinal (decisão do dono, 24/12/2026). */
+export const temaDeFabrica = (): ThemeType => (flagLigada(FLAG_VISUAL_SINAL) ? 'sinal' : DEFAULT_THEME);
+
+/** A pessoa já escolheu um tema neste aparelho? */
+export function temaEscolhido(): boolean {
+  try {
+    return localStorage.getItem(THEME_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function readTheme(): ThemeType {
   try {
-    return coerceTheme(localStorage.getItem(THEME_KEY));
+    const salvo = localStorage.getItem(THEME_KEY);
+    return salvo === null ? temaDeFabrica() : coerceTheme(salvo);
   } catch {
-    return DEFAULT_THEME;
+    return temaDeFabrica();
   }
 }
 

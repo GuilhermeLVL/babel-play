@@ -94,6 +94,7 @@ import { navegarPara } from './lib/rotas';
 import { sessaoAberta } from './lib/sessaoAberta';
 import { play } from './lib/soundFx';
 import { authRequired } from './lib/supabase';
+import { applyTheme, temaEscolhido } from './lib/theme';
 import { Recording, ViewType } from './types';
 
 export default function App() {
@@ -370,10 +371,15 @@ export default function App() {
   useEffect(() => {
     if (!sinal) return;
     document.documentElement.dataset.visual = 'sinal';
+    /* Na primeira visita a flag chega depois do primeiro desenho: quem nunca escolheu tema passa ao Sinal aqui. */
+    if (!temaEscolhido()) {
+      applyTheme('sinal');
+      setThemeState('sinal');
+    }
     return () => {
       delete document.documentElement.dataset.visual;
     };
-  }, [sinal]);
+  }, [sinal, setThemeState]);
   const viewDoMenu: ViewType = activeView === 'analysis' ? 'library' : activeView === 'leitor' ? 'livros' : activeView;
   /* Sem conta, o convite fica NO LUGAR da tela que exige conta: uma regra só decide os dois lados. */
   const conviteNaTela = conviteNoLugarDaTela(activeView, anonimo);

@@ -18,7 +18,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 
 import type { ResumoDosCartoes } from '../../core/learning/resumoDosCartoes';
 import { baralhosDoAnkiDesativados, contagensDasAbasDePraticar } from '../../core/palavras/contagensDasAbas';
-import { FLAG_ESTUDO_PALAVRAS_V2, FLAG_ESTUDO_REVISAO_V2 } from '../../core/planos';
+import { FLAG_ESTUDO_PALAVRAS_V2, FLAG_ESTUDO_REVISAO_V2, FLAG_VISUAL_SINAL } from '../../core/planos';
 import { planejarSaidaDaPilha } from '../../core/selecao';
 import { type AppMetrics, fetchDeck, lerResumoDosCartoes, updateCard } from '../../data/api';
 import { ativarNotasDoBaralho, type BaralhoAnkiResumo, listarBaralhosAnki } from '../../data/apiAnki';
@@ -59,6 +59,7 @@ import { AjustesDaMemoria, FolhaDoResto, MenuDaFonte, MenuDeCartoes } from './ca
 import Hoje, { type PedidoDeEstudo } from './cartoes/Hoje';
 import Memoria from './cartoes/Memoria';
 import TrazerELevar, { ARQUIVOS_DO_ANKI, ColarUmaLista, FluxoDoAnki } from './cartoes/TrazerELevar';
+import CenaDosCartoes from './sinal/CenaDosCartoes';
 
 /* O que só desce quando a pessoa pede: a rodada de revisão, a lista de palavras, a tela de gerenciar
    baralhos do Anki e o diálogo de exportar. Abrir "Hoje" não baixa nenhum. */
@@ -210,6 +211,7 @@ export default function Cartoes({
   const [menuDaFonte, setMenuDaFonte] = useState<FonteDeConteudo | null>(null);
   const [doAnki, setDoAnki] = useState<BaralhoAnkiResumo[] | null>(null);
   const estudoV2 = useFlag(FLAG_ESTUDO_PALAVRAS_V2);
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   /* Baralhos do Anki desativados (flag `estudo_palavras_v2`): o catálogo só lista baralho com cartão na revisão, então o
      desativado some de lá; o "…" lembra que ele continua guardado e leva ao gerenciar. Só lê com o menu aberto. */
   const [desativadosDoAnki, setDesativadosDoAnki] = useState(0);
@@ -477,6 +479,8 @@ export default function Cartoes({
   const carregando = !semConta && leitura.fase === 'carregando';
   const comErro = !semConta && leitura.fase === 'erro';
   const dentro = aba === 'memoria';
+  /* No desenho do Sinal (flag `visual_sinal`) a palavra do dia abre a tela, em partículas. */
+  const comCena = sinal && aba === 'hoje' && !carregando && !comErro;
 
   const espera = (
     <>
@@ -731,6 +735,9 @@ export default function Cartoes({
         aria-labelledby={dentro ? undefined : `ct-aba-${aba}`}
         aria-label={dentro ? t('Memória') : undefined}
       >
+        {comCena && (
+          <CenaDosCartoes hoje={dia.estado === 'feito' ? 0 : daFonte.total} total={semConta ? 0 : daFonte.total} />
+        )}
         {painel}
       </div>
 

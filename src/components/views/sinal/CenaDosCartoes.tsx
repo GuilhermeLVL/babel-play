@@ -1,0 +1,34 @@
+import React, { useEffect, useState } from 'react';
+
+import { fetchDeck } from '../../../data/api';
+import CenaSinal from '../../sinal/CenaSinal';
+
+/** Palavra comprida demais vira um borrão de pontos: acima disto, a cena mostra outra. */
+const CABE = 12;
+
+/**
+ * A PALAVRA QUE ESTÁ PARA SAIR DA MEMÓRIA, em partículas, no alto de Cartões (protótipo "Frasy Sinal"). Enquanto o caderno
+ * não chega, o número do dia; em dia, o troféu. É enfeite do que o título logo abaixo já diz.
+ */
+export default function CenaDosCartoes({ hoje, total }: { hoje: number; total: number }) {
+  const [palavra, setPalavra] = useState<string | null>(null);
+  useEffect(() => {
+    if (!hoje) return;
+    let vivo = true;
+    void fetchDeck()
+      .then((cartoes) => {
+        if (!vivo) return;
+        const daVez = cartoes
+          .filter((c) => c.word.length <= CABE)
+          .sort((a, b) => (a.dueAtMs ?? 9e15) - (b.dueAtMs ?? 9e15))[0];
+        setPalavra(daVez?.word ?? null);
+      })
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [hoje]);
+  if (!total) return <CenaSinal className="s-cena-dos-cartoes" cena={{ tipo: 'objeto', nome: 'fone' }} />;
+  if (!hoje) return <CenaSinal className="s-cena-dos-cartoes" cena={{ tipo: 'objeto', nome: 'trofeu' }} />;
+  return <CenaSinal className="s-cena-dos-cartoes" cena={{ tipo: 'texto', texto: palavra ?? String(hoje) }} />;
+}

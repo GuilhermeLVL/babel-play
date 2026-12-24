@@ -219,6 +219,7 @@ import { sentir } from '../../lib/polimento/sentidos';
 import { politicaDaLegendaAtual } from '../../lib/politicaDaLegenda';
 import { coreOnly } from '../../lib/profile';
 import { perfilProtegido } from '../../lib/protecaoDoMenor';
+import type { CenaDoSinal } from '../../lib/sinal/cenas';
 import { play } from '../../lib/soundFx';
 // Identificação automática de voz (diarização leve): embedding WeSpeaker por enunciado
 // (worker WASM, 6,7MB) + agrupamento online → "Pessoa 1/2/3" com cor própria.
@@ -234,6 +235,7 @@ import AvisoDeNuvemSemConsentimento from '../AvisoDeNuvemSemConsentimento';
 // A conversa em balões (lados opostos, agrupamento por pessoa, estado vazio que ensina).
 // Um componente só serve a tela embutida E o Modo Foco — antes eram dois blocos que divergiam.
 import ChatTranscript from '../ChatTranscript';
+import CenaSinal from '../sinal/CenaSinal';
 import AvisoDaExtensao from './captura/AvisoDaExtensao';
 import { useAvatarDaLegenda } from './captura/legendas/AvatarDaLegenda';
 
@@ -313,7 +315,9 @@ import { CampoLinha, Interruptor, Segmentos } from './vocab/Dialogo';
 /* A oferta da nuvem grátis para aparelho fraco (A10): só existe no aparelho que precisa dela. */
 /* A FOLHA DA CENA (flag `cartao_com_cena`): só chega quando a pessoa pede "Guardar a cena". */
 /* A onda do Sinal (flag `visual_sinal`): só desce com a flag ligada. */
-const OndaSinal = lazyComRecarga(() => import('../sinal/OndaSinal'));
+/* O que as partículas mostram no Ao vivo do Sinal: o microfone esperando e, gravando, o som que entra. */
+const CENA_DO_MICROFONE: CenaDoSinal = { tipo: 'objeto', nome: 'microfone' };
+const CENA_DO_SOM: CenaDoSinal = { tipo: 'som' };
 const FolhaDaCena = lazyComRecarga(() => import('./captura/FolhaDaCena'));
 const OfertaDaNuvemDeAlivio = lazyComRecarga(() => import('./captura/OfertaDaNuvemDeAlivio'));
 /* O MODO INTÉRPRETE (E3 da Fase E): a tela, o controle e a fila de voz chegam só quando alguém entra nele. */
@@ -3605,9 +3609,11 @@ export default function LiveCapture({
         noQuest={noQuest}
         onda={
           comOndaDoSinal && !noQuest ? (
-            <React.Suspense fallback={<div className="sinal-onda sinal-na-captura" />}>
-              <OndaSinal className="sinal-na-captura" nivel={lerNivelDaOnda} />
-            </React.Suspense>
+            isRecording ? (
+              <CenaSinal className="s-cena-gravando" cena={CENA_DO_SOM} nivel={lerNivelDaOnda} />
+            ) : (
+              <CenaSinal className="s-cena-pronta" cena={CENA_DO_MICROFONE} />
+            )
           ) : undefined
         }
         preparo={mioloDoPreparo(estadoDoPreparo)}

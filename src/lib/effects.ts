@@ -258,7 +258,7 @@ export const PARTICLE_PRESETS: Record<ThemeType, ParticlePreset> = {
     glow: false,
     colorToken: '--accent',
   },
-  // Sinal: poeira de tinta, quase parada (a cena de verdade é a onda, `lib/sinal/onda.ts`).
+  // Sinal: poeira de tinta, quase parada (a cena de verdade é o palco, `lib/sinal/palcoDoApp.ts`).
   sinal: {
     ambientCount: 16,
     size: [0.8, 1.8],

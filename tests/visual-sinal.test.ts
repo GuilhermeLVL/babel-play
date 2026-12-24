@@ -29,6 +29,44 @@ describe('o tema Sinal', () => {
   })
 })
 
+describe('o tema de quem nunca escolheu', () => {
+  it('é o Sinal com a flag, e a escolha da pessoa vence', async () => {
+    const guardado = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => guardado.get(k) ?? null,
+      setItem: (k: string, v: string) => void guardado.set(k, v),
+    })
+    vi.resetModules()
+    vi.doMock('../src/lib/flagsCache', async (original) => ({
+      ...(await original<typeof import('../src/lib/flagsCache')>()),
+      flagLigada: () => ligada.valor,
+    }))
+    const { readTheme } = await import('../src/lib/theme')
+    ligada.valor = false
+    expect(readTheme()).toBe('babel')
+    ligada.valor = true
+    expect(readTheme()).toBe('sinal')
+    guardado.set('app_theme', 'mochi')
+    expect(readTheme()).toBe('mochi')
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('as cenas pedidas pelas telas', () => {
+  it('vale a última; ao sair, volta a anterior; sem nenhuma, o palco descansa', async () => {
+    const { cenaPedida, largarCena, pedirCena } = await import('../src/lib/sinal/cenas')
+    const lugar = {} as HTMLElement
+    const [a, b] = [Symbol('a'), Symbol('b')]
+    pedirCena(a, { cena: { tipo: 'onda' }, lugar })
+    pedirCena(b, { cena: { tipo: 'som' }, lugar })
+    expect(cenaPedida()?.cena.tipo).toBe('som')
+    largarCena(b)
+    expect(cenaPedida()?.cena.tipo).toBe('onda')
+    largarCena(a)
+    expect(cenaPedida()).toBeNull()
+  })
+})
+
 describe('a flag', () => {
   it.each([
     ['migrations-pg', '0080_flag_visual_sinal', "false, '{}'", /ON CONFLICT \(chave\) DO NOTHING/],

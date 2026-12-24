@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import type { NomeDoDesenho } from './desenhos';
 
 /**
  * O QUE AS PARTÍCULAS MOSTRAM AGORA (openspec `visual-sinal`). Cada tela declara a sua cena e o lugar dela (`CenaSinal`);
@@ -30,6 +30,7 @@ export type CenaDoSinal =
   | { tipo: 'onda' }
   | { tipo: 'som' }
   | { tipo: 'objeto'; nome: ObjetoDoSinal }
+  | { tipo: 'desenho'; nome: NomeDoDesenho }
   | { tipo: 'texto'; texto: string; destaque?: boolean }
   | { tipo: 'medida'; fracao: number; texto: string }
   | { tipo: 'forma'; nome: 'anel' | 'helice' | 'galaxia' | 'cristal' | 'esfera' | 'nuvem' };
@@ -62,16 +63,3 @@ export function assinarCenas(f: () => void): () => void {
   ouvintes.add(f);
   return () => ouvintes.delete(f);
 }
-
-/** As partículas estão de pé neste aparelho? Sem WebGL 2 a tela mostra só o texto (a cena nunca é a única informação). */
-let palcoDePe = false;
-export function marcarPalco(dePe: boolean): void {
-  palcoDePe = dePe;
-  for (const f of ouvintes) f();
-}
-export const usePalcoDePe = (): boolean =>
-  useSyncExternalStore(
-    assinarCenas,
-    () => palcoDePe,
-    () => false,
-  );

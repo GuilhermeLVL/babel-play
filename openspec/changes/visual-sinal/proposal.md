@@ -9,13 +9,14 @@ dá para ver que o som está entrando antes de a primeira legenda sair.
 ## What Changes
 
 - Tema `sinal`, de graça, na coleção de temas (claro e escuro), com som e partículas próprios.
-- `OndaSinal` no Início e na captura, atrás da flag `visual_sinal`. Na captura ela lê o volume real que as fontes já medem.
-- WebGL puro (`src/lib/sinal/onda.ts`), sem three.js. Para com a aba escondida ou fora da tela e cai para 20 quadros por segundo em repouso.
-
-Fora daqui: trocar o tema padrão, e o redesenho de Conversar, Cartões, Jogar e Biblioteca.
+- Com a flag `visual_sinal`, o DESENHO DO PROTÓTIPO vira o do app (decisão do dono, 24/12/2026): menu com seis nomes, Início próprio, vitrine em
+  Jogar e na Biblioteca, a palavra do dia em Cartões, o microfone no Ao vivo, e o mesmo acabamento em todas as outras telas.
+- Um palco de partículas só, atrás do app (`src/lib/sinal/palcoDoApp.ts`), com o motor das histórias (three.js, pedaço à parte).
+- Quem nunca escolheu tema vê o Sinal enquanto a flag estiver ligada; quem escolheu fica com o seu.
+- Nenhuma função do app sai: a lista e o lugar de cada uma estão em `docs/planejamento/2026-12-24-inventario-do-app-no-sinal.md`.
 
 ## Impact
 
-- Só desenho. A captura, a transcrição e a tradução não mudam nem esperam pela onda.
-- No Quest a onda da captura não aparece. Com menos movimento pedido, ela fica parada.
+- Só desenho. A captura, a transcrição e a tradução não mudam nem esperam pelas partículas.
+- No Quest as partículas da captura não aparecem. Com menos movimento pedido, a cena assenta e o palco para.
 - Reverter: desligar a flag. Quem já equipou o tema continua com ele.

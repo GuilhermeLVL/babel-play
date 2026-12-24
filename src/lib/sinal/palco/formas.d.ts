@@ -1,7 +1,7 @@
 import type { Caixa, Cena, Motor, TemaDoMotor } from '../../historia/motor/motor';
 
 /** Um estado das partículas que o motor sabe alcançar. */
-export type Estado = Cena & { py?: number };
+export type Estado = Cena & { py?: number; lim?: number; vai?: number; auto?: number };
 type Lugar = Partial<Caixa> & { s?: number; r?: number };
 
 /** O motor das histórias com as formas do app. As medidas são as do mundo das partículas (`VW` × `VH`). */

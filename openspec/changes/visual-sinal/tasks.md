@@ -1,6 +1,13 @@
 - [x] 1.1 Flag `visual_sinal` (PG 0080, SQLite 0109), painel do admin e `docs/flags.md`
 - [x] 1.2 Tema `sinal` claro e escuro, no contraste mínimo de 4,5:1
-- [x] 1.3 A onda: motor, componente, menos movimento, contexto perdido
-- [x] 1.4 Início e captura (volume real)
-- [ ] 2.1 Medir a captura com e sem a onda num celular médio (`scripts/perf/`)
-- [ ] 2.2 O dono decide se o Sinal vira o tema padrão
+- [x] 2.1 Inventário das telas e das funções (`docs/planejamento/2026-12-24-inventario-do-app-no-sinal.md`)
+- [x] 2.2 O palco único, as formas e os desenhos
+- [x] 2.3 Menu com nomes, menu da conta com o que saiu do trilho, Início
+- [x] 2.4 Ao vivo esperando, Cartões em Hoje, Jogar e Biblioteca no arranjo do protótipo
+- [x] 2.5 Acabamento em todas as outras telas
+- [ ] 3.1 Rodada de Cartões e Palavras
+- [ ] 3.2 Ao vivo legendando e Conversar
+- [ ] 3.3 Progresso em partículas
+- [ ] 3.4 Gravação aberta, Livros e leitor
+- [ ] 3.5 Entrada, Planos, Personalizar e Ajustes no arranjo novo
+- [ ] 4.1 Medir num celular médio de verdade antes de ligar para alguém

@@ -218,9 +218,9 @@ export default tseslint.config(
     },
   },
   {
-    // O motor de partículas das histórias animadas (`src/lib/historia/motor/`, LEIA-ME.md): JS de navegador com os
+    // O motor de partículas das histórias animadas e as formas do app (`src/lib/historia/motor/`, LEIA-ME.md; `src/lib/sinal/palco/`): JS de navegador com os
     // tipos em `.d.ts` ao lado. Globais declarados à mão, como na extensão; o resto do lint vale igual.
-    files: ['src/lib/historia/motor/*.js'],
+    files: ['src/lib/historia/motor/*.js', 'src/lib/sinal/palco/*.js'],
     languageOptions: {
       sourceType: 'module',
       globals: {

@@ -1,7 +1,9 @@
 import '../../styles/navegacaoSimples.css';
+import '../../styles/sinalApp.css';
 
 import {
   Activity,
+  AudioLines,
   Bell,
   BellOff,
   ChevronLeft,
@@ -11,18 +13,20 @@ import {
   Lock,
   LogIn,
   LogOut,
+  MessageCircle,
   Mic,
   Moon,
+  PenLine,
   Search,
   Settings,
   UserRound,
   Volume2,
   X,
 } from 'lucide-react';
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { FLAG_LEITURA_ATIVA } from '../../core/planos';
+import { FLAG_DIARIO, FLAG_LEITURA_ATIVA } from '../../core/planos';
 import { tetoAnonimoDa } from '../../core/tetoAnonimo';
 import { ehAdmin } from '../../lib/admin';
 import * as auth from '../../lib/auth';
@@ -42,7 +46,7 @@ import type { ViewType } from '../../types';
 import { exigeConta } from '../conta/exigeConta';
 import { useListaDeNotificacoes } from './CentralDeNotificacoes';
 import { useEncaixeDaNavegacao } from './encaixeDaNavegacao';
-import { type DestinoAoVivo, guardarUltimaAoVivo } from './EscolhaAoVivo';
+import { type DestinoAoVivo, guardarUltimaAoVivo, lerUltimaAoVivo } from './EscolhaAoVivo';
 import {
   type AgeProfileType,
   ITEM_ADMIN,
@@ -76,6 +80,17 @@ const teclaDosAjustes = (): string =>
 
 const AO_VIVO: ViewType[] = ['capture', 'interprete'];
 
+/** AS SEIS TELAS DO SINAL, na ordem do protótipo. O que não tem nome aqui mora no menu da conta ou dentro de uma delas. */
+const NOMES: { id: ViewType; dentro: ViewType[] }[] = [
+  { id: 'hub', dentro: ['hub'] },
+  { id: 'capture', dentro: AO_VIVO },
+  { id: 'cartoes', dentro: ['cartoes'] },
+  { id: 'play', dentro: ['play'] },
+  { id: 'library', dentro: ['library', 'livros', 'leitor', 'analysis', 'leituraAtiva'] },
+  { id: 'estatisticas', dentro: ['estatisticas'] },
+];
+const DialogoDaVoz = lazy(() => import('../voz/DialogoDaVoz'));
+
 const item = (id: ViewType): NavItemDef | undefined => NAV_ITEMS.find((i) => i.id === id);
 
 /** O nome da tela no cabeçalho fino, com o rótulo do perfil quando o destino é do menu. */
@@ -107,6 +122,12 @@ interface Props {
   toggleSound: () => void;
   performanceMode?: boolean;
   togglePerformanceMode?: () => void;
+  /** O desenho do Sinal (flag `visual_sinal`): os nomes das telas no alto (no celular, embaixo) em vez de "‹ Início". */
+  comNomes?: boolean;
+  /** Abre o assistente (no Sinal ele mora no alto, com nome, e não num botão flutuante). */
+  aoPerguntar?: () => void;
+  /** Quantos cartões vencem agora: o número ao lado de Cartões. */
+  cartoesHoje?: number | null;
 }
 
 type Aberto = 'avisos' | 'conta' | null;
@@ -249,8 +270,12 @@ export default function CabecalhoSimples({
   toggleSound,
   performanceMode = false,
   togglePerformanceMode,
+  comNomes = false,
+  aoPerguntar,
+  cartoesHoje = null,
 }: Props) {
   const [aberto, setAberto] = useState<Aberto>(null);
+  const [vozAberta, setVozAberta] = useState(false);
   const botaoAvisos = useRef<HTMLButtonElement>(null);
   const botaoConta = useRef<HTMLButtonElement>(null);
   const estreita = useJanelaEstreita();
@@ -263,6 +288,7 @@ export default function CabecalhoSimples({
   useEffect(() => aoMudarIdentidade(() => setAnonimo(estaAnonimo())), []);
   const convidado = useFlag('modo_convidado') && anonimo;
   const leituraAtiva = useFlag(FLAG_LEITURA_ATIVA);
+  const diario = useFlag(FLAG_DIARIO);
   const semServidor = edicaoEstatica();
   const nome = perfil?.displayName?.trim() || null;
   const email = perfil?.email?.trim() || null;
@@ -552,6 +578,43 @@ export default function CabecalhoSimples({
         ) : undefined,
       )}
       {linhaDeDestino('profile', UserRound, t('Seu perfil'))}
+      {comNomes && doMenu('loja')}
+      {comNomes && !semServidor && doMenu('planos')}
+      {comNomes && diario && linhaDeDestino('diario', PenLine, t('Diário'))}
+      {comNomes && (
+        <button
+          type="button"
+          className="q-vivo-opcao"
+          onClick={() => {
+            fechar();
+            setVozAberta(true);
+          }}
+        >
+          <span className="q-ic">
+            <AudioLines aria-hidden />
+          </span>
+          <span className="q-vivo-texto">
+            <b>{t('Voz de leitura')}</b>
+          </span>
+        </button>
+      )}
+      {comNomes && aoPerguntar && (
+        <button
+          type="button"
+          className="q-vivo-opcao"
+          onClick={() => {
+            fechar();
+            aoPerguntar();
+          }}
+        >
+          <span className="q-ic">
+            <MessageCircle aria-hidden />
+          </span>
+          <span className="q-vivo-texto">
+            <b>{t('Perguntar ao assistente')}</b>
+          </span>
+        </button>
+      )}
       {linhaDeDestino('ajuda', LifeBuoy, t('Ajuda e suporte'))}
       {doMenu('sobre')}
       {headset && linhaDeDestino('diagnostico', Activity, t('Diagnóstico do aparelho'))}
@@ -614,6 +677,107 @@ export default function CabecalhoSimples({
         )}
         {painelDeAvisos}
         {painelDaConta}
+      </>
+    );
+  }
+
+  if (comNomes) {
+    const naBiblioteca = activeView === 'library' || activeView === 'livros';
+    return (
+      <>
+        <header className="s-cab" data-shell="cabecalho-do-sinal" data-testid="cabecalho-do-sinal">
+          <button type="button" className="s-logo" onClick={() => ir('hub')} aria-label={t('Frasy, ir para o Início')}>
+            Frasy
+          </button>
+          <nav className="s-nav" aria-label={t('Navegação principal')}>
+            {NOMES.map(({ id, dentro }) => {
+              const i = id === 'capture' ? ITEM_AO_VIVO : item(id)!;
+              const destino = id === 'capture' ? lerUltimaAoVivo() : id;
+              const n = id === 'cartoes' && cartoesHoje ? cartoesHoje : 0;
+              const nomeDoItem = navLabel(i, ageProfile, true);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-current={dentro.includes(activeView) ? 'page' : undefined}
+                  aria-label={
+                    n ? nomeDoItem + ', ' + tp(n, '{n} cartão para hoje', '{n} cartões para hoje') : undefined
+                  }
+                  onClick={() => ir(destino)}
+                  onPointerDown={() => void pedirTela(destino)}
+                  onFocus={() => void pedirTela(destino, true)}
+                  data-px-rota={id}
+                >
+                  {nomeDoItem}
+                  {n > 0 && <i aria-hidden="true">{n > 99 ? '99+' : n}</i>}
+                </button>
+              );
+            })}
+          </nav>
+          <div className="s-lado">
+            {aoBuscar && (
+              <button
+                type="button"
+                onClick={aoBuscar}
+                aria-keyshortcuts="Control+K Meta+K"
+                aria-label={t('Buscar')}
+                title={t('Buscar gravação, palavra ou tela (Ctrl+K)')}
+                data-testid="busca-no-cabecalho"
+              >
+                <Search aria-hidden />
+                <span>{t('Buscar')}</span>
+              </button>
+            )}
+            {aoPerguntar && (
+              <button type="button" className="s-so-largo" onClick={aoPerguntar} data-testid="perguntar">
+                {t('Perguntar')}
+              </button>
+            )}
+            <button
+              ref={botaoAvisos}
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={aberto === 'avisos'}
+              aria-label={novos > 0 ? t('Avisos') + ', ' + tp(novos, '{n} não lida', '{n} não lidas') : t('Avisos')}
+              onClick={() => alternar('avisos')}
+              data-testid="sino"
+            >
+              <Bell aria-hidden />
+              <span>{t('Avisos')}</span>
+              {novos > 0 && <i aria-hidden="true">{novos > 99 ? '99+' : novos}</i>}
+            </button>
+            {avatar}
+          </div>
+        </header>
+        {(noAoVivo || naBiblioteca) && (
+          <div className="s-barra">
+            {noAoVivo ? (
+              seletorDoAoVivo
+            ) : (
+              <div className="q-abas q-seg" role="group" aria-label={navLabel(item('library')!, ageProfile)}>
+                {(['library', 'livros'] as const).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="q-aba"
+                    aria-pressed={activeView === id}
+                    onClick={() => ir(id)}
+                    onPointerDown={() => void pedirTela(id)}
+                  >
+                    {id === 'library' ? t('Gravações') : t('Livros')}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {painelDeAvisos}
+        {painelDaConta}
+        {vozAberta && (
+          <Suspense fallback={null}>
+            <DialogoDaVoz aoFechar={() => setVozAberta(false)} />
+          </Suspense>
+        )}
       </>
     );
   }

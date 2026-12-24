@@ -839,7 +839,7 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
       S.tick(still ? 2 : t, dt);
     };
     if (still) {
-      relogio = setInterval(() => f(performance.now()), 120);
+      relogio = setInterval(() => S.dorme || f(performance.now()), 120);
       return;
     }
     let pv = 0,
@@ -849,6 +849,7 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
     /* engasgou por ~2 s: baixa a resolução */ const r = (ms) => {
       if (!vivo) return;
       quadro = requestAnimationFrame(r);
+      if (S.dorme) return;
       const d = ms - pv;
       pv = ms;
       if (d < 250) {

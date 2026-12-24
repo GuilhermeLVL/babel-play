@@ -1743,6 +1743,12 @@ svg.lucide { flex-shrink: 0; }
   .ns-cab-reserva { min-height: 56px; }
 }
 
+/* O DESENHO DO SINAL (flag `visual_sinal`): o cabeçalho do protótipo não tem caixa nem linha; a reserva tem a altura dele. */
+html[data-visual='sinal'] .ns-cab-reserva { min-height: 68px; background: none; border: 0; }
+@media (max-width: 760px) {
+  html[data-visual='sinal'] .ns-cab-reserva { min-height: 54px; }
+}
+
 .q-missoes-reserva { min-height: 209px; }
 @media (max-width: 720px) {
   .missoes-reserva, .q-missoes-reserva { min-height: 304px; }

@@ -1656,3 +1656,133 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
   padding: 0 !important;
   background: none !important;
 }
+
+/* ── PROGRESSO ──────────────────────────────────────────────────────────────── */
+.st-grafico-e-pe {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.st-grafico-e-pe > .s-grafico {
+  flex: 1;
+  min-height: 0;
+  margin: 58px 18px 54px 52px;
+}
+.st-grafico-e-pe .s-area {
+  height: 100%;
+}
+.st-pe {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 14px 32px;
+  align-items: end;
+}
+.st-pe h1 {
+  font-size: clamp(27px, 3.1vw, 44px);
+  max-width: 21ch;
+}
+.st .st-pe .st-nm {
+  margin: 14px 0 0;
+}
+.st-pe .st-chs {
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.st .st-pe .st-chs button {
+  min-height: 42px;
+  padding: 0 13px;
+  font-size: 14.5px;
+}
+.st-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.st .st-pe .st-sm {
+  margin-top: 10px;
+  font-size: 14.5px;
+}
+.st-feito li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.st-feito span {
+  color: var(--dim);
+}
+.st-mapa {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 10px 4% 26px;
+}
+.st-cena-do-mapa {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.st .st-mapa button {
+  position: absolute;
+  translate: -50% 26px;
+  min-height: 32px;
+  min-width: 44px;
+  padding: 0 8px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.st .st-mapa button[data-firme] {
+  color: var(--hot-t);
+}
+/* a palavra inteira é o alvo: a bolinha acima dela também */
+.st-mapa button::before {
+  content: '';
+  position: absolute;
+  inset: -48px 0 0;
+}
+.st-outro > p {
+  max-width: 64ch;
+}
+.st-outro .st-grafico {
+  max-width: 1000px;
+  margin: 26px 0;
+}
+.st-outro table {
+  margin: 22px 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.st-outro :is(th, td) {
+  padding: 9px 40px 9px 0;
+  text-align: left;
+  font-weight: 400;
+  border-bottom: 1px solid var(--line);
+}
+.st-outro th {
+  color: var(--dim);
+  font-size: 15px;
+}
+@media (max-width: 959px) {
+  .st-grafico-e-pe > .s-grafico {
+    margin: 40px 10px 44px 40px;
+  }
+  .st-pe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st .st-pe .st-nm {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .st .st-pe .st-sm {
+    display: none;
+  }
+  .st .st-pe .st-b {
+    padding: 0 14px;
+  }
+}

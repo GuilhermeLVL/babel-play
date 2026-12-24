@@ -103,6 +103,8 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
         const e = S.text(cena.texto, { y, w: m.w * 0.94, h: m.h * 0.82, hot: cena.destaque ? 1 : 0 });
         return cena.borrao ? S.borra(e, cena.borrao * 0.16) : e;
       }
+      case 'mapa':
+        return S.mapa(cena.pontos, { y, h: S.VH * m.h, w: m.w });
       case 'colunas':
         return S.colunas(cena.valores, {
           y: y - (S.VH * m.h) / 2,
@@ -146,7 +148,7 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
     S.viva = comSom;
     S.level = 0.35;
     /* Gráfico fica parado e de frente: as marcas e os números em volta dele são da página. */
-    const grafico = pedido.cena.tipo === 'colunas' || pedido.cena.tipo === 'memoria';
+    const grafico = pedido.cena.tipo === 'colunas' || pedido.cena.tipo === 'mapa' || pedido.cena.tipo === 'memoria';
     S.par = grafico ? 0 : 1;
     S.agita = !grafico;
     const arrasta = pedido.cena.tipo === 'memoria' && antes?.cena.tipo === 'memoria' && antes.lugar === pedido.lugar;

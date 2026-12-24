@@ -24,6 +24,7 @@ export interface MotorDoApp extends Omit<Motor, 'go'> {
   volume(imagem: CanvasImageSource & { width: number; height: number }, o?: Lugar & { id?: string }): Estado | null;
   forma(nome: 'anel' | 'helice' | 'galaxia' | 'cristal' | 'esfera' | 'nuvem', o?: Lugar): Estado;
   dust(y?: number): Estado;
+  mapa(pontos: [x: number, y: number, firmeza: number][], o?: { y?: number; h?: number; w?: number }): Estado;
   colunas(valores: number[], o?: { y?: number; h?: number; w?: number; sel?: number; meta?: number }): Estado;
   memoria(
     curva: { linha: [number, number][]; com: number[]; sem: number[]; salto: number },

@@ -12,6 +12,7 @@ import { chanceDeLembrar } from '../../../core/learning/estadoDoCartao';
 import { numeroCom, t, tp } from '../../../lib/i18n';
 import type { VocabCard } from '../../../types';
 import CenaSinal from '../../sinal/CenaSinal';
+import { Filtros, Numeros } from '../sinal/pecas';
 
 const MARCAS = [0, 1, 3, 7, 14, 21, 30];
 /** Quantas palavras a pessoa pode escolher aqui: as que estão mais perto de sumir. */
@@ -65,14 +66,12 @@ export default function CurvaDaMemoria({ cartoes }: { cartoes: VocabCard[] }) {
 
   if (!palavra)
     return (
-      <div className="q-secao">
-        <header>
-          <div>
-            <h2>{t('Memória')}</h2>
-            <p>{t('Guarde uma palavra e a curva dela aparece aqui.')}</p>
-          </div>
-        </header>
-      </div>
+      <>
+        <CenaSinal className="st-cena-cheia" cena={{ tipo: 'objeto', nome: 'fone' }} />
+        <div className="st-pe">
+          <h1>{t('Guarde uma palavra e a curva dela aparece aqui.')}</h1>
+        </div>
+      </>
     );
 
   const ajustar = (i: number, dia: number) =>
@@ -100,7 +99,7 @@ export default function CurvaDaMemoria({ cartoes }: { cartoes: VocabCard[] }) {
   const primeira = Math.min(...revisoes, Infinity);
 
   return (
-    <div className="s-memoria" data-testid="curva-da-memoria">
+    <div className="st-grafico-e-pe" data-testid="curva-da-memoria">
       <div className="s-grafico">
         <span className="s-eixo-y" aria-hidden="true">
           <i style={{ top: 0 }}>100%</i>
@@ -177,56 +176,53 @@ export default function CurvaDaMemoria({ cartoes }: { cartoes: VocabCard[] }) {
           ))}
         </span>
       </div>
-      <div className="s-memoria-pe">
+      <div className="st-pe">
         <div>
-          <h2 aria-live="polite">
-            {t('Daqui a {n} dias,', { n: HORIZONTE_DIAS })} <b>{porcento(curva.noFim)}</b> {t('de chance de lembrar.')}
-          </h2>
-          <dl className="s-numeros">
-            <div>
-              <dd>{revisoes.length}</dd>
-              <dt>{t('revisões')}</dt>
-            </div>
-            <div>
-              <dd>{porcento(curva.semRevisar)}</dd>
-              <dt>{t('sem revisar')}</dt>
-            </div>
-            <div>
-              <dd>{emDias(curva.diasAteMetade)}</dd>
-              <dt>{t('para cair à metade')}</dt>
-            </div>
-          </dl>
+          <h1 aria-live="polite">
+            {revisoes.length ? (
+              <>
+                {t('Daqui a {n} dias,', { n: HORIZONTE_DIAS })} <span className="st-my">{porcento(curva.noFim)}</span>{' '}
+                {t('de chance de lembrar.')}
+              </>
+            ) : (
+              t('Sem revisar, ela some em poucos dias.')
+            )}
+          </h1>
+          <Numeros
+            itens={[
+              [revisoes.length, tp(revisoes.length, 'revisão', 'revisões')],
+              [porcento(curva.semRevisar), t('sem revisar')],
+              [emDias(curva.diasAteMetade), t('para cair à metade')],
+            ]}
+          />
         </div>
         <div>
-          <div className="q-abas s-solta" role="group" aria-label={t('Palavra')}>
-            {palavras.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className="q-aba"
-                lang={c.srcLang || undefined}
-                aria-pressed={c.id === palavra.id}
-                onClick={() => {
-                  setQual(c.id);
-                  setMexidas(null);
-                }}
-              >
-                {c.word}
-              </button>
-            ))}
-          </div>
-          <div className="s-vitrine-acoes">
-            <button type="button" className="q-ctl pri" onClick={() => setMexidas(null)}>
+          <Filtros<string>
+            rotulo={t('Palavra')}
+            valor={palavra.id}
+            opcoes={palavras.map((c) => ({ id: c.id, rotulo: <span lang={c.srcLang || undefined}>{c.word}</span> }))}
+            aoTrocar={(id) => {
+              setQual(id);
+              setMexidas(null);
+            }}
+          />
+          <div className="st-acoes">
+            <button type="button" className="st-b" onClick={() => setMexidas(null)}>
               {t('Melhor ritmo')}
             </button>
-            <button type="button" className="q-ctl" disabled={revisoes.length >= REVISOES_NO_MAXIMO} onClick={maisUma}>
+            <button
+              type="button"
+              className="st-b o"
+              disabled={revisoes.length >= REVISOES_NO_MAXIMO}
+              onClick={maisUma}
+            >
               {t('Mais uma revisão')}
             </button>
-            <button type="button" className="q-ctl" disabled={!revisoes.length} onClick={() => setMexidas([])}>
+            <button type="button" className="st-b o" disabled={!revisoes.length} onClick={() => setMexidas([])}>
               {t('Limpar')}
             </button>
           </div>
-          <p className="s-nota">
+          <p className="st-sm">
             {t(
               'Arraste um ponto para mudar o dia; toque no gráfico para pôr outra revisão, ou duas vezes num ponto para tirar.',
             )}{' '}

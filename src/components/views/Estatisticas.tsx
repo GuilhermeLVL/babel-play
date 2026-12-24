@@ -1,6 +1,5 @@
 import {
   BookOpen,
-  Brain,
   CalendarCheck,
   CalendarClock,
   CalendarDays,
@@ -22,10 +21,10 @@ import { usePreferencias } from '../../lib/preferencias';
 import type { VocabCard } from '../../types';
 import AncoraNoCelular from '../anuncios/AncoraNoCelular';
 import EspacoDeAnuncio from '../anuncios/EspacoDeAnuncio';
-import CurvaDaMemoria from './estatisticas/CurvaDaMemoria';
 import MetaDeNivel from './estatisticas/MetaDeNivel';
-import MinutosEmParticulas from './estatisticas/MinutosEmParticulas';
 import EstatisticasDoQuest, { type PainelDoQuest } from './estatisticas/quest/EstatisticasDoQuest';
+import { TelaSinal } from './sinal/pecas';
+import ProgressoSinal from './sinal/ProgressoSinal';
 
 /**
  * ESTATÍSTICAS — a tela do protótipo aprovado (`T.estatisticas`), sobre dado REAL.
@@ -116,6 +115,21 @@ function montarDias(resultados: ExerciseResultRow[], cartoes: VocabCard[]): Dia[
     d.total = acumulado;
   });
   return dias;
+}
+
+/** O que foi feito num dia: cada jogo ou revisão e os minutos dele, do que tomou mais tempo ao que tomou menos. */
+function feitoNoDia(resultados: ExerciseResultRow[], dia: Date): [string, number][] {
+  const inicio = dia.getTime();
+  const ms = new Map<string, number>();
+  for (const r of resultados) {
+    if (r.createdAt < inicio || r.createdAt >= inicio + DIA) continue;
+    const nome = t(NOME_DO_JOGO[r.kind] ?? 'Revisão');
+    ms.set(nome, (ms.get(nome) ?? 0) + (typeof r.ms === 'number' ? r.ms : 0));
+  }
+  return [...ms]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([n, v]) => [n, Math.round(v / 60_000)]);
 }
 
 /* ── Gráficos em SVG (marcação e classes do protótipo) ── */
@@ -366,13 +380,12 @@ function BarrasHorizontais({ dados, unidade, max }: { dados: [string, number][];
 }
 
 export default function Estatisticas({ metrics, onChangeView }: EstatisticasProps) {
-  const [periodo, setPeriodo] = useState<7 | 30 | 90>(30);
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  const [periodo, setPeriodo] = useState<7 | 14 | 30 | 90>(sinal ? 14 : 30);
   const [resultados, setResultados] = useState<ExerciseResultRow[] | null>(null);
   const [cartoes, setCartoes] = useState<VocabCard[] | null>(null);
   const [menuExportar, setMenuExportar] = useState(false);
   const { metaMin } = usePreferencias();
-  const sinal = useFlag(FLAG_VISUAL_SINAL);
-  const titulo = sinal ? t('Progresso') : undefined;
   /* No Meta Quest com as telas novas, a mesma tela em outro arranjo (`EstatisticasDoQuest`): os dados,
      o período e as ações são os daqui. */
   // O menu fecha no clique fora e no Esc, como o `.menu-midia` do protótipo.
@@ -445,6 +458,12 @@ export default function Estatisticas({ metrics, onChangeView }: EstatisticasProp
 
   const imprimir = () => window.setTimeout(() => window.print(), 50);
 
+  if (!dias && sinal)
+    return (
+      <TelaSinal nome="progresso">
+        <div className="st-cena-cheia" role="status" aria-label={t('Carregando…')} />
+      </TelaSinal>
+    );
   if (!dias) {
     return (
       /* A CHAVE muda quando os dados chegam: o React monta um palco novo, e é isso que avisa a camada
@@ -453,7 +472,6 @@ export default function Estatisticas({ metrics, onChangeView }: EstatisticasProp
          espera aparecia antes dos dados. */
       <EstatisticasDoQuest
         key="espera"
-        titulo={titulo}
         carregando
         periodo={periodo}
         aoTrocarPeriodo={setPeriodo}
@@ -549,13 +567,7 @@ export default function Estatisticas({ metrics, onChangeView }: EstatisticasProp
       Icone: Clock,
       aba: t('Minutos'),
       titulo: periodo === 90 ? t('Minutos por semana') : t('Minutos por dia'),
-      desc: sinal
-        ? periodo === 90
-          ? t('A linha é a sua meta de {n} min por dia, vezes 7 na semana. A coluna em destaque é a de agora.', {
-              n: metaMin,
-            })
-          : t('A linha é a sua meta de {n} min por dia. A coluna em destaque é hoje.', { n: metaMin })
-        : periodo === 90
+      desc: periodo === 90
           ? t(
               'A linha tracejada é a sua meta de {n} min por dia, vezes 7 na semana. Barras mais escuras bateram a meta.',
               {
@@ -578,21 +590,7 @@ export default function Estatisticas({ metrics, onChangeView }: EstatisticasProp
       ),
       cab: [t('Data'), t('Minutos')],
       linhas: linhasDeMinutos,
-      particulas: sinal ? (
-        <MinutosEmParticulas dados={agrupado} meta={periodo === 90 ? metaMin * 7 : metaMin} />
-      ) : undefined,
     },
-    ...(sinal
-      ? [
-          {
-            id: 'memoria',
-            Icone: Brain,
-            aba: t('Memória'),
-            conteudo: <CurvaDaMemoria cartoes={cartoes ?? []} />,
-            soAVista: true,
-          },
-        ]
-      : []),
     {
       id: 'vocab',
       Icone: BookOpen,
@@ -669,10 +667,34 @@ export default function Estatisticas({ metrics, onChangeView }: EstatisticasProp
     },
     { id: 'meta', Icone: Target, aba: t('Meta'), conteudo: <MetaDeNivel metrics={metrics} /> },
   ];
+  const anuncio = (
+    /* OS ESPAÇOS DE ANÚNCIO (flag `anuncios`, desligada de fábrica; sem provedor não desenham nada): a linha patrocinada no
+       fim da tela e, só no celular, a faixa âncora acima da barra. */
+    <>
+      <EspacoDeAnuncio espaco="estat-faixa" formato="nativo" />
+      <AncoraNoCelular />
+    </>
+  );
+  if (sinal)
+    return (
+      <ProgressoSinal
+        dias={agrupado.map((a, i) => ({ ...a, feito: periodo === 90 ? [] : feitoNoDia(resultados ?? [], at[i].d) }))}
+        meta={periodo === 90 ? metaMin * 7 : metaMin}
+        sequencia={metrics?.streakDays ?? 0}
+        cartoes={cartoes ?? []}
+        outros={paineis.filter((p) => p.id !== 'minutos')}
+        periodo={periodo}
+        aoTrocarPeriodo={setPeriodo}
+        aoCapturar={() => onChangeView('capture')}
+        aoRevisar={() => onChangeView('study')}
+        aoExportarCsv={exportarCsv}
+        aoImprimir={imprimir}
+        anuncio={anuncio}
+      />
+    );
   return (
     <EstatisticasDoQuest
       key="pronto"
-      titulo={titulo}
       carregando={false}
       periodo={periodo}
       aoTrocarPeriodo={setPeriodo}
@@ -683,14 +705,7 @@ export default function Estatisticas({ metrics, onChangeView }: EstatisticasProp
       aoExportarCsv={exportarCsv}
       aoImprimir={imprimir}
       aoPraticar={() => onChangeView('play')}
-      /* OS ESPAÇOS DE ANÚNCIO (flag `anuncios`, desligada de fábrica; sem provedor não desenham nada): a linha
-         patrocinada no fim da tela e, só no celular, a faixa âncora acima da barra. */
-      anuncio={
-        <>
-          <EspacoDeAnuncio espaco="estat-faixa" formato="nativo" />
-          <AncoraNoCelular />
-        </>
-      }
+      anuncio={anuncio}
     />
   );
 }

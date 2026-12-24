@@ -39,6 +39,8 @@ export type CenaDoSinal =
   | { tipo: 'colunas'; valores: number[]; meta: number; sel: number }
   /** A curva da memória, já calculada (`core/learning/curvaDaMemoria.ts`): o lugar inteiro é o gráfico. */
   | { tipo: 'memoria'; linha: [number, number][]; com: number[]; sem: number[]; salto: number }
+  /** As palavras num mapa: lugar em fração do espaço (0 a 1) e firmeza (0 a 1) de cada uma. */
+  | { tipo: 'mapa'; pontos: [x: number, y: number, firmeza: number][] }
   | { tipo: 'medida'; fracao: number; texto: string }
   | { tipo: 'forma'; nome: 'anel' | 'helice' | 'galaxia' | 'cristal' | 'esfera' | 'nuvem' };
 

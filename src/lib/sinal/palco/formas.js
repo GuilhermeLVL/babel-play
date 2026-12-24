@@ -201,6 +201,46 @@ export function acrescentarFormas(S, THREE, Tema) {
     }
     return s;
   };
+  /* O MAPA DAS PALAVRAS: um punhado de pontos por palavra, maior e mais aceso quanto mais firme, ligado ao vizinho mais perto. */
+  S.mapa = (L, { y = 0, h = 2.4, w = 0.84 } = {}) => {
+    const s = mk(),
+      A = L.map(([x, q, f]) => ({ x: (x - 0.5) * S.VW * w, y: y + (0.5 - q) * h, f })).sort((a, b) => a.x - b.x),
+      t = A.reduce((q, a) => q + 0.35 + a.f, 0);
+    let i = 0;
+    A.forEach((a, k) => {
+      const n = k === A.length - 1 ? N - i : Math.round((N * (0.35 + a.f)) / t);
+      let nb = null,
+        m = 1e9;
+      A.forEach((b, j) => {
+        const d = (b.x - a.x) ** 2 + (b.y - a.y) ** 2;
+        if (j > k && d < m) {
+          m = d;
+          nb = b;
+        }
+      });
+      for (let j = 0; j < n && i < N; j++, i++) {
+        if (nb && j < n * 0.13) {
+          const u = R0();
+          set(s, i, a.x + (nb.x - a.x) * u + G() * 0.01, a.y + (nb.y - a.y) * u + G() * 0.01, G() * 0.02, 0, 0);
+        } else {
+          const r = (0.07 + 0.17 * a.f) * (phone ? 0.7 : 1),
+            q = Math.pow(R0(), 0.6) * r,
+            th = R0() * 6.283,
+            ph = Math.acos(2 * R0() - 1);
+          set(
+            s,
+            i,
+            a.x + q * Math.sin(ph) * Math.cos(th),
+            a.y + q * Math.sin(ph) * Math.sin(th),
+            q * Math.cos(ph),
+            0,
+            R0() < a.f * 1.15 - 0.12 ? 1 : 0,
+          );
+        }
+      }
+    });
+    return s;
+  };
   S.colunas = (v, { y = -0.6, h = 2.2, w = 0.84, sel = -1, meta = 15 } = {}) => {
     const s = mk(),
       n = (s.n = new Float32Array(N * 3)),

@@ -44,6 +44,9 @@ describe.each(pacotes)('o pacote $nome', ({ nome, pasta, pacote }) => {
   it('tem episódios curtos, cada um com jogo completo', () => {
     for (const e of pacote.episodios) {
       expect(minutosDoEpisodio(e)).toBeLessThanOrEqual(5)
+      /* Todo sorteio serve: palavras com o mesmo desenho nunca caem na mesma rodada. */
+      for (let i = 0; i < 200; i++)
+        for (const r of montarRodadas(e)) expect(new Set(r.opcoes.map((o) => o.d)).size).toBe(3)
       const rodadas = montarRodadas(e)
       expect(rodadas.map((r) => r.tipo)).toEqual(['desenho', 'frase', 'desenho', 'frase', 'desenho'])
       expect(new Set(rodadas.map((r) => r.certa.en)).size).toBe(5)

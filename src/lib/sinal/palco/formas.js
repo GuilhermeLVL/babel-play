@@ -5,40 +5,6 @@
  */
 import { criarObjetos } from './objetos';
 
-const Memo = {
-  D: 30,
-  x: (d) => Math.sqrt(d / 30),
-  d: (u) => 30 * u * u,
-  segs(h0, rev) {
-    let h = h0,
-      t = 0;
-    const o = [{ t: 0, h }];
-    for (const r of [...rev].sort((a, b) => a - b)) {
-      const R = 2 ** (-(r - t) / h);
-      h *= R < 0.25 ? 1.15 : 1.6 + 2.2 * (1 - R);
-      t = r;
-      o.push({ t, h, R });
-    }
-    return o;
-  },
-  R(o, d) {
-    let s = o[0];
-    for (const q of o) if (d >= q.t) s = q;
-    return 2 ** (-(d - s.t) / s.h);
-  },
-  ritmo(h0, alvo = 0.6) {
-    const r = [];
-    let h = h0,
-      t = 0;
-    while (r.length < 7) {
-      t += -Math.log2(alvo) * h;
-      if (t > 27) break;
-      r.push(+t.toFixed(2));
-      h *= 1.6 + 2.2 * (1 - alvo);
-    }
-    return r;
-  },
-};
 export function acrescentarFormas(S, THREE, Tema) {
   const N = S.N,
     phone = S.phone,
@@ -202,38 +168,15 @@ export function acrescentarFormas(S, THREE, Tema) {
     return s;
   };
   const Q3 = new Float32Array(N * 3).map(() => R0());
-  S.memoria = (sg, { x0 = -4, x1 = 4, y = -0.3, h = 2 } = {}) => {
+  /* a curva da memória: a linha com as revisões, o que elas seguram (preenchido) e a queda de quem não revisa.
+     As contas chegam prontas (`core/learning/curvaDaMemoria.ts`); aqui só se espalham as partículas. */
+  S.memoria = ({ linha, com, sem, salto }, { x0 = -4, x1 = 4, y = -0.3, h = 2 } = {}) => {
     const s = mk(),
-      M = 400,
-      a = new Float32Array(M + 1),
-      b = new Float32Array(M + 1),
-      n0 = [sg[0]],
+      M = com.length - 1,
       Wd = x1 - x0,
-      pt = [];
-    for (let i = 0; i <= M; i++) {
-      const d = Memo.d(i / M);
-      a[i] = Memo.R(sg, d);
-      b[i] = Memo.R(n0, d);
-    }
-    sg.forEach((q, k) => {
-      const u0 = Memo.x(q.t),
-        u1 = k < sg.length - 1 ? Memo.x(sg[k + 1].t) : 1,
-        n = Math.max(4, Math.ceil((u1 - u0) * 160));
-      for (let i = 0; i <= n; i++) {
-        const u = u0 + ((u1 - u0) * i) / n;
-        pt.push([
-          u,
-          i == n && k < sg.length - 1
-            ? 2 ** (-(sg[k + 1].t - q.t) / q.h)
-            : i == 0
-              ? 1
-              : 2 ** (-(Memo.d(u) - q.t) / q.h),
-        ]);
-      }
-    });
-    const L = [0];
-    for (let i = 1; i < pt.length; i++)
-      L.push(L[i - 1] + Math.hypot((pt[i][0] - pt[i - 1][0]) * Wd, (pt[i][1] - pt[i - 1][1]) * h));
+      L = [0];
+    for (let i = 1; i < linha.length; i++)
+      L.push(L[i - 1] + Math.hypot((linha[i][0] - linha[i - 1][0]) * Wd, (linha[i][1] - linha[i - 1][1]) * h));
     const T = L[L.length - 1];
     let j = 1;
     for (let i = 0; i < N; i++) {
@@ -246,22 +189,14 @@ export function acrescentarFormas(S, THREE, Tema) {
         const l = u * T;
         while (j < L.length - 1 && L[j] < l) j++;
         const f = (l - L[j - 1]) / (L[j] - L[j - 1] || 1),
-          X = pt[j - 1][0] + (pt[j][0] - pt[j - 1][0]) * f,
-          Y = pt[j - 1][1] + (pt[j][1] - pt[j - 1][1]) * f;
-        set(
-          s,
-          i,
-          x0 + X * Wd + w * 0.045,
-          y + Y * h + (q - 0.5) * 0.045,
-          0,
-          0,
-          sg[1] && X >= Memo.x(sg[1].t) - 1e-6 ? 1 : 0,
-        );
+          X = linha[j - 1][0] + (linha[j][0] - linha[j - 1][0]) * f,
+          Y = linha[j - 1][1] + (linha[j][1] - linha[j - 1][1]) * f;
+        set(s, i, x0 + X * Wd + w * 0.045, y + Y * h + (q - 0.5) * 0.045, 0, 0, X >= salto - 1e-6 ? 1 : 0);
       } else if (m < 0.72)
-        set(s, i, x0 + u * Wd, y + (b[k] + (a[k] - b[k]) * q) * h, -0.02, 0, a[k] - b[k] > 0.01 ? 0.8 : 0);
-      else if (m < 0.8) set(s, i, x0 + u * Wd, y + b[k] * q * h, -0.02, 0, 0);
-      else if (m < 0.93) set(s, i, x0 + u * Wd, y + b[k] * h + w * 0.022, 0, 0, 0);
-      else set(s, i, x0 + u * Wd, y + (m < 0.965 ? 0 : 0.5) * h - 0.0 + w * 0.008, 0, 0, 0);
+        set(s, i, x0 + u * Wd, y + (sem[k] + (com[k] - sem[k]) * q) * h, -0.02, 0, com[k] - sem[k] > 0.01 ? 0.8 : 0);
+      else if (m < 0.8) set(s, i, x0 + u * Wd, y + sem[k] * q * h, -0.02, 0, 0);
+      else if (m < 0.93) set(s, i, x0 + u * Wd, y + sem[k] * h + w * 0.022, 0, 0, 0);
+      else set(s, i, x0 + u * Wd, y + (m < 0.965 ? 0 : 0.5) * h + w * 0.008, 0, 0, 0);
     }
     return s;
   };
@@ -312,12 +247,6 @@ export function acrescentarFormas(S, THREE, Tema) {
       }
     });
     for (; i < N; i++) set(s, i, ((i - NM) / (N - NM) - 0.5) * S.VW * w, y + (meta / mx) * h, dz + 0.04, 0, 1);
-    s.gira = true;
-    s.lim = 0.55;
-    s.auto = 0;
-    s.py = y + h * 0.4;
-    s.ry = -0.3;
-    s.cv = { y, h, w, bw, Hh };
     return s;
   };
   S.dust = (y = -1.9) => {

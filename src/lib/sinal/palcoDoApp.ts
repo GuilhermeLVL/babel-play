@@ -101,6 +101,21 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
         const e = S.text(cena.texto, { y, w: m.w * 0.94, h: m.h * 0.82, hot: cena.destaque ? 1 : 0 });
         return cena.borrao ? S.borra(e, cena.borrao * 0.16) : e;
       }
+      case 'colunas':
+        return S.colunas(cena.valores, {
+          y: y - (S.VH * m.h) / 2,
+          h: S.VH * m.h,
+          w: m.w,
+          sel: cena.sel,
+          meta: cena.meta,
+        });
+      case 'memoria':
+        return S.memoria(cena, {
+          x0: (-S.VW * m.w) / 2,
+          x1: (S.VW * m.w) / 2,
+          y: y - (S.VH * m.h) / 2,
+          h: S.VH * m.h,
+        });
       case 'medida':
         return S.medida(Math.max(0, Math.min(1, cena.fracao)), cena.texto, { y, r: S.VH * Math.min(m.h * 0.42, 0.19) });
       case 'forma':
@@ -109,6 +124,7 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
   };
 
   const mostrar = (ms: number) => {
+    const antes = pedido;
     pedido = cenaPedida();
     quadrosParado = 0;
     if (!pedido) {
@@ -126,6 +142,11 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
     S.firme = !viva;
     S.viva = pedido.cena.tipo === 'som';
     S.level = 0.35;
+    /* Gráfico fica parado e de frente: as marcas e os números em volta dele são da página. */
+    const grafico = pedido.cena.tipo === 'colunas' || pedido.cena.tipo === 'memoria';
+    S.par = grafico ? 0 : 1;
+    S.agita = !grafico;
+    const arrasta = pedido.cena.tipo === 'memoria' && antes?.cena.tipo === 'memoria' && antes.lugar === pedido.lugar;
     S.dim(1);
     S.off(viva && pedido.cena.tipo === 'onda' ? 0 : (m.x - 0.5) * S.VW, 0);
     const eu = pedido;
@@ -133,6 +154,7 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
       .then((e) => {
         /* Entre pedir e montar a pessoa pode ter mudado de tela: vale a última. */
         if (!e || eu !== pedido) return;
+        if (arrasta) return S.troca(e);
         const rx = eu.cena.tipo === 'objeto' ? (INCLINA[eu.cena.nome] ?? 0.02) : 0.02;
         S.giro.rx = rx;
         S.go(e, o.parado ? 1 : ms, e.obj ? { rx } : undefined);

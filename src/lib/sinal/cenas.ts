@@ -33,6 +33,10 @@ export type CenaDoSinal =
   | { tipo: 'desenho'; nome: NomeDoDesenho }
   /** `borrao`: 0 = nítida, 1 = quase poeira. Em Cartões é o quanto a palavra já saiu da memória. */
   | { tipo: 'texto'; texto: string; destaque?: boolean; borrao?: number }
+  /** Uma coluna por valor; `sel` leva o destaque. O chão é a base do lugar e a mais alta (ou a meta) toca o topo. */
+  | { tipo: 'colunas'; valores: number[]; meta: number; sel: number }
+  /** A curva da memória, já calculada (`core/learning/curvaDaMemoria.ts`): o lugar inteiro é o gráfico. */
+  | { tipo: 'memoria'; linha: [number, number][]; com: number[]; sem: number[]; salto: number }
   | { tipo: 'medida'; fracao: number; texto: string }
   | { tipo: 'forma'; nome: 'anel' | 'helice' | 'galaxia' | 'cristal' | 'esfera' | 'nuvem' };
 

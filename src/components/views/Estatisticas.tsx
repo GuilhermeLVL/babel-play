@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Brain,
   CalendarCheck,
   CalendarClock,
   CalendarDays,
@@ -12,14 +13,18 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 
+import { FLAG_VISUAL_SINAL } from '../../core/planos';
 import type { AppMetrics } from '../../data/api';
 import { type ExerciseResultRow, fetchDeck, fetchExerciseResults } from '../../data/api';
+import { useFlag } from '../../lib/flags';
 import { t, tp } from '../../lib/i18n';
 import { usePreferencias } from '../../lib/preferencias';
 import type { VocabCard } from '../../types';
 import AncoraNoCelular from '../anuncios/AncoraNoCelular';
 import EspacoDeAnuncio from '../anuncios/EspacoDeAnuncio';
+import CurvaDaMemoria from './estatisticas/CurvaDaMemoria';
 import MetaDeNivel from './estatisticas/MetaDeNivel';
+import MinutosEmParticulas from './estatisticas/MinutosEmParticulas';
 import EstatisticasDoQuest, { type PainelDoQuest } from './estatisticas/quest/EstatisticasDoQuest';
 
 /**
@@ -366,6 +371,8 @@ export default function Estatisticas({ metrics, onChangeView }: EstatisticasProp
   const [cartoes, setCartoes] = useState<VocabCard[] | null>(null);
   const [menuExportar, setMenuExportar] = useState(false);
   const { metaMin } = usePreferencias();
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  const titulo = sinal ? t('Progresso') : undefined;
   /* No Meta Quest com as telas novas, a mesma tela em outro arranjo (`EstatisticasDoQuest`): os dados,
      o período e as ações são os daqui. */
   // O menu fecha no clique fora e no Esc, como o `.menu-midia` do protótipo.
@@ -446,6 +453,7 @@ export default function Estatisticas({ metrics, onChangeView }: EstatisticasProp
          espera aparecia antes dos dados. */
       <EstatisticasDoQuest
         key="espera"
+        titulo={titulo}
         carregando
         periodo={periodo}
         aoTrocarPeriodo={setPeriodo}
@@ -541,8 +549,13 @@ export default function Estatisticas({ metrics, onChangeView }: EstatisticasProp
       Icone: Clock,
       aba: t('Minutos'),
       titulo: periodo === 90 ? t('Minutos por semana') : t('Minutos por dia'),
-      desc:
-        periodo === 90
+      desc: sinal
+        ? periodo === 90
+          ? t('A linha é a sua meta de {n} min por dia, vezes 7 na semana. A coluna em destaque é a de agora.', {
+              n: metaMin,
+            })
+          : t('A linha é a sua meta de {n} min por dia. A coluna em destaque é hoje.', { n: metaMin })
+        : periodo === 90
           ? t(
               'A linha tracejada é a sua meta de {n} min por dia, vezes 7 na semana. Barras mais escuras bateram a meta.',
               {
@@ -565,7 +578,21 @@ export default function Estatisticas({ metrics, onChangeView }: EstatisticasProp
       ),
       cab: [t('Data'), t('Minutos')],
       linhas: linhasDeMinutos,
+      particulas: sinal ? (
+        <MinutosEmParticulas dados={agrupado} meta={periodo === 90 ? metaMin * 7 : metaMin} />
+      ) : undefined,
     },
+    ...(sinal
+      ? [
+          {
+            id: 'memoria',
+            Icone: Brain,
+            aba: t('Memória'),
+            conteudo: <CurvaDaMemoria cartoes={cartoes ?? []} />,
+            soAVista: true,
+          },
+        ]
+      : []),
     {
       id: 'vocab',
       Icone: BookOpen,
@@ -645,6 +672,7 @@ export default function Estatisticas({ metrics, onChangeView }: EstatisticasProp
   return (
     <EstatisticasDoQuest
       key="pronto"
+      titulo={titulo}
       carregando={false}
       periodo={periodo}
       aoTrocarPeriodo={setPeriodo}

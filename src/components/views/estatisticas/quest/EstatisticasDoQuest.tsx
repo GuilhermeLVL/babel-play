@@ -60,6 +60,10 @@ export interface PainelDoQuest {
   acao?: { rotulo: string; aoTocar: () => void };
   /** Painel que não é gráfico (a meta de nível): entra inteiro. */
   conteudo?: ReactNode;
+  /** O mesmo gráfico em partículas (desenho do Sinal). Só existe com a aba à vista: o palco mostra uma cena por vez. */
+  particulas?: ReactNode;
+  /** O `conteudo` só é montado com a aba à vista (ele tem cena). */
+  soAVista?: boolean;
 }
 
 /** O gráfico na largura REAL da caixa: 1 unidade do desenho = 1 px, e o rótulo tem o tamanho que o CSS diz. */
@@ -116,6 +120,7 @@ export default function EstatisticasDoQuest({
   aoImprimir,
   aoPraticar,
   anuncio,
+  titulo,
 }: {
   /** Os dados ainda não chegaram: a tela mostra a forma do que vem. */
   carregando: boolean;
@@ -135,6 +140,7 @@ export default function EstatisticasDoQuest({
    * tela, depois de todos os gráficos (`PLANTIO.estatisticas`, `anuncios.js:190-199`). Na espera, nada.
    */
   anuncio?: ReactNode;
+  titulo?: string;
 }) {
   const [aba, setAba] = useState<string | null>(null);
   const [comoTabela, setComoTabela] = useState<Record<string, boolean>>({});
@@ -148,7 +154,7 @@ export default function EstatisticasDoQuest({
       <header className="q-cab">
         <div>
           <p className="q-sobre">{intervalo ? `${t('Seu progresso')} · ${intervalo}` : t('Seu progresso')}</p>
-          <h1>{t('Estatísticas')}</h1>
+          <h1>{titulo ?? t('Estatísticas')}</h1>
         </div>
         <div className="q-abas q-seg" role="group" aria-label={t('Período')}>
           {PERIODOS.map((p) => (
@@ -231,7 +237,11 @@ export default function EstatisticasDoQuest({
               data-painel={p.id}
               hidden={p.id !== ativo.id}
             >
-              {p.conteudo ?? (
+              {p.conteudo ? (
+                !p.soAVista || p.id === ativo.id ? (
+                  p.conteudo
+                ) : null
+              ) : (
                 <>
                   <div className="q-secao">
                     <header>
@@ -277,7 +287,10 @@ export default function EstatisticasDoQuest({
                   ) : p.vazio ? (
                     <p className="q-texto qe-vazio">{p.vazio}</p>
                   ) : (
-                    <Medido key={p.id}>{(largura) => p.grafico?.(largura)}</Medido>
+                    <>
+                      {p.particulas && p.id === ativo.id && p.particulas}
+                      <Medido key={p.id}>{(largura) => p.grafico?.(largura)}</Medido>
+                    </>
                   )}
                   {p.nota && (
                     <div className="q-aviso" role="note">

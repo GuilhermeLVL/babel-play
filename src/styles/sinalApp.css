@@ -1248,3 +1248,189 @@ html[data-visual='sinal'] :is(.ct-quantas, .qv-quantas) {
     height: 15vh;
   }
 }
+
+/* ── GRÁFICOS EM PARTÍCULAS: o palco desenha o miolo; marcas, números e alças são da página ── */
+html[data-visual='sinal'] main .qe-painel {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+.s-grafico {
+  position: relative;
+  margin: 30px 18px 34px 52px;
+}
+.s-area {
+  position: relative;
+  height: clamp(190px, 36vh, 380px);
+}
+.s-cena-do-grafico {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.s-grafico i {
+  position: absolute;
+  font: 400 14px/1 var(--font-body, inherit);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.s-eixo-y {
+  position: absolute;
+  inset: 0 100% 0 auto;
+}
+.s-eixo-y i {
+  right: 10px;
+  transform: translateY(-50%);
+  white-space: normal;
+  text-align: right;
+}
+.s-eixo-x {
+  position: absolute;
+  inset: 100% 0 auto;
+}
+.s-eixo-x i {
+  top: 12px;
+  transform: translateX(-50%);
+}
+.s-colunas {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.s-colunas > span {
+  flex: 1;
+}
+.s-colunas > span:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.s-reserva {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.s-reserva polyline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.s-reserva .com {
+  stroke: var(--accent);
+}
+.s-reserva .sem {
+  opacity: 0.5;
+}
+@media screen {
+  html[data-palco] .s-reserva,
+  html[data-palco] .s-grafico + .qe-grafico {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  html:not([data-palco]) .s-grafico:has(+ .qe-grafico) {
+    display: none;
+  }
+}
+@media print {
+  .s-grafico:has(+ .qe-grafico) {
+    display: none;
+  }
+}
+/* a alça: um anel no alto da linha, com 44 px de alvo */
+html[data-visual='sinal'] main .s-alca {
+  position: absolute;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: grab;
+  touch-action: none;
+}
+html[data-visual='sinal'] main .s-alca::before {
+  content: '';
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  background: var(--canvas);
+}
+.s-alca:active {
+  cursor: grabbing;
+}
+.s-alca span {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 500 14px/1 var(--font-body, inherit);
+  white-space: nowrap;
+}
+.s-memoria-pe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px clamp(28px, 4vw, 64px);
+  align-items: end;
+  margin-top: 58px;
+}
+html[data-visual='sinal'] main .s-memoria-pe h2 {
+  font-size: clamp(28px, 3.4vw, 48px) !important;
+  line-height: 1.06;
+  max-width: 15ch;
+}
+html[data-visual='sinal'] main .s-memoria-pe h2 b {
+  font-weight: inherit;
+  color: var(--accent-ink);
+}
+.s-numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 40px;
+  margin: 18px 0 0;
+}
+.s-numeros div {
+  display: flex;
+  flex-direction: column;
+}
+.s-numeros dd {
+  margin: 0;
+  font: 500 clamp(22px, 2.2vw, 32px) / 1.2 var(--font-display, inherit);
+  letter-spacing: -0.03em;
+}
+.s-numeros dt {
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+.s-nota {
+  margin: 14px 0 0;
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] main .q-abas.s-solta {
+  flex-wrap: wrap;
+  width: auto;
+}
+@media (max-width: 900px) {
+  .s-memoria-pe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .s-grafico {
+    margin-inline: 42px 14px;
+  }
+  .s-eixo-x i[data-dia='3'],
+  .s-eixo-x i[data-dia='21'] {
+    display: none;
+  }
+}

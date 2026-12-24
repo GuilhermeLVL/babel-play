@@ -123,19 +123,16 @@ export default function CartaoDoLivro({
   livro,
   aoAbrir,
   tambemEm = [],
-  emVista,
 }: {
   livro: LivroDoCatalogo;
   aoAbrir: () => void;
   /** Os idiomas das OUTRAS edições visíveis desta obra (códigos); o próprio idioma do livro não entra. */
   tambemEm?: readonly string[];
-  /** No Sinal: este é o livro que a vitrine ao lado está mostrando. */
-  emVista?: boolean;
 }) {
   const nomes = tambemEm.map((i) => rotuloDoIdioma(i).toLowerCase());
   return (
     <li className="lv-item">
-      <button type="button" className="lv-cartao" onClick={aoAbrir} data-livro={livro.id} aria-pressed={emVista}>
+      <button type="button" className="lv-cartao" onClick={aoAbrir} data-livro={livro.id}>
         <CapaDoLivro livro={livro} />
         <span className="lv-cartao-texto">
           <b lang={livro.idioma}>{livro.titulo}</b>

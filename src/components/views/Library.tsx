@@ -32,10 +32,12 @@ import {
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { FLAG_VISUAL_SINAL } from '../../core/planos';
 import { createSession, deleteSession, fetchSessions, patchSessionMeta, updateSession } from '../../data/api';
 import { escolherConteudo, mudarIdiomaDoConteudo, useConteudo } from '../../lib/conteudo/loja';
 import { useContagensDeConteudo } from '../../lib/conteudo/useContagens';
 import { noHeadset } from '../../lib/dispositivo/telaNovaDoQuest';
+import { useFlag } from '../../lib/flags';
 import { idiomaDaInterface, numero } from '../../lib/i18n';
 import { t } from '../../lib/i18n';
 import {
@@ -58,6 +60,7 @@ import EditarSessao from './biblioteca/EditarSessao';
 import ExportarTranscricao from './biblioteca/ExportarTranscricao';
 import PreTraduzirLegenda from './biblioteca/PreTraduzirLegenda';
 import BibliotecaDoQuest from './biblioteca/quest/BibliotecaDoQuest';
+import GravacoesSinal from './sinal/GravacoesSinal';
 
 type FaixaDeTamanho = 'all' | 'short' | 'medium' | 'long';
 type Situacao = 'todos' | 'pronto' | 'processando';
@@ -134,6 +137,8 @@ interface LibraryProps {
 export default function Library({ onChangeView, recordings, onRecordingsChange, ageProfile = 'pro' }: LibraryProps) {
   // A lista é paginada (`BibliotecaDoQuest`). A tela completa só abre para o formulário de "Importar".
   const [telaCompleta, setTelaCompleta] = useState(false);
+  /* O desenho do Sinal (flag `visual_sinal`) tem tela própria, com os mesmos dados e as mesmas ações. */
+  const Gravacoes = useFlag(FLAG_VISUAL_SINAL) ? GravacoesSinal : BibliotecaDoQuest;
   const [showImport, setShowImport] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState<'all' | 'video' | 'audio' | 'document'>('all');
@@ -421,7 +426,7 @@ export default function Library({ onChangeView, recordings, onRecordingsChange, 
   if (!telaCompleta) {
     return (
       <>
-        <BibliotecaDoQuest
+        <Gravacoes
           gravacoes={sortedRecordings.filter(noIdioma)}
           /* A sobrancelha e as contagens das abas são da biblioteca inteira (do idioma), não do que a busca achou. */
           total={items.filter(noIdioma)}

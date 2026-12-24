@@ -6,7 +6,9 @@ import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { livrosVisiveis } from '../../core/livros/catalogo';
 import { edicoesEmOutrosIdiomas } from '../../core/livros/obras';
 import { type Catalogo, NIVEIS_DO_LIVRO, type NivelDoLivro } from '../../core/livros/tipos';
+import { FLAG_VISUAL_SINAL } from '../../core/planos';
 import { lerAjustesDoAssistente } from '../../lib/assistente/ajustesDoAssistente';
+import { useFlag } from '../../lib/flags';
 import { t } from '../../lib/i18n';
 import { useLangConfig } from '../../lib/langConfig';
 import { baseLang } from '../../lib/languages';
@@ -17,11 +19,15 @@ import { prepararDoCatalogo, prepararMeuLivro } from '../../lib/livros/doCatalog
 import { filtrarMeusLivrosVisiveis, marcarAberto, useMeusLivros } from '../../lib/livros/meusLivros';
 import { leitorMenor, tetoDoLeitor } from '../../lib/livros/quemLe';
 import type { AgeProfileType } from '../../lib/profile';
+import { navegarPara } from '../../lib/rotas';
 import DetalheDoLivro from './livros/DetalheDoLivro';
 import EstanteEBackup from './livros/EstanteEBackup';
 import MeusLivros from './livros/MeusLivros';
 import TrazerOSeu from './livros/TrazerOSeu';
 import Vitrine from './livros/Vitrine';
+import { BarraDaBiblioteca } from './sinal/GravacoesSinal';
+import LivrosSinal from './sinal/LivrosSinal';
+import { TelaSinal, VoltarSinal } from './sinal/pecas';
 
 type Aba = 'catalogo' | 'meus' | 'trazer';
 
@@ -70,6 +76,7 @@ export default function Livros({
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aba, setAba] = useState<Aba>('catalogo');
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   const meus = useMeusLivros();
   const { studying } = useLangConfig();
 
@@ -204,6 +211,71 @@ export default function Livros({
     { id: 'trazer', rotulo: t('Trazer o seu'), icone: <Upload aria-hidden /> },
   ];
 
+  /* No desenho do Sinal (flag `visual_sinal`): a barra da Biblioteca e a estante de capas. "Trazer" e "Organizar seus livros"
+     são telas de dentro, com voltar. */
+  if (sinal) {
+    const trocarIdioma = (i: string) => {
+      setIdiomaEscolhido(i);
+      gravarLocal(CHAVE_DO_IDIOMA, i);
+    };
+    return (
+      <TelaSinal
+        nome="livros"
+        data-testid="livros"
+        barra={
+          aba === 'catalogo' ? (
+            <BarraDaBiblioteca
+              em="livros"
+              aoTrocar={() => navegarPara({ view: 'library' })}
+              aoTrazer={() => setAba('trazer')}
+              trazer={t('Trazer um livro seu')}
+            />
+          ) : (
+            <VoltarSinal rotulo={t('Livros')} aoClicar={() => setAba('catalogo')} />
+          )
+        }
+      >
+        {aba === 'trazer' ? (
+          <div className="st-dentro">
+            <h1>{t('Traga um texto ou livro')}</h1>
+            <TrazerOSeu aoAbrir={(l) => abrirLivroNoLeitor(l)} aoVerMeusLivros={() => setAba('meus')} />
+          </div>
+        ) : aba === 'meus' ? (
+          <div className="st-dentro">
+            <h1>{t('Seus livros')}</h1>
+            <MeusLivros
+              catalogo={visiveis}
+              visivel={visivel}
+              aoAbrir={(l) => abrirLivroNoLeitor(l)}
+              aoTrazer={() => setAba('trazer')}
+              aoCatalogo={() => setAba('catalogo')}
+            />
+            <EstanteEBackup />
+          </div>
+        ) : !catalogo ? (
+          <div className="st-cena-cheia" role="status" aria-label={t('Carregando o catálogo')} />
+        ) : (
+          <LivrosSinal
+            livros={visiveis}
+            meus={meusVisiveis}
+            idioma={idioma}
+            aoTrocarIdioma={trocarIdioma}
+            nivel={nivel}
+            aoTrocarNivel={(n) => {
+              setNivel(n);
+              gravarLocal(CHAVE_DO_NIVEL, n);
+            }}
+            aoAbrir={(l) => abrirDetalheDoLivro(l)}
+            aoLer={(l) => void abrirLivroNoLeitor(l)}
+            aoLerMeu={(l) => void abrirLivroNoLeitor(l)}
+            aoOrganizar={() => setAba('meus')}
+            aoTrazer={() => setAba('trazer')}
+          />
+        )}
+      </TelaSinal>
+    );
+  }
+
   return (
     <div className="q-palco lv" data-testid="livros">
       <header className="q-cab">
@@ -287,7 +359,6 @@ export default function Livros({
               }}
               menor={menor}
               aoAbrir={(l) => abrirDetalheDoLivro(l)}
-              aoLer={(l) => void abrirLivroNoLeitor(l)}
               aoTrazer={() => setAba('trazer')}
             />
           ) : (

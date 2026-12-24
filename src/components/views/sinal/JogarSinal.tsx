@@ -156,7 +156,7 @@ export default function JogarSinal<J extends JogoDoLobby>({
           x ? (
             <>
               <h2>{curto(x.jogo, ageProfile)}</h2>
-              <p className="st-mt">{[nomeDoJeito(jeitoDoJogo(x.jogo.id)), presa(x) ? x.tag : conta(x.jogo)].filter(Boolean).join('  ·  ')}</p>
+              <p className="st-mt">{[nomeDoJeito(jeitoDoJogo(x.jogo.id)), presa(x) ? x.tag : conta(x.jogo)].filter(Boolean).join('\u00a0 · \u00a0')}</p>
               <p className="st-hj">{x.nota ?? descricaoDoJogo(x.jogo, ageProfile, naTrilha)}</p>
               <div className="st-ac">
                 <button

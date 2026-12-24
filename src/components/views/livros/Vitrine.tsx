@@ -23,11 +23,7 @@ import {
   NIVEIS_DO_LIVRO,
   type NivelDoLivro,
 } from '../../../core/livros/tipos';
-import { FLAG_VISUAL_SINAL } from '../../../core/planos';
-import { noCelular } from '../../../lib/dispositivo/telaNovaDoQuest';
-import { useFlag } from '../../../lib/flags';
 import { t, tp } from '../../../lib/i18n';
-import LivroNaVitrine from '../sinal/LivroNaVitrine';
 import CartaoDoLivro from './CartaoDoLivro';
 import PorQueNaoEsta from './PorQueNaoEsta';
 import { rotuloDaCategoria, rotuloDaFonte, rotuloDoIdioma, rotuloDoTamanho } from './rotulos';
@@ -44,7 +40,6 @@ function Prateleira({
   controle,
   id,
   tambemEm,
-  emVista,
 }: {
   titulo: string;
   descricao?: string;
@@ -53,8 +48,6 @@ function Prateleira({
   controle?: React.ReactNode;
   id: string;
   tambemEm: (l: LivroDoCatalogo) => string[];
-  /** O livro da vitrine ao lado (Sinal). `undefined` = não há vitrine. */
-  emVista?: string;
 }) {
   return (
     <section className="q-secao lv-prateleira" aria-labelledby={id} data-prateleira={id}>
@@ -73,7 +66,6 @@ function Prateleira({
               livro={l}
               aoAbrir={() => aoAbrir(l)}
               tambemEm={tambemEm(l)}
-              emVista={emVista === undefined ? undefined : emVista === l.id}
             />
           ))}
         </ul>
@@ -95,7 +87,6 @@ export default function Vitrine({
   aoTrocarNivel,
   menor,
   aoAbrir,
-  aoLer,
   aoTrazer,
 }: {
   /** Só o que este leitor pode ver (`livrosVisiveis`). */
@@ -109,12 +100,8 @@ export default function Vitrine({
   aoTrocarNivel: (n: NivelDoLivro) => void;
   menor: boolean;
   aoAbrir: (l: LivroDoCatalogo) => void;
-  /** Ler direto da vitrine (Sinal). */
-  aoLer?: (l: LivroDoCatalogo) => void;
   aoTrazer: () => void;
 }) {
-  const sinal = useFlag(FLAG_VISUAL_SINAL);
-  const [escolhido, setEscolhido] = useState<string | null>(null);
   const [texto, setTexto] = useState('');
   const [niveis, setNiveis] = useState<NivelDoLivro[]>([]);
   const [categoria, setCategoria] = useState<CategoriaDoLivro | ''>('');
@@ -173,20 +160,6 @@ export default function Vitrine({
   const contagemTamanhos = contarPor(doIdioma, (l) => tamanhoDe(l.palavras));
   const contagemNiveis = contarPor(doIdioma, (l) => l.nivel);
 
-  /* No Sinal o livro escolhido aparece em partículas ao lado: o primeiro toque mostra, o segundo abre. No celular a vitrine
-     fica longe do dedo, então o toque abre direto. */
-  const naVitrine =
-    sinal && aoLer
-      ? (escolhido && doIdioma.find((l) => l.id === escolhido)) ||
-        (filtrando ? resultados[0] : null) ||
-        comece[0] ||
-        doIdioma[0]
-      : null;
-  const tocar = (l: LivroDoCatalogo) => {
-    if (!naVitrine || noCelular() || naVitrine.id === l.id) aoAbrir(l);
-    else setEscolhido(l.id);
-  };
-
   const limpar = () => {
     setTexto('');
     setNiveis([]);
@@ -195,7 +168,7 @@ export default function Vitrine({
     setFonte('');
   };
 
-  const conteudo = (
+  return (
     <>
       <section className="lv-busca" role="search" aria-label={t('Buscar livros')}>
         <div className="lv-busca-linha">
@@ -343,9 +316,8 @@ export default function Vitrine({
                 <CartaoDoLivro
                   key={l.id}
                   livro={l}
-                  aoAbrir={() => tocar(l)}
+                  aoAbrir={() => aoAbrir(l)}
                   tambemEm={tambemEm(l)}
-                  emVista={naVitrine ? naVitrine.id === l.id : undefined}
                 />
               ))}
             </ul>
@@ -375,8 +347,7 @@ export default function Vitrine({
             titulo={t('Comece por aqui')}
             descricao={t('Os mais lidos entre os mais fáceis deste idioma.')}
             livros={comece}
-            aoAbrir={tocar}
-            emVista={naVitrine?.id}
+            aoAbrir={aoAbrir}
             tambemEm={tambemEm}
           />
           <Prateleira
@@ -389,8 +360,7 @@ export default function Vitrine({
               idioma,
               nivel,
             )}
-            aoAbrir={tocar}
-            emVista={naVitrine?.id}
+            aoAbrir={aoAbrir}
             tambemEm={tambemEm}
             controle={
               <label className="q-campo lv-nivel">
@@ -415,8 +385,7 @@ export default function Vitrine({
               id={`lv-cat-${p.categoria}`}
               titulo={rotuloDaCategoria(p.categoria)}
               livros={p.livros}
-              aoAbrir={tocar}
-              emVista={naVitrine?.id}
+              aoAbrir={aoAbrir}
               tambemEm={tambemEm}
             />
           ))}
@@ -434,12 +403,5 @@ export default function Vitrine({
         </>
       )}
     </>
-  );
-  if (!naVitrine || !aoLer) return conteudo;
-  return (
-    <div className="s-livros">
-      <LivroNaVitrine livro={naVitrine} aoLer={() => aoLer(naVitrine)} aoVerMais={() => aoAbrir(naVitrine)} />
-      <div>{conteudo}</div>
-    </div>
   );
 }

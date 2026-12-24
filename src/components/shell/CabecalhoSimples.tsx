@@ -698,7 +698,6 @@ export default function CabecalhoSimples({
   }
 
   if (comNomes) {
-    const naBiblioteca = activeView === 'library' || activeView === 'livros';
     return (
       <>
         <header className="s-cab" data-shell="cabecalho-do-sinal" data-testid="cabecalho-do-sinal">
@@ -757,28 +756,7 @@ export default function CabecalhoSimples({
             {avatar}
           </div>
         </header>
-        {(noAoVivo || naBiblioteca) && (
-          <div className="s-barra">
-            {noAoVivo ? (
-              seletorDoAoVivo
-            ) : (
-              <div className="q-abas q-seg" role="group" aria-label={navLabel(item('library')!, ageProfile)}>
-                {(['library', 'livros'] as const).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className="q-aba"
-                    aria-pressed={activeView === id}
-                    onClick={() => ir(id)}
-                    onPointerDown={() => void pedirTela(id)}
-                  >
-                    {id === 'library' ? t('Gravações') : t('Livros')}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        {noAoVivo && <div className="s-barra">{seletorDoAoVivo}</div>}
         {painelDeAvisos}
         {painelDaConta}
         {vozAberta && (

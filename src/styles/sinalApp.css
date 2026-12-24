@@ -1056,3 +1056,17 @@ html[data-visual='sinal'] .novidade-discreta {
     bottom: auto !important;
   }
 }
+html[data-visual='sinal'] .px-pronto .cel-conversa,
+html[data-visual='sinal'] .px-pronto .cel-conversa * {
+  flex-shrink: 0;
+  max-height: none !important;
+}
+html[data-visual='sinal'] .px-pronto > .cel-rola > .cel-conversa {
+  height: max-content !important;
+  overflow: visible !important;
+}
+@media (max-height: 860px) {
+  .s-cena-pronta {
+    height: 23vh;
+  }
+}

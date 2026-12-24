@@ -128,5 +128,5 @@ de cada uma).
 - **Texto:** o mesmo livro, capítulo 2 ("The Pool of Tears"), em domínio público, da edição da Standard Ebooks (CC0). A
   divisão em trechos e a tradução para o português são do Frasy.
 - **Desenhos:** as nove cenas foram geradas em 24/12/2026 no Higgsfield (Nano Banana 3), na conta do dono, com a folha do
-  próprio Frasy como referência; os desenhos soltos são do nosso conjunto. O leque é um recorte da cena `d3`.
+  próprio Frasy como referência; os desenhos soltos são do nosso conjunto (três deles, desenhados para este capítulo). O leque é um recorte da cena `d3`.
 - **Narração:** a mesma voz do capítulo 1, inclusive no resumo.

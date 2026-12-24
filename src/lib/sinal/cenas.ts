@@ -29,6 +29,8 @@ export type ObjetoDoSinal =
 export type CenaDoSinal =
   | { tipo: 'onda' }
   | { tipo: 'som' }
+  /** Duas pessoas, duas ondas: quem fala agora (`0` = os dois) e de que lado está quem segura o aparelho. */
+  | { tipo: 'duo'; quem: -1 | 0 | 1; meu: -1 | 1 }
   | { tipo: 'objeto'; nome: ObjetoDoSinal }
   | { tipo: 'desenho'; nome: NomeDoDesenho }
   /** `borrao`: 0 = nítida, 1 = quase poeira. Em Cartões é o quanto a palavra já saiu da memória. */
@@ -82,3 +84,11 @@ export function assinarReacoes(f: (r: Reacao) => void): () => void {
 const LETRAS_NO_PALCO = 18;
 export const cabeNoPalco = (texto: string | null | undefined): texto is string =>
   !!texto && texto.length <= LETRAS_NO_PALCO;
+
+/* ── O SOM QUE ESTÁ ENTRANDO, medido por quem captura (`LiveCapture`) ─────────── */
+let nivel: (() => number) | null = null;
+export function informarNivelDoSom(f: (() => number) | null): void {
+  nivel = f;
+}
+/** O volume de agora (0 a 1). Sem captura, silêncio: a onda nunca finge. */
+export const nivelDoSom = (): number => nivel?.() ?? 0;

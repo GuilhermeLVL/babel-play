@@ -219,7 +219,7 @@ import { sentir } from '../../lib/polimento/sentidos';
 import { politicaDaLegendaAtual } from '../../lib/politicaDaLegenda';
 import { coreOnly } from '../../lib/profile';
 import { perfilProtegido } from '../../lib/protecaoDoMenor';
-import type { CenaDoSinal } from '../../lib/sinal/cenas';
+import { type CenaDoSinal, informarNivelDoSom } from '../../lib/sinal/cenas';
 import { play } from '../../lib/soundFx';
 // Identificação automática de voz (diarização leve): embedding WeSpeaker por enunciado
 // (worker WASM, 6,7MB) + agrupamento online → "Pessoa 1/2/3" com cor própria.
@@ -536,6 +536,11 @@ export default function LiveCapture({
     nivelDaOndaRef.current = v < 0.01 ? 0 : v * 0.86;
     return v;
   }, []);
+  /* O Conversar mostra o mesmo som em duas ondas, e pega o volume por aqui. */
+  useEffect(() => {
+    informarNivelDoSom(lerNivelDaOnda);
+    return () => informarNivelDoSom(null);
+  }, [lerNivelDaOnda]);
   // Nome do perfil que de fato roda no gateway (Configurações → Perfil de IA).
   const activeProfileName = getActiveProfile().name;
   const [showConfigPanel, setShowConfigPanel] = useState(false);

@@ -18,7 +18,7 @@ export interface MotorDoApp extends Omit<Motor, 'go'> {
   wave(o?: Record<string, number>): Estado;
   line(o?: { y?: number; amp?: number; th?: number; hot?: number; x0?: number; x1?: number }): Estado;
   text(texto: string, o?: { y?: number; w?: number; h?: number; hot?: number }): Estado;
-  duo(quem: 1 | -1, y?: number, amp?: number, gap?: number): Estado;
+  duo(quem: -1 | 0 | 1, o?: { y?: number; amp?: number; w?: number; meu?: -1 | 1 }): Estado;
   medida(fracao: number, texto: string, o?: Lugar): Estado;
   objeto(nome: string, o?: Lugar): Estado;
   volume(imagem: CanvasImageSource & { width: number; height: number }, o?: Lugar & { id?: string }): Estado | null;

@@ -142,27 +142,28 @@ export function acrescentarFormas(S, THREE, Tema) {
     }
     return s;
   };
-  S.duo = (who, y = 0.9, amp = 1, gap = 0.95) => {
-    const s = mk();
-    s.sd = new Int8Array(N);
-    const cx = phone ? 0 : S.VW * 0.25,
-      W = S.VW * (phone ? 0.42 : 0.2);
+  /* duas pessoas, duas ondas lado a lado. `quem`: -1 a da esquerda, 1 a da direita, 0 ninguém em especial (as duas iguais).
+     `meu`: o lado de quem segura o aparelho, na cor de destaque */
+  S.duo = (quem, { y = 0.9, amp = 1, w = S.VW, meu = -1 } = {}) => {
+    const s = mk(),
+      cx = w / 4,
+      W = w * 0.2;
     for (let i = 0; i < N; i++) {
       const base = i / N < 0.5 ? -1 : 1,
-        side = (i * 7919) % 100 < 34 ? who : base;
-      s.sd[i] = side;
-      const u = R0() * 2 - 1,
+        side = quem && (i * 7919) % 100 < 34 ? quem : base,
+        u = R0() * 2 - 1,
         q = G(),
-        on = side == who,
-        e = Math.exp(-u * u * 3);
+        on = !quem || side == quem,
+        e = Math.exp(-u * u * 3),
+        f = quem ? 1 : 0.6;
       set(
         s,
         i,
-        (phone ? 0 : side * cx) + u * W,
-        y + (phone ? -side * gap : 0) + q * (on ? 0.1 + 0.45 * e : 0.05),
+        side * cx + u * W,
+        y + q * (on ? (0.1 + 0.45 * e) * f : 0.05),
         q,
-        (on ? 0.95 * amp : 0.14) * e * (0.4 + R0()),
-        side > 0 ? 0 : 1,
+        (on ? 0.95 * amp * f : 0.14) * e * (0.4 + R0()),
+        side == meu ? 1 : 0,
       );
     }
     return s;

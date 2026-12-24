@@ -21,9 +21,11 @@ import {
 import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { MarcaNaLinha } from '../../../../core/assistente/telaDoAssistente';
+import { FLAG_VISUAL_SINAL } from '../../../../core/planos';
 import type { CorrecaoDaFala } from '../../../../data/apiDoAssistente';
 import type { LadoDoInterprete } from '../../../../lib/captura/tiposDaFala';
 import { noComputador } from '../../../../lib/dispositivo/telaNovaDoQuest';
+import { useFlag } from '../../../../lib/flags';
 import { t } from '../../../../lib/i18n';
 import { direcaoDoTexto } from '../../../../lib/languages';
 import { comNomeDoPlano, planoDoInterprete } from '../../../../lib/planoDeEntrada';
@@ -36,8 +38,10 @@ import {
   trocaDeLados,
 } from '../../../../lib/polimento/interprete';
 import { sentir } from '../../../../lib/polimento/sentidos';
+import { nivelDoSom } from '../../../../lib/sinal/cenas';
 import type { LadoDaVoz } from '../../../../lib/voz/catalogoDeVozes';
 import type { VozesDoInterprete } from '../../../../lib/voz/vozesDoInterprete';
+import CenaSinal from '../../../sinal/CenaSinal';
 import FolhaDasVozes from '../../../voz/FolhaDasVozes';
 import type { FalanteDaConversa } from '../../../voz/VozDoFalante';
 import { CartaoDaMarca, ComparacaoNaPagina, CorrecaoNaPagina, SugestaoParaLer } from '../assistente/AssistenteNaPagina';
@@ -327,6 +331,7 @@ export default function ConversaDoPrototipo({
     ) : null;
   /** No monitor: duas colunas e ninguém de cabeça para baixo. */
   const emColunas = noComputador();
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   const [escolhendoVoz, setEscolhendoVoz] = useState(false);
 
   useEffect(() => {
@@ -816,6 +821,19 @@ export default function ConversaDoPrototipo({
       )}
       {metade(baixo, false)}
       {emColunas && botaoDeEscuta && <div className="int-base">{botaoDeEscuta}</div>}
+      {/* No desenho do Sinal (flag `visual_sinal`), no computador, cada pessoa tem a sua onda, e a de quem fala cresce. */}
+      {sinal && emColunas && !lista.aberta && (
+        <CenaSinal
+          key="ondas"
+          className="s-cena-da-conversa"
+          nivel={nivelDoSom}
+          cena={{
+            tipo: 'duo',
+            quem: baixo.ouvindo ? -1 : cima.ouvindo ? 1 : 0,
+            meu: baixo.dono === 'meu' ? -1 : 1,
+          }}
+        />
+      )}
       {children}
       {marcaAberta && (
         <CartaoDaMarca marca={marcaAberta.marca} lang={marcaAberta.lang} aoFechar={() => setMarcaAberta(null)} />

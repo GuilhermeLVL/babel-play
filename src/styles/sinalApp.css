@@ -1434,3 +1434,145 @@ html[data-visual='sinal'] main .q-abas.s-solta {
     display: none;
   }
 }
+
+/* o aviso que já saiu não deixa a caixa vazia para trás */
+html[data-visual='sinal'] .toast:not(.on) {
+  opacity: 0 !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+/* ── AO VIVO, LEGENDANDO: a fala de agora grande, a tradução na cor da pessoa, o resto recua ─── */
+html[data-visual='sinal'] .px-vivo:not(.px-pronto) > .cel-rola {
+  display: flex;
+  flex-direction: column;
+}
+html[data-visual='sinal'] .px-vivo:not(.px-pronto) > .cel-rola > .cel-conversa {
+  order: -1;
+  flex: 1 1 0;
+  min-height: 60%;
+}
+/* os avisos esperam embaixo da legenda, numa linha cada: ninguém para de ler por causa deles */
+html[data-visual='sinal'] .px-vivo:not(.px-pronto) > .cel-rola > :not(.cel-conversa) {
+  flex: none;
+  margin: 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--s-linha) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] .px-vivo > .cel-rola :is(.bg-accent, .aviso-info .btn) {
+  border-radius: 6px !important;
+}
+html[data-visual='sinal'] .px-vivo :is(.q-leg, .q-historico) {
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  padding-inline: 0 !important;
+}
+html[data-visual='sinal'] .px-vivo .q-linha-da-fala {
+  align-items: flex-start;
+  padding: 8px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] .px-vivo .q-fala {
+  gap: 2px;
+  padding: 0;
+}
+html[data-visual='sinal'] .px-vivo .q-meta {
+  font: 500 14px/1.4 var(--font-body, inherit) !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[data-visual='sinal'] .px-vivo .q-linha-da-fala .q-o {
+  font-family: var(--font-body, inherit) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.012em;
+  color: var(--ink) !important;
+}
+html[data-visual='sinal'] .px-vivo .q-linha-da-fala .q-t {
+  font-family: var(--font-body, inherit) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em;
+  color: var(--accent-ink) !important;
+}
+html[data-visual='sinal'] .px-vivo .q-linha-da-fala:not(.atual) :is(.q-o, .q-t) {
+  opacity: 0.72;
+}
+html[data-visual='sinal'] .px-vivo .q-linha-da-fala.atual {
+  padding-top: 18px !important;
+}
+html[data-visual='sinal'] .px-vivo .q-linha-da-fala.atual .q-o {
+  font: 500 calc(clamp(26px, 3.1vw, 46px) * var(--q-escala, 1)) / 1.16 var(--font-display, inherit) !important;
+  letter-spacing: -0.03em;
+}
+html[data-visual='sinal'] .px-vivo .q-linha-da-fala.atual .q-t {
+  margin-top: 6px;
+  font-size: calc(clamp(19px, 2vw, 29px) * var(--q-escala, 1)) !important;
+  line-height: 1.28;
+}
+/* ouvir e mais: aparecem na fala de agora e ao apontar uma antiga */
+html[data-visual='sinal'] .px-vivo .q-acoes-da-fala .q-ctl {
+  box-shadow: none !important;
+  color: var(--ink-muted) !important;
+}
+@media (hover: hover) {
+  html[data-visual='sinal'] .px-vivo .q-linha-da-fala:not(.atual, :hover, :focus-within) .q-acoes-da-fala {
+    opacity: 0;
+  }
+}
+html[data-visual='sinal'] .q-tempo {
+  font: 500 16px/1 var(--font-body, inherit) !important;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .s-cena-gravando {
+    height: 13vh;
+  }
+}
+
+/* ── CONVERSAR no computador: as duas ondas no alto, a fala embaixo delas ───── */
+.int > .s-cena-da-conversa {
+  grid-area: 2 / 1 / 3 / -1;
+  align-self: start;
+  height: clamp(120px, 26vh, 250px);
+  margin-top: 76px;
+  pointer-events: none;
+}
+@media (min-width: 760px) {
+  html[data-visual='sinal'] .int:has(> .s-cena-da-conversa) .int-frase {
+    justify-content: flex-end;
+    padding-top: clamp(150px, 30vh, 300px);
+  }
+}
+@media (max-width: 759px) {
+  .int > .s-cena-da-conversa {
+    display: none;
+  }
+}
+
+/* o aviso de falha também vira uma linha, sem caixa vermelha no meio da leitura */
+html[data-visual='sinal'] .px-vivo:not(.px-pronto) > .cel-rola > :not(.cel-conversa, .aviso-info) {
+  max-width: none !important;
+  width: 100%;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] .px-vivo:not(.px-pronto) > .cel-rola > :not(.cel-conversa, .aviso-info) :is(.border, [class*='border-']):not(button) {
+  border-color: transparent !important;
+  background: none !important;
+}
+/* no celular a fala usa a largura toda, e os botões descem para baixo dela */
+@media (max-width: 760px) {
+  html[data-visual='sinal'] .px-vivo .q-linha-da-fala.atual {
+    flex-wrap: wrap;
+  }
+  html[data-visual='sinal'] .px-vivo .q-linha-da-fala.atual .q-fala {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}

@@ -90,6 +90,8 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
         });
       case 'som':
         return S.line({ y, amp: 1.05, th: 0.05, hot: 0.06, x0: -m.w / 2, x1: m.w / 2 });
+      case 'duo':
+        return S.duo(cena.quem, { y, w: S.VW * m.w, meu: cena.meu });
       case 'objeto':
         /* balança de um lado para o outro em vez de dar a volta: de perfil, um controle ou um livro não se reconhece */
         return { ...S.objeto(cena.nome, { y, s }), lim: 0.62, vai: 1, auto: 0.45 };
@@ -138,9 +140,10 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
     lugar = null;
     if (!m.w || !m.h) return;
     lugar = m;
-    const viva = pedido.cena.tipo === 'onda' || pedido.cena.tipo === 'som';
+    const comSom = pedido.cena.tipo === 'som' || pedido.cena.tipo === 'duo';
+    const viva = pedido.cena.tipo === 'onda' || comSom;
     S.firme = !viva;
-    S.viva = pedido.cena.tipo === 'som';
+    S.viva = comSom;
     S.level = 0.35;
     /* Gráfico fica parado e de frente: as marcas e os números em volta dele são da página. */
     const grafico = pedido.cena.tipo === 'colunas' || pedido.cena.tipo === 'memoria';

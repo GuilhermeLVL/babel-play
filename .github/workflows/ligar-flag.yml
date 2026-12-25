@@ -1,0 +1,69 @@
+# LIGAR OU DESLIGAR UM VISUAL PELO GITHUB, sem deploy e sem a tela de admin: Actions → ligar-flag → Run workflow.
+#
+# Roda a CLI de operação de sempre (`flags ligar|desligar <chave>`, `server/operacao/flags.ts`, registrada com
+# `atualizado_por = 'cli'`) na conexão que as migrações já usam. Os clientes veem a mudança em até uns 5 minutos.
+#
+# SÓ FLAGS DE DESENHO, por construção: a lista é fechada. Venda, anúncios, IA de nuvem e tudo o que mexe em dinheiro ou em
+# dado de menor continuam só na tela de admin (com 2FA) ou na CLI do dono (`docs/flags.md`).
+#
+# GITHUB ENVIRONMENT (`staging` e `production`): os secrets do `deploy-worker.yml` (DATABASE_URL_MIGRACAO e SUPABASE_CA_PEM).
+name: ligar-flag
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: 'Ambiente (GitHub Environment)'
+        type: choice
+        options: [staging, production]
+        default: staging
+      chave:
+        description: 'Flag de desenho'
+        type: choice
+        options: [visual_sinal, livro_em_historia]
+        default: visual_sinal
+      acao:
+        description: 'Ligar (para todo mundo) ou desligar'
+        type: choice
+        options: [ligar, desligar]
+        default: ligar
+
+permissions:
+  contents: read
+
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+
+concurrency:
+  group: ligar-flag-${{ inputs.ambiente }}
+  cancel-in-progress: false
+
+jobs:
+  flag:
+    # Só a versão principal: o código que toca no banco passou pela revisão e pela CI.
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ inputs.ambiente }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # A CA vai para um arquivo só do dono e o Node a confia: a conexão é verificada, como no deploy.
+      - name: Mudar a flag
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_MIGRACAO }}
+          SUPABASE_CA_PEM: ${{ secrets.SUPABASE_CA_PEM }}
+          AMBIENTE: ${{ inputs.ambiente }}
+          CHAVE: ${{ inputs.chave }}
+          ACAO: ${{ inputs.acao }}
+        run: |
+          set -euo pipefail
+          trap 'rm -f "$RUNNER_TEMP/supabase-ca.pem"' EXIT
+          ( umask 077; printf '%s\n' "$SUPABASE_CA_PEM" > "$RUNNER_TEMP/supabase-ca.pem" )
+          export NODE_EXTRA_CA_CERTS="$RUNNER_TEMP/supabase-ca.pem"
+          npx tsx server/operacao/cli.ts flags "$ACAO" "$CHAVE" | tee "$RUNNER_TEMP/flag.txt"
+          { echo "### $ACAO \`$CHAVE\` em $AMBIENTE"; echo '```'; cat "$RUNNER_TEMP/flag.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

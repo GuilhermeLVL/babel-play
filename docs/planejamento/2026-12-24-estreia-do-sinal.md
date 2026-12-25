@@ -11,7 +11,10 @@ para quem usa: sem a flag, a tela é a de antes (a suíte e2e de sempre roda com
 4. O dono usa no celular dele, no site de verdade: legenda com voz real, Conversar, uma revisão, um jogo, um livro.
 5. Ligar aos poucos (`percentual` 10, 50, 100), olhando erros e LCP entre um passo e outro. Ato do dono.
 
-Voltar atrás é desligar a flag: a tela de antes volta no próximo carregamento, sem deploy.
+O dono decidiu em 25/12/2026 ligar para todo mundo de uma vez, sem a rampa dos passos 3 a 5. O jeito sem a tela de admin é o
+workflow `ligar-flag` (Actions → ligar-flag → `production`, `visual_sinal`, `ligar`).
+
+Voltar atrás é desligar a flag (o mesmo workflow, com `desligar`): a tela de antes volta no próximo carregamento, sem deploy.
 
 ## O que não dá para provar fora do aparelho
 

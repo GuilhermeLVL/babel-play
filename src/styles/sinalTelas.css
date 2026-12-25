@@ -1811,7 +1811,7 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
   }
 }
 /* o selo de onde a fala é processada: só o ícone, na linha */
-html[data-visual='sinal'] main .st .st-onde :is(button, .q-chip) {
+html[data-visual='sinal'] main .st .st-onde .ex-selo {
   width: 44px;
   min-width: 0;
   min-height: 44px !important;
@@ -1822,6 +1822,98 @@ html[data-visual='sinal'] main .st .st-onde :is(button, .q-chip) {
   background: none !important;
   box-shadow: none !important;
   color: var(--dim) !important;
+}
+html[data-visual='sinal'] main .qv-sem-verso {
+  flex-wrap: wrap;
+  font-weight: 400;
+}
+html[data-visual='sinal'] main .qv-sem-verso > :first-child {
+  flex: 1 1 260px;
+}
+html[data-visual='sinal'] main .qv-sem-verso > button {
+  flex: none;
+  width: auto;
+  padding-inline: 16px !important;
+}
+/* o painel que ele abre: o mesmo cartão dos outros painéis (`.st-fo`), preso à direita para caber na janela */
+html[data-visual='sinal'] .st .pp-pop {
+  left: auto;
+  right: 0;
+  width: 360px;
+  max-width: calc(100vw - 2 * var(--s-lado));
+  max-height: calc(100dvh - 160px);
+  border: 0;
+  border-radius: 12px;
+  background: var(--canvas);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent),
+    0 20px 50px rgb(0 0 0 / 0.38);
+}
+html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) .pp-cab h2 {
+  font: 500 20px/1.2 var(--font-display, inherit);
+  letter-spacing: -0.02em;
+}
+html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) :is(.pp-onde, .pp-nota, .pp-linha small, .pp-linha .q-fim) {
+  font: 400 14px/1.35 var(--font-body, inherit) !important;
+  color: var(--dim, var(--ink-muted));
+}
+html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) .pp-seg {
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) .pp-seg-op {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  box-shadow: none;
+  font: 500 15px/1.2 var(--font-body, inherit);
+  color: var(--ink);
+}
+html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) .pp-seg-op[aria-checked='true'] {
+  background: var(--ink);
+  color: var(--canvas);
+}
+html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) .pp-lista {
+  gap: 0;
+}
+html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) .q-linha.pp-linha {
+  background: none !important;
+  min-height: 50px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  color: var(--ink);
+}
+html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) button.q-linha.pp-linha:hover {
+  background: color-mix(in srgb, var(--ink) 9%, transparent) !important;
+}
+html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) .pp-linha .q-ic {
+  width: 22px;
+  height: 22px;
+  background: none;
+  color: var(--ink);
+}
+html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) .pp-linha b {
+  font: 500 16px/1.3 var(--font-body, inherit) !important;
+  letter-spacing: 0;
+}
+html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) .pp-linha small {
+  white-space: normal;
+}
+html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) .pp-cota .pp-barra {
+  margin-left: 42px;
+}
+/* o botão cheio que vem de uma peça compartilhada (`bg-accent text-white`): sem isto ficava branco sobre o fundo claro */
+html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--canvas);
+  font: 600 15px/1.2 var(--font-body, inherit);
 }
 .st-avisos-do-vivo {
   flex: none;

@@ -355,6 +355,11 @@ html[data-visual='sinal'] .ns-painel {
   width: 300px;
   padding: 10px !important;
 }
+/* no celular é a folha de baixo: a largura toda */
+html[data-visual='sinal'] .ns-painel.q-vivo-folha {
+  width: 100%;
+  border-radius: 14px 14px 0 0;
+}
 html[data-visual='sinal'] .ns-painel .ns-painel-cab {
   padding: 4px 4px 8px 12px;
 }

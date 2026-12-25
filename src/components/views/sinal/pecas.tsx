@@ -213,7 +213,12 @@ export function Painel({
       const M = 12;
       c.style.left = `${Math.max(M, Math.min(r.left, innerWidth - larg - M))}px`;
       const embaixo = r.bottom + 8;
-      c.style.top = `${embaixo + alt + M <= innerHeight ? embaixo : Math.max(M, r.top - alt - 8)}px`;
+      /* No celular a navegação mora no pé da janela e passa na frente: o painel para antes dela. */
+      const nav = document.querySelector('.s-nav')?.getBoundingClientRect();
+      const chao = nav && nav.top > innerHeight / 2 ? nav.top : innerHeight;
+      c.style.maxHeight = `${chao - 2 * M}px`;
+      const emCima = Math.min(r.top - alt - 8, chao - alt - M);
+      c.style.top = `${embaixo + alt + M <= chao ? embaixo : Math.max(M, emCima)}px`;
     };
     por();
     c.querySelector<HTMLElement>('button,input,select,[tabindex]')?.focus({ preventScroll: true });

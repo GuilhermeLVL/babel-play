@@ -46,6 +46,9 @@ Nota do teto de JS inicial (25/11/2026): subiu de 181 para 184 KB gzip porque a 
 
 Nota (28/11/2026): o teto subiu de 184 para 186 KB gzip porque a economia de uso (fases 1 e 2) deixou o medido em 184,4 KB: a matriz v5 e as regras de planos ficam em `core/planos.ts`, que o app inicial importa. As telas novas (modo leve, Família, avisos) já estão em chunks sob demanda.
 
+Nota (25/12/2026): o teto subiu de 186 para 188 KB gzip porque o visual Sinal deixou o medido em 186,8 KB: o tema, a flag e a
+lista de pedaços sob demanda das telas novas entram no início; o motor de partículas e as telas não.
+
 ### Medido em 03/10/2026 (build de produção, `scripts/perf/frontend.mjs --execucoes=3`, Lighthouse 13)
 
 Mediana de 3 execuções (a de celular em 4G lento simulado oscila: algumas falham no Chrome sem cabeçalho).

@@ -93,7 +93,13 @@ html[data-visual='sinal'] dialog :is(.btn, .q-ctl:not(.q-ico)) {
   border-radius: 6px !important;
   font-weight: 600;
 }
-html[data-visual='sinal'] dialog :is(.btn, .q-ctl) > svg:not(:only-child) {
+/* botão com texto não leva ícone (o de só ícone tem nome em `aria-label`); título de seção também não */
+html[data-visual='sinal']
+  dialog
+  :is(.btn, .q-ctl, .link):not([aria-label], .icone, .q-ico, .x, [aria-busy='true'])
+  > svg,
+html[data-visual='sinal'] dialog :is(.h-op, .resumo-idioma, .badge) > svg,
+html[data-visual='sinal'] dialog .cartao > .ib {
   display: none;
 }
 html[data-visual='sinal'] dialog :is(.btn-solid, .btn-primary, .q-ctl.pri) {
@@ -278,10 +284,6 @@ html[data-visual='sinal'] .pj-como-folha .px-mini,
 html[data-visual='sinal'] dialog .qj-painel-corpo svg {
   display: none;
 }
-html[data-visual='sinal'] :is(dialog, main) .q-interruptor[aria-checked='true'] {
-  background: var(--accent) !important;
-  border-color: transparent !important;
-}
 /* ── a recompensa da rodada: o que é, e pronto ── */
 html[data-visual='sinal'] dialog .recompensa {
   padding: 30px 32px 28px !important;
@@ -309,11 +311,10 @@ html[data-visual='sinal'] dialog .recompensa .link {
   color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
 }
 
-/* ── o recado que passa (toast) e as novidades: uma linha preta e branca no pé, sem ícone ── */
+/* ── o recado que passa (toast) e as novidades: uma linha preta e branca no pé, sem ícone; no canto, longe do botão da tela ── */
 html[data-visual='sinal'] .toast,
 html[data-visual='sinal'] .novidade-discreta {
-  inset: auto auto 28px 50% !important;
-  translate: -50% 0;
+  inset: auto 28px 28px auto !important;
   width: max-content !important;
   max-width: min(620px, calc(100vw - 28px)) !important;
   min-height: 52px;
@@ -358,7 +359,9 @@ html[data-visual='sinal'] :is(.toast, .novidade-discreta) button:is(button, .btn
 @media (max-width: 720px) {
   html[data-visual='sinal'] .toast,
   html[data-visual='sinal'] .novidade-discreta {
-    bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+    /* em pé, o botão principal mora embaixo: o recado desce do alto */
+    inset: calc(58px + env(safe-area-inset-top, 0px)) 14px auto !important;
+    width: auto !important;
   }
 }
 @media (max-width: 640px) {
@@ -377,4 +380,256 @@ html[data-visual='sinal'] :is(.toast, .novidade-discreta) button:is(button, .btn
   html[data-visual='sinal'] dialog .dlg-pe {
     padding: 6px 20px 20px !important;
   }
+}
+
+/* ── ESCOLHER O CONTEÚDO e TRAZER UMA FONTE: à esquerda o escolhido, à direita a lista em linhas, como as vitrines ──── */
+html[data-visual='sinal']
+  dialog:is(.fx-catalogo, .fx-trazer)
+  :is(.q-ic, .ex-lig > svg, .q-ctl > svg, .fx-fora svg, .fx-todos svg, .ct-em-dia svg) {
+  display: none !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo {
+  width: min(1040px, calc(100vw - 28px)) !important;
+  max-width: none !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .dlg-cab .qj-nota b {
+  font-weight: 500;
+  color: var(--ink);
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-cat-corpo {
+  gap: 0 clamp(24px, 4vw, 56px) !important;
+}
+html[data-visual='sinal']
+  dialog.fx-catalogo
+  :is(.fx-cat-det, .fx-grupo-vazio, .q-secao, .fx-linha-caixa, .q-bib-nova, .q-lista) {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+/* o escolhido */
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-tags {
+  gap: 14px !important;
+  margin: 0 0 4px !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-tag {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font: 400 15px/1.4 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-tag.ct-rv {
+  color: var(--accent-ink) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-topo h2 {
+  font: 500 40px/1.05 var(--font-display, inherit) !important;
+  letter-spacing: -0.038em;
+  overflow-wrap: anywhere;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-fatos {
+  display: flex !important;
+  gap: 32px !important;
+  margin: 22px 0 !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-fatos > div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-fatos dd {
+  font: 500 30px/1.1 var(--font-display, inherit) !important;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-fatos dt {
+  font: 400 15px/1.4 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo :is(.fx-fora, .fx-todos) {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 24px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font-size: 15px !important;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-fora li {
+  padding: 0 !important;
+  border: 0 !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-fora b {
+  font-weight: 500;
+  color: var(--ink);
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-acoes {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 10px !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-acoes :is(.fs-acoes, .q-acoes) {
+  display: contents !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-acoes .q-ctl {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-height: 48px !important;
+  font: 600 16px/1.25 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-acoes .q-ctl:not(.pri) {
+  border: 0 !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent) !important;
+}
+/* a lista */
+html[data-visual='sinal'] dialog.fx-catalogo .q-secao {
+  margin: 22px 0 0 !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-secao > header {
+  margin: 0 0 4px !important;
+  padding: 0 !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-secao h3 {
+  font: 400 15px/1.4 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] dialog:is(.fx-catalogo, .fx-trazer) .q-lista {
+  display: block !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-linha-caixa {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 17%, transparent) !important;
+}
+html[data-visual='sinal'] dialog:is(.fx-catalogo, .fx-trazer) .q-linha {
+  display: flex !important;
+  flex: 1;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 60px !important;
+  padding: 10px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  text-align: start;
+  transform: none !important;
+}
+html[data-visual='sinal'] dialog.fx-trazer .q-linha + .q-linha,
+html[data-visual='sinal'] dialog.fx-catalogo .fx-nova {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 17%, transparent) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-nova {
+  margin-top: 8px !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-linha-texto {
+  display: block !important;
+  min-width: 0;
+}
+html[data-visual='sinal'] dialog:is(.fx-catalogo, .fx-trazer) .q-linha b {
+  display: block;
+  font: 500 17px/1.35 var(--font-body, inherit) !important;
+  letter-spacing: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+html[data-visual='sinal'] dialog:is(.fx-catalogo, .fx-trazer) .q-linha small {
+  font: 400 15px/1.4 var(--font-body, inherit) !important;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-linha-de {
+  display: none !important;
+}
+html[data-visual='sinal'] dialog:is(.fx-catalogo, .fx-trazer) .q-linha:is(:hover, [aria-pressed='true']) b {
+  color: var(--accent-ink);
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-nao-serve {
+  opacity: 1 !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-nao-serve .q-linha b {
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas));
+}
+html[data-visual='sinal'] dialog.fx-catalogo .ct-em-dia {
+  flex: none;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font: 400 15px/1.4 var(--font-body, inherit) !important;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-em-uso {
+  color: var(--accent-ink) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo :is(.fx-usar.ct-revisar, .ex-lig) {
+  flex: none;
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 26%, transparent) !important;
+  font: 500 15px/1.25 var(--font-body, inherit) !important;
+  color: var(--ink) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo :is(.fx-usar.ct-revisar, .ex-lig):hover {
+  box-shadow: inset 0 0 0 1px var(--ink) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-grupo-vazio {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 0 !important;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 17%, transparent) !important;
+  font-size: 15px !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-grupo-vazio > span {
+  display: flex;
+  gap: 8px;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-tags {
+  display: flex !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-linha-caixa > :last-child {
+  margin: 0 !important;
+}
+html[data-visual='sinal'] dialog .dlg-cab p {
+  font-weight: 400 !important;
+}
+html[data-visual='sinal'] dialog:is(.fx-catalogo, .fx-trazer) .q-linha:is(::before, ::after) {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  html[data-visual='sinal'] dialog.fx-catalogo {
+    width: 100vw !important;
+  }
+}
+/* o brilho que segue o ponteiro é do desenho de antes */
+html[data-visual='sinal'] :is(.q-linha, .q-tile)::after {
+  display: none !important;
+}
+html[data-visual='sinal'] dialog .h-op {
+  font: 500 20px/1.2 var(--font-display, inherit) !important;
+  letter-spacing: -0.02em !important;
+  text-transform: none !important;
+  color: var(--ink) !important;
+}
+html[data-visual='sinal'] dialog .dlg-corpo > .grade > .cartao,
+html[data-visual='sinal'] dialog .cartao.p5 {
+  padding: 14px 0 !important;
+  border: 0 !important;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 17%, transparent) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
 }

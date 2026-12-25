@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { semearCartoes } from './_fixtures'
 import { comFlags } from './_interprete'
 
 /** O DESENHO DO SINAL (flag `visual_sinal`): com ela, o menu com nomes e o palco; sem ela, o app de antes. */
@@ -59,6 +60,8 @@ test('livros: tocar numa capa põe o livro na vitrine, com o Ler ao lado', async
 /** A MESA DOS JOGOS: uma rodada inteira de Memória, do convite ao fim, com o placar no alto. */
 test('jogar: a rodada acontece na mesa e termina com os números', async ({ page }) => {
   test.slow()
+  /* A rodada pede quatro palavras: o banco pode estar vazio. */
+  await semearCartoes()
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.addInitScript(() => localStorage.setItem('babel_tour_memory', '1'))
   await comFlags(page, { visual_sinal: true })
@@ -66,7 +69,7 @@ test('jogar: a rodada acontece na mesa e termina com os números', async ({ page
   await page.locator('#grade-de-jogos [data-jogo=memory]').click({ timeout: 60_000 })
   await page.getByTestId('jogar-este').click()
   const mesa = page.locator('[data-jogo-na-mesa=memory]')
-  await expect(mesa).toBeVisible()
+  await expect(mesa).toBeVisible({ timeout: 30_000 })
   await expect(mesa.locator('[data-pj=pontos]')).toHaveText('0')
 
   const pares = await mesa.locator('.carta').evaluateAll((cs) => cs.map((c) => (c as HTMLElement).dataset.par!))

@@ -736,6 +736,13 @@ html[data-visual='sinal'] main .st-mesa .pj-elos > * {
   background: none !important;
   box-shadow: none !important;
 }
+html[data-visual='sinal'] main .st-mesa .pj-elos {
+  justify-content: center;
+}
+html[data-visual='sinal'] main .st-mesa .pj-elos > * {
+  font: 500 18px/1.4 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+}
 html[data-visual='sinal'] main .st-mesa .pj-letra {
   background: none !important;
   color: var(--hot-t) !important;

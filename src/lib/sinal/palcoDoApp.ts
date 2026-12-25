@@ -59,6 +59,7 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
   let semCenaDesde = 0;
   let medida = '';
   let quadrosParado = 0;
+  let quadrosFora = 0;
   const faixas = new Float32Array(24);
 
   /** O centro e o tamanho do lugar, em fração da janela (vale com qualquer zoom do texto). */
@@ -215,13 +216,15 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
     }
     /* Rolou para fora: some e descansa. O observador abaixo acorda. */
     const fora = m.y + m.h / 2 < 0 || m.y - m.h / 2 > 1;
-    if (fora) {
-      S.dorme = true;
-      return;
-    }
     /* A cena anda com a página: o lugar rolou, as partículas vão junto. */
     const dx = pedido.cena.tipo === 'onda' ? 0 : (m.x - 0.5) * S.VW;
     S.off(dx, (lugar.y - m.y) * S.VH);
+    /* Dorme só depois de desenhar a saída: um salto (o foco no fim do formulário) deixava a cena parada sobre o texto. */
+    if (!fora) quadrosFora = 0;
+    else if (++quadrosFora > 24) {
+      S.dorme = true;
+      return;
+    }
     const v = pedido.nivel?.() ?? 0;
     S.vozT = v;
     for (let i = 0; i < 24; i++) faixas[i] = v * Math.exp(-((i - 5) ** 2) / 26) * (0.7 + 0.5 * Math.random());
@@ -232,6 +235,7 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
   const acordar = () => {
     if (!pedido) return;
     if (o.parado) quadrosParado = 0;
+    quadrosFora = 0;
     S.dorme = false;
   };
   const aoRolar = () => acordar();

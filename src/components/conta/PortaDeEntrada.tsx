@@ -8,6 +8,9 @@ import { registrarCadastroIniciadoNaPorta, registrarEventoDaPorta } from '../../
 import CascaDeEntradaDoQuest from '../auth/quest/CascaDeEntradaDoQuest';
 import Login from '../Login';
 
+/** O que as partículas mostram na pergunta de idade (visual do Sinal). */
+const CENA_DA_IDADE = { tipo: 'texto', texto: '18' } as const;
+
 type Etapa = 'pergunta' | 'menor' | 'entrar';
 
 /**
@@ -85,7 +88,7 @@ export default function PortaDeEntrada({
 
   if (etapa === 'menor') {
     return (
-      <CascaDeEntradaDoQuest testId="porta-de-entrada">
+      <CascaDeEntradaDoQuest cena={CENA_DA_IDADE} testId="porta-de-entrada">
         <header className="qen-cab">
           <div>
             <h1>{t('Tudo certo')}</h1>
@@ -118,7 +121,7 @@ export default function PortaDeEntrada({
   }
 
   return (
-    <CascaDeEntradaDoQuest testId="porta-de-entrada">
+    <CascaDeEntradaDoQuest cena={CENA_DA_IDADE} testId="porta-de-entrada">
       <header className="qen-cab">
         <div>
           <p className="qen-sobre">{t('Antes de continuar')}</p>

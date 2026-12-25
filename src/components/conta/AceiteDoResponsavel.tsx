@@ -95,7 +95,7 @@ export default function AceiteDoResponsavel({ token, aoSair }: { token: string; 
      confirmação sem ter o texto todo à frente); quem rola é a tela, e as confirmações vêm depois dele,
      cada uma numa linha de 60 px. */
   return (
-    <CascaDeEntradaDoQuest semMarca testId="aceite-do-quest">
+    <CascaDeEntradaDoQuest semMarca cena={{ tipo: 'objeto', nome: 'equipe' }} testId="aceite-do-quest">
       <header className="qen-cab">
         <span className="qen-ic" aria-hidden>
           <HeartHandshake />

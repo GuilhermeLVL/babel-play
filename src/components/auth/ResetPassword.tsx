@@ -54,6 +54,7 @@ export default function ResetPassword({ onDone }: { onDone: () => void }) {
   return (
     <CascaDeEntradaDoQuest
       hero={{ title: <T txt="Quase<br>lá." />, subtitle: t('Escolha uma nova senha e você já entra direto.') }}
+      cena={{ tipo: 'forma', nome: 'cristal' }}
       testId="redefinir-senha-do-quest"
     >
       <header className="qen-cab">

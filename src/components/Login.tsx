@@ -331,7 +331,11 @@ export default function Login({
     );
 
   return (
-    <CascaDeEntradaDoQuest hero={modo === 'forgot' ? heroRecuperar : undefined} testId="login-do-quest">
+    <CascaDeEntradaDoQuest
+      hero={modo === 'forgot' ? heroRecuperar : undefined}
+      cena={modo === 'forgot' || pendente ? { tipo: 'objeto', nome: 'documento' } : undefined}
+      testId="login-do-quest"
+    >
       {pendente ? (
         painelDoEmail(true)
       ) : (

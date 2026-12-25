@@ -21,14 +21,17 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useId, useState } from 'react';
 
+import { FLAG_VISUAL_SINAL } from '../core/planos';
 import { patchUiSettings, saveSettings } from '../data/api';
 import { setProviderChoice } from '../gateway/activeProfile';
+import { useFlag } from '../lib/flags';
 import { t } from '../lib/i18n';
 import { DEFAULT_LANG_CONFIG, idiomasDaInterfaceOferecidos, saveLangConfig } from '../lib/langConfig';
 import { micErrorMessage } from '../lib/mediaErrors';
 import type { AgeProfileType } from '../lib/profile';
 import LangPicker from './LangPicker';
 import { DialogoBase, IconeEmBloco } from './ui';
+import PrimeirosPassosSinal, { type PassoDaChegada } from './views/sinal/PrimeirosPassosSinal';
 
 /**
  * Tela de PRIMEIRA EXECUÇÃO. Desenho: a apresentação do protótipo aprovado (`onboarding()` da
@@ -58,7 +61,7 @@ async function concluir() {
   });
 }
 
-type Passo = 'welcome' | 'idioma' | 'perfil' | 'laco' | 'permissoes' | 'privacidade';
+type Passo = PassoDaChegada;
 const PASSOS: Passo[] = ['welcome', 'idioma', 'perfil', 'laco', 'permissoes', 'privacidade'];
 
 /** O microfone no passo de permissões: `idle` ainda não pediu, `liberado`/`negado` é a resposta do navegador. */
@@ -103,6 +106,11 @@ const DO_PASSO: Record<Passo, { icone: LucideIcon; sob: string; titulo: string; 
     cena: 'escudo',
   },
 };
+
+const SOBRE_A_CAPTURA =
+  'Para capturar o som de uma aba ou tela, o navegador abre um seletor a cada captura. Isso não dá para liberar antes: é uma proteção dele.';
+const EXCECOES =
+  'As exceções do modo grátis: o microfone usa o reconhecimento do navegador, que envia o áudio ao Google/Microsoft (troque para a transcrição local em Ajustes para ficar 100% offline) e, quando o tradutor local não cobre o par de idiomas, a tradução usa um serviço web. A sua chave de nuvem, se usar uma, é cifrada no servidor.';
 
 /** Os seis idiomas de estudo mais pedidos, como no protótipo; os outros ficam em Ajustes. */
 const IDIOMAS: Array<[code: string, bandeira: string, nome: string]> = [
@@ -244,6 +252,115 @@ export default function Onboarding({ onComplete }: { onComplete: () => void }) {
   }, [passo]);
 
   const s = DO_PASSO[passo];
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  if (sinal)
+    return (
+      <PrimeirosPassosSinal
+        passo={passo}
+        n={i + 1}
+        total={PASSOS.length}
+        titulo={t(s.titulo)}
+        desc={s.desc && t(s.desc)}
+        idioma={base(estudando)}
+        perfil={ageProfile}
+        micLiberado={mic === 'liberado'}
+        laco={LACO.map(([, titulo, desc]) => [t(titulo), t(desc)])}
+        pe={
+          <>
+            <button
+              type="button"
+              className="st-b g"
+              onClick={ultimo ? () => void comecar() : avancar}
+              disabled={entrando}
+            >
+              {ultimo ? t('Começar') : t('Continuar')}
+            </button>
+            {i > 0 && (
+              <button type="button" className="st-lk" onClick={recuar}>
+                {t('Voltar')}
+              </button>
+            )}
+            {!ultimo && (
+              <button type="button" className="st-lk e" onClick={pular}>
+                {t('Pular apresentação')}
+              </button>
+            )}
+          </>
+        }
+      >
+        {passo === 'idioma' && (
+          <>
+            <div className="sp-idiomas" role="radiogroup" aria-label={t('Estou aprendendo')}>
+              {IDIOMAS.map(([code, , nome]) => (
+                <button
+                  key={code}
+                  type="button"
+                  role="radio"
+                  aria-checked={base(estudando) === base(code)}
+                  onClick={() => escolherEstudando(code)}
+                >
+                  {t(nome)}
+                </button>
+              ))}
+            </div>
+            <div className="sp-campo">
+              <label htmlFor="onboarding-ui-lang">{t('Idioma da interface')}</label>
+              <LangPicker
+                id="onboarding-ui-lang"
+                ariaLabel={t('Idioma da interface')}
+                block
+                somente={idiomasDaInterfaceOferecidos()}
+                value={idiomaDaTela}
+                onPick={({ code }) => {
+                  if (code) escolherIdiomaDaTela(code);
+                }}
+              />
+            </div>
+          </>
+        )}
+        {passo === 'perfil' && (
+          <div className="sp-jeitos" role="radiogroup" aria-label={t('Como você prefere usar?')}>
+            {PERFIS.map(([id, , titulo, desc]) => (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={ageProfile === id}
+                onClick={() => escolherPerfil(id)}
+              >
+                <b>{t(titulo)}</b>
+                <small>{t(desc)}</small>
+              </button>
+            ))}
+          </div>
+        )}
+        {passo === 'permissoes' && (
+          <>
+            {mic === 'liberado' ? (
+              <p role="status" className="st-my">
+                {t('Microfone liberado')}
+              </p>
+            ) : (
+              <button
+                type="button"
+                className="st-b o"
+                onClick={() => void liberarMicrofone()}
+                disabled={mic === 'pedindo'}
+              >
+                {mic === 'negado' ? t('Tentar de novo') : t('Liberar microfone')}
+              </button>
+            )}
+            {mic === 'negado' && (
+              <p role="alert" className="st-sm">
+                {t(erroDoMic)}
+              </p>
+            )}
+            <p className="st-sm">{t(SOBRE_A_CAPTURA)}</p>
+          </>
+        )}
+        {passo === 'privacidade' && <p className="st-sm">{t(EXCECOES)}</p>}
+      </PrimeirosPassosSinal>
+    );
 
   return (
     <>
@@ -377,18 +494,14 @@ export default function Onboarding({ onComplete }: { onComplete: () => void }) {
                   </p>
                 )}
                 <p className="mut" style={{ fontSize: 13, marginTop: 12 }}>
-                  {t(
-                    'Para capturar o som de uma aba ou tela, o navegador abre um seletor a cada captura. Isso não dá para liberar antes: é uma proteção dele.',
-                  )}
+                  {t(SOBRE_A_CAPTURA)}
                 </p>
               </div>
             )}
 
             {passo === 'privacidade' && (
               <p className="mut" style={{ fontSize: 13, marginTop: 8 }}>
-                {t(
-                  'As exceções do modo grátis: o microfone usa o reconhecimento do navegador, que envia o áudio ao Google/Microsoft (troque para a transcrição local em Ajustes para ficar 100% offline) e, quando o tradutor local não cobre o par de idiomas, a tradução usa um serviço web. A sua chave de nuvem, se usar uma, é cifrada no servidor.',
-                )}
+                {t(EXCECOES)}
               </p>
             )}
           </div>

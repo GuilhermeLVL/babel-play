@@ -726,9 +726,7 @@ export default function CabecalhoSimples({
                   {n > 0 && (
                     <>
                       <i aria-hidden="true">{n > 99 ? '99+' : n}</i>
-                      <span className="sr-only">
-                        , {tp(n, '{n} cartão para hoje', '{n} cartões para hoje')}
-                      </span>
+                      <span className="sr-only">, {tp(n, '{n} cartão para hoje', '{n} cartões para hoje')}</span>
                     </>
                   )}
                 </button>

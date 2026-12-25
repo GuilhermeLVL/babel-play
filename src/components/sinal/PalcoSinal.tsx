@@ -1,11 +1,18 @@
 import React, { useEffect, useRef } from 'react';
 
-import { movimentoReduzido } from '../../lib/movimento/reduzido';
 import { aoMudarOTema, coresDoTema } from '../../lib/sinal/coresDoTema';
 import { criarPalcoDoApp } from '../../lib/sinal/palcoDoApp';
 
-/** O CANVAS ÚNICO DO SINAL, atrás de todas as telas (flag `visual_sinal`). Enfeite para quem vê: `aria-hidden`. */
-export default function PalcoSinal() {
+/** `parado`: as animações estão desligadas. `leve`: o Modo desempenho, que se mexe gastando menos. */
+export type MovimentoDoPalco = 'cheio' | 'leve' | 'parado';
+
+/**
+ * O CANVAS ÚNICO DO SINAL, atrás de todas as telas (flag `visual_sinal`). Enfeite para quem vê: `aria-hidden`.
+ *
+ * O movimento vem de quem o decide (`App`), e não das classes do `<body>`: o efeito daqui roda antes do que as aplica, e a
+ * cena nascia com a escolha ANTERIOR (desligar o Modo desempenho deixava tudo parado até recarregar). Trocou, monta de novo.
+ */
+export default function PalcoSinal({ movimento }: { movimento: MovimentoDoPalco }) {
   const caixa = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const pai = caixa.current;
@@ -15,7 +22,11 @@ export default function PalcoSinal() {
     let vivo = true;
     let palco: Awaited<ReturnType<typeof criarPalcoDoApp>> = null;
     let largar = () => {};
-    void criarPalcoDoApp(c, { cores: () => coresDoTema(pai), parado: movimentoReduzido() })
+    void criarPalcoDoApp(c, {
+      cores: () => coresDoTema(pai),
+      parado: movimento === 'parado',
+      leve: movimento === 'leve',
+    })
       .then((p) => {
         if (!vivo) {
           p?.encerrar();
@@ -34,6 +45,6 @@ export default function PalcoSinal() {
       palco?.encerrar();
       c.remove();
     };
-  }, []);
+  }, [movimento]);
   return <div ref={caixa} className="sinal-palco" aria-hidden="true" />;
 }

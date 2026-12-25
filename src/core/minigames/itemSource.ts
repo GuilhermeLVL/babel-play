@@ -164,6 +164,35 @@ export function buildItems(gameId: MinigameId, cards: VocabCard[], opts: BuildIt
   return itensDe(gameId, cards, opts, true);
 }
 
+/** Por quanto tempo a ordem do acervo vale para as próximas perguntas: o bastante para uma passada por todos os jogos. */
+const ACERVO_VALE_MS = 250;
+interface AcervoEmOrdem {
+  scheduler: SchedulerType;
+  em: number;
+  tamanho: number;
+  vencidos: VocabCard[];
+  resto: VocabCard[];
+}
+const acervos = new WeakMap<VocabCard[], AcervoEmOrdem>();
+/**
+ * O acervo separado em vencidos (por urgência) e resto, UMA vez por passada. O saguão pergunta "dá para jogar?" para cada um dos
+ * 21 jogos, e cada pergunta ordenava o baralho inteiro: com 600 cartões, entrar em Jogar travava a tela por 0,3 s.
+ */
+function acervoEmOrdem(cards: VocabCard[], scheduler: SchedulerType, now: number): AcervoEmOrdem {
+  const pronto = acervos.get(cards);
+  if (pronto?.scheduler === scheduler && pronto.tamanho === cards.length && Math.abs(now - pronto.em) < ACERVO_VALE_MS)
+    return pronto;
+  const novo: AcervoEmOrdem = {
+    scheduler,
+    em: now,
+    tamanho: cards.length,
+    vencidos: byUrgency(cards, scheduler, now),
+    resto: cards.filter((c) => c.inDeck && !isDueNow(c, scheduler, now)),
+  };
+  acervos.set(cards, novo);
+  return novo;
+}
+
 /**
  * `comAlternativas: false` é para quem só CONTA (`canPlay`, o gate do saguão): os itens saem os
  * mesmos, na mesma ordem e com os mesmos sorteios, só sem o campo `alternativas`. Montá-lo pede a
@@ -192,8 +221,12 @@ function itensDe(
       ? (c: VocabCard) => cabe(c.word ?? '')
       : () => true;
   const noBaralho = cards.filter((c) => c.inDeck && (c.word ?? '').trim() && cabeNoJogo(c));
-  const vencidos = byUrgency(noBaralho, scheduler, now);
-  const resto = noBaralho.filter((c) => !isDueNow(c, scheduler, now));
+  /* Quem só conta pergunta a mesma coisa sobre o mesmo acervo, jogo a jogo: a ordem sai de uma ordenação só (filtrar a lista
+     já ordenada dá a mesma lista que ordenar a filtrada). */
+  const doAcervo = !comAlternativas && opts.now === undefined ? acervoEmOrdem(cards, scheduler, now) : null;
+  const entra = (c: VocabCard) => !!(c.word ?? '').trim() && cabeNoJogo(c);
+  const vencidos = doAcervo ? doAcervo.vencidos.filter(entra) : byUrgency(noBaralho, scheduler, now);
+  const resto = doAcervo ? doAcervo.resto.filter(entra) : noBaralho.filter((c) => !isDueNow(c, scheduler, now));
 
   /**
    * O DOC ACIMA ERA MENTIRA FORA DO DUELO, e o defeito estava numa única linha: a versão anterior

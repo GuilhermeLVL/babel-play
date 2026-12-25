@@ -94,5 +94,5 @@ export function criarMotor(
   three: typeof import('three'),
   canvas: HTMLCanvasElement,
   tema: TemaDoMotor,
-  o?: { parado?: boolean },
+  o?: { parado?: boolean; leve?: boolean },
 ): Motor | null;

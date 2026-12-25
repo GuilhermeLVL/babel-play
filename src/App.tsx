@@ -534,7 +534,7 @@ export default function App() {
     <div data-raiz-do-app className="@container/app flex flex-col h-tela w-full bg-canvas overflow-hidden relative">
       {sinal && passouLcp && (
         <Suspense fallback={null}>
-          <PalcoSinal key={String(performanceMode || !animationsEnabled)} />
+          <PalcoSinal movimento={!animationsEnabled ? 'parado' : performanceMode ? 'leve' : 'cheio'} />
         </Suspense>
       )}
       <div className="flex-1 flex min-h-0 w-full q-casca" data-nav={navSimples || sinal ? 'simples' : undefined}>

@@ -2,10 +2,14 @@
  * O MOTOR DE PARTÍCULAS das histórias animadas (openspec `livro-em-historia`): o que o protótipo "Frasy Sinal" validou,
  * só com o que a história usa. Ver LEIA-ME.md. Quem chama é o `palco.ts`; nenhuma tela fala com este arquivo.
  */
+import { criarRitmo } from './ritmo.js';
+
 /* Motor do Sinal: 65 mil partículas com posição e velocidade na placa de vídeo.
    Cada uma é puxada por uma mola até o alvo e arrastada por um fluido que o ponteiro agita.
    Alvos ordenados por x: toda transição varre da esquerda para a direita, como áudio. */
-export function criarMotor(THREE, cv, Tema, { parado: still = false } = {}) {
+/* `parado`: um quadro só, sem movimento. `leve` (o Modo desempenho): tudo se mexe, com menos pontos por centímetro, sem o
+   fluido do ponteiro e no máximo 60 quadros por segundo. */
+export function criarMotor(THREE, cv, Tema, { parado: still = false, leve = false } = {}) {
   const corta = new AbortController();
   const ouvir = (tipo, f) => window.addEventListener(tipo, f, { signal: corta.signal });
   let vivo = true,
@@ -24,7 +28,7 @@ export function criarMotor(THREE, cv, Tema, { parado: still = false } = {}) {
   const phone = innerWidth < 700,
     D = phone ? 160 : 256,
     N = D * D,
-    dpr = Math.min(devicePixelRatio || 1, 2);
+    dpr = Math.min(devicePixelRatio || 1, leve ? 1.25 : 2);
   R.setPixelRatio(dpr);
   R.setClearColor(0, 0);
   R.autoClear = false;
@@ -742,7 +746,7 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
       tBN.needsUpdate = true;
     }
     /* fluido */
-    if (!still) {
+    if (!still && !leve) {
       const v = mAdv.uniforms;
       if (S.agita && cur[0] < 90 && prev[0] < 90) {
         vx = (cur[0] - prev[0]) / C.dt.value;
@@ -842,31 +846,20 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
       relogio = setInterval(() => S.dorme || f(performance.now()), 120);
       return;
     }
+    const ritmo = criarRitmo({ q: dpr, minimo: Math.min(dpr, 0.75) });
     let pv = 0,
-      sl = 0,
-      n = 0,
-      q = dpr,
-      meio = false,
       pula = false;
-    /* engasgou por ~2 s: baixa a resolução; já no mínimo e ainda engasgando, desenha um quadro sim, um não */
     const r = (ms) => {
       if (!vivo) return;
       quadro = requestAnimationFrame(r);
       if (S.dorme) return;
-      if (meio && (pula = !pula)) return;
-      const d = (ms - pv) / (meio ? 2 : 1);
+      if (leve && ms - pv < 14) return;
+      if (ritmo.meio && (pula = !pula)) return;
+      const q = ritmo.quadro(ms - pv);
       pv = ms;
-      if (d < 250) {
-        n++;
-        if (d > 26) sl++;
-      }
-      if (n >= 120) {
-        if (sl > 70 && q > 0.8) {
-          q = Math.max(0.75, q * 0.7);
-          R.setPixelRatio(q);
-          S.size();
-        } else if (sl > 70) meio = true;
-        n = sl = 0;
+      if (q) {
+        R.setPixelRatio(q);
+        S.size();
       }
       try {
         f(ms);

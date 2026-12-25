@@ -279,6 +279,9 @@ html[data-visual='sinal'] .pj-como-folha .pj-link {
 html[data-visual='sinal'] .pj-como-folha .folha-pega {
   display: none;
 }
+html[data-visual='sinal'] dialog .folha-pega {
+  background: transparent;
+}
 
 html[data-visual='sinal'] .pj-como-folha .px-mini,
 html[data-visual='sinal'] dialog .qj-painel-corpo svg {
@@ -328,6 +331,12 @@ html[data-visual='sinal'] .novidade-discreta {
   color: var(--canvas) !important;
   box-shadow: 0 14px 40px color-mix(in srgb, #000 34%, transparent) !important;
   font-size: 15px !important;
+}
+/* com os controles da captura no pé, o recado sobe para não cobrir o microfone e a legenda flutuante */
+@media (min-width: 721px) {
+  html[data-visual='sinal']:has(.st-cl) :is(.toast, .novidade-discreta) {
+    inset: auto 28px 100px auto !important;
+  }
 }
 html[data-visual='sinal'] .toast:not(.on) {
   visibility: hidden;

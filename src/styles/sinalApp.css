@@ -119,7 +119,7 @@ html[data-visual='sinal'] .q-casca > main::before {
   white-space: nowrap;
 }
 .s-lado > button:not(.ns-avatar):hover,
-.s-lado > button[aria-expanded='true'] {
+.s-lado > button:not(.ns-avatar)[aria-expanded='true'] {
   color: var(--ink);
 }
 .s-lado svg {

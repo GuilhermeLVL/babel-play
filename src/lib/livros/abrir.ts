@@ -17,6 +17,7 @@ import { ehLivroId } from '../../core/leitura/anotacao';
 import { reconhecerPeloConteudo } from '../../core/livros/formatos';
 import { navegarPara } from '../rotas';
 import { estante, type FormatoDoLivro, type LivroGuardado } from './armazem';
+import { blobEhEpub, epubDaFonte } from './epubDaFonte';
 
 /** As fontes do catálogo (as mesmas do filtro legal da L1). */
 export type FonteDoCatalogo = 'standard-ebooks' | 'wikisource' | 'gutenberg-curado' | 'internet-archive-aberto';
@@ -86,6 +87,18 @@ async function baixar(url: string): Promise<Blob> {
   return blob;
 }
 
+/**
+ * O livro do catálogo já está na estante E é um livro? Quem abriu um EPUB enquanto a fonte respondia uma página
+ * ficou com a página guardada: ela sai daqui, e o livro é baixado de novo (as anotações ficam em outra tabela).
+ */
+export async function livroInteiroNaEstante(livroId: string): Promise<boolean> {
+  const l = await estante.livro(livroId);
+  if (!l) return false;
+  if (l.formato !== 'epub' || l.origem !== 'catalogo' || (await blobEhEpub(l.arquivo))) return true;
+  await estante.apagarLivro(livroId);
+  return false;
+}
+
 /** Prepara o livro (baixa ou lê, e guarda no aparelho) sem navegar. Devolve o id. Exportada para o teste. */
 export async function prepararLivro(livro: LivroComFormatos | File, agora = Date.now()): Promise<string> {
   if (livro instanceof Blob) {
@@ -112,7 +125,7 @@ export async function prepararLivro(livro: LivroComFormatos | File, agora = Date
     return livroId;
   }
   const livroId = idDoCatalogo(livro.id);
-  if (await estante.livro(livroId)) return livroId;
+  if (await livroInteiroNaEstante(livroId)) return livroId;
   const formato: FormatoDoLivro | null = livro.formatos.epub
     ? 'epub'
     : livro.formatos.pdf
@@ -121,7 +134,9 @@ export async function prepararLivro(livro: LivroComFormatos | File, agora = Date
         ? 'txt'
         : null;
   if (!formato) throw new ErroAoAbrirLivro('sem_formato', 'o livro não tem arquivo para abrir');
-  const blob = await baixar(livro.formatos[formato]!);
+  const url = livro.formatos[formato]!;
+  const blob = formato === 'epub' ? await epubDaFonte(url, baixar) : await baixar(url);
+  if (!blob) throw new ErroAoAbrirLivro('rede', 'a fonte respondeu uma página no lugar do livro');
   const guardado: LivroGuardado = {
     livroId,
     titulo: livro.titulo,

@@ -125,6 +125,32 @@ describe('o livro da L1 (catálogo e "Meus livros") na estante do leitor', () =>
     vi.unstubAllGlobals()
   })
 
+  it('uma página guardada no lugar do EPUB sai da estante, e o livro é baixado de novo', async () => {
+    const livro = livroDoCatalogo({
+      id: 'se-pagina',
+      fonte: 'standard-ebooks',
+      formatos: { epub: 'https://standardebooks.org/p.epub' },
+    })
+    await estante.guardarLivro({
+      livroId: idDoCatalogo('se-pagina'),
+      titulo: 'Contos',
+      formato: 'epub',
+      origem: 'catalogo',
+      arquivo: new Blob(['<!doctype html><title>Your Download Has Started!</title>']),
+      nomeDoArquivo: 'p.epub',
+      adicionadoEm: 1,
+      abertoEm: 1,
+    })
+    const fetch = vi.fn(async () => new Response(new Blob([new Uint8Array([0x50, 0x4b, 3, 4])]), { status: 200 }))
+    vi.stubGlobal('fetch', fetch)
+    const id = await prepararDoCatalogo(livro, (i) => `Parte ${i + 1}`)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    await prepararDoCatalogo(livro, (i) => `Parte ${i + 1}`)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect((await estante.livro(id))?.arquivo.size).toBe(4)
+    vi.unstubAllGlobals()
+  })
+
   it('"Meus livros": o EPUB que a L1 guardou abre no leitor; os dois bancos convivem (sem VersionError)', async () => {
     const meu: MeuLivro = {
       id: 'meu-abc123',

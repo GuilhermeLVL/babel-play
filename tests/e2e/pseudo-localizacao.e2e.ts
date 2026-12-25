@@ -100,6 +100,9 @@ async function entrarComPseudo(page: Page, url = COM_PSEUDO) {
   await page.goto(url)
   await fecharSobreposicoes(page)
   await page.waitForTimeout(1800)
+  /* O título entra palavra por palavra, cada uma numa caixa que corta (`.px-pal`, `lib/polimento/telas.ts`), e volta a
+     ser texto comum no fim. Na máquina lenta da CI 1,8 s não bastava, e a medida pegava a animação, não o layout. */
+  await expect(page.locator('.px-pal')).toHaveCount(0, { timeout: 15_000 })
   const lang = await page.evaluate(() => document.documentElement.lang)
   expect(lang, 'o pseudo-idioma não carregou — o teste rodaria sobre a tela em português').toBe('xx')
 }

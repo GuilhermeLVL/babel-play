@@ -2,7 +2,7 @@
  * O TEXTO DE UM LIVRO, BUSCADO PELO NAVEGADOR DIRETO DA FONTE (critério 6 da spec: abrir um livro do Standard
  * Ebooks ou da Wikisource não passa pelo servidor do Frasy).
  *
- *   · Standard Ebooks: o EPUB, com CORS `*` (o `?source=download` pula a página de agradecimento);
+ *   · Standard Ebooks: o EPUB, com CORS `*` (a página de download dela é seguida até o arquivo, `epubDaFonte.ts`);
  *   · Wikisource: a API do MediaWiki com `origin=*`; a página principal dá o sumário, e cada capítulo é
  *     pedido quando a pessoa chega nele;
  *   · Gutenberg: a cópia curada no R2 (`VITE_LIVROS_URL` + a chave do catálogo). Nunca o gutenberg.org;
@@ -12,6 +12,7 @@
 import type { CapituloDeTexto } from '../../core/livros/epub';
 import type { LivroDoCatalogo } from '../../core/livros/tipos';
 import { extrairEpub } from '../import/epub';
+import { epubDaFonte } from './epubDaFonte';
 
 export interface TextoAberto {
   titulos: string[];
@@ -32,9 +33,13 @@ const deCapitulos = (capitulos: CapituloDeTexto[], rotulo: (i: number) => string
 });
 
 async function doEpub(url: string, rotulo: (i: number) => string): Promise<TextoAberto> {
-  const r = await fetch(url, { credentials: 'omit' });
-  if (!r.ok) throw new Error(`a fonte respondeu ${r.status}`);
-  const epub = await extrairEpub(await r.blob());
+  const blob = await epubDaFonte(url, async (u) => {
+    const r = await fetch(u, { credentials: 'omit' });
+    if (!r.ok) throw new Error(`a fonte respondeu ${r.status}`);
+    return r.blob();
+  });
+  if (!blob) throw new Error('a fonte respondeu uma página no lugar do livro');
+  const epub = await extrairEpub(blob);
   return deCapitulos(epub.capitulos, rotulo);
 }
 

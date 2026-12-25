@@ -1,22 +1,22 @@
 {
-  "total": 7491,
+  "total": 7494,
   "piso": 0.9,
   "idiomas": {
     "pt": {
-      "chaves": 7491,
+      "chaves": 7494,
       "cobertura": 1
     },
     "ar": {
-      "chaves": 3925,
-      "cobertura": 0.524
+      "chaves": 3928,
+      "cobertura": 0.5242
     },
     "en": {
-      "chaves": 7491,
+      "chaves": 7494,
       "cobertura": 1
     },
     "es": {
-      "chaves": 4067,
-      "cobertura": 0.5429
+      "chaves": 4070,
+      "cobertura": 0.5431
     }
   }
 }

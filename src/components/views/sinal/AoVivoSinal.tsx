@@ -207,6 +207,15 @@ export default function AoVivoSinal({
             </button>
           </p>
         )}
+        {/* Safari e Firefox: gravando sem o som do computador, a tela só dizia "Ouvindo" e o vídeo nunca virava legenda. */}
+        {gravando && !temSom && !celular() && !temFalas && (
+          <p data-testid="so-pelo-microfone">
+            <b>{t('Ouvindo só pelo microfone.')}</b>{' '}
+            {t(
+              'Este navegador não deixa o Frasy pegar o som do computador. Para legendar um vídeo ou uma chamada, abra o Frasy no Chrome ou no Edge.',
+            )}
+          </p>
+        )}
         {avisos}
         {avatar?.dica}
         {avatar?.presenca}
@@ -239,7 +248,7 @@ export default function AoVivoSinal({
               onClick={legendarAgora && !micLigado ? legendarAgora : aoIniciar}
               {...antecipa}
             >
-              {abrindo ? t('Abrindo o som…') : t('Começar')}
+              {abrindo ? t('Abrindo o som…') : temSom || celular() ? t('Começar') : t('Começar pelo microfone')}
             </button>
             {temSom && (
               <button

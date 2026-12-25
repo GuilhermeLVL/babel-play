@@ -3,7 +3,8 @@
  * `abrirLivroNoLeitor({ id })`; a tela de Livros então monta o leitor (`LeitorDoCatalogo`) sobre o que estas
  * funções põem na estante do aparelho (`armazem.ts`):
  *
- *  · Standard Ebooks: o EPUB direto da fonte, por CORS (`?source=download` pula a página de agradecimento);
+ *  · Standard Ebooks: o EPUB direto da fonte, por CORS (a página de download dela é seguida até o arquivo,
+ *    `epubDaFonte.ts`);
  *  · cópia curada do Gutenberg: o EPUB da URL pública do R2 (`VITE_LIVROS_URL` + a chave do catálogo);
  *  · Wikisource: os capítulos pela API (a mesma origem da L1, `abrirTextoDoCatalogo`), guardados como texto
  *    em capítulos (`capitulosGuardados.ts`);
@@ -14,7 +15,14 @@
 import { ehFormatoDoMotor } from '../../core/livros/formatos';
 import type { LivroDoCatalogo } from '../../core/livros/tipos';
 import type { CapituloDeTexto } from '../leitor/livroDeTexto';
-import { ErroAoAbrirLivro, formatoDosBytes, idDoCatalogo, MIME_DO_FORMATO, prepararLivro } from './abrir';
+import {
+  ErroAoAbrirLivro,
+  formatoDosBytes,
+  idDoCatalogo,
+  livroInteiroNaEstante,
+  MIME_DO_FORMATO,
+  prepararLivro,
+} from './abrir';
 import { estante, type LivroGuardado } from './armazem';
 import { arquivoDosCapitulos, emParagrafos } from './capitulosGuardados';
 import { lerConteudo, lerDaMemoria, type MeuLivro } from './meusLivros';
@@ -28,7 +36,7 @@ const autoresDe = (livro: LivroDoCatalogo) => livro.autores.map((a) => a.nome).j
 /** Põe o livro do catálogo na estante (se ainda não está) e devolve o id do leitor. */
 export async function prepararDoCatalogo(livro: LivroDoCatalogo, rotulo: (i: number) => string): Promise<string> {
   const livroId = idDoCatalogo(livro.id);
-  if (await estante.livro(livroId)) return livroId;
+  if (await livroInteiroNaEstante(livroId)) return livroId;
   const { formatos } = livro;
   const base = { id: livro.id, titulo: livro.titulo, autores: livro.autores, idioma: livro.idioma };
   if (livro.fonte === 'standard-ebooks' && formatos.epub) {

@@ -67,7 +67,7 @@ export default function PortaSinal({
   return (
     <div className="st st-porta" data-testid={testId}>
       <Suspense fallback={null}>
-        <PalcoSinal />
+        <PalcoSinal movimento={movimentoReduzido() ? 'parado' : 'cheio'} />
       </Suspense>
       <aside className="sp-palco">
         <p className="sp-marca">Frasy</p>

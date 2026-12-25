@@ -20,7 +20,10 @@ const ADORMECE_MS = 1600;
  * no lugar que a tela reservou e deixa o motor levar as partículas até lá. Sem cena na tela (ou com o lugar rolado para fora)
  * ele DORME: nenhum quadro é desenhado. `null` = sem WebGL 2.
  */
-export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () => CoresDoSinal; parado: boolean }) {
+export async function criarPalcoDoApp(
+  canvas: HTMLCanvasElement,
+  o: { cores: () => CoresDoSinal; parado: boolean; leve?: boolean },
+) {
   const THREE = await import('three');
   const tema: TemaDoMotor & { fonte: string } = {
     claro: false,
@@ -41,7 +44,7 @@ export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () 
     document.fonts?.load('600 80px Geist').catch(() => undefined),
     new Promise((r) => setTimeout(r, 1500)),
   ]);
-  const base = criarMotor(THREE, canvas, tema, { parado: o.parado });
+  const base = criarMotor(THREE, canvas, tema, { parado: o.parado, leve: o.leve });
   if (!base) return null;
   const S = acrescentarFormas(base, THREE, tema);
   S.forca = 0.2;

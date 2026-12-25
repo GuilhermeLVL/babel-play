@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { useCommandPalette } from '../../components/CommandPalette';
@@ -207,8 +207,11 @@ export function useAparencia(): EstadoDaAparencia {
    * gradientes decorativos; `animations-off` corta o movimento. São independentes de propósito:
    * quem tem enjoo de movimento não quer necessariamente uma app feia, e quem tem um PC fraco
    * não perde nada em manter uma transição de 150ms.
+   *
+   * No `useLayoutEffect`: as telas perguntam `movimentoReduzido()` (que lê estas classes) nos efeitos DELAS, e efeito de filho
+   * roda antes do efeito do pai. No de layout, a classe já está no lugar quando elas perguntam.
    */
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.body.classList.toggle('performance-mode', performanceMode);
     // O mesmo sinal na raiz, para o CSS por dispositivo (`styles/dispositivo.css`).
     document.documentElement.dataset.modoLeve = String(performanceMode);
@@ -220,7 +223,7 @@ export function useAparencia(): EstadoDaAparencia {
    * (ver o bloco da media query em index.css). Sem a segunda, quem tem "reduzir movimento" no
    * Windows não conseguia reativar as transições nem pedindo.
    */
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.body.classList.toggle('animations-off', !animationsEnabled);
     document.body.classList.toggle('animations-on', animationsEnabled);
   }, [animationsEnabled]);

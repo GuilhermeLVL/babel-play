@@ -57,5 +57,10 @@ export function byUrgency(
     const ts = Date.parse(String(bruto ?? ''));
     return Number.isNaN(ts) ? Infinity : ts;
   };
-  return cards.filter((c) => isDueNow(c, scheduler, now)).sort((a, b) => quando(a) - quando(b));
+  /* A data é lida uma vez por cartão, e não a cada comparação da ordenação. */
+  return cards
+    .filter((c) => isDueNow(c, scheduler, now))
+    .map((c) => ({ c, q: quando(c) }))
+    .sort((a, b) => a.q - b.q)
+    .map((x) => x.c);
 }

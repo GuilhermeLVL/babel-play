@@ -178,13 +178,19 @@ export default function ConversaSinal({
     return null;
   };
 
+  const quemComeca = (m: MetadeDaConversa) =>
+    pronta && emColunas && !m.ouvindo && !m.travado
+      ? m.dono === 'meu'
+        ? t('Eu começo')
+        : t('A outra pessoa começa')
+      : null;
   const falar = (m: MetadeDaConversa, classe = 'st-b') => (
     <button
       type="button"
       className={classe}
       data-ouvindo={m.ouvindo ? '' : undefined}
       aria-pressed={m.ouvindo}
-      aria-label={m.rotuloParaLeitor}
+      aria-label={quemComeca(m) ? `${quemComeca(m)}. ${m.rotuloParaLeitor}` : m.rotuloParaLeitor}
       disabled={m.travado}
       onClick={() => {
         if (!m.ouvindo) sentir('grava');
@@ -194,11 +200,7 @@ export default function ConversaSinal({
       data-testid={`falar-${m.lado}`}
     >
       {/* antes da primeira fala os dois botões ficam lado a lado: cada um diz quem começa */}
-      {pronta && emColunas && !m.ouvindo && !m.travado
-        ? m.dono === 'meu'
-          ? t('Eu começo')
-          : t('A outra pessoa começa')
-        : m.rotulo}
+      {quemComeca(m) ?? m.rotulo}
       {emColunas && m.atalho && <kbd aria-hidden>{m.atalho}</kbd>}
     </button>
   );
@@ -209,7 +211,7 @@ export default function ConversaSinal({
         className={classe}
         data-ouvindo={escuta.ouvindo ? '' : undefined}
         aria-pressed={escuta.ouvindo}
-        aria-label={escuta.rotuloParaLeitor}
+        aria-label={`${texto}. ${escuta.rotuloParaLeitor}`}
         onClick={() => {
           if (!escuta.ouvindo) sentir('grava');
           escuta.aoTocar();

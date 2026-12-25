@@ -717,16 +717,20 @@ export default function CabecalhoSimples({
                   key={id}
                   type="button"
                   aria-current={dentro.includes(activeView) ? 'page' : undefined}
-                  aria-label={
-                    n ? nomeDoItem + ', ' + tp(n, '{n} cartão para hoje', '{n} cartões para hoje') : undefined
-                  }
                   onClick={() => ir(destino)}
                   onPointerDown={() => void pedirTela(destino)}
                   onFocus={() => void pedirTela(destino, true)}
                   data-px-rota={id}
                 >
                   {nomeDoItem}
-                  {n > 0 && <i aria-hidden="true">{n > 99 ? '99+' : n}</i>}
+                  {n > 0 && (
+                    <>
+                      <i aria-hidden="true">{n > 99 ? '99+' : n}</i>
+                      <span className="sr-only">
+                        , {tp(n, '{n} cartão para hoje', '{n} cartões para hoje')}
+                      </span>
+                    </>
+                  )}
                 </button>
               );
             })}

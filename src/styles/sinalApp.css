@@ -1209,15 +1209,17 @@ html[data-visual='sinal'] main .qe-painel {
   top: 12px;
   transform: translateX(-50%);
 }
-.s-colunas {
+.s-area > .s-colunas {
   position: absolute;
   inset: 0;
   display: flex;
+  cursor: pointer;
+  touch-action: pan-y;
 }
-.s-colunas > :is(span, button) {
+.s-area > .s-colunas > span {
   flex: 1;
 }
-.s-colunas > :is(span, button):hover {
+.s-area > .s-colunas > span:is(:hover, [data-sel]) {
   background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 .s-reserva {

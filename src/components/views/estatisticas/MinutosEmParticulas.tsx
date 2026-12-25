@@ -17,6 +17,12 @@ export default function MinutosEmParticulas({
 }) {
   const teto = Math.max(meta, ...dados.map((d) => d.min));
   const cada = Math.ceil(dados.length / 7);
+  const dizer = (i: number) => `${dados[i].rotulo}: ${t('{n} min', { n: numero(dados[i].min) })}`;
+  const ir = (i: number) => aoEscolher(Math.max(0, Math.min(dados.length - 1, i)));
+  const apontar = (e: React.PointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    ir(Math.floor(((e.clientX - r.left) / r.width) * dados.length));
+  };
   return (
     <div className="s-grafico">
       <span className="s-eixo-y" aria-hidden="true">
@@ -28,16 +34,33 @@ export default function MinutosEmParticulas({
           className="s-cena-do-grafico"
           cena={{ tipo: 'colunas', valores: dados.map((d) => d.min), meta, sel }}
         />
-        <div className="s-colunas">
+        {/* Um controle só para todos os dias: arrastar o dedo passa por eles, e no celular nenhuma coluna vira um alvo fino. */}
+        <div
+          className="s-colunas"
+          role="slider"
+          tabIndex={0}
+          aria-label={t('Dia')}
+          aria-valuemin={1}
+          aria-valuemax={dados.length}
+          aria-valuenow={sel + 1}
+          aria-valuetext={dizer(sel)}
+          title={dizer(sel)}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            apontar(e);
+          }}
+          onPointerMove={(e) => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) apontar(e);
+          }}
+          onKeyDown={(e) => {
+            const para = { ArrowLeft: sel - 1, ArrowRight: sel + 1, Home: 0, End: dados.length - 1 }[e.key];
+            if (para === undefined) return;
+            e.preventDefault();
+            ir(para);
+          }}
+        >
           {dados.map((d, i) => (
-            <button
-              key={d.rotulo}
-              type="button"
-              aria-pressed={i === sel}
-              aria-label={`${d.rotulo}: ${t('{n} min', { n: numero(d.min) })}`}
-              title={`${d.rotulo}: ${t('{n} min', { n: numero(d.min) })}`}
-              onClick={() => aoEscolher(i)}
-            />
+            <span key={d.rotulo} data-sel={i === sel || undefined} />
           ))}
         </div>
       </div>

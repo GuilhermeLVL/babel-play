@@ -1,7 +1,12 @@
 import React, { type ReactNode } from 'react';
 
 import type { ResumoDosCartoes } from '../../../core/learning/resumoDosCartoes';
-import { diasAPartirDeAmanha, type Hoje, porcentoDeLembradas, proximaAbertura } from '../../../lib/cartoes/estadoDeHoje';
+import {
+  diasAPartirDeAmanha,
+  type Hoje,
+  porcentoDeLembradas,
+  proximaAbertura,
+} from '../../../lib/cartoes/estadoDeHoje';
 import { numero, t, tp } from '../../../lib/i18n';
 import type { OpcoesDaRevisao } from '../../../lib/revisao/preferencias';
 import { diaCurto } from '../cartoes/pecas';
@@ -163,10 +168,7 @@ export default function HojeSinal({
                 {t('Ajustes da revisão')}
               </Item>
               {dia.vencem > dia.rodada && (
-                <Item
-                  detalhe={tp(dia.vencem - dia.rodada, '{n} esperando', '{n} esperando')}
-                  aoClicar={aoResto}
-                >
+                <Item detalhe={tp(dia.vencem - dia.rodada, '{n} esperando', '{n} esperando')} aoClicar={aoResto}>
                   {t('E o resto?')}
                 </Item>
               )}

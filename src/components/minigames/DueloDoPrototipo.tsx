@@ -66,7 +66,9 @@ export default function DueloDoPrototipo({ items, onFinish }: Props) {
 
   const item = items[i] as MinigameItem | undefined;
   /* No desenho do Sinal a palavra perguntada é escrita pelas partículas, ao lado das opções. */
-  useNaMesa(comecou && item ? (item.clozed ? { desenhar: item.prompt, lang: item.lang } : { texto: item.prompt }) : null);
+  useNaMesa(
+    comecou && item ? (item.clozed ? { desenhar: item.prompt, lang: item.lang } : { texto: item.prompt }) : null,
+  );
   /* `distr`, `jogos.js:82`: a certa e os distratores do nível, embaralhados UMA vez por pergunta. */
   const opcoes = useMemo(
     () => (item ? emb([item.answer, ...distractorsFor(item, items, regras.alternativas - 1)]) : []),

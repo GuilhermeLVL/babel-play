@@ -74,12 +74,7 @@ export default function GravacaoAbertaSinal({
             { id: 'overview', rotulo: t('Resumo') },
           ]}
         />
-        <button
-          type="button"
-          className="st-b o p"
-          data-testid="jogar-com-a-gravacao"
-          onClick={aoJogar}
-        >
+        <button type="button" className="st-b o p" data-testid="jogar-com-a-gravacao" onClick={aoJogar}>
           {t('Jogar')}
         </button>
         <button type="button" className="st-b o p" aria-haspopup="dialog" onClick={aoExportar}>
@@ -197,7 +192,9 @@ export function EstudoDaGravacao({
           </ul>
         ) : (
           <p className="st-vz">
-            {t('Toque numa palavra do texto para ver o que ela quer dizer e guardar. As novas para você aparecem aqui.')}
+            {t(
+              'Toque numa palavra do texto para ver o que ela quer dizer e guardar. As novas para você aparecem aqui.',
+            )}
           </p>
         ))}
       {qual === 'frases' &&

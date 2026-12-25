@@ -1,7 +1,14 @@
 /** A CURVA DA MEMÓRIA (Progresso, `src/core/learning/curvaDaMemoria.ts`): a simulação é a conta do agendador, sem gravar nada. */
 import { describe, expect, it } from 'vitest'
 
-import { diaDoLugar, HORIZONTE_DIAS, lugarDoDia, melhorRitmo, REVISOES_NO_MAXIMO, simularMemoria } from '../src/core/learning/curvaDaMemoria'
+import {
+  diaDoLugar,
+  HORIZONTE_DIAS,
+  lugarDoDia,
+  melhorRitmo,
+  REVISOES_NO_MAXIMO,
+  simularMemoria,
+} from '../src/core/learning/curvaDaMemoria'
 import { chanceDeLembrar } from '../src/core/learning/estadoDoCartao'
 import { retrievability } from '../src/core/learning/scheduler'
 

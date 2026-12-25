@@ -172,13 +172,7 @@ export function TemporadaSinal({
         onClick={(e) => p.aoTocar(e.currentTarget)}
       >
         {p.rotulo}
-        <small>
-          {p.estado === 'resgatado'
-            ? t('resgatado')
-            : p.estado === 'resgatar'
-              ? t('resgatar')
-              : ''}
-        </small>
+        <small>{p.estado === 'resgatado' ? t('resgatado') : p.estado === 'resgatar' ? t('resgatar') : ''}</small>
       </button>
     ) : (
       <span />

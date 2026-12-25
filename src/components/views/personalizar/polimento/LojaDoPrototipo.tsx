@@ -293,12 +293,7 @@ export default function LojaDoPrototipo({
                       <span className="st-sm">{t('Faltam {n} Seeds', { n: numero(falta) })}</span>
                     </>
                   ) : (
-                    <button
-                      type="button"
-                      className="st-b px-segurar"
-                      data-px-comprar={item.nome}
-                      {...segurar(item)}
-                    >
+                    <button type="button" className="st-b px-segurar" data-px-comprar={item.nome} {...segurar(item)}>
                       <span className="px-segurar-fundo" aria-hidden="true" />
                       <span>{t('Segure para comprar')}</span>
                     </button>

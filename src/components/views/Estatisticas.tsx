@@ -123,7 +123,7 @@ function feitoNoDia(resultados: ExerciseResultRow[], dia: Date): [string, number
   const ms = new Map<string, number>();
   for (const r of resultados) {
     if (r.createdAt < inicio || r.createdAt >= inicio + DIA) continue;
-    const nome = t(NOME_DO_JOGO[r.kind] ?? 'Revisão');
+    const nome = t((r.kind && NOME_DO_JOGO[r.kind]) || 'Revisão');
     ms.set(nome, (ms.get(nome) ?? 0) + (typeof r.ms === 'number' ? r.ms : 0));
   }
   return [...ms]
@@ -567,7 +567,8 @@ export default function Estatisticas({ metrics, onChangeView }: EstatisticasProp
       Icone: Clock,
       aba: t('Minutos'),
       titulo: periodo === 90 ? t('Minutos por semana') : t('Minutos por dia'),
-      desc: periodo === 90
+      desc:
+        periodo === 90
           ? t(
               'A linha tracejada é a sua meta de {n} min por dia, vezes 7 na semana. Barras mais escuras bateram a meta.',
               {

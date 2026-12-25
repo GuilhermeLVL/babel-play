@@ -3,7 +3,13 @@ import '../../../styles/fontes/newsreader.css';
 import React, { type ReactNode, Suspense, useEffect, useMemo, useState } from 'react';
 
 import { assuntoDoLivro } from '../../../core/livros/assuntoDoLivro';
-import { comecePorAqui, filtrarLivros, ordenarLivros, paraOSeuNivel, type Tamanho } from '../../../core/livros/catalogo';
+import {
+  comecePorAqui,
+  filtrarLivros,
+  ordenarLivros,
+  paraOSeuNivel,
+  type Tamanho,
+} from '../../../core/livros/catalogo';
 import {
   type CategoriaDoLivro,
   CATEGORIAS_DO_LIVRO,
@@ -68,10 +74,7 @@ function Capa({ x }: { x: NaEstante }) {
   const p = lido(x);
   const assunto = assuntoDoLivro(x.livro ?? { id: x.id, titulo: x.titulo });
   return (
-    <span
-      className={local ? 'st-cp foto' : 'st-cp'}
-      style={{ '--c': matiz(x.titulo) } as React.CSSProperties}
-    >
+    <span className={local ? 'st-cp foto' : 'st-cp'} style={{ '--c': matiz(x.titulo) } as React.CSSProperties}>
       <img
         src={local ? local.url : `${import.meta.env.BASE_URL}sinal/assuntos/${assunto}.webp`}
         alt=""
@@ -131,8 +134,7 @@ export default function LivrosSinal({
   const porId = useMemo(() => new Map(meus.map((m) => [m.id, m])), [meus]);
   const doIdioma = useMemo(() => livros.filter((l) => l.idioma === idioma), [livros, idioma]);
   const idiomas = useMemo(
-    () =>
-      [...new Set(livros.map((l) => l.idioma))].sort((a, b) => rotuloDoIdioma(a).localeCompare(rotuloDoIdioma(b))),
+    () => [...new Set(livros.map((l) => l.idioma))].sort((a, b) => rotuloDoIdioma(a).localeCompare(rotuloDoIdioma(b))),
     [livros],
   );
   const categorias = CATEGORIAS_DO_LIVRO.filter((c) => doIdioma.some((l) => l.categorias.includes(c)));
@@ -152,10 +154,7 @@ export default function LivrosSinal({
       const achados = ordenarLivros(filtrarLivros(livros, filtros), texto, idioma);
       /* "nada em inglês" não é "nada": sem resultado aqui, a mesma busca nos outros idiomas */
       const fora = achados.length ? [] : ordenarLivros(filtrarLivros(livros, { ...filtros, idioma: null }), texto);
-      return [
-        ...meusQueCasam.map((m) => trazido(m)),
-        ...[...achados, ...fora].map((l) => doCatalogo(l, porId)),
-      ];
+      return [...meusQueCasam.map((m) => trazido(m)), ...[...achados, ...fora].map((l) => doCatalogo(l, porId))];
     }
     if (prateleira === 'meus') {
       const noCatalogo = new Map(livros.map((l) => [l.id, l]));

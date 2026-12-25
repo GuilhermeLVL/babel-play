@@ -36,7 +36,8 @@ describe('a porta', () => {
     render(<CascaDeEntradaDoQuest testId="porta">formulário</CascaDeEntradaDoQuest>)
     expect(screen.getByTestId('porta').className).toContain('st-porta')
     expect(screen.getByText('formulário')).toBeTruthy()
-    const atual = () => screen.getAllByRole('button').find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent
+    const atual = () =>
+      screen.getAllByRole('button').find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent
     expect(atual()).toBe('Ouça')
     const vistos = [1, 2, 3, 4, 5, 6].map(() => {
       act(() => void vi.advanceTimersByTime(5300))

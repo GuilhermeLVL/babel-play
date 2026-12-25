@@ -141,10 +141,7 @@ export default function FimDaRodada({
           <p>{erros === 0 && resumo.acertos > 0 ? t('Sem nenhum erro.') : nomeCurtoDoJogo(jogo)}</p>
           <Numeros
             itens={[
-              [
-                t('{a} de {b}', { a: resumo.acertos, b: Math.max(resumo.total, resumo.acertos) }),
-                t('acertos'),
-              ],
+              [t('{a} de {b}', { a: resumo.acertos, b: Math.max(resumo.total, resumo.acertos) }), t('acertos')],
               [numero(pontos), t('pontos')],
               [`${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, '0')}`, t('de jogo')],
               multiplicador(placar.melhorSequencia) > 1 && [

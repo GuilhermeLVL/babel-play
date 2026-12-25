@@ -113,7 +113,11 @@ export function PlacarDaMesa({
           {Math.ceil(tempo)} s
         </span>
       )}
-      <span ref={refCombo} className="st-placar-combo" aria-label={t('Multiplicador {mult}, {sequencia} seguidas', { mult, sequencia })}>
+      <span
+        ref={refCombo}
+        className="st-placar-combo"
+        aria-label={t('Multiplicador {mult}, {sequencia} seguidas', { mult, sequencia })}
+      >
         {mult > 1 ? `×${mult}` : ''}
       </span>
       <span>
@@ -126,7 +130,11 @@ export function PlacarDaMesa({
     barra,
   );
 }
-export function AjudasDaMesa({ children, refAjudas, ...resto }: { children: ReactNode; refAjudas: React.RefObject<HTMLDivElement | null> } & React.HTMLAttributes<HTMLDivElement>) {
+export function AjudasDaMesa({
+  children,
+  refAjudas,
+  ...resto
+}: { children: ReactNode; refAjudas: React.RefObject<HTMLDivElement | null> } & React.HTMLAttributes<HTMLDivElement>) {
   const pe = useMesa()?.pe;
   if (!pe) return null;
   return createPortal(

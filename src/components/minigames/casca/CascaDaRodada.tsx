@@ -237,17 +237,17 @@ export default function CascaDaRodada({
   );
 
   const palco = (extra = '') => (
-        <section
-          ref={palcoRef}
-          /* O palco é o do protótipo (`section.palco-jogo.px-partida[data-qj]`, `jogos.js:130`). */
-          className={`palco-jogo px-partida${acabou ? ' pj-acabou' : ''} ${extra}`.trim()}
-          data-qj={jogo}
-          id="palco"
-          aria-busy={!pronto && !acabou}
-          style={pronto || acabou ? undefined : { pointerEvents: 'none' }}
-        >
-          {children}
-        </section>
+    <section
+      ref={palcoRef}
+      /* O palco é o do protótipo (`section.palco-jogo.px-partida[data-qj]`, `jogos.js:130`). */
+      className={`palco-jogo px-partida${acabou ? ' pj-acabou' : ''} ${extra}`.trim()}
+      data-qj={jogo}
+      id="palco"
+      aria-busy={!pronto && !acabou}
+      style={pronto || acabou ? undefined : { pointerEvents: 'none' }}
+    >
+      {children}
+    </section>
   );
 
   return (
@@ -266,62 +266,62 @@ export default function CascaDaRodada({
           aoRecomecar={onRecomecar}
         />
       ) : (
-      <Tela largura="larga">
-        <CabecalhoDeTela
-          voltar={{ rotulo: t('Jogar'), aoClicar: () => (acabou ? onSair() : setPasso('sair')) }}
-          sobrancelha={
-            <>
-              {sobrancelhaNoDesenho(
-                jogo,
-                quantosNaSobrancelha(jogo, nivel, total),
-                t('Rodada · {total} {unidade}', { total, unidade: t(unidade) }),
-              )}
-              {/* `aoMostrar.partida` de `fontes.js:289-294`: de onde vêm as palavras desta rodada. */}
-              {conteudo && (
-                <span className="fx-na-partida" title={t('O conteúdo desta rodada')}>
-                  <conteudo.icone aria-hidden />
-                  {conteudo.nome}
-                </span>
-              )}
-            </>
-          }
-          /* A sobrancelha traz o ícone do próprio jogo (`jogos.js:128`). */
-          icone={ICONE_DO_JOGO[jogo]}
-          titulo={titulo}
-          acoes={
-            /* O CABEÇALHO DO PROTÓTIPO (`jogos.js:123-141`, `jogos4.js:95-99`): o selo do nível, que abre a
+        <Tela largura="larga">
+          <CabecalhoDeTela
+            voltar={{ rotulo: t('Jogar'), aoClicar: () => (acabou ? onSair() : setPasso('sair')) }}
+            sobrancelha={
+              <>
+                {sobrancelhaNoDesenho(
+                  jogo,
+                  quantosNaSobrancelha(jogo, nivel, total),
+                  t('Rodada · {total} {unidade}', { total, unidade: t(unidade) }),
+                )}
+                {/* `aoMostrar.partida` de `fontes.js:289-294`: de onde vêm as palavras desta rodada. */}
+                {conteudo && (
+                  <span className="fx-na-partida" title={t('O conteúdo desta rodada')}>
+                    <conteudo.icone aria-hidden />
+                    {conteudo.nome}
+                  </span>
+                )}
+              </>
+            }
+            /* A sobrancelha traz o ícone do próprio jogo (`jogos.js:128`). */
+            icone={ICONE_DO_JOGO[jogo]}
+            titulo={titulo}
+            acoes={
+              /* O CABEÇALHO DO PROTÓTIPO (`jogos.js:123-141`, `jogos4.js:95-99`): o selo do nível, que abre a
                  troca; "Como se joga"; e "Recomeçar", que o desenho novo já escondia. Sem "Pausar" na tela:
                  Esc e P continuam pausando. */
-            <>
-              {jogoTemNiveisNoDesenho(jogo) && (
+              <>
+                {jogoTemNiveisNoDesenho(jogo) && (
+                  <button
+                    type="button"
+                    className="btn btn-outline peq pj-nivel"
+                    data-pj="nivel"
+                    data-nivel={nivel}
+                    aria-label={t('Nível de dificuldade: {nivel}. Toque para trocar', { nivel: nomeDoNivel(nivel) })}
+                    onClick={() => setOnb({ pagina: 2, primeira: false })}
+                  >
+                    <Gauge aria-hidden /> {nomeDoNivel(nivel)}
+                  </button>
+                )}
                 <button
                   type="button"
-                  className="btn btn-outline peq pj-nivel"
-                  data-pj="nivel"
-                  data-nivel={nivel}
-                  aria-label={t('Nível de dificuldade: {nivel}. Toque para trocar', { nivel: nomeDoNivel(nivel) })}
-                  onClick={() => setOnb({ pagina: 2, primeira: false })}
+                  className="btn btn-outline peq"
+                  data-pj="como"
+                  aria-label={t('Como se joga')}
+                  onClick={() => setOnb({ pagina: 0, primeira: false })}
                 >
-                  <Gauge aria-hidden /> {nomeDoNivel(nivel)}
+                  <CircleHelp aria-hidden /> {t('Como se joga')}
                 </button>
-              )}
-              <button
-                type="button"
-                className="btn btn-outline peq"
-                data-pj="como"
-                aria-label={t('Como se joga')}
-                onClick={() => setOnb({ pagina: 0, primeira: false })}
-              >
-                <CircleHelp aria-hidden /> {t('Como se joga')}
-              </button>
-              <button type="button" className="btn btn-outline peq" data-acao="recomecar" onClick={onRecomecar}>
-                <RotateCcw aria-hidden /> Recomeçar
-              </button>
-            </>
-          }
-        />
-        {palco()}
-      </Tela>
+                <button type="button" className="btn btn-outline peq" data-acao="recomecar" onClick={onRecomecar}>
+                  <RotateCcw aria-hidden /> Recomeçar
+                </button>
+              </>
+            }
+          />
+          {palco()}
+        </Tela>
       )}
 
       {passo && (

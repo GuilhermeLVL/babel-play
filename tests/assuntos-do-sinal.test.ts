@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import { assuntoDoLivro } from '../src/core/livros/assuntoDoLivro'
 import type { Catalogo } from '../src/core/livros/tipos'
-import { assuntoDoTitulo,ASSUNTOS } from '../src/core/sinal/assuntos'
+import { assuntoDoTitulo, ASSUNTOS } from '../src/core/sinal/assuntos'
 
 const PASTA = path.resolve('public/sinal/assuntos')
 const catalogo = JSON.parse(readFileSync('public/catalogo/livros.json', 'utf8')) as Catalogo

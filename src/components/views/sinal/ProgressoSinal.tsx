@@ -339,11 +339,7 @@ function Outro({ painel: p }: { painel: PainelDoQuest }) {
       ) : tabela ? (
         <table>
           <thead>
-            <tr>
-              {p.cab?.map((c) => (
-                <th key={c}>{c}</th>
-              ))}
-            </tr>
+            <tr>{p.cab?.map((c) => <th key={c}>{c}</th>)}</tr>
           </thead>
           <tbody>
             {p.linhas?.map((l, i) => (

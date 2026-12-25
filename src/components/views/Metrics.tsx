@@ -641,7 +641,12 @@ export default function Metrics({
             onChangeView
               ? (c) =>
                   onChangeView('study', {
-                    seed: { text: c.word, word: c.word, lang: c.srcLang ?? '', exercise: 'review' } satisfies PracticeSeed,
+                    seed: {
+                      text: c.word,
+                      word: c.word,
+                      lang: c.srcLang ?? '',
+                      exercise: 'review',
+                    } satisfies PracticeSeed,
                   })
               : undefined
           }

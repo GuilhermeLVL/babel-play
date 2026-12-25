@@ -249,13 +249,15 @@ export default function PersonalizarDoPrototipo({
   );
   /* As abas que ficam como em produção moram no miolo de sempre (`.tela` é o escopo de `questBase.css`). */
   const comoEmProducao = (miolo: ReactNode) =>
-    sinal ? miolo : (
-    <div className="tela qp-miolo">
-      <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} className="qp-pilha">
-        {miolo}
+    sinal ? (
+      miolo
+    ) : (
+      <div className="tela qp-miolo">
+        <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`} className="qp-pilha">
+          {miolo}
+        </div>
       </div>
-    </div>
-  );
+    );
 
   let corpo: ReactNode;
   if (aba === 'colecao' && sinal)

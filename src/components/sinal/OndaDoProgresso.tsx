@@ -31,7 +31,8 @@ export default function OndaDoProgresso({
       const n = Math.floor(w / 4);
       const ate = Math.max(1, Math.round((n * feito) / Math.max(1, total)));
       for (let i = 0; i < n; i++) {
-        const alto = 2 + (h - 4) * Math.abs(Math.sin(i * 0.31) * Math.sin(i * 0.083 + 1) * Math.sin(i * 1.7 + 2)) ** 0.8;
+        const alto =
+          2 + (h - 4) * Math.abs(Math.sin(i * 0.31) * Math.sin(i * 0.083 + 1) * Math.sin(i * 1.7 + 2)) ** 0.8;
         x.globalAlpha = i < ate ? 1 : 0.34;
         x.fillStyle = i < ate ? destaque : traco;
         x.fillRect(i * 4, (h - alto) / 2, 2, alto);

@@ -435,9 +435,7 @@ export default function Palavras({
           suspender: () => void suspender(),
           praticar,
           exportar: () => aoExportar(selecionadas()),
-          etiquetar: v2
-            ? { valor: novaEtiqueta, mudar: setNovaEtiqueta, aplicar: () => void etiquetar() }
-            : undefined,
+          etiquetar: v2 ? { valor: novaEtiqueta, mudar: setNovaEtiqueta, aplicar: () => void etiquetar() } : undefined,
           mover: v2
             ? {
                 valor: nomeDoBaralho,

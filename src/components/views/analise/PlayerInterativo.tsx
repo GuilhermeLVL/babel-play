@@ -264,9 +264,7 @@ export default function PlayerInterativo(props: PropsDoPlayerInterativo) {
             type="button"
             className="st-lk"
             aria-label={t('Velocidade: {v}', { v: `${velocidade}x` })}
-            onClick={() =>
-              aoTrocarVelocidade(VELOCIDADES[(VELOCIDADES.indexOf(velocidade) + 1) % VELOCIDADES.length])
-            }
+            onClick={() => aoTrocarVelocidade(VELOCIDADES[(VELOCIDADES.indexOf(velocidade) + 1) % VELOCIDADES.length])}
           >
             {velocidade}x
           </button>

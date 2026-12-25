@@ -89,7 +89,13 @@ export default function JogarSinal<J extends JogoDoLobby>({
   const [jeito, setJeito] = useState<Jeito | 'favoritos' | 'todos'>('comecar');
   const [vista, setVista] = useState<string | null>(null);
   const [pagina, setPagina] = useState(0);
-  const { setLugar, colunas, linhas, porPagina } = useQuantasCabem((w) => (w < 560 ? 2 : 3), () => 200, 12, [2, 3], 30);
+  const { setLugar, colunas, linhas, porPagina } = useQuantasCabem(
+    (w) => (w < 560 ? 2 : 3),
+    () => 200,
+    12,
+    [2, 3],
+    30,
+  );
 
   const daVez = filtrado
     ? tiles
@@ -156,7 +162,11 @@ export default function JogarSinal<J extends JogoDoLobby>({
           x ? (
             <>
               <h2>{curto(x.jogo, ageProfile)}</h2>
-              <p className="st-mt">{[nomeDoJeito(jeitoDoJogo(x.jogo.id)), presa(x) ? x.tag : conta(x.jogo)].filter(Boolean).join('\u00a0 · \u00a0')}</p>
+              <p className="st-mt">
+                {[nomeDoJeito(jeitoDoJogo(x.jogo.id)), presa(x) ? x.tag : conta(x.jogo)]
+                  .filter(Boolean)
+                  .join('\u00a0 · \u00a0')}
+              </p>
               <p className="st-hj">{x.nota ?? descricaoDoJogo(x.jogo, ageProfile, naTrilha)}</p>
               <div className="st-ac">
                 <button

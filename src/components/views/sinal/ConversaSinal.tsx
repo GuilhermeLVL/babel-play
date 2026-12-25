@@ -380,7 +380,13 @@ export default function ConversaSinal({
           )}
           {ajustes}
           {emDialogo && (
-            <button type="button" className="st-b o p" aria-label={rotuloDeSair} onClick={aoSair} data-testid="sair-da-conversa">
+            <button
+              type="button"
+              className="st-b o p"
+              aria-label={rotuloDeSair}
+              onClick={aoSair}
+              data-testid="sair-da-conversa"
+            >
               {t('Encerrar')}
             </button>
           )}

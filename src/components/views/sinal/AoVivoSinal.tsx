@@ -186,7 +186,12 @@ export default function AoVivoSinal({
           {avatar?.botao}
           {ajustes}
           {!pronta && (
-            <button type="button" className="st-lk" aria-pressed={letraGigante} onClick={() => setLetraGigante((v) => !v)}>
+            <button
+              type="button"
+              className="st-lk"
+              aria-pressed={letraGigante}
+              onClick={() => setLetraGigante((v) => !v)}
+            >
               {t('Letra gigante')}
             </button>
           )}
@@ -217,7 +222,9 @@ export default function AoVivoSinal({
                 : celular()
                   ? t('Deixe o celular perto do som e toque em Começar. A legenda aparece nos dois idiomas.')
                   : temSom
-                    ? t('Dê play no vídeo, na aula ou na chamada e toque em Começar. O som do computador entra sozinho.')
+                    ? t(
+                        'Dê play no vídeo, na aula ou na chamada e toque em Começar. O som do computador entra sozinho.',
+                      )
                     : t(
                         'Este navegador não captura o som do computador. Use o microfone perto do alto-falante, ou abra o Frasy no Chrome ou no Edge.',
                       )}
@@ -250,7 +257,13 @@ export default function AoVivoSinal({
         </>
       ) : (
         <div className="st-vivo-corpo">
-          <PalavraDaVez palavras={palavras} sabe={sabe} guardada={guardada} aoGuardar={aoGuardar} aoOuvir={aoOuvirPalavra} />
+          <PalavraDaVez
+            palavras={palavras}
+            sabe={sabe}
+            guardada={guardada}
+            aoGuardar={aoGuardar}
+            aoOuvir={aoOuvirPalavra}
+          />
           <div className="st-lad">{legenda}</div>
         </div>
       )}

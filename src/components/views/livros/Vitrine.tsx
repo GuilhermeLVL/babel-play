@@ -61,12 +61,7 @@ function Prateleira({
       {livros.length > 0 ? (
         <ul className="lv-fileira">
           {livros.map((l) => (
-            <CartaoDoLivro
-              key={l.id}
-              livro={l}
-              aoAbrir={() => aoAbrir(l)}
-              tambemEm={tambemEm(l)}
-            />
+            <CartaoDoLivro key={l.id} livro={l} aoAbrir={() => aoAbrir(l)} tambemEm={tambemEm(l)} />
           ))}
         </ul>
       ) : (
@@ -313,12 +308,7 @@ export default function Vitrine({
           {resultados.length > 0 && (
             <ul className="lv-grade">
               {resultados.map((l) => (
-                <CartaoDoLivro
-                  key={l.id}
-                  livro={l}
-                  aoAbrir={() => aoAbrir(l)}
-                  tambemEm={tambemEm(l)}
-                />
+                <CartaoDoLivro key={l.id} livro={l} aoAbrir={() => aoAbrir(l)} tambemEm={tambemEm(l)} />
               ))}
             </ul>
           )}

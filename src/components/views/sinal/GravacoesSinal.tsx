@@ -95,7 +95,13 @@ export default function GravacoesSinal({
   const [tipo, setTipo] = useState<Recording['type'] | 'todas'>('todas');
   const [vista, setVista] = useState<string | null>(null);
   const [pagina, setPagina] = useState(0);
-  const { setLugar, colunas, porPagina } = useQuantasCabem((w) => (w < 520 ? 1 : 2), () => 84, 10, [3, 9], 99);
+  const { setLugar, colunas, porPagina } = useQuantasCabem(
+    (w) => (w < 520 ? 1 : 2),
+    () => 84,
+    10,
+    [3, 9],
+    99,
+  );
 
   const lista = tipo === 'todas' ? gravacoes : gravacoes.filter((g) => g.type === tipo);
   const paginas = Math.max(1, Math.ceil(lista.length / porPagina));
@@ -127,7 +133,9 @@ export default function GravacoesSinal({
       {baralho && g.wordCount > 0 && (
         <div className="st-pgv">
           <i
-            style={{ '--f': `${Math.min(100, Math.round((baralho.palavras / g.wordCount) * 100))}%` } as React.CSSProperties}
+            style={
+              { '--f': `${Math.min(100, Math.round((baralho.palavras / g.wordCount) * 100))}%` } as React.CSSProperties
+            }
             aria-hidden
           />
           <span>
@@ -161,9 +169,7 @@ export default function GravacoesSinal({
           {aoExportar && <Item aoClicar={() => aoExportar(g)}>{t('Exportar')}</Item>}
           {aoFixar && <Item aoClicar={() => aoFixar(g)}>{g.pinned ? t('Desafixar') : t('Fixar no topo')}</Item>}
           {aoRenomear && <Item aoClicar={() => aoRenomear(g)}>{t('Renomear')}</Item>}
-          {aoRetomar && g.type === 'audio' && (
-            <Item aoClicar={() => aoRetomar(g)}>{t('Retomar a captura')}</Item>
-          )}
+          {aoRetomar && g.type === 'audio' && <Item aoClicar={() => aoRetomar(g)}>{t('Retomar a captura')}</Item>}
           {aoExcluir && (
             <Item perigo aoClicar={() => aoExcluir(g)}>
               {t('Excluir')}

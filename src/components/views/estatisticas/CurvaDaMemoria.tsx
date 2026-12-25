@@ -210,12 +210,7 @@ export default function CurvaDaMemoria({ cartoes }: { cartoes: VocabCard[] }) {
             <button type="button" className="st-b" onClick={() => setMexidas(null)}>
               {t('Melhor ritmo')}
             </button>
-            <button
-              type="button"
-              className="st-b o"
-              disabled={revisoes.length >= REVISOES_NO_MAXIMO}
-              onClick={maisUma}
-            >
+            <button type="button" className="st-b o" disabled={revisoes.length >= REVISOES_NO_MAXIMO} onClick={maisUma}>
               {t('Mais uma revisão')}
             </button>
             <button type="button" className="st-b o" disabled={!revisoes.length} onClick={() => setMexidas([])}>

@@ -11,8 +11,8 @@
 - [x] 3.4 Gravação aberta, Livros e leitor
 - [x] 3.5 Jogos por dentro: os 21 na mesa do protótipo (`MesaSinal`), com fim, pausa e explicação
 - [x] 3.7 As telas refeitas a partir do protótipo, e não o desenho de antes vestido (pedido do dono, 24/12/2026): Cartões, Jogar,
-  Biblioteca, gravação, Livros, Ao vivo, Conversar, Progresso e Estilo
-- [ ] 3.8 O Corredor, como jogo novo, atrás de uma flag própria
+      Biblioteca, gravação, Livros, Ao vivo, Conversar, Progresso e Estilo
+- [ ] 3.8 O Corredor, como jogo novo, atrás de uma flag própria (depois da estreia do Sinal: não segura a entrega)
 - [x] 3.6 Planos, Estilo, conquistas, loja, Ajustes, Perfil, Ajuda e trazer um livro no arranjo novo
-- [ ] 3.9 Entrada (login, idade, primeiros passos)
+- [x] 3.9 Entrada (login, conta nova, senha, segundo fator, idade, aceite do responsável, primeiros passos) na `PortaSinal`
 - [ ] 4.1 Medir num celular médio de verdade antes de ligar para alguém

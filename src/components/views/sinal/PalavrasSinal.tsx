@@ -33,7 +33,12 @@ export const firmeza = (chance: number | null): string =>
 
 /** A altura das barras de uma palavra sem desenho: sempre as mesmas para a mesma palavra. */
 const barras = (palavra: string): number[] =>
-  Array.from({ length: 15 }, (_, i) => 22 + 78 * Math.abs(Math.sin(palavra.length * 1.7 + (palavra.charCodeAt(i % palavra.length) || 7) * 0.61 + i * 0.9)));
+  Array.from(
+    { length: 15 },
+    (_, i) =>
+      22 +
+      78 * Math.abs(Math.sin(palavra.length * 1.7 + (palavra.charCodeAt(i % palavra.length) || 7) * 0.61 + i * 0.9)),
+  );
 
 export function RostoDaPalavra({ palavra, idioma }: { palavra: string; idioma: string }) {
   const desenho = useDesenhoDaPalavra(palavra, idioma);
@@ -128,7 +133,13 @@ export default function PalavrasSinal({
 }) {
   const [vista, setVista] = useState<string | null>(null);
   const [pagina, setPagina] = useState(0);
-  const { setLugar, colunas, linhas, porPagina } = useQuantasCabem((w) => (w > 820 ? 4 : 3), () => 150, 10, [2, 5], 24);
+  const { setLugar, colunas, linhas, porPagina } = useQuantasCabem(
+    (w) => (w > 820 ? 4 : 3),
+    () => 150,
+    10,
+    [2, 5],
+    24,
+  );
   const paginas = Math.max(1, Math.ceil(cartoes.length / porPagina));
   const p = Math.min(pagina, paginas - 1);
   const chave = `${estado}|${ordem}|${etiqueta}|${busca}`;
@@ -281,7 +292,12 @@ export default function PalavrasSinal({
             {(selecao.etiquetar || selecao.mover) && (
               <Painel rotulo={t('Organizar')}>
                 {selecao.etiquetar && (
-                  <CampoDeLote rotulo={t('Etiquetar')} exemplo={t('ex.: filme')} c={selecao.etiquetar} travado={!n || selecao.ocupado} />
+                  <CampoDeLote
+                    rotulo={t('Etiquetar')}
+                    exemplo={t('ex.: filme')}
+                    c={selecao.etiquetar}
+                    travado={!n || selecao.ocupado}
+                  />
                 )}
                 {selecao.mover && (
                   <>

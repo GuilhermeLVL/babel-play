@@ -152,7 +152,8 @@ export default function RodadaSinal({
           ) : (
             <>
               <span>
-                <b>{t('Sem rede.')}</b> {tp(aviso.pendentes, '{n} nota não foi gravada', '{n} notas não foram gravadas')}.
+                <b>{t('Sem rede.')}</b>{' '}
+                {tp(aviso.pendentes, '{n} nota não foi gravada', '{n} notas não foram gravadas')}.
               </span>
               <button type="button" className="st-lk st-my" onClick={aviso.aoTentar}>
                 {t('Tentar de novo')}
@@ -228,7 +229,12 @@ export default function RodadaSinal({
                   {!certo && tentativa && <span>{t('Você respondeu “{resposta}”.', { resposta: tentativa })}</span>}
                   {consequencia && <span>{consequencia}</span>}
                 </p>
-                <button type="button" className="st-b g" autoFocus={atalhos} onClick={(e) => aoAvancar(e.currentTarget)}>
+                <button
+                  type="button"
+                  className="st-b g"
+                  autoFocus={atalhos}
+                  onClick={(e) => aoAvancar(e.currentTarget)}
+                >
                   {t('Avançar')}
                 </button>
               </div>
@@ -322,12 +328,7 @@ export function FimSinal({
       data-estado="fim"
       barra={
         <>
-          <Seg
-            rotulo={t('Cartões')}
-            valor="hoje"
-            opcoes={[{ id: 'hoje', rotulo: t('Hoje') }]}
-            aoTrocar={aoVoltar}
-          />
+          <Seg rotulo={t('Cartões')} valor="hoje" opcoes={[{ id: 'hoje', rotulo: t('Hoje') }]} aoTrocar={aoVoltar} />
           <button type="button" className="st-lk e" disabled={!podeDesfazer} onClick={aoDesfazer}>
             {t('Desfazer')}
           </button>

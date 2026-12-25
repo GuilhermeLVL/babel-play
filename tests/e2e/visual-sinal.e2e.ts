@@ -3,6 +3,13 @@ import { expect, test } from '@playwright/test'
 import { semearCartoes } from './_fixtures'
 import { comFlags } from './_interprete'
 
+/* A suíte divide um banco só: a recompensa que outro teste ganhou (5 sessões, um nível) abre por cima de qualquer tela. */
+test.beforeEach(async ({ page }) => {
+  await page.addLocatorHandler(page.locator('dialog[open] .recompensa'), () =>
+    page.getByRole('button', { name: 'Resgatar e continuar' }).click(),
+  )
+})
+
 /** O DESENHO DO SINAL (flag `visual_sinal`): com ela, o menu com nomes e o palco; sem ela, o app de antes. */
 test('sem a flag, nada do Sinal', async ({ page }) => {
   await comFlags(page, {})

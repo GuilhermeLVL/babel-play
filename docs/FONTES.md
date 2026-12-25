@@ -114,3 +114,35 @@ Fora do aplicativo: só o repositório carrega `tests/fixtures/bancada-captura/f
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modificações: cada clipe foi aparado na
 voz, normalizado em nível e gravado em µ-law 8 bits (o JSON ao lado lista as falas e a referência
 de cada uma).
+
+## História animada — `public/historias/alice-1/`
+
+- **Texto:** _Alice's Adventures in Wonderland_, Lewis Carroll (†1898), capítulo 1, em domínio público. A divisão em
+  episódios e a tradução para o português são do Frasy.
+- **Imagens** (`cenas.webp`, `porta.webp`, `desenhos.webp`): feitas para o Frasy com IA (Higgsfield, conta do dono).
+- **Voz** (`emma/*.mp3`): sintetizada com o Kokoro-82M, voz `bf_emma`, licença **Apache 2.0**.
+  <https://huggingface.co/hexgrad/Kokoro-82M>
+
+### Capítulo 2 — `public/historias/alice-2/`
+
+- **Texto:** o mesmo livro, capítulo 2 ("The Pool of Tears"), em domínio público, da edição da Standard Ebooks (CC0). A
+  divisão em trechos e a tradução para o português são do Frasy.
+- **Desenhos:** as nove cenas foram geradas em 24/12/2026 no Higgsfield (Nano Banana 3), na conta do dono, com a folha do
+  próprio Frasy como referência; os desenhos soltos são do nosso conjunto (três deles, desenhados para este capítulo). O leque é um recorte da cena `d3`.
+- **Narração:** a mesma voz do capítulo 1, inclusive no resumo.
+
+## Desenhos do Sinal: `public/sinal/desenhos.webp` e `public/sinal/assuntos/*.webp`
+
+Conjunto próprio do Frasy, em linóleo preto e laranja: um desenho por jogo, por tipo de mídia e por assunto de livro ou gravação. Feitos para o
+Frasy com IA (Higgsfield, conta do dono). Qual desenho vai em qual livro foi escolhido à mão em `src/core/livros/assuntoDoLivro.ts`.
+
+## Desenhos das palavras: `public/sinal/desenhos/*.webp` e `public/sinal/palavras/*.txt`
+
+- **Desenhos (923):** o mesmo conjunto próprio em linóleo, feito para o Frasy com IA (Higgsfield, conta do dono). Um arquivo por desenho,
+  carregado só quando a palavra aparece.
+- **Listas (dez idiomas):** qual palavra usa qual desenho. Os nomes saem das anotações do **Unicode CLDR** (Unicode License v3,
+  <https://www.unicode.org/license.txt>), com acertos e acréscimos feitos à mão. Palavra sem desenho aparece escrita.
+
+## Letra das capas dos livros: Newsreader
+
+`@fontsource-variable/newsreader`, da Production Type, licença **SIL Open Font License 1.1**. Só os títulos nas capas da estante do Sinal.

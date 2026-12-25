@@ -22,7 +22,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import { baralhosEmUso, normalizarNomeDeBaralho } from '../../../core/palavras/baralhosPessoais';
 import { etiquetasDepoisDoLote } from '../../../core/palavras/lote';
-import { FLAG_ESTUDO_PALAVRAS_V2 } from '../../../core/planos';
+import { FLAG_ESTUDO_PALAVRAS_V2, FLAG_VISUAL_SINAL } from '../../../core/planos';
 import { updateCard } from '../../../data/api';
 import { aplicarEmLote } from '../../../data/rotas/palavrasEmLote';
 import { cartaoDificil, cartoesDoConteudo } from '../../../lib/conteudo/cartoes';
@@ -33,6 +33,7 @@ import { anima, polido, reduz } from '../../../lib/polimento/base';
 import { sentir } from '../../../lib/polimento/sentidos';
 import type { Recording, VocabCard } from '../../../types';
 import { toast } from '../../Toast';
+import PalavrasSinal from '../sinal/PalavrasSinal';
 
 /**
  * A ABA "PALAVRAS": O NAVEGADOR DE CARTÕES — porte de `ctPalavras`, `ctTabela`, `ctFiltros`,
@@ -100,6 +101,9 @@ export default function Palavras({
   aoExportar,
   aoMudar,
   rodape,
+  aoRevisar,
+  aoMais,
+  aoHoje,
 }: {
   /** O baralho inteiro (com as suspensas). */
   cartoes: VocabCard[];
@@ -117,9 +121,14 @@ export default function Palavras({
   aoMudar: (novos: VocabCard[]) => void;
   /** O que vem depois da tabela (o aviso de palavras sem tradução). */
   rodape?: ReactNode;
+  /** Só o desenho do Sinal: revisar esta palavra agora, as outras ações de Cartões, e voltar para "Hoje". */
+  aoRevisar?: (c: VocabCard) => void;
+  aoMais?: () => void;
+  aoHoje?: () => void;
 }) {
   /* Flag `estudo_palavras_v2`: Suspensas à vista, filtro por etiqueta e ações em massa pelo servidor (um pedido, posse conferida). */
   const v2 = useFlag(FLAG_ESTUDO_PALAVRAS_V2);
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   const [etiqueta, setEtiqueta] = useState<string | null>(null);
   const [etiquetando, setEtiquetando] = useState(false);
   const [novaEtiqueta, setNovaEtiqueta] = useState('');
@@ -391,6 +400,67 @@ export default function Palavras({
   ];
   const n = marcados.size;
 
+  if (sinal)
+    return (
+      <PalavrasSinal
+        carregando={carregando}
+        cartoes={filtradas}
+        total={total}
+        estado={estado}
+        estados={ESTADOS.map(([id, rotulo]) => ({ id, rotulo, n: conta[id] }))}
+        aoEstado={(e) => setEstado(e as Estado)}
+        ordem={ordem}
+        ordens={ORDENS.map(([id, rotulo]) => ({ id, rotulo }))}
+        aoOrdem={(o) => setOrdem(o as Ordem)}
+        etiqueta={etiquetaValida}
+        etiquetas={etiquetasEmUso.map(([id, n]) => ({ id, rotulo: id, n }))}
+        aoEtiqueta={(e) => setEtiqueta(etiquetaValida === e ? null : e)}
+        busca={busca}
+        aoBuscar={setBusca}
+        aoLimpar={limpar}
+        rotuloDoConteudo={rotuloDoConteudo}
+        volta={(c) => volta(c, inicioDeHoje)}
+        origem={(c) => origem(c)[1]}
+        selecao={{
+          ligada: selecionando,
+          ids: marcados,
+          ocupado,
+          ligar: () => {
+            setDesfazer(null);
+            setSelecionando(true);
+          },
+          sair: sairDaSelecao,
+          marcar,
+          marcarTodas,
+          suspender: () => void suspender(),
+          praticar,
+          exportar: () => aoExportar(selecionadas()),
+          etiquetar: v2 ? { valor: novaEtiqueta, mudar: setNovaEtiqueta, aplicar: () => void etiquetar() } : undefined,
+          mover: v2
+            ? {
+                valor: nomeDoBaralho,
+                mudar: setNomeDoBaralho,
+                aplicar: () => void mover(),
+                tirar: () => void mover(true),
+                nomes: baralhosEmUso(cartoes).map((b) => b.nome),
+              }
+            : undefined,
+        }}
+        desfazer={desfazer ? { texto: desfazer.texto, acao: () => void desfazerAMassa() } : null}
+        aoSaber={async (c) => {
+          const feitos = await porNoBaralho([c.id], !c.inDeck);
+          if (!feitos.length) return toast.error(t('Não deu para mudar esta palavra.'));
+          sentir('sucesso');
+          if (c.inDeck) setDesfazer({ ids: [c.id], texto: t('“{palavra}” saiu da revisão.', { palavra: c.word }) });
+        }}
+        aoAbrir={aoAbrir}
+        aoRevisar={aoRevisar}
+        aoMais={aoMais}
+        aoHoje={aoHoje}
+        rodape={rodape}
+      />
+    );
+
   return (
     <section
       className="q-secao qv-catalogo ct-catalogo"
@@ -533,93 +603,97 @@ export default function Palavras({
             </button>
           </div>
         ) : (
-          <div className="q-tabela-caixa">
-            <table className={`q-tabela qv-tabela ct-tabela ${selecionando ? 'ct-selecionando' : ''}`.trim()}>
-              <thead>
-                <tr>
-                  {selecionando && (
-                    <th className="ct-th-caixa">
-                      <button
-                        type="button"
-                        className="ct-caixa"
-                        role="checkbox"
-                        aria-checked={todasMarcadas}
-                        aria-label={t('Selecionar todas as {n} da lista', { n: numero(filtradas.length) })}
-                        onClick={marcarTodas}
-                      />
-                    </th>
-                  )}
-                  <th>{t('Palavra')}</th>
-                  <th>{t('Tradução')}</th>
-                  <th className="qv-extra">{t('Origem')}</th>
-                  <th className="qv-extra">{t('Volta')}</th>
-                  <th>{t('Estado')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {linhas.map((c) => {
-                  const [rotulo, tom] = estadoDe(c);
-                  const [IconeDaOrigem, nomeDaOrigem] = origem(c);
-                  const marcada = marcados.has(c.id);
-                  return (
-                    <tr
-                      key={c.id}
-                      className="clicavel"
-                      data-palavra={c.word}
-                      data-tocavel
-                      data-marcada={marcada ? '' : undefined}
-                      onClick={() => (selecionando ? marcar(c.id) : aoAbrir(c.id))}
-                    >
-                      {selecionando && (
-                        <td className="ct-td-caixa">
-                          {/* O toque sobe para a linha, que é quem marca. */}
-                          <button
-                            type="button"
-                            className="ct-caixa"
-                            role="checkbox"
-                            aria-checked={marcada}
-                            aria-label={t('Selecionar {palavra}', { palavra: c.word })}
-                          />
-                        </td>
-                      )}
-                      <td>
+          <>
+            <div className="q-tabela-caixa">
+              <table className={`q-tabela qv-tabela ct-tabela ${selecionando ? 'ct-selecionando' : ''}`.trim()}>
+                <thead>
+                  <tr>
+                    {selecionando && (
+                      <th className="ct-th-caixa">
                         <button
                           type="button"
-                          className="qv-palavra"
-                          aria-label={t('Abrir {palavra}', { palavra: c.word })}
-                          lang={c.srcLang || undefined}
-                          tabIndex={selecionando ? -1 : undefined}
-                        >
-                          {c.word}
-                        </button>
-                        {cartaoDificil(c as ComErros) && (
-                          <span
-                            className="ct-marca dif"
-                            title={t('Difícil: errada {n} vezes', { n: erros(c) })}
-                            aria-label={t('Difícil: errada {n} vezes', { n: erros(c) })}
-                            role="img"
-                          >
-                            <TriangleAlert aria-hidden />
-                          </span>
+                          className="ct-caixa"
+                          role="checkbox"
+                          aria-checked={todasMarcadas}
+                          aria-label={t('Selecionar todas as {n} da lista', { n: numero(filtradas.length) })}
+                          onClick={marcarTodas}
+                        />
+                      </th>
+                    )}
+                    <th>{t('Palavra')}</th>
+                    <th>{t('Tradução')}</th>
+                    <th className="qv-extra">{t('Origem')}</th>
+                    <th className="qv-extra">{t('Volta')}</th>
+                    <th>{t('Estado')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {linhas.map((c) => {
+                    const [rotulo, tom] = estadoDe(c);
+                    const [IconeDaOrigem, nomeDaOrigem] = origem(c);
+                    const marcada = marcados.has(c.id);
+                    return (
+                      <tr
+                        key={c.id}
+                        className="clicavel"
+                        data-palavra={c.word}
+                        data-tocavel
+                        data-marcada={marcada ? '' : undefined}
+                        onClick={() => (selecionando ? marcar(c.id) : aoAbrir(c.id))}
+                      >
+                        {selecionando && (
+                          <td className="ct-td-caixa">
+                            {/* O toque sobe para a linha, que é quem marca. */}
+                            <button
+                              type="button"
+                              className="ct-caixa"
+                              role="checkbox"
+                              aria-checked={marcada}
+                              aria-label={t('Selecionar {palavra}', { palavra: c.word })}
+                            />
+                          </td>
                         )}
-                      </td>
-                      <td className={c.translation ? undefined : 'qv-apagado'}>{c.translation || t('sem tradução')}</td>
-                      <td className="qv-extra">
-                        <span className="ct-origem-da-linha">
-                          <IconeDaOrigem aria-hidden />
-                          {nomeDaOrigem}
-                        </span>
-                      </td>
-                      <td className="qv-extra ct-volta">{volta(c, inicioDeHoje)}</td>
-                      <td>
-                        <span className={`q-tag qv-estado ${tom}`}>{rotulo}</span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        <td>
+                          <button
+                            type="button"
+                            className="qv-palavra"
+                            aria-label={t('Abrir {palavra}', { palavra: c.word })}
+                            lang={c.srcLang || undefined}
+                            tabIndex={selecionando ? -1 : undefined}
+                          >
+                            {c.word}
+                          </button>
+                          {cartaoDificil(c as ComErros) && (
+                            <span
+                              className="ct-marca dif"
+                              title={t('Difícil: errada {n} vezes', { n: erros(c) })}
+                              aria-label={t('Difícil: errada {n} vezes', { n: erros(c) })}
+                              role="img"
+                            >
+                              <TriangleAlert aria-hidden />
+                            </span>
+                          )}
+                        </td>
+                        <td className={c.translation ? undefined : 'qv-apagado'}>
+                          {c.translation || t('sem tradução')}
+                        </td>
+                        <td className="qv-extra">
+                          <span className="ct-origem-da-linha">
+                            <IconeDaOrigem aria-hidden />
+                            {nomeDaOrigem}
+                          </span>
+                        </td>
+                        <td className="qv-extra ct-volta">{volta(c, inicioDeHoje)}</td>
+                        <td>
+                          <span className={`q-tag qv-estado ${tom}`}>{rotulo}</span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
       {!carregando && filtradas.length > linhas.length && (

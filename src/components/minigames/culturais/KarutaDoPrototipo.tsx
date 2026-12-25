@@ -8,6 +8,7 @@ import { celebrar } from '../../../lib/comemoracao';
 import { idiomaDaInterface, t } from '../../../lib/i18n';
 import { useNivelDoJogo } from '../../../lib/jogos/nivelDoJogo';
 import { flutuar } from '../../../lib/polimento/jogos';
+import { useNaMesa } from '../../views/sinal/MesaSinal';
 import AjudasGerais from '../casca/AjudasGerais';
 import { useAtalhosDasAlternativas } from '../casca/atalhos';
 import { useRodada } from '../casca/CascaDaRodada';
@@ -74,6 +75,7 @@ export default function KarutaDoPrototipo({ items, onFinish, onExit }: Props) {
   const [abertas, setAbertas] = useState(0);
 
   const item = fila[i] as MinigameItem | undefined;
+  useNaMesa(item && !item.clozed ? { desenhar: item.prompt } : null);
   /* A pista é a TRADUÇÃO, e tradução está no idioma de quem joga, não no de `item.lang`. A exceção é a
      pista que é a frase real com lacuna: essa está no idioma estudado. */
   const idiomaDaFala = item?.clozed ? item.lang : idiomaDaInterface();

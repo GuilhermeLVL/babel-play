@@ -1,0 +1,635 @@
+/*
+ * AS JANELAS DO SINAL. No protótipo uma janela é um título, o que ela pergunta e os botões: sem ícone em bloco, sem fios entre
+ * as partes, sem caixa dentro de caixa. Vale para as janelas próprias do desenho (`.st-dlg`) e veste as que continuam as mesmas
+ * por dentro (`Dialogo`: `.dlg-cab`, `.dlg-corpo`, `.dlg-pe`).
+ */
+html[data-visual='sinal'] dialog.st-dlg {
+  width: min(520px, calc(100vw - 28px));
+  max-width: none;
+  padding: 30px 32px 28px !important;
+  overflow: auto;
+}
+.st-dlg h2 {
+  font-size: 32px;
+}
+.st-dlg p {
+  margin-top: 10px !important;
+  color: var(--dim);
+}
+.st-dlg label {
+  display: block;
+  margin-top: 22px;
+  font-weight: 500;
+}
+.st-dlg label input {
+  width: 100%;
+  margin-top: 8px;
+}
+.st-dlg-pe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+.st-dlg-pe .e {
+  margin-left: auto;
+}
+
+html[data-visual='sinal'] dialog {
+  border-radius: 14px !important;
+  overscroll-behavior: contain;
+}
+html[data-visual='sinal'] dialog::backdrop {
+  background: color-mix(in srgb, var(--canvas) 72%, transparent);
+  backdrop-filter: blur(3px);
+}
+html[data-visual='sinal'] dialog .dlg-cab {
+  padding: 26px 30px 0 !important;
+  border: 0 !important;
+  background: none !important;
+  align-items: flex-start;
+}
+html[data-visual='sinal'] dialog .dlg-cab > :is(.ib, .q-ic):first-child {
+  display: none !important;
+}
+html[data-visual='sinal'] dialog .dlg-cab h2 {
+  font-family: var(--font-display, inherit);
+  font-size: 28px !important;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.032em;
+}
+html[data-visual='sinal'] dialog .dlg-cab p {
+  margin-top: 6px;
+  font-size: 15px !important;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas));
+}
+html[data-visual='sinal'] dialog .dlg-cab .x {
+  margin: -8px -12px 0 auto;
+  border: 0 !important;
+  background: none !important;
+}
+html[data-visual='sinal'] dialog .dlg-corpo {
+  padding: 20px 30px !important;
+}
+html[data-visual='sinal'] dialog .dlg-pe {
+  padding: 8px 30px 26px !important;
+  border: 0 !important;
+  background: none !important;
+  /* o botão principal vem primeiro, à esquerda, como no protótipo; a ordem do teclado é a do DOM */
+  justify-content: flex-end;
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+/* a saída que não é botão fica do outro lado, quieta */
+html[data-visual='sinal'] dialog .dlg-pe > .link {
+  margin: 0 !important;
+}
+html[data-visual='sinal'] dialog :is(.btn, .q-ctl:not(.q-ico)) {
+  min-height: 46px;
+  padding-inline: 18px;
+  border-radius: 6px !important;
+  font-weight: 600;
+}
+/* botão com texto não leva ícone (o de só ícone tem nome em `aria-label`); título de seção também não */
+html[data-visual='sinal']
+  dialog
+  :is(.btn, .q-ctl, .link):not([aria-label], .icone, .q-ico, .x, [aria-busy='true'])
+  > svg,
+html[data-visual='sinal'] dialog :is(.h-op, .resumo-idioma, .badge) > svg,
+html[data-visual='sinal'] dialog .cartao > .ib {
+  display: none;
+}
+html[data-visual='sinal'] dialog :is(.btn-solid, .btn-primary, .q-ctl.pri) {
+  border: 0 !important;
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+}
+html[data-visual='sinal'] dialog :is(.btn-solid, .btn-primary, .q-ctl.pri):hover {
+  background: var(--accent) !important;
+  color: var(--accent-contrast) !important;
+}
+/* avisos: uma linha de texto, não uma caixa */
+html[data-visual='sinal'] dialog :is(.aviso-info, .aviso) {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] dialog .aviso-info > svg {
+  display: none;
+}
+html[data-visual='sinal'] dialog :is(.rot, .rotulo) {
+  font-family: var(--font-body, inherit) !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--ink) !important;
+}
+html[data-visual='sinal'] dialog :is(.selo, .etiqueta, .badge, .q-chip, [class*='uppercase']) {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font-family: var(--font-body, inherit) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--accent-ink) !important;
+}
+/* "Meu visual": a seção escolhida direto, sem o resumo do que já está vestido */
+html[data-visual='sinal'] dialog .qp-equipados {
+  display: none;
+}
+html[data-visual='sinal'] dialog :is(.cartao, .q-cartao, .q-linha, .q-tile, .q-aviso) {
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--ink) 5%, var(--canvas)) !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] dialog :is(.q-linha, .q-tile)[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent) !important;
+}
+html[data-visual='sinal'] dialog :is(.label-mono, .q-rotulo) {
+  font-family: var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+/* ── jogos: a pausa e "Como se joga" ── */
+html[data-visual='sinal'] dialog.qj-pausa {
+  width: min(440px, calc(100vw - 28px)) !important;
+}
+html[data-visual='sinal'] dialog .q-sobre {
+  display: none;
+}
+html[data-visual='sinal'] dialog .qj-painel-corpo {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+html[data-visual='sinal'] dialog .q-ctl {
+  justify-content: center;
+  border: 0 !important;
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent) !important;
+}
+html[data-visual='sinal'] dialog .q-ajuste {
+  padding: 6px 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+html[data-visual='sinal'] dialog .q-ajuste svg {
+  display: none;
+}
+html[data-visual='sinal'] dialog kbd {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  font-weight: 600;
+}
+html[data-visual='sinal'] dialog.pj-como-folha {
+  width: min(560px, calc(100vw - 28px)) !important;
+  max-width: none;
+}
+html[data-visual='sinal'] .pj-como-folha .folha-corpo {
+  padding: 30px 32px 28px !important;
+}
+html[data-visual='sinal'] .pj-como-folha :is(.label-mono, .pj-onb-treina svg, .pj-onb-ajudas svg, .pj-onb-pontos) {
+  display: none !important;
+}
+html[data-visual='sinal'] .pj-como-folha h2 {
+  font: 500 32px/1.06 var(--font-display, inherit) !important;
+  letter-spacing: -0.035em;
+  text-align: left;
+}
+html[data-visual='sinal'] .pj-como-folha :is(.pj-onb, section) {
+  align-items: stretch;
+  text-align: left;
+}
+html[data-visual='sinal'] .pj-como-folha :is(.pj-onb-texto, .pj-onb-treina, .pj-como-ajudas) {
+  margin: 12px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font-size: 17px !important;
+  line-height: 1.5;
+  text-align: left;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] .pj-como-folha ol {
+  counter-reset: passo;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-visual='sinal'] .pj-como-folha :is(ol, .pj-onb-ajudas) li {
+  padding: 12px 0 !important;
+  border: 0 !important;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 17%, transparent) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  font-size: 17px;
+}
+html[data-visual='sinal'] .pj-como-folha .pj-nivs {
+  margin-top: 16px;
+}
+html[data-visual='sinal'] .pj-como-folha .pj-niv {
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--ink) 6%, var(--canvas)) !important;
+  box-shadow: none !important;
+  text-align: left;
+}
+html[data-visual='sinal'] .pj-como-folha .pj-niv[aria-checked='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent) !important;
+}
+html[data-visual='sinal'] .pj-como-folha .pj-onb-ajudas em {
+  border: 0 !important;
+  background: none !important;
+  padding: 0 !important;
+  font: 400 14px/1.4 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] .pj-como-folha .pj-onb-pe {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  padding: 0;
+  border: 0;
+}
+html[data-visual='sinal'] .pj-como-folha .pj-link {
+  margin-left: auto;
+  min-height: 44px;
+  font: 500 15px/1.4 var(--font-body, inherit);
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas));
+  text-decoration: none;
+}
+html[data-visual='sinal'] .pj-como-folha .folha-pega {
+  display: none;
+}
+
+html[data-visual='sinal'] .pj-como-folha .px-mini,
+html[data-visual='sinal'] dialog .qj-painel-corpo svg {
+  display: none;
+}
+/* ── a recompensa da rodada: o que é, e pronto ── */
+html[data-visual='sinal'] dialog .recompensa {
+  padding: 30px 32px 28px !important;
+  background: none !important;
+  text-align: left !important;
+}
+html[data-visual='sinal'] dialog .recompensa :is(.emoji, .label-mono) {
+  display: none;
+}
+html[data-visual='sinal'] dialog .recompensa h2 {
+  font: 500 32px/1.06 var(--font-display, inherit) !important;
+  letter-spacing: -0.035em;
+}
+html[data-visual='sinal'] dialog .recompensa .linha {
+  justify-content: flex-start !important;
+}
+html[data-visual='sinal'] dialog .recompensa .bloco {
+  width: auto;
+}
+html[data-visual='sinal'] dialog .recompensa .link {
+  min-height: 44px;
+  margin-left: 12px;
+  font-size: 15px;
+  text-decoration: none;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+
+/* ── o recado que passa (toast) e as novidades: uma linha preta e branca no pé, sem ícone; no canto, longe do botão da tela ── */
+html[data-visual='sinal'] .toast,
+html[data-visual='sinal'] .novidade-discreta {
+  inset: auto 28px 28px auto !important;
+  width: max-content !important;
+  max-width: min(620px, calc(100vw - 28px)) !important;
+  min-height: 52px;
+  padding: 8px 20px !important;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+  box-shadow: 0 14px 40px color-mix(in srgb, #000 34%, transparent) !important;
+  font-size: 15px !important;
+}
+html[data-visual='sinal'] .toast:not(.on) {
+  visibility: hidden;
+}
+html[data-visual='sinal'] :is(.toast > svg, .novidade-icone, .novidade-texto svg) {
+  display: none !important;
+}
+html[data-visual='sinal'] :is(.toast, .novidade-discreta) :is(b, small, span) {
+  color: inherit !important;
+}
+html[data-visual='sinal'] :is(.toast, .novidade-discreta) small {
+  font-family: inherit !important;
+  font-size: 14px !important;
+  opacity: 0.72;
+}
+html[data-visual='sinal'] :is(.toast, .novidade-discreta) button:is(button, .btn, .btn-outline) {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (max-width: 720px) {
+  html[data-visual='sinal'] .toast,
+  html[data-visual='sinal'] .novidade-discreta {
+    /* em pé, o botão principal mora embaixo: o recado desce do alto */
+    inset: calc(58px + env(safe-area-inset-top, 0px)) 14px auto !important;
+    width: auto !important;
+  }
+}
+@media (max-width: 640px) {
+  html[data-visual='sinal'] dialog.st-dlg {
+    padding: 24px 20px 22px !important;
+  }
+  .st-dlg h2 {
+    font-size: 27px;
+  }
+  html[data-visual='sinal'] dialog .dlg-cab {
+    padding: 20px 20px 0 !important;
+  }
+  html[data-visual='sinal'] dialog .dlg-corpo {
+    padding: 16px 20px !important;
+  }
+  html[data-visual='sinal'] dialog .dlg-pe {
+    padding: 6px 20px 20px !important;
+  }
+}
+
+/* ── ESCOLHER O CONTEÚDO e TRAZER UMA FONTE: à esquerda o escolhido, à direita a lista em linhas, como as vitrines ──── */
+html[data-visual='sinal']
+  dialog:is(.fx-catalogo, .fx-trazer)
+  :is(.q-ic, .ex-lig > svg, .q-ctl > svg, .fx-fora svg, .fx-todos svg, .ct-em-dia svg) {
+  display: none !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo {
+  width: min(1040px, calc(100vw - 28px)) !important;
+  max-width: none !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .dlg-cab .qj-nota b {
+  font-weight: 500;
+  color: var(--ink);
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-cat-corpo {
+  gap: 0 clamp(24px, 4vw, 56px) !important;
+}
+html[data-visual='sinal']
+  dialog.fx-catalogo
+  :is(.fx-cat-det, .fx-grupo-vazio, .q-secao, .fx-linha-caixa, .q-bib-nova, .q-lista) {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+/* o escolhido */
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-tags {
+  gap: 14px !important;
+  margin: 0 0 4px !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-tag {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font: 400 15px/1.4 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-tag.ct-rv {
+  color: var(--accent-ink) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-topo h2 {
+  font: 500 40px/1.05 var(--font-display, inherit) !important;
+  letter-spacing: -0.038em;
+  overflow-wrap: anywhere;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-fatos {
+  display: flex !important;
+  gap: 32px !important;
+  margin: 22px 0 !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-fatos > div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-fatos dd {
+  font: 500 30px/1.1 var(--font-display, inherit) !important;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-fatos dt {
+  font: 400 15px/1.4 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo :is(.fx-fora, .fx-todos) {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 24px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font-size: 15px !important;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-fora li {
+  padding: 0 !important;
+  border: 0 !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-fora b {
+  font-weight: 500;
+  color: var(--ink);
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-acoes {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 10px !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-acoes :is(.fs-acoes, .q-acoes) {
+  display: contents !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-acoes .q-ctl {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-height: 48px !important;
+  font: 600 16px/1.25 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-acoes .q-ctl:not(.pri) {
+  border: 0 !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent) !important;
+}
+/* a lista */
+html[data-visual='sinal'] dialog.fx-catalogo .q-secao {
+  margin: 22px 0 0 !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-secao > header {
+  margin: 0 0 4px !important;
+  padding: 0 !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-secao h3 {
+  font: 400 15px/1.4 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] dialog:is(.fx-catalogo, .fx-trazer) .q-lista {
+  display: block !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-linha-caixa {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 17%, transparent) !important;
+}
+html[data-visual='sinal'] dialog:is(.fx-catalogo, .fx-trazer) .q-linha {
+  display: flex !important;
+  flex: 1;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 60px !important;
+  padding: 10px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  text-align: start;
+  transform: none !important;
+}
+html[data-visual='sinal'] dialog.fx-trazer .q-linha + .q-linha,
+html[data-visual='sinal'] dialog.fx-catalogo .fx-nova {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 17%, transparent) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-nova {
+  margin-top: 8px !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-linha-texto {
+  display: block !important;
+  min-width: 0;
+}
+html[data-visual='sinal'] dialog:is(.fx-catalogo, .fx-trazer) .q-linha b {
+  display: block;
+  font: 500 17px/1.35 var(--font-body, inherit) !important;
+  letter-spacing: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+html[data-visual='sinal'] dialog:is(.fx-catalogo, .fx-trazer) .q-linha small {
+  font: 400 15px/1.4 var(--font-body, inherit) !important;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-linha-de {
+  display: none !important;
+}
+html[data-visual='sinal'] dialog:is(.fx-catalogo, .fx-trazer) .q-linha:is(:hover, [aria-pressed='true']) b {
+  color: var(--accent-ink);
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-nao-serve {
+  opacity: 1 !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-nao-serve .q-linha b {
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas));
+}
+html[data-visual='sinal'] dialog.fx-catalogo .ct-em-dia {
+  flex: none;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font: 400 15px/1.4 var(--font-body, inherit) !important;
+  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-em-uso {
+  color: var(--accent-ink) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo :is(.fx-usar.ct-revisar, .ex-lig) {
+  flex: none;
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 26%, transparent) !important;
+  font: 500 15px/1.25 var(--font-body, inherit) !important;
+  color: var(--ink) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo :is(.fx-usar.ct-revisar, .ex-lig):hover {
+  box-shadow: inset 0 0 0 1px var(--ink) !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-grupo-vazio {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 0 !important;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 17%, transparent) !important;
+  font-size: 15px !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-grupo-vazio > span {
+  display: flex;
+  gap: 8px;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .q-bib-tags {
+  display: flex !important;
+}
+html[data-visual='sinal'] dialog.fx-catalogo .fx-linha-caixa > :last-child {
+  margin: 0 !important;
+}
+html[data-visual='sinal'] dialog .dlg-cab p {
+  font-weight: 400 !important;
+}
+html[data-visual='sinal'] dialog:is(.fx-catalogo, .fx-trazer) .q-linha:is(::before, ::after) {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  html[data-visual='sinal'] dialog.fx-catalogo {
+    width: 100vw !important;
+  }
+}
+/* o brilho que segue o ponteiro é do desenho de antes */
+html[data-visual='sinal'] :is(.q-linha, .q-tile)::after {
+  display: none !important;
+}
+html[data-visual='sinal'] dialog .h-op {
+  font: 500 20px/1.2 var(--font-display, inherit) !important;
+  letter-spacing: -0.02em !important;
+  text-transform: none !important;
+  color: var(--ink) !important;
+}
+html[data-visual='sinal'] dialog .dlg-corpo > .grade > .cartao,
+html[data-visual='sinal'] dialog .cartao.p5 {
+  padding: 14px 0 !important;
+  border: 0 !important;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 17%, transparent) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}

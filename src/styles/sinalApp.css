@@ -1,0 +1,1752 @@
+/*
+ * O DESENHO DO SINAL NO APP INTEIRO (flag `visual_sinal`; openspec `visual-sinal`; protótipo "Frasy Sinal").
+ *
+ * Tudo aqui vale só com `<html data-visual="sinal">`, que o App marca quando a flag está ligada: com ela desligada, nenhuma
+ * regra casa. Papel, tinta e UMA cor; blocos planos sem sombra, borda nem degradê; a letra é Geist, média, apertada; as
+ * partículas (`PalcoSinal`) ficam atrás de tudo. As classes novas começam com `s-`; as `q-` e as do protótipo antigo são as
+ * telas que ainda usam a marcação de antes, aqui com o mesmo acabamento.
+ */
+html[data-visual='sinal'] {
+  --s-bloco: color-mix(in srgb, var(--ink) 6%, var(--canvas));
+  --s-bloco-2: color-mix(in srgb, var(--ink) 12%, var(--canvas));
+  --s-linha: color-mix(in srgb, var(--ink) 17%, transparent);
+  --s-contorno: color-mix(in srgb, var(--ink) 30%, transparent);
+  --s-lado: max(3vw, 16px);
+  --shadow-card: none;
+  --shadow-pop: none;
+}
+
+/* ── O PALCO, atrás de tudo ─────────────────────────────────────────────────── */
+.sinal-palco {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.sinal-palco canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+html[data-visual='sinal'] .q-casca {
+  position: relative;
+  z-index: 1;
+}
+html[data-visual='sinal'] .q-casca > main,
+html[data-visual='sinal'] .px-tela .bg-canvas:has([data-cena-sinal]) {
+  background: none;
+}
+html[data-visual='sinal'] body::before,
+html[data-visual='sinal'] .q-casca > main::before {
+  display: none;
+}
+.s-cena {
+  width: 100%;
+  touch-action: pan-y;
+}
+
+/* ── O CABEÇALHO: a marca, os seis nomes, buscar, avisos e você ─────────────── */
+.s-cab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  height: 68px;
+  padding: 0 var(--s-lado);
+  color: var(--ink);
+}
+.s-cab button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.s-logo {
+  min-height: 44px;
+  padding: 0;
+  font:
+    750 21px/1 Archivo,
+    var(--font-display-val, inherit);
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+.s-nav {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+.s-nav button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 12px;
+  font: 500 15px/1.2 var(--font-body, inherit);
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.s-nav button:hover,
+.s-nav button[aria-current] {
+  color: var(--ink);
+}
+.s-nav button[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 12px 7px;
+  height: 2px;
+  background: var(--accent);
+}
+.s-nav i,
+.s-lado i {
+  margin-left: 5px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-ink);
+}
+.s-lado {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.s-lado > button:not(.ns-avatar) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  font: 500 15px/1.2 var(--font-body, inherit);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.s-lado > button:not(.ns-avatar):hover,
+.s-lado > button[aria-expanded='true'] {
+  color: var(--ink);
+}
+.s-lado svg {
+  display: none;
+  width: 21px;
+  height: 21px;
+}
+.s-lado > [data-testid='estilo'] {
+  gap: 8px;
+}
+.s-lado > [data-testid='estilo'] svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+}
+.s-lado .ns-avatar {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  margin-left: 6px;
+  background: var(--ink);
+  color: var(--canvas);
+  font: 600 15px/1 var(--font-body, inherit);
+}
+.s-lado .ns-avatar svg {
+  display: block;
+}
+.s-lado .ns-avatar i {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 19px;
+  margin: 0;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font: 600 12px/19px var(--font-body, inherit);
+}
+/* o alvo do dedo continua com 44 px */
+.s-lado .ns-avatar::after {
+  content: '';
+  position: absolute;
+  width: 48px;
+  height: 48px;
+}
+.s-cab :focus-visible,
+.s-tela :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ── TELA, BLOCO, SEÇÃO, LISTA ──────────────────────────────────────────────── */
+.s-tela {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 0 var(--s-lado) 48px;
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font-body, inherit);
+}
+.s-tela :is(h1, h2) {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-weight: 500;
+  letter-spacing: -0.038em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.s-tela p {
+  margin: 0;
+}
+.s-tela button {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.s-dobra {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: calc(100dvh - 96px);
+}
+.s-dobra > h1 {
+  font-size: clamp(36px, 5vw, 70px);
+  margin-bottom: 24px;
+}
+.s-cena-do-inicio {
+  flex: 1;
+  min-height: 190px;
+  max-height: 46vh;
+}
+.s-convite {
+  align-self: center;
+  min-height: 44px;
+  margin: 2px 0 auto;
+  padding: 0 14px;
+  font: 500 15px/1.3 var(--font-body, inherit);
+}
+.s-tela .s-convite {
+  color: var(--ink-muted);
+}
+.s-tela .s-convite:hover {
+  color: var(--ink);
+}
+.s-convite span {
+  display: inline-block;
+  animation: s-entra 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes s-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.s-caminhos {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr 1fr;
+  gap: 14px;
+  width: 100%;
+}
+.s-tela .s-bloco {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  min-height: 104px;
+  padding: 18px 20px;
+  border-radius: 10px;
+  text-align: left;
+  background: var(--s-bloco);
+  transition:
+    background-color 0.25s,
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.s-tela .s-bloco:hover {
+  background: var(--s-bloco-2);
+  transform: translateY(-3px);
+}
+.s-bloco b {
+  font: 600 clamp(18px, 1.6vw, 22px) / 1.2 var(--font-display, inherit);
+  letter-spacing: -0.02em;
+}
+.s-bloco small {
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+.s-tela .s-bloco.pri {
+  background: var(--ink);
+  color: var(--canvas);
+}
+.s-tela .s-bloco.pri:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+.s-tela .s-bloco.pri small {
+  color: inherit;
+  opacity: 0.82;
+}
+.s-tela .s-continuar {
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 0;
+  text-align: left;
+  font: 500 15px/1.4 var(--font-body, inherit);
+}
+.s-continuar span {
+  margin-right: 6px;
+  color: var(--accent-ink);
+}
+.s-tela .s-link {
+  min-height: 44px;
+  padding: 0;
+  font: 500 15px/1.3 var(--font-body, inherit);
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--s-contorno);
+}
+.s-tela .s-link:hover {
+  color: var(--ink);
+}
+.s-secao {
+  margin-top: 56px;
+}
+.s-secao > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  margin-bottom: 14px;
+}
+.s-secao h2 {
+  font-size: clamp(24px, 2.5vw, 34px);
+}
+.s-secao p {
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+.s-tela ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.s-missoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 0 44px;
+}
+.s-missoes li {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 14px 0 16px;
+}
+.s-missoes b {
+  flex: 1;
+  font-weight: 500;
+}
+.s-missoes span {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+.s-missoes li[data-feita] span {
+  color: var(--accent-ink);
+}
+.s-missoes i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent) calc(var(--feito) * 100%), var(--s-linha) 0);
+}
+.s-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 0 44px;
+}
+.s-tela .s-lista button {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  padding: 11px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--s-linha);
+}
+.s-lista b {
+  display: block;
+  font-weight: 500;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.s-lista button:hover b {
+  color: var(--accent-ink);
+}
+.s-lista small {
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+
+/* ── CELULAR: os nomes descem para a barra de baixo, ao alcance do polegar ──── */
+@media (max-width: 1080px) {
+  .s-cab {
+    gap: 16px;
+  }
+  .s-nav button {
+    padding: 0 9px;
+  }
+  .s-nav button[aria-current]::after {
+    inset: auto 9px 7px;
+  }
+}
+@media (max-width: 900px) {
+  .s-lado svg {
+    display: block;
+  }
+  .s-lado > button > span,
+  .s-so-largo {
+    display: none !important;
+  }
+}
+@media (max-width: 760px) {
+  .s-cab {
+    height: 54px;
+  }
+  .s-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    height: calc(58px + env(safe-area-inset-bottom, 0px));
+    padding: 0 2px env(safe-area-inset-bottom, 0px);
+    justify-content: space-around;
+    gap: 0;
+    background: var(--canvas);
+    border-top: 1px solid var(--s-linha);
+  }
+  .s-nav button {
+    flex: 1 1 auto;
+    padding: 0 3px;
+    font-size: 12.5px;
+    letter-spacing: -0.01em;
+  }
+  .s-nav button[aria-current]::after {
+    inset: auto 3px 7px;
+  }
+  .s-nav i {
+    margin-left: 2px;
+  }
+  html[data-visual='sinal'] .q-casca > main {
+    padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+  }
+  .s-dobra {
+    min-height: calc(100dvh - 134px);
+  }
+  .s-cena-do-inicio {
+    min-height: 150px;
+  }
+  .s-dobra > h1 {
+    margin-bottom: 16px;
+  }
+  .s-caminhos {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .s-tela .s-bloco {
+    min-height: 88px;
+    padding: 14px;
+  }
+  .s-bloco b {
+    font-size: 17px;
+  }
+  .s-bloco small {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .s-tela .s-bloco:is(:first-child, :last-child) {
+    grid-column: 1 / -1;
+  }
+  .s-tela .s-bloco:last-child {
+    min-height: 62px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-convite span {
+    animation: none;
+  }
+}
+
+/* ── AS TELAS COM A MARCAÇÃO DE ANTES (`q-`, `.cartao`, `.btn`…), no acabamento do Sinal ─────────────
+   O que sai de todas: a luz que segue o ponteiro, o botão flutuante do assistente (ele mora no alto, em "Perguntar"),
+   sombra, degradê, contorno de caixa, a pílula e o rótulo miúdo em maiúsculas de máquina de escrever. */
+html[data-visual='sinal'] :is(.px-aura, .px-cursor, .fab, .q-sobre, .sobrancelha) {
+  display: none !important;
+}
+html[data-visual='sinal'] :is(.q-palco, .tela, .rolagem) {
+  background: none !important;
+}
+html[data-visual='sinal'] main :is(h1, h2, h3, .q-cab h1, .q-secao h2) {
+  font-family: var(--font-display, inherit) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.03em !important;
+}
+html[data-visual='sinal'] main :is(.q-cab, .cab) h1 {
+  font-size: clamp(30px, 3.4vw, 46px) !important;
+  line-height: 1.06 !important;
+}
+html[data-visual='sinal'] main :is(.q-secao, .tsec) :is(h2, h3) {
+  font-size: clamp(20px, 1.9vw, 26px) !important;
+}
+html[data-visual='sinal'] :is(main, dialog, [role='dialog']) :is(b, strong) {
+  font-weight: 600;
+}
+/* blocos planos */
+html[data-visual='sinal'] main :is(.q-tile, .q-linha, .q-cartao, .cartao, .q-aviso, .q-faixa, .q-vazio, .ladrilho) {
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: var(--s-bloco) !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main :is(.q-tile, .q-linha, .cartao.clicavel):hover {
+  background: var(--s-bloco-2) !important;
+}
+html[data-visual='sinal'] main :is(.q-tile, .q-linha, .q-cartao, .cartao)::before,
+html[data-visual='sinal'] main :is(.q-tile, .q-linha, .q-cartao, .cartao)::after {
+  background-image: none;
+  box-shadow: none;
+}
+html[data-visual='sinal'] main .q-tile.pri {
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+}
+html[data-visual='sinal'] main .q-tile.pri:hover {
+  background: var(--accent) !important;
+  color: var(--accent-contrast) !important;
+}
+/* o desenhinho em caixa colorida vira só o traço */
+html[data-visual='sinal'] :is(main, .q-vivo, dialog) :is(.q-ic, .ib) {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--ink-muted) !important;
+}
+html[data-visual='sinal'] main .q-tile.pri .q-ic {
+  color: inherit !important;
+}
+/* botões: tinta cheia para o que importa, contorno para o resto */
+html[data-visual='sinal']
+  :is(main, dialog, .q-vivo, [role='dialog'], .toast)
+  :is(.q-ctl, .q-chip, .btn, .chip, .voltar) {
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 1px var(--s-contorno) !important;
+  color: var(--ink) !important;
+  font-family: var(--font-body, inherit);
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[data-visual='sinal']
+  :is(main, dialog, .q-vivo, [role='dialog'], .toast)
+  :is(button, a, label):is(.q-ctl, .q-chip, .btn, .chip, .voltar):hover {
+  box-shadow: inset 0 0 0 1px var(--ink) !important;
+  transform: none !important;
+}
+html[data-visual='sinal']
+  :is(main, dialog, .q-vivo, [role='dialog'], .toast)
+  :is(.q-ctl.pri, .btn.pri, .btn.primario, .btn-pri, .q-chip.pri) {
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+html[data-visual='sinal']
+  :is(main, dialog, .q-vivo, [role='dialog'], .toast)
+  :is(.q-ctl.pri, .btn.pri, .btn.primario, .btn-pri, .q-chip.pri):hover {
+  background: var(--accent) !important;
+  color: var(--accent-contrast) !important;
+  box-shadow: none !important;
+}
+/* seleção de uma entre várias: a escolhida é tinta cheia */
+html[data-visual='sinal'] :is(main, dialog, .s-barra, .q-vivo) :is(.q-abas, .abas, .seg) {
+  gap: 2px;
+  padding: 3px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--ink) 9%, transparent) !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] :is(main, dialog, .s-barra, .q-vivo) :is(.q-abas, .abas, .seg) > :is(button, a) {
+  min-height: 42px;
+  padding: 0 15px;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--ink-muted) !important;
+  font: 500 15px/1.2 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] :is(main, dialog, .s-barra, .q-vivo) :is(.q-abas, .abas, .seg) > :is(button, a):hover {
+  color: var(--ink) !important;
+}
+html[data-visual='sinal']
+  :is(main, dialog, .s-barra, .q-vivo)
+  :is(.q-abas, .abas, .seg)
+  > :is([aria-pressed='true'], [aria-selected='true'], [aria-current='page'], [aria-checked='true'], .on, .ativo) {
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+}
+html[data-visual='sinal'] :is(.q-abas, .abas, .seg) svg,
+html[data-visual='sinal'] .px-pilula {
+  display: none !important;
+}
+/* campos */
+html[data-visual='sinal']
+  :is(main, dialog, [role='dialog'])
+  :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), textarea, select) {
+  border: 1px solid var(--s-contorno) !important;
+  border-radius: 8px !important;
+  background: var(--canvas) !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+}
+/* números e rótulos: a mesma letra, sem maiúsculas espaçadas */
+html[data-visual='sinal'] main :is(.q-rotulo, .rotulo, .mono, .q-chip, .selo, .etiqueta, .kpi small, .num) {
+  font-family: var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  font-variant-numeric: tabular-nums;
+}
+/* painéis e janelas */
+html[data-visual='sinal'] :is(dialog, .q-vivo, .q-mais, .toast) {
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--canvas) !important;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent),
+    0 20px 50px color-mix(in srgb, #000 30%, transparent) !important;
+}
+
+/* ── AO VIVO: o microfone espera no meio da tela; começar é um botão só ─────── */
+html[data-visual='sinal'] .px-vivo {
+  background: none !important;
+  padding: 0 var(--s-lado) 20px !important;
+}
+html[data-visual='sinal'] .px-vivo-topo {
+  padding-inline: 0 !important;
+  background: none !important;
+  border: 0 !important;
+}
+/* o que precisa de resposta (autorizar a nuvem, microfone) não disputa com o convite: vem depois dele, sem caixa */
+html[data-visual='sinal'] .px-pronto > .cel-rola {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+html[data-visual='sinal'] .px-pronto > .cel-rola > .cel-conversa {
+  order: -1;
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+}
+html[data-visual='sinal'] .px-pronto .cel-conversa :is(.q-leg, .q-historico, .px-pronto-miolo) {
+  position: static;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  padding-block: 4px;
+}
+html[data-visual='sinal'] .px-pronto > .cel-rola > :not(.cel-conversa) {
+  width: auto;
+  max-width: 62ch;
+  border: 0 !important;
+  background: none !important;
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] .px-pronto .px-pronto-miolo > .q-ic {
+  display: none !important;
+}
+html[data-visual='sinal'] .px-pronto :is(.q-leg, .q-historico, .cel-conversa) {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] .px-pronto .px-pronto-miolo h2 {
+  font-size: clamp(32px, 4.4vw, 60px) !important;
+  line-height: 1.04 !important;
+}
+html[data-visual='sinal'] .px-pronto .px-pronto-miolo p {
+  max-width: 46ch;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] .px-vivo > .q-faixa {
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  padding-inline: 0 !important;
+}
+html[data-visual='sinal'] .px-pronto > .q-faixa {
+  justify-content: center;
+}
+html[data-visual='sinal'] .px-pronto > .q-faixa :is(.q-tempo, .q-espaco) {
+  display: none;
+}
+html[data-visual='sinal'] .px-pronto > .q-faixa .q-ctl.pri {
+  min-height: 58px;
+  padding: 0 42px;
+  font-size: 18px;
+}
+
+/* ── CARTÕES: a palavra que está saindo da memória, o convite e um botão ────── */
+.s-cena-dos-cartoes {
+  height: clamp(130px, 27vh, 260px);
+}
+html[data-visual='sinal'] main .ct-hoje.qv-convite {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 0 0 22px !important;
+  background: none !important;
+  text-align: center;
+}
+html[data-visual='sinal'] .ct-hoje .qv-contagem {
+  display: none !important;
+}
+html[data-visual='sinal'] .ct-hoje.qv-convite h2 {
+  font-size: clamp(30px, 3.8vw, 52px) !important;
+  line-height: 1.06 !important;
+  max-width: 22ch;
+  margin-inline: auto;
+}
+html[data-visual='sinal'] .ct-hoje.qv-convite p {
+  margin: 10px auto 0;
+  max-width: 46ch;
+}
+html[data-visual='sinal'] .ct-hoje.qv-convite .q-ctl.pri {
+  min-height: 54px;
+  padding: 0 38px;
+  font-size: 17px;
+}
+html[data-visual='sinal'] .ct-hoje-estado > .ct-atalhos {
+  justify-content: center;
+}
+html[data-visual='sinal'].px-com-cursor,
+html[data-visual='sinal'].px-com-cursor * {
+  cursor: auto !important;
+}
+html[data-visual='sinal'].px-com-cursor :is(button, a[href], [role='button'], summary, select, label):not(:disabled),
+html[data-visual='sinal'].px-com-cursor :is(button, a[href], [role='button']):not(:disabled) * {
+  cursor: pointer !important;
+}
+html[data-visual='sinal'].px-com-cursor :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea) {
+  cursor: text !important;
+}
+
+/* ── CONVERSAR: duas metades, uma para cada pessoa, e um botão ──────────────── */
+html[data-visual='sinal'] :is(.int, .int-faixa, .int-metade, .int-topo, .int-acoes) {
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] .int-faixa {
+  border: 0 !important;
+  padding-inline: var(--s-lado) !important;
+}
+html[data-visual='sinal'] .int-metade {
+  padding-inline: var(--s-lado) !important;
+  border-color: var(--s-linha) !important;
+}
+html[data-visual='sinal'] :is(.int-modo, .int-voz, .int-ib, .int-idioma-btn, .int-conferir-ler) {
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 1px var(--s-contorno) !important;
+  color: var(--ink) !important;
+  font: 500 15px/1.2 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[data-visual='sinal']
+  :is(.int-modo, .int-voz):is([aria-pressed='true'], [aria-checked='true'], [aria-expanded='true']) {
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+}
+html[data-visual='sinal'] :is(.int-idioma, .int-idioma-nome, .int-quem) {
+  font-family: var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[data-visual='sinal'] .int-quem {
+  font-weight: 500 !important;
+}
+html[data-visual='sinal'] :is(.int-traducao, .int-ao-vivo) {
+  font-family: var(--font-display, inherit) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.02em !important;
+}
+/* o botão de falar é o único redondo: é o que a mão procura sem olhar */
+html[data-visual='sinal'] .int-falar {
+  border: 0 !important;
+  background: var(--ink) !important;
+  background-image: none !important;
+  color: var(--canvas) !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+html[data-visual='sinal'] .int-falar:is(:hover, [aria-pressed='true'], [data-ouvindo]) {
+  background: var(--accent) !important;
+  color: var(--accent-contrast) !important;
+}
+html[data-visual='sinal'] .px-pronto .px-pronto-miolo {
+  width: 100%;
+  max-width: none;
+  justify-items: center;
+  text-align: center;
+}
+html[data-visual='sinal'] .px-vivo > .q-faixa {
+  margin-bottom: 0 !important;
+}
+
+/* ── JOGAR E BIBLIOTECA: a vitrine à esquerda (o que está em vista, em partículas) e a lista à direita ── */
+.s-desenho {
+  display: block;
+}
+html[data-visual='sinal'] #grade-de-jogos:has(> .s-vitrine) {
+  display: grid;
+  grid-template-columns: minmax(250px, 31fr) minmax(0, 69fr);
+  gap: 8px clamp(28px, 4vw, 64px);
+  align-items: start;
+}
+html[data-visual='sinal'] #grade-de-jogos:has(> .s-vitrine) > .q-secao {
+  grid-column: 1 / -1;
+}
+html[data-visual='sinal'] #grade-de-jogos .q-grade.g4 {
+  grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)) !important;
+  gap: 12px !important;
+}
+html[data-visual='sinal'] #grade-de-jogos .q-tile {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 0;
+  padding: 10px 16px 14px !important;
+}
+html[data-visual='sinal'] #grade-de-jogos .q-tile .s-desenho {
+  width: 100%;
+  height: 112px;
+  margin-bottom: 6px;
+}
+html[data-visual='sinal'] #grade-de-jogos .q-tile[data-em-vista] {
+  box-shadow: inset 0 0 0 1.5px var(--accent) !important;
+}
+html[data-visual='sinal'] #grade-de-jogos .q-tile b {
+  font: 600 17px/1.2 var(--font-display, inherit) !important;
+  letter-spacing: -0.015em !important;
+}
+html[data-visual='sinal'] #grade-de-jogos .q-tile .q-d {
+  font-size: 14px;
+  line-height: 1.35;
+}
+/* como se joga e a conta da rodada estão na vitrine; no cartão fica só o que diferencia */
+html[data-visual='sinal']
+  :is(#grade-de-jogos .qj-ponto, #grade-de-jogos > .q-grade .q-tag, #grade-de-jogos .qj-conta, .qj-legenda) {
+  display: none !important;
+}
+
+html[data-visual='sinal'] .q-bib > .q-cab h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-visual='sinal'] .q-bib-corpo {
+  grid-template-columns: minmax(270px, 34fr) minmax(0, 66fr);
+  gap: 20px clamp(28px, 4vw, 64px);
+}
+html[data-visual='sinal'] .q-bib-det {
+  order: -1;
+  align-self: start;
+  grid-template-rows: none;
+  padding: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] .q-bib-topo > .q-ic {
+  display: none;
+}
+html[data-visual='sinal'] main .q-bib-det h2 {
+  font-size: clamp(26px, 2.7vw, 38px) !important;
+  line-height: 1.08;
+}
+html[data-visual='sinal'] .q-bib-fatos {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+}
+html[data-visual='sinal'] .q-bib-fatos > div {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+html[data-visual='sinal'] .q-bib-fatos dt {
+  font: 400 14px/1.3 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] .q-bib-fatos dd {
+  margin: 2px 0 0;
+  font: 500 18px/1.3 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] .q-bib .q-linha .s-desenho {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+html[data-visual='sinal'] .q-bib .q-linha[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--accent) !important;
+}
+@media (max-width: 900px) {
+  html[data-visual='sinal'] #grade-de-jogos:has(> .s-vitrine),
+  html[data-visual='sinal'] .q-bib-corpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-visual='sinal'] .q-bib-det {
+    position: static !important;
+  }
+  html[data-visual='sinal'] #grade-de-jogos .q-grade.g4 {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
+/* o número da aba acompanha a cor dela (na escolhida ele sumia, tinta sobre tinta) e a fileira não esfuma as pontas */
+html[data-visual='sinal'] :is(.q-abas, .abas, .seg) .n {
+  background: none !important;
+  color: inherit !important;
+  opacity: 0.72;
+  font: inherit !important;
+}
+html[data-visual='sinal'] :is(.q-abas, .abas, .seg) {
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+html[data-visual='sinal'] main .q-cartao.q-bib-det {
+  background: none !important;
+}
+html[data-visual='sinal'] .q-bib .q-bib-fatos > div {
+  display: block !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+html[data-visual='sinal'] :is(.q-tag, .q-fim, .q-bib-tags, .q-selo) {
+  font-family: var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[data-visual='sinal'] main .q-tag {
+  padding-inline: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--accent-ink);
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+@media (max-width: 900px) {
+  html[data-visual='sinal'] .q-bib-acoes {
+    display: flex !important;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  html[data-visual='sinal'] .q-bib-acoes > * {
+    flex: 0 0 auto;
+  }
+}
+
+/* ── PROGRESSO: os números soltos, sem caixa ────────────────────────────────── */
+html[data-visual='sinal'] main .qe-kpis {
+  gap: 10px 44px;
+}
+html[data-visual='sinal'] main .q-num {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .q-num b {
+  font: 500 clamp(28px, 3vw, 42px) / 1.15 var(--font-display, inherit) !important;
+  letter-spacing: -0.03em;
+}
+@media (max-width: 900px) {
+  /* as fileiras sangravam para fora da margem para esfumar as pontas: aqui elas começam na margem */
+  html[data-visual='sinal'] main :is(.q-abas, .abas, .qe-kpis) {
+    margin-inline: 0 !important;
+    padding-inline: 3px !important;
+  }
+}
+
+/* AVISOS QUE PASSAM: planos como o resto, e abaixo do cabeçalho (cobriam a busca, os avisos e a conta por alguns segundos) */
+html[data-visual='sinal'] .novidade-discreta {
+  top: 74px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--canvas) !important;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent),
+    0 12px 30px color-mix(in srgb, #000 18%, transparent) !important;
+}
+@media (max-width: 760px) {
+  html[data-visual='sinal'] body .toast,
+  html[data-visual='sinal'] .novidade-discreta {
+    top: calc(60px + env(safe-area-inset-top, 0px)) !important;
+    bottom: auto !important;
+  }
+}
+html[data-visual='sinal'] .px-pronto .cel-conversa,
+html[data-visual='sinal'] .px-pronto .cel-conversa * {
+  flex-shrink: 0;
+  max-height: none !important;
+}
+html[data-visual='sinal'] .px-pronto > .cel-rola > .cel-conversa {
+  height: max-content !important;
+  overflow: visible !important;
+}
+
+/* ── A RODADA: a palavra no ar, sem cartão em volta ─────────────────────────── */
+.s-cena-da-rodada {
+  flex: none;
+  height: clamp(120px, 32vh, 320px);
+}
+/* o que o palco escreveu não se repete em letra; continua ali para o leitor de tela e volta à vista se não houver palco */
+html[data-palco] .s-escreve + .qr-cartao .termo,
+html[data-palco] [data-cx-lado='verso'] .s-escreve + .qr-cartao .cx-resposta-texto > b {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-palco] [data-cx-lado='verso'] .s-escreve + .qr-cartao .termo {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+html[data-visual='sinal'] main .qr-cartao {
+  flex: 1 0 auto;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  text-align: center;
+}
+html[data-visual='sinal'] main .qr-cartao .termo {
+  font: 500 clamp(26px, 3vw, 40px) / 1.1 var(--font-display, inherit) !important;
+  letter-spacing: -0.03em;
+}
+html[data-visual='sinal'] main .qr-cartao .exemplo {
+  font: 400 clamp(19px, 1.9vw, 26px) / 1.4 var(--font-body, inherit) !important;
+  letter-spacing: -0.012em;
+}
+html[data-visual='sinal'] .qr-cartao .cx-resposta-texto > b {
+  font: 500 clamp(26px, 3vw, 40px) / 1.15 var(--font-display, inherit) !important;
+  letter-spacing: -0.03em;
+  color: var(--accent-ink);
+}
+html[data-visual='sinal'] .qr-cartao .qr-principal {
+  min-height: 54px !important;
+  padding: 0 34px !important;
+  font-size: 17px !important;
+}
+html[data-visual='sinal'] .qr-cartao .fsrs {
+  max-width: 760px;
+  margin-inline: auto;
+  gap: 10px;
+}
+html[data-visual='sinal'] .qr-cartao .fsrs button {
+  min-height: 62px;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 1px var(--s-contorno) !important;
+  color: var(--ink) !important;
+  font: 600 16px/1.2 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] .qr-cartao .fsrs button small {
+  font: 400 14px/1.3 var(--font-body, inherit) !important;
+  color: inherit !important;
+  opacity: 0.75;
+}
+html[data-visual='sinal'] .qr-cartao .fsrs button:hover {
+  box-shadow: inset 0 0 0 1px var(--ink) !important;
+}
+html[data-visual='sinal'] .qr-cartao .fsrs button.b {
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+}
+html[data-visual='sinal'] .qr-cartao .fsrs button.b:hover {
+  background: var(--accent) !important;
+  color: var(--accent-contrast) !important;
+}
+html[data-visual='sinal'] main .q-barra {
+  height: 3px !important;
+  border: 0 !important;
+  border-radius: 2px;
+  background: var(--s-linha) !important;
+}
+html[data-visual='sinal'] main .q-barra > span {
+  background: var(--accent) !important;
+  border-radius: 2px;
+}
+html[data-visual='sinal'] :is(.cx-teclas, .cx-teclas kbd, .qr-conta, kbd) {
+  font-family: var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] .q-palco.ct-fim .qr-fecho {
+  justify-content: center;
+  padding: 0 !important;
+  background: none !important;
+  text-align: center;
+}
+html[data-visual='sinal'] .ct-fim .qr-fecho > .q-ic {
+  display: none;
+}
+html[data-visual='sinal'] main .ct-fim .qr-fecho h2 {
+  font-size: clamp(30px, 3.8vw, 52px) !important;
+}
+@media (max-width: 760px) {
+  .s-cena-da-rodada {
+    height: 23vh;
+  }
+}
+
+/* ── PALAVRAS: a vitrine da palavra em vista e a lista ──────────────────────── */
+html[data-visual='sinal'] #ct-tabela:has(> .s-vitrine) {
+  display: grid;
+  grid-template-columns: minmax(260px, 34fr) minmax(0, 66fr);
+  gap: 8px clamp(28px, 4vw, 64px);
+  align-items: start;
+}
+html[data-visual='sinal'] main .q-tabela-caixa {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .q-tabela :is(th, td) {
+  background: none !important;
+  border-color: var(--s-linha) !important;
+  font-family: var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[data-visual='sinal'] main .q-tabela th {
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] main .q-tabela tr[data-em-vista] .qv-palavra {
+  color: var(--accent-ink) !important;
+}
+html[data-visual='sinal'] main .qv-palavra {
+  font: 600 17px/1.3 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] :is(.ct-quantas, .qv-quantas) {
+  font: 400 15px/1.4 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+@media (max-width: 900px) {
+  html[data-visual='sinal'] #ct-tabela:has(> .s-vitrine) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── GRÁFICOS EM PARTÍCULAS: o palco desenha o miolo; marcas, números e alças são da página ── */
+html[data-visual='sinal'] main .qe-painel {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+.s-grafico {
+  position: relative;
+  margin: 30px 18px 34px 52px;
+}
+.s-area {
+  position: relative;
+  height: clamp(190px, 36vh, 380px);
+}
+.s-cena-do-grafico {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.s-grafico i {
+  position: absolute;
+  font: 400 14px/1 var(--font-body, inherit);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.s-eixo-y {
+  position: absolute;
+  inset: 0 100% 0 auto;
+}
+.s-eixo-y i {
+  right: 10px;
+  transform: translateY(-50%);
+  white-space: normal;
+  text-align: right;
+}
+.s-eixo-x {
+  position: absolute;
+  inset: 100% 0 auto;
+}
+.s-eixo-x i {
+  top: 12px;
+  transform: translateX(-50%);
+}
+.s-area > .s-colunas {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.s-area > .s-colunas > span {
+  flex: 1;
+}
+.s-area > .s-colunas > span:is(:hover, [data-sel]) {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.s-reserva {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.s-reserva polyline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.s-reserva .com {
+  stroke: var(--accent);
+}
+.s-reserva .sem {
+  opacity: 0.5;
+}
+@media screen {
+  html[data-palco] .s-reserva {
+    display: none;
+  }
+}
+/* a alça: um anel no alto da linha, com 44 px de alvo */
+html[data-visual='sinal'] main .s-alca {
+  position: absolute;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: grab;
+  touch-action: none;
+}
+html[data-visual='sinal'] main .s-alca::before {
+  content: '';
+  position: absolute;
+  inset: 13px;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  background: var(--canvas);
+}
+.s-alca:active {
+  cursor: grabbing;
+}
+.s-alca span {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 500 14px/1 var(--font-body, inherit);
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .s-grafico {
+    margin-inline: 42px 14px;
+  }
+  .s-eixo-x i[data-dia='3'],
+  .s-eixo-x i[data-dia='21'] {
+    display: none;
+  }
+}
+
+/* o aviso que já saiu não deixa a caixa vazia para trás */
+html[data-visual='sinal'] .toast:not(.on) {
+  opacity: 0 !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+/* ── AO VIVO, LEGENDANDO: a fala de agora grande, a tradução na cor da pessoa, o resto recua ─── */
+html[data-visual='sinal'] .px-vivo:not(.px-pronto) > .cel-rola {
+  display: flex;
+  flex-direction: column;
+}
+html[data-visual='sinal'] .px-vivo:not(.px-pronto) > .cel-rola > .cel-conversa {
+  order: -1;
+  flex: 1 1 0;
+  min-height: 60%;
+}
+/* os avisos esperam embaixo da legenda, numa linha cada: ninguém para de ler por causa deles */
+html[data-visual='sinal'] .px-vivo:not(.px-pronto) > .cel-rola > :not(.cel-conversa) {
+  flex: none;
+  margin: 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--s-linha) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] .px-vivo > .cel-rola :is(.bg-accent, .aviso-info .btn) {
+  border-radius: 6px !important;
+}
+html[data-visual='sinal'] .px-vivo :is(.q-leg, .q-historico) {
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  padding-inline: 0 !important;
+}
+html[data-visual='sinal'] .px-vivo .q-linha-da-fala {
+  align-items: flex-start;
+  padding: 8px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] .px-vivo .q-fala {
+  gap: 2px;
+  padding: 0;
+}
+html[data-visual='sinal'] .px-vivo .q-meta {
+  font: 500 14px/1.4 var(--font-body, inherit) !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[data-visual='sinal'] .px-vivo .q-linha-da-fala .q-o {
+  font-family: var(--font-body, inherit) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.012em;
+  color: var(--ink) !important;
+}
+html[data-visual='sinal'] .px-vivo .q-linha-da-fala .q-t {
+  font-family: var(--font-body, inherit) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em;
+  color: var(--accent-ink) !important;
+}
+html[data-visual='sinal'] .px-vivo .q-linha-da-fala:not(.atual) :is(.q-o, .q-t) {
+  opacity: 0.72;
+}
+html[data-visual='sinal'] .px-vivo .q-linha-da-fala.atual {
+  padding-top: 18px !important;
+}
+html[data-visual='sinal'] .px-vivo .q-linha-da-fala.atual .q-o {
+  font: 500 calc(clamp(26px, 3.1vw, 46px) * var(--q-escala, 1)) / 1.16 var(--font-display, inherit) !important;
+  letter-spacing: -0.03em;
+}
+html[data-visual='sinal'] .px-vivo .q-linha-da-fala.atual .q-t {
+  margin-top: 6px;
+  font-size: calc(clamp(19px, 2vw, 29px) * var(--q-escala, 1)) !important;
+  line-height: 1.28;
+}
+/* ouvir e mais: aparecem na fala de agora e ao apontar uma antiga */
+html[data-visual='sinal'] .px-vivo .q-acoes-da-fala .q-ctl {
+  box-shadow: none !important;
+  color: var(--ink-muted) !important;
+}
+@media (hover: hover) {
+  html[data-visual='sinal'] .px-vivo .q-linha-da-fala:not(.atual, :hover, :focus-within) .q-acoes-da-fala {
+    opacity: 0;
+  }
+}
+html[data-visual='sinal'] .q-tempo {
+  font: 500 16px/1 var(--font-body, inherit) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── CONVERSAR no computador: as duas ondas no alto, a fala embaixo delas ───── */
+@media (min-width: 760px) {
+  html[data-visual='sinal'] .int:has(> .s-cena-da-conversa) .int-frase {
+    justify-content: flex-end;
+    padding-top: clamp(150px, 30vh, 300px);
+  }
+}
+
+/* o aviso de falha também vira uma linha, sem caixa vermelha no meio da leitura */
+html[data-visual='sinal'] .px-vivo:not(.px-pronto) > .cel-rola > :not(.cel-conversa, .aviso-info) {
+  max-width: none !important;
+  width: 100%;
+  box-shadow: none !important;
+}
+html[data-visual='sinal']
+  .px-vivo:not(.px-pronto)
+  > .cel-rola
+  > :not(.cel-conversa, .aviso-info)
+  :is(.border, [class*='border-']):not(button) {
+  border-color: transparent !important;
+  background: none !important;
+}
+/* no celular a fala usa a largura toda, e os botões descem para baixo dela */
+@media (max-width: 760px) {
+  html[data-visual='sinal'] .px-vivo .q-linha-da-fala.atual {
+    flex-wrap: wrap;
+  }
+  html[data-visual='sinal'] .px-vivo .q-linha-da-fala.atual .q-fala {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
+
+/* ── LIVROS: o livro em vista à esquerda, busca e prateleiras à direita ─────── */
+html[data-visual='sinal'] .lv-campo-nivel,
+html[data-visual='sinal'] main .lv .q-campo > span {
+  font: 500 14px/1.3 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html[data-visual='sinal'] .lv > .q-cab:has(.lv-chamada-trazer) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-visual='sinal'] .lv .q-aba svg {
+  display: none;
+}
+html[data-visual='sinal'] .lv-cartao {
+  padding: 0 0 8px;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: none !important;
+  box-shadow: none !important;
+  gap: 10px;
+}
+html[data-visual='sinal'] .s-capa {
+  aspect-ratio: 1;
+  padding: 9%;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+}
+.s-capa .s-desenho {
+  width: 100%;
+  height: 100%;
+}
+html[data-visual='sinal'] .lv-cartao[aria-pressed='true'] .s-capa {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+html[data-visual='sinal'] .lv-cartao:hover .s-capa {
+  background: color-mix(in srgb, var(--ink) 9%, var(--surface));
+}
+html[data-visual='sinal'] .lv-cartao-texto b {
+  font: 600 16px/1.22 var(--font-display, inherit) !important;
+  letter-spacing: -0.015em;
+}
+html[data-visual='sinal'] .lv-selos {
+  gap: 0 10px;
+}
+html[data-visual='sinal'] .lv-cartao .lv-selo {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--ink-muted) !important;
+  font: 500 14px/1.3 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+}
+.s-cena-do-livro {
+  height: clamp(220px, 46vh, 420px);
+}
+@media (max-width: 900px) {
+  .s-cena-do-livro {
+    height: 22vh;
+  }
+}
+html[data-visual='sinal'] .lv > .q-cab > .lv-chamada-trazer {
+  display: none;
+}
+@media (max-width: 760px) {
+  html[data-visual='sinal'] .lv .q-aba {
+    padding-inline: 12px !important;
+    white-space: nowrap;
+  }
+}
+
+/* ── GRAVAÇÕES no computador: escolher, filtrar, buscar e ordenar numa linha só ── */
+@media (min-width: 901px) {
+  html[data-visual='sinal'] .q-bib:has(> .q-bib-corpo) {
+    display: flex !important;
+    flex-direction: row;
+    align-content: flex-start;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 12px;
+  }
+  html[data-visual='sinal'] .q-bib:has(> .q-bib-corpo) > .q-cab {
+    display: contents;
+  }
+  html[data-visual='sinal'] .q-bib:has(> .q-bib-corpo) > :is(.q-abas, .q-campo) {
+    margin: 0 !important;
+  }
+  html[data-visual='sinal'] .q-bib > .q-campo {
+    flex: 1 1 220px;
+    order: 2;
+  }
+  html[data-visual='sinal'] .q-bib > .q-abas {
+    order: 1;
+  }
+  html[data-visual='sinal'] .q-bib .fs-bib-ordem {
+    order: 3;
+    margin: 0 !important;
+  }
+  html[data-visual='sinal'] .q-bib > .q-bib-corpo {
+    order: 4;
+    flex: 1 1 100%;
+    margin-top: 12px;
+  }
+  html[data-visual='sinal'] .q-bib .fs-bib-sobre {
+    display: none;
+  }
+}
+
+/* a aba escolhida continua legível com o ponteiro em cima */
+html[data-visual='sinal']
+  :is(.q-aba, .aba, .seg button):is([aria-selected='true'], [aria-pressed='true'], [aria-checked='true']):hover {
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+}
+
+/* ── GRAVAÇÃO ABERTA: o texto primeiro; embaixo, a gravação desenhada ───────── */
+html[data-visual='sinal'] .px-sessao .qs-sub,
+html[data-visual='sinal'] .px-sessao .qs-titulo .q-sobre {
+  display: none;
+}
+html[data-visual='sinal'] .px-sessao .q-cab {
+  align-items: center;
+}
+html[data-visual='sinal'] main .px-sessao .q-cab h1 {
+  font-size: clamp(26px, 2.9vw, 40px) !important;
+}
+html[data-visual='sinal'] .px-sessao .qs-falas.t-padrao {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  max-width: 1000px;
+}
+html[data-visual='sinal'] .px-sessao .qs-fala,
+html[data-visual='sinal'] .px-sessao .qs-fala.ativa {
+  align-items: flex-start;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] .px-sessao .qs-fala-texto {
+  min-height: 0;
+  padding: 10px 0 !important;
+  border: 0 !important;
+  background: none !important;
+  gap: 3px;
+}
+html[data-visual='sinal'] .px-sessao .qs-meta {
+  font: 500 14px/1.4 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+}
+html[data-visual='sinal'] .px-sessao .qs-falas:not(.f-serif, .f-mono) .qs-o {
+  font-family: var(--font-body, inherit) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.012em;
+}
+html[data-visual='sinal'] .px-sessao .qs-falas.s-medio .qs-o {
+  font-size: clamp(20px, 1.75vw, 25px) !important;
+  line-height: 1.32 !important;
+}
+html[data-visual='sinal'] .px-sessao .qs-t {
+  font-weight: 400 !important;
+}
+html[data-visual='sinal'] .px-sessao .qs-falas.t-padrao .ativa .qs-t {
+  color: var(--accent-ink);
+}
+html[data-visual='sinal'] .px-sessao .qs-falas.t-padrao .ativa .qs-o {
+  font-weight: 500 !important;
+}
+html[data-visual='sinal'] .px-sessao .qs-acoes-da-fala .q-ctl {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  box-shadow: none !important;
+  color: var(--ink-muted) !important;
+}
+@media (hover: hover) {
+  html[data-visual='sinal'] .px-sessao .qs-fala:not(.ativa, :hover, :focus-within) .qs-acoes-da-fala {
+    opacity: 0;
+  }
+}
+html[data-visual='sinal'] .px-sessao .qs-barra .q-chip {
+  padding-inline: 0 !important;
+  margin-right: 18px;
+  box-shadow: none !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--ink-muted);
+}
+@media (min-width: 761px) {
+  html[data-visual='sinal'] .q-palco.px-sessao:has(.px-player) {
+    padding-bottom: 0 !important;
+  }
+}
+html[data-visual='sinal'] .px-sessao .px-player {
+  bottom: 0 !important;
+  margin: 0 !important;
+  padding: 10px 0 14px !important;
+  border: 0 !important;
+  border-top: 1px solid var(--s-linha) !important;
+  border-radius: 0 !important;
+  background: var(--canvas) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.s-faixa-do-som {
+  flex: 1 1 200px;
+  min-width: 0;
+  height: 56px;
+  margin-inline: 10px;
+  cursor: pointer;
+}
+html[data-visual='sinal'] .px-sessao .q-grade.g4 .q-tile .s-desenho {
+  width: 100%;
+  height: 132px;
+}
+@media (max-width: 760px) {
+  html[data-visual='sinal'] .px-sessao .px-player {
+    bottom: var(--s-rodape, calc(58px + env(safe-area-inset-bottom, 0px))) !important;
+  }
+  .s-faixa-do-som {
+    order: -1;
+    flex: 1 1 100%;
+    height: 40px;
+    margin: 0;
+  }
+  /* no celular os botões da fala ficam na folha dela (tocar na fala abre) */
+  html[data-visual='sinal'] .px-sessao .qs-fala:not(.ativa) .qs-acoes-da-fala {
+    display: none;
+  }
+}
+html[data-visual='sinal'] .px-sessao .cobertura {
+  padding: 0 !important;
+  margin: 0 0 6px !important;
+  font: 400 16px/1.4 var(--font-body, inherit) !important;
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] .px-sessao .cobertura > :not(:first-child):not(:last-child) {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--accent-ink) !important;
+  font: inherit !important;
+}
+
+/* ── LIVRO ABERTO (a ficha) ─────────────────────────────────────────────────── */
+html[data-visual='sinal'] .lv-detalhe-corpo {
+  grid-template-columns: minmax(270px, 32fr) minmax(0, 68fr);
+  gap: 20px clamp(28px, 4vw, 64px);
+}
+html[data-visual='sinal'] .lv-selo-legal {
+  order: 4;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 400 15px/1.4 var(--font-body, inherit);
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] .lv-autores {
+  font: 400 17px/1.4 var(--font-body, inherit) !important;
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] .lv-ficha {
+  order: 3;
+  gap: 18px 32px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+html[data-visual='sinal'] .lv-detalhe-info > .lv-resumo {
+  order: 2;
+  max-width: 62ch;
+}
+html[data-visual='sinal'] .lv-detalhe-info > .lv-nota {
+  order: 5;
+}
+html[data-visual='sinal'] .lv-ficha > div {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+html[data-visual='sinal'] .lv-ficha dt {
+  margin-bottom: 3px;
+  font: 400 14px/1.3 var(--font-body, inherit);
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-visual='sinal'] .lv-ficha dd {
+  font: 500 17px/1.35 var(--font-body, inherit);
+}
+html[data-visual='sinal'] .lv-ficha dd small {
+  font-weight: 400;
+}
+html[data-visual='sinal'] .lv-detalhe-capa .q-chip {
+  justify-self: center;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+  color: var(--ink-muted);
+}
+@media (max-width: 900px) {
+  html[data-visual='sinal'] .lv-detalhe-corpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── LEITOR: a página é a tela. Busca, avisos e conta esperam do lado de fora ── */
+html[data-visual='sinal'] .leitor-encaixe,
+html[data-visual='sinal'] .leitor ~ .ns-encaixado {
+  display: none;
+}
+html[data-visual='sinal'] :is(.leitor-topo, .leitor-pe) {
+  border: 0;
+}
+html[data-visual='sinal'] .leitor-titulo {
+  font-weight: 500;
+  color: var(--leitor-suave);
+}
+html[data-visual='sinal'] .leitor-botao {
+  font-weight: 500;
+}
+html[data-visual='sinal'] .leitor .cobertura-rotulo {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--leitor-acento);
+}

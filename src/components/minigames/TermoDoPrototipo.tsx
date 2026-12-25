@@ -11,6 +11,7 @@ import { useNivelDoJogo } from '../../lib/jogos/nivelDoJogo';
 import { polido } from '../../lib/polimento/base';
 import { flutuar, selo, tremer } from '../../lib/polimento/jogos';
 import { sentir } from '../../lib/polimento/sentidos';
+import { useNaMesa } from '../views/sinal/MesaSinal';
 import AjudasGerais from './casca/AjudasGerais';
 import { useRodada } from './casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from './casca/HudDaRodada';
@@ -153,6 +154,8 @@ export default function TermoDoPrototipo({ rodadas, onFinish }: Props) {
   };
   /* Montado uma vez, antes do primeiro desenho. */
   if (!j.tabs.length && degraus.length) armar();
+  /* Uma palavra só no degrau: o significado dela vira desenho. */
+  useNaMesa(j.tabs.length === 1 ? { desenhar: j.tabs[0].r.pista } : null);
 
   const encerrar = () => {
     if (finalizou.current) return;

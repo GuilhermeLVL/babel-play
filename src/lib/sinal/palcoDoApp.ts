@@ -1,0 +1,276 @@
+import { criarMotor, type TemaDoMotor } from '../historia/motor/motor';
+import { assinarCenas, assinarReacoes, type CenaDoSinal, cenaPedida, type Pedido } from './cenas';
+import type { CoresDoSinal } from './coresDoTema';
+import { desenho } from './desenhos';
+import { assinarGosto, gosto, materiaPara } from './gosto';
+import { acrescentarFormas, type Estado } from './palco/formas';
+
+const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
+const luminancia = (c: string) => {
+  const [r, g, b] = hex(c).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+/** Objetos deitados precisam ser vistos um pouco de cima: de frente, um livro aberto é só um risco. */
+const INCLINA: Partial<Record<string, number>> = { livro: 0.62, notebook: 0.3, mala: 0.16, controle: 0.12 };
+/** Quanto tempo o palco vazio espera a poeira baixar antes de parar de gastar a placa de vídeo. */
+const ADORMECE_MS = 1600;
+
+/**
+ * O PALCO DO APP: um canvas só, do tamanho da janela, atrás de todas as telas. Lê a cena pedida (`cenas.ts`), monta o estado
+ * no lugar que a tela reservou e deixa o motor levar as partículas até lá. Sem cena na tela (ou com o lugar rolado para fora)
+ * ele DORME: nenhum quadro é desenhado. `null` = sem WebGL 2.
+ */
+export async function criarPalcoDoApp(canvas: HTMLCanvasElement, o: { cores: () => CoresDoSinal; parado: boolean }) {
+  const THREE = await import('three');
+  const tema: TemaDoMotor & { fonte: string } = {
+    claro: false,
+    c: ['#000000', '#ffffff', '#ff6633'],
+    hex,
+    ...materiaPara(undefined, gosto()),
+    fonte: 'Geist',
+  };
+  const pintar = () => {
+    const c = o.cores();
+    tema.c = [c.fundo, c.traco, c.destaque];
+    tema.claro = luminancia(c.fundo) > 0.35;
+    Object.assign(tema, materiaPara(document.documentElement.dataset.theme, gosto()));
+  };
+  pintar();
+  /* A palavra em partículas é desenhada com a letra do app: esperar por ela evita uma palavra na letra de reserva. */
+  await Promise.race([
+    document.fonts?.load('600 80px Geist').catch(() => undefined),
+    new Promise((r) => setTimeout(r, 1500)),
+  ]);
+  const base = criarMotor(THREE, canvas, tema, { parado: o.parado });
+  if (!base) return null;
+  const S = acrescentarFormas(base, THREE, tema);
+  S.forca = 0.2;
+  S.par = 1;
+  S.solta1 = false;
+  /* O toque que gira um objeto só vale no lugar da cena: no resto da tela a pessoa está lendo e tocando em botões. */
+  const aoTocar = (e: PointerEvent) => {
+    S.fundo = (e.target as Element | null)?.closest?.('[data-cena-sinal]') ? '[data-nunca]' : '*';
+  };
+  window.addEventListener('pointerdown', aoTocar, true);
+
+  let pedido: Pedido | null = null;
+  /** O lugar com que a cena atual foi montada; `null` = ainda sem tamanho (a tela está chegando). */
+  let lugar: { x: number; y: number; w: number; h: number } | null = null;
+  let semCenaDesde = 0;
+  let medida = '';
+  let quadrosParado = 0;
+  let quadrosFora = 0;
+  const faixas = new Float32Array(24);
+
+  /** O centro e o tamanho do lugar, em fração da janela (vale com qualquer zoom do texto). */
+  const medir = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    return {
+      x: (r.left + r.width / 2) / innerWidth,
+      y: (r.top + r.height / 2) / innerHeight,
+      w: r.width / innerWidth,
+      h: r.height / innerHeight,
+    };
+  };
+
+  const montar = async (cena: CenaDoSinal, m: { y: number; w: number; h: number }): Promise<Estado | null> => {
+    const y = S.VH * (0.5 - m.y);
+    /* O objeto cabe numa caixa de 0,52 da altura da janela com tamanho 1; a folga deixa espaço para girar. */
+    const s = Math.min(m.h / 0.56, (m.w * S.VW) / S.VH / 0.62);
+    switch (cena.tipo) {
+      case 'onda':
+        return S.wave({
+          y: y - S.VH * m.h * 0.1,
+          z0: S.phone ? 0 : 0.4,
+          z1: -8,
+          amp: S.phone ? 0.42 : 0.62,
+          rise: S.phone ? 0.16 : 0.22,
+          hot: 0.02,
+          env: 1.5,
+        });
+      case 'som':
+        return S.line({ y, amp: 1.05, th: 0.05, hot: 0.06, x0: -m.w / 2, x1: m.w / 2 });
+      case 'duo':
+        return S.duo(cena.quem, { y, w: S.VW * m.w, meu: cena.meu });
+      case 'objeto':
+        /* balança de um lado para o outro em vez de dar a volta: de perfil, um controle ou um livro não se reconhece */
+        return { ...S.objeto(cena.nome, { y, s }), lim: 0.62, vai: 1, auto: 0.45 };
+      case 'desenho': {
+        const e = S.volume(await desenho(cena.nome), { y, s, id: cena.nome });
+        return e && { ...e, lim: 0.42, vai: 1, auto: 0.5 };
+      }
+      case 'texto': {
+        const palavras = cena.texto.split(' ');
+        const e = S.text(cena.texto, {
+          y,
+          w: m.w * 0.94,
+          h: m.h * 0.82,
+          hot: cena.destaque ? 1 : 0,
+          ...(cena.duasCores && palavras.length > 1
+            ? { lines: [[[palavras.slice(0, -1).join(' '), 0]], [[palavras.at(-1) as string, 1]]] }
+            : {}),
+        });
+        return cena.borrao ? S.borra(e, cena.borrao * 0.16) : e;
+      }
+      case 'mapa':
+        return S.mapa(cena.pontos, { y, h: S.VH * m.h, w: m.w });
+      case 'colunas':
+        return S.colunas(cena.valores, {
+          y: y - (S.VH * m.h) / 2,
+          h: S.VH * m.h,
+          w: m.w,
+          sel: cena.sel,
+          meta: cena.meta,
+        });
+      case 'memoria':
+        return S.memoria(cena, {
+          x0: (-S.VW * m.w) / 2,
+          x1: (S.VW * m.w) / 2,
+          y: y - (S.VH * m.h) / 2,
+          h: S.VH * m.h,
+        });
+      case 'medida':
+        return S.medida(Math.max(0, Math.min(1, cena.fracao)), cena.texto, { y, r: S.VH * Math.min(m.h * 0.42, 0.19) });
+      case 'forma':
+        return S.forma(cena.nome, { y, r: S.VH * m.h * 0.4 });
+      case 'movimento':
+        return S.com(
+          cena.objeto ? S.objeto(cena.objeto, { y, s }) : S.forma(cena.forma ?? 'helice', { y, r: S.VH * m.h * 0.34 }),
+          ...cena.movimento,
+        );
+    }
+  };
+
+  const mostrar = (ms: number) => {
+    const antes = pedido;
+    pedido = cenaPedida();
+    quadrosParado = 0;
+    if (!pedido) {
+      semCenaDesde = performance.now();
+      S.dim(0);
+      return;
+    }
+    semCenaDesde = 0;
+    S.dorme = false;
+    const m = medir(pedido.lugar);
+    lugar = null;
+    if (!m.w || !m.h) return void S.dim(0); /* o lugar está escondido (a tela de baixo): nada a desenhar */
+    lugar = m;
+    const comSom = pedido.cena.tipo === 'som' || pedido.cena.tipo === 'duo';
+    const viva = pedido.cena.tipo === 'onda' || comSom;
+    S.firme = !viva;
+    S.viva = comSom;
+    S.level = 0.35;
+    /* Gráfico fica parado e de frente: as marcas e os números em volta dele são da página. */
+    const grafico = pedido.cena.tipo === 'colunas' || pedido.cena.tipo === 'mapa' || pedido.cena.tipo === 'memoria';
+    S.par = grafico ? 0 : 1;
+    S.agita = !grafico;
+    const arrasta = pedido.cena.tipo === 'memoria' && antes?.cena.tipo === 'memoria' && antes.lugar === pedido.lugar;
+    S.dim(1);
+    S.off(viva && pedido.cena.tipo === 'onda' ? 0 : (m.x - 0.5) * S.VW, 0);
+    const eu = pedido;
+    void montar(eu.cena, m)
+      .then((e) => {
+        /* Entre pedir e montar a pessoa pode ter mudado de tela: vale a última. */
+        if (!e || eu !== pedido) return;
+        if (arrasta) return S.troca(e);
+        const rx = eu.cena.tipo === 'objeto' ? (INCLINA[eu.cena.nome] ?? 0.02) : 0.02;
+        S.giro.rx = rx;
+        S.go(e, o.parado ? 1 : ms, e.obj ? { rx } : undefined);
+      })
+      .catch(() => S.dim(0)); /* a folha não abriu: a tela segue sem o desenho */
+  };
+  const parar = assinarCenas(() => {
+    const nova = cenaPedida();
+    if (nova !== pedido) mostrar(1300);
+  });
+
+  const pararGosto = assinarGosto(() => {
+    pintar();
+    acordar();
+  });
+  const pararReacoes = assinarReacoes((r) => {
+    if (!pedido || o.parado || S.dorme) return;
+    if (r === 'errou') {
+      /* A palavra desmorona: caiu da memória. A próxima carta monta a cena dela por cima. */
+      S.go(S.dust(-S.VH * 0.44), 900);
+      S.push(0, -5);
+    } else if (r === 'balancou') S.push(2.6, 0, 0);
+    else S.push(0, 3.2, 2);
+  });
+
+  S.run(() => {
+    if (!pedido) {
+      if (semCenaDesde && performance.now() - semCenaDesde > ADORMECE_MS) S.dorme = true;
+      return;
+    }
+    const m = medir(pedido.lugar);
+    /* O lugar ganhou tamanho (ou mudou bem) depois de a cena ser pedida: monta de novo, na medida certa. */
+    if (!lugar || Math.abs(m.h - lugar.h) > 0.04 || Math.abs(m.w - lugar.w) > 0.06) {
+      if (m.w && m.h) mostrar(lugar ? 700 : 1300);
+      else if (lugar) {
+        lugar = null;
+        S.dim(0);
+      }
+      return;
+    }
+    /* Rolou para fora: some e descansa. O observador abaixo acorda. */
+    const fora = m.y + m.h / 2 < 0 || m.y - m.h / 2 > 1;
+    /* A cena anda com a página: o lugar rolou, as partículas vão junto. */
+    const dx = pedido.cena.tipo === 'onda' ? 0 : (m.x - 0.5) * S.VW;
+    S.off(dx, (lugar.y - m.y) * S.VH);
+    /* Dorme só depois de desenhar a saída: um salto (o foco no fim do formulário) deixava a cena parada sobre o texto. */
+    if (!fora) quadrosFora = 0;
+    else if (++quadrosFora > 24) {
+      S.dorme = true;
+      return;
+    }
+    const v = pedido.nivel?.() ?? 0;
+    S.vozT = v;
+    for (let i = 0; i < 24; i++) faixas[i] = v * Math.exp(-((i - 5) ** 2) / 26) * (0.7 + 0.5 * Math.random());
+    S.audio(!!pedido.nivel, faixas);
+    /* Menos movimento: a cena assenta em poucos quadros e o palco dorme com ela à vista. */
+    if (o.parado && !pedido.nivel && ++quadrosParado > 12) S.dorme = true;
+  });
+  const acordar = () => {
+    if (!pedido) return;
+    if (o.parado) quadrosParado = 0;
+    quadrosFora = 0;
+    S.dorme = false;
+  };
+  const aoRolar = () => acordar();
+  document.addEventListener('scroll', aoRolar, { capture: true, passive: true });
+
+  let espera = 0;
+  const aoRedimensionar = () => {
+    window.clearTimeout(espera);
+    espera = window.setTimeout(() => {
+      const nova = `${innerWidth}x${innerHeight}`;
+      if (nova === medida) return;
+      medida = nova;
+      S.size();
+      if (pedido) mostrar(600);
+    }, 220);
+  };
+  medida = `${innerWidth}x${innerHeight}`;
+  window.addEventListener('resize', aoRedimensionar);
+  mostrar(1500);
+
+  return {
+    /** O tema do app mudou. */
+    pintar() {
+      pintar();
+      acordar();
+    },
+    encerrar() {
+      parar();
+      pararReacoes();
+      pararGosto();
+      window.clearTimeout(espera);
+      window.removeEventListener('resize', aoRedimensionar);
+      window.removeEventListener('pointerdown', aoTocar, true);
+      document.removeEventListener('scroll', aoRolar, { capture: true });
+      S.encerra();
+    },
+  };
+}

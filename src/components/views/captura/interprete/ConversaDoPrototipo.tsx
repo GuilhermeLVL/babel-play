@@ -21,9 +21,11 @@ import {
 import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { MarcaNaLinha } from '../../../../core/assistente/telaDoAssistente';
+import { FLAG_VISUAL_SINAL } from '../../../../core/planos';
 import type { CorrecaoDaFala } from '../../../../data/apiDoAssistente';
 import type { LadoDoInterprete } from '../../../../lib/captura/tiposDaFala';
-import { noComputador } from '../../../../lib/dispositivo/telaNovaDoQuest';
+import { noComputador, noHeadset } from '../../../../lib/dispositivo/telaNovaDoQuest';
+import { useFlag } from '../../../../lib/flags';
 import { t } from '../../../../lib/i18n';
 import { direcaoDoTexto } from '../../../../lib/languages';
 import { comNomeDoPlano, planoDoInterprete } from '../../../../lib/planoDeEntrada';
@@ -40,6 +42,7 @@ import type { LadoDaVoz } from '../../../../lib/voz/catalogoDeVozes';
 import type { VozesDoInterprete } from '../../../../lib/voz/vozesDoInterprete';
 import FolhaDasVozes from '../../../voz/FolhaDasVozes';
 import type { FalanteDaConversa } from '../../../voz/VozDoFalante';
+import ConversaSinal from '../../sinal/ConversaSinal';
 import { CartaoDaMarca, ComparacaoNaPagina, CorrecaoNaPagina, SugestaoParaLer } from '../assistente/AssistenteNaPagina';
 import { TextoComMarcas } from '../assistente/TextoComMarcas';
 import { ajustarFonteParaCaber } from './fonteQueCabe';
@@ -185,48 +188,7 @@ function Palavra({ texto, animar }: { texto: string; animar: boolean }) {
   );
 }
 
-/**
- * A CONVERSA DO INTÉRPRETE COMO NO PROTÓTIPO (`telas2.js:161-182`, `direto.js:68-74`): duas metades, a de
- * cima virada para a outra pessoa, e a faixa no meio, acompanhando o tema claro.
- *
- * NO COMPUTADOR (decisão do dono, `planos-v3-e-rota-inteligente/design.md` §11, item 14): duas colunas,
- * a faixa em cima, e NENHUMA metade virada. A metade virada é para o aparelho deitado entre duas
- * pessoas; num monitor as duas leem do mesmo lado. O desenho das colunas é o de
- * `.int[data-layout='computador']` (`modoInterprete.css`). No celular e no headset fica o frente a frente.
- *
- * Só desenha: quem decide o que cada metade diz é a tela pronta (`PaginaDoInterprete`), a conversa em
- * curso (`ModoInterprete`) ou a conversa virtual (`ConversaVirtual`), com o motor de sempre.
- */
-export default function ConversaDoPrototipo({
-  cima,
-  baixo,
-  escuta,
-  automatico,
-  modos,
-  lista,
-  voz,
-  vozes,
-  aviso,
-  aoConhecerOPremium,
-  acaoDoAviso,
-  aoTrocarLados,
-  aoVirtual,
-  aoEscolherIdioma,
-  aoRepetir,
-  aoPararVoz,
-  aoSair,
-  comEntrada = false,
-  emDialogo = false,
-  comTrilho = !emDialogo,
-  fase,
-  testid = 'modo-interprete',
-  rotulo,
-  rotuloDeSair,
-  assistente,
-  avatares,
-  janelaFlutuante,
-  children,
-}: {
+interface PropsDaConversa {
   cima: MetadeDaConversa;
   baixo: MetadeDaConversa;
   /** O automático: um botão de escuta no lugar do "Falar" de cada metade. */
@@ -289,7 +251,58 @@ export default function ConversaDoPrototipo({
   /** A janela flutuante (Alt+L) em botão visível. Só aparece junto dos avatares e onde o navegador abre a janela. */
   janelaFlutuante?: JanelaFlutuanteDoInterprete | undefined;
   children?: ReactNode;
-}) {
+  /** Volta para "Legendar" (o seletor do Ao vivo no desenho do Sinal). Ausente = sem o seletor. */
+  aoLegendar?: (() => void) | undefined;
+}
+
+/** No desenho do Sinal (flag `visual_sinal`) a conversa é a de `ConversaSinal`; no headset e sem a flag, a de sempre. */
+export default function ConversaDoPrototipo(props: PropsDaConversa) {
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  return sinal && !noHeadset() ? <ConversaSinal {...props} /> : <ConversaDeAntes {...props} />;
+}
+
+/**
+ * A CONVERSA DO INTÉRPRETE COMO NO PROTÓTIPO (`telas2.js:161-182`, `direto.js:68-74`): duas metades, a de
+ * cima virada para a outra pessoa, e a faixa no meio, acompanhando o tema claro.
+ *
+ * NO COMPUTADOR (decisão do dono, `planos-v3-e-rota-inteligente/design.md` §11, item 14): duas colunas,
+ * a faixa em cima, e NENHUMA metade virada. A metade virada é para o aparelho deitado entre duas
+ * pessoas; num monitor as duas leem do mesmo lado. O desenho das colunas é o de
+ * `.int[data-layout='computador']` (`modoInterprete.css`). No celular e no headset fica o frente a frente.
+ *
+ * Só desenha: quem decide o que cada metade diz é a tela pronta (`PaginaDoInterprete`), a conversa em
+ * curso (`ModoInterprete`) ou a conversa virtual (`ConversaVirtual`), com o motor de sempre.
+ */
+function ConversaDeAntes({
+  cima,
+  baixo,
+  escuta,
+  automatico,
+  modos,
+  lista,
+  voz,
+  vozes,
+  aviso,
+  aoConhecerOPremium,
+  acaoDoAviso,
+  aoTrocarLados,
+  aoVirtual,
+  aoEscolherIdioma,
+  aoRepetir,
+  aoPararVoz,
+  aoSair,
+  comEntrada = false,
+  emDialogo = false,
+  comTrilho = !emDialogo,
+  fase,
+  testid = 'modo-interprete',
+  rotulo,
+  rotuloDeSair,
+  assistente,
+  avatares,
+  janelaFlutuante,
+  children,
+}: PropsDaConversa) {
   const raiz = useRef<HTMLDivElement>(null);
   /** A marca aberta no cartão (toque ou Enter numa marca). */
   const [marcaAberta, setMarcaAberta] = useState<{ marca: MarcaNaLinha; lang?: string } | null>(null);

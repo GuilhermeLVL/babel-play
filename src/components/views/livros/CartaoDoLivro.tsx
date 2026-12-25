@@ -2,11 +2,17 @@ import '../../../styles/questLivrosCapas.css';
 
 import React, { useState } from 'react';
 
+import { assuntoDoLivro } from '../../../core/livros/assuntoDoLivro';
 import { capaDoLivro } from '../../../core/livros/capas';
 import type { LivroDoCatalogo } from '../../../core/livros/tipos';
+import { FLAG_VISUAL_SINAL } from '../../../core/planos';
+import type { Assunto } from '../../../core/sinal/assuntos';
+import { useFlag } from '../../../lib/flags';
 import { t } from '../../../lib/i18n';
 import { idDoCatalogo } from '../../../lib/livros/abrir';
 import { useCapaLocal } from '../../../lib/livros/capasLocais';
+import { desenhoDoAssunto } from '../../../lib/sinal/desenhos';
+import DesenhoSinal from '../../sinal/DesenhoSinal';
 import CapaTipografica from './CapaTipografica';
 import { rotuloDoIdioma } from './rotulos';
 
@@ -36,6 +42,7 @@ export function CapaDoLivro({
       grande={grande}
       decorativa={decorativa}
       imagemDoCatalogo={capaDoLivro(livro)?.url}
+      assunto={assuntoDoLivro(livro)}
     />
   );
 }
@@ -49,6 +56,7 @@ export function CapaDesenhada({
   grande = false,
   decorativa = true,
   imagemDoCatalogo,
+  assunto,
 }: {
   /** O id NA ESTANTE do aparelho (`cat:<id>` no catálogo, `meu-…` no trazido): chave da capa local. */
   id: string;
@@ -59,12 +67,26 @@ export function CapaDesenhada({
   /** O título já aparece ao lado? Então a capa é só enfeite (`alt` vazio). */
   decorativa?: boolean;
   imagemDoCatalogo?: string;
+  /** O desenho do livro no Sinal; sem ele, sai do título. */
+  assunto?: Assunto;
 }) {
   const local = useCapaLocal(id);
   const origem = local?.url ?? imagemDoCatalogo;
   const [falhou, setFalhou] = useState<string | null>(null);
   const alt = decorativa ? '' : t('Capa de {titulo}', { titulo });
   const mostrar = origem && falhou !== origem ? origem : null;
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  /* No desenho do Sinal (flag `visual_sinal`) a capa é o desenho do livro em pontos. A que a PESSOA escolheu continua valendo. */
+  if (sinal && !local)
+    return (
+      <span
+        className={`lv-capa s-capa${grande ? ' grande' : ''}`}
+        data-capa="desenho"
+        {...(decorativa ? { 'aria-hidden': true } : { role: 'img', 'aria-label': alt })}
+      >
+        <DesenhoSinal nome={desenhoDoAssunto(assunto ?? assuntoDoLivro({ id, titulo }))} />
+      </span>
+    );
   return (
     <span
       className={`lv-capa${grande ? ' grande' : ''}`}

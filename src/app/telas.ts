@@ -73,6 +73,9 @@ registrarTelas({
 // A casca e o Início: pedaços à parte, fora do JS inicial.
 export const TrilhoDoQuest = lazyComRecarga(() => import('../components/shell/TrilhoDoQuest'));
 export const InicioDoQuest = lazyComRecarga(() => import('../components/views/quest/InicioDoQuest'));
+/* O desenho do Sinal (flag `visual_sinal`): o Início e o palco de partículas só descem com a flag ligada. */
+export const InicioSinal = lazyComRecarga(() => import('../components/views/sinal/InicioSinal'));
+export const PalcoSinal = lazyComRecarga(() => import('../components/sinal/PalcoSinal'));
 /* PEDIDOS JÁ NA CARGA DESTE MÓDULO (carga-rapida-no-celular, 2.2): a casca e o Início são a primeira pintura de
    todo mundo (o elemento do LCP é o cartão "Legendar agora"). Antes eles só eram pedidos quando o React os
    montava, depois da sessão e das configurações: uma ida à rede a mais no 4G lento. Na rota do Início, saem

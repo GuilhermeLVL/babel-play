@@ -36,7 +36,7 @@ import {
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { DIAS_DO_TESTE_PREMIUM, FLAG_LEITURA_ATIVA, PLAN_MATRIX } from '../../core/planos';
+import { DIAS_DO_TESTE_PREMIUM, FLAG_LEITURA_ATIVA, FLAG_VISUAL_SINAL, PLAN_MATRIX } from '../../core/planos';
 import { tetoAnonimoDa } from '../../core/tetoAnonimo';
 import { ehAdmin } from '../../lib/admin';
 import * as auth from '../../lib/auth';
@@ -133,6 +133,8 @@ interface TrilhoDoQuestProps {
    * Zero, nulo ou ausente = sem selo (em dia, sem cartões ou ainda carregando).
    */
   cartoesHoje?: number | null;
+  /** Abre o assistente (só o cabeçalho do Sinal tem este botão). */
+  aoPerguntar?: () => void;
 }
 
 /**
@@ -298,10 +300,13 @@ export default function TrilhoDoQuest({
   performanceMode = false,
   togglePerformanceMode,
   cartoesHoje = null,
+  aoPerguntar,
 }: TrilhoDoQuestProps) {
   /* Com a flag `navegacao_simples` ligada, no lugar do trilho e do "Mais" entra o cabeçalho fino (o mesmo componente monta
      as instalações da casca, abaixo, nos dois desenhos). Desligada, nada muda. */
   const navegacaoSimples = useNavegacaoSimples();
+  /* No desenho do Sinal (flag `visual_sinal`) o mesmo cabeçalho traz os nomes das telas. */
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   const [maisAberto, setMaisAberto] = useState(false);
   const [vivoAberto, setVivoAberto] = useState(false);
   const [vozAberta, setVozAberta] = useState(false);
@@ -641,7 +646,7 @@ export default function TrilhoDoQuest({
     </button>
   );
 
-  if (navegacaoSimples)
+  if (navegacaoSimples || sinal)
     return (
       <Suspense fallback={<div className="ns-cab-reserva" aria-hidden="true" />}>
         <CabecalhoSimples
@@ -657,6 +662,9 @@ export default function TrilhoDoQuest({
           toggleSound={toggleSound}
           performanceMode={performanceMode}
           togglePerformanceMode={togglePerformanceMode}
+          comNomes={sinal}
+          aoPerguntar={aoPerguntar}
+          cartoesHoje={cartoesHoje}
         />
       </Suspense>
     );

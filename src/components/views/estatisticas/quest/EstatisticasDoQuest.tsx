@@ -119,7 +119,7 @@ export default function EstatisticasDoQuest({
 }: {
   /** Os dados ainda não chegaram: a tela mostra a forma do que vem. */
   carregando: boolean;
-  periodo: 7 | 30 | 90;
+  periodo: 7 | 14 | 30 | 90;
   aoTrocarPeriodo: (p: 7 | 30 | 90) => void;
   /** "2 set a 1 out de 2026". */
   intervalo: string | null;
@@ -231,7 +231,9 @@ export default function EstatisticasDoQuest({
               data-painel={p.id}
               hidden={p.id !== ativo.id}
             >
-              {p.conteudo ?? (
+              {p.conteudo ? (
+                p.conteudo
+              ) : (
                 <>
                   <div className="q-secao">
                     <header>
@@ -277,7 +279,9 @@ export default function EstatisticasDoQuest({
                   ) : p.vazio ? (
                     <p className="q-texto qe-vazio">{p.vazio}</p>
                   ) : (
-                    <Medido key={p.id}>{(largura) => p.grafico?.(largura)}</Medido>
+                    <>
+                      <Medido key={p.id}>{(largura) => p.grafico?.(largura)}</Medido>
+                    </>
                   )}
                   {p.nota && (
                     <div className="q-aviso" role="note">

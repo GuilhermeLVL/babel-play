@@ -1,0 +1,1149 @@
+/*
+ * A MESA DOS JOGOS (protótipo "Frasy Sinal"): nada de caixa em volta do tabuleiro. O jogo à esquerda, as partículas à direita, e
+ * as peças de todos os tabuleiros com o mesmo rosto: opção em contorno, a certa cheia na cor da casa, a errada apagada.
+ * Tudo dentro de `.st-mesa`.
+ */
+.st-mesa .st-bar {
+  flex-wrap: nowrap;
+}
+.st .st-mesa-nome {
+  flex: none;
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.st-mesa-barra,
+.st-placar {
+  flex: 1;
+  min-width: 0;
+  display: flex !important;
+  align-items: center;
+  gap: 16px;
+}
+html[data-visual='sinal'] .st-placar.hud {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.st-placar > span:first-child {
+  color: var(--dim);
+}
+.st-placar b {
+  font-weight: 500;
+}
+.st-placar-fio {
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+.st-placar-fio i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--hot);
+  transform-origin: 0 50%;
+  transition: transform 0.4s;
+}
+.st-placar-combo {
+  color: var(--hot-t);
+  font-weight: 600;
+}
+.st-placar-combo:empty {
+  display: none;
+}
+.st-mesa-corpo {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
+  gap: 0 clamp(24px, 4vw, 64px);
+}
+.st-mesa-jogo {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: auto;
+  scrollbar-width: none;
+  text-align: center;
+}
+.st-mesa-jogo::before,
+.st-mesa-jogo::after {
+  content: '';
+  flex: 1 0 0;
+}
+.st .st-mesa-titulo {
+  font-size: clamp(28px, 3.2vw, 50px);
+  max-width: 24ch;
+}
+.st-mesa-cena {
+  height: 100%;
+}
+.st-mesa-pe {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 48px;
+}
+.st-mesa-ajudas {
+  margin-right: auto;
+}
+.st-ajudas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── o tabuleiro sem moldura ── */
+html[data-visual='sinal'] main .st-mesa .palco-jogo {
+  width: 100%;
+  min-height: 0;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  overflow: visible;
+}
+html[data-visual='sinal'] main .st-mesa .palco-jogo::before,
+html[data-visual='sinal'] main .st-mesa .palco-jogo::after {
+  display: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-instr {
+  max-width: 50ch;
+  margin: 10px auto 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  font-size: 17px !important;
+  line-height: 1.45;
+  color: var(--dim) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-instr b {
+  font-weight: 500;
+  color: inherit;
+}
+html[data-visual='sinal'] main .st-mesa .pj-miolo {
+  width: 100%;
+  min-height: 0;
+  padding: clamp(16px, 3.4vh, 34px) 0 14px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+html[data-visual='sinal'] main .st-mesa :is(.label-mono, .pj-rot) {
+  font-family: inherit !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--dim) !important;
+}
+
+/* ── botões ── */
+html[data-visual='sinal'] main .st-mesa .btn {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: none !important;
+  color: var(--ink) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent) !important;
+  font-size: 16px;
+  font-weight: 600;
+  transform: none;
+}
+html[data-visual='sinal'] main .st-mesa .btn-solid {
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .btn-solid:hover {
+  background: var(--hot) !important;
+  color: var(--accent-contrast) !important;
+}
+html[data-visual='sinal'] main .st-mesa .btn:disabled {
+  background: none !important;
+  color: var(--dim) !important;
+  box-shadow: inset 0 0 0 1px var(--line) !important;
+  opacity: 1;
+}
+html[data-visual='sinal'] main .st-mesa :is(.btn, .pj-link) > svg {
+  display: none;
+}
+html[data-visual='sinal'] main .st-mesa .st-ajudas .btn {
+  min-height: 44px;
+  padding: 0 15px;
+  font-size: 15px;
+}
+html[data-visual='sinal'] main .st-mesa .ajuda-jogo .n {
+  margin-left: 2px;
+  padding: 0;
+  min-width: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  opacity: 0.6;
+}
+html[data-visual='sinal'] main .st-mesa .pj-link {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font: 500 15px/1.4 var(--font-body, inherit);
+  color: var(--dim);
+  text-decoration: none;
+}
+html[data-visual='sinal'] main .st-mesa .pj-link:hover {
+  color: var(--ink);
+}
+html[data-visual='sinal'] main .st-mesa .pj-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ── memória ── */
+html[data-visual='sinal'] main .st-mesa .tabuleiro {
+  gap: 12px;
+}
+html[data-visual='sinal'] main .st-mesa .carta {
+  min-height: clamp(62px, 11.4vh, 118px);
+  height: auto;
+  aspect-ratio: auto;
+  padding: 6px;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--ink) 10%, var(--canvas)) !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+  font: 600 clamp(16px, 1.5vw, 21px) / 1.2 var(--font-body, inherit) !important;
+  overflow-wrap: anywhere;
+}
+html[data-visual='sinal'] main .st-mesa .carta .verso {
+  font: inherit !important;
+  color: inherit !important;
+  background: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .carta.virada {
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+}
+html[data-visual='sinal'] main .st-mesa .carta.par {
+  background: none !important;
+  color: var(--hot-t) !important;
+  box-shadow: inset 0 0 0 2px var(--hot) !important;
+  opacity: 1;
+}
+
+html[data-visual='sinal'] main .st-mesa .carta::before,
+html[data-visual='sinal'] main .st-mesa .carta::after {
+  display: none !important;
+}
+
+/* ── opções: listas, grades e pares ── */
+html[data-visual='sinal'] main .st-mesa :is(.pj-lista, .pj-opcoes, .opcoes-blitz, .pj-paleta) {
+  width: min(100%, 640px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+html[data-visual='sinal'] main .st-mesa :is(.pj-opcoes, .opcoes-blitz, .pj-paleta) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html[data-visual='sinal'] main .st-mesa :is(.pj-lista, .pj-opcoes, .opcoes-blitz, .pj-paleta) button {
+  min-height: 60px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent) !important;
+  color: var(--ink) !important;
+  font: 600 17px/1.3 var(--font-body, inherit) !important;
+  transform: none;
+}
+html[data-visual='sinal']
+  main
+  .st-mesa
+  :is(.pj-lista, .pj-opcoes, .opcoes-blitz, .pj-paleta)
+  button:not(:disabled):hover {
+  box-shadow: inset 0 0 0 1px var(--ink) !important;
+}
+html[data-visual='sinal'] main .st-mesa :is(.pj-lista, .pj-opcoes, .opcoes-blitz, .pj-paleta) button:is(.certa, .ok) {
+  background: var(--hot) !important;
+  color: var(--accent-contrast) !important;
+  box-shadow: none !important;
+  opacity: 1;
+}
+html[data-visual='sinal'] main .st-mesa :is(.pj-lista, .pj-opcoes, .opcoes-blitz, .pj-paleta) button:is(.errada, .no) {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+/* ── peças de montar ── */
+html[data-visual='sinal'] main .st-mesa .pj-pecas,
+html[data-visual='sinal'] main .st-mesa .pj-linha {
+  width: min(100%, 680px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-linha {
+  min-height: 60px;
+  align-items: center;
+  border-bottom: 2px solid var(--line) !important;
+  border-radius: 0 !important;
+  padding-bottom: 10px !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-peca {
+  min-height: 54px;
+  padding: 0 18px;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent) !important;
+  color: var(--ink) !important;
+  font: 600 18px/1.2 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-peca.na-linha {
+  background: var(--ink) !important;
+  color: var(--canvas) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-peca.fixa {
+  background: var(--hot) !important;
+  color: var(--accent-contrast) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-peca.fantasma {
+  visibility: hidden;
+}
+html[data-visual='sinal'] main .st-mesa .pj-vazio {
+  color: var(--dim);
+  font-size: 16px;
+}
+html[data-visual='sinal'] main .st-mesa .pj-traducao {
+  max-width: 28ch;
+  margin: 4px auto 0;
+  font: 500 clamp(21px, 2vw, 30px) / 1.25 var(--font-display, inherit) !important;
+  letter-spacing: -0.02em;
+  color: var(--hot-t) !important;
+  text-wrap: balance;
+}
+html[data-visual='sinal'] main .st-mesa .pj-aviso {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: 16px !important;
+  color: var(--hot-t);
+}
+
+/* ── escrever ── */
+html[data-visual='sinal'] main .st-mesa .pj-entrada {
+  width: min(100%, 640px);
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+html[data-visual='sinal'] main .st-mesa .palco-jogo input:is([type='text'], :not([type])),
+html[data-visual='sinal'] main .st-mesa .palco-jogo textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 62px;
+  padding: 0 10px;
+  text-align: center;
+  font-size: 23px !important;
+  border: 0 !important;
+  border-bottom: 2px solid var(--ink) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  outline: none;
+}
+html[data-visual='sinal'] main .st-mesa .palco-jogo :is(input, textarea):focus {
+  border-color: var(--hot) !important;
+}
+
+/* ── caça-palavras ── */
+html[data-visual='sinal'] main .st-mesa .caca {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  width: 100%;
+}
+html[data-visual='sinal'] main .st-mesa .grade-caca {
+  display: grid;
+  grid-template-columns: repeat(var(--n), clamp(32px, 5.6vh, 52px));
+  gap: 0;
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+  touch-action: none;
+  user-select: none;
+}
+html[data-visual='sinal'] main .st-mesa .grade-caca > span {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+  font: 600 clamp(16px, 2.5vh, 22px) / 1 var(--font-body, inherit) !important;
+  cursor: pointer;
+}
+html[data-visual='sinal'] main .st-mesa .grade-caca > span:is(.sel, .dica) {
+  background: color-mix(in srgb, var(--hot) 32%, var(--canvas)) !important;
+}
+html[data-visual='sinal'] main .st-mesa .grade-caca > span.achada {
+  background: var(--hot) !important;
+  color: var(--accent-contrast) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pistas {
+  margin-top: 8px;
+  text-align: left;
+  display: block;
+}
+html[data-visual='sinal'] main .st-mesa .pistas li {
+  min-height: 0;
+  padding: 5px 0;
+  display: flex;
+  gap: 8px;
+  border: 0 !important;
+  background: none !important;
+  font: 500 17px/1.35 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pistas svg {
+  display: none;
+}
+html[data-visual='sinal'] main .st-mesa .pistas .feita {
+  color: var(--hot-t) !important;
+  text-decoration: none;
+  opacity: 1;
+}
+html[data-visual='sinal'] main .st-mesa .caca > div:last-child {
+  text-align: left;
+}
+
+/* ── soletrar ── */
+html[data-visual='sinal'] main .st-mesa .tab-termo {
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .tab-termo header {
+  justify-content: center;
+  padding: 0 0 10px;
+}
+html[data-visual='sinal'] main .st-mesa .tab-termo .pista {
+  font: 500 clamp(21px, 2vw, 30px) / 1.2 var(--font-display, inherit) !important;
+  letter-spacing: -0.02em;
+  color: var(--hot-t);
+}
+html[data-visual='sinal'] main .st-mesa .linha-termo {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+html[data-visual='sinal'] main .st-mesa .letra {
+  width: clamp(34px, 5.3vh, 50px);
+  height: auto;
+  aspect-ratio: 1;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: 700 clamp(17px, 2.4vh, 22px) / 1 var(--font-body, inherit) !important;
+  text-transform: uppercase;
+}
+html[data-visual='sinal'] main .st-mesa .linha-termo.atual .letra {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 50%, transparent);
+}
+html[data-visual='sinal'] main .st-mesa .teclado button {
+  min-height: clamp(36px, 5.6vh, 46px);
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: color-mix(in srgb, var(--ink) 10%, var(--canvas));
+  box-shadow: none !important;
+  color: var(--ink);
+  font: 600 16px/1 var(--font-body, inherit) !important;
+}
+
+/* ── frases grandes: karaokê, conectores, duelo ── */
+html[data-visual='sinal'] main .st-mesa :is(.pj-frase, .pj-conect) {
+  max-width: 26ch;
+  font: 500 clamp(26px, 2.9vw, 46px) / 1.2 var(--font-display, inherit) !important;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+html[data-visual='sinal'] main .st-mesa .pj-conect button {
+  padding: 0 4px;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: none;
+  box-shadow: none !important;
+  font: inherit !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-conect button[aria-pressed='true'],
+html[data-visual='sinal'] main .st-mesa .pj-conect .alvo-ok {
+  background: var(--hot) !important;
+  color: var(--accent-contrast) !important;
+}
+html[data-visual='sinal'] main .st-mesa .mut {
+  font-size: 17px !important;
+  color: var(--dim) !important;
+}
+
+/* a opção que caiu (dica) e a tecla dela */
+html[data-visual='sinal'] main .st-mesa :is(.opcoes-blitz, .pj-lista) button:is(.pj-fora, .fora) {
+  opacity: 0.35;
+}
+html[data-visual='sinal'] main .st-mesa :is(.opcoes-blitz, .pm-opcao) :is(kbd, small, .pm-tecla, .n) {
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  font: 500 14px/1 var(--font-body, inherit) !important;
+  color: inherit;
+  opacity: 0.55;
+}
+html[data-visual='sinal'] main .st-mesa .opcoes-blitz.tres {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+/* a pergunta que as partículas escrevem ao lado fica só para quem lê com leitor de tela */
+html[data-palco] .st-mesa[data-jogo-na-mesa='blitz'] .blitz-palavra {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-visual='sinal'] main .st-mesa :is(.termo-dica, .blitz-palavra) {
+  text-align: center;
+}
+html[data-visual='sinal'] main .st-mesa :is(.termo-dica, .blitz-palavra) b,
+html[data-visual='sinal'] main .st-mesa :is(.pj-enigma, .pj-pista) {
+  display: block;
+  font: 500 clamp(23px, 2.3vw, 36px) / 1.2 var(--font-display, inherit) !important;
+  letter-spacing: -0.025em;
+  color: var(--hot-t) !important;
+  text-wrap: balance;
+}
+html[data-visual='sinal'] main .st-mesa .pj-enigma {
+  max-width: 24ch;
+  color: var(--ink) !important;
+}
+
+/* ── pares de sons ── */
+html[data-visual='sinal'] main .st-mesa .pm-duas {
+  width: min(100%, 560px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+html[data-visual='sinal'] main .st-mesa .pm-opcao {
+  min-width: 0;
+  min-height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent) !important;
+  color: var(--ink) !important;
+  font: 600 clamp(22px, 2.2vw, 32px) / 1.1 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pm-opcao:is(.certa, .ok) {
+  background: var(--hot) !important;
+  color: var(--accent-contrast) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pm-opcao:is(.errada, .no) {
+  opacity: 0.55;
+}
+
+/* ── cartas do karuta e palavras do cadavre ── */
+html[data-visual='sinal'] main .st-mesa :is(.pj-mesa, .pj-quatro) {
+  width: min(100%, 680px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-quatro {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html[data-visual='sinal'] main .st-mesa :is(.pj-carta, .pj-cartao) {
+  min-height: clamp(76px, 13vh, 128px);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--ink) 10%, var(--canvas)) !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+  font: 600 clamp(17px, 1.6vw, 22px) / 1.2 var(--font-body, inherit) !important;
+  transform: none;
+}
+html[data-visual='sinal'] main .st-mesa .pj-cartao {
+  min-height: 72px;
+}
+html[data-visual='sinal'] main .st-mesa .pj-cartao small {
+  font: 400 15px/1.3 var(--font-body, inherit) !important;
+  color: var(--dim) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-carta.certa,
+html[data-visual='sinal'] main .st-mesa .pj-cartao.usada {
+  background: var(--hot) !important;
+  color: var(--accent-contrast) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-cartao.usada small {
+  color: inherit !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-carta.pega {
+  background: none !important;
+  color: var(--dim) !important;
+  box-shadow: inset 0 0 0 1px var(--line) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-carta.errada {
+  opacity: 0.5;
+}
+html[data-visual='sinal'] main .st-mesa .pj-pista {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-pista :is(svg, .pj-eq) {
+  display: none;
+}
+html[data-visual='sinal'] main .st-mesa .pj-texto {
+  width: min(100%, 640px);
+}
+html[data-visual='sinal'] main .st-mesa .palco-jogo textarea {
+  width: 100%;
+  min-height: 92px;
+  padding-top: 14px;
+  resize: none;
+}
+
+/* ── bao: as covas ── */
+html[data-visual='sinal'] main .st-mesa .pj-bao {
+  width: min(100%, 640px);
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-montada svg {
+  display: none;
+}
+html[data-visual='sinal'] main .st-mesa .pj-montada b {
+  display: block;
+  font: 500 clamp(26px, 2.8vw, 42px) / 1.2 var(--font-display, inherit) !important;
+  letter-spacing: 0.02em;
+  color: var(--ink) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-montada small {
+  font: 400 15px/1.4 var(--font-body, inherit) !important;
+  color: var(--dim) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-covas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+html[data-visual='sinal'] main .st-mesa .pj-cova {
+  width: clamp(84px, 14vh, 124px);
+  height: auto;
+  aspect-ratio: 1;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: color-mix(in srgb, var(--ink) 10%, var(--canvas)) !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+  font: 600 22px/1 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-cova.semeada {
+  background: var(--hot) !important;
+  color: var(--accent-contrast) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-cova.errada {
+  opacity: 0.5;
+}
+
+/* ── tabu ── */
+html[data-visual='sinal'] main .st-mesa .pj-tabu {
+  width: min(100%, 640px);
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-tabu p {
+  font: 500 clamp(21px, 2.1vw, 32px) / 1.3 var(--font-display, inherit) !important;
+  letter-spacing: -0.02em;
+}
+html[data-visual='sinal'] main .st-mesa .pj-tabu svg {
+  display: none;
+}
+
+/* ── shiritori ── */
+html[data-visual='sinal'] main .st-mesa .pj-corrente,
+html[data-visual='sinal'] main .st-mesa .pj-elos > * {
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-elos {
+  justify-content: center;
+}
+html[data-visual='sinal'] main .st-mesa .pj-elos > * {
+  font: 500 18px/1.4 var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-letra {
+  background: none !important;
+  color: var(--hot-t) !important;
+  border: 0 !important;
+}
+
+/* ── tênis: a quadra em linhas ── */
+html[data-visual='sinal'] main .st-mesa .rl-arena {
+  width: min(100%, 620px);
+}
+html[data-visual='sinal'] main .st-mesa .rl-placar {
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .rl-placar :is(small, b) {
+  font-family: var(--font-body, inherit) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: inherit !important;
+}
+html[data-visual='sinal'] main .st-mesa .rl-placar small {
+  font-size: 15px;
+  color: var(--dim) !important;
+}
+html[data-visual='sinal'] main .st-mesa .rl-placar .rl-rali svg {
+  display: none;
+}
+html[data-visual='sinal'] main .st-mesa .rl-quadra {
+  height: clamp(200px, 34vh, 330px);
+  aspect-ratio: auto;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .rl-quadra::before {
+  display: none;
+}
+html[data-visual='sinal'] main .st-mesa .rl-chao :is(.g1, .g2) {
+  fill: transparent;
+}
+html[data-visual='sinal'] main .st-mesa .rl-chao .ln * {
+  stroke: color-mix(in srgb, var(--ink) 46%, transparent);
+}
+html[data-visual='sinal'] main .st-mesa .rl-rede,
+html[data-visual='sinal'] main .st-mesa .rl-rede::before,
+html[data-visual='sinal'] main .st-mesa .rl-rede::after {
+  background: none;
+  border-color: color-mix(in srgb, var(--ink) 60%, transparent) !important;
+  box-shadow: none;
+}
+html[data-visual='sinal'] main .st-mesa .rl-rede {
+  border-top: 2px solid;
+}
+html[data-visual='sinal'] main .st-mesa .rl-raq::before {
+  background: none !important;
+  border-color: var(--ink) !important;
+}
+html[data-visual='sinal'] main .st-mesa .rl-raq.eu::before {
+  border-color: var(--hot) !important;
+}
+html[data-visual='sinal'] main .st-mesa .rl-raq::after {
+  background: var(--ink) !important;
+}
+html[data-visual='sinal'] main .st-mesa .rl-bola i {
+  background: var(--hot) !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .rl-pista {
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .rl-pista small {
+  display: none;
+}
+html[data-visual='sinal'] main .st-mesa .rl-pista b {
+  font: 500 clamp(24px, 2.4vw, 38px) / 1.1 var(--font-display, inherit) !important;
+  color: var(--hot-t) !important;
+}
+html[data-visual='sinal'] main .st-mesa .rl-letras span {
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent) !important;
+  font: 700 19px/1 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] main .st-mesa .rl-letras span.vez {
+  box-shadow: inset 0 0 0 2px var(--hot) !important;
+}
+html[data-visual='sinal'] main .st-mesa .rl-letras span.ok {
+  background: var(--hot) !important;
+  color: var(--accent-contrast) !important;
+}
+html[data-visual='sinal'] main .st-mesa .rl-campo {
+  position: absolute;
+  width: 1px !important;
+  min-height: 1px !important;
+  height: 1px;
+  opacity: 0;
+}
+html[data-visual='sinal'] main .st-mesa .rl-dica {
+  display: none;
+}
+
+/* ── mala: a mala é a das partículas; aqui, só os lugares em ordem ── */
+html[data-visual='sinal'] main .st-mesa :is(.ml-tampa, .ml-alca, .ml-fecho, .ml-adesivos, .ml-rota, .ml-conta) {
+  display: none !important;
+}
+html[data-visual='sinal'] main .st-mesa :is(.ml-cena, .ml-palco, .ml-mala) {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  perspective: none;
+}
+html[data-visual='sinal'] main .st-mesa .ml-corpo {
+  position: static;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .ml-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0;
+}
+html[data-visual='sinal'] main .st-mesa .ml-slot {
+  width: auto;
+  min-height: 82px;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: none !important;
+  box-shadow: inset 0 0 0 1px var(--line) !important;
+  color: var(--ink) !important;
+}
+html[data-visual='sinal'] main .st-mesa .ml-slot.cheio {
+  background: color-mix(in srgb, var(--ink) 10%, var(--canvas)) !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .ml-slot.nova {
+  box-shadow: inset 0 0 0 2px var(--hot) !important;
+}
+html[data-visual='sinal'] main .st-mesa .ml-slot :is(b, small, i) {
+  font-family: var(--font-body, inherit) !important;
+  color: inherit !important;
+}
+html[data-visual='sinal'] main .st-mesa .ml-slot small {
+  font-size: 14px;
+  color: var(--dim) !important;
+}
+html[data-visual='sinal'] main .st-mesa .ml-tag {
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: color-mix(in srgb, var(--ink) 10%, var(--canvas)) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] main .st-mesa .ml-tag::before {
+  display: none;
+}
+html[data-visual='sinal'] main .st-mesa .ml-tag:is(.ok, .agora) {
+  background: var(--hot) !important;
+  color: var(--accent-contrast) !important;
+}
+html[data-visual='sinal'] main .st-mesa .ml-fala {
+  font: 500 18px/1.4 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] main .st-mesa .vidas :is(svg, i) {
+  color: var(--hot);
+  fill: currentColor;
+}
+html[data-visual='sinal'] main .st-mesa .pj-paleta {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+html[data-visual='sinal'] main .st-mesa .pj-paleta button::before {
+  display: none;
+}
+html[data-visual='sinal'] main .st-mesa .pj-paleta button {
+  flex-direction: column;
+  gap: 0;
+}
+html[data-visual='sinal'] main .st-mesa .pj-paleta small {
+  font: 400 14px/1.3 var(--font-body, inherit) !important;
+  color: var(--dim) !important;
+}
+
+/* ── escrever a frase (retradução e ditado de frase) ── */
+html[data-visual='sinal'] main .st-mesa .ef-pista {
+  margin: 0;
+}
+html[data-visual='sinal'] main .st-mesa .ef-pista-texto {
+  display: block;
+  font: 500 clamp(21px, 2.1vw, 32px) / 1.25 var(--font-display, inherit) !important;
+  letter-spacing: -0.02em;
+  color: var(--hot-t);
+  text-wrap: balance;
+}
+html[data-visual='sinal'] main .st-mesa .pj-entrada:has(.ef-rotulo) {
+  flex-wrap: wrap;
+}
+html[data-visual='sinal'] main .st-mesa .ef-rotulo {
+  flex: 1 0 100%;
+  font: 400 15px/1.4 var(--font-body, inherit) !important;
+  color: var(--dim);
+}
+html[data-visual='sinal'] main .st-mesa .ef-opcao {
+  font-size: 15px;
+  color: var(--dim);
+}
+html[data-visual='sinal'] main .st-mesa :is(.ef-resultado, .pj-correcao) {
+  border: 0 !important;
+  background: none !important;
+  padding: 0;
+}
+html[data-visual='sinal'] main .st-mesa :is(.ef-tok, .pj-palavras span) {
+  border: 0 !important;
+  background: none !important;
+  font: 500 20px/1.35 var(--font-body, inherit) !important;
+}
+html[data-visual='sinal'] main .st-mesa :is(.ef-ok, .ef-certa, .pj-palavras .ok) {
+  color: var(--ink) !important;
+}
+html[data-visual='sinal'] main .st-mesa .pj-palavras .no {
+  color: var(--hot-t) !important;
+}
+
+/* ── a resposta à vista ── */
+html[data-visual='sinal'] main .st-mesa .pj-resp {
+  position: static;
+  order: 9;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--dim) !important;
+  font-size: 17px;
+  transform: none;
+}
+html[data-visual='sinal'] main .st-mesa .pj-resp b {
+  color: var(--hot-t);
+}
+
+/* ── soletrar tem a grade e o teclado: tudo mais junto ── */
+.st-mesa[data-jogo-na-mesa='termo'] .st-mesa-titulo {
+  display: none;
+}
+.st-mesa[data-jogo-na-mesa='termo'] .pj-miolo {
+  padding-top: 10px !important;
+}
+html[data-visual='sinal'] main .st-mesa[data-jogo-na-mesa='termo'] .letra {
+  width: clamp(28px, 4.5vh, 50px);
+}
+html[data-visual='sinal'] main .st-mesa[data-jogo-na-mesa='termo'] .linha-termo {
+  gap: 5px;
+  margin-bottom: 5px;
+}
+html[data-visual='sinal'] main .st-mesa[data-jogo-na-mesa='termo'] .teclado button {
+  min-height: clamp(34px, 5vh, 46px);
+}
+
+/* ── o fim da rodada ── */
+.st-mesa-fim {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 620px);
+}
+html[data-visual='sinal'] main .st-mesa .st-mesa-fim h2 {
+  font-size: clamp(34px, 4.4vw, 64px);
+}
+.st-mesa-fim > p {
+  color: var(--dim);
+  font-size: 17px;
+}
+.st-mesa-fim .st-nm {
+  justify-content: center;
+  margin: 18px 0 8px;
+}
+.st-mesa-fim .st-fio {
+  width: min(100%, 360px);
+}
+.st-mesa-fim .st-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+/* ── celular: o jogo fica com a tela toda ── */
+@media (max-width: 959px) {
+  .st.st-mesa {
+    padding-bottom: 10px;
+  }
+  .st-mesa-corpo {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .st-mesa-cena {
+    flex: none;
+    height: clamp(72px, 13vh, 130px);
+  }
+  .st-mesa-jogo {
+    flex: 1;
+  }
+  .st .st-mesa-titulo {
+    font-size: 26px;
+  }
+  .st-mesa .st-bar {
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+  .st-mesa-barra {
+    flex: 1 0 100%;
+  }
+  .st-mesa-como {
+    display: none;
+  }
+  .st-mesa-pe {
+    flex-wrap: nowrap;
+    align-items: flex-end;
+  }
+  html[data-visual='sinal'] main .st-mesa .pj-instr {
+    margin-top: 6px !important;
+    font-size: 15px !important;
+  }
+  html[data-visual='sinal'] main .st-mesa .pj-miolo {
+    padding: 14px 0 8px !important;
+    gap: 10px;
+  }
+  html[data-visual='sinal'] main .st-mesa .tabuleiro {
+    gap: 8px;
+  }
+  html[data-visual='sinal'] main .st-mesa .carta {
+    min-height: clamp(56px, 10vh, 92px);
+    padding: 4px;
+    font-size: 14px !important;
+  }
+  html[data-visual='sinal'] main .st-mesa .caca {
+    flex-direction: column;
+    gap: 12px;
+  }
+  html[data-visual='sinal'] main .st-mesa .grade-caca {
+    grid-template-columns: repeat(var(--n), min(9.4vw, 4.3vh, 40px));
+  }
+  html[data-visual='sinal'] main .st-mesa .pistas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 16px;
+  }
+  html[data-visual='sinal'] main .st-mesa .pistas li {
+    padding: 2px 0;
+    font-size: 16px !important;
+  }
+  .st-mesa[data-jogo-na-mesa='termo'] :is(.st-mesa-cena, .pj-instr) {
+    display: none;
+  }
+  html[data-visual='sinal'] main .st-mesa .pj-carta {
+    min-height: 74px;
+    padding: 6px;
+    font-size: 15px !important;
+    overflow-wrap: anywhere;
+  }
+  html[data-visual='sinal'] main .st-mesa .rl-quadra {
+    height: 26vh;
+  }
+  html[data-visual='sinal'] main .st-mesa :is(.ml-cena, .ml-palco, .ml-mala, .ml-corpo, .ml-slots) {
+    position: static !important;
+    height: auto !important;
+    transform: none !important;
+  }
+  html[data-visual='sinal'] main .st-mesa .ml-slot {
+    min-height: 54px;
+  }
+  html[data-visual='sinal'] main .st-mesa .pj-cova {
+    width: 76px;
+  }
+}
+@media (max-width: 760px) {
+  /* a barra de baixo volta quando a rodada acaba; "Voltar" está no alto */
+  html:has(.st-mesa:not([data-acabou])) .s-nav {
+    display: none;
+  }
+  html[data-visual='sinal']:has(.st-mesa:not([data-acabou])) .q-casca > main {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html[data-visual='sinal'] main .st-mesa .st-ajudas .btn {
+    padding: 0 11px;
+    font-size: 14px;
+  }
+}

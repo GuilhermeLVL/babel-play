@@ -9,6 +9,8 @@ import {
   type TemaDeLeitura,
   TEMAS_DE_LEITURA,
 } from '../../../core/leitura/perfilDeLeitura';
+import { FLAG_VISUAL_SINAL } from '../../../core/planos';
+import { useFlag } from '../../../lib/flags';
 import { t } from '../../../lib/i18n';
 import LegendaDoDestaque, { type AjustesDoDestaque } from './LegendaDoDestaque';
 
@@ -19,6 +21,8 @@ const NOME_DO_TEMA: Record<TemaDeLeitura, string> = {
   escuro: 'Escuro',
   cinza: 'Cinza escuro',
   contraste: 'Alto contraste suave',
+  sinal: 'Do app, escuro',
+  'sinal-claro': 'Do app, claro',
 };
 
 const NOME_DA_FONTE: Record<FonteDeLeitura, string> = {
@@ -86,12 +90,19 @@ export default function PainelDeTipografia({
     );
   };
 
+  /* As cores do app só fazem par com o desenho do Sinal (flag `visual_sinal`), e aí vêm primeiro. */
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  const doApp = (tema: TemaDeLeitura) => tema.startsWith('sinal');
+  const temas = sinal
+    ? [...TEMAS_DE_LEITURA].sort((a, b) => Number(doApp(b)) - Number(doApp(a)))
+    : TEMAS_DE_LEITURA.filter((tema) => !doApp(tema));
+
   return (
     <div className="leitor-tipografia" data-testid="painel-tipografia">
       <fieldset className="leitor-grupo">
         <legend>{t('Tema')}</legend>
         <div className="leitor-temas">
-          {TEMAS_DE_LEITURA.map((tema) => {
+          {temas.map((tema) => {
             const c = CORES_DOS_TEMAS[tema];
             return (
               <label key={tema} className="leitor-tema" data-tema={tema}>

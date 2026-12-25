@@ -12,11 +12,13 @@ import {
 } from 'lucide-react';
 import { Fragment, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 
+import { FLAG_VISUAL_SINAL } from '../../../../core/planos';
 import { chaveAtiva } from '../../../../core/texto/chaveAtiva';
 import { type EstadoNoCaderno, estadoNoCaderno, resumoDasEtiquetas } from '../../../../core/vocabulario/etiquetas';
 import type { FalaDaAnalise } from '../../../../lib/analise/tiposDaAnalise';
 import { type Etiquetador, useSnapshotDasEtiquetas } from '../../../../lib/etiquetas/indiceDeEtiquetas';
 import { descricaoDaLinha } from '../../../../lib/etiquetas/rotulos';
+import { useFlag } from '../../../../lib/flags';
 import { t } from '../../../../lib/i18n';
 import {
   criarMarcador,
@@ -27,6 +29,7 @@ import {
 } from '../../../../lib/polimento/sessao';
 import { toast } from '../../../Toast';
 import { Dialogo, fecharDialogoDe } from '../../../ui';
+import { Filtros, Painel, Seg } from '../../sinal/pecas';
 
 /** Um ajuste de "Ajustar exibição": o nome, as opções e a escolhida. */
 export interface AjusteDeExibicao {
@@ -94,6 +97,7 @@ export default function TranscricaoDoQuest({
   escolhida,
   etiquetador,
   idiomaDasFalas,
+  maisAjustes,
 }: {
   falas: readonly FalaDaAnalise[];
   /** A transcrição ainda está vindo, chegou, ou o pedido falhou. */
@@ -147,6 +151,8 @@ export default function TranscricaoDoQuest({
   etiquetador?: Etiquetador | null;
   /** O idioma das falas que não trazem o próprio (o da sessão). */
   idiomaDasFalas?: string;
+  /** Só o desenho do Sinal: o que mais entra em "Ajustes" (o modo de leitura). */
+  maisAjustes?: ReactNode;
 }) {
   const [verPalavras, setVerPalavras] = useState(false);
   const [filtro, setFiltro] = useState<FiltroDasPalavras>('todas');
@@ -162,7 +168,12 @@ export default function TranscricaoDoQuest({
      narra. Pausar mantém o que já foi marcado; um salto (anterior, próxima, "Ouvir este trecho")
      recomeça limpo, como `tocar(i)` no protótipo. */
   const raiz = useRef<HTMLDivElement>(null);
-  const marcador = useMemo(() => criarMarcador(() => raiz.current), []);
+  /* No desenho do Sinal (flag `visual_sinal`; protótipo "Frasy Sinal"): três jeitos de ver o texto, a busca dentro dele e os
+     ajustes num painel; a fala é uma linha só, com o tempo ao lado. A marcação das palavras é a mesma. */
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  const [jeito, setJeito] = useState<'fala' | 'lado' | 'original'>('fala');
+  const [busca, setBusca] = useState('');
+  const marcador = useMemo(() => criarMarcador(() => raiz.current, sinal ? '.st-fala' : '.qs-fala'), [sinal]);
   const linhaDeAntes = useRef(-1);
   const posicao = tocando && !documento ? falas.findIndex((f) => f.index === indiceAtivo) : -1;
   const falasDeAgora = useRef(falas);
@@ -246,7 +257,47 @@ export default function TranscricaoDoQuest({
   }, [palavraFalada]);
   useEffect(() => () => marcador.parar(), [marcador]);
 
-  const barra = (
+  const barraDoSinal = (
+    <div className="st-ptr-barra">
+      <Seg<'fala' | 'lado' | 'original'>
+        rotulo={t('Como ver o texto')}
+        valor={jeito}
+        aoTrocar={setJeito}
+        opcoes={[
+          { id: 'fala', rotulo: t('Fala a fala') },
+          { id: 'lado', rotulo: t('Lado a lado') },
+          { id: 'original', rotulo: t('Original') },
+        ]}
+      />
+      <input
+        type="search"
+        autoComplete="off"
+        placeholder={t('Buscar')}
+        aria-label={t('Buscar nesta gravação')}
+        value={busca}
+        onChange={(e) => setBusca(e.target.value)}
+      />
+      <Painel rotulo={t('Ajustes')} classe="st-b o" nome="ajustes-do-texto">
+        {ajustes.map((a) => (
+          <Fragment key={a.rotulo}>
+            <h3>{t(a.rotulo)}</h3>
+            <Filtros<string>
+              rotulo={t(a.rotulo)}
+              valor={a.atual}
+              aoTrocar={a.aoEscolher}
+              opcoes={a.opcoes.map(([id, rotulo]) => ({ id, rotulo: t(rotulo) }))}
+            />
+          </Fragment>
+        ))}
+        {maisAjustes}
+        <h3>{t('De onde veio o texto')}</h3>
+        <p data-testid="procedencia">{procedencia ?? t('Esta sessão não registrou de onde veio a transcrição.')}</p>
+      </Painel>
+    </div>
+  );
+  const barra = sinal ? (
+    barraDoSinal
+  ) : (
     <div className="q-acoes qs-barra">
       <button
         type="button"
@@ -271,7 +322,7 @@ export default function TranscricaoDoQuest({
     </div>
   );
 
-  return (
+  const texto = (
     <>
       {barra}
 
@@ -308,7 +359,8 @@ export default function TranscricaoDoQuest({
       ) : (
         <div
           ref={raiz}
-          className={`transcrito qs-falas ${classes}`}
+          className={sinal ? `st-txs ${classes}` : `transcrito qs-falas ${classes}`}
+          data-jeito={sinal ? jeito : undefined}
           role="group"
           aria-label={documento ? t('Texto da sessão') : t('Transcrição da sessão')}
         >
@@ -322,7 +374,7 @@ export default function TranscricaoDoQuest({
               : undefined;
             const oculta = falaOculta === fala.index;
             const original = !ocultarOriginal && !oculta && (
-              <span className="qs-o" lang={fala.lang || undefined}>
+              <span className={sinal ? 'st-or' : 'qs-o'} lang={fala.lang || undefined}>
                 {pedacos.map((p, k) => (
                   // As palavras de uma fala não mudam de ordem: o índice é a identidade delas.
                   <Fragment key={k}>
@@ -336,7 +388,7 @@ export default function TranscricaoDoQuest({
             );
             const traduzida = !oculta && traducao.texto && (
               <span
-                className="qs-t"
+                className={sinal ? 'st-tz' : 'qs-t'}
                 lang={idiomaDaTraducao || undefined}
                 data-polida={traducao.polida ? '' : undefined}
               >
@@ -345,6 +397,56 @@ export default function TranscricaoDoQuest({
             );
             const ativa = i === posicao;
             const marcada = !!escolhida && (fala.id ?? String(fala.index)) === escolhida;
+            if (sinal) {
+              const q = busca.trim().toLocaleLowerCase();
+              const casa = !q || `${fala.original} ${traducao.texto}`.toLocaleLowerCase().includes(q);
+              return (
+                <div
+                  key={fala.index}
+                  className={ativa || marcada ? 'st-fala on' : 'st-fala'}
+                  data-fala={fala.index}
+                  hidden={!casa}
+                >
+                  <span className="st-tp">{fala.time}</span>
+                  <button
+                    type="button"
+                    className="st-fala-texto"
+                    aria-current={ativa || marcada ? 'true' : undefined}
+                    aria-description={descricao}
+                    onClick={() => (oculta && aoRevelarFala ? aoRevelarFala() : aoAbrirFala(fala))}
+                  >
+                    {fala.speaker !== '-' && <span className="st-quem">{fala.speaker}</span>}
+                    {oculta && <span className="st-or">{t('Texto oculto')}</span>}
+                    {traducaoPrimeiro && jeito === 'fala' && traduzida}
+                    {original}
+                    {jeito !== 'original' && !(traducaoPrimeiro && jeito === 'fala') && traduzida}
+                  </button>
+                  <span className="st-ax">
+                    {podeOuvir(fala) && !documento && (
+                      <button
+                        type="button"
+                        className="st-lk"
+                        aria-label={t('Ouvir este trecho')}
+                        data-px-ouvir={fala.index}
+                        onClick={() => aoOuvir(fala)}
+                      >
+                        {t('Ouvir')}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="st-lk"
+                      aria-label={t('Opções da fala')}
+                      data-px-opcoes={fala.index}
+                      disabled={oculta}
+                      onClick={() => aoAbrirFala(fala)}
+                    >
+                      {t('Estudar')}
+                    </button>
+                  </span>
+                </div>
+              );
+            }
             return (
               <div key={fala.index} className={ativa ? 'qs-fala ativa' : 'qs-fala'} data-fala={fala.index}>
                 <button
@@ -356,7 +458,7 @@ export default function TranscricaoDoQuest({
                   onClick={() => (oculta && aoRevelarFala ? aoRevelarFala() : aoAbrirFala(fala))}
                 >
                   <span className="qs-meta">
-                    <span className="qs-quem">{fala.speaker}</span>
+                    {fala.speaker !== '-' && <span className="qs-quem">{fala.speaker}</span>}
                     {fala.time && <span className="qs-tempo tn">{fala.time}</span>}
                     {traducao.polida && <span className="q-tag">{t('Polida')}</span>}
                   </span>
@@ -401,6 +503,12 @@ export default function TranscricaoDoQuest({
           })}
         </div>
       )}
+    </>
+  );
+
+  return (
+    <>
+      {sinal ? <div className="st-ptr">{texto}</div> : texto}
 
       {player}
 

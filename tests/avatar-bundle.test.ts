@@ -37,6 +37,14 @@ const PORTAS_DO_MOTOR = [
   // M6: as peças do Estúdio; só alcançadas por import() em `pecasNaSessao.ts`.
   'src/lib/avatar/pecas3d.ts',
   'src/lib/avatar/maos.ts',
+  // A história animada (`livro_em_historia`): o palco pede o `three` por `import()`; os `.d.ts` só citam o tipo.
+  'src/lib/historia/palco.ts',
+  'src/lib/historia/motor/motor.d.ts',
+  'src/lib/historia/motor/boneco.d.ts',
+  // O palco do Sinal (`visual_sinal`): pede o `three` por `import()` e só desce com a flag; os `.d.ts` só citam o tipo.
+  'src/lib/sinal/palcoDoApp.ts',
+  'src/lib/sinal/palco/formas.d.ts',
+  'src/lib/sinal/palco/objetos.d.ts',
 ]
 /** Import estático de valor (não `import type`) de `three` ou `@pixiv/three-vrm`. */
 const IMPORT_ESTATICO = /^\s*import\s+(?!type\b)[^'"]*from\s+['"](three|three\/[^'"]*|@pixiv\/[^'"]+)['"]/m
@@ -56,6 +64,15 @@ describe('orçamento de bundle do avatar: fonte', () => {
       .filter((f) => /^\s*import\s+(?!type\b)[^'"]*from\s+['"][^'"]*avatar\/maos['"]/m.test(fonte(f)))
       .filter((f) => !f.startsWith('tests/'))
     expect(estaticos).toEqual([])
+  })
+
+  it('o palco da história só é alcançado por import() dinâmico, e pede o three do mesmo jeito', () => {
+    const estaticos = codigo
+      .map(rel)
+      .filter((f) => /^\s*import\s+(?!type\b)[^'"]*from\s+['"][^'"]*historia\/palco['"]/m.test(fonte(f)))
+    expect(estaticos).toEqual([])
+    expect(IMPORT_ESTATICO.test(fonte('src/lib/historia/palco.ts'))).toBe(false)
+    expect(fonte('src/lib/historia/palco.ts')).toMatch(/import\('three'\)/)
   })
 
   it('o carregador só importa three/three-vrm como tipo ou por import() dinâmico', () => {

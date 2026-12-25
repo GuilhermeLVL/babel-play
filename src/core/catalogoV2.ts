@@ -242,4 +242,19 @@ export const AVATAR_V2: ItemDaLoja[] = PECAS.filter((p) => p.tipo === 'loja').ma
   precoSeeds: PRECO_DAS_PECAS_DA_LOJA[p.id].precoSeeds,
 }));
 
-export const CATALOGO_V2: ItemDaLoja[] = [...TEMAS_V2, ...LEGENDAS_V2, ...CARTOES_V2, ...AVATAR_V2];
+/**
+ * O TEMA SINAL (openspec `visual-sinal`): de graça desde o começo, como o Babel. Só aparece nas listas com a flag
+ * `visual_sinal` ligada (`itemVisivel` em `src/lib/loja.ts`).
+ */
+export const TEMA_SINAL: ItemDaLoja = {
+  id: 'tema-sinal',
+  tipo: 'tema',
+  alvo: 'sinal',
+  nome: 'Sinal',
+  desc: 'Papel cru e tinta preta, com uma cor só para o que é seu. No escuro vira noite de estúdio.',
+  raridade: 'comum',
+  nivel: 1,
+  previa: ['#F1EFE9', '#FAF9F5', '#BF3A0D', '#161512'],
+};
+
+export const CATALOGO_V2: ItemDaLoja[] = [TEMA_SINAL, ...TEMAS_V2, ...LEGENDAS_V2, ...CARTOES_V2, ...AVATAR_V2];

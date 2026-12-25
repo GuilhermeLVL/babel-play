@@ -3,8 +3,12 @@ import '../../../../styles/questJogarTelas.css';
 import type { MinigameId } from '@core';
 import { useEffect } from 'react';
 
+import { FLAG_VISUAL_SINAL } from '../../../../core/planos';
+import { useFlag } from '../../../../lib/flags';
 import { t } from '../../../../lib/i18n';
+import type { NomeDoDesenho } from '../../../../lib/sinal/desenhos';
 import MiniDoJogo from '../../../minigames/polimento/MiniDoJogo';
+import DesenhoSinal from '../../../sinal/DesenhoSinal';
 import type { JogoParaOQuest, TileDoQuest } from '../../play/quest/jogosNoQuest';
 
 /**
@@ -41,6 +45,7 @@ export default function JogosDaSessao({
   /** Quantos dos quatro abrem: o número da aba "Jogos" (`telas3.js:101`). */
   aoContar?: (n: number) => void;
 }) {
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   const doJogo = (id: MinigameId) => tiles?.find((tile) => tile.jogo.id === id);
   const abrem = tiles ? JOGOS_DA_SESSAO.filter(({ id }) => doJogo(id) && !doJogo(id)!.apagado).length : null;
   useEffect(() => {
@@ -68,7 +73,7 @@ export default function JogosDaSessao({
               disabled={apagado}
               onClick={() => aoJogar(id)}
             >
-              <MiniDoJogo jogo={id} />
+              {sinal ? <DesenhoSinal nome={id as NomeDoDesenho} /> : <MiniDoJogo jogo={id} />}
               <span className="qj-jogo-topo">
                 <i className="qj-ponto" aria-hidden />
                 <span className={`q-tag${apagado ? ' off' : ''}`}>

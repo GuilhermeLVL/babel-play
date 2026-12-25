@@ -29,7 +29,7 @@ export default function IdadeDoQuest({
   aoEnviar: (e: FormEvent) => void;
 }) {
   return (
-    <CascaDeEntradaDoQuest semMarca testId="idade-do-quest">
+    <CascaDeEntradaDoQuest semMarca cena={{ tipo: 'objeto', nome: 'calendario' }} testId="idade-do-quest">
       <header className="qen-cab">
         <span className="qen-ic" aria-hidden>
           <CakeSlice />

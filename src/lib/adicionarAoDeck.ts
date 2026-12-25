@@ -38,6 +38,8 @@ export interface CartaoAFichar {
   sessionId?: string;
   /** Nível escolhido à mão. Ausente = o servidor lê da wordlist. */
   cefrLevel?: string;
+  /** A palavra já estava no baralho: a tela pode tratar como guardada. */
+  aoRepetida?: () => void;
 }
 
 /**
@@ -49,7 +51,11 @@ export interface CartaoAFichar {
  */
 export async function ficharCartao(c: CartaoAFichar): Promise<VocabCard[]> {
   try {
-    const { cards: created, skipped } = await bulkAddCards([
+    const {
+      cards: created,
+      skipped,
+      repetidas,
+    } = await bulkAddCards([
       {
         word: c.word,
         back: c.back,
@@ -65,6 +71,7 @@ export async function ficharCartao(c: CartaoAFichar): Promise<VocabCard[]> {
     if (created.length) return created;
     // O servidor aplica a régua de qualidade e deduplica: quando recusa, a tela DIZ o
     // motivo. Clique que não faz nada e não explica é indistinguível de bug.
+    if (repetidas?.length) c.aoRepetida?.();
     if (skipped.length) toast.warn(`"${skipped[0].word}": ${motivoLegivel(skipped[0].motivo)}`);
   } catch {
     /* falha silenciosa, deck permanece consistente */

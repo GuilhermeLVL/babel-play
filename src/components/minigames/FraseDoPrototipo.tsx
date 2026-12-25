@@ -12,6 +12,7 @@ import { anima, MOLA_SUAVE, polido, reduz } from '../../lib/polimento/base';
 import { flutuar } from '../../lib/polimento/jogos';
 import { sentir } from '../../lib/polimento/sentidos';
 import { zoomDoCorpo } from '../../lib/zoomDoCorpo';
+import { useNaMesa } from '../views/sinal/MesaSinal';
 import AjudasGerais from './casca/AjudasGerais';
 import { useRodada } from './casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from './casca/HudDaRodada';
@@ -62,6 +63,7 @@ export default function FraseDoPrototipo({ rodadas, onFinish }: Props) {
   const [acabou, setAcabou] = useState(false);
 
   const rodada = rodadas[i] as RodadaFrase | undefined;
+  useNaMesa(rodada ? { desenhar: rodada.traducao } : null);
   const pal = rodada?.correta ?? [];
   const pecas = rodada?.embaralhada ?? [];
 

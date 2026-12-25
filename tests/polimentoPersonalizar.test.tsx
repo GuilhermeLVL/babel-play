@@ -67,7 +67,7 @@ import Loja from '../src/components/views/Loja'
 import { creditarSeeds } from '../src/data/api'
 import { comprarPecaComSeeds } from '../src/lib/galeria/comprarPeca'
 import { perfilEquipado } from '../src/lib/galeria/equipar'
-import { CATALOGO_DA_LOJA, marcarPosse } from '../src/lib/loja'
+import { CATALOGO_DA_LOJA, itemVisivel, marcarPosse } from '../src/lib/loja'
 import { revelarEmCirculo } from '../src/lib/movimento/revelar'
 import { readParticulas } from '../src/lib/particulas'
 import { MOLA } from '../src/lib/polimento/base'
@@ -161,7 +161,7 @@ function montar(abaInicial?: string, seeds = 420) {
   return { ...tela, ...acoes, palco, um, todos }
 }
 
-const temasDoCatalogo = CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema')
+const temasDoCatalogo = CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema' && itemVisivel(i))
 
 describe('o cabeçalho e as abas (D34)', () => {
   it('a marcação do protótipo: sobrancelha, título, as Seeds e as cinco abas com os números do app', () => {

@@ -6,7 +6,7 @@ import { Brain, Zap } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ehVolta, type MarcaDeVolta, reinserirErrado } from '../../core/learning/filaDaRevisao';
-import { FLAG_ESTUDO_REVISAO_V2 } from '../../core/planos';
+import { FLAG_ESTUDO_REVISAO_V2, FLAG_VISUAL_SINAL } from '../../core/planos';
 import {
   embaralharAoAcaso,
   formatoDoCartao,
@@ -85,6 +85,7 @@ import {
   OpcoesDaRevisaoNoQuest,
   RodadaDoQuest,
 } from './revisao/quest/RevisaoDoQuest';
+import RodadaSinal, { FimSinal } from './sinal/RodadaSinal';
 import GavetaDaPalavra from './vocab/GavetaDaPalavra';
 
 /* O que só existe depois de um toque não entra no arranque da revisão: as folhas, o gravador e as
@@ -154,6 +155,8 @@ export interface RecorteDaRodada {
   livre?: boolean;
   /** No estudo livre, só as palavras difíceis. */
   soDificeis?: boolean;
+  /** Outro tipo de cartão só nesta rodada ("Escrever a tradução"); a preferência da pessoa não muda. */
+  tipo?: TipoDeCartao;
 }
 
 function lerPreferencia(chave: string): string | null {
@@ -246,6 +249,10 @@ export default function Study({
 }: StudyProps = {}) {
   /* DO APARELHO, não do desenho: o mesmo desenho vale no computador, onde há teclado físico. As teclas
      (Espaço, 1 a 4, Z…) e o foco no campo de digitar perguntam por aqui. */
+  /* O desenho do Sinal (flag `visual_sinal`) troca a rodada e o fim dela; os dados e as funções são os mesmos. */
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  const Rodada = sinal ? RodadaSinal : RodadaDoQuest;
+  const Fim = sinal ? FimSinal : FimDaRodadaNoQuest;
   const temTeclado = useMemo(() => recursosDoAparelho(perfilDoDispositivo()).tecladoFisico, []);
   const [vocabCards, setVocabCards] = useState<VocabCard[]>([]);
   /**
@@ -265,7 +272,7 @@ export default function Study({
         setNovasPorDia(r.opcoes.novas);
         setRevisoesPorDia(r.opcoes.revisoes);
         setOrdem(r.opcoes.ordem);
-        setTipo(r.opcoes.tipo);
+        setTipo(tipoDaRodada.current ?? r.opcoes.tipo);
         setOuvirAoMostrar(r.opcoes.ouvir);
         setRetencao(r.opcoes.retencao);
         setBotoes(r.opcoes.botoes);
@@ -333,7 +340,8 @@ export default function Study({
   /** A REVISÃO V2 (flag `estudo_revisao_v2`, desligada de fábrica): estudo livre, lacuna, saídas e o resto. */
   const v2 = useFlag(FLAG_ESTUDO_REVISAO_V2);
   const [lacunaLigada, setLacunaLigada] = useState<boolean>(lerLacuna);
-  const [tipo, setTipo] = useState<TipoDeCartao>(opcoesIniciais.tipo);
+  const tipoDaRodada = useRef(rodada?.tipo);
+  const [tipo, setTipo] = useState<TipoDeCartao>(rodada?.tipo ?? opcoesIniciais.tipo);
   const [ouvirAoMostrar, setOuvirAoMostrar] = useState<boolean>(opcoesIniciais.ouvir);
   const [novasPorDia, setNovasPorDia] = useState(opcoesIniciais.novas);
   const [revisoesPorDia, setRevisoesPorDia] = useState(opcoesIniciais.revisoes);
@@ -1470,7 +1478,7 @@ export default function Study({
     const sequencia =
       resumoDoDia.ofensiva !== null && resumoDoDia.ofensiva > 0 && !perfilProtegido() ? resumoDoDia.ofensiva : 0;
     return (
-      <FimDaRodadaNoQuest
+      <Fim
         titulo={fechouODia ? t('Você fechou o dia') : t('Você fechou a sessão')}
         feitoEm={tp(feitas, 'A palavra foi revisada.', 'As {n} palavras foram revisadas.')}
         proximo={
@@ -1510,7 +1518,7 @@ export default function Study({
         <EspacoDeAnuncio espaco="fim-bloco" formato="nativo" pausa="fim_da_revisao" />
         {dialogos}
         {paleta}
-      </FimDaRodadaNoQuest>
+      </Fim>
     );
   }
 
@@ -1687,7 +1695,7 @@ export default function Study({
   const cartaoDasSaidas = saidasDe ? (vocabCards.find((c) => c.id === saidasDe.id) ?? saidasDe) : null;
 
   return (
-    <RodadaDoQuest
+    <Rodada
       titulo={isActiveProductionOnly ? copyDoPerfil('ex.active_production', ageProfile) : tituloDaRevisao}
       rotulo={isActiveProductionOnly ? t('Produção ativa') : t('Revisão de hoje')}
       indice={currentReviewIndex}
@@ -1777,6 +1785,8 @@ export default function Study({
         setFolha('mais');
       }}
       aoVoltar={voltarAoVocabulario}
+      aoAdiar={() => void adiar(currentCard, 1)}
+      aoPalavras={onChangeView ? () => onChangeView('metrics') : undefined}
       atalhos={temTeclado}
     >
       {dialogos}
@@ -1867,7 +1877,7 @@ export default function Study({
           />
         )}
       </Suspense>
-    </RodadaDoQuest>
+    </Rodada>
   );
 }
 

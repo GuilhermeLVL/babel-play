@@ -21,6 +21,7 @@ import {
   textoDoGanho,
   vinheta,
 } from '../../../lib/polimento/jogos';
+import { AjudasDaMesa, PlacarDaMesa, useMesa } from '../../views/sinal/MesaSinal';
 import { useRodada } from './CascaDaRodada';
 
 /**
@@ -81,6 +82,7 @@ export default function HudDaRodada({
   tour,
 }: HudDaRodadaProps) {
   const { placar, jogo, nivel } = useRodada();
+  const mesa = useMesa();
   /* O placar mostra o bônus do Difícil: 5 pontos a mais por acerto (`jogos4.js:117-122`).
      O jogo continua mandando os pontos de base; quem soma é a casca (`core/minigames/regras.ts`). */
   const mostrados = jogo && nivel ? pontosComBonus(jogo, nivel, pontos, acertos) : pontos;
@@ -184,6 +186,29 @@ export default function HudDaRodada({
   /* O PLACAR DO PROTÓTIPO, `cascaDaPartida` em `jogos.js:131-138`: rótulo e relógio numa linha, a barra
      da rodada e, nos jogos com relógio, a barra do tempo logo abaixo. */
   const daRodada = Math.round(Math.max(0, Math.min(1, comTempo ? (feito ?? 0) : progresso)) * 100);
+  if (mesa)
+    return (
+      <>
+        <PlacarDaMesa
+          rotulo={rotulo}
+          fracao={progresso}
+          tempo={tempo}
+          pouco={pouco}
+          sequencia={sequencia}
+          mult={mult}
+          pontos={mostrados}
+          refPontos={ptsRef}
+          refCombo={comboRef}
+          tour={tour}
+          tourDoTempo={tourDoTempo}
+        />
+        {ajudas && (
+          <AjudasDaMesa refAjudas={ajudasRef} onClickCapture={ajudaGeralUsada}>
+            {ajudas}
+          </AjudasDaMesa>
+        )}
+      </>
+    );
   return (
     <div className="hud" role="group" aria-label={t('Placar da rodada')} data-tour={tour}>
       <div className="hud-bloco">

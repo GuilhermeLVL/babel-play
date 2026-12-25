@@ -9,6 +9,7 @@ import { t } from '../../../lib/i18n';
 import { useNivelDoJogo } from '../../../lib/jogos/nivelDoJogo';
 import { flutuar, palcoDaRodada } from '../../../lib/polimento/jogos';
 import { sentir } from '../../../lib/polimento/sentidos';
+import { useNaMesa } from '../../views/sinal/MesaSinal';
 import AjudasGerais from '../casca/AjudasGerais';
 import { useRodada } from '../casca/CascaDaRodada';
 import HudDaRodada, { BotaoDeAjuda, usePlacarDaRodada } from '../casca/HudDaRodada';
@@ -83,6 +84,7 @@ export default function ChoseongDoPrototipo({ items, onFinish, onExit }: Props) 
     erradas: [] as boolean[],
   }).current;
   const enigma = fila[i] as Enigma | undefined;
+  useNaMesa(enigma && !enigma.item.clozed ? { desenhar: enigma.item.prompt } : null);
   /* `prox`, `jogos4.js:528-538`: as caixas da palavra nova; no Fácil a primeira vogal já vem aberta. */
   if (enigma && j.de !== i) {
     j.de = i;

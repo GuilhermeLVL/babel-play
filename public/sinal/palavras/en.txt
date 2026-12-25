@@ -1,0 +1,920 @@
+0 locomotive train track trains choo
+1 beverage mug coffee caffeine chai lemonade cider latte espresso cappuccino cup
+2 bread toast loaf bun
+3 umbrella drops
+4 key keys unlock major
+5 book page books chapter stories novels tale narrative catalog directory handbook
+6 lighthouse
+7 bridge across
+8 luggage baggage packing suitcase
+9 guitar band
+10 whale
+11 owl wise
+12 fox
+13 horse horses pony mustang mare stallion
+14 rabbit bunny hare
+15 cat cats kitty kitten cougar
+16 sailboat boat sail resort sailing yacht
+17 bicycle bike cycle spinning cycling
+18 lantern
+19 clock hour
+20 mushroom fungus
+21 rose lovely beauty elegant graves reasonably
+22 mountain mountains
+23 door enter exit entrance opening stall cease ballroom cockpit pantry storeroom
+24 envelope letter letters incoming delivering outgoing
+25 wish wanted want wants wanting
+26 think thinking consider suppose doubt thought decisions invention cartoon reckon regard thinks
+27 hear listen heard listening hearing aid
+28 talk speak talking speaking conversation chat discuss mention comment subject reply topic typing refer spoke
+29 remember cancer reminder remembered
+30 forget forgot forgotten
+31 wait waiting waited
+32 gift give gave gives offer reward wrapped wages given giving
+33 taking fetching take took taken takes
+34 help helped helping
+35 looking search evidence research investigation finding contact clue enigma examine searching
+36 ballot election choose choice decide decision chose chosen
+37 deal agree agreed agreement
+38 promise promised
+39 deadline soon later while before ago final longer flowing delayed afterwards presently afterward subsequently
+40 hurry run running ran chase rush runner marathon pursuit smuggler
+41 fall decrease lower fell losing down negative downward falling
+42 grow growing fresh alive ground gardener sprout commence peninsula grew
+43 broken broke break breaking
+44 build built
+45 carry carrying carried carries
+46 hide hiding peek peep peeking glance conceal hidden invisible depressed concealed
+47 asleep dream dreaming
+48 hug care friendly friendship embrace hugging
+49 goodbye bye farewell
+50 father dad daddy papa
+51 mother mom mum mama mommy momma mamma
+52 son
+53 daughter
+54 brother brothers mate partner men boys sidekick spouse manpower bridegroom
+55 sister sisters girls women sis
+56 grandma grandmother granny auntie aunty gran
+57 grandpa grandfather older gramps aged granddad grandad
+58 uncle
+59 aunt
+60 cousin
+61 family parents relatives
+62 baby infant newborn babies goo
+63 boy grandson schoolboy
+64 girl granddaughter
+65 man guy sir dude fellow mister gentleman fella lad bloke chap bachelor hubby
+66 woman lady miss ladies madame mistress widow maiden missy housewife geisha
+67 child kid kids children kidding younger grandchild youngster toddler
+68 wife bride veil
+69 husband groom
+70 marry married wedding marriage engaged engagement shiny wed matrimony
+71 friends buddy pal friend
+72 neighbor neighbours neighbour neighbourhood
+73 girlfriend date boyfriend dating
+74 people everybody guys folks crew members gang crowd
+75 team
+76 boss chief chiefs
+77 leader
+78 king lord majesty royal sultan medieval royalty chairman pope supervisor politician rabbi creator warlord
+79 queen
+80 prince
+81 princess
+82 disguise moustache stranger strangers
+83 visit guest guests visitors visitor
+84 name named names tag discount
+85 old age elderly
+86 doctor patient medical dr surgeon psychiatrist physician pathologist gynecologist pediatrician midwife
+87 nurse
+88 teacher teach professor instructor tutor schoolteacher
+89 student
+90 officer police cop cops undercover apprehend commander comprehend savvy
+91 detective inspector inspectors
+92 lawyer attorney attorneys
+93 judge
+94 army soldier military london buckingham
+95 captain barge freighter tanker warship
+96 pilot pilots
+97 drive driving driver drove
+98 farmer granger
+99 cook cooking fry chef frying
+100 waiter waitress
+101 artist
+102 pretend fake lie character liar actor actress performing acting phase bogus
+103 song sing singing singer sang singers
+104 dance dancing dancer tango groove salsa flair ballerina
+105 write writing written wrote author poet writer
+106 science lab scientist investigator psychologist physicist mathematician astronomer geologist laboratory
+107 engineer
+108 wrench fix repair mechanic fixed fixing mend construct jukebox
+109 firefighter firefighters
+110 goggles protect guard protection dive
+111 ninja steal stole thief skills fighter assassin bandit burglar wrestler swordsman gladiator stolen rob robbery robbed robbing robberies robes robs
+112 spy agent agents
+113 priest priests
+114 secretary assistant attendant receptionist helper paramedic lifeguard bridesmaid
+115 hero superhero superpower
+116 witch
+117 stupid fool idiot imbecile clown
+118 ghost silly creature boo haunting wraith
+119 angel innocent bless blessed angels peaceful halo paradise
+120 devil evil demon horns satan lucifer
+121 pirate
+122 head silhouette somebody shadow mysterious individual single demented
+123 face awkward neutral
+124 hair parlor ponytail braid
+125 eyes eye
+126 ear ears
+127 nose
+128 mouth
+129 lips lip
+130 tooth teeth jaw
+131 tongue lick
+132 neck
+133 throat
+134 shoulder shoulders
+135 arm mechanical
+136 hand hands scalp
+137 finger fingers pointing select pinkie
+138 thumb
+139 fist hit punch absolutely bump knuckle perfectly utterly grab grip solidarity clutches
+140 heart
+141 breast
+142 belly abdomen tum stomach
+144 leg kick legs limb thigh
+145 knee
+146 foot feet ankle
+147 skin
+148 bone bones
+149 blood
+150 brain mind recall psyche
+151 body
+152 beard
+153 biceps strong strength force powerful tough effort muscle jacked gains curls flex tested
+154 hot sweat
+155 cry crying tears upset grief tear heartbreak heartache unhappiness cried
+156 breath breathe breathing
+157 voice
+158 happy glad joy fun enjoy cheerful happiness grin grinning
+159 sad sadness
+160 angry mad anger furious jerk rage enraged hatred fierce ferocious detest
+161 afraid scared fear scary horrible panic frightened fearful munch terror dreadful frightening fright horrifying fearsome dreaded frightful horrendous scare scares scaring
+162 love loved loves dear darling beloved beating dearest ducky crimson dearie cute crush adore sweetheart loving sweetie pink adorable sparkling
+163 heartbroken missed hate crushed lone solely exclusively
+164 surprise surprised wow amazing incredible sudden suddenly strange weird sympathy unreal astonishing appalled
+165 nervous worry worried pressure stress stressed
+166 quiet calm peace relief relieved zen
+167 proud pride
+168 embarrassed shame impressed jeez geez amazed flushed ashamed
+169 jealous envy envied
+170 lonely alone
+171 bored boring yawning tedious tiresome
+172 tired exhausted weary nooo
+173 crazy insane
+174 whatever confused confusion frustrated frustration doubtful unsure ignorance indifference confuse
+175 raccoon interesting interested fancy wealthy classy stuffy posh visualize curious curiosity
+176 excited exciting
+177 thanks thank grateful mercy beg folded thankful implore
+178 sorry apology meditation meditate muse apologize apologizing apologized
+179 trust faith
+180 hope
+181 luck lucky probably random opportunity
+182 brave courage
+183 smile pleasure satisfied blush smiling relaxed
+184 laugh laughing laughter hilarious lol comic gag jest
+185 kiss lover blowing
+186 feel feeling felt
+187 hurt pain victim harm ouch bleeding
+188 shocked shock unbelievable blown exploding
+189 rest relax vacation holiday bro shades slay chilling rad
+190 shy
+191 nice gentle kind
+192 shout scream yell
+193 comfort comfortable
+194 house home lives houses ranch suburban rooms manor penthouse chateau farmhouse
+195 room
+196 kitchen
+197 bathroom
+198 bedroom
+199 bed overnight
+200 chair sat throne seated posing
+201 table
+202 couch roommate therapist den healer sofa
+203 desk
+204 lamp light
+205 window transparent
+206 brick wall block clay bricks tile slab
+207 floor
+208 roof
+209 step upstairs downstairs stairs
+210 garden backyard orchard
+211 gate
+212 mirror myself yourself reflection
+213 shower
+214 bathtub tub bath
+215 toilet lavatory john loo washroom privy
+216 soap wash washing
+217 towels towel
+218 pillow
+219 afghan blanket
+220 carpet rug
+221 curtain curtains
+222 shelf shelves
+223 drawer drawers
+224 package bundle packet box pack delivery stuff things shipping crate parcel bale
+225 bag
+226 trash garbage waste scraps
+227 broom clean sweep cleaning mess sweeping unclean
+228 candle
+229 fireplace
+230 plate
+231 bowl cereal gravy porridge oatmeal
+232 glass
+233 bottle cork popping
+234 spoon
+235 fork
+236 knife
+237 pot pan
+238 freezer refrigerator fridge
+239 oven bake baked baking stove
+240 breakfast
+241 lunch
+242 dinner
+243 food meal supper
+244 eat eating ate feed starving serving starved luncheon eaten
+245 drink drunk drinking drinks rum tai mai milkshake drank
+246 hungry hunger
+247 thirsty thirst
+248 water leak rupture
+249 milk
+250 juice
+251 tea handle
+252 wine sherry
+253 beer pub pint ale stein drunkard mugs
+254 egg eggs cracked
+255 cheese wedge
+256 butter dairy
+257 rice cooked hay
+258 meat chop veal mutton steak
+259 chicken coward
+260 soup stew
+261 salad diet
+262 sandwich
+263 pizza slice pepperoni
+264 cake
+265 candy chocolate sweet marshmallow
+266 apple ripe
+267 banana potassium
+268 orange
+269 grapes grape
+270 lemon sour
+271 strawberry berry
+272 watermelon
+273 pineapple
+274 potato spud tater
+275 tomato
+276 onion
+277 carrot
+278 corn crops
+279 pepper
+280 salt flavor salty aspirin
+281 cupcake treat sugar
+282 honey
+283 ice
+284 cookie biscuit
+285 fruit
+286 burgers cabbage lettuce kale clams vegetable vegetarian vegetables
+287 walnut nuts nut
+288 beans kidney bean
+289 flour
+290 grease petroleum oil
+291 tree
+292 sunflower blossom tulip flower flowers growth outdoors springtime daisy orchid
+293 leaf maple leaves
+294 grass
+295 wood forest woods timber lumber plank elm
+296 seed
+297 root roots
+298 herb wild holly branch ivy
+299 plant decor
+300 farm vineyard
+301 field
+302 sun sunny sunlight daylight rays daytime morn summertime
+303 moon
+304 star stars favorite special astronomy renowned illustrious
+305 weather sky air
+306 cloud clouds
+307 rain rainy raining blizzard
+308 snow winter
+309 wind fart dash dashing farting scoot monsoon
+310 storm
+311 lightning thunder
+312 rainbow dreams gay lesbian queer trans
+313 fire burn burning burned bonfire
+314 cigarette smoke
+315 sea ocean surf surfer
+316 wave
+317 river
+318 speedboat lake luxury millionaire billionaire lagoon
+319 beach
+320 island land
+321 desert forsake
+322 hill
+323 rock stone rocks boulder pebble
+324 sand
+325 planet world earth everywhere global europe africa russia european continent mainland cosmos asia worldwide saturn americas
+326 space universe
+327 summer
+328 spring
+329 fallen autumn
+330 cold freeze freezing
+331 heat warm
+332 hole
+333 cave caves caved
+334 volcano eruption
+335 waterfall
+336 berg iceberg
+337 nature
+338 dog dogs puppy vet doggy veterinarian pug puppies
+339 bird birds crow
+340 fish tuna fishes
+341 cow
+342 pig sow
+343 lamb wool baa sheep
+344 goat
+345 rooster hen hens henning
+346 duck pond
+347 lion roar safari roaring courageous bravery
+348 tiger
+349 bear growl grizzly
+350 wolf coyote
+351 elephant
+352 monkey baboon
+353 snake serpent bearer viper
+354 frog toad
+355 turtle
+356 mouse
+357 rat
+358 butterfly butterflies
+359 bee bumblebee
+360 ant emmet
+361 spider
+362 bug insects insect
+363 shark
+364 dolphin
+365 eagle
+366 penguin antarctica
+367 giraffe
+368 zebra
+369 camel hump
+370 deer reindeer
+371 dragon knights
+372 dinosaur
+373 print prints paw paws animal animals
+374 city savannah metropolis
+375 town village
+376 street downtown alley boulevard
+377 motorway freeway pike road driveway
+378 corner
+379 building
+380 apartment
+381 school students classes campus classroom pupil
+382 university
+383 hospital infirmary morgue
+384 church religion altar
+385 bank deposit
+386 store shop market bookstore drugstore deli boutique barbershop
+387 restaurant cafeteria
+388 bar club
+389 hotel lobby motel inn
+390 office department
+391 factory
+392 museum
+393 library
+394 theater stage theatre
+395 cinema movie film scene act director movies action
+396 airport
+397 station firehouse
+398 park grove willow habitat shedding rainforest
+399 jail prison
+400 castle
+401 palace
+402 tower tokyo
+403 fountain square
+404 ship
+405 country nation
+406 map plans abroad overseas
+407 sign
+408 queue
+409 place somewhere
+410 automobile car cars limo convertible sedan limousine trucker
+411 bus van
+412 taxi cab cabbie
+413 truck lorry
+414 motorcycle
+415 airplane plane jet aeroplane
+416 helicopter
+417 rocket launch missile rockets establish
+418 subway metro
+419 ambulance
+420 wheel
+421 tire
+422 engine
+423 gas fuel pump gasoline diesel petrol firewood charcoal kerosene
+424 ticket tickets
+425 passport
+426 travel trip traveling
+427 journey
+428 tour tourists tourist tours touring
+429 fly flight flying rotting maggot flew
+430 arrive arrived landing arrival arriving
+431 leave left leaving
+432 return
+433 stop halt
+434 start begin beginning started
+435 go going went gone
+436 come coming came comes
+437 ride riding racing jockey
+438 walk walking walked steps pace hike stroll stride pedestrian
+439 crossing
+440 follow footprints footprint following followed
+441 fast quick quickly speed
+442 turtleneck slow slowly
+443 distance far fares
+444 close
+445 traffic intersection horizontal
+446 telephone phone call called calling calls receiver
+447 message app text mobile
+448 laptop computer online software website
+449 keyboard type keypad
+450 screen monitor
+451 camera snap photographer cameraman hologram
+452 picture photo pictures frame framed photograph
+453 radio
+454 television tv program episode series media
+455 newspaper news
+456 magazine magazines
+457 paper contract cardboard
+458 pen
+459 pencil mark
+460 notebook note notes
+461 alphabet
+462 scissors cut cutting
+463 tape tapes taped taping
+464 glue glued
+465 knot rope twist cord tangled string
+466 hammer improvement repairs
+468 screw
+469 saw
+470 tool tools
+471 ladder rung
+472 battery charge
+473 machine system gear machinery intercom
+474 robot
+475 glasses spectacles specs
+476 watch
+477 ring
+478 necklace
+479 doll dolls
+480 toy toys
+481 ball
+482 clothes
+483 shirt
+484 jeans denim pants
+485 dress gown
+486 skirt
+487 coat blazer
+488 jacket
+489 necktie suit closet employed accommodate
+491 shoe shoes flat flats comfy slipper fashion heels heel manner mode athletic
+492 boot boots hiking
+493 socks sock
+494 hat
+495 cap
+496 scarf
+497 glove gloves
+498 belt
+499 pocket
+500 button
+501 uniform
+502 wear wearing dressed collar casual wore
+503 money cost dollars cash worth budget million billion wage deserving
+504 coin quarter token dime
+505 dollar
+506 price
+507 buy shopping bought sale purchase marketplace buying
+508 sell sold selling
+509 pay paid paying
+511 expensive
+512 rich
+514 gold
+515 treasure
+516 value precious diamond valuable jewel gem ruby cherished
+517 receipt clerk accounting invoice
+518 see look watching seen view witness looks looked perspective observe detect gaze seeing sees
+519 point show next forward toward there demonstrate showing
+520 find found
+521 compass lost guide south east west lose lead magnetic navigation steer maneuver
+522 open opened unlocked
+523 shut closed
+524 read reading
+525 learn learned learning
+526 study studying
+527 understand understood
+528 know knowledge knew knows knowing
+529 believe belief beliefs
+530 play playing played
+531 briefcase job work working worked worker career employee case manager instance occupation foreman postman mailman vocation milkman
+532 trying tried try tries
+533 make made makes making
+534 used use using uses
+535 need needs needed needing
+536 ask asked asking
+537 answer
+538 tell told telling tells
+539 say saying says english revealing said
+540 explain
+541 invited invite invitation inviting invitations invites
+542 meet meeting met client honestly frankly rely honorable publisher
+543 sit sitting
+544 stand self standing stood
+545 lying
+546 jump stretch active gymnastics leap jogging exercising conditioner jumping
+547 climb challenge climbing
+548 swim swam swimming
+549 throw threw
+550 catch caught bait lure
+551 push
+552 pull
+553 hold holding held holdings
+554 put
+555 move moving moved
+556 turn turned turning
+557 change again back changed refresh
+558 keep kept keeping
+559 send sent sending
+560 bring brought
+561 receive indoors nada naught nil
+562 share sharing
+563 pick
+564 drop dropped
+565 touch touched touching touches
+566 smell snout smells noses odor aroma
+567 taste delicious tasty yummy yum delightful vanilla
+568 sleep sleeping nap sleepy goodnight bedtime yawn remainder slumber slept
+569 wake awake woke
+570 live life living lived
+571 skull dead death die killed died dying murder killer perish slayer hangman croak
+572 born birth birthday
+573 kill
+574 fight fighting battle beat boxing boxer vanquish fought
+575 trophy win won winner champion victory deserve winning prize champ merit
+576 loser losers
+577 attack
+578 shot shoot shooting shoots
+579 rescue save saved support float buoy drift salvage
+580 escape escaped
+581 arrest arrested
+583 check checked
+584 number count calculate numbers accountant calculation calculator mathematics maths
+585 draw drawing
+586 paint painting
+587 congratulations bravo applause cheers party celebrate celebration praise raising approval prayed congrats blessing clapping hooray partying
+588 pray prayer beads rosary
+589 wonder
+590 time hours minutes transactions
+591 day
+592 night midnight crescent nighttime
+593 sunrise dawn daybreak morning
+594 sunset afternoon
+595 tonight evening
+596 today
+597 tomorrow
+598 yesterday
+599 week
+600 month
+601 year
+602 stopwatch minute moment second seconds ticking
+603 early
+604 late
+606 never
+608 past history
+609 future
+610 first
+611 finish finished end last
+612 bulb idea ideas invent bright smart clever suggest figure realize advice propose saline fig
+613 question questions inquire
+614 piece problem pieces complicated trouble jigsaw
+615 solution solve
+616 true truth honest
+618 secret whisper silent shh shush shushing
+619 mystery
+620 story
+621 plan
+622 why
+623 chance bet
+624 option options
+625 wrong cancel impossible mistake cannot canceled fault boner
+626 correct sure
+627 medal great fine wonderful fantastic general honor lieutenant colonel award napoleon liked likes marvelous wondrous dope gotcha pinch legit nip gage good goods
+628 terrible awful bad worse worst nope dislike thumbs incorrect
+629 excellent best
+630 new
+631 big large huge vast immense
+632 small tiny little bit
+633 long
+635 high tall
+636 low
+637 deep
+638 heavy weight
+640 hard
+641 soft
+642 easy simple
+643 difficult
+644 full
+645 empty jar container
+646 shine sunshine
+647 dirty dirt
+648 wet
+649 dry
+650 beautiful pretty
+651 ugly
+652 young
+653 free freedom
+654 busy
+655 ready done complete right certain already completed realized realised
+656 locked safe security safety private
+657 important careful urgent serious danger dangerous risk matter affair pressing
+658 sick ill fever flu disease poorly
+659 health healthy
+660 shining dizzy polishing
+661 perfect goal target exactly purpose aim hundred total whole definitely clearly yup faithful entire direct precisely intention focusing
+662 power energy electricity faster immediately zap voltage quicker instantly rapidly velocity
+663 wand magic spell wizard magician superstar trance hotshot hats bonnet
+664 music sings vocalizing
+665 art
+666 sports sport sporting
+667 game games controller bowls
+668 football match player soccer
+669 basketball hoop hoops
+670 tennis
+671 exercise gym training
+672 race
+673 record optical
+674 loudspeaker sound loud shouting screaming public loudly shrieking noise noises
+675 silence zip maintain
+676 color design colour painter nude composer
+677 dark darkness black
+678 dove white
+679 red
+680 blue
+681 green
+682 round circular circle
+683 ruler straight rules height pharaoh petite
+684 part half divide division
+685 group class
+686 law court justice fair trial legal balance guilty courtroom scales tribunal
+687 criminal villain scoundrel kidnapper gunman felon hitman crime crimes
+688 war soldiers samurai swords warfare
+689 bomb explode explosion
+690 gun weapon weapons
+691 enemy
+692 god holy
+693 heaven
+694 hell
+695 soul spirit
+696 monster
+697 government president politics classical authorities regime coop tavern rink whorehouse clubhouse slaughterhouse
+698 pill medicine drug drugs pills opium tranquilizer
+699 bandage wound injured ache injury scar hurting
+700 operation surgery operations surgeries
+701 ribbon
+702 alarm emergency alert beacon assist
+703 crash accident damage collision collide clash detonate
+705 lock secure
+706 password code codes coded coding
+707 internet network networks networking
+708 email mail
+709 position address location
+710 card
+711 credit
+712 present
+713 bouquet romantic
+714 memory
+716 success
+717 fail disappointed failure failures
+718 business company
+719 project projects projected projecting
+720 clipboard report document
+721 conference conferences
+722 interview host karaoke
+723 speech
+724 language
+725 translation translate translated translating translates
+726 words word
+727 education lots tons loads scores dozens
+728 lesson lessons
+729 memo list test form draft exam homework papers summary prep remark catalogue coupon
+730 math
+731 geography
+732 experiment chemical experience tube potion chemist gunpowder fertilizer
+733 explore discover discovery discoveries
+734 patience
+735 stay
+736 link join relationship links
+737 belong belongs belonged belonging
+738 split divorce separate divorced separated splitting separating separates splits divorcing divorces
+739 connect connection
+740 cover covered
+742 hang
+743 dig bury scoop
+744 shake
+745 knock
+747 mosquito bite malaria
+748 blow
+749 bell announce
+750 hello welcome hey greetings howdy adios adieu cheerio
+751 yes nod nodding nodded
+752 no
+753 maybe
+754 please
+755 stare
+756 headphones
+757 adventure adventures
+758 balloon
+759 kite
+760 puzzle
+761 chess pawn
+762 cards
+763 christmas noel
+764 santa merry claus jolly
+765 halloween pumpkin
+766 easter
+767 fireworks
+768 snowflake frozen cool frost
+769 tent camp camping lager pavilion
+770 pool
+771 elevator lift hoist
+772 bench
+773 basket picnic farming
+774 bucket pail vat
+775 brush
+776 comb
+777 toothbrush dental hygiene
+778 razor sharp shaving shave barber
+779 perfume
+780 lipstick makeup cosmetics mascara
+781 ironing iron
+782 laundry
+783 thread needle sewing sew stitches
+784 raincoat
+786 schedule
+787 calendar weekend friday monday years sunday saturday weeks months often usually normally frequently commonly ordinarily
+788 stamp
+789 flag
+790 york american america liberty statue
+791 tunnel
+792 signal
+793 crown
+794 dagger sword
+795 shield defend defense doorman watchman bouncer
+796 bow arrows arrow
+797 anchor
+798 feather
+799 shell
+800 nest
+801 fence
+803 mill
+804 tractor
+805 telescope
+806 recipe recipes
+807 order menu
+808 serve service services
+809 hired hire hiring hires
+810 quit
+811 salary earn earned earning earns
+812 spend spent wings
+813 borrow lend borrowed borrowing lending
+814 owe debt debts owes owed owing
+815 bother annoying bothering bothered bothers annoy annoys
+816 funny joke
+817 trick
+818 warning warn warned
+819 argument debate wrestle ruckus disagreement brawl argue arguing argued
+820 forgive forgiven
+821 allowed allow permission allows allowing
+822 forbidden ban prohibited taboo forbid forbids
+823 accept
+824 refuse deny denied denying denies
+825 reach
+826 measure size
+827 compared compare comparing compares
+829 haircut
+830 famous
+831 vote
+832 guess
+833 notice
+834 imagine imagination imaginations
+835 attention focus concentrate headache concentration
+836 repeat practice practicing practiced practices
+837 increase rise raise economy up data increasing progress improve improved improving progressing progressed improves
+838 creative create created creating creates
+839 destroy ruined ruin ruining ruins
+840 survive survived surviving survives
+842 bakery
+843 pharmacy
+844 yoga
+845 stadium ballpark
+846 zoo
+847 circus
+848 swing playground
+849 slide
+850 aquarium
+851 cemetery
+852 temple hindu
+853 egypt pyramid
+854 hut cabin
+856 path trail
+857 construction boundary border bounds coastline
+858 direction north
+859 top
+860 bottom
+861 middle center
+862 inside
+863 outside
+864 above
+865 below under
+866 between
+868 front ahead
+870 together
+871 against
+872 different
+874 enough
+875 add more
+877 nothing zero
+879 seat
+880 seatbelt
+881 backpack
+882 wallet
+883 purse handbag bags clutch pouch seize
+884 savings
+885 earrings
+886 sunglasses
+887 bracelet bracelets
+888 slippers
+889 pajamas
+890 swimsuit bathing
+891 helmet warrior guerrilla
+892 mask diving scuba
+893 whistle
+894 drum drums
+895 piano
+896 violin fiddle
+897 trumpet
+898 flute
+899 microphone
+900 charger
+901 printer
+902 satellite
+903 microscope
+904 magnet attraction
+905 flashlight torch
+906 matches
+907 axe
+909 barrel
+910 cage
+911 trap
+913 fishing
+914 pregnant
+915 twins pair twin identical matching
+916 cradle
+917 stroller
+918 pin diaper
+919 childhood kindergarten
+920 teenager teenagers
+921 graduate degree studies academy graduation scholar analyze instruct
+922 retired retire retirement retiring
+923 funeral funerals
+924 hairdresser
+925 dentist
+927 hamburger burger cheeseburger
+928 fries
+929 spaghetti meatballs pasta
+930 sushi
+931 popcorn pop
+933 garlic
+934 coconut
+935 avocado
+936 cucumber
+937 cherries cherry
+938 peach
+939 pear
+940 squirrel
+941 kangaroo
+942 panda
+943 koala
+944 octopus
+945 crab
+947 swan
+948 parrot
+949 hedgehog porcupine

@@ -1,0 +1,731 @@
+0 trem trilho comboio trilha trilhas locomotiva trens vagão vagões ferroviária
+1 café cafezinho bebidas limonada cafeína cidra xícara taça taças xícaras cappuccino
+2 pão carregamento torrada torradas pães
+3 guarda-chuva gotas
+4 chave resposta chaves central respostas resolvido básico fundamental básica básicas básicos resolvidos fundamentais resolvida respondido centrais tecla respondidas teclas fechadura fechaduras
+5 livro página capítulo livros aberto abertos lido livra capítulos escudeiro
+7 ponte pontes
+8 mala bagagem partir partido malas viagens parto partimos partiram parti parta partidos partirá partirei partem bagagens partirmos partam embrulho partirem partiria
+9 banda violão guitarra círculo círculos bandas guitarras
+10 baleia baleias
+11 sábio sabedoria coruja sábia sábios corujas
+12 raposa raposas
+13 cavalo cavalinho cavalos garanhão égua
+14 coelho coelhos coelhinho lebre coelhinha
+15 gato gata gatos gatinho gatinha gatas gatinhos gatinhas pantera panteras puma
+16 barcos bote iate navegação recorrer resort botes veleiro
+17 bicicleta ciclo bicicletas ciclos
+19 hora relógio relógios
+20 mario cogumelos cogumelo fungo fungos
+21 linda rosa flores lindas elegante rosas elegantes graciosa gracioso formosa
+22 morra alpes montão
+23 porta sair entrar abrir saída entrada saiu portão abra entrou entra portas armário fechado entrei entrando abre entrem abriu fechada abram entramos entraram fechados abrindo entram abri entro entradas entrado fenda portões fechadas entrarem saídas abro abrimos entrará abriram fecho entrarmos abrem entrarei armários entrasse entraria entrava abrirá despensa abrirem abrirei abriria abrisse fendas entrarão abria escapatória abrirmos
+24 carta mandar e-mail mandei mandou cartas manda mande mandado bilhete mandando mandaram mando envelope bilhetes mandarei mandam mandamos enviados mandem envio mandados mandaria mandava mandará mandarem envelopes mandada mandasse chegando seta
+25 deseja queria querem querer queremos querendo queriam queres desejar desejam desejaria desejava desejando desejamos desejei deseje desejou desejado quereria querias cobiça quererem
+26 pensar penso pensando dúvida achar ideia ideias inteligente pensei pensa pense pensou pensava pensam pensamos pensado hmm pensem pensaria pensaram curiosa pensavam pensasse pensarei pensará pensas pensarem pensarão incerteza pensarmos pensariam pensassem idéia opinião pensamento pensamentos idéias conceito inteligentes opiniões conceitos invenção inventando invenções inovação
+27 ouvir escutar ouvido ouvindo escuta sinto ouvi sentir ouça ouviu escute sentido senti sentindo sentiu ouve sentia ouço ouviram escutem ouvimos sentimos escutando escutei sentiria escutou sentirá sentidos escuto sentirei ouvia ouvem escutado sentisse sentiram sentirem ouvirá ouvirem ouvisse escutam escutas ouviria escutaram escutamos ouvida sentirão sentiam escutava ouvirei ouvirão
+28 falar conversa conversar dizer disse contar fala conta falou fale falei contou assunto falo conte falamos contei falam conversamos conto conversando falava falado assuntos matéria falaram contado falarei comentários conversas observação falem comentário contarei falasse contam conversei falaria contaria falará falas contaram conversou contasse contamos converse falavam falarmos contava falarem conversarmos reparos contará falemos contem citar diálogo conversaram temas observações conversado conversinha palavrinha conversam matérias tópico converso reparo contada contados citando falarão citou contarmos conversava conversarem repara citado conversem conversação
+29 lembrar lembra lembro lembre lembrei lembram lembrou lembrando lembrava lembrado recordar lembrem lembraria lembrarei lembrará recorda lembramos lembrasse câncer lembrete
+30 esquecer esqueci esqueceu esquece esquecido esquecendo esquecerei esquecemos esqueceram esquecem esquecerá esquecida esqueceria esquecidos esquecidas
+31 espera esperar espere espero esperando esperava esperem esperamos esperei esperam esperou aguardando aguarda esperarei esperaria aguardar esperemos esperavam aguardem aguardo esperarmos esperasse esperaram aguardam esperarem
+32 dar presente ganhar oferecer recompensa ganhou ganha ganhei presentes ganho brinde ofereceu ganhando ganhamos oferecendo ganham oferece ganhe ganharam doação ganhará ofereci ganharia ofereceram recompensas doações ganhado ganhava oferecemos oferecido oferecem ganharmos ganhasse dádiva ganharei ganharem embrulhado ganharão mima
+34 ajuda ajudar ajude ajudou ajudando ajudaria ajudem ajudará ajudo ajudei ajudado auxiliar ajudam ajudaram ajudarei ajudasse ajudamos ajudinha ajudava ajudarão ajudarem auxiliares ajudarmos ajudante ajudantes ajudaremos
+35 procurar descobrir encontrei pesquisa busca procurando procura investigação descobriu descobri evidência checar evidências procure procuro procuramos descobrimos procurei achado descobriram procurou procurado pesquisas procuram procurava descobre checando descobrirem investigações procurem conferir descobrirmos descobrisse confere descobrirá descobrindo checou buscas checamos achados procurados descobrem procuraram achada procuravam descobriria descobrirei checado procuraria procurarei checa descobrirão descobrissem crime contato crimes dica contatos dicas indícios indício
+36 eleição escolher escolha decidir decisão decidiu decidi escolheu votos voto decisões escolhi decide decidimos escolhido escolhe escolhas decidido decidiram eleições escolheram escolhemos decida escolhida escolheria boletim escolhidos decido escolhendo decidem escolhem urna eleitoral decidirem decidindo decidida escolham decidirá decidam selecionar selecionado decidirmos escolherá escolherem selecionados urnas
+37 combinado concordo concorda acorda concordar concordou concordamos concordei concordam concordaram concordaria concordado combinados concordando determinado determinada determinados
+38 prometo prometi promete prometa prometer prometemos prometeram prometendo prometem
+39 logo depois enquanto antes demora demorar fim final último após breve tempos contando demorou fluxo demorando demore tempinho demorei demorará brevemente demorado demoro demoraram demoraria demoram última últimos últimas anteriormente acabe finais fins passadas passados prazo
+40 correr corrida perseguir correndo acelerar acelera acelere acelerando corra corre caça fuga caçar correu apressar perseguindo corram perseguição apresse corri corridas caçando caçada correm maratona corremos corro corria persegue perseguido caças perseguiu correria corrido apressado correram perseguidos caçado perseguem perseguia caçam contrabandista perseguida contrabandistas apressem correrá correrem persegui caçados apressarmos
+41 cair queda diminuir descer caiu derrubar descendo desce derrubou desceu descida derrubado diminuindo diminui derruba desci derrubei diminua diminuiu derrube abater descemos derrubando desabou descem desceram desabar derrubaram quedas derrubada
+42 crescer planta nova semente vivo chão jovens vivos primavera cresceu plantas cresci cresce sementes crescem crescido jardineiro crescemos cresceram crescida crescia crescerem península iniciada crescerá começe
+43 rompimento
+44 construir construiu construindo construa
+46 esconder escondendo escondeu esconde tampa tapa esconda escondi tímida encobrir escondem espiar escondia espiando ocultar escondemos tapas esconderam escondo esconderia escondam encobrindo espiada tapar escondido invisível escondida escondidos escondidas deprimida invisíveis
+47 sonho adormecido adormecida sonhos vontade desejo cai desejos vontades cadente roncando
+48 abraço carinho gentil abraçar amigas raça conforto amigável espécies categoria carinha abraços raças amigáveis abraça abraçou categorias género abraçando
+49 adeus despedida despedidas
+50 pai papai papá papais
+51 mãe mamãe mães filhas mamã mãezinha
+53 filha filhinha
+54 irmão irmãos parceiro sócio homens parceiros parceira sócios sócia acasalar
+55 irmã irmãs
+56 avó vovó avós idosa
+57 avô vovô antiga
+58 tio tios
+59 tia tias
+60 primo prima primos primas
+61 família pais parentes famílias linhagem
+62 bebê filho nascer nasceu filhos bebês nasci nascido nasce bebé nasceram nascem nascemos filhinho nascida nascendo nascidos nenê criancinha
+63 garoto rapazes rapaz menino garotos meninos neto garotinho netos menininho
+64 moça garota senhorita rapariga raparigas
+65 homem cara marido senhor moço caras senhores cavalheiros cavalheiro solteiro solteira macho maridos machos solteiros gajo solteiras esposito
+66 mulher senhora menina mulheres garotas meninas senhoras dama garotinha dona secretária viúva esposas moças damas senhoritas menininha donzela viúvas donas secretárias
+67 criança crianças criancinhas neta
+68 esposa noiva véu noivas
+69 economizar esposo economizando penteado pentear afro
+70 casar casamento casado aliança noivo casada caso junto anel juntar juntas casou casados casei case casamentos junta casamos noivos casando juntou juntando casaria junte matrimônio casaram alianças casarmos casará juntei casam casarei casasse juntam juntaram casadas juntamos juntem casarem bodas juntará juntarem
+71 amigos amigo amiga companheiro companheiros companheira amizade camarada camaradas amizades
+72 vizinho vizinhos vizinha vizinhas vizinhança
+73 namorada namorado namorados namoradas
+74 pessoas gente juntos turma povo tripulação gangue população gangues povos multidão multidões
+75 equipe time times equipes equipa
+78 rei coroa líder majestade papa político líderes políticos reis supervisor rabino realeza coroas reinado medieval sultão princesinha
+79 rainha rainhas
+80 príncipe príncipes
+81 princesa princesas
+82 disfarce disfarçado disfarçar camuflagem disfarçada disfarçados mascarado disfarces
+83 visita visitas convidado convidados hóspedes convidada visitantes hóspede visitante convidadas
+84 nome nomes título identificar identificou identificado títulos etiqueta identificamos identificada identificados identificaram etiquetas identifica tag
+85 velho antigo idade idoso velha velhos antigos velhas antigas velhinho idades idosos
+86 médico médica paciente enfermeira médicos pacientes enfermeiras médicas enfermeiro enfermeiros parteira doutor psiquiatra cirurgião cirurgiões doutores pediatra ginecologista psiquiatras patologista
+88 mestre mestres instrutor mestra ensinar ensinou professora ensina ensinei ensinando ensinaram ensine ensinam ensinado ensinarei ensinava ensinamos
+89 aluno alunos estudante estudantes aluna acadêmico pupilas acadêmicos
+90 polícia policial pessoal pessoais policia polícias policias patrulhando comandante policiais comandantes clandestino
+91 detective detetive detetives inspetor inspector inspetores
+92 advogado advogados advogada
+94 exército soldado soldados exércitos guarda londres guardas london
+95 capitão barca
+96 piloto pilotos
+97 motorista condutor motoristas
+98 fazenda campo fazendeiro campos terreno fazendeiros fazendas terrenos agricultores agricultor
+99 café-da-manhã cozinhar fritar cozinheiro fritas cozinhando frito culinária frita cozinho cozinhou cozinhe cozinhei cozinhava chef cozinheira chefs cozinheiros
+100 garçom garçonete garçons garçonetes
+101 artista artistas
+102 fingir mentira mentir personagem mentiu mentiras mentiroso fase ator máscara espetáculo menti atriz fingindo drama atores mentirosa personagens performance atuação máscaras finge mentiria mentido dramática mentem fingiu comediante mentirosos representação menta aparente aparenta mentiram fingi camarote atrizes intérprete fases fingia fingem mentimos performances simular fingimos comediantes dramas
+103 canção cantar canto cantando canta cante canções cantou cantos cantava cantam cantei cantem cantada cantamos cantará cantarei cantado cantaram cantinho cantor cantora cantores vocal vocais vocalista cantoras
+104 dança dançar festa baile festas dançando dançarina dançarino tango danço bailarina dançou dançamos dançarinos festinha dançam danças dançarinas dançava bailes aptidão
+105 escrever escrita assinar escrevi autor escritor escreveu escrito escrevendo escreve escreva assine assinou poeta escrevo assinado escritores escritora assinei escrevia escritos escreveram escritas assina escrevem assino poetas escreverei escrevemos assinada autores assinaram escreveria assinando autora escrevam assinamos escrevesse assinem
+106 ciência cientista laboratório ciências laboratórios experimenta cientistas investigador psicólogo físicos investigadores pesquisadores psicóloga pesquisador astrônomos jaleco psicólogos matemáticos
+107 engenheiro engenheiros
+108 consertar ferramenta arrumar fixo ferramentas arrume arrumou reforma arrumando arrumei arrumado conserto emenda arruma conserte consertou consertado consertando arrumo conserta consertei arrumada arrumem reformas arrumamos reparação jukebox
+110 proteger defender protegendo protege protegeu protegem protegerá protegerei protegi protegemos protegeria protegia defendendo defende defendeu defenda defendi defendo defendem proteção mergulhar mergulhou mergulhando protecção mergulhe
+111 roubar roubou ladrão roubado ladrões guerreiro roubando roubei roubaram guerreiros assassina lutador roubada ninja roubados lutadores ladra roubadas roubamos roubam ninjas roube furto roubaria roubava combatentes lutadora gladiador gladiadores assassinas combatente assalto assaltos
+112 espião espiões
+114 secretário assistente servidor paramédicos assistentes servidores paramédico adjunto
+115 herói heroína heróis
+116 feiticeiro feiticeira feiticeiros
+117 idiota estúpido idiotas imbecil tolo estúpida bobo palhaço boba cretino tola estúpidos tolos retardado estúpidas palhaços bobos pateta cretinos bobas tolas retardada retardados bobinho patetas
+118 fantasma espírito fantasmas espectro assombrada assombrado espectros
+119 anjo santo inocente abençoe inocentes anjos pacífico santos abençoado abençoada pacífica aura bendito abençoados anjinho halo abençoar bendita pacíficos abençoou
+120 diabo inferno mal diabos demônio demônios demos malvado satanás malvada chifres satã lúcifer demo malvados infernos roxa malícia
+122 cabeça cabeças maluca misterioso indivíduo misteriosa indivíduos individual doidos malucas loucuras individuais misteriosas misteriosos busto silhueta
+123 rosto face rostos faces neutro neutra putz rostinho desastrado
+124 cabelo cabelos salão pêlos pêlo salões tranças
+125 olho olhos
+126 orelha orelhas ouvidos
+127 nariz narizes olfato
+128 boca beijar beijou beijando beija beije beijei bocas beijamos beijinho beijado beijam
+129 lábios lábio
+130 dentes dente mandíbula
+131 língua línguas
+132 pescoço pescoços
+133 garganta gargantas
+134 ombro ombros
+135 mecânico mecânica mecânicos
+136 mão pele couro peles
+137 tocar dedo toca tocando tocou toquei toco tocava tocado tocam tocamos tocaram tocada tocará tocasse tocaria tocarem dedinho tocarei indicador
+138 polegar polegares
+139 soco pegar pegue pegou pega pego pegamos pegando pegaram pegarei pegam punho pegarmos pegarem pegaria pegará pegado punhos pegava pegasse solidariedade pegarão pegas absolutamente socos chocar chocou
+142 estômago estomago barriga tronco ventre abdômen troncos
+144 perna chute pernas membro membros coxa coxas chutes
+145 joelho joelhos
+146 pés tornozelo tornozelos pé
+148 ossos osso
+150 mente cérebro saber entendido memórias mentes recorde cérebros aprendido recordo entendidos recordes lembrada
+151 corpo corpos
+152 barba barbas
+153 forte força esforço braço braços forças fortes tentativa músculos esforços tentativas músculo esforça
+154 quente suor quentes
+155 chorar choro lágrima lágrimas rasgar rasgou rasgando chorando chore chora chorou chorei chorava choram desgosto amargura
+156 respirar respiração respire respirando respira fôlego
+157 voz vozes
+158 feliz alegria alegre contente divertido felizes felicidade divertida felicidades contentes excitada divertidos divertidas alegres divertimento alegrias saborear
+159 triste tristeza tristes tristezas
+160 raiva bravo irritado furioso brava zangado zangada fúria bravos feroz irado furiosos cólera raivoso irritados ferozes zangados
+161 medo assustado susto nervoso pânico medos assustador nervosa gritando assustada assustou assustar assusta terror assustando nervosos assuste assustados assustei intimidar assustam assustadores temor nervosas intimidado assustadas aterrorizar assusto assustaram
+162 amor coração amar amo querido querida paixão ama amante cardíaco amantes queridos cardíaca amores afeição amos cardíacos queridinha queridas paixões queridinho amas adoro adoraria amanda adora adorei apaixonada adorar adorava adoram amando adorou adoramos adorando adorado adoraram adorariam adoravam apaixonadas adore adorada oprimidos adorável curto curta curtir adoráveis curtindo curtas curte curti emocionante amoroso carinhoso carinhosa amorosos
+163 saudade sozinho sozinha solidão ódio sozinhos quebrado sofrimento saudades quebrada sozinhas quebrados amorosa quebradas exclusivamente desilusão odeio odeia odiar odiava detesto odiaria odiei odiou odiamos detesta odiando odiado odiavam odiasse aversão detestava
+164 surpresa surpreso incrível estranho repente estranha estranhos inacreditável estranhas incríveis surpreendente extraordinário surpreende surpresas surpreender extraordinária simpatia surpreendeu repentino repentinamente espantoso subitamente surpreendido surpreenderia repentina empatia súbita surpresos extraordinárias surpreendentes surpreenda irreal assombrar extraordinários súbito espanta espanto assombra assombroso
+165 preocupado preocupar problema-sério estresse pressão preocupe preocupada preocupa preocupados preocupo preocupem obstáculos obstáculo preocupam estressado preocuparia suar preocupes estressada preocupou preocupando preocupava preocupamos preocupei preocupadas ênfase pressões enfatizar
+166 paz calmo acalmar descanso alívio acalme serena pazes tranqüilo calmos descansa acalma tranqüila sossegado acalmou acalmem sereno
+168 vergonha envergonhado tímido impressionado envergonhada impressionada vergonhoso confundido cruzes impressionados tímidos
+169 inveja ciumento invejo ciumenta
+171 chato tédio entediado chata aborrecido entediada cansativo entediante chatos aborrecida chatas tedioso maçante
+172 cansada cansadas cansei desolado exausta cansaço
+173 louco maluco loucos malucos insano insanos insana demente
+174 nada tanto-faz confuso ignorância confusos indiferença perplexo derrota frustração duvidoso derrotas
+175 interessante interessado interessada interessantes interessados conservador conservadores interessadas abafado visualizar curioso bizarro curiosos guaxinim singular bizarra curiosidade
+176 excitado excitados excitante excitantes
+177 obrigado obrigada favor esperança tomara agradecer gosto gostaria gosta gostei gostar perdão gostou gostava gostam perdoe goste pretende gostamos gostando pretendo esperanças misericórdia aprecio gostariam agradar gratidão agrada gostado pretendia agradecemos gostasse gostaram agradecido favores apreciar reconhecido reza gostem agradecida agradece gostará agradeceria gostavam obrigados aprecia pretendem gostas aprecie clemência agrado agradecendo gostarem apreciaria agradeceu agradeci reconhecida apreciamos agradecidos pretendemos apreciado apreciando apreciam agrade
+178 desculpa desculpas reverência
+179 religião religiões
+181 sorte chance aposta talvez azar provavelmente destino oportunidade dado chances circunstâncias apostas dada oportunidades dadas sortuda aleatório destinos aleatória aleatórios aleatórias
+182 coragem corajoso corajosa valente corajosos ânimo valentes
+183 sorriso sorrir sorria sorri sorriu sorrisos sorriam prazer satisfeito satisfeita prazeres coro cora satisfeitos relaxado relaxada sorridente
+184 rir riso risada risos hilário riu risadas graças graça
+185 beijo amado amada amados beijos
+186 sentimentos sentimento emoções emoção
+187 dor dores vítima vítimas dana hemorragia sangramento
+188 doido loucura chocado chocada apavorado apavorada aterrorizado aterrorizada chocados espantado chocante explodindo
+189 tranquilo relaxar férias assassino relaxe assassinado relaxa assassinada tranquila assassinou assassinar assassinados relaxem tranquilos relaxando assassinadas assassinaram
+192 gritar grite gritou grita gritei gritava gritam gritado gritavam gritem
+194 casa lar lugar morada lugares rancho botar residência suíte tetas lares lars botou domicílio habitação botei botando teta casas
+196 cozinha
+197 chuveiro lavar lavando lave lavou ducha lavei lavo lavado lavada chuveiros
+198 quarto dormitório dormitórios
+199 cama quartos quarta camas leito caminha quartas
+200 cadeira assento sente sentada trono sentados cadeiras assentos sentadas
+202 sala sofá terapeuta salas curandeiro
+203 escrivaninha
+204 lâmpadas
+205 janela janelas transparente
+206 parede muro bloco chapa tijolos blocos cimento tijolo muros argila chapas paredes muralha muralhas
+207 piso assoalho pisos
+208 teto telhado telhados
+209 baixo abaixo escadas baixa baixas baixos baixinho abaixa
+210 quintal pomada horta pomar
+212 espelho reflexo espelhos meditação especulação reflexos especulações
+214 banho banhos banheira
+215 privada pia patente privadas sanitário patentes sanitária toalete
+216 sabão sabonete
+217 toalha toalhas
+218 travesseiro almofada travesseiros almofadas
+219 cobertor coberta mantinha cobertores cobertas manta colcha
+220 tapete carpete tapetes
+221 cortinas cortina
+222 prateleira estante prateleiras
+224 caixa pacote entrega coisas pedido tirar tire leva tiro tirou tira tirando levado transporte caixas trago trazido tirado pedidos expedição tirada pacotes entregas tiradas transportes caixinha trazida trazidos transmitida
+225 sacola
+226 lixo jogar-fora desperdiçar lixeira desperdiçando resíduos desperdiçado desperdiçou desperdiça
+227 limpar vassoura limpo varrer bagunça limpa limpeza limpe limpando limpos sujas limpas limpou pisa limpei vasculhar limpem vasculhando limpamos limpado limparam limpava varrendo vasculhem limpam
+228 vela velas acesa acesas
+229 lareira
+231 tigela cereal cereais mingau
+233 garrafa garrafas frasco frascos
+234 colher colheres colhendo
+235 garfo garfos
+236 faca facas
+237 pote potes frigideira caçarola
+238 geladeira freezer freeza congelador refrigerador frigorífico
+239 forno cozido aquecedor assar cozidos cozida
+240 desjejum
+241 lanche lanches
+242 jantar almoço refeição refeições janta jantares ceia jantando jantamos jantou almoços jantei
+243 comida alimento comidas
+244 comer restaurante almoçar comendo mesa coma come prato comeu alimentar comi pratos comem alimentos comemos comido mesas alimentação alimenta comam faminta comia comeram alimentando tabela comeria alimentam alimentado nutrientes comerei comerem alimente almoçando alimentou comermos talheres comerá comes alimentados comiam almoçamos almoçou comesse
+245 bêbado beber bebida beba bebendo bebe bebeu bebo bebi bebemos bebia bebem bebam bêbada bêbados embriagado bêbadas
+246 fome faminto famintos famintas
+247 sede
+248 água gota pingar solte solta soltar largar águas larga solto largou vazamento soltem soltou largo agua soltas soltando molhadas rasgado largado rachadura pingo úmida rachaduras soltaram pingando rasgada soltei largas vazamentos
+249 leite copo copos bebido copa beberam beberei
+250 suco suma sumo sucos seiva
+251 chá lidar lidando lida guiar governar lidamos lidou lidei lide guiando guie lidam guiado guiou guiará lidado governado
+252 vinho vinha vinhos
+253 cerveja bar cervejas gelada bares pub geladas ale
+254 ovos ovo ova óvulos óvulo
+255 queijo queijos
+256 manteiga mercearia
+257 arroz grãos feno
+258 carne pico picada costeletas carnes vitela picado pica costeleta picar picadas bife filé bifes
+259 galinha frango covarde galinhas covardes frangos
+260 sopa panela ensopado panelas
+261 salada dieta saladas
+262 sanduíche sanduíches sanduiche
+263 pizza pizzas pepperoni
+265 chocolate doce doces chocolates cacau bala balas caramelo marshmallow marshmallows
+266 maçã vermelha vermelhas maçãs maduro madura maduros
+267 banana bananas potássio
+269 uvas uva
+270 limão apodrecer lima limões azedo
+271 morango morangos
+272 melancia
+273 abacaxi
+274 batatas batata batatinhas
+275 tomate tomates
+276 cebola cebolas
+277 cenoura cenouras
+278 milhas milho milha
+279 pimenta apimentado
+280 sal aspirina sais aspirinas
+281 açúcar cupcakes cupcake açucar
+283 gelo
+284 biscoitos biscoito cookie bolachas cookies bolacha
+285 fruta frutas frutos fruto
+286 repolho alface couve verduras vegetais legumes vegetariano vegetariana beterraba
+287 nozes noz
+288 rim rins feijões feijão
+289 farinha
+290 graxa banha
+291 árvores
+292 flor flora florida florescer carimbo orquídeas orquídea margarida girassol tulipa
+293 folhas maple
+294 grama gramas relva
+295 floresta madeira selva bosque florestas bosques prancha tábua tábuas
+298 ramo erva ervas ramos hera rama
+299 usina
+300 quinta sítio granja quintas vinhedo
+302 sol manhã hoje bom-dia dias jornada raios sois ensolarado
+303 cheio cheia cheios cheias plena lotado luar pleno lotada lotados
+304 estrela favorito especial estrelas particular especiais favorita favoritos preferido favoritas particulares preferida peculiar astronomia preferidos
+305 clima céu ar nuvens arremesso arremessar arremessa
+306 nuvem céus
+307 chuva chover chuvoso chovendo chove chuvas nevasca choveu temporal trovão trovões
+308 inverno nevada nevando nevar
+309 vento soprar sopro ventos porrada sopra peido respiro sopre peidar peidos
+310 tempestade tempestades tormenta
+311 relâmpago relâmpagos
+312 diferente arco-íris sonhar diferentes gay sonhando gays sonhei lésbica lésbicas sonhou sonha sonhava sonhado sonhe sonham sonhamos sonharia
+313 fogo queimar incêndio chama chamas queimando queimado queimou queima queimada queime incêndios queimados queimei queimaram queimadas queimam queimem combustão calorosa queimamos fogos
+314 fumar fumaça cigarro cigarros fumo fumando fuma tabaco fume fumava fumou fumei fumam
+315 mar oceano onda nadar fundo fundos ondas nadando mares oceanos mars nado nade
+318 milionário lancha milionários
+319 praia praias
+320 ilha ilhas
+321 deserto seca seco deserta secos desertos
+322 montanha morro monte montanhas colina colinas montes ladeira
+323 pedra pedras rocha penhasco penhascos
+324 areia areias
+325 mundo terra planeta europa mundial áfrica terras rússia global mundos planetas continente universal cosmos europeu europeus mundiais continentes europeia africa urss tradução anéis saturno ásia
+326 universo criação cosmo universos criações
+327 verão verões
+329 outono
+331 calor
+332 buraco caverna buracos cavernas
+333 gruta
+334 vulcão erupção vulcões erupções
+335 cachoeira cataratas cascata
+336 iceberg
+337 natureza fora vista rio ria rios vistas
+338 cachorro cão cachorrinho cães cachorros cachorrinhos cadela veterinário cachorra veterinária cadelas
+339 pássaro ave livre livres pássaros liberdades
+340 peixe peixes pescar pescando procurada
+341 vaca vacas
+342 porco porcos plantar plantou plantado plantada plantando plantei
+343 ovelhas cordeiro ovelha bali
+344 cabra bode cabras
+345 galo gala galos
+346 lago pato tanques patos lagoa lagos patinho
+347 leão leões rugas rugido
+348 tigre tigres
+349 urso ursos ursa
+350 lobo lobos coiote coiotes
+351 elefante elefantes
+352 macaco macacos mona mono
+353 cobra cobras serpente portador serpentes víbora
+354 sapo sapos rãs
+356 camundongo
+357 rato ratos ratinho
+358 borboleta borboletas
+359 abelha ocupada abelhas vespa vespas
+360 formigas formiga
+361 aranha aranhas
+362 verme bicho insetos bicha inseto vermes bichos bichas
+363 tubarão tubarões
+364 golfinhos golfinho
+365 águia águias
+366 pinguim pinguins antártida antártica
+367 girafa
+368 zebra listras
+369 camelo camelos
+370 veado cervo rena renas veados
+371 dragão dragões
+372 dinossauros dinossauro
+373 animal criatura criaturas sensual sensuais publicar patas publicado pata publicou publico publicada editar
+374 município
+375 vila aldeia povoado vilas aldeias
+376 cidade rua centro prédio cidades beco avenida prédios centros urbana urbano becos
+377 estrada ruas estradas rodovia rodovias
+378 ângulo ângulos geometria
+379 edifício edifícios
+380 apartamento aposentos apartamentos
+381 escola aula professor faculdade aulas colégio professores escolas campus instituto faculdades universidades alunas acadêmica
+382 universidade
+383 hospital necrotério hospitais internado internada
+384 igreja padre altar missa cristã padres igrejas cristianismo
+386 loja lojas farmácia livraria departamentos acumulando armazenar acumular
+387 restaurantes cafeteria cantina
+389 hotel hotéis pousada albergue
+390 departamento escritórios
+391 fábrica fábricas
+392 museus
+393 biblioteca
+394 teatro teatros
+395 filme cena cinema ação diretor filmes ações ato gerente atividade roteiro cenas atividades atos diretores administrador regente cinemas roteiros produção produções
+396 aeroportos
+397 estação estações
+398 árvore parque mato jardim mata estacionar estacionado jardins parques habitat estacionou estacione estacionei
+399 prisão cadeia grades cana cadeias xadrez prisões presídio
+400 castelo palácio castelos
+402 paris torre torres tóquio
+403 fonte fontes praça
+404 navio barco navios embarcação
+405 país nação países república nações
+406 mapa plano viagem viajar visitar planos exterior viaja viajou mapas visitou visitando excursão viajei viajamos viajam viajo exteriores visitei geografia plana viajado viajem visite viajava viajaram visitado viaje visitava visitamos visitam
+410 carro dirigir carros dirigindo veículo dirige conduzir auto limusine dirigiu dirigia dirigido dirigi automóvel viatura conduzindo conversível automóveis dirigem dirigimos conduziu dirigida conduzido caminhoneiro sedan viaturas conduza caminhoneiros carona
+411 ônibus autocarro van vans
+412 táxi taxi táxis
+413 caminhão caminhões camião
+414 moto motos motocicleta
+415 voo avião aeroporto aviões voos aeronaves chegados
+416 helicóptero helicópteros
+417 espaço foguete lançar lança estabelecer míssil lançado lançou foguetes espaços lançando lançada estabelecido estabeleceu lanças lançaram estabelecida lançados estabelece estabelecemos
+418 metros túnel metrô metro metropolitana
+419 ambulância ambulâncias
+420 roda volante
+421 pneus pneu
+422 motor motores
+423 posto gás gasolina combustível postos lenha posta querosene bombear
+424 ingressos ingresso
+428 turnê turistas turista
+429 voar voa voador voadores mosca moscas decomposição larvas apodrecendo larva
+430 chegar chegou cheguei chegamos chegaram chegarmos chegará chegado chegam chegarem chego chegaria chegasse chegarão chegarei chegava chegavam aterrissagem alcançar alcançou alcança alcanço alcançado alcançando alcançamos alcançaram
+432 devolver retornar devolva retornou retorna devolve retorne regressar devolveu devolvo retornando retornará devolverei devolvendo retornarei devolvi retornaram devolvam retornem retornado retornam regressou retornei esquerda esquerdo
+433 parar pare mãos chega basta parem parou parado parada parei esperado aguarde paramos parados pararam pares paro parando param paradas parasse parava pararem pararmos pararia levantada
+434 começar começo início começou começa começando comecei começamos começaram começam princípio iniciar princípios começarmos começado começará começarem iniciou começava iniciando começarei começaria inicio iniciado inicie começasse começarão inicia
+437 cavalgar cavalgando trapacear trapaceou trapaceando sacaneando jóquei sacanear
+438 andar caminhar passo ir vou foi vir venha vem caminho veio vindo passa anda andando passos ande andou caminhada passear andei ando andem andam caminhando andava andares andado andamos passeando peão caminhe passas andaram caminhadas peões caminhou caminhamos andavam caminhava caminhei pedestres andas caminham
+440 pegadas pegadinha pegada seguintes
+441 rápido velocidade rapidamente rápidos rápidas veloz ligeiro ligeira velocidades velozes
+442 lento devagar calma lentamente tartaruga lentos calmas calminha tartarugas
+443 distância distâncias
+445 trânsito tráfego circulação horizontal semáforo
+446 ligar telefone ligação celular chamada chamar chamado ligou chame chamou liga ligo chamam ligado chamando chamo ligando ligações chamamos chamei chamava chamadas telefones ligarei chamados ligada chamaram chamem celulares chamaria ligados chamarei ligaram chamavam ligam ligamos ligaria nomeado ligava nomear ligadas ligasse receptor chamará nomeou chamasse ligará chamarem ligas ligarem receptores nomeada chamarmos telefonar telefonou telefonei telefona telefono
+447 mensagem aplicativo mensagens texto textos nômade nômades
+448 computador tela site computadores laptop software sites telas notebook website calculadora
+449 espécie variedade teclado variedades
+451 câmera câmeras fotógrafo fotografar holograma fotógrafos fotógrafa
+452 foto fotografia imagem fotos imagens retrato fotografias retratos quadro quadros quadra quadras moldura
+453 rádio rádios
+454 televisão tevê programa série episódio projeto canal mídia programas projetos sequência programação episódios séries concepção projecto
+455 notícias jornal jornais folha
+456 revista revistas
+457 contrato contratos acordos papelão contrata
+458 caneta canetas
+459 lápis
+460 caderno cadernos
+461 alfabeto abc
+462 cortar corte tesoura corta cortou cortes cortado cortando cortada cortei cortaram corto montagem cortadas cortados cortamos cortem cortam tesouras cortarei cortaria cortava
+464 cole cola colado colou colada
+465 corda marinheiro torcida torcer amarrar amarrado toa marinheiros torcendo amarrada amarre amarrou amarrados amarras torci amarradas amarra torceu torcido torce nó
+466 martelo quebrar quebrou construção quebra quebrei quebrando quebre quebraram quebro construções quebram quebramos melhorias melhoria quebraria quebrarei
+470 usar usando
+471 escada degraus degrau
+472 bateria carregar carregando pilha carrega carregado carregada baterias carrego pilhas carregava carregou carregam carregados carregadas carregamos
+473 máquina sistema sistemas motors engrenagem engrenagens máquinas
+474 robô robôs
+475 óculos vidros espetáculos
+478 coleira colar colares
+479 boneca boneco bonecas bonecos
+480 brinquedos brinquedo flutua brinquedinho
+482 vestuário
+483 camisa camisas
+484 calças bolso calça bolsos jeans gavetas
+485 vestido saia estilo moda vestidos vestida saias estilos vestidas
+487 casaco cobrir sobretudo cobrindo casacos cobriu cobrimos cobri
+488 jaqueta jaquetas
+489 terno gravata traje trajes ternos acomodar gravatas
+491 sapato sapatos confortável confortáveis salto saltos salta talão calçada esportivo esportiva atlético esportivos
+492 botas bota
+493 meia meias
+494 chapéu
+496 cachecol
+497 luvas
+498 correia
+500 botão
+501 uniforme uniformes farda
+502 roupa vestir roupas camiseta vestindo camisinha camisetas vestiu vestia colarinho vestem vesti gola
+503 dinheiro rico banco orçamento reais dólares milhões costas pago costa custa ricos bilhões rica bancos custar custou digno bilhão gastos ricas custam digna banca custe custas pagas custará page custaria dignos custado custando
+504 pobre pobres prata moeda pratas cunhado cunhada moedas
+505 grana dólar
+506 custo preço preços custos
+507 comprar compra compras mercado vendo comprou comprei compre comprando carrinho comprado compramos compro compraram compram compraria comprarei mercados comprem comprava carrinhos comprada carrinha comprará comprasse
+508 vender venda vendeu vendendo vende vendas vendido vendi vendem vendemos vendia vendida vendidos venderam venderia vendidas venderei venderá
+509 pagar paga pagou pagando paguei pagam pagamos pagarei pagará pagaram pagaria pagava pagarão pagarem pagasse pagariam
+511 caro caros
+516 valor precioso diamante tesouro diamantes luxo jóias valores valioso preciosa valiosa jóia tesouros joia preciosas preciosos valiosas rubi valiosos gema
+517 contas cobrar recibo recibos fatura cobrando cobrem cobram cobro cobrou faturar balconista
+518 ver olhar vejo olhando viu assistir olhe olha veja visto olhada olhem assistindo olhou olhei perspectiva veem olham olhava assisti assista olhamos assistiu assiste olhares detectar assisto assistimos olhado olharam detectado olharmos olhasse assistem assistido assistia olharem perspectivas olharia olhavam detectando vislumbre detectou olharei detectada assistiram observando observar observe enxergar observado observa enxerga observei mirando observem mirar mire observou enxergo observava observo observamos observam
+519 apontar mostrar próximo seguir próxima seguida mostre mostra próximos seguindo mostrou segue seguiu próximas mostrando mostram segui seguido demonstrar seguimos mostro mostrei seguem mostrarei apontando seguidos mostraram aponta seguiram apontou aponte mostrado seguidas mostrem demonstra seguia demonstrou mostrará seguirá mostramos seguirei manifesto apontam apontada seguirão seguirem mostrava mostraria seguiria seguirmos mostrasse manifestar demonstre apontado seguisse demonstrando exposição exibição
+521 perdido perder guia sul leste perdeu perdendo perdemos perda perde perdida perderam perdidos perderia perco oriental perdem perderá perdidas perdas perdermos bússola magnético perderei perdesse magnética perderem guias perdia orientais perderão canalizar perdi perdedor perdedores perderemos perdedora perdição perderíamos
+522 destrancada
+523 fechar feche fecha fechou fechando fechem fechamos fecharam fechei fecham
+524 ler leitura leio leu leia leituras
+525 aprender aprendi aprendeu aprendendo aprende aprenda aprendemos aprenderam aprendem aprenderá aprendo aprendam instruído aprendizado aprendizagem
+528 entender conhecimento entendo entende entendi entendeu entenda entendendo entendem entendemos entenderam noção entenderia compreensão entendia entenderá entendam conhecimentos entendesse entenderei entenderem entenderão entendes
+529 acredito acreditar acredita acredite acreditam acreditamos acreditava crer acreditei acreditou acreditaria acreditem acreditando acreditavam acreditaram acreditasse acreditará acreditado acreditarem acreditarão acreditas acreditemos acreditariam impressão impressões crença crenças convicção convicções
+531 trabalho trabalhar emprego chefe escritório empresa trabalhando serviço trabalha exemplo trabalhou trabalhava trabalhei serviços trabalhos trabalham trabalhamos trabalhadores ocasião empregada pasta profissão empregados função empregos trabalhado trabalhe empregado chefes maleta trabalhador ocupação funções trabalharam ocasiões carteiro trabalhavam operários vocação exemplos mercenários ofício trabalharmos ocorrência trabalhem trabalhasse trabalharei mercenário trabalhará trabalharia trabalharem empregadas operário pastas
+533 fabricação fabrica
+534 utilizar utilizado utilizando utiliza utilizada utilizados empregar
+536 perguntar pergunte perguntou perguntando perguntei pergunto oração perguntado perguntam perguntaram perguntava encomenda perguntamos perguntarem perguntaria perguntem perguntarei solicitação perguntasse encomendas
+537 responder responda respondeu responde respondendo respondi respondo respondam respondem responderá responderam responderei respondia responderia
+539 falando inglês ditado esclarecido provérbio
+540 explicar explica esclarecer explicou explico explicaria explicando explicarei explicado explicará
+541 convite convites
+542 acordo reunião encontrar encontro promessa cliente negócio negócios confiar conhece conhecer encontrou conheci encontramos trata conhecemos clientes conhecia conhecido encontrado conheceu confie encontre encontraram prometeu confio conhecem tratar encontra confia honestamente trato encontrará tratado francamente conhecida reuniões encontros encontrada encontrarmos encontrarei conhecesse promessas encontram editor conhecidos tratando conheceram encontrem encontrados encontraria trate pacto aperto encontrarem encontrando tratou confiei encontrarão conhecendo conheciam prometido tratava encontradas encontrasse tratam editora confiou confiava confiam tratada aperta tratados encontremos tratei confiamos encontrava prometida conhecidas conhecermos tratamos concorde confiaria confiando confiado conhecerá confiem conheces editores trataram conhecerem honestas conheceria tratem conhecessem tratadas
+543 sentar sentado senta sentem sentou sentei sentamos sento sentando sentava sentam sentes
+544 ficar-de-pé pessoa humano humanos humana humanas
+546 pular mover mexer saltar exercício mexa mova movendo mexendo mexe move pulou pule mexeu exercícios pulando ginástica mexam moveu saltou movem pulei movido movam saltando salte mexidos mexi mexido mexem mexo movia mexia pulamos pulado movemos pulem
+547 escalar desafio escala desafios trepar escalada desafia trepando escalando escalas trepada escalou
+548 natação boiando
+550 armadilha isca atrair atrai armadilhas seduzir atraiu atraem seduziu atraindo iscas
+551 forçar empurre forçado empurrar forçou empurrou forçada forçando empurrando forçados empurra empurrado empurrem empurrei forçaram
+552 puxa puxar puxe puxou puxando puxei puxado puxem puxo
+557 mudar mudança voltar trocar outra-vez repetir girar volta volte voltou mudou volto troca voltei voltando voltarei voltará voltem voltamos mudei mudando mudanças retorno mudaram mude voltaram mudado voltaria troco voltado mudam voltarmos voltas voltam mudamos trocou voltasse voltarem mudará mudaria voltarão girando gira repetindo trocando trocado voltava trocamos giro voltemos trocados atualizar gire regresso devolvido trocaram mudasse mudem trocaria mudarem mudarmos mudarei voltinha trocas atualizado trocam mudada repetidas voltariam repetiu giram mudarão
+558 guardado guardada guardados guardadas
+559 enviar enviou enviado envie enviando enviei envia enviaram enviamos enviarei enviam enviem enviará enviaria
+560 levar trouxe trazer levou levando traz levaram levo levei levará tirei levarei tirem levaria levam trazendo levem tiras tiraram levamos levava tiramos levada trazem levados transmitir transportar tiram levasse levarão tiraria trazia levarem transmitindo tirava levarmos tirarei tirasse tirarmos tirarem trazemos levadas transmitido transportando levavam levariam transportado transmite tirará trazerem transmita transporta
+561 dentro zero recebido recebida zeros recebidos
+566 cheiro cheira hálito odor cheiros cheirar cheirando cheirava cheire cheiram focinho cheirou
+567 servir serve servem serviu servo servido servindo sirvo servirá servi servimos servia serviria serviram serva servida delicioso gostosa gostoso sabor deliciosa gostosas deliciosos sabores saboroso deliciosas gostosos saborosa
+568 dormir sono cansado descansar dormindo soneca dormiu dorme dormi descanse sobrinha durmo sobra dormia dormido descansando dormimos dormem resíduo dormiram dormirá descansem dormirei dormiria descansado sonolento dormiam dorminhoco dormisse cochilo
+569 acordar acordado acordei acordou acordada acordados acordem acordando acordamos acordava acordaram acordará acordam acordasse despertar despertou desperta
+570 morar mora moro morando morava moram more moramos morou morei moravam morasse vida vidas
+571 morto morte morrer morreu matar defunto matou mortos morta morrendo matei morre matando morreram mataram matado morrido mataria mortes morrem mortas morrerá crânio matam matamos morri matem matará morreria matarei falecido faleceu morrerão morresse matador morremos morrerem morrerei matarão matasse matarem morram matariam carrasco falecida caveira matava morrermos morria matarmos crânios morreriam matassem
+572 aniversário bolo nascimento bolos aniversários aniversario
+574 briga brigar luta lutar bater batalha bateu lutando bate batendo combate bata bati luto derrotar brigando lutou lute disputa brigas lutamos boxe lutas batalhas derrotado batido luva lutei lutam batem batia bateram bates brigamos brigada lutaram brigaram brigou derrotou lutem ultrapassar bato lutado brigam batemos derrotados batam lutarei boxeador lutava ultrapassado brigado ultrapassou combates lutará derrotada disputas lutaria ultrapassa lutarem batiam lutarmos baterem
+575 vencer venceu campeão vitória sucesso primeiro primeira melhores merece prêmio vencedor merecem merecia vence troféu prêmios mereceu merecer vencedores vencido venci vencemos mérito campeões vitórias merecemos ganhador campeã troféus vencendo venceram sucessos vencerá mereci vitorioso merecido vencem vencida prémio méritos mereciam vencermos ganhadores ouro
+579 salvar resgate apoio salvou salva vaga salve salvei resgatar salvando vagas vagando vago salvamos apoia salvaram salvado salvará salvem vagar salvas salvaria resgatado resgatou resgatados
+580 fugir fugiu fugindo fugiram fugi fugido fugimos fugiria fugia fugirem
+581 prender prendeu prenderam prendendo prende prendemos prendi prendem
+583 verificado
+584 contar-números calcular número números cálculos cálculo calculei calculado calculo
+586 pintura pinturas
+587 parabéns aplauso palmas orgulho comemorar comemoração louvado elogiar celebrar festejar celebrando celebramos festejando elogio elogios louvor orgulha viva vivas apito celebração comemorando
+588 rezar rezando rezo reze orar rezei suplico rezamos terça terço rosário terças terços
+589 questionar interrogar interrogado questionando interrogando questiona interrogou questionou questionado questione
+590 tempo horas minuto minutos cedo tarde atrasado atrasar acorde atraso atrasada atrasados atrasou atrase atrasei atrasando precoce despertador atrasadas atrasa acordes
+591 dia
+592 noite lua meia-noite noites luas
+593 madrugada amanhecer manhãs aurora
+594 tardes entardecer
+595 anoitecer véspera
+597 amanhã
+598 ontem
+599 semana semanas
+600 mês
+601 ano anos
+602 momento momentos instante instantes segundos minutinho cronômetro
+608 passado passada histórico histórica históricos
+609 futuro futura futuros futuras
+611 terminar acabou acabar chegada largada terminou acabado terminamos terminei termina terminado termine terminando terminaram encerrado encerrar terminarmos acabada terminará terminam acabados terminarem terminada terminaria terminasse terminem terminarei encerra encerrou encerramos acabei acaba acabamos acabaram acabo acabam acabará acabaria acabem acabarmos acabasse acabarem acabarei acabava acabarão
+612 solução inventar sugestão luz conselho esperto luzes esperta conselhos sugere inventou sugerindo sugerir lâmpada inventei espertos sugeriu quadrinhos recomendação propor espertinho sugestões sugerem inventado radiante sugeri inventaram soluções inventa recomendações invente espertas inventamos inventada invento luminoso sugerido
+613 pergunta questão dúvidas perguntas questões orações inquérito interrogação
+614 parte peça problema quebra-cabeça problemas partes complicado peças dificuldade dificuldades complexo complicada porção probleminha complicadas complexa componentes componente complexos complicados encaixe porções complexas treta
+615 resolver resolveu resolvi resolve resolva resolvemos resolvo resolvendo solucionar resolvermos resolveram resolverá resolveria resolvem resolvam resolverem
+616 verdade verdadeiro verdadeira verdadeiros verdadeiras verdades honesto honesta sincero sincera honestos sinceros sinceras
+618 silêncio segredo quieto calado sussurro cale cala segredos quieta calar quietos calada calem sussurrando calados segredinho sussurrar quietas sussurros quietinho murmurando sussurra sussurrou
+619 mistério mistérios
+620 história histórias narrativa
+622 porquê
+623 aposto apostar apostando apostou apostei apostaria aposte apostado
+625 cancelar impossível erro errar nunca erros engano falha errou falhas errei engana cancelado cancelou cancele cancelada erra impossíveis fiasco cancelei erramos cancelaram erraram cancelando equívoco cancela enganos xis
+626 corrigir corrigido
+627 ótimo beleza maravilhoso certo aceitar correto legal certa ótima fantástico maravilhosa aceito aceita certas legais certos aceite ótimos aceitou ótimas fantástica tremendo correta aceitei maravilhosas aceitaria maravilhosos aceitamos aceitam fabulosa admirável polegadas aceitando tremenda aceitarei aceitaram aceitado aceitará certinho fantásticos maravilhosamente ampla aceitas amplo fantásticas corretos belezinha corretas aceitasse polegada aceitem aceitarem belezas aceitava aceitarão extensa jeito jeitos espremer jeitinho tenente general coronel honra geral militar militares medalha honrado honrar generais honras medalhas honrada honrados capitães gerais tenentes
+628 terrível horrível ruim pior péssimo errado mau errada ruins piores péssima maus errados erradas recusa péssimas péssimos rejeitada incorreto horríveis terríveis abominável temido medonho
+629 excelente melhor brilhante magnífico fabuloso magnífica excelentes magníficos
+630 novo novos novas novinho novinha
+631 grande grandes enorme enormes imenso imensa vasta imensas
+632 pequeno pequena pequenos pequenas minúsculo minúsculos
+635 alto altos
+638 pesado pesada peso pesos pesadas pesados âncora
+641 macio macios
+642 fácil simples
+643 difícil árduo
+645 vazio vazios jarro contêiner
+647 sujo suja sujos sujeira
+648 molhado molhada úmido molhados
+649 secar secando secou
+650 bonita bonito lindo bela belo bonitas lindos bonitos belas belos razoavelmente
+651 feio feia feias feios
+652 jovem
+653 liberdade
+654 ocupado ocupados ocupadas
+655 pronto feito claro certeza pronta prontos feita completo preparado clara completa disposto feitos feitas preparados preparada prontas disposta integral dispostos claras realizado verificação claros prontinho termino realizada encerrada completos fixa preparadas completas check dispostas realizados
+656 trancar seguro segurança segura salvo seguros privado trancada trancado protegido prenda salvos trancou seguranças protegida seguras prendam protegidos tranca cadeado privados trancados trancadas prendido prendo trancaram protegidas tranco
+657 importante atenção cuidado urgente sério perigo perigoso risco interesse importantes perigosa séria riscos interesses cuidados perigosos sérios perigosas atento perigos sérias cuidadosa atentos prudente alarmes atenções urgentes atenta cuidada
+658 doente febre gripe doença enfermo doentes doenças
+659 saúde saudável saudáveis
+660 tonto tontos
+661 perfeito meta alvo objetivo foco exatamente cem cento total inteiro perfeita perfeitos perfeitas missão propósito mira focar alvos precisamente missões objetivos exactamente focado dardos metas focada propósitos finalidade objectivo focados certeiro objetiva focando inteira definitivamente top inteiros inteiras
+662 energia rapidez eletricidade raio choque depressa imediatamente rápida acelerado instantaneamente energias choques voltagem directamente
+663 mágica truque magia mágico truques chapéus mágicos mágicas cartola vara perito experiente peritos hipnose varinha experientes trance varas
+664 música som músicas sons
+665 arte artes
+666 esporte
+667 jogos contador controlador videogame contadores videogames
+668 jogo bola jogar futebol partida jogador jogando bolas jogou joga jogada jogadores jogado combina chutar jogamos jogam combinar combinamos jogava participantes jogaram chutou combinam jogadas participante chutando chuta jogaria partidas combinando jogados chutado jogarei combinou jogarem jogavam jogarmos jogasse jogará chutei combine
+669 basquete aras
+670 tênis
+671 academia ginásio treino preparação treina treinos
+673 registo disco discos ótica
+674 grito alto-falante berrar público pública gritos públicas públicos comunicado buzina gritaria ruído ruídos
+675 reta reto conserva conservar reter
+676 pintar cor cores desenhar desenho planejando tinta planejado desenhos planeja planejar planejou pintor planejei pintou planejamos desenhou planejava planejo pintado compositor planejam artística desenhando planejada desenhei desenha desenhado pintei planejaram pintores pintada pinte tintas desenhe
+677 escuro escuridão escura trevas escuros escuras preto preta pretos pretas atras
+678 branco branca brancos brancas pombo pombos pomba pombas
+679 vermelho vermelhos
+680 azul azuis
+681 verde verdes
+682 circular circulando redondo circulo
+683 medir regras altura altitude faraó mede governante media minúscula governantes minúsculas medindo
+684 metade dividir compartilhar divisão dividimos dividido compartilhamos divide dividida dividindo divisões compartilha divida compartilham dividiu divididos compartilhando dividem compartilhe compartilhado divido compartilho compartilhou compartilhada
+685 grupo grupos conjunto conjunta conjuntos
+686 lei juiz justiça justo tribunal culpado leis culpada justa equilíbrio culpados pesa balança tribunais justos justas
+687 sequestradores sequestrador pistoleiro raptor pistoleiros
+688 guerra espada guerras espadas samurai cruzadas samurais
+689 bomba ataque bombas ataques
+691 inimigo inimigos inimiga inimigas
+692 deus deuses santa sagrada sagradas
+693 paraíso alturas olimpo
+695 alma almas
+696 monstro monstros aliens alien invasores
+697 governo presidente museu política clube políticas clubes regime bordel arquitetura governos presidentes taverna açougue matadouro governa taberna galinheiro
+698 remédio comprimido remédios pílulas comprimidos medicamentos cápsula pílula narcóticos medicamento ópio cápsulas calmante
+699 machucar ferida doer machucado ferido machucou feridas feridos ferimento machuca cicatriz machucando cicatrizes machucaria machucada curativo machucados adesiva machucam machucaram machucará mágoas mágoa curativos ataduras machucasse danos dano ferimentos lesão lesões inchaço traumatismo
+701 laços laço
+702 emergência socorro alerta urgência alertar emergências sirene alertas sirenes alertou
+703 explodir acidente batida explodiu acidentes estrago colisão estraga explode batidas danificado exploda prejuízo danificada estragos explodido explodiram danificar explodirá explodem danificados danificou
+706 senha senhas
+707 internet
+708 email emails postou postar
+709 perto local posição locais localização posições redonda pertinho
+711 cartão cartões débito
+713 romântico romântica românticos românticas buquê
+714 memória
+717 desapontado frustrado desapontada frustrada fracasso fracassos
+718 companhia empresas companhias
+720 aberta documentar prancheta
+722 entrevista entrevistas discursos anfitrião entrevistar karaokê hospedeiro entrevistando entrevistado anfitriões
+723 discurso
+724 linguagem idioma idiomas
+726 palavra palavras termos termo verba verbo
+727 educação ensino instruções formação instrução ensinamentos estudando
+729 nota lista relatório prova papel formulário rascunho tarefa anotar resumo tentando tentar tente tentei tentou provas tenta exame documentos tento tentamos mencionou exames tentaram ensaio tentado mencionar notou notei relatórios documento notar tentarei tentava tentam descrever tarefas notado tentem reparar mencionei ensaiar comentar tentaria descreveu mencionado tentasse anote descreve relatar catálogo formulários tentará reparou listas memorando ensaiando relato tentarem reparei note tentarmos mencione anotado documentação papeis repare descreva relatou remarcar cupons comentou menciona notaram tentarão reparado tentavam comentando anotei anotou descreveria cupom descrevendo notaria notamos relatado anotando mencionaram notará descrevem ensaiamos noto comente
+730 matemática
+732 experimento teste experiência química testes tubo experiências cano conduta canais pólvora químicos tubos poção químico cachimbo canos químicas duto fertilizante estrume poções experimentos
+733 explorar buscar buscando busco buscam buscamos buscou buscava investigar investigando pesquisar pesquisei pesquisando explorando investigado investiga investigamos investigou pesquisou pesquise investigam descoberta descobertas
+734 paciência
+736 ligar-se conexão união relacionamento relacionamentos conectar conectado conexões associados link conectados associado vínculo conecta conectada associada conectando conecte associar parentesco
+738 divórcio divórcios
+739 relação relações
+740 coberto cobertos
+743 enterrado enterrar enterro enterrada enterrados enterrou enterrei enterramos enterradas enterraram enterrando enterre enterra
+747 mordida morder mordeu morde mordido mosquitos morda mosquito mordidas malária mordendo mordo mordem mordam
+749 notícia aviso sino avisar avise avisei avisando avisou avisado sinos avisarei avisa avisos avisem avisaram avisados avisamos sininho avisada
+750 olá oi tchau bem-vindo acenando
+755 encarar encarando encare encara encarou contemplar
+757 aventura aventuras
+758 balão balões
+759 pipa
+763 natal
+764 noel
+766 páscoa
+768 frio neve congelar gelado fria fresco fresca congelado esfriar frios congelada frias refrescar frescos congelados frescas esfriando congelou congeladas flocos gelados congele congela refresco esfrie
+769 acampamento acampamentos tenda barraca tendas barracas
+771 levantar levante elevador levanta levantou levantem elevado levantei levantando erguida erguer elevar levanto elevada elevadores levantado elevados levantam levantamos alça levantaram eleva
+773 cesta piquenique agricultura cesto cestas agrícola cultivo
+774 balde baldes
+777 escova dental higiene
+778 lâmina afiada afiado navalha raspar lâminas afiadas afiados depilar poste barbear barbeiro barbearia postes
+780 maquiagem batom cosméticos
+781 ferro ferra
+782 lavanderia
+783 fio linha longo longa linhas fios longas longos bordo agulha borda agulhas costura bordas costurar carretel
+786 agendar agendado
+787 data sexta segunda sábado domingo agenda ana calendário domingos datas sábados segundas velhice sextas normalmente geralmente páginas frequentemente hábitos freqüentemente
+789 bandeira bandeiras pavilhão
+790 américa eua americano americanos americana estátua americanas estátuas autonomia
+791 túneis
+792 sinal sinais
+794 adaga punhal
+795 escudo defesa escudos porteiro defesas
+798 leve pena penas leves macia macias plumas
+800 ninho ninhos
+801 cerca barreira barreiras cercas
+804 trator
+805 longe telescópio
+806 receita fórmula receitas prescrição
+807 menu cardápio
+809 contratou contratar contratado contratei contrataram contratada contratando contratamos contratados contrate
+810 desistir desista desistiu desisto desisti desiste desistindo cessar desistido finalizar desistiram desistimos desistiria desistem desistam desistirei
+811 salário salários ordenado retribuição
+812 voando impostos exausto imposto sofrido exaustos
+813 emprestado emprestar empresta emprestou emprestada emprestei empreste
+814 dívida dívidas
+815 incomoda incomodar incomodando incomode irritar irrita incomodado irritou incomodou irritando incomodo irrite incomodaria incomodam incomodada incomodava
+816 engraçado piada brincadeira engraçada piadas brincadeiras engraçadas engraçadinho engraçados cômico brincadeirinha
+818 alarme
+819 escândalo argumento debate discordo argumentos tumulto discorda debates escândalos discussão discussões argumentar controvérsia
+820 desculpe desculpar desculpem perdoar perdoa perdoado perdoou perdoo perdoem perdoaria perdoei desculpando perdoará perdoarei desculpo desculpou perdoamos
+821 permissão autorização
+822 proibido proibir proibida proibiu proibidos proibidas impedir impede impediu impedindo impedido impedirá impediria impedi impedem
+824 recusar recusou recuso rejeitado rejeitou recusei rejeitar recusado recusaram recusando recusam rejeita recuse rejeitando
+826 tamanho medida medidas dimensão dimensões tamanhos tamanha magnitude
+827 comparado comparar compara comparando comparada compare
+830 famoso famosa famosos famosas ilustre
+831 votar vote votou votem votaram votei vota votando votado votamos votam
+834 imaginar imagino imagine imaginei imagina imaginando imaginava imaginou supor imaginado imaginem imaginaria imaginamos imaginam imaginação
+835 concentrar concentração concentrado concentre concentrada concentra concentrando perseverança
+837 aumentar subir crescimento economia cima acima alta altas dianteira dados suba subindo aumento subiu aumenta aumentando aumentou subam aumente crescente economias subi gráfico subiram subo subida subimos aumentaram gráficos aumentam aumentado gráfica subia subido subirá melhorar progresso melhorando melhorou melhora melhore progressos melhorado melhoras melhoraram aperfeiçoar
+838 criador criativo criativa criadores criativos criativas criar criou criado criada criando cria criei criados criaram criamos crie criam criadas crio crias criaria
+839 destruir destruiu destruindo detonar destrua destruirá destruam destruiria detonou destruirei detonando detona detonado arruinar arruinou arruinado arruinando arruinada arruinei arruinaram arruinados
+840 sobreviver resistir sobreviveu sobreviveram sobrevivido sobrevive sobreviverá sobrevivi resistiu resista sobrevivem resiste sobrevivemos sobreviva sobreviveria resistindo sobrevivendo resisti
+842 padaria
+844 ioga
+845 estádio arena
+846 zoológico
+847 circo lona
+849 escorregou deslizar deslize patinar escorregar escorregando deslizando desliza
+850 aquário
+851 cemitério
+852 templo hindu hindus
+853 egito
+854 abrigo cabana abrigos cabanas
+856 trilhos
+857 fronteiras
+858 direção norte curso direções direcção cursos
+879 pose posar
+881 mochila mochilas
+883 bolsa carteira bolsas carteiras capturar capturado captura capturados capturou capturamos capturaram capturada bolsinha
+887 pulseira bracelete pulseiras braceletes
+890 maiô
+891 primeiros capacete salvamento socorros capacetes guerreira guerrilha guerrilheiros casca casco elmo cascas cascos
+892 mergulho mergulhadores mergulhador mergulha
+894 tambor tambores
+896 violino
+897 trompete corneta trombeta
+899 microfone microfones
+901 imprimir impressora
+902 satélite satélites
+903 microscópio
+904 atração ímã
+905 lanterna lanternas tocha tochas
+907 machado
+910 gaiola jaula gaiolas
+913 pesca pescador pescadores pescaria recreação
+914 grávida grávidas
+915 par gêmeos gêmeas gêmea gêmeo
+918 fraldas fralda alfinete
+919 infância
+920 adolescente adolescentes
+921 estudar estudo formatura diploma especialista estudos examinar estudou estudei especialistas estuda estudado estudamos examinando estudava examinou examinei estude examine examinado estudam estudiosos estudioso estudaram
+922 aposentadoria
+923 funeral funerais
+925 dentista
+927 hambúrguer hambúrgueres hamburgo
+929 italiano italianos italiana espaguete massas
+930 sushi
+931 pipoca pipocas
+933 alho
+934 coca coco cocos
+935 abacate
+936 pepino
+938 pêssego pêssegos
+939 pera
+941 pula pulo canguru
+942 panda
+944 pop polvo pops
+945 caranguejo caranguejos siri
+947 juro jurados jurar jurou jurei jurado cisne jure juramos cisnes jurada
+948 papagaio repete
+949 porco-espinho

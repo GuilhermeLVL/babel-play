@@ -540,6 +540,96 @@
     --anel: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
     --hud-combo-tinta: var(--accent-contrast);
   }
+  /* SINAL (openspec `visual-sinal`): papel cru, tinta preta e UMA cor. O destaque é só do que é da pessoa ou se toca;
+     por isso as superfícies são quase a cor do fundo, sem sombra colorida nem degradê. */
+  [data-theme="sinal"] {
+    color-scheme: light;
+    --canvas: #F1EFE9;
+    --surface: #FAF9F5;
+    --surface-hover: #E9E6DD;
+    --surface-sunken: #E5E2D9;
+    --ink: #161512;
+    --ink-muted: #56534B;
+    --ink-faint: #69655C;
+    --ink-contrast: #F1EFE9;
+    --border-subtle: #D6D2C6;
+    --border-strong: #ABA697;
+    --accent: #BF3A0D;
+    --accent-soft: #F6DDD2;
+    --accent-ink: #A8330B;
+    --accent-contrast: #FFFFFF;
+    --good: #2F6B3C;
+    --good-soft: #DCE9DB;
+    --good-ink: #28592F;
+    --good-contrast: #FFFFFF;
+    --warn: #8A5A10;
+    --warn-soft: #F2E6CB;
+    --warn-ink: #75490A;
+    --warn-contrast: #FFFFFF;
+    --rare: #4A4E96;
+    --rare-soft: #E1E1F0;
+    --rare-ink: #41458A;
+    --error: #B3261E;
+    --error-soft: #F8DEDB;
+    --error-ink: #9C1F18;
+    --error-contrast: #FFFFFF;
+    --epic: #7A3489;
+    --epic-soft: #EDDFF0;
+    --epic-ink: #6D2C7B;
+    --font-display-val: "Geist", "Inter", "Inter Fallback", sans-serif;
+    --font-body-val: "Geist", "Inter", "Inter Fallback", sans-serif;
+    --font-mono-val: "Geist Mono", "IBM Plex Mono", monospace;
+    --anel: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
+    --radius-card: 14px;
+    --radius-btn: 12px;
+    --r-card: 14px;
+    --r-btn: 12px;
+    --textura: none;
+    --fundo-animado: none;
+    --hud-trilho: color-mix(in srgb, var(--ink) 12%, var(--surface));
+    --hud-barra: var(--accent);
+    --hud-combo: color-mix(in srgb, var(--ink) 8%, var(--surface));
+    --hud-combo-quente: var(--accent);
+    --hud-combo-tinta: #FFFFFF;
+    --hud-raio: 10px;
+  }
+  [data-theme="sinal"].dark, .dark [data-theme="sinal"], [data-theme="sinal"] [class*="dark"] {
+    color-scheme: dark;
+    --canvas: #0C0C0B;
+    --surface: #181715;
+    --surface-hover: #23221F;
+    --surface-sunken: #070706;
+    --ink: #EFECE4;
+    --ink-muted: #A8A498;
+    --ink-faint: #928E82;
+    --ink-contrast: #0C0C0B;
+    --border-subtle: #2F2D29;
+    --border-strong: #4D4A43;
+    --accent: #FF6633;
+    --accent-soft: #3A1C10;
+    --accent-ink: #FF8558;
+    --accent-contrast: #1C0800;
+    --good: #82C98D;
+    --good-soft: #18301D;
+    --good-ink: #82C98D;
+    --good-contrast: #0A1F0E;
+    --warn: #E8B75A;
+    --warn-soft: #35290F;
+    --warn-ink: #E8B75A;
+    --warn-contrast: #241A04;
+    --rare: #A9ADF2;
+    --rare-soft: #23254A;
+    --rare-ink: #A9ADF2;
+    --error: #FF8A80;
+    --error-soft: #40201D;
+    --error-ink: #FF8A80;
+    --error-contrast: #2B0B08;
+    --epic: #DDA2EC;
+    --epic-soft: #36223D;
+    --epic-ink: #DDA2EC;
+    --hud-combo-tinta: #1C0800;
+  }
+
   /* ÁGUA (polimento): a tela vista de dentro d'água. A paleta é a de `agua.css:10-43` do protótipo
      (`fidelidade/casca-e-telas.md`, 6.1) e vale em qualquer tela e modo. Dois tons do claro saem um
      passo mais escuros que os do protótipo, porque lá reprovavam o mínimo de leitura (4,5:1):

@@ -18,7 +18,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 
 import type { ResumoDosCartoes } from '../../core/learning/resumoDosCartoes';
 import { baralhosDoAnkiDesativados, contagensDasAbasDePraticar } from '../../core/palavras/contagensDasAbas';
-import { FLAG_ESTUDO_PALAVRAS_V2, FLAG_ESTUDO_REVISAO_V2 } from '../../core/planos';
+import { FLAG_ESTUDO_PALAVRAS_V2, FLAG_ESTUDO_REVISAO_V2, FLAG_VISUAL_SINAL } from '../../core/planos';
 import { planejarSaidaDaPilha } from '../../core/selecao';
 import { type AppMetrics, fetchDeck, lerResumoDosCartoes, updateCard } from '../../data/api';
 import { ativarNotasDoBaralho, type BaralhoAnkiResumo, listarBaralhosAnki } from '../../data/apiAnki';
@@ -59,6 +59,8 @@ import { AjustesDaMemoria, FolhaDoResto, MenuDaFonte, MenuDeCartoes } from './ca
 import Hoje, { type PedidoDeEstudo } from './cartoes/Hoje';
 import Memoria from './cartoes/Memoria';
 import TrazerELevar, { ARQUIVOS_DO_ANKI, ColarUmaLista, FluxoDoAnki } from './cartoes/TrazerELevar';
+import HojeSinal from './sinal/HojeSinal';
+import { Seg, TelaSinal } from './sinal/pecas';
 
 /* O que só desce quando a pessoa pede: a rodada de revisão, a lista de palavras, a tela de gerenciar
    baralhos do Anki e o diálogo de exportar. Abrir "Hoje" não baixa nenhum. */
@@ -210,6 +212,7 @@ export default function Cartoes({
   const [menuDaFonte, setMenuDaFonte] = useState<FonteDeConteudo | null>(null);
   const [doAnki, setDoAnki] = useState<BaralhoAnkiResumo[] | null>(null);
   const estudoV2 = useFlag(FLAG_ESTUDO_PALAVRAS_V2);
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   /* Baralhos do Anki desativados (flag `estudo_palavras_v2`): o catálogo só lista baralho com cartão na revisão, então o
      desativado some de lá; o "…" lembra que ele continua guardado e leva ao gerenciar. Só lê com o menu aberto. */
   const [desativadosDoAnki, setDesativadosDoAnki] = useState(0);
@@ -345,13 +348,14 @@ export default function Cartoes({
     const atual = conteudoAtual();
     return { idioma: atual.idioma, fonte: fonte ?? atual.fonte };
   };
-  const estudar = ({ fonte, limite, soNovas, livre, soDificeis }: PedidoDeEstudo = {}) => {
+  const estudar = ({ fonte, limite, soNovas, livre, soDificeis, tipo }: PedidoDeEstudo = {}) => {
     const c = conteudoDe(fonte);
     onChangeView('study', {
       ...(limite ? { limite } : {}),
       ...(soNovas ? { soNovas } : {}),
       ...(livre ? { livre } : {}),
       ...(soDificeis ? { soDificeis } : {}),
+      ...(tipo ? { tipo } : {}),
       conteudo: c,
       /* A sessão vai também no endereço (`/cartoes/estudar/<sessão>`): recarregar mantém o recorte. */
       ...(c.fonte.tipo === 'sessao' ? { id: c.fonte.id } : {}),
@@ -430,7 +434,7 @@ export default function Cartoes({
         }
       >
         <Study
-          key={`${chaveDoEstudo}:${estudo.limite ?? ''}:${estudo.soNovas ? 'novas' : ''}${estudo.livre ? 'livre' : ''}${estudo.soDificeis ? 'dif' : ''}:${estudo.praticar ? `p:${estudo.praticar.rotulo}:${estudo.praticar.ids?.length ?? ''}` : ''}`}
+          key={`${chaveDoEstudo}:${estudo.limite ?? ''}:${estudo.soNovas ? 'novas' : ''}${estudo.livre ? 'livre' : ''}${estudo.soDificeis ? 'dif' : ''}${estudo.tipo ?? ''}:${estudo.praticar ? `p:${estudo.praticar.rotulo}:${estudo.praticar.ids?.length ?? ''}` : ''}`}
           gravacoes={recordings}
           praticar={estudo.praticar}
           recording={sessao}
@@ -444,6 +448,7 @@ export default function Cartoes({
             soNovas: estudo.soNovas,
             livre: estudo.livre,
             soDificeis: estudo.soDificeis,
+            tipo: estudo.tipo,
           }}
         />
       </Suspense>
@@ -477,6 +482,7 @@ export default function Cartoes({
   const carregando = !semConta && leitura.fase === 'carregando';
   const comErro = !semConta && leitura.fase === 'erro';
   const dentro = aba === 'memoria';
+  /* No desenho do Sinal (flag `visual_sinal`) a palavra do dia abre a tela, em partículas. */
 
   const espera = (
     <>
@@ -541,6 +547,7 @@ export default function Cartoes({
           pedidoDeAdicionar={pedidoDeAdicionar}
           conteudo={conteudo}
           rotuloDoConteudo={rotuloDoConteudo}
+          aoMaisDeCartoes={() => setFolha('menu')}
         />
       </Suspense>
     );
@@ -619,6 +626,63 @@ export default function Cartoes({
       aoCapturar={() => onChangeView('capture')}
     />
   );
+  /* NO DESENHO DO SINAL (flag `visual_sinal`) a tela é outra: a barra com Hoje e Palavras, e mais nada. O que o cabeçalho de
+     antes mostrava mora em "Próximos dias e gravações" (Hoje) e em "Mais opções" (Palavras); a memória, em Progresso. */
+  const telaDoSinal = sinal && !dentro && (
+    <>
+      {aba === 'palavras' && !semConta ? (
+        painel
+      ) : (
+        <TelaSinal
+          nome="cartoes"
+          data-testid="cartoes-do-sinal"
+          barra={
+            <Seg
+              rotulo={t('Cartões')}
+              valor={aba === 'palavras' ? 'palavras' : 'hoje'}
+              opcoes={[
+                { id: 'hoje', rotulo: t('Hoje') },
+                { id: 'palavras', rotulo: t('Palavras') },
+              ]}
+              aoTrocar={aoTrocarAba}
+            />
+          }
+        >
+          {aba === 'palavras' || comErro ? (
+            painel
+          ) : carregando ? (
+            <div className="st-cena-cheia" role="status" aria-label={t('Carregando…')} />
+          ) : (
+            <HojeSinal
+              resumo={resumo}
+              dia={dia}
+              total={daFonte.total}
+              opcoes={opcoes}
+              sequencia={metrics?.streakDays ?? null}
+              origem={seletor}
+              dificeis={contagens?.dificeis.palavras ?? 0}
+              aoEstudar={estudar}
+              aoPraticar={() =>
+                praticar(
+                  conteudo.fonte.tipo === 'tudo' ? t('Todas as suas palavras') : t('As palavras deste conteúdo'),
+                  'hoje',
+                )
+              }
+              aoTipo={(tipo) => estudar({ tipo })}
+              aoJogar={() => onChangeView('play')}
+              aoCapturar={() => onChangeView('capture')}
+              aoTrazerDoAnki={escolherArquivoDoAnki}
+              aoTrilha={jogarComATrilha}
+              aoAjustes={() => setFolha('ajustes')}
+              aoResto={() => setFolha('resto')}
+              aoMais={() => setFolha('menu')}
+              aoMemoria={() => onChangeView('estatisticas')}
+            />
+          )}
+        </TelaSinal>
+      )}
+    </>
+  );
   const abas = !dentro && (
     <div className="q-abas ct-abas" role="tablist" aria-label={t('Seções de Cartões')}>
       {ABAS.map(([id, Icone]) => (
@@ -669,13 +733,13 @@ export default function Cartoes({
 
   return (
     <div
-      className={`q-palco qv ct ${dentro ? 'ct-dentro' : ''}`.trim()}
+      className={telaDoSinal ? 'st-moldura' : `q-palco qv ct ${dentro ? 'ct-dentro' : ''}`.trim()}
       data-testid="cartoes"
       data-ct-aba-atual={aba}
       data-ct-hoje={dia.estado}
       data-ct-resumo="faixa"
     >
-      {dentro ? (
+      {telaDoSinal ? null : dentro ? (
         <header className="q-cab ct-cab ct-cab-dentro">
           <button
             type="button"
@@ -724,15 +788,17 @@ export default function Cartoes({
         </CabecalhoComFicha>
       )}
 
-      <div
-        className="qv-painel ct-painel"
-        role="tabpanel"
-        id="ct-painel"
-        aria-labelledby={dentro ? undefined : `ct-aba-${aba}`}
-        aria-label={dentro ? t('Memória') : undefined}
-      >
-        {painel}
-      </div>
+      {telaDoSinal || (
+        <div
+          className="qv-painel ct-painel"
+          role="tabpanel"
+          id="ct-painel"
+          aria-labelledby={dentro ? undefined : `ct-aba-${aba}`}
+          aria-label={dentro ? t('Memória') : undefined}
+        >
+          {painel}
+        </div>
+      )}
 
       {/* O campo de arquivo do Anki é da tela: "Trazer do Anki" (Hoje) e a folha "Trazer e levar" o abrem. */}
       {!semConta && (

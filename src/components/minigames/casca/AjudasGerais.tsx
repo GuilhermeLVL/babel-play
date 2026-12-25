@@ -56,7 +56,7 @@ export default function AjudasGerais({
   const botao = useRef<HTMLSpanElement>(null);
   const [palco, setPalco] = useState<Element | null>(null);
 
-  useEffect(() => setPalco(botao.current?.closest('.palco-jogo') ?? null), []);
+  useEffect(() => setPalco(botao.current?.closest('.palco-jogo') ?? document.querySelector('#palco.palco-jogo')), []);
   /* Uma ajuda que chega a zero vira, no fim da rodada, a oferta "+1 ajuda" (`lib/jogos/ajudaEsgotada.ts`). */
   useEffect(() => rodadaComAjudas(), []);
   useEffect(() => {

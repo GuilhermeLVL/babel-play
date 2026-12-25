@@ -41,7 +41,8 @@ export const CONJUNTOS: readonly Conjunto[] = [
   {
     nome: 'meus-livros',
     /* `leitor:recentes` é a lista "continuar lendo" (ids e títulos do que a pessoa abriu). */
-    chaves: ['frasy.livros.meus.v1', 'leitor:recentes'],
+    /* `frasy.historias.progresso`: o episódio e o trecho em que a pessoa parou em cada livro em história. */
+    chaves: ['frasy.livros.meus.v1', 'leitor:recentes', 'frasy.historias.progresso'],
     /* posição, elenco e posição da narração POR LIVRO (`meu-…`, `cat:…` e `sessao:…`) e a marca de migração das
        anotações por sessão; as opções, o perfil e o "Meu estilo" de narração são do aparelho (preferência, sem conteúdo). */
     prefixos: [

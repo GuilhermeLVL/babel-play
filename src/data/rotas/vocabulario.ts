@@ -273,6 +273,8 @@ export interface CartaoPulado {
 export interface BulkAddResult {
   cards: VocabCard[]
   skipped: CartaoPulado[]
+  /** Palavras que já existiam: o servidor contou a ocorrência em vez de criar outro cartão. */
+  repetidas: string[]
 }
 
 export async function bulkAddCards(cards: NewCardPayload[]): Promise<BulkAddResult> {
@@ -300,13 +302,13 @@ export async function bulkAddCards(cards: NewCardPayload[]): Promise<BulkAddResu
       ...(codigo ? { codigo } : {}),
     })
   }
-  const body = (await res.json()) as { cards: VocabRow[]; skipped?: CartaoPulado[] }
+  const body = (await res.json()) as { cards: VocabRow[]; skipped?: CartaoPulado[]; repetidas?: string[] }
   const criados = (body.cards ?? []).map(rowToVocabCard)
   /* Som de "guardei" no ponto onde a palavra ENTRA no deck, e so quando entrou de verdade —
      as quatro telas que adicionam vocabulario (Analise, Captura, Vocabulario, menu de pratica)
      passam todas por aqui. Um `add` num botao que falhou seria mentira. */
   if (criados.length) play('add')
-  return { cards: criados, skipped: body.skipped ?? [] }
+  return { cards: criados, skipped: body.skipped ?? [], repetidas: body.repetidas ?? [] }
 }
 
 /**

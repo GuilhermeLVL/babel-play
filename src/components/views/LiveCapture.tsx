@@ -71,6 +71,7 @@ import {
   type SttQuality,
   tamanhoDoDownloadMb,
 } from '../../gateway/sttRouter';
+import type { PalavraDaCaptura } from '../../hooks/usePalavrasDaCaptura';
 import {
   type AudioDevice,
   filterLoopbackDevices,
@@ -219,6 +220,7 @@ import { sentir } from '../../lib/polimento/sentidos';
 import { politicaDaLegendaAtual } from '../../lib/politicaDaLegenda';
 import { coreOnly } from '../../lib/profile';
 import { perfilProtegido } from '../../lib/protecaoDoMenor';
+import { informarNivelDoSom } from '../../lib/sinal/cenas';
 import { play } from '../../lib/soundFx';
 // Identificação automática de voz (diarização leve): embedding WeSpeaker por enunciado
 // (worker WASM, 6,7MB) + agrupamento online → "Pessoa 1/2/3" com cor própria.
@@ -236,6 +238,7 @@ import AvisoDeNuvemSemConsentimento from '../AvisoDeNuvemSemConsentimento';
 import ChatTranscript from '../ChatTranscript';
 import AvisoDaExtensao from './captura/AvisoDaExtensao';
 import { useAvatarDaLegenda } from './captura/legendas/AvatarDaLegenda';
+import AoVivoSinal, { EncerrarSinal, FimDaCapturaSinal } from './sinal/AoVivoSinal';
 
 /** O benchmark do aparelho agendado pela última saída da captura (cancelado por uma captura nova). */
 let benchmarkPendente: AbortController | null = null;
@@ -246,6 +249,7 @@ import {
   FLAG_CARTAO_COM_AUDIO,
   FLAG_CARTAO_COM_CENA,
   FLAG_LEGENDA_FLUTUANTE_V2,
+  FLAG_VISUAL_SINAL,
 } from '../../core/planos';
 import { usePaginaVisivel } from '../../hooks/usePaginaVisivel';
 import {
@@ -520,7 +524,20 @@ export default function LiveCapture({
   const meterRef = useRef<{ stop: () => void } | null>(null); // medidor de mic p/ o motor navegador
   const pushLevel = (v: number) => {
     if (v > currentLevelRef.current) currentLevelRef.current = v;
+    if (v > nivelDaOndaRef.current) nivelDaOndaRef.current = v;
   };
+  /* A onda do Sinal lê o MESMO som por uma ref só dela: a janela flutuante zera a de cima quando amostra. */
+  const nivelDaOndaRef = useRef(0);
+  const lerNivelDaOnda = React.useCallback(() => {
+    const v = nivelDaOndaRef.current;
+    nivelDaOndaRef.current = v < 0.01 ? 0 : v * 0.86;
+    return v;
+  }, []);
+  /* O Conversar mostra o mesmo som em duas ondas, e pega o volume por aqui. */
+  useEffect(() => {
+    informarNivelDoSom(lerNivelDaOnda);
+    return () => informarNivelDoSom(null);
+  }, [lerNivelDaOnda]);
   // Nome do perfil que de fato roda no gateway (Configurações → Perfil de IA).
   const activeProfileName = getActiveProfile().name;
   const [showConfigPanel, setShowConfigPanel] = useState(false);
@@ -3322,6 +3339,7 @@ export default function LiveCapture({
   /* A LEGENDA FLUTUANTE (PiP inteligente): um botão, Alt+L, e a melhor janela deste navegador. Com a v2 ("Modo estudo",
      flag `legenda_flutuante_v2`), também no celular, no tablet estreito e no Quest, dentro do app. */
   const legendaV2 = useFlag(FLAG_LEGENDA_FLUTUANTE_V2);
+  const comOndaDoSinal = useFlag(FLAG_VISUAL_SINAL);
   const flutuante = useJanelaFlutuante({
     ativo: !noQuest || legendaV2,
     v2: legendaV2,
@@ -3545,9 +3563,52 @@ export default function LiveCapture({
     aoModeloMenor: /tiny/i.test(pecasDoInicio.stt) ? undefined : () => void usarModeloMenor(),
     aoSoTranscricao: adiarTradutor,
   };
-  const telaDoPrototipo = resumoNoQuest ?? (
+  /* NO DESENHO DO SINAL (flag `visual_sinal`) a tela é a do protótipo "Frasy Sinal" (`AoVivoSinal`): as mesmas propriedades, e
+     mais o que ela mostra a mais (a palavra da vez, as que acabaram de sair e as ideias de resposta). */
+  const TelaDaCaptura = (comOndaDoSinal && !noQuest ? AoVivoSinal : CapturaDoPrototipo) as typeof CapturaDoPrototipo;
+  const daPalavraDaCaptura = {
+    falas: speechSegments,
+    idioma: captureScenario === 'mic' ? sourceLang : idiomaObservado || targetLang,
+    nativo: langConfigRef.current.mine,
+    guardada: (palavra: string, lang: string) =>
+      estaNoCaderno(caderno, palavra, lang) ||
+      addedWords.some((w) => chaveAtiva(w, lang) === chaveAtiva(palavra, lang)),
+    aoGuardar: (p: PalavraDaCaptura) =>
+      void salvarNaLegenda({ palavra: p.palavra, frase: p.frase, lang: p.lang, traducao: p.traducao }),
+  };
+  const ultimaDaOutraPessoa = [...speechSegments].reverse().find((f) => !f.isPartial && podeResponderA(f.id));
+  const doSinal = {
+    ...daPalavraDaCaptura,
+    aoOuvirPalavra: (p: PalavraDaCaptura) => ouvirNaLegenda(p.palavra, p.lang, false),
+    comSomDoComputador: systemEnabled,
+    aoConversar: () => onChangeView?.('interprete'),
+    retomando: resumeId
+      ? {
+          titulo: customSessionTitle || (recordings ?? []).find((r) => r.id === resumeId)?.title || t('sessão'),
+          aoSair: handleExitResume,
+        }
+      : undefined,
+    aoIdeias: ultimaDaOutraPessoa ? () => doAssistente.pedirComoRespondo(ultimaDaOutraPessoa.id) : undefined,
+  };
+  const fimNoSinal = comOndaDoSinal && !noQuest && !isRecording && sessaoSalva && speechSegments.length > 0 && (
+    <FimDaCapturaSinal
+      {...daPalavraDaCaptura}
+      tempo={formatTime(timer)}
+      quantasFalas={speechSegments.length}
+      aoRevisar={() => onChangeView?.('study', { id: sessaoSalva.id })}
+      aoJogar={() => onChangeView?.('play', { id: sessaoSalva.id })}
+      aoAbrir={() => onChangeView?.('analysis', { id: sessaoSalva.id })}
+      aoNova={() => {
+        setSessaoSalva(null);
+        setSpeechSegments([]);
+        setTimer(0);
+      }}
+    />
+  );
+  const telaDoPrototipo = (resumoNoQuest ?? fimNoSinal) || (
     <>
-      <CapturaDoPrototipo
+      <TelaDaCaptura
+        {...(comOndaDoSinal && !noQuest ? doSinal : {})}
         gravando={isRecording}
         temFalas={speechSegments.length > 0}
         abrindo={abrindoCaptura}
@@ -3812,7 +3873,7 @@ export default function LiveCapture({
       `}</style>
 
       {/* --- AVISO DE MODO RETOMAR --- */}
-      {resumeId && (
+      {resumeId && !comOndaDoSinal && (
         <div className="px-6 py-2.5 bg-accent-soft border-b border-accent/20 flex items-center justify-between gap-3 shrink-0 z-20 animate-in slide-in-from-top duration-200">
           <span className="text-[12px] font-bold text-accent-ink flex items-center gap-2">
             <RefreshCw className="w-3.5 h-3.5" />
@@ -4334,6 +4395,7 @@ export default function LiveCapture({
                 : {})}
               aoEscolherIdiomas={() => setIdiomasAbertos(true)}
               aoVoltar={() => onChangeView?.('hub')}
+              aoLegendar={() => onChangeView?.('capture')}
               {...(praticaDoInterprete ? { pratica: praticaDoInterprete } : {})}
               layout={noQuest ? 'quest' : noCelular ? 'celular' : 'computador'}
               aoEscolherOutroAvatar={onChangeView ? () => abrirMeuAvatar(onChangeView) : undefined}
@@ -4813,7 +4875,21 @@ export default function LiveCapture({
           aoDescartar={descartarCaptura}
         />
       )}
-      {showSaveModal && !noQuest && (
+      {showSaveModal && !noQuest && comOndaDoSinal && (
+        <EncerrarSinal
+          conversa={entrada === 'interprete'}
+          nFalas={speechSegments.length}
+          tempo={formatTime(timer)}
+          retomada={!!resumeId}
+          titulo={customSessionTitle}
+          aoTrocarTitulo={setCustomSessionTitle}
+          aoContinuar={continuarGravando}
+          /* A captura guardada mostra o que apareceu nela antes de abrir a gravação. */
+          aoSalvar={() => void handleFinalizeSave(false)}
+          aoDescartar={descartarCaptura}
+        />
+      )}
+      {showSaveModal && !noQuest && !comOndaDoSinal && (
         <EncerrarSessao
           nFalas={speechSegments.length}
           resumo={`${speechSegments.length} ${speechSegments.length === 1 ? 'fala' : 'falas'} · ${formatTime(timer)}`}

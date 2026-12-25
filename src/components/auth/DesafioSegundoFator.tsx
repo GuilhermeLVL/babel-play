@@ -37,6 +37,7 @@ export default function DesafioSegundoFator({ onConcluido }: { onConcluido: () =
         title: <T txt="Mais um<br>passo." />,
         subtitle: t('Sua conta tem verificação em duas etapas. Confirme que é você.'),
       }}
+      cena={{ tipo: 'medida', fracao: 0.5, texto: '1/2' }}
       testId="segundo-fator-do-quest"
     >
       <header className="qen-cab">

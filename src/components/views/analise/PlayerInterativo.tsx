@@ -19,14 +19,16 @@ import {
   useRef,
 } from 'react';
 
-import { FLAG_ESCUTA_PLAYER_COMPACTO } from '../../../core/planos';
+import { FLAG_ESCUTA_PLAYER_COMPACTO, FLAG_VISUAL_SINAL } from '../../../core/planos';
 import type { FalaDaAnalise } from '../../../lib/analise/tiposDaAnalise';
 import { noHeadset } from '../../../lib/dispositivo/telaNovaDoQuest';
 import { useFlag } from '../../../lib/flags';
 import { t } from '../../../lib/i18n';
 import { mediaErrorMessage } from '../../../lib/mediaErrors';
 import { Recording } from '../../../types';
+import FaixaDoSom from '../../sinal/FaixaDoSom';
 import { toast } from '../../Toast';
+import { Painel } from '../sinal/pecas';
 
 export interface PropsDoPlayerInterativo {
   recording: Recording;
@@ -63,7 +65,15 @@ export interface PropsDoPlayerInterativo {
   escuta?: ReactNode;
   /** Escuta guiada ligada: o áudio pausa no fim da frase ativa, em vez de seguir para a próxima. */
   pararNoFim?: boolean;
+  /** Só o desenho do Sinal: a velocidade fica à vista, no pé. */
+  velocidade?: number;
+  aoTrocarVelocidade?: (v: number) => void;
+  /** O segundo em que o som está. */
+  segundo?: number;
 }
+
+const VELOCIDADES = [1, 0.75, 0.5, 1.25, 1.5];
+const relogio = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /**
  * A ALTURA DO PLAYER vira `--px-player-h` na raiz: ele é fixo sobre a barra de baixo no celular e varia (a linha da escuta
@@ -97,6 +107,7 @@ export default function PlayerInterativo(props: PropsDoPlayerInterativo) {
   const refDoPlayer = useAlturaDoPlayer();
   /* PLAYER COMPACTO (flag `escuta_player_compacto`, openspec `leitura-assistida`): uma barra só; desligada, o player de hoje. */
   const compacto = useFlag(FLAG_ESCUTA_PLAYER_COMPACTO);
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   const {
     recording,
     parsedSentences,
@@ -116,6 +127,10 @@ export default function PlayerInterativo(props: PropsDoPlayerInterativo) {
     escuta,
     frase,
     pararNoFim = false,
+    velocidade = 1,
+    aoTrocarVelocidade,
+    segundo = 0,
+    audioDuration,
   } = props;
 
   if (recording.type === 'document') return null;
@@ -201,6 +216,68 @@ export default function PlayerInterativo(props: PropsDoPlayerInterativo) {
   };
   /* `telas3.js:48`: a barra anda uma fala por vez; parada no começo, fica vazia. */
   const largura = total > 0 && (isPlaying || activeSentenceIndex > 0) ? ((naFala + 1) / total) * 100 : 0;
+  if (sinal) {
+    const travado = esperando || falhou || total === 0;
+    const ultima = parsedSentences[total - 1];
+    const fim = audioDuration > 0 ? audioDuration : (ultima?.fimExato ?? (ultima?.startTime ?? 0) + 4);
+    return (
+      <div className="st-gpl" role="group" aria-label={t('Player')}>
+        {audio}
+        <button
+          type="button"
+          className="st-ic"
+          aria-label={t('Fala anterior')}
+          disabled={travado}
+          onClick={() => irPara(naFala - 1)}
+        >
+          <SkipBack aria-hidden />
+        </button>
+        <button
+          type="button"
+          className="st-b st-toca"
+          data-px="tocar"
+          aria-label={isPlaying ? t('Pausar') : t('Ouvir')}
+          disabled={travado}
+          onClick={() => setIsPlaying(!isPlaying)}
+        >
+          {isPlaying ? <Pause aria-hidden /> : <Play aria-hidden />}
+        </button>
+        <button
+          type="button"
+          className="st-ic"
+          aria-label={t('Próxima fala')}
+          disabled={travado}
+          onClick={() => irPara(naFala + 1)}
+        >
+          <SkipForward aria-hidden />
+        </button>
+        <FaixaDoSom falas={parsedSentences} atual={largura > 0 ? naFala : -1} aoIr={irPara} />
+        <span className="st-tempo" role="status">
+          {falhou
+            ? t('Não deu para carregar o áudio desta sessão.')
+            : esperando
+              ? t('Carregando o áudio…')
+              : `${relogio(segundo)} / ${relogio(fim)}`}
+        </span>
+        {aoTrocarVelocidade && (
+          <button
+            type="button"
+            className="st-lk"
+            aria-label={t('Velocidade: {v}', { v: `${velocidade}x` })}
+            onClick={() => aoTrocarVelocidade(VELOCIDADES[(VELOCIDADES.indexOf(velocidade) + 1) % VELOCIDADES.length])}
+          >
+            {velocidade}x
+          </button>
+        )}
+        {(escuta || frase) && (
+          <Painel rotulo={t('Frase por frase')} nome="frase-por-frase">
+            {escuta}
+            {frase}
+          </Painel>
+        )}
+      </div>
+    );
+  }
   return (
     <div
       ref={refDoPlayer}

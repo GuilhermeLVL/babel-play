@@ -76,7 +76,7 @@ vi.mock('../src/lib/langConfig', async (orig) => {
   }
 })
 vi.mock('../src/lib/voz/haVoz', () => ({ haVozPara: () => true }))
-vi.mock('../src/lib/flags', () => ({ useFlag: () => mundo.flag }))
+vi.mock('../src/lib/flags', () => ({ useFlag: (f: string) => f !== 'visual_sinal' && mundo.flag }))
 vi.mock('../src/lib/polimento/celular', async (orig) => ({
   ...(await orig<typeof import('../src/lib/polimento/celular')>()),
   useBarraDeCinco: () => mundo.cinco,

@@ -20,6 +20,9 @@ menores de idade (retenção zero, ECA Digital/LGPD). Front React + Vite, servid
   o contrato entre as fatias é `src/core/leitura/leituraAssistida.ts` (mudar exige aviso no PR); seleção em `CamadaDeSelecao`, balão em
   `BalaoDaTraducao`, destaque em `CamadaDeDestaque`, "Ajustar nível" em `PainelAjustarNivel` (tudo lazy em `LeitorDoLivro.tsx`, só com a flag).
   Rode `playwright.webkit.config.ts` antes de mergear mudança no leitor.
+  A história animada do livro (flag `livro_em_historia`): contrato e regras em `src/core/historia/`, palco/narrador/tocador em
+  `src/lib/historia/` (motor de partículas em `motor/`, ver LEIA-ME.md), telas em `src/components/views/livros/historia/`,
+  conteúdo em `public/historias/`.
 - `src/data/`: acesso a dados e clientes das rotas da API (`src/data/rotas/`), trilha de conteúdo.
   `public/catalogo/fichas/` (as fichas dos livros) e `src/data/livros/fichasDoParceiro.json` (a parte delas que o
   servidor do parceiro de leitura empacota) são GERADOS por `scripts/livros/gerar-fichas.mjs`; não edite à mão.

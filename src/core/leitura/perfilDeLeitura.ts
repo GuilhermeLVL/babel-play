@@ -10,7 +10,16 @@
 export const FONTES_DE_LEITURA = ['original', 'serifa', 'sem-serifa', 'atkinson'] as const;
 export type FonteDeLeitura = (typeof FONTES_DE_LEITURA)[number];
 
-export const TEMAS_DE_LEITURA = ['claro', 'sepia', 'creme', 'escuro', 'cinza', 'contraste'] as const;
+export const TEMAS_DE_LEITURA = [
+  'claro',
+  'sepia',
+  'creme',
+  'escuro',
+  'cinza',
+  'contraste',
+  'sinal',
+  'sinal-claro',
+] as const;
 export type TemaDeLeitura = (typeof TEMAS_DE_LEITURA)[number];
 
 export type ModoDeLeitura = 'paginado' | 'rolagem';
@@ -79,6 +88,9 @@ export const CORES_DOS_TEMAS: Record<TemaDeLeitura, CoresDoTema> = {
   escuro: { fundo: '#1c1c1e', texto: '#e6e3dc', link: '#8cb8ff', suave: '#a8a49b', esquema: 'dark' },
   cinza: { fundo: '#2e3033', texto: '#dcdad5', link: '#9cc2ff', suave: '#a9a7a2', esquema: 'dark' },
   contraste: { fundo: '#101114', texto: '#f6f3ea', link: '#ffd479', suave: '#cfcac0', esquema: 'dark' },
+  /* As cores do app no desenho do Sinal (openspec `visual-sinal`): a página continua a tela, em vez de ser um papel em cima. */
+  sinal: { fundo: '#0c0c0b', texto: '#efece4', link: '#ff8558', suave: '#a8a498', esquema: 'dark' },
+  'sinal-claro': { fundo: '#f1efe9', texto: '#161512', link: '#a8330b', suave: '#56534b', esquema: 'light' },
 };
 
 const limitar = (v: unknown, { min, max }: { min: number; max: number }, padrao: number): number =>
@@ -87,7 +99,7 @@ const umDe = <T extends string>(v: unknown, lista: readonly T[], padrao: T): T =
   (lista as readonly unknown[]).includes(v) ? (v as T) : padrao;
 
 /** Lê um perfil guardado (o disco pode ter qualquer coisa): o que faltar ou passar do limite vira o padrão/limite. */
-export function normalizarPerfil(x: unknown): PerfilDeLeitura {
+export function normalizarPerfil(x: unknown, temaPadrao: TemaDeLeitura = PERFIL_PADRAO.tema): PerfilDeLeitura {
   const o = (x && typeof x === 'object' ? x : {}) as Record<string, unknown>;
   const p = PERFIL_PADRAO;
   return {
@@ -100,7 +112,7 @@ export function normalizarPerfil(x: unknown): PerfilDeLeitura {
     margem: Math.round(limitar(o.margem, LIMITES.margem, p.margem)),
     alinhamento: umDe(o.alinhamento, ['esquerda', 'justificado'] as const, p.alinhamento),
     hifenizar: typeof o.hifenizar === 'boolean' ? o.hifenizar : p.hifenizar,
-    tema: umDe(o.tema, TEMAS_DE_LEITURA, p.tema),
+    tema: umDe(o.tema, TEMAS_DE_LEITURA, temaPadrao),
     modo: umDe(o.modo, ['paginado', 'rolagem'] as const, p.modo),
   };
 }
@@ -150,7 +162,7 @@ a:link, a:visited, a[data-href] { color: ${c.link} !important; }
 a[data-href] { text-decoration: underline; cursor: pointer; }
 pre { white-space: pre-wrap !important; }
 img, svg { max-width: 100%; height: auto; }
-::selection { background: ${c.esquema === 'dark' ? 'rgba(140,184,255,0.35)' : 'rgba(31,95,168,0.22)'}; }
+::selection { background: ${c.link}${c.esquema === 'dark' ? '59' : '38'}; }
 aside[epub|type~="footnote"], aside[epub|type~="endnote"], aside[epub|type~="rearnote"] { display: none; }
 `;
 }

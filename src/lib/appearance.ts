@@ -24,7 +24,8 @@ export type ThemeType =
   | 'fliperama'
   | 'jardim'
   | 'observatorio'
-  | 'agua';
+  | 'agua'
+  | 'sinal';
 
 export interface CustomColors {
   canvas: string;
@@ -214,6 +215,12 @@ export const THEME_OPTIONS: ThemeOption[] = [
     name: 'Água',
     desc: 'A tela vista de dentro d’água: a superfície balança quando você inclina o aparelho.',
     swatches: { canvas: '#D3EDF3', surface: '#F2FBFD', accent: '#0A7EA4', ink: '#0B2A3B' },
+  },
+  {
+    id: 'sinal',
+    name: 'Sinal',
+    desc: 'Papel cru e tinta preta, com uma cor só para o que é seu.',
+    swatches: { canvas: '#F1EFE9', surface: '#FAF9F5', accent: '#BF3A0D', ink: '#161512' },
   },
   {
     id: 'custom',

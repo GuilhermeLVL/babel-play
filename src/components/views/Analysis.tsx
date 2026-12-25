@@ -39,6 +39,7 @@ import Reading from './Reading';
  * que `lazyComRecarga` existe para evitar.
  */
 const PlayLobby = lazyComRecarga(() => import('./Play'));
+import { FLAG_VISUAL_SINAL } from '../../core/planos';
 import { buildGateway } from '../../gateway';
 import { getActiveProfile } from '../../gateway/activeProfile';
 import { useMetricasDaSessao } from '../../lib/analise/metricasDaSessao';
@@ -49,8 +50,10 @@ import { useAudioDaSessao } from '../../lib/audioDaSessao';
 import { useFuncaoEstavel } from '../../lib/captura/conversaEstavel';
 import { usePalavrasConhecidas } from '../../lib/captura/usePalavrasConhecidas';
 import { consentiuNuvem } from '../../lib/consentimentoDeNuvem';
+import { escolherConteudo } from '../../lib/conteudo/loja';
 import { noHeadset } from '../../lib/dispositivo/telaNovaDoQuest';
 import { getEntitlements } from '../../lib/entitlements';
+import { useFlag } from '../../lib/flags';
 import { numero, t } from '../../lib/i18n';
 import { planoDeProva } from '../../lib/polimento/planos';
 import type { DerivedProgress } from '../../lib/progress';
@@ -71,6 +74,8 @@ import VisaoGeralDoQuest from './analise/quest/VisaoGeralDoQuest';
 import ResumoDaSessao from './analise/ResumoDaSessao';
 import type { FalaTocada } from './captura/celular/FolhaDaFrase';
 import FolhasDoPrototipo, { type PalavraNaFolha } from './captura/celular/FolhasDoPrototipo';
+import GravacaoAbertaSinal, { EstudoDaGravacao, ResumoSinal } from './sinal/GravacaoAbertaSinal';
+import { Item as ItemDoPainel } from './sinal/pecas';
 
 /** Selo de PROCEDÊNCIA da transcrição (honestidade): de onde vieram as falas desta sessão. */
 function provenanceLabel(engine?: string | null): string | null {
@@ -133,6 +138,7 @@ export default function Analysis({
   metrics: AppMetrics | null;
 }) {
   /* `selectedWord` foi removido junto com o overlay de pronúncia inalcançável que ele guardava. */
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   const [showExportModal, setShowExportModal] = useState<boolean>(false);
   const currentTab = subTab === 'study' ? 'practice' : subTab;
   /* A REVISÃO SAIU DAQUI em 10/10/2026: `Study` era montado dentro da sessão (o alias 'study' da aba
@@ -826,55 +832,41 @@ export default function Analysis({
     return parsedSentences.reduce((n, f) => n + (f.original.match(re)?.length ?? 0), 0);
   };
 
-  return (
-    <SessaoDoQuest
-      gravacao={recording}
-      abas={abasDaSessao}
-      abaAtiva={currentTab}
-      aoTrocarAba={(id) => {
-        /* `telas3.js:167`: trocar de aba para o player. */
-        setIsPlaying(false);
-        /* O painel da frase não é modal: a aba muda com ele aberto, e ele fecha junto (a frase é da Transcrição). */
-        fecharFolhas();
-        onSubTabChange(id);
+  const trocarAba = (id: string) => {
+    /* `telas3.js:167`: trocar de aba para o player. */
+    setIsPlaying(false);
+    /* O painel da frase não é modal: a aba muda com ele aberto, e ele fecha junto (a frase é da Transcrição). */
+    fecharFolhas();
+    onSubTabChange(id);
+  };
+  const irParaFala = (i: number) => {
+    const f = parsedSentences[i];
+    if (f) seekTo(f.startTime, i);
+  };
+  const minutos = Math.max(1, Math.round(totalDurationSeconds / 60));
+  const pronta = estadoDaTranscricao === 'pronta';
+  /* O RESUMO DA SESSÃO (IA de estudo, etapa 2): na revisão, com a transcrição pronta e falas suficientes. Atrás da flag
+     `ia_de_estudo` (a porta não renderiza nada desligada). */
+  const resumoDaIa = pronta && parsedSentences.length >= MIN_FALAS_DO_RESUMO && (
+    <ResumoDaSessao
+      sessionId={recording.id}
+      lang={langConfig.mine}
+      aoConhecer={perfilProtegido() ? undefined : () => onChangeView('planos')}
+      aoAdicionar={() => {
+        void fetchDeck()
+          .then(setVocabCards)
+          .catch(() => {});
       }}
-      aoVoltar={() => onChangeView('library')}
-      aoExportar={() => setShowExportModal(true)}
-      repintar={['dashboard', 'lexical', 'fluency'].indexOf(overviewSubTab)}
-    >
-      <CoberturaDoConteudo trechos={cobertura?.trechos ?? null} idioma={cobertura?.idioma} tipo="sessao" />
-      {/* PARA ESTUDAR DESTA SESSÃO (`frases-i-mais-1`): frases com 1 palavra nova e as palavras novas, pelo fluxo da folha. */}
-      {currentTab === 'transcript' && estadoDaTranscricao === 'pronta' && (
-        <ParaEstudarDaSessao
-          falas={falasCruas}
-          idioma={cobertura?.idioma}
-          aoGuardar={async (item) => palavraFicouNoCaderno(await salvarNaFolha(item))}
-          aoIrParaFala={
-            documento
-              ? undefined
-              : (i) => {
-                  const f = parsedSentences[i];
-                  if (f) seekTo(f.startTime, i);
-                }
-          }
-        />
-      )}
-      {/* O RESUMO DA SESSÃO (IA de estudo, etapa 2): na revisão, com a transcrição pronta e falas suficientes. Atrás
-          da flag `ia_de_estudo` (a porta não renderiza nada desligada). */}
-      {currentTab === 'transcript' &&
-        estadoDaTranscricao === 'pronta' &&
-        parsedSentences.length >= MIN_FALAS_DO_RESUMO && (
-          <ResumoDaSessao
-            sessionId={recording.id}
-            lang={langConfig.mine}
-            aoConhecer={perfilProtegido() ? undefined : () => onChangeView('planos')}
-            aoAdicionar={() => {
-              void fetchDeck()
-                .then(setVocabCards)
-                .catch(() => {});
-            }}
-          />
-        )}
+    />
+  );
+  const fluencia = {
+    silencio: realSilencio != null ? `${Math.round(realSilencio.ms / 1000)} s` : '—',
+    vicios: realVicios.palavras > 0 ? numero(realVicios.total) : '—',
+    pausas: realLongPauses != null ? numero(realLongPauses) : '—',
+    ritmo: ritmoPorFalante,
+  };
+  const miolo = (
+    <>
       {currentTab === 'transcript' && (
         <TranscricaoDoQuest
           falas={parsedSentences}
@@ -899,6 +891,9 @@ export default function Analysis({
             documento ? null : (
               <PlayerInterativo
                 {...propsDoPlayer}
+                velocidade={playbackSpeed}
+                aoTrocarVelocidade={setPlaybackSpeed}
+                segundo={currentTime}
                 escuta={<EscutaGuiada escuta={escuta} nivel={nivelDaPessoa} />}
                 frase={
                   fraseAFrase.disponivel ? (
@@ -937,6 +932,12 @@ export default function Analysis({
           ajustes={ajustesDeExibicao}
           etiquetador={etiquetador}
           idiomaDasFalas={sentences[0]?.lang || sessionLangs?.src || undefined}
+          maisAjustes={
+            <>
+              <h3>{t('Modo')}</h3>
+              <ItemDoPainel aoClicar={() => onSubTabChange('reading')}>{t('Abrir no modo de leitura')}</ItemDoPainel>
+            </>
+          }
         />
       )}
 
@@ -958,36 +959,6 @@ export default function Analysis({
             ladrilhos={(tiles, aoJogar) => <JogosDaSessao tiles={tiles} aoJogar={aoJogar} aoContar={contarProntos} />}
           />
         </Suspense>
-      )}
-
-      {currentTab === 'overview' && (
-        <VisaoGeralDoQuest
-          documento={documento}
-          secao={overviewSubTab}
-          aoTrocarSecao={setOverviewSubTab}
-          painel={[
-            [t('Palavras'), stats.wordCount > 0 ? numero(stats.wordCount) : '—'],
-            [
-              t('Duração'),
-              documento ? '—' : t('{n} min', { n: numero(Math.max(1, Math.round(totalDurationSeconds / 60))) }),
-            ],
-            [t('Palavras novas'), numero(palavrasDaSessao.length)],
-            [t('Falantes'), falantes ? numero(falantes) : '—'],
-          ]}
-          palavrasChave={topKeywords}
-          nuvem={[...new Set([...topKeywords.map((k) => k.toLowerCase()), ...palavrasDoMicro])]}
-          micro={palavrasDoMicro.slice(0, 4).map((palavra) => ({
-            palavra,
-            glosa: vocabCards.find((c) => c.word.toLowerCase() === palavra)?.translation || '',
-            vezes: vezesNaSessao(palavra),
-          }))}
-          fluencia={{
-            silencio: realSilencio != null ? `${Math.round(realSilencio.ms / 1000)} s` : '—',
-            vicios: realVicios.palavras > 0 ? numero(realVicios.total) : '—',
-            pausas: realLongPauses != null ? numero(realLongPauses) : '—',
-            ritmo: ritmoPorFalante,
-          }}
-        />
       )}
 
       {(falaNaFolha || palavraNaFolha) && (
@@ -1038,6 +1009,119 @@ export default function Analysis({
         />
       )}
       {dialogoDeExportar}
+    </>
+  );
+
+  /* NO DESENHO DO SINAL (flag `visual_sinal`): a moldura do protótipo, com o texto, o painel "Para estudar" e o som. */
+  if (sinal)
+    return (
+      <GravacaoAbertaSinal
+        gravacao={recording}
+        aba={currentTab}
+        aoTrocarAba={trocarAba}
+        aoVoltar={() => onChangeView('library')}
+        aoExportar={() => setShowExportModal(true)}
+        aoJogar={() => {
+          escolherConteudo({ tipo: 'sessao', id: recording.id, nome: recording.title });
+          onChangeView('play', { id: recording.id });
+        }}
+        estudo={
+          pronta && (
+            <ParaEstudarDaSessao
+              falas={falasCruas}
+              idioma={cobertura?.idioma}
+              aoGuardar={async (item) => palavraFicouNoCaderno(await salvarNaFolha(item))}
+              desenhar={(d) => (
+                <EstudoDaGravacao
+                  dados={d}
+                  idioma={cobertura?.idioma || ttsLang}
+                  guardadas={palavrasDaSessao}
+                  aoAbrirPalavra={abrirPalavra}
+                  aoIrParaFala={documento ? undefined : irParaFala}
+                />
+              )}
+            />
+          )
+        }
+      >
+        {miolo}
+        {currentTab === 'overview' && (
+          <ResumoSinal
+            documento={documento}
+            numeros={[
+              [stats.wordCount > 0 ? numero(stats.wordCount) : '—', t('palavras')],
+              [numero(palavrasDaSessao.length), t('guardadas por você')],
+              ...(documento ? [] : ([[t('{n} min', { n: numero(minutos) }), t('de som')]] as [string, string][])),
+              [numero(parsedSentences.length), t('falas')],
+              ...(falantes
+                ? ([[numero(falantes), falantes > 1 ? t('falantes') : t('voz')]] as [string, string][])
+                : []),
+            ]}
+            palavrasChave={[...new Set([...topKeywords.map((k) => k.toLowerCase()), ...palavrasDoMicro])].slice(0, 16)}
+            aoAbrirPalavra={(p) => {
+              const fala = parsedSentences.find((f) => f.original.toLowerCase().includes(p));
+              abrirPalavra(p, fala?.original ?? p);
+            }}
+            maisVistas={palavrasDoMicro.slice(0, 5).map((palavra) => ({ palavra, vezes: vezesNaSessao(palavra) }))}
+            ritmo={ritmoPorFalante}
+            fluencia={[
+              [fluencia.silencio, t('de silêncio')],
+              [fluencia.pausas, t('pausas longas')],
+              [fluencia.vicios, t('vícios de fala')],
+            ]}
+          >
+            {resumoDaIa}
+          </ResumoSinal>
+        )}
+      </GravacaoAbertaSinal>
+    );
+
+  return (
+    <SessaoDoQuest
+      gravacao={recording}
+      abas={abasDaSessao}
+      abaAtiva={currentTab}
+      aoTrocarAba={trocarAba}
+      aoVoltar={() => onChangeView('library')}
+      aoExportar={() => setShowExportModal(true)}
+      repintar={['dashboard', 'lexical', 'fluency'].indexOf(overviewSubTab)}
+    >
+      <CoberturaDoConteudo trechos={cobertura?.trechos ?? null} idioma={cobertura?.idioma} tipo="sessao" />
+      {/* PARA ESTUDAR DESTA SESSÃO (`frases-i-mais-1`): frases com 1 palavra nova e as palavras novas, pelo fluxo da folha. */}
+      {currentTab === 'transcript' && pronta && (
+        <ParaEstudarDaSessao
+          falas={falasCruas}
+          idioma={cobertura?.idioma}
+          aoGuardar={async (item) => palavraFicouNoCaderno(await salvarNaFolha(item))}
+          aoIrParaFala={documento ? undefined : irParaFala}
+        />
+      )}
+      {currentTab === 'transcript' && resumoDaIa}
+      {miolo}
+      {currentTab === 'overview' && (
+        <VisaoGeralDoQuest
+          documento={documento}
+          secao={overviewSubTab}
+          aoTrocarSecao={setOverviewSubTab}
+          painel={[
+            [t('Palavras'), stats.wordCount > 0 ? numero(stats.wordCount) : '—'],
+            [
+              t('Duração'),
+              documento ? '—' : t('{n} min', { n: numero(Math.max(1, Math.round(totalDurationSeconds / 60))) }),
+            ],
+            [t('Palavras novas'), numero(palavrasDaSessao.length)],
+            [t('Falantes'), falantes ? numero(falantes) : '—'],
+          ]}
+          palavrasChave={topKeywords}
+          nuvem={[...new Set([...topKeywords.map((k) => k.toLowerCase()), ...palavrasDoMicro])]}
+          micro={palavrasDoMicro.slice(0, 4).map((palavra) => ({
+            palavra,
+            glosa: vocabCards.find((c) => c.word.toLowerCase() === palavra)?.translation || '',
+            vezes: vezesNaSessao(palavra),
+          }))}
+          fluencia={fluencia}
+        />
+      )}
     </SessaoDoQuest>
   );
 }

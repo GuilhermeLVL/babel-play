@@ -1,0 +1,18 @@
+- [x] 1.1 Flag `visual_sinal` (PG 0080, SQLite 0109), painel do admin e `docs/flags.md`
+- [x] 1.2 Tema `sinal` claro e escuro, no contraste mínimo de 4,5:1
+- [x] 2.1 Inventário das telas e das funções (`docs/planejamento/2026-12-24-inventario-do-app-no-sinal.md`)
+- [x] 2.2 O palco único, as formas e os desenhos
+- [x] 2.3 Menu com nomes, menu da conta com o que saiu do trilho, Início
+- [x] 2.4 Ao vivo esperando, Cartões em Hoje, Jogar e Biblioteca no arranjo do protótipo
+- [x] 2.5 Acabamento em todas as outras telas
+- [x] 3.1 Rodada de Cartões e Palavras
+- [x] 3.2 Ao vivo legendando e Conversar
+- [x] 3.3 Progresso em partículas
+- [x] 3.4 Gravação aberta, Livros e leitor
+- [x] 3.5 Jogos por dentro: os 21 na mesa do protótipo (`MesaSinal`), com fim, pausa e explicação
+- [x] 3.7 As telas refeitas a partir do protótipo, e não o desenho de antes vestido (pedido do dono, 24/12/2026): Cartões, Jogar,
+      Biblioteca, gravação, Livros, Ao vivo, Conversar, Progresso e Estilo
+- [ ] 3.8 O Corredor, como jogo novo, atrás de uma flag própria (depois da estreia do Sinal: não segura a entrega)
+- [x] 3.6 Planos, Estilo, conquistas, loja, Ajustes, Perfil, Ajuda e trazer um livro no arranjo novo
+- [x] 3.9 Entrada (login, conta nova, senha, segundo fator, idade, aceite do responsável, primeiros passos) na `PortaSinal`
+- [ ] 4.1 Medir num celular médio de verdade antes de ligar para alguém

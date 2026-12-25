@@ -21,6 +21,7 @@ import {
   Estatisticas,
   IChat,
   InicioDoQuest,
+  InicioSinal,
   LayoutStudio,
   Leitor,
   LeituraAtiva,
@@ -32,6 +33,7 @@ import {
   ModalDeMigracao,
   NaoEncontrado,
   Onboarding,
+  PalcoSinal,
   Perfil,
   PerguntaDeIdade,
   Planos,
@@ -54,6 +56,7 @@ import Vazio from './components/ui/Vazio';
 import PortaoDoDiario from './components/views/diario/PortaoDoDiario';
 import PortaoDaLeituraAtiva from './components/views/leituraAtiva/PortaoDaLeituraAtiva';
 import { capturaFoiBoa } from './core/ofertaUnica';
+import { FLAG_VISUAL_SINAL } from './core/planos';
 import { carregarProtecao, fetchSessions } from './data/api';
 import { lerTokenDoConvite } from './lib/conviteNaUrl';
 import { edicaoEstatica } from './lib/edicaoEstatica';
@@ -72,6 +75,7 @@ import { useRecompensas } from './lib/estado/useRecompensas';
    hooks são chamados exatamente onde o bloco original estava. */
 import { useSessaoSupabase } from './lib/estado/useSessaoSupabase';
 import { tirarDaFila } from './lib/filaDeRecompensas';
+import { useFlag } from './lib/flags';
 import { equiparItem } from './lib/galeria/equipar';
 import { t } from './lib/i18n';
 import { estaAnonimo } from './lib/identidade';
@@ -90,6 +94,7 @@ import { navegarPara } from './lib/rotas';
 import { sessaoAberta } from './lib/sessaoAberta';
 import { play } from './lib/soundFx';
 import { authRequired } from './lib/supabase';
+import { applyTheme, temaEscolhido } from './lib/theme';
 import { Recording, ViewType } from './types';
 
 export default function App() {
@@ -360,6 +365,21 @@ export default function App() {
      aula (analysis) vive na Biblioteca. */
   /* A navegação "O Início é o menu" (flag `navegacao_simples`): a casca vira coluna, com o cabeçalho em cima. */
   const navSimples = useNavegacaoSimples();
+  /* O DESENHO DO SINAL (flag `visual_sinal`): menu no alto com os nomes, o palco de partículas atrás das telas e o CSS
+     próprio (`styles/sinalApp.css`), ligado pela marca no <html>. */
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  useEffect(() => {
+    if (!sinal) return;
+    document.documentElement.dataset.visual = 'sinal';
+    /* Na primeira visita a flag chega depois do primeiro desenho: quem nunca escolheu tema passa ao Sinal aqui. */
+    if (!temaEscolhido()) {
+      applyTheme('sinal');
+      setThemeState('sinal');
+    }
+    return () => {
+      delete document.documentElement.dataset.visual;
+    };
+  }, [sinal, setThemeState]);
   const viewDoMenu: ViewType = activeView === 'analysis' ? 'library' : activeView === 'leitor' ? 'livros' : activeView;
   /* Sem conta, o convite fica NO LUGAR da tela que exige conta: uma regra só decide os dois lados. */
   const conviteNaTela = conviteNoLugarDaTela(activeView, anonimo);
@@ -512,11 +532,18 @@ export default function App() {
     // `h-dvh`: com 100vh a raiz cinza (bg-surface) ficava maior que a viewport dinamica e o
     // overflow-hidden cortava o rodape, a "faixa cinza" que escondia conteudo na Captura.
     <div data-raiz-do-app className="@container/app flex flex-col h-tela w-full bg-canvas overflow-hidden relative">
-      <div className="flex-1 flex min-h-0 w-full q-casca" data-nav={navSimples ? 'simples' : undefined}>
+      {sinal && passouLcp && (
+        <Suspense fallback={null}>
+          <PalcoSinal key={String(performanceMode || !animationsEnabled)} />
+        </Suspense>
+      )}
+      <div className="flex-1 flex min-h-0 w-full q-casca" data-nav={navSimples || sinal ? 'simples' : undefined}>
         {/* O trilho é um chunk à parte: sem reservar o lugar dele, o <main> nascia com a largura toda e
              saltava 108 px quando o trilho chegava (CLS 0,08 em toda tela do desktop). A reserva (`index.css`)
              tem as mesmas medidas do trilho, na janela larga e na estreita. */}
-        <Suspense fallback={<div className={navSimples ? 'ns-cab-reserva' : 'q-trilho-reserva'} aria-hidden="true" />}>
+        <Suspense
+          fallback={<div className={navSimples || sinal ? 'ns-cab-reserva' : 'q-trilho-reserva'} aria-hidden="true" />}
+        >
           <TrilhoDoQuest
             activeView={viewDoMenu}
             /* É este caminho que abre Ajustes na aba pedida (o botão
@@ -534,6 +561,7 @@ export default function App() {
             togglePerformanceMode={togglePerformanceMode}
             /* O número do dia no item Cartões: o que vence agora, do perfil que o App já carregou. */
             cartoesHoje={anonimo ? null : (metrics?.dueToday ?? null)}
+            aoPerguntar={edicaoEstatica() ? undefined : () => setIsChatOpen(true)}
           />
         </Suspense>
 
@@ -601,7 +629,19 @@ export default function App() {
               {conviteNaTela && (
                 <CartaoDeConvite view={activeView} onEntrar={setPedindoLogin} onVoltar={() => setActiveView('hub')} />
               )}
-              {activeView === 'hub' && (
+              {activeView === 'hub' && sinal && (
+                <InicioSinal
+                  onChangeView={navigateTo}
+                  recordings={recordings}
+                  progress={progress}
+                  metrics={metrics}
+                  missoes={missoes}
+                  semConta={anonimo}
+                  ageProfile={ageProfile}
+                  carregandoSessoes={!gravacoesCarregadas}
+                />
+              )}
+              {activeView === 'hub' && !sinal && (
                 <InicioDoQuest
                   onChangeView={navigateTo}
                   recordings={recordings}
@@ -763,6 +803,8 @@ export default function App() {
                   setTheme={setTheme}
                   fonte={fonte}
                   setFonte={setFonte}
+                  escuro={darkMode}
+                  aoTrocarModo={toggleDarkMode}
                   menuPosition={menuPosition}
                   setMenuPosition={setMenuPosition}
                   onOpenStudio={abrirEstudio}

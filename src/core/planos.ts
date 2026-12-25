@@ -1819,3 +1819,17 @@ export const FLAG_ROTA_INTELIGENTE = 'rota_inteligente';
  */
 export const FLAG_INTERPRETE_VOZ_POR_FALANTE = 'interprete_voz_por_falante';
 export const FLAG_INTERPRETE_AO_VIVO = 'interprete_ao_vivo';
+
+/**
+ * O LIVRO EM HISTÓRIA ANIMADA (openspec `livro-em-historia`; migrações PG 0079 e SQLite 0108): o capítulo contado em
+ * episódios curtos, com partículas, voz gravada e um jogo no fim. Só cliente e arquivos estáticos; nenhuma cota nem IA.
+ * Nasce DESLIGADA e sem regra de plano; ligar é ato do dono.
+ */
+export const FLAG_LIVRO_EM_HISTORIA = 'livro_em_historia';
+
+/**
+ * O VISUAL SINAL (openspec `visual-sinal`; migrações PG 0080 e SQLite 0109): o tema Sinal na coleção e a onda de
+ * partículas no Início e na captura, que se mexe com o volume real do som. Só desenho; nenhuma cota nem IA. Nasce
+ * DESLIGADA e sem regra de plano; ligar é ato do dono.
+ */
+export const FLAG_VISUAL_SINAL = 'visual_sinal';

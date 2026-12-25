@@ -60,6 +60,9 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run dev:local',
+    /* As flags como a produção as deixa: o `dev:local` liga o visual do Sinal para o dono ver, e a suíte prova o app de
+       hoje. Quem testa o Sinal liga a flag no próprio teste (`comFlags`). */
+    env: { FLAGS_LIGADAS_NO_DEV: 'ia_de_estudo,parceiro_de_leitura' },
     url: process.env.BASE_URL || 'http://localhost:3100',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

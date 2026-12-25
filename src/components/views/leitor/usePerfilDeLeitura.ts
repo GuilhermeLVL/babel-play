@@ -4,15 +4,27 @@
  */
 import { useCallback, useState } from 'react';
 
-import { normalizarPerfil, type PerfilDeLeitura } from '../../../core/leitura/perfilDeLeitura';
+import {
+  normalizarPerfil,
+  PERFIL_PADRAO,
+  type PerfilDeLeitura,
+  type TemaDeLeitura,
+} from '../../../core/leitura/perfilDeLeitura';
 
 export const CHAVE_DO_PERFIL = 'leitor:perfil';
 
+/** O tema de quem nunca escolheu: no desenho do Sinal (flag `visual_sinal`) a página nasce nas cores do app. */
+export function temaPadraoDaPagina(): TemaDeLeitura {
+  const raiz = document.documentElement;
+  if (raiz.dataset.visual !== 'sinal') return PERFIL_PADRAO.tema;
+  return raiz.classList.contains('dark') ? 'sinal' : 'sinal-claro';
+}
+
 export function lerPerfilGuardado(): PerfilDeLeitura {
   try {
-    return normalizarPerfil(JSON.parse(localStorage.getItem(CHAVE_DO_PERFIL) ?? 'null'));
+    return normalizarPerfil(JSON.parse(localStorage.getItem(CHAVE_DO_PERFIL) ?? 'null'), temaPadraoDaPagina());
   } catch {
-    return normalizarPerfil(null);
+    return normalizarPerfil(null, temaPadraoDaPagina());
   }
 }
 
@@ -33,7 +45,7 @@ export function usePerfilDeLeitura(): [PerfilDeLeitura, (mudanca: Partial<Perfil
     });
   }, []);
   const restaurar = useCallback(() => {
-    const p = normalizarPerfil(null);
+    const p = normalizarPerfil(null, temaPadraoDaPagina());
     gravar(p);
     setPerfil(p);
   }, []);

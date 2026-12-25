@@ -19,6 +19,7 @@ import { t } from '../../lib/i18n';
 import { micErrorMessage, speechErrorMessage } from '../../lib/mediaErrors';
 import { sentir } from '../../lib/polimento/sentidos';
 import { toast } from '../Toast';
+import { useNaMesa } from '../views/sinal/MesaSinal';
 import { useRodada } from './casca/CascaDaRodada';
 import HudDaRodada, { usePlacarDaRodada } from './casca/HudDaRodada';
 import { SemVozNoQuest, useVozNoJogo } from './noQuest';
@@ -99,6 +100,7 @@ export default function KaraokeDoPrototipo({ falas, audioUrl, onFinish }: Props)
   const [acabou, setAcabou] = useState(false);
 
   const fala = falas[i] as FalaKaraoke | undefined;
+  useNaMesa(fala ? { desenhar: fala.texto, lang: fala.lang } : null);
   const palavras = useMemo(() => (fala ? palavrasDaFrase(fala.texto, fala.lang) : []), [fala]);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);

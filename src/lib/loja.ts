@@ -25,7 +25,10 @@ import {
   temPortaDeNivel,
 } from '@core';
 
+import { TEMA_SINAL } from '../core/catalogoV2';
+import { FLAG_VISUAL_SINAL } from '../core/planos';
 import { conquistasDesbloqueadas } from './conquistasPosse';
+import { flagLigada } from './flags';
 import { liberadoTudo } from './liberacaoDev';
 import { nivelCreditado } from './maestriaPosse';
 import { itensDaTemporadaPossuidos } from './temporadaPosse';
@@ -34,6 +37,10 @@ import { itensDaTemporadaPossuidos } from './temporadaPosse';
    cabeçalho de lá). Reexportados daqui porque 30+ telas importam `from '../lib/loja'` e trocar o
    caminho em todas seria ruído sem ganho — o dono do dado é o core, o endereço continua o mesmo. */
 export { abrePorNivel, CATALOGO_DA_LOJA, soPorSeeds, temPortaDeNivel };
+
+/** O item já pode aparecer nas listas? O tema Sinal espera a flag `visual_sinal` (equipado, ele segue valendo). */
+export const itemVisivel = (i: Pick<ItemDaLoja, 'id'>): boolean =>
+  i.id !== TEMA_SINAL.id || flagLigada(FLAG_VISUAL_SINAL);
 export type { ItemDaLoja, Raridade } from '@core';
 
 const CHAVE_POSSE = 'babel.loja_possuidos';

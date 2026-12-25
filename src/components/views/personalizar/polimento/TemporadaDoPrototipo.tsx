@@ -11,7 +11,9 @@ import {
 import { Check, ChevronRight, Lock, Sprout, Star } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 
+import { FLAG_VISUAL_SINAL } from '../../../../core/planos';
 import { creditarSeeds, type TemporadaNoServidor } from '../../../../data/api';
+import { useFlag } from '../../../../lib/flags';
 import { data, t } from '../../../../lib/i18n';
 import type { ItemDaLoja } from '../../../../lib/loja';
 import { usePlanoDeEntrada } from '../../../../lib/planoAVenda';
@@ -21,6 +23,7 @@ import { perfilProtegido } from '../../../../lib/protecaoDoMenor';
 import { recompensasV2Ligadas } from '../../../../lib/recompensasV2';
 import { hidratarTemporada } from '../../../../lib/temporadaPosse';
 import { toast } from '../../../Toast';
+import { type PremioDaTrilha, TemporadaSinal } from '../../sinal/RecompensasSinal';
 
 /**
  * TEMPORADA: A TRILHA INTEIRA, DO 1 AO 30 (`telas3.js:108-160`, que substitui `telas2.js:366-383`;
@@ -63,6 +66,7 @@ export default function TemporadaDoPrototipo({
   aoUsar: (item: ItemDaLoja) => void;
   aoVerPlanos: () => void;
 }) {
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
   /* Acompanha as flags: o nome do plano à venda (Plus com a v4) chega mesmo se elas vierem depois. */
   const planoDeEntrada = usePlanoDeEntrada();
   const atual = estado?.temporada ?? null;
@@ -247,6 +251,51 @@ export default function TemporadaDoPrototipo({
       </button>
     );
   };
+
+  if (sinal) {
+    const daTrilha = (lado: Trilha, n: number, r: RecompensaDaTrilha | null): PremioDaTrilha | undefined => {
+      if (!r) return undefined;
+      const pego = !!atual && creditados.has(creditoDaTemporada(atual.id, n, lado));
+      const alcancado = !!atual && n <= nivel;
+      return {
+        id: `${lado === 'gratis' ? 'g' : 'a'}${n}`,
+        rotulo: rotuloDe(r),
+        estado: pego
+          ? 'resgatado'
+          : lado === 'assinante' && !assinante
+            ? 'assinatura'
+            : alcancado
+              ? 'resgatar'
+              : 'longe',
+        aoTocar: (el) => void aoTocar(el, n, lado, r),
+      };
+    };
+    return (
+      <TemporadaSinal
+        titulo={t('Temporada {nome}', { nome: exibida.nome })}
+        periodo={periodo}
+        nota={atual ? nota : undefined}
+        nivel={nivel}
+        total={NIVEIS_DA_TEMPORADA}
+        fracao={pct / 100}
+        rotuloDaBarra={t('XP da temporada')}
+        degraus={trilha.map(({ n, g, a }) => ({
+          n,
+          gratis: daTrilha('gratis', n, g),
+          assinante: daTrilha('assinante', n, a),
+        }))}
+        assinante={assinante}
+        convite={
+          !assinante &&
+          !protegido && (
+            <button type="button" className="st-lk" data-px="planos" onClick={aoVerPlanos}>
+              {comNomeDoPlano(t('Conhecer o Premium'), planoDeEntrada)}
+            </button>
+          )
+        }
+      />
+    );
+  }
 
   return (
     <>

@@ -551,7 +551,7 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --user 1001 --ipc=host
-    timeout-minutes: 35
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -579,7 +579,9 @@ jobs:
       # página da execução.
       - name: Testes de ponta a ponta
         # A fatia cresceu com os E2E do avatar (WebGL por software) e as repetições da CI: 20 min estouravam, com os testes passando.
-        timeout-minutes: 28
+        # A desktop 3/3 junta todos os avatares: 22 a 25 min numa máquina boa, e em 25/12/2026 duas máquinas lentas passaram
+        # dos 28 min com 160 testes verdes. O teto é para travamento, não para máquina lenta.
+        timeout-minutes: 42
         run: npx playwright test --project=${{ matrix.projeto }} --shard=${{ matrix.fatia }}/${{ matrix.fatias }} --reporter=list,github
       # Trace e screenshot de falha ja eram configurados no playwright.config.ts e nunca saiam do
       # runner: a configuracao existia, a evidencia nao.

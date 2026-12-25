@@ -172,14 +172,6 @@ html[data-visual='sinal'] .q-casca > main::before {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-.s-barra {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 8px 20px;
-  min-height: 48px;
-  padding: 0 var(--s-lado);
-}
 
 /* ── TELA, BLOCO, SEÇÃO, LISTA ──────────────────────────────────────────────── */
 .s-tela {
@@ -641,10 +633,6 @@ html[data-visual='sinal'] .px-vivo-topo {
   background: none !important;
   border: 0 !important;
 }
-.s-cena-pronta {
-  flex: none;
-  height: clamp(120px, 30vh, 300px);
-}
 /* o que precisa de resposta (autorizar a nuvem, microfone) não disputa com o convite: vem depois dele, sem caixa */
 html[data-visual='sinal'] .px-pronto > .cel-rola {
   display: flex;
@@ -671,10 +659,6 @@ html[data-visual='sinal'] .px-pronto > .cel-rola > :not(.cel-conversa) {
   border: 0 !important;
   background: none !important;
   color: var(--ink-muted);
-}
-.s-cena-gravando {
-  flex: none;
-  height: clamp(84px, 20vh, 190px);
 }
 html[data-visual='sinal'] .px-pronto .px-pronto-miolo > .q-ic {
   display: none !important;
@@ -827,9 +811,6 @@ html[data-visual='sinal'] .px-vivo > .q-faixa {
 .s-desenho {
   display: block;
 }
-.s-cena-da-vitrine {
-  height: clamp(150px, 34vh, 340px);
-}
 html[data-visual='sinal'] #grade-de-jogos:has(> .s-vitrine) {
   display: grid;
   grid-template-columns: minmax(250px, 31fr) minmax(0, 69fr);
@@ -838,47 +819,6 @@ html[data-visual='sinal'] #grade-de-jogos:has(> .s-vitrine) {
 }
 html[data-visual='sinal'] #grade-de-jogos:has(> .s-vitrine) > .q-secao {
   grid-column: 1 / -1;
-}
-html[data-visual='sinal'] .s-vitrine {
-  position: sticky;
-  top: 8px;
-}
-html[data-visual='sinal'] main .s-vitrine h2 {
-  margin: 10px 0 0;
-  font-size: clamp(28px, 2.9vw, 42px) !important;
-  line-height: 1.06;
-}
-.s-vitrine p {
-  margin: 8px 0 0;
-  font-size: 16px;
-  line-height: 1.45;
-}
-.s-vitrine .s-vitrine-como {
-  font-size: 15px;
-  color: var(--ink-muted);
-}
-.s-vitrine-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 20px;
-  margin-top: 20px;
-}
-html[data-visual='sinal'] .s-vitrine-acoes .q-ctl.pri {
-  min-height: 50px;
-  padding: 0 34px;
-  font-size: 17px;
-}
-.s-vitrine .s-link {
-  min-height: 44px;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font: 500 15px/1.3 var(--font-body, inherit);
-  color: var(--ink-muted);
-}
-.s-vitrine .s-link:hover {
-  color: var(--ink);
 }
 html[data-visual='sinal'] #grade-de-jogos .q-grade.g4 {
   grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)) !important;
@@ -974,12 +914,8 @@ html[data-visual='sinal'] .q-bib .q-linha[aria-pressed='true'] {
   html[data-visual='sinal'] .q-bib-corpo {
     grid-template-columns: minmax(0, 1fr);
   }
-  html[data-visual='sinal'] .s-vitrine,
   html[data-visual='sinal'] .q-bib-det {
     position: static !important;
-  }
-  .s-cena-da-vitrine {
-    height: 24vh;
   }
   html[data-visual='sinal'] #grade-de-jogos .q-grade.g4 {
     grid-template-columns: 1fr 1fr !important;
@@ -1019,9 +955,6 @@ html[data-visual='sinal'] main .q-tag {
   font-weight: 500 !important;
 }
 @media (max-width: 900px) {
-  html[data-visual='sinal'] .q-bib .s-cena-da-vitrine {
-    height: 17vh;
-  }
   html[data-visual='sinal'] .q-bib-acoes {
     display: flex !important;
     flex-wrap: nowrap;
@@ -1047,13 +980,7 @@ html[data-visual='sinal'] main .q-num b {
   font: 500 clamp(28px, 3vw, 42px) / 1.15 var(--font-display, inherit) !important;
   letter-spacing: -0.03em;
 }
-html[data-visual='sinal'] .q-bib .s-cena-da-vitrine {
-  height: clamp(130px, 25vh, 260px);
-}
 @media (max-width: 900px) {
-  html[data-visual='sinal'] .q-bib .s-cena-da-vitrine {
-    height: 17vh;
-  }
   /* as fileiras sangravam para fora da margem para esfumar as pontas: aqui elas começam na margem */
   html[data-visual='sinal'] main :is(.q-abas, .abas, .qe-kpis) {
     margin-inline: 0 !important;
@@ -1086,11 +1013,6 @@ html[data-visual='sinal'] .px-pronto .cel-conversa * {
 html[data-visual='sinal'] .px-pronto > .cel-rola > .cel-conversa {
   height: max-content !important;
   overflow: visible !important;
-}
-@media (max-height: 860px) {
-  .s-cena-pronta {
-    height: 23vh;
-  }
 }
 
 /* ── A RODADA: a palavra no ar, sem cartão em volta ─────────────────────────── */
@@ -1207,32 +1129,6 @@ html[data-visual='sinal'] #ct-tabela:has(> .s-vitrine) {
   gap: 8px clamp(28px, 4vw, 64px);
   align-items: start;
 }
-html[data-visual='sinal'] .s-vitrine .s-frase {
-  font-size: 18px;
-  line-height: 1.45;
-}
-.s-vitrine .s-chance {
-  margin-top: 14px;
-  color: var(--ink-muted);
-  font-size: 15px;
-}
-.s-vitrine .s-chance b {
-  color: var(--accent-ink);
-  font-weight: 500;
-}
-html[data-palco] .s-escreve + h2.s-da-palavra {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-html[data-visual='sinal'] main .s-vitrine .s-traducao {
-  margin-top: 4px;
-  font: 500 clamp(24px, 2.4vw, 34px) / 1.12 var(--font-display, inherit);
-  letter-spacing: -0.03em;
-  color: var(--accent-ink);
-}
 html[data-visual='sinal'] main .q-tabela-caixa {
   border: 0 !important;
   border-radius: 0 !important;
@@ -1265,9 +1161,6 @@ html[data-visual='sinal'] :is(.ct-quantas, .qv-quantas) {
 @media (max-width: 900px) {
   html[data-visual='sinal'] #ct-tabela:has(> .s-vitrine) {
     grid-template-columns: minmax(0, 1fr);
-  }
-  #ct-tabela .s-cena-da-vitrine {
-    height: 15vh;
   }
 }
 
@@ -1490,29 +1383,12 @@ html[data-visual='sinal'] .q-tempo {
   font: 500 16px/1 var(--font-body, inherit) !important;
   font-variant-numeric: tabular-nums;
 }
-@media (max-width: 760px) {
-  .s-cena-gravando {
-    height: 13vh;
-  }
-}
 
 /* ── CONVERSAR no computador: as duas ondas no alto, a fala embaixo delas ───── */
-.int > .s-cena-da-conversa {
-  grid-area: 2 / 1 / 3 / -1;
-  align-self: start;
-  height: clamp(120px, 26vh, 250px);
-  margin-top: 76px;
-  pointer-events: none;
-}
 @media (min-width: 760px) {
   html[data-visual='sinal'] .int:has(> .s-cena-da-conversa) .int-frase {
     justify-content: flex-end;
     padding-top: clamp(150px, 30vh, 300px);
-  }
-}
-@media (max-width: 759px) {
-  .int > .s-cena-da-conversa {
-    display: none;
   }
 }
 
@@ -1542,15 +1418,6 @@ html[data-visual='sinal']
 }
 
 /* ── LIVROS: o livro em vista à esquerda, busca e prateleiras à direita ─────── */
-.s-livros {
-  display: grid;
-  grid-template-columns: minmax(270px, 32fr) minmax(0, 68fr);
-  gap: 20px clamp(28px, 4vw, 64px);
-  align-items: start;
-}
-.s-livros > :last-child > * + * {
-  margin-top: 26px;
-}
 html[data-visual='sinal'] .lv-campo-nivel,
 html[data-visual='sinal'] main .lv .q-campo > span {
   font: 500 14px/1.3 var(--font-body, inherit) !important;
@@ -1567,12 +1434,6 @@ html[data-visual='sinal'] .lv > .q-cab:has(.lv-chamada-trazer) {
 }
 html[data-visual='sinal'] .lv .q-aba svg {
   display: none;
-}
-.s-vitrine .s-resumo {
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 html[data-visual='sinal'] .lv-cartao {
   padding: 0 0 8px;
@@ -1620,10 +1481,6 @@ html[data-visual='sinal'] .lv-cartao .lv-selo {
   height: clamp(220px, 46vh, 420px);
 }
 @media (max-width: 900px) {
-  .s-livros {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .s-livros .s-cena-da-vitrine,
   .s-cena-do-livro {
     height: 22vh;
   }
@@ -1683,7 +1540,6 @@ html[data-visual='sinal']
 }
 
 /* ── GRAVAÇÃO ABERTA: o texto primeiro; embaixo, a gravação desenhada ───────── */
-html[data-visual='sinal'] body:has(.px-sessao) .s-barra,
 html[data-visual='sinal'] .px-sessao .qs-sub,
 html[data-visual='sinal'] .px-sessao .qs-titulo .q-sobre {
   display: none;

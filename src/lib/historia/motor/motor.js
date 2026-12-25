@@ -845,12 +845,16 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
     let pv = 0,
       sl = 0,
       n = 0,
-      q = dpr;
-    /* engasgou por ~2 s: baixa a resolução */ const r = (ms) => {
+      q = dpr,
+      meio = false,
+      pula = false;
+    /* engasgou por ~2 s: baixa a resolução; já no mínimo e ainda engasgando, desenha um quadro sim, um não */
+    const r = (ms) => {
       if (!vivo) return;
       quadro = requestAnimationFrame(r);
       if (S.dorme) return;
-      const d = ms - pv;
+      if (meio && (pula = !pula)) return;
+      const d = (ms - pv) / (meio ? 2 : 1);
       pv = ms;
       if (d < 250) {
         n++;
@@ -861,7 +865,7 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
           q = Math.max(0.75, q * 0.7);
           R.setPixelRatio(q);
           S.size();
-        }
+        } else if (sl > 70) meio = true;
         n = sl = 0;
       }
       try {

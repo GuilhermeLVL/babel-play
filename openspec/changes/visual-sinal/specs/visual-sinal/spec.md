@@ -43,6 +43,21 @@ categoria ou do tipo de mídia. A capa que a PESSOA escolheu SHALL vencer o dese
 - **WHEN** a pessoa vê a edição de um livro em outro idioma
 - **THEN** o desenho é o mesmo
 
+### Requirement: Os objetos do app são gravuras detalhadas
+
+Cada objeto do palco (`ObjetoDoSinal`) SHALL ter a sua gravura em `public/sinal/objetos`, com fundo transparente, e os traços finos dela MUST
+aparecer nas partículas, no claro e no escuro.
+
+#### Scenario: Pronto para legendar
+
+- **WHEN** a pessoa abre o Ao vivo
+- **THEN** as partículas formam o fone com as costuras, as hastes e as almofadas visíveis
+
+#### Scenario: A gravura não chegou
+
+- **WHEN** a imagem do objeto falha no site público
+- **THEN** a onda fica no lugar dela e a página segue inteira
+
 ### Requirement: O gráfico da memória não mexe na agenda
 
 A curva da memória SHALL usar a mesma conta que agenda as revisões, e mover os pontos dela MUST NOT mudar a agenda.

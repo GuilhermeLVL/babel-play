@@ -1,5 +1,5 @@
 import { criarMotor, type TemaDoMotor } from '../historia/motor/motor';
-import { assinarCenas, assinarReacoes, type CenaDoSinal, cenaPedida, type Pedido } from './cenas';
+import { assinarCenas, assinarReacoes, type CenaDoSinal, cenaPedida, type ObjetoDoSinal, type Pedido } from './cenas';
 import type { CoresDoSinal } from './coresDoTema';
 import { desenho } from './desenhos';
 import { assinarGosto, gosto, materiaPara } from './gosto';
@@ -10,8 +10,6 @@ const luminancia = (c: string) => {
   const [r, g, b] = hex(c).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
-/** Objetos deitados precisam ser vistos um pouco de cima: de frente, um livro aberto é só um risco. */
-const INCLINA: Partial<Record<string, number>> = { livro: 0.62, notebook: 0.3, mala: 0.16, controle: 0.12 };
 /** Quanto tempo o palco vazio espera a poeira baixar antes de parar de gastar a placa de vídeo. */
 const ADORMECE_MS = 1600;
 
@@ -76,6 +74,10 @@ export async function criarPalcoDoApp(
     };
   };
 
+  /** Um objeto do app: a gravura grande dele, deitada no volume. */
+  const objeto = async (nome: ObjetoDoSinal, y: number, s: number) =>
+    S.volume(await desenho(`objeto:${nome}`), { y, s: s * 1.02, id: `objeto:${nome}` });
+
   const montar = async (cena: CenaDoSinal, m: { y: number; w: number; h: number }): Promise<Estado | null> => {
     const y = S.VH * (0.5 - m.y);
     /* O objeto cabe numa caixa de 0,52 da altura da janela com tamanho 1; a folga deixa espaço para girar. */
@@ -107,9 +109,10 @@ export async function criarPalcoDoApp(
         if (e) return e;
         return S.duo(cena.quem, { y, w: S.VW * m.w, meu: cena.meu });
       }
-      case 'objeto':
-        /* balança de um lado para o outro em vez de dar a volta: de perfil, um controle ou um livro não se reconhece */
-        return { ...S.objeto(cena.nome, { y, s }), lim: 0.62, vai: 1, auto: 0.45 };
+      case 'objeto': {
+        const e = await objeto(cena.nome, y, s);
+        return e && { ...e, lim: 0.4, vai: 1, auto: 0.45 };
+      }
       case 'desenho': {
         const e = S.volume(await desenho(cena.nome), { y, s, id: cena.nome });
         return e && { ...e, lim: 0.42, vai: 1, auto: 0.5 };
@@ -148,11 +151,12 @@ export async function criarPalcoDoApp(
         return S.medida(Math.max(0, Math.min(1, cena.fracao)), cena.texto, { y, r: S.VH * Math.min(m.h * 0.42, 0.19) });
       case 'forma':
         return S.forma(cena.nome, { y, r: S.VH * m.h * 0.4 });
-      case 'movimento':
-        return S.com(
-          cena.objeto ? S.objeto(cena.objeto, { y, s }) : S.forma(cena.forma ?? 'helice', { y, r: S.VH * m.h * 0.34 }),
-          ...cena.movimento,
-        );
+      case 'movimento': {
+        const e = cena.objeto
+          ? await objeto(cena.objeto, y, s)
+          : S.forma(cena.forma ?? 'helice', { y, r: S.VH * m.h * 0.34 });
+        return e && S.com(e, ...cena.movimento);
+      }
     }
   };
 
@@ -189,7 +193,7 @@ export async function criarPalcoDoApp(
         /* Entre pedir e montar a pessoa pode ter mudado de tela: vale a última. */
         if (!e || eu !== pedido) return;
         if (arrasta) return S.troca(e);
-        const rx = eu.cena.tipo === 'objeto' ? (INCLINA[eu.cena.nome] ?? 0.02) : 0.02;
+        const rx = 0.02;
         S.giro.rx = rx;
         S.go(e, o.parado ? 1 : ms, e.obj ? { rx } : undefined);
       })

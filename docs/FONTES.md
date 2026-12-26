@@ -144,6 +144,11 @@ de cada uma).
 Conjunto próprio do Frasy, em linóleo preto e laranja: um desenho por jogo, por tipo de mídia e por assunto de livro ou gravação. Feitos para o
 Frasy com IA (Higgsfield, conta do dono). Qual desenho vai em qual livro foi escolhido à mão em `src/core/livros/assuntoDoLivro.ts`.
 
+## Objetos do app: `public/sinal/objetos/*.webp`
+
+Os 21 objetos do palco (fone, livro, lupa, troféu e os outros), em gravura detalhada, um arquivo de 560 px cada. Feitos para o Frasy com IA
+em 26/12/2026 (Higgsfield, Nano Banana 3, conta do dono), sem marca nem produto real como referência. No lugar dos objetos geométricos.
+
 ## Desenhos das palavras: `public/sinal/desenhos/*.webp` e `public/sinal/palavras/*.txt`
 
 - **Desenhos (1207):** o mesmo conjunto próprio em linóleo, feito para o Frasy com IA (Higgsfield, conta do dono). Um arquivo por desenho,

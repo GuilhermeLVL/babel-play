@@ -113,6 +113,23 @@ test('o capítulo 2: trocar no menu, ler e voltar nele depois', async ({ page })
   await expect(page.getByText('Continuar do trecho 3')).toBeVisible()
 })
 
+test('a lista de episódios deixa espaço para o desenho, com oito episódios ou no celular', async ({ page }) => {
+  await comFlags(page, { livro_em_historia: true })
+  for (const [width, height, minimo] of [
+    [1280, 720, 230],
+    [390, 844, 380],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await abrirHistoria(page)
+    await page.getByRole('button', { name: 'Capítulo 12' }).click()
+    await expect(page.getByTestId('historia-menu').getByRole('listitem')).toHaveCount(8, { timeout: 60_000 })
+    const folha = (await page.getByTestId('historia-menu').boundingBox())!
+    expect(folha.y).toBeGreaterThan(minimo)
+    expect(folha.y + folha.height).toBeLessThanOrEqual(height)
+    await page.getByTestId('historia-fechar').click()
+  }
+})
+
 test('sem WebGL 2: a cena vira imagem parada e o toque no desenho continua valendo', async ({ page }) => {
   await page.addInitScript(() => {
     const antes = HTMLCanvasElement.prototype.getContext

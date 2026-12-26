@@ -93,8 +93,20 @@ export async function criarPalcoDoApp(
         });
       case 'som':
         return S.line({ y, amp: 1.05, th: 0.05, hot: 0.06, x0: -m.w / 2, x1: m.w / 2 });
-      case 'duo':
+      case 'duo': {
+        const o = cena.objeto;
+        const e =
+          o &&
+          S.meio(o.lado, await desenho(o.nome), {
+            y,
+            w: S.VW * m.w,
+            meu: cena.meu,
+            s: Math.min(s, (m.w * S.VW) / S.VH / 1.3),
+            id: o.nome,
+          });
+        if (e) return e;
         return S.duo(cena.quem, { y, w: S.VW * m.w, meu: cena.meu });
+      }
       case 'objeto':
         /* balança de um lado para o outro em vez de dar a volta: de perfil, um controle ou um livro não se reconhece */
         return { ...S.objeto(cena.nome, { y, s }), lim: 0.62, vai: 1, auto: 0.45 };
@@ -159,7 +171,7 @@ export async function criarPalcoDoApp(
     lugar = null;
     if (!m.w || !m.h) return void S.dim(0); /* o lugar está escondido (a tela de baixo): nada a desenhar */
     lugar = m;
-    const comSom = pedido.cena.tipo === 'som' || pedido.cena.tipo === 'duo';
+    const comSom = pedido.cena.tipo === 'som' || (pedido.cena.tipo === 'duo' && !pedido.cena.objeto);
     const viva = pedido.cena.tipo === 'onda' || comSom;
     S.firme = !viva;
     S.viva = comSom;
@@ -185,7 +197,7 @@ export async function criarPalcoDoApp(
   };
   const parar = assinarCenas(() => {
     const nova = cenaPedida();
-    if (nova !== pedido) mostrar(1300);
+    if (nova !== pedido) mostrar(nova?.ms ?? 1300);
   });
 
   const pararGosto = assinarGosto(() => {

@@ -148,6 +148,8 @@ export function acrescentarFormas(S, THREE, Tema) {
     const s = mk(),
       cx = w / 4,
       W = w * 0.2;
+    s.sd = new Int8Array(N);
+    s.cx = cx;
     for (let i = 0; i < N; i++) {
       const base = i / N < 0.5 ? -1 : 1,
         side = quem && (i * 7919) % 100 < 34 ? quem : base,
@@ -156,6 +158,7 @@ export function acrescentarFormas(S, THREE, Tema) {
         on = !quem || side == quem,
         e = Math.exp(-u * u * 3),
         f = quem ? 1 : 0.6;
+      s.sd[i] = side;
       set(
         s,
         i,
@@ -416,6 +419,25 @@ export function acrescentarFormas(S, THREE, Tema) {
     return (ob[id] = s);
   };
   const ic = {};
+  /* a conversa: o lado de quem falou vira o objeto que ele disse; o do outro continua onda */
+  S.meio = (lado, src, { y = 0.9, w = S.VW, meu = -1, s: esc = 0.6, id } = {}) => {
+    const v = S.volume(src, { y: 0, s: esc, id });
+    if (!v) return null;
+    const d = S.duo(lado, { y, w, meu }),
+      cx = lado * d.cx;
+    d.n = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      if (d.sd[i] != lado) continue;
+      const j = (R0() * N) | 0;
+      d.p[i * 4] = v.p[j * 4] + cx;
+      d.p[i * 4 + 1] = v.p[j * 4 + 1] + y;
+      d.p[i * 4 + 2] = v.p[j * 4 + 2];
+      d.p[i * 4 + 3] = 0;
+      d.c[i] = v.c[j];
+      if (v.n) for (let q = 0; q < 3; q++) d.n[i * 3 + q] = v.n[j * 3 + q];
+    }
+    return d;
+  };
   S.volume = (src, { y = S.VH * (phone ? 0.16 : 0.17), s: esc = 1, id } = {}) => {
     const key = [id, y.toFixed(2), esc, S.VH.toFixed(2)].join(),
       gk = id || '';

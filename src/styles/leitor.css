@@ -1823,3 +1823,72 @@ body:has(.leitor-narrador) .fab {
     height: 18px;
   }
 }
+
+/* ── O PALCO DO AUDIOLIVRO (flag `visual_sinal`): uma janela para as partículas, que moram atrás do app ─────────
+   O leitor fica transparente e cada parte dele pinta o próprio fundo; só a janela deixa ver o palco. */
+.leitor:has(.leitor-palco) {
+  background: none;
+}
+.leitor:has(.leitor-palco) .leitor-pagina {
+  background: var(--leitor-fundo);
+}
+.leitor-palco {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: clamp(260px, 31vw, 460px);
+  border-left: 1px solid var(--leitor-borda);
+  color: var(--ink);
+}
+.leitor-palco-cena {
+  flex: 1;
+  min-height: 0;
+  margin: 8% 0 0;
+}
+.leitor-palco p {
+  min-height: 1.3em;
+  margin: 0 16px clamp(24px, 9vh, 90px);
+  font: 600 clamp(24px, 2.2vw, 34px) / 1.2 var(--font-display, system-ui);
+  letter-spacing: -0.02em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.leitor-palco > .leitor-botao {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  color: var(--ink-muted);
+}
+@media (max-width: 900px) {
+  .leitor-miolo:has(> .leitor-palco) {
+    flex-direction: column;
+  }
+  .leitor-palco {
+    order: -1;
+    width: 100%;
+    height: clamp(120px, 24vh, 220px);
+    border-left: 0;
+    border-bottom: 1px solid var(--leitor-borda);
+  }
+  .leitor-palco-cena {
+    margin: 6px 0 0;
+  }
+  .leitor-palco p {
+    margin-bottom: 8px;
+    font-size: 20px;
+  }
+}
+/* celular deitado: a altura é da página */
+@media (max-height: 480px) {
+  .leitor-miolo:has(> .leitor-palco) {
+    flex-direction: row;
+  }
+  .leitor-palco {
+    order: 0;
+    width: 28vw;
+    height: auto;
+    border-bottom: 0;
+    border-left: 1px solid var(--leitor-borda);
+  }
+}

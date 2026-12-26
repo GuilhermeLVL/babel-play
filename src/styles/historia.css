@@ -357,18 +357,28 @@
   list-style: none;
   text-align: left;
 }
-/* cinco episódios cabem numa linha só; sem isto o último ficaria sozinho */
-.hq-episodios:has(li:nth-child(5)) {
+/* cinco episódios cabem numa linha só; sem isto o último ficaria sozinho. Seis vão em duas de três; mais, em duas de quatro. */
+.hq-episodios:has(li:nth-child(5):last-child) {
   grid-template-columns: repeat(5, 1fr);
+}
+.hq-episodios:has(li:nth-child(6):last-child) {
+  grid-template-columns: repeat(3, 1fr);
+}
+/* Quanto mais baixa a lista, maior o desenho acima dela. */
+.hq-folha:has(.hq-episodios) {
+  width: min(1320px, 100%);
+}
+.hq-folha:has(.hq-episodios) h2 {
+  margin-bottom: 12px;
 }
 .hq-episodios button {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-content: start;
-  gap: 4px 12px;
+  gap: 3px 12px;
   width: 100%;
   height: 100%;
-  padding: 15px 16px;
+  padding: 12px 14px;
   border: 0;
   border-radius: 12px;
   background: var(--hq-peca);
@@ -410,7 +420,7 @@
 }
 .hq .hq-link {
   min-height: 44px;
-  margin-top: 12px;
+  margin-top: 4px;
   padding: 0 12px;
   border: 0;
   background: none;
@@ -644,10 +654,21 @@
   }
 }
 
-@media (max-width: 1000px) {
-  .hq-episodios,
-  .hq-episodios:has(li:nth-child(5)) {
-    grid-template-columns: 1fr 1fr;
+/* Tela estreita ou baixa: os episódios numa fileira que desliza, para sobrar tela para o desenho. */
+@media (max-width: 1000px), (max-height: 620px) {
+  .hq-folha .hq-episodios {
+    display: flex;
+    gap: 10px;
+    margin-inline: calc(-1 * max(3vw, 18px));
+    padding: 4px max(3vw, 18px);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: max(3vw, 18px);
+    scrollbar-width: none;
+  }
+  .hq-folha .hq-episodios li {
+    flex: 0 0 min(270px, 76vw);
+    scroll-snap-align: start;
   }
 }
 @media (max-width: 699px) {
@@ -655,6 +676,11 @@
   .hq-capitulos {
     display: grid;
     grid-template-columns: repeat(6, 44px);
+  }
+  .hq .hq-capitulos button {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 0;
   }
   .hq-capitulos span {
     display: none;
@@ -687,14 +713,6 @@
   }
   .hq-conta {
     min-width: 64px;
-  }
-  .hq-episodios,
-  .hq-episodios:has(li:nth-child(5)) {
-    grid-template-columns: 1fr;
-    gap: 7px;
-  }
-  .hq-episodios button {
-    padding: 11px 14px;
   }
   .hq-folha h2 {
     margin-bottom: 12px;

@@ -31,7 +31,13 @@ export type CenaDoSinal =
   | { tipo: 'onda' }
   | { tipo: 'som' }
   /** Duas pessoas, duas ondas: quem fala agora (`0` = os dois) e de que lado está quem segura o aparelho. */
-  | { tipo: 'duo'; quem: -1 | 0 | 1; meu: -1 | 1 }
+  | {
+      tipo: 'duo';
+      quem: -1 | 0 | 1;
+      meu: -1 | 1;
+      /** O que acabou de ser dito, do lado de quem disse: aquele lado vira o desenho. */
+      objeto?: { nome: NomeDoDesenho; lado: -1 | 1 };
+    }
   | { tipo: 'objeto'; nome: ObjetoDoSinal }
   | { tipo: 'desenho'; nome: NomeDoDesenho }
   /** `borrao`: 0 = nítida, 1 = quase poeira. Em Cartões é o quanto a palavra já saiu da memória. */
@@ -60,6 +66,8 @@ export interface Pedido {
   lugar: HTMLElement;
   /** O volume do som agora (0 a 1), para as cenas que o acompanham. */
   nivel?: () => number;
+  /** Em quanto tempo a cena se forma (ms). O objeto que acabou de ser dito vem depressa: a voz não espera. */
+  ms?: number;
 }
 
 const pilha = new Map<symbol, Pedido>();
@@ -104,3 +112,17 @@ export function informarNivelDoSom(f: (() => number) | null): void {
 }
 /** O volume de agora (0 a 1). Sem captura, silêncio: a onda nunca finge. */
 export const nivelDoSom = (): number => nivel?.() ?? 0;
+
+/* ── SEM PALCO: este aparelho não tem WebGL 2, e as telas desenham a cena parada (`CenaParada`) ── */
+let faltaPalco = false;
+const ouvintesDaFalta = new Set<() => void>();
+export function informarFaltaDePalco(falta: boolean): void {
+  if (falta === faltaPalco) return;
+  faltaPalco = falta;
+  for (const f of ouvintesDaFalta) f();
+}
+export const semPalco = (): boolean => faltaPalco;
+export function assinarFaltaDePalco(f: () => void): () => void {
+  ouvintesDaFalta.add(f);
+  return () => ouvintesDaFalta.delete(f);
+}

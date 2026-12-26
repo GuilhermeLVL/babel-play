@@ -52,6 +52,12 @@ export interface OpcoesDaCena {
   /** A cena aparece pela primeira vez: começa do início em vez de continuar de onde parou. */
   primeira: boolean;
   ms?: number;
+  /** O espaço que a folha aberta (menu, jogo, fim) deixa livre acima dela, em px. Sem isto, o espaço da leitura. */
+  livre?: EspacoLivre | null;
+}
+export interface EspacoLivre {
+  topo: number;
+  base: number;
 }
 
 const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
@@ -135,9 +141,13 @@ export async function criarPalco(
   S.level = 0.2;
 
   /** A cena ocupa o espaço que sobra acima do texto, em qualquer tela. */
-  const caixa = (): Caixa => {
+  const caixa = (vago?: EspacoLivre | null): Caixa => {
     const W = innerWidth;
     const H = innerHeight;
+    if (vago) {
+      const alto = Math.max(80, vago.base - vago.topo);
+      return { w: S.phone ? 0.92 : 0.7, h: (alto / H) * 0.94, y: S.VH * (0.5 - (vago.topo + alto / 2) / H) };
+    }
     const letra = Math.min(38, Math.max(23, W * 0.025));
     const texto = S.phone ? letra * 5.1 + 82 : letra * 2.56 + 62;
     const topo = S.phone ? 64 : 14;
@@ -223,13 +233,13 @@ export async function criarPalco(
     return c;
   }
 
-  const montar = (t: TrechoDaHistoria): Promise<Cena | null> => {
+  const montar = (t: TrechoDaHistoria, livre?: EspacoLivre | null): Promise<Cena | null> => {
     const nome = t.cena === 'desenhos' ? JSON.stringify(t.desenhos) : t.cena;
-    const id = `${nome}|${innerWidth}x${innerHeight}`;
+    const id = `${nome}|${innerWidth}x${innerHeight}|${livre ? `${livre.topo}-${livre.base}` : ''}`;
     const pronta = prontas.get(id);
     if (pronta) return pronta;
     const p = (async () => {
-      const b = caixa();
+      const b = caixa(livre);
       if (t.cena === 'desenhos') return montarDesenhos(t.desenhos ?? [], b);
       const def = CENAS[t.cena];
       if (!def) return null;
@@ -256,7 +266,7 @@ export async function criarPalco(
     S.clima = trecho?.clima ?? 0.35;
   };
 
-  async function mostrar(t: TrechoDaHistoria, { muda, primeira, ms }: OpcoesDaCena): Promise<void> {
+  async function mostrar(t: TrechoDaHistoria, { muda, primeira, ms, livre }: OpcoesDaCena): Promise<void> {
     const eu = ++pedido;
     trecho = t;
     andando = true;
@@ -267,7 +277,7 @@ export async function criarPalco(
     }
     let nova: Cena | null;
     try {
-      nova = await montar(t);
+      nova = await montar(t, livre);
     } catch {
       nova = null; /* a imagem não abriu: o texto e a voz seguem sem ela */
     }

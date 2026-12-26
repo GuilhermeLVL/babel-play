@@ -43,7 +43,7 @@ export function cacheDoArquivo(relativo: string): string | null {
   if (r.startsWith('assets/')) return IMUTAVEL
   if (/^(ort-wasm-[^/]+\.(mjs|wasm)|silero_vad_[^/]+\.onnx)$/.test(r)) return IMUTAVEL
   if (/^modelos\/bergamot\/(motor-[^/]+|[a-z]{2,3}-[a-z]{2,3}\/[^/]+)\/[^/]+$/.test(r)) return IMUTAVEL
-  if (r.startsWith('trilha/') || r.startsWith('glosas/')) return UM_DIA_REVALIDANDO
+  if (/^(trilha|glosas|historias)\//.test(r)) return UM_DIA_REVALIDANDO
   return null
 }
 

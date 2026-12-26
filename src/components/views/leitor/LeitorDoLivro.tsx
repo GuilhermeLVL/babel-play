@@ -55,6 +55,7 @@ import {
   FLAG_LEITOR_DESTAQUE_VOCAB,
   FLAG_LEITOR_MODO_TRADUCAO,
   FLAG_LEITOR_SELECAO_FIRME,
+  FLAG_VISUAL_SINAL,
 } from '../../../core/planos';
 import { FLAG_VOZ_NATURAL } from '../../../core/vozNatural';
 import { fetchDeck } from '../../../data/api';
@@ -157,6 +158,8 @@ const BalaoDaTraducao = lazy(() => import('./BalaoDaTraducao'));
 const PainelAjustarNivel = lazy(() => import('./PainelAjustarNivel'));
 /* O destaque por vocabulário e a prática do fim do capítulo (flag `leitor_destaque_vocab`): só carregam com ela ligada. */
 const CamadaDeDestaque = lazy(() => import('./CamadaDeDestaque'));
+/* As partículas que viram o que a narração diz (flag `visual_sinal`). */
+const PalcoDoAudiolivro = lazy(() => import('./PalcoDoAudiolivro'));
 const PraticaDoCapitulo = lazy(() => import('./PraticaDoCapitulo'));
 import { aoAjustarNivelDoBalao } from './aoAjustarNivelDoBalao';
 import { useElencoDoLivro } from './useElencoDoLivro';
@@ -169,6 +172,8 @@ type Painel = 'sumario' | 'tipografia' | 'anotacoes' | 'narracao' | 'ia';
 /* As escolhas do narrador ficam no aparelho (como o perfil de leitura). */
 const LS_MODO = 'leitor:narracao:modo';
 const LS_SEGUIR = 'leitor:narracao:seguir';
+/* Os desenhos em partículas durante a narração: ligados por padrão no desenho do Sinal. */
+const LS_PALCO = 'leitor:narracao:desenhos';
 /* "Mostrar tradução das palavras novas": desligado por padrão, guardado neste aparelho. */
 const LS_GLOSA = 'leitor:glosa';
 const LS_MODO_TRADUCAO = 'leitor:modo-traducao';
@@ -343,6 +348,12 @@ export default function LeitorDoLivro({
   /* ── a narração (L3) ── */
   const narradorRef = useRef<Narrador | null>(null);
   const [narracaoAberta, setNarracaoAberta] = useState(false);
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  const [comDesenhos, setComDesenhos] = useState(() => lerLocal(LS_PALCO) !== '0');
+  const mudarDesenhos = (v: boolean) => {
+    setComDesenhos(v);
+    gravarLocal(LS_PALCO, v ? '1' : '0');
+  };
   const [vistaNarrador, setVistaNarrador] = useState<VistaDoNarrador>(VISTA_PARADA);
   const [modoNarracao, setModoNarracao] = useState<ModoDaNarracao>(() => {
     const m = lerLocal(LS_MODO) as ModoDaNarracao | null;
@@ -1466,6 +1477,16 @@ export default function LeitorDoLivro({
           )}
         </section>
 
+        {sinal && narracaoAberta && comDesenhos && !painel && !avatarNaTela && !imersivo.ligado && (
+          <Suspense fallback={null}>
+            <PalcoDoAudiolivro
+              vista={vistaNarrador}
+              idioma={idiomaRef.current}
+              aoEsconder={() => mudarDesenhos(false)}
+            />
+          </Suspense>
+        )}
+
         {painel && motorRef.current && (
           <aside id="leitor-painel" className="leitor-painel" aria-labelledby="leitor-painel-titulo">
             <div className="leitor-painel-cab">
@@ -1535,6 +1556,7 @@ export default function LeitorDoLivro({
                   })()}
                   modo={modoNarracao}
                   seguir={seguirNarracao}
+                  desenhos={sinal ? { ligados: comDesenhos, aoMudar: mudarDesenhos } : undefined}
                   opcoes={vistaNarrador.opcoes}
                   narrador={narradorRef.current}
                   idiomaDoLivro={idiomaRef.current}

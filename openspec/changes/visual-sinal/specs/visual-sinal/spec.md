@@ -59,7 +59,7 @@ Tudo o que o palco mostra SHALL estar também em texto na tela, e o palco MUST s
 #### Scenario: Aparelho sem WebGL
 
 - **WHEN** o navegador não cria o contexto
-- **THEN** a tela funciona igual, sem o desenho
+- **THEN** a tela funciona igual, com o desenho parado no lugar que o palco ocuparia
 
 ### Requirement: O palco descansa
 
@@ -78,3 +78,23 @@ Quem já escolheu um tema MUST continuar com ele. Quem nunca escolheu SHALL ver 
 
 - **WHEN** a flag liga para quem usa outro tema
 - **THEN** o desenho muda e as cores continuam as do tema da pessoa
+
+### Requirement: As partículas viram o que está sendo dito
+
+No Ao vivo, na conversa e no audiolivro, cada palavra dita que tem desenho SHALL virar o objeto dela no palco, e entre uma e
+outra o palco SHALL voltar a ser a onda. Os desenhos são do aparelho: nada disso MUST pedir rede de IA nem gastar cota.
+
+#### Scenario: Audiolivro
+
+- **WHEN** a narração chega numa palavra com desenho
+- **THEN** as partículas formam o objeto ao lado da página, com a palavra embaixo, e a pessoa pode esconder o painel
+
+#### Scenario: Conversa
+
+- **WHEN** uma das pessoas diz uma palavra com desenho
+- **THEN** o lado dela vira o objeto e o da outra continua onda
+
+#### Scenario: A mão no cartão
+
+- **WHEN** a pessoa está com o ponteiro ou o foco no cartão da palavra do Ao vivo
+- **THEN** o objeto e os botões não trocam debaixo da mão dela

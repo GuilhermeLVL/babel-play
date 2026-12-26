@@ -61,6 +61,15 @@
 # A semente da memória de tradução (Tatoeba) também mora em `public/` sem hash: mesma regra.
 /semente-traducao/*
   Cache-Control: public, max-age=86400, must-revalidate
+# As histórias animadas (cenas e narração): mesma regra.
+/historias/*
+  Cache-Control: public, max-age=86400, must-revalidate
+# Os desenhos por palavra e por assunto não mudam depois de publicados (desenho novo ganha número novo). A folha
+# `/sinal/desenhos.webp` e as listas de palavras ficam no padrão (revalidam): elas andam junto com o código.
+/sinal/desenhos/*
+  Cache-Control: public, max-age=604800
+/sinal/assuntos/*
+  Cache-Control: public, max-age=604800
 # A fonte do site público (`scripts/vite/site.ts`): a versão do pacote está no nome do arquivo.
 /fontes/*
   Cache-Control: public, max-age=31536000, immutable

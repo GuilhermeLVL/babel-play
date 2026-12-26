@@ -90,6 +90,7 @@ const EXCECOES: Array<{ motivo: string; chaves: string[] }> = [
       'leitor:narracao:modo',
       'leitor:narracao:opcoes',
       'leitor:narracao:seguir',
+      'leitor:narracao:desenhos',
       'leitor:paginar-marca-conhecidas',
       'leitor:narracao:velocidade',
       'leitor:perfil',

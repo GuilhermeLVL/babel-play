@@ -44,6 +44,16 @@ html[data-visual='sinal'] .q-casca > main::before {
   width: 100%;
   touch-action: pan-y;
 }
+/* sem WebGL 2: a cena parada enche o lugar que o palco ocuparia, sem mudar a medida dele */
+.s-cena:has(> .s-parada) {
+  contain: layout;
+}
+.s-parada {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 
 /* ── O CABEÇALHO: a marca, os seis nomes, buscar, avisos e você ─────────────── */
 .s-cab {

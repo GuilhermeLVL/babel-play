@@ -7,6 +7,7 @@ import { direcaoDoTexto } from '../../../lib/languages';
 import { comNomeDoPlano, planoDoInterprete } from '../../../lib/planoDeEntrada';
 import { sentir } from '../../../lib/polimento/sentidos';
 import { nivelDoSom } from '../../../lib/sinal/cenas';
+import { FORMA_MS, useObjetoDaFala } from '../../../lib/sinal/useObjetoDaFala';
 import CenaSinal from '../../sinal/CenaSinal';
 import FolhaDasVozes from '../../voz/FolhaDasVozes';
 import {
@@ -90,6 +91,26 @@ export default function ConversaSinal({
   const falando = baixo.ouvindo && !escuta ? baixo : cima.ouvindo && !escuta ? cima : null;
   const ouvindo = !!escuta?.ouvindo || !!falando;
   const estado = lados.map((m) => m.status).find(Boolean);
+  /* O que está sendo dito agora (ou acabou de ser): o lado de quem disse vira cada objeto da fala. */
+  const viva = lados.find((m) => m.frase.tipo === 'fala' && m.frase.aoVivo);
+  const ultima = lista.bolhas.at(-1);
+  const dita =
+    viva && viva.frase.tipo === 'fala'
+      ? {
+          id: `viva-${viva.dono}-${lista.bolhas.length}`,
+          texto: viva.frase.texto,
+          lang: viva.frase.lang ?? viva.lang,
+          dono: viva.dono,
+        }
+      : ultima
+        ? {
+            id: ultima.id,
+            texto: ultima.fala,
+            lang: ultima.lang ?? lados.find((m) => m.dono === ultima.dono)?.lang ?? '',
+            dono: ultima.dono,
+          }
+        : null;
+  const objeto = useObjetoDaFala(dita);
 
   const marcado = (texto: string, lang: string | undefined, id: string | undefined): ReactNode =>
     assistente ? (
@@ -483,10 +504,12 @@ export default function ConversaSinal({
           <CenaSinal
             className="st-duo-onda"
             nivel={nivelDoSom}
+            ms={FORMA_MS}
             cena={{
               tipo: 'duo',
               quem: baixo.ouvindo && !escuta ? -1 : cima.ouvindo && !escuta ? 1 : 0,
               meu: baixo.dono === 'meu' ? -1 : 1,
+              ...(objeto && dita ? { objeto: { nome: objeto.nome, lado: dita.dono === baixo.dono ? -1 : 1 } } : {}),
             }}
           />
           {lados.map(coluna)}

@@ -918,3 +918,282 @@
 947 swan
 948 parrot
 949 hedgehog porcupine
+950 couple couples coupled
+952 human humans
+953 tougher toughest
+954 sort sorts sorted sorting
+955 pass passed passing passes
+956 courts courting courted
+957 missing misses
+959 fairest fairer fairs
+960 charges charged charging
+961 directions
+962 messed messing messes
+963 stronger strongest
+964 cutest cuter
+965 compasses
+966 enjoying enjoyed enjoys
+967 witnesses witnessed witnessing
+968 tracks tracking tracked
+969 video videos
+970 pressures pressured pressuring
+971 fresher freshest
+972 roll rolling rolls rolled
+973 double doubled doubles
+974 costs
+975 level levels leveled leveling levelled
+976 raised raises
+977 beauties
+978 plenty
+979 challenges challenging challenged
+980 sight sights sighting sighted
+981 targets targeted targeting
+982 fed feeds
+983 ancient ancients
+984 chain chains chained
+985 clerks
+986 waistcoat
+987 whiskers
+988 tail tails tailing tailed
+989 fog
+990 lever levers
+991 thimble
+992 laboratories
+994 flame flames flaming
+995 frosting frosted
+996 dozen
+997 cellar cellars
+998 merchant merchants
+999 mechanism mechanisms
+1000 row
+1001 poker
+1002 saucer saucers
+1003 label labels labeled labeling
+1004 tart tarts
+1005 roast roasted roasting roasts
+1006 toasted toasting toasts
+1007 slippery
+1008 stockings
+1009 crocodile crocodiles
+1010 walrus
+1011 hippopotamus hippo hippos
+1012 claws claw clawed clawing
+1013 splash splashing splashes splashed
+1014 spade spades
+1015 oyster oysters
+1016 pudding puddings
+1017 gowns
+1018 pipe pipes piping piped
+1020 lizard lizards
+1021 pigeon pigeons
+1022 flamingo flamingos
+1023 lobster lobsters
+1024 snail snails
+1025 eel
+1026 caterpillar caterpillars
+1027 turkey turkeys
+1028 goose geese
+1029 donkey donkeys
+1030 seal sealed seals sealing
+1031 mole moles
+1032 worm worms
+1033 robin robins
+1034 hawk hawks hawking
+1035 buffalo buffaloes
+1036 ram
+1037 bull bulls
+1038 cattle
+1039 pet
+1040 shrimp shrimps
+1041 cricket crickets
+1042 salmon
+1043 raven ravens
+1044 teapot
+1045 teacup
+1046 crumbs crumb
+1047 treacle syrup
+1048 mustard
+1049 vinegar
+1050 stool stools
+1051 armchair
+1052 cauldron
+1053 saucepan
+1054 cushion cushions
+1055 hedge hedges
+1056 grave gravest tomb tombs
+1057 horn horned
+1058 hook hooked hooks hooking
+1059 metal metals
+1060 vehicle vehicles
+1061 penny pennies pence shilling shillings sixpence
+1062 dust dusting dusted
+1063 coast coasts coasting shore shores
+1064 beast beasts
+1065 pie
+1066 garage garages
+1067 reporter reporters
+1068 equipment
+1069 emperor emperors
+1070 lily lilies
+1071 valley valleys
+1072 wire wires wired
+1073 tank tanks tanked tanking
+1074 yard yards
+1075 mummy mummies
+1076 bay
+1077 maid maids
+1078 hunter hunters
+1079 dish dishes dishing
+1081 basement basements
+1082 concert concerts
+1083 lane lanes
+1084 plastic plastics
+1085 wing
+1086 golf golfing
+1087 sauce sauces
+1088 servant servants
+1089 script scripts scripted
+1090 jungle jungles
+1091 beef beefing beefs
+1092 chip chips chipped chipping
+1093 doorbell
+1094 costume costumes costumed
+1095 cliff cliffs
+1096 hail hailing hailed hails
+1097 booth booths
+1098 trunk trunks
+1099 festival festivals
+1100 pit
+1101 shelter shelters sheltered sheltering
+1102 monk monks
+1103 sink sinking sunk sank sinks
+1104 underwear
+1105 mud
+1106 signature signatures
+1108 hood hoods hooded
+1109 shed sheds
+1110 bush bushes bushed
+1111 scale scaled
+1112 furniture
+1113 drill drilling drills drilled
+1114 parent parenting
+1115 album albums
+1116 powder powdered powders
+1117 pole
+1118 highway highways
+1119 blade blades
+1120 novel
+1121 opera operas
+1122 locker lockers
+1123 warehouse warehouses
+1124 crane cranes
+1125 motor motors motoring
+1126 pile piles piled heap heaps heaped
+1127 soda sodas
+1128 cable cables cabled
+1129 chin chins
+1130 elbow elbows
+1131 wrist wrists
+1132 toe toes
+1133 cheek cheeks
+1134 forehead foreheads
+1135 dessert desserts
+1136 soil soiled soils
+1137 baker bakers
+1138 log
+1139 polish polished
+1140 weed weeds weeding
+1141 jersey jerseys sweater sweaters
+1142 barn barns
+1143 patch patches patched patching
+1144 radar
+1145 palm palms
+1146 web
+1147 diary diaries
+1148 wagon wagons
+1149 bacon
+1150 sheet sheets
+1151 ash ashes
+1152 leather leathers
+1153 parade parades parading paraded
+1154 steam steamed steaming
+1155 pearl pearls
+1156 nanny
+1157 cart carts carted carting
+1158 ham
+1159 jewelry jewellery jewels
+1160 lighter lighters
+1161 clothing
+1162 dough
+1163 tissue tissues
+1164 vessel vessels
+1165 cotton
+1166 silk silks
+1167 bin
+1168 liquid liquids
+1169 feast feasting feasts banquet banquets
+1170 aircraft
+1171 cabinet cabinets
+1172 speaker speakers
+1173 tin
+1174 cargo
+1175 trailer trailers
+1176 gallery galleries
+1177 ginger
+1178 certificate certificates
+1179 dial dialing dialed dials dialling dialled
+1180 coal coals
+1181 villa villas
+1182 stream streams streaming
+1183 organ organs
+1184 spray sprayed spraying sprays
+1185 concrete
+1186 sausage sausages
+1187 reed reeds
+1188 drain drained draining drains
+1189 bald balding balder
+1190 hockey
+1191 bubble bubbles bubbling
+1192 carriage carriages
+1193 platform platforms
+1194 flood flooded floods
+1195 harbor harboring harbors harbored harbour harbouring harbours
+1196 mansion mansions
+1197 snack snacks snacking
+1198 passenger passengers
+1199 column columns
+1200 hallway hallways passage passages
+1201 brass
+1202 ink
+1203 lawn lawns
+1204 cough coughing coughs coughed
+1205 cloth cloths
+1206 runway runways
+1207 armor armour
+1208 choir choirs
+1209 balcony balconies
+1210 barbecue barbecued barbecues barbecuing
+1211 cottage cottages
+1212 shorts
+1213 sneeze sneezes sneezing sneezed
+1214 sob
+1215 jury juries
+1216 slate slated
+1217 scroll scrolls scrolling parchment
+1218 wig
+1219 gavel
+1220 execution executions
+1221 march marching marched marches
+1222 duchess
+1223 footman
+1224 handkerchief handkerchiefs
+1225 stick stuck sticks sticking
+1226 somersault somersaults
+1227 lullaby lullabies
+1228 garland garlands wreath wreaths
+1229 arch arches
+1230 tremble trembling trembles trembled shiver shivering shivers
+1231 squeeze squeezed squeezing squeezes
+1232 whip whipped whipping whips
+1233 tray trays
+1234 person persons

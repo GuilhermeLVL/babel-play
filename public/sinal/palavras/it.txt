@@ -752,3 +752,245 @@
 947 cigno cigni
 948 pappagallo
 949 ricci riccio
+950 coppia coppie
+951 genitori
+953 toste
+954 smistare ordinò ordinerò ordinano ordinava ordinarne ordineremo
+955 passare passate passando passiamo passano passerà passava passeremo passerai passavo passerò passarmi passeranno passarci
+957 mancare manca mancato mancano mancava mancherai mancherà mancante mancavano mancherebbe mancate mancanti mancheranno mancasse mancherete
+959 equo equa giusto giusta giuste giusti
+960 caricare caricato caricate caricando carichiamo caricarlo caricano
+962 disordine disordini
+967 testimone testimoni
+968 pista piste
+969 video
+972 rotolare rotolo rotola rotolato rotolando
+973 doppio doppia doppi doppie
+974 costine costati costate costando costeranno costavano costarmi
+978 abbondanza
+979 sfida sfide
+981 obiettiva
+982 nutri nutriva nutrirti nutrirmi nutrendo nutriamo nutrirlo nutra
+984 catene
+985 commesso
+986 panciotto gilet
+987 baffi
+988 coda code
+989 nebbia
+990 leva levami leve levagli
+991 ditale
+993 vasetto
+994 fiamma fiamme
+995 brina gelo
+996 dozzina dozzine
+997 cantina cantine
+998 mercante mercanti
+1000 remare remo rema remate
+1001 poker
+1002 piattino
+1004 crostata crostate
+1005 arrosto
+1007 scivoloso scivolosa
+1009 coccodrillo coccodrilli
+1010 tricheco
+1011 ippopotamo ippopotami
+1012 artigli artiglio
+1013 schizzo schizzi
+1014 vanga
+1015 ostrica ostriche
+1016 budino budini
+1018 pipa pipe tubo tubi
+1020 lucertola lucertole
+1021 piccione piccioni
+1022 fenicottero
+1023 aragosta aragoste
+1024 lumaca lumache
+1025 anguilla anguille
+1026 bruco bruchi
+1027 tacchino tacchini
+1028 oca
+1029 asino asini
+1030 foca foche
+1031 talpa talpe
+1032 verme vermi
+1033 pettirosso
+1034 falco falchi
+1035 bufalo bufali
+1036 montone
+1037 toro tori
+1038 bestiame
+1039 cucciolo cuccioli cucciolone
+1040 gambero gamberi gamberetto gamberetti
+1041 grillo grilli
+1042 salmoni
+1043 corvo corvi
+1044 teiera
+1046 briciole briciola
+1047 melassa sciroppo
+1048 senape
+1049 aceto
+1050 sgabello sgabelli
+1051 poltrona
+1052 calderone
+1053 padelle
+1055 siepe siepi
+1056 tomba tombe
+1057 corna corni
+1058 gancio ganci
+1059 metallo metalli
+1060 veicolo veicoli
+1061 centesimo centesimi centesima
+1062 polvere polveri
+1064 belva belve
+1065 torta torte
+1066 garage
+1067 giornalista giornalisti reporter
+1068 attrezzatura attrezzature
+1069 imperatori
+1070 giglio gigli
+1071 valle val valli
+1072 fil
+1073 serbatoio serbatoi
+1074 cortile cortili
+1075 mummia mummie
+1076 baia
+1077 cameriera domestica
+1078 cacciatore cacciatori
+1081 seminterrato scantinato
+1082 concerto concerti
+1083 corsia corsie
+1084 plastica
+1085 ala
+1086 golf
+1087 salsa salse
+1088 servitore servitori domestico domestici domestiche
+1089 copione copioni sceneggiatura sceneggiature
+1090 giungla
+1091 manzo manzi
+1093 campanello campanelli
+1094 costume costumi
+1095 scogliera scogliere dirupo
+1096 grandine
+1097 stand
+1098 baule bauli
+1099 festival
+1100 fossa
+1101 rifugio rifugi riparo ripari
+1102 monaco monaci
+1103 lavandino lavello
+1105 fango fanghi
+1106 firma firme firmalo
+1108 cappuccio cappucci
+1109 capanno
+1110 cespuglio cespugli
+1112 mobili arredamento
+1113 trapano
+1114 genitore
+1115 album
+1116 cipria
+1117 palo
+1119 lama lame
+1121 opera opere
+1122 armadietto armadietti
+1123 magazzino magazzini
+1124 gru
+1126 mucchi pila pile
+1127 gassosa bibita bibite
+1129 mento mentolo
+1130 gomito gomiti
+1131 polso polsi
+1132 alluce alluci
+1133 guancia guance
+1134 fronte fronti
+1135 dolce dolci dessert
+1136 terreno terreni
+1137 fornaio
+1138 tronco tronchi ceppo ceppi
+1139 lucidare lucidata lucidato
+1140 erbaccia erbacce
+1141 maglione maglioni
+1142 fienile
+1143 toppa
+1144 radar
+1145 palma palme
+1146 ragnatela ragnatele
+1147 diario diari
+1148 carro carri
+1149 pancetta bacon
+1150 lenzuolo lenzuola
+1151 cenere ceneri
+1152 cuoio
+1153 parata sfilata
+1154 vapori
+1155 perla
+1156 tata tate bambinaia
+1157 carretto
+1158 prosciutto prosciutti
+1160 accendino accendini
+1161 abbigliamento
+1162 impasto
+1163 fazzoletto fazzoletti
+1164 vaso vasi anfora
+1165 cotone
+1166 seta
+1167 pattumiera
+1168 liquido liquidi liquida
+1169 banchetto banchetti
+1170 velivolo velivoli
+1172 altoparlanti
+1173 latta
+1174 carico carichi
+1175 roulotte rimorchi
+1177 zenzero
+1178 certificato certificati
+1179 quadrante quadranti
+1180 carbone carboni
+1182 ruscello ruscelli
+1183 organo organi
+1184 spray spruzzare spruzzo spruzzato spruzza spruzzata
+1185 cemento
+1186 salsiccia salsicce
+1187 giunco
+1188 scarico scarichi
+1189 calvo calvi calva pelato pelata pelati
+1190 hockey
+1191 bolla bolle
+1192 carrozza carrozze
+1193 binario piattaforma piattaforme
+1194 alluvione inondazione inondazioni
+1195 porto porti portami portalo portala portaci portagli portane
+1197 spuntino spuntini merenda
+1198 passeggero passeggeri passeggera
+1199 colonna colonne
+1200 corridoio corridoi
+1201 ottone
+1202 inchiostro
+1204 tosse tossire tossisce tossisci tossito
+1205 stoffa stoffe panno panni
+1207 armatura armature
+1208 coro cori
+1209 balcone
+1210 grigliata grigliate barbecue
+1211 villetta villette casetta casette
+1212 pantaloncini
+1213 starnuto starnutire starnutisce starnutito
+1214 singhiozzo singhiozzi singhiozzare singhiozzando singhiozza
+1215 giuria giurie
+1217 pergamena pergamene
+1218 parrucca parrucche
+1219 martelletto
+1220 esecuzione esecuzioni
+1221 marcia marce marceline marciare marcio marciando marciano marciato marciamo marceremo
+1222 duchessa
+1223 valletto
+1225 bastone bastoni
+1226 capriola capriole
+1227 ninnananna
+1228 ghirlanda ghirlande
+1229 arco archi
+1230 tremare tremando tremila trema tremano tremo tremi tremava tremavano rabbrividire
+1231 spremere spremuto spremi stringono stringetevi stringermi stringeva stringiamo stringete strinse stringerla
+1232 frusta fruste
+1233 vassoio vassoi
+1234 persona
+1235 ghigno

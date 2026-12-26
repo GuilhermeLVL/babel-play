@@ -13,10 +13,14 @@
 - [x] 2.5 Tema claro e escuro, celular, teclado, menos movimento e aparelho sem WebGL 2
 - [x] 2.6 Capítulo 2 inteiro (5 episódios e resumo) e a troca de capítulo no menu e no fim
 
+- [x] 2.7 Capítulos 3 a 12: o livro inteiro, com 90 cenas animadas, e o menu com os doze capítulos
+- [x] 2.8 Aparelho sem WebGL 2 vê a mesma cena em imagem parada
+
 ## 3. Prova
 
 - [x] 3.1 Testes do pacote, do jogo, do relógio, do tocador e da flag
 - [x] 3.2 E2E do percurso inteiro
+- [x] 3.2b Todo número das 108 cenas conferido (`tests/historia-cenas.test.ts`) e as 108 olhadas uma a uma no navegador
 - [ ] 3.3 Conferir num celular de verdade e no Safari
 - [ ] 3.4 O dono ouvir a narração do capítulo inteiro
 - [ ] 3.5 Ligar a flag no staging e depois na produção (ato do dono)

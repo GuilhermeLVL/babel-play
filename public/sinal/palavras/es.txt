@@ -708,3 +708,247 @@
 947 cisne cisnes
 948 loro piratas pirata
 949 erizo espinas púas
+950 pareja parejas
+953 duro duros resistente resistentes
+954 clasificar clasificado clasificada clasificados ordenaré ordenamos ordenan ordenas ordenados
+955 pasar pasó pasando pasará pasé pasan pasamos pasaba pasara pasaría pasen pasaron pasaste pasaré
+957 falles fallaré fallará fallara fallen
+958 esperad esperábamos
+960 carguen cargue cargan cargué cargamos cargaré cargarte
+961 direcciones
+962 desórdenes desastre desastres
+964 monas
+966 disfrutar disfruta disfrutando disfruten disfruto disfrutado disfruté disfrutas disfrutarlo disfrútalo disfrutan disfrutaste disfrutamos disfrutaba disfrutó
+967 testigo testigos
+969 vídeo video videos vídeos
+970 presiones
+971 fresco fresca frescos frescas
+972 rodar rodando rodó rodamos ruedan
+973 doble dobles
+974 cueste cuestan costaron costara costarle costarte costarme
+976 levantar levanta levantado levantó levantarme levanten levanto levantarte levanté levantas levantando levantate levantan levántalo alzar alzó alzará alcen
+978 bastante bastantes
+979 reto retos
+980 vista vistas
+982 alimentarlo alimente alimentados alimentó alimentas alimentarte alimentaba alimentarlos alimentamos
+983 antiguo antigua antiguos antiguas
+984 cadena cadenas
+985 empleadas dependiente dependientes dependienta
+986 chaleco chalecos
+987 bigotes
+988 cola colas rabo
+989 niebla
+990 palanca palancas
+991 dedal
+993 frasco frascos tarros
+994 llama llamas llámame llámalo llámala llamame llámale llámalos llámanos llamalo
+995 escarcha
+996 docena docenas
+997 sótano sótanos bodega bodegas
+998 comerciante comerciantes mercader mercaderes
+999 mecanismo mecanismos
+1000 remar remen remando
+1001 póquer
+1002 platillo platillos
+1004 tartaleta
+1005 asado asados asar ases asada asadas asando
+1007 resbaladizo resbaladiza
+1008 medias
+1009 cocodrilo cocodrilos
+1010 morsa
+1011 hipopótamo hipopótamos
+1012 garras garra
+1013 salpicadura salpicaduras chapuzón
+1015 ostra ostras
+1016 pudín budín
+1018 pipa pipas tubería tuberías
+1020 lagarto lagartos lagartija lagartijas
+1022 flamenco flamencos
+1023 langosta langostas
+1024 caracol caracoles
+1025 anguila anguilas
+1026 oruga orugas
+1027 pavo pavos pava
+1028 ganso gansos gansa
+1029 burro burros burra asno asnos
+1030 foca focas
+1031 topo topos
+1032 gusano gusanos lombriz lombrices
+1033 petirrojo
+1034 halcón halcones
+1035 búfalo búfalos
+1036 carnero
+1037 toro toros
+1038 ganado ganados
+1039 mascota mascotas
+1040 camarón camarones gamba gambas
+1041 grillo grillos
+1042 salmón salmones
+1043 cuervo cuervos
+1044 tetera
+1046 migajas miga migas
+1047 melaza jarabe
+1048 mostaza
+1049 vinagre
+1050 taburete
+1051 sillón sillones butaca butacas
+1052 caldero
+1053 cacerola cacerolas cazo
+1054 cojín cojines almohadón almohadones
+1055 seto
+1056 tumba tumbas túmbate
+1057 cuerno
+1058 gancho ganchos anzuelo anzuelos
+1059 metal metales
+1061 centavo centavos penique peniques
+1062 polvo polvos
+1064 fiera fieras
+1065 pastel pasteles tarta tartas
+1066 garaje garajes
+1067 reportero reportera reporteros periodista periodistas
+1069 emperador emperadores
+1070 lirio lirios azucena
+1071 valle valles
+1072 alambre alambres cable cables
+1073 tanque tanques depósito depósitos
+1074 patio patios jardines
+1075 momia momias
+1076 bahía
+1077 criada sirvienta
+1078 cazador cazadores
+1080 jeans
+1082 concierto conciertos
+1083 callejón callejones carril carriles
+1084 plástico plásticos
+1085 ala
+1086 golf
+1087 salsa salsas
+1088 sirvientas criado criados criadas
+1089 guion guión
+1090 jungla selvas
+1091 ternera
+1092 papas
+1093 timbre timbres
+1095 acantilado acantilados precipicio
+1096 granizo
+1097 cabinas puesto puestos
+1098 baúl baúles
+1099 festival festivales
+1100 foso pozo pozos
+1101 refugio refugios
+1102 monje monja monjas monjes
+1103 fregadero lavabo lavabos
+1104 calzoncillos
+1105 lodo
+1106 fírmalo
+1108 capucha capuchas
+1109 cobertizo
+1110 arbusto arbustos
+1111 báscula
+1112 muebles
+1113 taladro
+1114 progenitor
+1115 álbum álbumes
+1117 palo
+1118 autopistas
+1119 filo
+1120 novela novelas
+1121 ópera
+1122 casillero casilleros taquilla
+1124 grúa grúas
+1126 montón montones
+1127 refresco refrescos
+1129 barbilla mentón
+1130 codo codos
+1133 mejilla mejillas
+1134 frente frentes
+1135 postre postres
+1137 panadero
+1138 tronco troncos
+1139 lustrar
+1140 maleza
+1141 suéter suéteres jersey
+1142 granero graneros
+1143 parche parches
+1144 radar radares
+1145 palmera palmeras
+1146 telaraña telarañas
+1148 carreta carretas
+1149 tocino beicon
+1150 sábana sábanas
+1151 ceniza cenizas
+1152 cuero cueros
+1153 desfile desfiles
+1155 perla perlas
+1156 niñera niñeras
+1157 carritos
+1158 jamón jamones
+1159 joyas
+1160 encendedor mechero
+1161 vestimenta
+1163 pañuelo pañuelos
+1164 vasija vasijas
+1165 algodón
+1166 seda
+1167 basurero basureros
+1168 líquido líquidos líquida
+1169 banquete banquetes festín
+1170 avioneta
+1172 parlante parlantes
+1173 lata latas
+1174 carga cargas cárgalo
+1175 remolque remolques caravana caravanas
+1176 galería galerías
+1177 jengibre
+1178 certificado certificados
+1179 dial
+1180 carbón
+1181 villas
+1182 arroyo arroyos
+1183 órgano órganos
+1184 spray rociar roció rociado
+1185 hormigón
+1186 salchicha salchichas
+1187 junco juncos cañas
+1188 desagüe desagües drenaje
+1189 calvo calvos
+1190 hockey
+1191 burbuja burbujas
+1192 carruaje carruajes
+1193 andén plataforma plataformas
+1194 inundación inundaciones
+1195 puerto puertos
+1196 mansión mansiones
+1197 aperitivo aperitivos
+1198 pasajero pasajeros pasajera
+1199 columna columnas
+1200 pasillo pasillos
+1201 latón
+1202 tinta
+1204 tos toser tose tosiendo tosa
+1205 tela telas paño paños
+1207 armadura armaduras
+1208 coro coros
+1209 balcón balcones
+1210 barbacoa barbacoas parrilla
+1211 casita casitas
+1212 bermudas
+1213 estornudo estornudos estornudar estornuda
+1214 sollozo sollozos sollozar sollozando solloza
+1215 jurado jurados
+1216 pizarra
+1217 pergamino pergaminos
+1218 peluca pelucas
+1219 mazo
+1220 ejecución ejecuciones verdugo verdugos
+1221 marcharnos
+1222 duquesa
+1223 lacayo lacayos
+1225 bastón bastones
+1226 voltereta volteretas
+1228 guirnalda guirnaldas
+1229 arco arcos
+1230 temblar temblando tiembla tiemblan temblaba tiemblas temblaban tiritar tiritas
+1231 exprimir exprimido aprieta apriete aprietas apreté aprietes apretadas aprietan apretaste apriétalo
+1232 látigo látigos
+1233 bandeja bandejas

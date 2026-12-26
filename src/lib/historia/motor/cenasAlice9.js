@@ -1,0 +1,88 @@
+/** As cenas do capítulo 9 de Alice (`k0` a `k8`): as peças de cada desenho da folha `cenas.webp` do pacote `alice-9`. */
+import { agua, balanco, cabeca, cena, cx, mato, pulo, pulso, respiro, tremor, voo } from './pecas.js';
+
+export const ALICE_9 = {
+  k0: cena(0, [
+    cabeca('duquesa', cx(187, 4, 454, 224), [373, 227], 2, 3),
+    balanco('veu', cx(187, 16, 300, 179), [291, 52], 4, 2.6, 'duquesa'),
+    cabeca('alice', cx(448, 112, 535, 208), [485, 211], 3, 3.4),
+    balanco('pescoco', cx(561, 120, 651, 277), [573, 277], 5, 2.4),
+    balanco('pernas', cx(523, 321, 626, 405), [548, 322], 5, 1.6),
+  ]),
+  k1: cena(1, [
+    balanco('dedo', cx(412, 150, 462, 258), [425, 257], 7, 0.9),
+    cabeca('duquesa', cx(184, 7, 429, 221), [344, 223], 2.4, 2),
+    balanco('veu', cx(184, 27, 248, 180), [239, 54], 4, 2.8, 'duquesa'),
+    cabeca('alice', cx(548, 101, 660, 200), [602, 202], 2, 4),
+    mato('mato', cx(505, 452, 548, 505), 4),
+  ]),
+  k2: cena(2, [
+    respiro('rainha', cx(74, 150, 398, 522), [236, 525], 1, 2.4),
+    cabeca('cara', cx(135, 6, 335, 185), [242, 188], 1.6, 3, 'rainha'),
+    tremor('alice', cx(602, 131, 751, 526), 2),
+    tremor('duquesa', cx(438, 13, 672, 491), 1.5),
+  ]),
+  k3: cena(3, [
+    balanco('flamingo', cx(491, 135, 615, 335), [549, 330], 3, 1.6),
+    balanco('pescoco', cx(556, 135, 613, 220), [568, 221], 6, 1.4, 'flamingo'),
+    pulo('soldados', cx(618, 89, 793, 251), 3, 0.9),
+    cabeca('rei', cx(82, 33, 175, 185), [129, 187], 2, 5),
+    cabeca('rainha', cx(225, 64, 312, 189), [271, 191], 2, 4.4),
+    cabeca('alice', cx(362, 105, 458, 197), [412, 200], 2, 4),
+  ]),
+  k4: cena(4, [
+    respiro('corpo', cx(462, 238, 693, 451), [571, 453], 1.4, 4),
+    balanco('asa', cx(258, 125, 626, 259), [292, 196], 1.6, 4),
+    pulso('sol', cx(407, 0, 765, 287), [583, 172], 3, 3.2),
+    balanco('cabeca', cx(83, 244, 319, 445), [146, 417], 0.8, 4),
+    balanco('rabo', cx(371, 433, 474, 505), [472, 451], 7, 3),
+    mato('mato', cx(523, 478, 620, 530), 4),
+  ]),
+  k5: cena(5, [
+    balanco('asa', cx(12, 54, 297, 255), [284, 163], 5, 2),
+    cabeca('cabeca', cx(306, 7, 471, 165), [348, 170], 2.4, 2.6),
+    balanco('rabo', cx(54, 250, 169, 390), [163, 370], 7, 2.2),
+    pulo('alice', cx(488, 128, 671, 469), 3, 0.9),
+    cabeca('cara', cx(535, 128, 622, 207), [577, 210], 2, 3, 'alice'),
+    mato('mato', cx(20, 393, 118, 467), 4),
+  ]),
+  k6: cena(
+    6,
+    [
+      cabeca('cabeca', cx(226, 16, 475, 196), [350, 199], 2, 4.4),
+      voo('lagrimas', cx(433, 122, 467, 234), 0, 8, 1.6),
+      agua('mar', cx(534, 247, 792, 516), 6, 3, 4),
+      balanco('rabo', cx(103, 364, 221, 475), [198, 376], 4, 3),
+      respiro('corpo', cx(242, 199, 407, 389), [325, 395], 1, 3),
+    ],
+    { bd: 1 },
+  ),
+  k7: cena(
+    7,
+    [
+      cabeca('mestre', cx(246, 94, 355, 186), [257, 185], 3, 2.4),
+      balanco('mao', cx(301, 161, 376, 237), [303, 225], 6, 1.3),
+      voo('peixe1', cx(591, 60, 708, 132), 16, 4, 6),
+      voo('peixe2', cx(499, 136, 612, 203), -14, 4, 7),
+      voo('peixinhos', cx(115, 73, 200, 136), 12, 3, 5),
+      mato('alga1', cx(23, 51, 90, 470), 9),
+      mato('alga2', cx(717, 73, 776, 476), 9),
+      agua('onda', cx(19, 13, 764, 51), 8, 2, 4),
+      voo('bolhas1', cx(351, 44, 402, 145), 2, -10, 3),
+      voo('bolhas2', cx(484, 77, 515, 148), 2, -9, 2.6),
+      cabeca('aluno1', cx(461, 243, 519, 300), [496, 302], 4, 2.6),
+      cabeca('aluno2', cx(578, 291, 635, 350), [620, 353], 4, 3),
+      cabeca('aluno3', cx(591, 220, 641, 268), [622, 271], 4, 3.4),
+    ],
+    { bd: 1 },
+  ),
+  k8: cena(8, [
+    balanco('lenco', cx(228, 191, 298, 324), [269, 200], 5, 1.2),
+    cabeca('tartaruga', cx(145, 101, 337, 193), [241, 219], 3, 1.2),
+    balanco('pata', cx(298, 187, 407, 276), [401, 257], 4, 1.6),
+    cabeca('grifo', cx(353, 12, 499, 174), [439, 177], 2, 4),
+    balanco('asa', cx(573, 34, 790, 219), [573, 130], 2.4, 4),
+    cabeca('alice', cx(588, 170, 688, 270), [637, 273], 2, 5),
+    balanco('rabo', cx(711, 229, 780, 391), [716, 387], 6, 2.6),
+  ]),
+};

@@ -1,0 +1,97 @@
+/** As cenas do capítulo 7 de Alice (`i0` a `i8`): as peças de cada desenho da folha `cenas.webp` do pacote `alice-7`. */
+import { agua, balanco, cabeca, cena, cx, mato, pulo, respiro, tremor, voo } from './pecas.js';
+
+export const ALICE_7 = {
+  i0: cena(
+    0,
+    [
+      cabeca('chapeleiro', cx(229, 149, 365, 315), [297, 318], 2, 5),
+      cabeca('lebre', cx(445, 173, 557, 340), [507, 343], 1.8, 4),
+      balanco('orelhas', cx(445, 173, 550, 260), [501, 262], 5, 3, 'lebre'),
+      respiro('leirao', cx(356, 330, 443, 404), [402, 407], 1, 3),
+      agua('folhas', cx(25, 9, 618, 130), 3, 1, 5),
+    ],
+    { bd: 1 },
+  ),
+  i1: cena(1, [
+    cabeca('alice', cx(89, 120, 214, 239), [150, 241], 1.8, 4),
+    cabeca('lebre', cx(261, 56, 400, 219), [325, 221], 2, 4),
+    balanco('orelhas', cx(261, 60, 383, 157), [319, 160], 5, 2.8, 'lebre'),
+    cabeca('chapeleiro', cx(520, 29, 703, 262), [610, 265], 2.6, 2),
+    respiro('leirao', cx(412, 208, 532, 274), [470, 276], 1, 3),
+  ]),
+  i2: cena(2, [
+    balanco('relogio', cx(312, 151, 421, 291), [393, 293], 9, 0.6),
+    cabeca('chapeleiro', cx(104, 5, 312, 298), [230, 300], 2, 2.4),
+    balanco('pao', cx(433, 298, 519, 392), [512, 374], 6, 1.4),
+    cabeca('lebre', cx(487, 25, 709, 304), [594, 306], 1.8, 3),
+    balanco('orelhas', cx(512, 25, 709, 181), [594, 183], 4, 2.4, 'lebre'),
+  ]),
+  i3: cena(
+    3,
+    [
+      voo('morcego', cx(397, 14, 636, 173), 14, 9, 2.8),
+      balanco('asa1', cx(397, 41, 491, 110), [489, 87], 10, 0.5, 'morcego'),
+      balanco('asa2', cx(528, 16, 636, 100), [532, 87], 10, 0.5, 'morcego'),
+      balanco('chapeleiro', cx(142, 53, 458, 431), [286, 434], 2.4, 2),
+      cabeca('cabeca', cx(225, 53, 354, 183), [299, 186], 4, 1.6, 'chapeleiro'),
+      balanco('chapeu', cx(421, 196, 548, 318), [437, 210], 7, 1.6, 'chapeleiro'),
+      balanco('punho', cx(477, 358, 541, 462), [507, 463], 8, 0.6),
+      cabeca('rainha', cx(569, 223, 741, 407), [667, 409], 3, 1.1),
+      agua('cortina', cx(28, 8, 194, 419), 5, 0, 5),
+    ],
+    { bd: 1 },
+  ),
+  i4: cena(4, [
+    tremor('leirao', cx(307, 223, 503, 456), 2),
+    cabeca('chapeleiro', cx(122, 5, 345, 285), [237, 288], 2, 3),
+    cabeca('lebre', cx(484, 17, 703, 292), [595, 295], 2, 2.6),
+    balanco('orelhas', cx(525, 17, 703, 178), [608, 180], 5, 2, 'lebre'),
+    tremor('riscos', cx(394, 165, 466, 215), 2),
+  ]),
+  i5: cena(
+    5,
+    [
+      balanco('lampiao', cx(359, 8, 442, 196), [401, 12], 5, 3.2),
+      agua('melado1', cx(226, 70, 286, 201), 2, 4, 3),
+      agua('melado2', cx(549, 70, 598, 201), 2, 4, 3.4),
+      cabeca('irma1', cx(241, 246, 331, 344), [294, 346], 2.4, 4),
+      cabeca('irma2', cx(359, 221, 445, 312), [401, 315], 2.4, 4.6),
+      cabeca('irma3', cx(485, 251, 581, 346), [528, 349], 2.4, 5),
+      agua('poca', cx(214, 353, 608, 463), 4, 1, 4),
+    ],
+    { bd: 1 },
+  ),
+  i6: cena(6, [
+    balanco('jarra', cx(454, 275, 538, 372), [516, 310], 5, 1.6),
+    agua('leite', cx(349, 291, 454, 489), 3, 4, 1.2),
+    balanco('bule', cx(407, 105, 543, 206), [436, 201], 7, 1.1),
+    cabeca('chapeleiro', cx(242, 11, 380, 260), [324, 263], 2.4, 2),
+    cabeca('lebre', cx(550, 60, 720, 260), [621, 263], 2, 2.6),
+    balanco('orelhas', cx(596, 60, 720, 174), [633, 176], 5, 2, 'lebre'),
+    cabeca('alice', cx(83, 131, 204, 246), [145, 248], 2, 4),
+    tremor('xicaras', cx(254, 341, 343, 464), 1.2),
+  ]),
+  i7: cena(7, [
+    balanco('leirao', cx(337, 41, 532, 399), [414, 389], 5, 1),
+    balanco('rabo', cx(433, 37, 477, 202), [456, 200], 8, 0.9, 'leirao'),
+    cabeca('chapeleiro', cx(115, 8, 316, 285), [236, 287], 2.6, 1.8),
+    cabeca('lebre', cx(534, 33, 748, 297), [610, 300], 2, 2),
+    balanco('orelhas', cx(591, 33, 748, 202), [636, 205], 5, 1.6, 'lebre'),
+    tremor('bule', cx(261, 405, 532, 516), 0.9),
+  ]),
+  i8: cena(
+    8,
+    [
+      pulo('alice', cx(150, 194, 309, 446), 3, 1.1),
+      cabeca('cabeca', cx(200, 192, 264, 261), [238, 262], 2, 2.2, 'alice'),
+      agua('fonte', cx(577, 144, 690, 330), 2, 4, 1),
+      mato('flores1', cx(589, 349, 779, 506), 5),
+      mato('flores2', cx(24, 211, 93, 330), 4),
+      mato('flores3', cx(30, 405, 156, 525), 4),
+      balanco('hera', cx(385, 22, 467, 223), [426, 28], 2, 5),
+      agua('folhas', cx(558, 10, 782, 167), 3, 1, 5),
+    ],
+    { bd: 1 },
+  ),
+};

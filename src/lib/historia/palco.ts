@@ -19,6 +19,16 @@ const PASSAGENS: Record<string, Passagem> = {
   c7: [6, 1.1, 400, 270, 2000],
   c8: [5, 1, 470, 190, 2500],
 };
+/** As cenas sem passagem própria alternam estas, pelo lugar delas na folha. */
+const PASSAGENS_VARIADAS: readonly Passagem[] = [
+  [6, 1, 400, 270, 2000],
+  [2, 0.8, 400, 270, 2100],
+  [1, 0.9, 400, 280, 2400],
+  [3, 0.8, 400, 270, 2300],
+  [5, 0.8, 400, 270, 2300],
+];
+const passagemDaCena = (nome: string): Passagem =>
+  PASSAGENS[nome] ?? PASSAGENS_VARIADAS[(Number(nome.slice(1)) || 0) % 5];
 /** Os desenhos soltos alternam três passagens curtas. */
 const PASSAGENS_DOS_DESENHOS: [number, number][] = [
   [6, 0.75],
@@ -288,7 +298,7 @@ export async function criarPalco(
     const p: Passagem = soltos
       ? [...PASSAGENS_DOS_DESENHOS[trocas++ % 3], cx, cy, 1250]
       : primeira
-        ? (PASSAGENS[t.cena] ?? PASSAGENS.c0)
+        ? passagemDaCena(t.cena)
         : [6, 0.7, cx, cy, 1450];
     /* Mergulho e redemoinho saem do centro da cena que está acabando; os outros, do foco da que chega. */
     const deDentro = (p[0] === 1 || p[0] === 5) && !soltos;

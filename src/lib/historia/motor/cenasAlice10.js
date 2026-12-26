@@ -1,0 +1,82 @@
+/** As cenas do capítulo 10 de Alice (`l0` a `l8`): as peças de cada desenho da folha `cenas.webp` do pacote `alice-10`. */
+import { agua, balanco, cabeca, cena, cx, mato, pulo, pulso, voo } from './pecas.js';
+
+export const ALICE_10 = {
+  l0: cena(0, [
+    pulo('grifo', cx(26, 28, 350, 486), 5, 1),
+    balanco('asa', cx(26, 28, 211, 274), [202, 197], 5, 1.2, 'grifo'),
+    cabeca('cabeca', cx(215, 74, 325, 191), [239, 194], 3, 1.4, 'grifo'),
+    pulo('tartaruga', cx(528, 121, 774, 492), 5, 1.1),
+    cabeca('cara', cx(543, 123, 691, 219), [614, 222], 4, 1.2, 'tartaruga'),
+    balanco('aba', cx(657, 207, 772, 271), [670, 240], 7, 1.1, 'tartaruga'),
+    balanco('alice', cx(350, 126, 528, 499), [418, 501], 2, 2),
+  ]),
+  l1: cena(
+    1,
+    [
+      balanco('lagosta1', cx(194, 182, 315, 390), [256, 392], 4, 1.4),
+      balanco('lagosta2', cx(438, 182, 555, 390), [502, 392], 4, 1.5),
+      balanco('lagosta3', cx(654, 149, 777, 360), [721, 362], 4, 1.3),
+      balanco('foca', cx(23, 108, 239, 371), [157, 374], 2, 1.6),
+      balanco('tartaruga', cx(323, 152, 473, 381), [379, 383], 2.4, 1.4),
+      balanco('salmao', cx(560, 123, 660, 362), [625, 363], 3, 1.4),
+    ],
+    { bd: 1 },
+  ),
+  l2: cena(2, [
+    voo('lagosta', cx(474, 31, 696, 213), 10, 12, 2.4),
+    voo('lagosta2', cx(216, 71, 330, 176), 6, 8, 2),
+    voo('lagosta3', cx(270, 157, 398, 280), 6, 8, 1.8),
+    agua('respingo', cx(617, 207, 721, 287), 2, 5, 1.4),
+    agua('mar', cx(398, 287, 790, 503), 7, 3, 4),
+    balanco('foca1', cx(108, 135, 228, 275), [139, 277], 3, 1.6),
+    cabeca('tartaruga', cx(186, 238, 235, 300), [191, 297], 4, 2),
+    cabeca('foca2', cx(235, 307, 324, 411), [250, 413], 3, 2),
+  ]),
+  l3: cena(3, [
+    balanco('merlao', cx(98, 45, 376, 456), [208, 458], 2.4, 2.6),
+    balanco('toninha', cx(435, 78, 720, 287), [720, 300], 4, 2.2),
+    balanco('olhos', cx(343, 228, 407, 312), [389, 315], 5, 2.4),
+    agua('mar', cx(570, 300, 794, 412), 5, 2, 4),
+  ]),
+  l4: cena(4, [
+    balanco('escova', cx(118, 58, 275, 274), [231, 270], 7, 0.9),
+    balanco('garra', cx(318, 78, 412, 249), [350, 251], 4, 1.6),
+    balanco('antenas', cx(268, 5, 310, 136), [275, 139], 5, 1.4),
+    balanco('cauda', cx(156, 437, 331, 518), [250, 437], 3, 2),
+    balanco('espelho', cx(425, 11, 660, 424), [537, 427], 0.8, 4),
+  ]),
+  l5: cena(5, [
+    cabeca('coruja', cx(142, 32, 306, 190), [229, 192], 3, 4),
+    balanco('colher', cx(287, 104, 389, 286), [299, 263], 5, 1.8),
+    cabeca('pantera', cx(419, 12, 588, 151), [536, 154], 2, 3.4),
+    balanco('lenco', cx(600, 62, 658, 122), [603, 100], 5, 2.6),
+    balanco('rabo', cx(460, 440, 729, 506), [731, 452], 4, 3),
+  ]),
+  l6: cena(6, [
+    pulso('sol', cx(466, 17, 574, 123), [520, 70], 5, 2.4),
+    balanco('braco', cx(433, 213, 528, 292), [437, 275], 6, 1.5),
+    cabeca('alice', cx(339, 103, 446, 209), [393, 212], 2.4, 2.4),
+    cabeca('grifo', cx(202, 45, 337, 164), [238, 178], 2, 3),
+    balanco('asa', cx(21, 96, 195, 353), [189, 182], 2, 4),
+    cabeca('tartaruga', cx(544, 131, 692, 229), [623, 231], 3, 3),
+    balanco('rabo', cx(158, 437, 251, 488), [160, 445], 6, 2),
+  ]),
+  l7: cena(7, [
+    cabeca('cabeca', cx(222, 17, 462, 190), [338, 193], 3, 2.4),
+    agua('vapor', cx(512, 109, 625, 277), 7, 3, 3),
+    voo('lagrima', cx(428, 165, 452, 203), 0, 7, 1.6),
+    balanco('colher', cx(616, 196, 728, 312), [629, 312], 4, 2.4),
+    balanco('rabo', cx(49, 393, 177, 458), [173, 400], 5, 2.4),
+    balanco('aba', cx(361, 196, 415, 325), [370, 206], 4, 2.4),
+  ]),
+  l8: cena(8, [
+    pulo('grifo', cx(18, 4, 474, 476), 7, 0.7),
+    balanco('asa', cx(21, 4, 311, 267), [292, 215], 7, 0.7, 'grifo'),
+    balanco('rabo', cx(18, 196, 168, 339), [162, 329], 7, 0.9, 'grifo'),
+    cabeca('cabeca', cx(324, 63, 471, 209), [363, 211], 3, 0.7, 'grifo'),
+    pulo('alice', cx(477, 85, 786, 491), 7, 0.75),
+    balanco('cabelo', cx(533, 88, 643, 187), [643, 144], 7, 0.6, 'alice'),
+    mato('mato', cx(51, 450, 728, 521), 4),
+  ]),
+};

@@ -69,7 +69,7 @@ export default function Corredor({ items, onFinish }: Props) {
   const item = items[i] as MinigameItem | undefined;
   const portas = useMemo(
     () => (item ? emb([item.answer, ...distractorsFor(item, items, PORTAS - 1)]) : []),
-     
+
     [item, items],
   );
   const certa = item ? portas.indexOf(item.answer) : -1;
@@ -236,7 +236,12 @@ export default function Corredor({ items, onFinish }: Props) {
   useEffect(() => {
     if (!livre) return;
     const tecla = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.closest?.('input, textarea, [role=dialog]'))
+      if (
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        (e.target as HTMLElement | null)?.closest?.('input, textarea, [role=dialog]')
+      )
         return;
       const lado = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
       if (lado) {

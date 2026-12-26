@@ -319,7 +319,15 @@ const AJUDAS_DE_BASE: Partial<Record<MinigameId, readonly AjudaDeBase[]>> = {
 };
 
 /** Os jogos com relógio, que ganham o "+10 s" (`jogos4.js:67`). O Duelo entra. */
-const COM_TEMPO: ReadonlySet<MinigameId> = new Set(['blitz', 'karuta', 'choseong', 'tenis', 'shiritori', 'taboo', 'corredor']);
+const COM_TEMPO: ReadonlySet<MinigameId> = new Set([
+  'blitz',
+  'karuta',
+  'choseong',
+  'tenis',
+  'shiritori',
+  'taboo',
+  'corredor',
+]);
 /** Onde "Ver resposta" não existe (`jogos4.js:68`, `jogos5.js:43`). */
 const SEM_RESPOSTA: ReadonlySet<MinigameId> = new Set(['cadavre', 'karaoke', 'koffer', 'memory']);
 

@@ -34,17 +34,16 @@ const ruido = (n: number) => {
 const GRAOS = Array.from({ length: 1700 }, (_, i) => {
   const margem = i % 3 === 0;
   const lado = ruido(i + 7) < 0.5 ? -1 : 1;
-  return [
-    margem ? lado * (2.9 + ruido(i) ** 1.6 * 8) : (ruido(i) - 0.5) * 5.2,
-    0,
-    ruido(i + 13) * LONGE,
-  ] as const;
+  return [margem ? lado * (2.9 + ruido(i) ** 1.6 * 8) : (ruido(i) - 0.5) * 5.2, 0, ruido(i + 13) * LONGE] as const;
 });
 /** As colunas que passam dos dois lados: é por elas que se sente a velocidade. */
 const PARES = 6;
 const COLUNA = Array.from({ length: 150 }, (_, i) => {
   const topo = i % 5 === 0;
-  return [(ruido(i + 2) - 0.5) * (topo ? 0.62 : 0.34), topo ? 2.7 + ruido(i + 21) * 0.18 : ruido(i + 21) * 2.75] as const;
+  return [
+    (ruido(i + 2) - 0.5) * (topo ? 0.62 : 0.34),
+    topo ? 2.7 + ruido(i + 21) * 0.18 : ruido(i + 21) * 2.75,
+  ] as const;
 });
 /** A bola: pontos numa esfera (espiral de Fibonacci). */
 const BOLA = Array.from({ length: 460 }, (_, i) => {

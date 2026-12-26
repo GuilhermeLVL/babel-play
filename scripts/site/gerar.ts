@@ -67,10 +67,12 @@ export interface OpcoesDoSite {
   anualAVenda?: boolean;
   adsensePubId: string | null;
   versaoDaFonte: string;
-  /** Versão do pacote da Inter (padrão: a da Archivo). */
+  /** Versão do pacote da Geist (padrão: a da Archivo). */
   versaoDaFonteDoTexto?: string;
   /** O `latencia.json` lido e VALIDADO (`SITE_LATENCIA_ARQUIVO`); só vira a página `/desempenho` com a flag `latencia_publicada` na lista. */
   latencia?: LatenciaPublicada | null;
+  /** O script da home, com o resumo do conteúdo no nome (`empacotar.ts`). */
+  scriptDaHome?: string;
   /** O dia do build (injetável nos testes); decide se o arquivo ainda vale (35 dias). */
   hoje?: Date;
 }
@@ -153,7 +155,7 @@ export function gerarSite(o: OpcoesDoSite): Map<string, string> {
       corpo: corpoDaHome(o.guias),
       inteira: true,
       estilo: CSS_DA_HOME,
-      scripts: ['/site/lenis.min.js', '/site/roda.js', '/site/rolo.js'],
+      scripts: [o.scriptDaHome ?? '/site/inicio.js'],
       jsonLd: [
         organizacao,
         { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Frasy', url: `${url}/`, inLanguage: 'pt-BR' },

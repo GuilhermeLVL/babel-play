@@ -2,26 +2,24 @@
  * O LAYOUT DO SITE PÚBLICO — o `<head>` (título, descrição, canonical, Open Graph, JSON-LD), o cabeçalho,
  * o rodapé e o CSS, iguais em todas as páginas estáticas (`scripts/site/gerar.ts`).
  *
- * Páginas LEVES: nada do bundle do app, nenhum JavaScript (exceto a home: o filme rolado pela página,
- * `public/site/rolo.js`, do próprio domínio; sem ele a home funciona com as capas), CSS em linha (a CSP do app já permite
- * `style-src 'unsafe-inline'`) e as duas fontes do app (Archivo nos títulos, Inter no texto), servidas do
+ * Páginas LEVES: nada do bundle do app, nenhum JavaScript (exceto a home: as partículas de `src/site/inicio.js`,
+ * empacotadas pelo build e servidas do próprio domínio; sem elas a home é o texto corrido), CSS em linha (a CSP do app já
+ * permite `style-src 'unsafe-inline'`) e as duas fontes do Sinal (Geist, e Archivo só na marca), servidas do
  * próprio domínio e pré-carregadas. O JSON-LD é `application/ld+json`: bloco de dados, que o navegador não
  * executa (a CSP não se aplica a ele).
  *
- * A IDENTIDADE é a do app (`src/index.css`, tema padrão "babel"): papel, tinta, o vermelhão só em ação e
- * destaque, e o amarelo e o verde do logo só como o marca-texto da palavra salva. O escuro espelha o
- * `.dark` do app, por `prefers-color-scheme`. A única animação que roda sozinha é a da legenda da home
- * (CSS puro, uma vez; com `prefers-reduced-motion`, o quadro final parado).
+ * A IDENTIDADE é a do app no visual do Sinal (`src/styles/temas-v2.css`, tema "sinal"): papel cru, tinta preta e UMA cor,
+ * só no que se destaca. O escuro espelha o do app, por `prefers-color-scheme`.
  *
  * As páginas escritas à mão (`public/privacidade.html`, `public/termos.html`) recebem este mesmo layout no
  * build (`paginaLegal` em `gerar.ts`): o texto delas não muda, só a moldura.
  */
 import { escaparHtml } from './markdown';
 
-/** O caminho público da fonte dos títulos (com a versão do pacote no nome: o cache pode ser `immutable`). */
+/** O caminho público da fonte da marca (com a versão do pacote no nome: o cache pode ser `immutable`). */
 export const caminhoDaFonte = (versao: string): string => `/fontes/archivo-wdth-${versao}.woff2`;
-/** O caminho público da fonte do texto (Inter), no mesmo esquema. */
-export const caminhoDaFonteDoTexto = (versao: string): string => `/fontes/inter-${versao}.woff2`;
+/** O caminho público da fonte do texto e dos títulos (Geist), no mesmo esquema. */
+export const caminhoDaFonteDoTexto = (versao: string): string => `/fontes/geist-${versao}.woff2`;
 
 export interface OpcoesDaPagina {
   /** Caminho público da página (`/`, `/planos`, `/guias/x`). `null` = sem canonical (a 404). */
@@ -32,7 +30,7 @@ export interface OpcoesDaPagina {
   corpo: string;
   urlDoSite: string;
   versaoDaFonte: string;
-  /** Versão do pacote da Inter (padrão: a mesma da Archivo). */
+  /** Versão do pacote da Geist (padrão: a mesma da Archivo). */
   versaoDaFonteDoTexto?: string;
   /** Objetos JSON-LD (cada um vira um `<script type="application/ld+json">`). */
   jsonLd?: object[];
@@ -52,27 +50,24 @@ export interface OpcoesDaPagina {
 
 /*
  * O CSS, em blocos: tokens, base, moldura (topo e rodapé), tipografia, componentes e o que é de cada
- * página. Contraste (WCAG AA) conferido nos dois modos: tinta/papel 12:1, suave/papel 5,3:1, branco sobre
- * o vermelhão de ação (#C93A15) 5,1:1, papel escuro sobre o vermelhão do escuro (#FF6B3D) 6,5:1.
+ * página. As cores são as do tema Sinal, com o contraste (WCAG AA) já conferido no app.
  */
 const CSS_BRUTO = `
 @font-face{font-family:Archivo;font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(%FONTE%) format("woff2")}
-@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(%FONTE_TEXTO%) format("woff2")}
+@font-face{font-family:Geist;font-style:normal;font-weight:100 900;font-display:swap;src:url(%FONTE_TEXTO%) format("woff2")}
 :root{color-scheme:light dark;
---papel:#E6E2D6;--superficie:#F5F2EA;--superficie-2:#EBE7DB;--tinta:#26241F;--suave:#5E5A50;--borda:#C6BFAC;--borda-fraca:#D8D2C2;
---acento:#F04E23;--acento-2:#F86E44;--acao:#C93A15;--acao-tinta:#FFFFFF;--acento-texto:#A8300E;--acento-suave:#FBDDD3;
---marcador:#FFD166;--marcador-tinta:#26241F;--marcador-verde:#3E8E4E;
---tela:#221B15;--tela-tinta:#FFFFFF;--tela-suave:#F1E3D2;
---sombra:inset 0 1px 0 rgba(255,255,255,.6),0 2px 5px rgba(38,36,31,.08);
---sombra-alta:inset 0 1px 0 rgba(255,255,255,.7),0 2px 4px rgba(38,36,31,.06),0 16px 36px -14px rgba(38,36,31,.28);
---titulo:Archivo,"Arial Narrow",system-ui,sans-serif;--texto:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
---ease:cubic-bezier(.16,1,.3,1);--raio:16px;--raio-btn:12px}
+--papel:#F1EFE9;--superficie:#FAF9F5;--superficie-2:#E9E6DD;--tinta:#161512;--suave:#56534B;--borda:#ABA697;--borda-fraca:#D6D2C6;
+--destaque:#BF3A0D;--acento:#BF3A0D;--acento-2:#FF6633;--acao:#161512;--acao-tinta:#F1EFE9;--acento-texto:#A8330B;--acento-suave:#F6DDD2;
+--marcador:#F6DDD2;--marcador-tinta:#161512;--marcador-verde:#BF3A0D;
+--tela:#161512;--tela-tinta:#FFFFFF;--tela-suave:#E5E2D9;
+--sombra:none;--sombra-alta:0 18px 40px -22px rgba(22,21,18,.4);
+--marca:Archivo,"Arial Narrow",system-ui,sans-serif;--titulo:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;--texto:Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+--ease:cubic-bezier(.16,1,.3,1);--raio:14px;--raio-btn:6px}
 @media (prefers-color-scheme:dark){:root{
---papel:#17130F;--superficie:#211C17;--superficie-2:#2B251F;--tinta:#F3ECE0;--suave:#B5AA98;--borda:#3A3229;--borda-fraca:#2E2721;
---acento:#FF6B3D;--acento-2:#FF8C66;--acao:#FF6B3D;--acao-tinta:#17130F;--acento-texto:#FF8C66;--acento-suave:#3B2219;
---marcador-verde:#6DBE6F;--tela:#0F0C09;
---sombra:inset 0 1px 0 rgba(255,240,220,.04),0 1px 2px rgba(0,0,0,.35),0 6px 18px -8px rgba(0,0,0,.55);
---sombra-alta:inset 0 1px 0 rgba(255,240,220,.05),0 2px 4px rgba(0,0,0,.35),0 18px 40px -14px rgba(0,0,0,.7)}}
+--papel:#0C0C0B;--superficie:#181715;--superficie-2:#23221F;--tinta:#EFECE4;--suave:#A8A498;--borda:#4D4A43;--borda-fraca:#2F2D29;
+--destaque:#FF6633;--acento:#FF6633;--acento-2:#FF8558;--acao:#EFECE4;--acao-tinta:#0C0C0B;--acento-texto:#FF8558;--acento-suave:#3A1C10;
+--marcador:#3A1C10;--marcador-tinta:#EFECE4;--marcador-verde:#FF6633;--tela:#181715;
+--sombra-alta:0 18px 40px -14px rgba(0,0,0,.7)}}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.6 var(--texto);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
@@ -86,23 +81,22 @@ a:hover{color:var(--acento-texto)}
 .largura{max-width:1160px;margin:0 auto;padding:0 24px}
 
 .topo .largura{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 28px;min-height:76px}
-.marca{display:inline-flex;align-items:center;gap:10px;font:800 23px/1 var(--titulo);letter-spacing:-.03em;color:var(--tinta);text-decoration:none}
+.marca{display:inline-flex;align-items:center;gap:10px;min-height:44px;font:750 21px/1 var(--marca);font-stretch:112%;letter-spacing:-.02em;color:var(--tinta);text-decoration:none}
 .marca:hover{color:var(--tinta)}
-.marca img{width:30px;height:30px}
 .menu{display:flex;flex-wrap:wrap;gap:2px 4px;margin:0;padding:0;list-style:none}
-.menu a{display:inline-block;padding:10px 12px;color:var(--tinta);text-decoration:none;border-radius:10px;font-weight:550;font-size:16px}
+.menu a{display:inline-block;padding:10px 12px;color:var(--tinta);text-decoration:none;border-radius:10px;font-weight:500;font-size:15px}
 .menu a:hover{background:var(--superficie-2);color:var(--tinta)}
-.menu a[aria-current=page]{background:var(--superficie);box-shadow:inset 0 0 0 1.5px var(--borda)}
-.botao{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:var(--raio-btn);background:var(--acao);color:var(--acao-tinta);font:700 16px/1.2 var(--texto);text-decoration:none;border:2px solid var(--acao);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 rgba(0,0,0,.16);transition:transform .12s var(--ease),filter .12s}
-.botao:hover{color:var(--acao-tinta);filter:brightness(1.06)}
+.menu a[aria-current=page]{text-decoration:underline;text-decoration-color:var(--destaque);text-decoration-thickness:2px;text-underline-offset:.45em}
+.botao{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:var(--raio-btn);background:var(--acao);color:var(--acao-tinta);font:600 16px/1.2 var(--texto);text-decoration:none;border:1px solid var(--acao);cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.botao:hover{background:var(--destaque);border-color:var(--destaque);color:var(--papel)}
 .botao:active{transform:translateY(1px)}
-.botao.contorno{background:transparent;color:var(--tinta);border-color:var(--borda);box-shadow:none}
-.botao.contorno:hover{background:var(--superficie);color:var(--tinta)}
+.botao.contorno{background:transparent;color:var(--tinta);border-color:var(--borda)}
+.botao.contorno:hover{background:transparent;border-color:var(--tinta);color:var(--tinta)}
 .topo .botao{min-height:44px;padding:0 18px}
 .topo .entrar{display:flex;gap:8px}
 
 main{display:block;padding:24px 0 96px}
-h1,h2,h3{font-family:var(--titulo);font-weight:800;line-height:1.08;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:var(--titulo);font-weight:500;line-height:1.06;letter-spacing:-.036em;margin:0;text-wrap:balance}
 h1{font-size:clamp(36px,5.4vw,58px);letter-spacing:-.035em;margin:0 0 18px}
 h2{font-size:clamp(28px,3.4vw,40px);margin:0 0 14px}
 h3{font-size:21px;letter-spacing:-.015em;margin:0 0 8px}
@@ -142,7 +136,6 @@ details.pergunta p{margin:0;padding:0 0 20px;color:var(--suave);max-width:62ch}
 .rodape{border-top:1.5px solid var(--borda);padding:40px 0 48px;font-size:15px;color:var(--suave)}
 .rodape .largura{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:start}
 .rodape .marca{font-size:20px;margin-bottom:12px}
-.rodape .marca img{width:24px;height:24px}
 .rodape p{margin:0;max-width:30em}
 .rodape ul{display:flex;flex-wrap:wrap;gap:0 4px;list-style:none;margin:0;padding:0;justify-content:flex-end}
 .rodape nav a{display:inline-block;padding:8px;color:var(--tinta);text-decoration:none;border-radius:8px}
@@ -181,7 +174,7 @@ details.pergunta p{margin:0;padding:0 0 20px;color:var(--suave);max-width:62ch}
 .carta.c2{transform:rotate(4deg) translate(1cqw,-.4cqw)}
 .carta.c3{display:flex;flex-direction:column;justify-content:space-between;padding:2.8cqw 3.2cqw}
 .carta.c3 .miudo{font-size:2.5cqw}
-.carta.c3 strong{font:800 5.6cqw/1.1 var(--titulo);letter-spacing:-.03em;align-self:flex-start;padding:0 .8cqw;border-radius:.8cqw;background:var(--marcador);color:var(--marcador-tinta);box-shadow:inset 0 -.6cqw 0 var(--marcador-verde)}
+.carta.c3 strong{font:600 5.6cqw/1.1 var(--titulo);letter-spacing:-.03em;align-self:flex-start;padding:0 .8cqw;border-radius:.8cqw;background:var(--marcador);color:var(--marcador-tinta);box-shadow:inset 0 -.6cqw 0 var(--marcador-verde)}
 .carta.c3 em{font:500 2.9cqw/1.25 var(--texto);font-style:normal;color:var(--suave)}
 .contagem{position:absolute;right:2cqw;top:-3.4cqw;z-index:2;display:flex;align-items:center;gap:1.2cqw;padding:1.2cqw 2.2cqw;border-radius:99px;background:var(--tinta);color:var(--papel);font:600 2.5cqw/1 var(--texto);box-shadow:var(--sombra)}
 .contagem b{display:inline-grid;font:600 2.7cqw/1 var(--mono)}
@@ -226,7 +219,7 @@ details.pergunta p{margin:0;padding:0 0 20px;color:var(--suave);max-width:62ch}
 .popover div span{display:block;color:var(--suave)}
 .mini-btn{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:9px;background:var(--acao);color:var(--acao-tinta);font-weight:700;font-size:13.5px;white-space:nowrap}
 .cartao-revisao{display:flex;flex-direction:column;gap:6px}
-.cartao-revisao .palavra{align-self:flex-start;font:800 30px/1.1 var(--titulo);letter-spacing:-.03em;margin:6px 0 2px}
+.cartao-revisao .palavra{align-self:flex-start;font:600 30px/1.1 var(--titulo);letter-spacing:-.03em;margin:6px 0 2px}
 .cartao-revisao .sig{font-weight:650;margin:0}
 .cartao-revisao .ex{font-size:14.5px;color:var(--suave);margin:0}
 .respostas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
@@ -249,12 +242,12 @@ details.pergunta p{margin:0;padding:0 0 20px;color:var(--suave);max-width:62ch}
 .virar summary{display:block;list-style:none;cursor:pointer;position:relative;z-index:2;border-radius:18px}
 .virar summary::-webkit-details-marker{display:none}
 .face{display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:196px;padding:22px 24px;border-radius:18px;background:var(--papel);border:1.5px solid var(--borda);box-shadow:var(--sombra-alta);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .6s var(--ease)}
-.face .palavra{align-self:flex-start;font:800 40px/1.05 var(--titulo);letter-spacing:-.035em}
+.face .palavra{align-self:flex-start;font:600 40px/1.05 var(--titulo);letter-spacing:-.035em}
 .face .dica{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--suave)}
 .face .dica b{color:var(--acento-texto);font-weight:650}
 .verso{position:absolute;inset:0;z-index:1;transform:rotateY(-180deg)}
 .verso p{margin:0}
-.verso .sig{font:750 26px/1.2 var(--titulo);letter-spacing:-.02em}
+.verso .sig{font:600 26px/1.2 var(--titulo);letter-spacing:-.02em}
 .virar[open] summary .face{transform:rotateY(180deg)}
 .virar[open] .verso{transform:none}
 @starting-style{.virar[open] .verso{transform:rotateY(-180deg)}}
@@ -292,7 +285,7 @@ details.pergunta p{margin:0;padding:0 0 20px;color:var(--suave);max-width:62ch}
 .lista-guias li{border-top:1px solid var(--borda)}
 .lista-guias li:last-child{border-bottom:1px solid var(--borda)}
 .lista-guias a{display:block;padding:20px 0;text-decoration:none;color:var(--tinta)}
-.lista-guias strong{display:block;font:750 20px/1.25 var(--titulo);letter-spacing:-.015em}
+.lista-guias strong{display:block;font:600 20px/1.25 var(--titulo);letter-spacing:-.015em}
 .lista-guias span{display:block;margin-top:6px;color:var(--suave);font-size:16px}
 .lista-guias a:hover strong{text-decoration:underline;text-decoration-color:var(--acento);text-decoration-thickness:2px;text-underline-offset:.2em}
 .fim{margin-top:96px;padding-top:36px;border-top:1.5px solid var(--borda);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 40px}
@@ -305,7 +298,7 @@ details.pergunta p{margin:0;padding:0 0 20px;color:var(--suave);max-width:62ch}
 .plano h2{font-size:26px;margin:0 0 4px}
 .plano .quem{color:var(--suave);font-size:15px;margin:0}
 .preco{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:18px 0 0}
-.preco b{font:800 40px/1 var(--titulo);letter-spacing:-.03em;white-space:nowrap}
+.preco b{font:600 40px/1 var(--titulo);letter-spacing:-.03em;white-space:nowrap}
 .preco span{font-size:15px;color:var(--suave)}
 .plano .nota{margin:8px 0 0}
 .plano ul{list-style:none;margin:20px 0 24px;padding:20px 0 0;border-top:1px solid var(--borda-fraca);display:grid;gap:12px;align-content:start}
@@ -401,7 +394,7 @@ const itensDe = (lista: [string, string][], atual?: string): string =>
 export function cabecalho(atual?: string): string {
   return (
     `<header class="topo"><div class="largura">` +
-    `<a class="marca" href="/"><img src="/favicon.svg" alt="" width="30" height="30">Frasy</a>` +
+    `<a class="marca" href="/">Frasy</a>` +
     `<nav aria-label="Principal"><ul class="menu">${itensDe(MENU, atual)}</ul></nav>` +
     /* Atalhos direto ao Login do app (`?entrar=`, lido uma vez pelo `App.tsx`). "Abrir o Frasy" da home segue
        em `/app`, o caminho de quem quer experimentar sem conta. */
@@ -414,7 +407,7 @@ export function cabecalho(atual?: string): string {
 export function rodape(atual?: string): string {
   return (
     `<footer class="rodape"><div class="largura">` +
-    `<div><a class="marca" href="/"><img src="/favicon.svg" alt="" width="24" height="24">Frasy</a>` +
+    `<div><a class="marca" href="/">Frasy</a>` +
     `<p>Aprenda idiomas com o que você já assiste e escuta. Fale com a gente: ` +
     `<a href="mailto:contato@frasy.com.br">contato@frasy.com.br</a></p></div>` +
     `<nav aria-label="Rodapé"><ul>${itensDe(RODAPE, atual)}</ul></nav>` +
@@ -438,8 +431,8 @@ export function pagina(o: OpcoesDaPagina): string {
     `<meta name="description" content="${descricao}">`,
     o.naoIndexar ? '<meta name="robots" content="noindex">' : '',
     url ? `<link rel="canonical" href="${escaparHtml(url)}">` : '',
-    '<meta name="theme-color" content="#E6E2D6" media="(prefers-color-scheme: light)">',
-    '<meta name="theme-color" content="#17130F" media="(prefers-color-scheme: dark)">',
+    '<meta name="theme-color" content="#F1EFE9" media="(prefers-color-scheme: light)">',
+    '<meta name="theme-color" content="#0C0C0B" media="(prefers-color-scheme: dark)">',
     `<link rel="preload" href="${fonte}" as="font" type="font/woff2" crossorigin>`,
     `<link rel="preload" href="${fonteDoTexto}" as="font" type="font/woff2" crossorigin>`,
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',

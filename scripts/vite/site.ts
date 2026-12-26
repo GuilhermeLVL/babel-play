@@ -3,14 +3,22 @@ import path from 'node:path';
 
 import type { Plugin } from 'vite';
 
+import { empacotarHome } from '../site/empacotar';
 import { gerarSite, opcoesDoAmbiente, PAGINAS_LEGAIS, paginaLegal } from '../site/gerar';
 import { caminhoDaFonte, caminhoDaFonteDoTexto } from '../site/layout';
 
-/** As fontes do site público: Archivo (títulos) e Inter (texto), variáveis e latin, já dependências do app. */
+/** As fontes do site público: Archivo (a marca) e Geist (o resto), variáveis e latin, já dependências do app. */
 const PACOTE_DA_FONTE = '@fontsource-variable/archivo';
 const ARQUIVO_DA_FONTE = 'files/archivo-latin-wdth-normal.woff2';
-const PACOTE_DA_FONTE_DO_TEXTO = '@fontsource-variable/inter';
-const ARQUIVO_DA_FONTE_DO_TEXTO = 'files/inter-latin-wght-normal.woff2';
+const PACOTE_DA_FONTE_DO_TEXTO = '@fontsource-variable/geist';
+const ARQUIVO_DA_FONTE_DO_TEXTO = 'files/geist-latin-wght-normal.woff2';
+
+/** As letras dos temas que a home mostra (seção "Do seu jeito"): só descem quando o desenho precisa. */
+const FONTES_DOS_TEMAS: [string, string][] = [
+  ['/fontes/newsreader.woff2', '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2'],
+  ['/fontes/geist-mono.woff2', '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2'],
+  ['/fontes/silkscreen.woff2', '@fontsource/silkscreen/files/silkscreen-latin-400-normal.woff2'],
+];
 
 const versaoDoPacote = (pasta: string): string =>
   (JSON.parse(readFileSync(path.join(pasta, 'package.json'), 'utf8')) as { version: string }).version;
@@ -32,7 +40,7 @@ export function siteDoBuild(envDoVite: Record<string, string>): Plugin {
       raiz = c.root;
       saida = path.resolve(c.root, c.build.outDir);
     },
-    closeBundle() {
+    async closeBundle() {
       const env = { ...process.env, ...envDoVite };
       if (env.VITE_EDICAO_ESTATICA === '1') return;
       const pastaDaFonte = path.join(raiz, 'node_modules', PACOTE_DA_FONTE);
@@ -47,7 +55,10 @@ export function siteDoBuild(envDoVite: Record<string, string>): Plugin {
         );
       }
       const { opcoes, ignorados } = opcoesDoAmbiente(env, path.join(raiz, 'content', 'guias'), versao, versaoDoTexto);
-      for (const [relativo, conteudo] of gerarSite(opcoes)) {
+      const home = await empacotarHome(raiz);
+      const arquivos = gerarSite({ ...opcoes, scriptDaHome: home.caminho });
+      arquivos.set(home.caminho.slice(1), home.codigo);
+      for (const [relativo, conteudo] of arquivos) {
         const destino = path.join(saida, relativo);
         mkdirSync(path.dirname(destino), { recursive: true });
         writeFileSync(destino, conteudo);
@@ -69,6 +80,7 @@ export function siteDoBuild(envDoVite: Record<string, string>): Plugin {
       for (const [destinoPublico, origem] of [
         [caminhoDaFonte(versao), path.join(pastaDaFonte, ARQUIVO_DA_FONTE)],
         [caminhoDaFonteDoTexto(versaoDoTexto), path.join(pastaDaFonteDoTexto, ARQUIVO_DA_FONTE_DO_TEXTO)],
+        ...FONTES_DOS_TEMAS.map(([publico, origem]) => [publico, path.join(raiz, 'node_modules', origem)]),
       ]) {
         const fonte = path.join(saida, destinoPublico);
         mkdirSync(path.dirname(fonte), { recursive: true });

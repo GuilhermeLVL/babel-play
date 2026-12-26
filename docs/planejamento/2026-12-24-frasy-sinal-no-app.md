@@ -29,7 +29,7 @@ Ou seja: do protótipo vêm o desenho, o movimento e a organização. A função
 | 4   | Conversar em duas metades                          | Usa a peça 3                                                      | a fazer          |
 | 5   | Jogar e Cartões, com os 900 desenhos novos         | Muitas telas; depende dos desenhos em pacote leve                 | a fazer          |
 | 6   | Biblioteca e Início                                | Organização das telas, por último para reunir o resto             | a fazer          |
-| 7   | Site público com livros, jogos e história          | Só anuncia o que já estiver ligado                                | a fazer          |
+| 7   | Site público com livros, jogos e história          | Só anuncia o que já estiver ligado                                | feito (26/12)    |
 
 ## Cuidados
 

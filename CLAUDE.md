@@ -37,6 +37,8 @@ menores de idade (retenção zero, ECA Digital/LGPD). Front React + Vite, servid
   `scripts/site/` gera no build o SITE PÚBLICO estático (home `inicio.html`, planos, guias de `content/guias/*.md`
   com `revisado: true`, sitemap, robots, ads.txt com `ADSENSE_PUB_ID`); o app (`index.html`) é servido em `/app`
   pelo Worker (`server/http/siteNoWorker.ts`), e na raiz em dev/testes/self-host (`src/lib/baseDoApp.ts`).
+  A home é partículas: texto em `scripts/site/home.ts`, desenho em `src/site/inicio.js` (motor do app, empacotado por
+  `scripts/site/empacotar.ts`, fora do bundle do app); sem WebGL 2 ela é texto corrido.
   `tests/harness/lerApkgNode.ts` lê um `.apkg` em Node com o mesmo leitor do navegador (testes e scripts).
 
 ## Comandos

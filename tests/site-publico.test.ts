@@ -3,12 +3,13 @@
  * com título, descrição e canonical próprios e o texto no HTML (sem JS); só guia `revisado: true` publicado
  * (e no sitemap); preços da matriz; robots, ads.txt e a 404.
  */
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
+import { empacotarHome } from '../scripts/site/empacotar'
 import {
   gerarSite,
   idDoAdsense,
@@ -21,7 +22,9 @@ import {
 import { lerGuias } from '../scripts/site/guias'
 import { lerFrontmatter, markdownParaHtml } from '../scripts/site/markdown'
 import { guiasRelacionados, sumarioDoGuia } from '../scripts/site/paginas'
+import { MINIGAMES } from '../src/core/minigames/types'
 import { PLAN_MATRIX } from '../src/core/planos'
+import { capitulosDaHistoria } from '../src/lib/historia/pacotes'
 
 const PASTA = path.join(__dirname, 'fixtures', 'guias-do-site')
 const URL_SITE = 'https://frasy.com.br'
@@ -50,7 +53,7 @@ describe('páginas públicas', () => {
     expect(html).toContain(trecho)
     expect(canonical(html)).toBe(`${URL_SITE}${caminho}`)
     expect(html).toContain('<html lang="pt-BR">')
-    // Só JSON-LD e, na home, os scripts do próprio domínio do filme (`/site/…`).
+    // Só JSON-LD e, na home, o script do próprio domínio (`/site/…`).
     expect(html).not.toMatch(/<script(?![^>]*application\/ld\+json)(?! src="\/site\/)/)
   })
 
@@ -278,64 +281,49 @@ describe('sitemap, robots e ads.txt', () => {
 })
 
 describe('layout do site', () => {
-  it('home: um filme em sete trechos contínuos, legenda de exemplo, aviso de IA, texto na página e mídia que existe', () => {
+  it('home: todo o texto no HTML, com os números que saem do código', () => {
     const html = site().get('inicio.html')!
-    expect(html).toContain('data-filme="/site/midia/filme.mp4" data-filme-celular="/site/midia/filme-m.mp4"')
-    const trechos = [...html.matchAll(/data-de="([\d.]+)" data-ate="([\d.]+)"/g)].map((m) => [+m[1], +m[2]])
-    expect(trechos).toHaveLength(7)
-    // os trechos cobrem o filme sem buraco nem sobreposição: um começa onde o outro termina
-    trechos.slice(1).forEach(([de], i) => expect(de).toBe(trechos[i][1]))
-    expect(html).toContain('Não acredito que você escondeu isso de mim. Era para a gente ser uma equipe!')
-    expect(html).toContain('Cenas de exemplo criadas com IA. A legenda mostra o visual real do Frasy.')
-    // a tradução de exemplo usa a palavra do contexto (aeroporto: portão)
-    expect(html).toContain('<span class="chave">portão</span> 12')
-    // números que o site afirma: os jogos da grade e nenhum total de livros que a produção não tem
-    expect(html).toContain('18 jogos curtos')
+    expect(html).toContain('<h1>Todo som tem uma frase dentro.</h1>')
+    for (const id of ['ouve', 'traduz', 'conversa', 'guarda', 'jogos', 'historia', 'revisa', 'aqui', 'estilo', 'fim'])
+      expect(html, id).toMatch(new RegExp(`<section id="${id}" data-nome="[^"]+" aria-labelledby="t-${id}">`))
+    expect(html).toContain(`${Object.keys(MINIGAMES).length} jogos com as suas frases`)
+    const desenhos = readdirSync(path.join(__dirname, '..', 'public', 'sinal', 'desenhos')).length
+    const anunciados = Number(/Mais de ([\d.]+) desenhos/.exec(html)![1].replace('.', ''))
+    expect(anunciados).toBeLessThanOrEqual(desenhos)
+    // nenhum total de livros que a produção pode não ter, e sem jargão de ferramenta
     expect(html).not.toMatch(/\d+ clássicos/)
-    // sem jargão de ferramenta no texto da home
     expect(html).not.toMatch(/\b(deck|FSRS|SRS|XP|modo intérprete|revisão espaçada)\b/)
-    expect(html).toContain('<span class="chip breve">Em breve</span>')
-    // sem JavaScript, o texto de todos os capítulos já está no HTML
-    expect(html).toContain('<h1>Ouviu outra língua? Entenda e <em>guarde a palavra.</em></h1>')
-    expect(html).toContain('O que você ouviu hoje <em>não se perde.</em>')
-    // toda mídia citada existe em public/
-    const midias = [...html.matchAll(/(?:src|poster|data-filme|data-filme-celular)="(\/site\/[^"]+)"/g)].map(
-      (m) => m[1],
-    )
-    expect(midias.length).toBeGreaterThan(20)
-    for (const m of midias) expect(() => readFileSync(path.join(__dirname, '..', 'public', m))).not.toThrow()
+    // a história anunciada é a de um livro que o app tem
+    const livro = /href="\/app\/livros\/([^"]+)"/.exec(html)![1]
+    expect(capitulosDaHistoria(livro, 'pt-BR')).toHaveLength(12)
   })
 
-  it('home: scripts só do próprio domínio, com defer; as outras páginas seguem sem JavaScript', () => {
+  it('home: um script só, do próprio domínio e com defer; as outras páginas seguem sem JavaScript', () => {
     const html = site().get('inicio.html')!
-    expect(html).toContain('<script src="/site/lenis.min.js" defer></script>')
-    // A ordem importa: `rolo.js` usa o `FrasyRoda` de `roda.js` (defer executa na ordem do documento).
-    expect(html).toContain(
-      '<script src="/site/lenis.min.js" defer></script>\n<script src="/site/roda.js" defer></script>\n<script src="/site/rolo.js" defer></script>',
-    )
-    expect(html).not.toMatch(/<script src="https?:/)
+    expect(html.match(/<script src=/g)).toHaveLength(1)
+    expect(html).toContain('<script src="/site/inicio.js" defer></script>')
     expect(site().get('planos.html')!).not.toMatch(/<script src=/)
   })
 
-  it('home: o filme não depende de movimento (reduzido também carrega) e o de 720p vem primeiro', () => {
-    // O motor é JS puro em `public/` (fora do lint e do build); aqui, o contrato que o e2e da home mede.
-    const rolo = readFileSync(path.join(__dirname, '..', 'public', 'site', 'rolo.js'), 'utf8')
-    const carregar = /async function carregar\(s\) \{\n\s*(.*)\n/.exec(rolo)?.[1] ?? ''
-    expect(carregar).toContain('return')
-    expect(carregar).not.toContain('menos')
-    expect(rolo).toContain('const fonteDe = (f) => f.clipeCelular || f.clipe;')
+  it('home: sem o desenho, a página é texto corrido (só estica com `.vivo`, que o script põe)', () => {
+    const html = site().get('inicio.html')!
+    expect(html).not.toContain('class="vivo"')
+    expect(html).toContain('.vivo #ouve{height:300vh}')
+    expect(html).toContain('html:not(.vivo) #diga{display:none}')
+    expect(html).toMatch(/<button id="cor"[^>]* hidden/)
+    expect(html).toContain('<div id="trilho" hidden>')
   })
 
-  it('home: em tela baixa, o primeiro capítulo desconta o cabeçalho e o título escala pela altura', () => {
-    const html = site().get('inicio.html')!
-    expect(html).toContain('.capitulo:first-child .capitulo-fixo{height:calc(100vh - var(--altura-do-topo))')
-    expect(html).toMatch(/\.capitulo h1,\.capitulo h2\{font-size:clamp\(34px,min\(5\.6vw,7\.8vh\),82px\)/)
+  it('o script da home empacota sozinho, e o nome muda com o conteúdo', async () => {
+    const { caminho, codigo } = await empacotarHome(path.join(__dirname, '..'))
+    expect(caminho).toMatch(/^\/site\/inicio-[0-9a-f]{10}\.js$/)
+    expect(codigo.length).toBeLessThan(900_000)
   })
 
   it('as duas fontes do app, pré-carregadas', () => {
     const html = site().get('planos.html')!
     expect(html).toContain('<link rel="preload" href="/fontes/archivo-wdth-5.3.0.woff2"')
-    expect(html).toContain('<link rel="preload" href="/fontes/inter-5.3.0.woff2"')
+    expect(html).toContain('<link rel="preload" href="/fontes/geist-5.3.0.woff2"')
   })
 
   it('guia: sumário lateral a partir dos h2, com âncoras únicas', () => {

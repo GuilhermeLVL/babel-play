@@ -80,8 +80,8 @@ export async function criarPalcoDoApp(
 
   const montar = async (cena: CenaDoSinal, m: { y: number; w: number; h: number }): Promise<Estado | null> => {
     const y = S.VH * (0.5 - m.y);
-    /* O objeto cabe numa caixa de 0,52 da altura da janela com tamanho 1; a folga deixa espaço para girar. */
-    const s = Math.min(m.h / 0.56, (m.w * S.VW) / S.VH / 0.62);
+    /* Com tamanho 1, o objeto ocupa até 0,52 da altura da janela e, se for largo, 0,65 dela na largura; a folga é para girar. */
+    const s = Math.min(m.h / 0.56, (m.w * S.VW) / S.VH / 0.72);
     switch (cena.tipo) {
       case 'onda':
         return S.wave({

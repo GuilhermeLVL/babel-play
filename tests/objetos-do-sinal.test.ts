@@ -17,7 +17,10 @@ describe('os objetos do palco', () => {
   })
 
   it.each(nomes)('%s: 560 px, fundo transparente, tinta preta e o laranja da casa', async (nome) => {
-    const { data, info } = await sharp(path.join(PASTA, `${nome}.webp`)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+    const { data, info } = await sharp(path.join(PASTA, `${nome}.webp`))
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true })
     expect([info.width, info.height]).toEqual([560, 560])
     let vazio = 0
     let preto = 0

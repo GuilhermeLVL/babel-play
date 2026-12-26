@@ -42,7 +42,11 @@ const ORDEM = [
  * Um desenho da folha (jogos e tipos de mídia), um assunto (`core/sinal/assuntos.ts`), uma palavra (`palavras.ts`) ou um dos
  * objetos do app, que são gravuras grandes: um arquivo cada, com três vezes a resolução dos outros.
  */
-export type NomeDoDesenho = (typeof ORDEM)[number] | `assunto:${Assunto}` | `palavra:${number}` | `objeto:${ObjetoDoSinal}`;
+export type NomeDoDesenho =
+  | (typeof ORDEM)[number]
+  | `assunto:${Assunto}`
+  | `palavra:${number}`
+  | `objeto:${ObjetoDoSinal}`;
 export const desenhoDoAssunto = (a: Assunto): NomeDoDesenho => `assunto:${a}`;
 
 const imagens = new Map<string, Promise<HTMLImageElement>>();
@@ -70,7 +74,9 @@ export async function desenho(nome: NomeDoDesenho): Promise<HTMLCanvasElement> {
   const assunto = nome.startsWith('assunto:') ? nome.slice(8) : null;
   const palavra = nome.startsWith('palavra:') ? nome.slice(8) : null;
   const objeto = nome.startsWith('objeto:') ? nome.slice(7) : null;
-  const f = await carregar(objeto ? `objetos/${objeto}` : assunto ? `assuntos/${assunto}` : palavra ? `desenhos/${palavra}` : 'desenhos');
+  const f = await carregar(
+    objeto ? `objetos/${objeto}` : assunto ? `assuntos/${assunto}` : palavra ? `desenhos/${palavra}` : 'desenhos',
+  );
   const lado = objeto ? f.naturalWidth : LADO;
   const i = assunto || palavra || objeto ? 0 : (ORDEM as readonly string[]).indexOf(nome);
   const c = document.createElement('canvas');

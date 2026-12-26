@@ -349,6 +349,10 @@ async function ligar() {
       .join('');
   }
 
+  /** Um objeto do app (`public/sinal/objetos`); `null` enquanto a gravura dele não chegou. */
+  const objeto = (nome, y, s) =>
+    prontos.objetos ? S.volume(prontos.objetos[nome], { y, s, id: `objeto:${nome}` }) : null;
+
   function montar() {
     S.size();
     largura = innerWidth;
@@ -365,12 +369,12 @@ async function ligar() {
     const curva = simularMemoria({ stability: 0.45, difficulty: 6, lastReview: agora }, REVISOES, agora);
     cenas = {
       ouve: [
-        S.objeto('fone', { y, s: S.phone ? 0.66 : 0.95 }),
+        objeto('fone', y, S.phone ? 0.7 : 0.96) ?? onda,
         S.wave({ y: -1.05, z0: 4.5, z1: -15, amp: 1.55, rise: 0.12, w: 1.5, hot: 0.03, env: 1.5 }),
       ],
       traduz: [S.text('Where did everybody go?', { y }), S.text('Para onde foi todo mundo?', { y, hot: 1 })],
       conversa: [S.duo(1, { y: y + (S.phone ? 0.2 : 0) }), S.duo(-1, { y: y + (S.phone ? 0.2 : 0) })],
-      guarda: [...palavraQueFica(y), S.objeto('lupa', { y, s: S.phone ? 0.8 : 0.98 })],
+      guarda: [...palavraQueFica(y), objeto('lupa', y, S.phone ? 0.74 : 1) ?? onda],
       jogos: prontos.jogos ?? [onda],
       historia: prontos.historia ?? [onda],
       revisa: [
@@ -381,7 +385,7 @@ async function ligar() {
             : { x0: -S.VW * 0.42, x1: S.VW * 0.42, y: chao, h: 2.35 },
         ),
       ],
-      aqui: [S.objeto('notebook', { y, s: S.phone ? 0.55 : 1.05 })],
+      aqui: [objeto('notebook', y, S.phone ? 0.62 : 0.94) ?? onda],
       estilo: VITRINE.map(([id]) => S.text(TEMAS[id][0], { y, hot: 1, font: TEMAS[id][1], h: 0.3 })),
       fim: [S.line({ y, amp: 0.75, hot: 0.08 })],
     };
@@ -393,6 +397,14 @@ async function ligar() {
   async function montarDesenhos() {
     const y = S.VH * (S.phone ? 0.16 : 0.15);
     const w = innerWidth;
+    try {
+      const nomes = ['fone', 'lupa', 'notebook'];
+      const gravuras = await Promise.all(nomes.map((n) => imagem(`/sinal/objetos/${n}.webp`)));
+      prontos.objetos = Object.fromEntries(nomes.map((n, i) => [n, gravuras[i]]));
+      if (cenas) montar();
+    } catch {
+      /* sem a gravura, a onda fica no lugar */
+    }
     try {
       const folha = await imagem('/sinal/desenhos.webp');
       const jogos = JOGOS.map((i) =>

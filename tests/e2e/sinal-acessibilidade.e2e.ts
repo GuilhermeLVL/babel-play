@@ -56,3 +56,36 @@ for (const modo of ['dark', 'light'] as const) {
     })
   }
 }
+
+/* 26/12/2026: duas folhas pintavam o mesmo aviso, e a conquista nova saía com a letra da cor do fundo. */
+for (const modo of ['dark', 'light'] as const) {
+  test(`${modo === 'dark' ? 'escuro' : 'claro'}: o aviso de novidade se lê`, async ({ page }) => {
+    await page.addInitScript((m) => {
+      localStorage.setItem('app_theme', 'sinal')
+      localStorage.setItem('theme', m)
+    }, modo)
+    await comFlags(page, { visual_sinal: true })
+    await page.goto('/')
+    await expect(page.getByTestId('cabecalho-do-sinal')).toBeVisible({ timeout: 60_000 })
+    await assentar(page)
+    await fecharSobreposicoes(page)
+    await page.evaluate(() => {
+      const d = document.createElement('div')
+      d.className = 'novidade-discreta'
+      d.id = 'aviso-de-teste'
+      d.innerHTML =
+        '<span class="novidade-texto"><b>Conquista nova</b><small>+20 Seeds</small></span><button type="button" class="btn btn-outline peq">Ver</button>'
+      document.body.append(d)
+    })
+    const aviso = page.locator('#aviso-de-teste')
+    const cores = await aviso.evaluate((e) =>
+      [e, e.querySelector('b')!, e.querySelector('button')!]
+        .map((x) => getComputedStyle(x))
+        .map((s, i) => (i ? s.color : s.backgroundColor)),
+    )
+    expect(cores[1]).not.toBe(cores[0])
+    expect(cores[2]).not.toBe(cores[0])
+    await expect(aviso).toBeInViewport({ ratio: 1 })
+    expect(await violacoesGraves(page)).toEqual([])
+  })
+}

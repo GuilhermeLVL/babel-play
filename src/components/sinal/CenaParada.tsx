@@ -1,24 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 
-import type { CenaDoSinal, ObjetoDoSinal } from '../../lib/sinal/cenas';
+import type { CenaDoSinal } from '../../lib/sinal/cenas';
 import { aoMudarOTema, coresDoTema } from '../../lib/sinal/coresDoTema';
-import type { NomeDoDesenho } from '../../lib/sinal/desenhos';
 import DesenhoSinal from './DesenhoSinal';
 
-/** O desenho da folha que faz o papel de cada objeto do palco. Objeto sem par: a onda. */
-const DESENHO_DO_OBJETO: Partial<Record<ObjetoDoSinal, NomeDoDesenho>> = {
-  controle: 'memory',
-  livro: 'livro',
-  baloes: 'retraducao',
-  trofeu: 'vitendawili',
-  microfone: 'karaoke',
-  fone: 'ditadoDeFrase',
-  notebook: 'video',
-  calendario: 'diario',
-  lupa: 'wordsearch',
-  documento: 'document',
-  mala: 'koffer',
-};
 /** Cenas que já têm o texto ou o gráfico na própria tela: sem o palco, é ele que aparece. */
 const COM_RESERVA = new Set<CenaDoSinal['tipo']>(['texto', 'colunas', 'memoria', 'mapa']);
 
@@ -68,9 +53,9 @@ export default function CenaParada({ cena }: { cena: CenaDoSinal }) {
     cena.tipo === 'desenho'
       ? cena.nome
       : cena.tipo === 'objeto'
-        ? DESENHO_DO_OBJETO[cena.nome]
+        ? (`objeto:${cena.nome}` as const)
         : cena.tipo === 'movimento' && cena.objeto
-          ? DESENHO_DO_OBJETO[cena.objeto]
+          ? (`objeto:${cena.objeto}` as const)
           : undefined;
   return nome ? <DesenhoSinal nome={nome} className="s-parada" /> : <Onda />;
 }

@@ -62,6 +62,18 @@ for (const caminho of TELAS) {
       await gatilho.scrollIntoViewIfNeeded()
       await gatilho.click()
       await page.waitForTimeout(700)
+      /* sem placa de vídeo, o palco segura os quadros e a folha ainda pode estar subindo: mede com ela parada */
+      await page.evaluate(() =>
+        Promise.race([
+          Promise.allSettled(
+            document
+              .getAnimations()
+              .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+              .map((a) => a.finished),
+          ),
+          new Promise((ok) => setTimeout(ok, 8000)),
+        ]).then(() => undefined),
+      )
       const achados = await page.evaluate(() => {
         const caixas = [
           ...document.querySelectorAll<HTMLElement>(

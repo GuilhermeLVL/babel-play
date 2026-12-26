@@ -3,17 +3,13 @@
  * com as partículas do motor (`src/lib/historia/motor/motor.js`). Veio do protótipo "Frasy Sinal", já validado; quem chama é
  * o `palcoDoApp.ts`, nenhuma tela fala com este arquivo.
  */
-import { criarObjetos } from './objetos';
-
 export function acrescentarFormas(S, THREE, Tema) {
   const N = S.N,
     phone = S.phone,
-    V3 = THREE.Vector3,
     R0 = Math.random,
     mk = S.mk,
     set = S.set,
-    G = () => (R0() + R0() + R0() - 1.5) * 0.67,
-    Objetos = criarObjetos(THREE);
+    G = () => (R0() + R0() + R0() - 1.5) * 0.67;
   S.wave = ({
     y = -1.6,
     z0 = 1,
@@ -307,117 +303,6 @@ export function acrescentarFormas(S, THREE, Tema) {
       );
     return s;
   };
-  const porX = (p) => {
-    let a = 1e9,
-      b = -1e9;
-    for (let i = 0; i < N; i++) {
-      const x = p[i * 7];
-      if (x < a) a = x;
-      if (x > b) b = x;
-    }
-    const K = 4096,
-      c = new Uint32Array(K + 1),
-      k = (K - 1) / (b - a || 1),
-      o = new Uint32Array(N);
-    for (let i = 0; i < N; i++) c[(((p[i * 7] - a) * k) | 0) + 1]++;
-    for (let i = 1; i <= K; i++) c[i] += c[i - 1];
-    for (let i = 0; i < N; i++) o[c[((p[i * 7] - a) * k) | 0]++] = i;
-    return o;
-  };
-  const ob = {};
-  S.objeto = (nome, { y = S.VH * (phone ? 0.16 : 0.17), s: esc = 1 } = {}) => {
-    const id = [nome, y.toFixed(2), esc, S.VH.toFixed(2)].join();
-    if (ob[id]) return ob[id];
-    const pr = Objetos.peca(nome),
-      T = [],
-      E = [];
-    let at = 0,
-      et = 0;
-    for (const p of pr) {
-      const P = p.g.attributes.position,
-        Nn = p.g.attributes.normal;
-      for (let i = 0; i < P.count; i += 3) {
-        const a = new V3().fromBufferAttribute(P, i),
-          b = new V3().fromBufferAttribute(P, i + 1),
-          c = new V3().fromBufferAttribute(P, i + 2),
-          A = b.clone().sub(a).cross(c.clone().sub(a)).length() / 2;
-        if (A < 1e-7) continue;
-        if (p.fz && b.clone().sub(a).cross(c.clone().sub(a)).z * p.fz < -1e-6) continue;
-        at += A * (p.d || 1);
-        T.push([at, a, b, c, Nn, i, p.hot]);
-      }
-      if (p.ne) continue;
-      const e = new THREE.EdgesGeometry(p.g, 32).attributes.position,
-        ce = new V3();
-      new THREE.Box3().setFromBufferAttribute(P).getCenter(ce);
-      for (let i = 0; i < e.count; i += 2) {
-        const a = new V3().fromBufferAttribute(e, i),
-          b = new V3().fromBufferAttribute(e, i + 1);
-        et += a.distanceTo(b);
-        E.push([et, a, b, ce, p.hot, p.fz]);
-      }
-    }
-    const bus = (L, v) => {
-        let a = 0,
-          b = L.length - 1;
-        while (a < b) {
-          const m = (a + b) >> 1;
-          if (L[m][0] < v) a = m + 1;
-          else b = m;
-        }
-        return L[a];
-      },
-      pts = new Float32Array(N * 7),
-      ne = E.length ? (N * 0.2) | 0 : 0,
-      k = S.VH * 0.2 * esc,
-      ta = new V3(),
-      tb = new V3(),
-      tc = new V3();
-    for (let i = 0; i < N; i++) {
-      let q, n, h;
-      if (i < ne) {
-        const e = bus(E, R0() * et),
-          u = R0();
-        q = e[1].clone().lerp(e[2], u);
-        n = e[5] ? new V3(0, 0.0, e[5]) : q.clone().sub(e[3]).normalize();
-        h = e[4];
-      } else {
-        const t = bus(T, R0() * at);
-        let u = R0(),
-          v = R0();
-        if (u + v > 1) {
-          u = 1 - u;
-          v = 1 - v;
-        }
-        q = t[1]
-          .clone()
-          .multiplyScalar(1 - u - v)
-          .addScaledVector(t[2], u)
-          .addScaledVector(t[3], v);
-        ta.fromBufferAttribute(t[4], t[5]);
-        tb.fromBufferAttribute(t[4], t[5] + 1);
-        tc.fromBufferAttribute(t[4], t[5] + 2);
-        n = ta
-          .multiplyScalar(1 - u - v)
-          .addScaledVector(tb, u)
-          .addScaledVector(tc, v)
-          .normalize();
-        h = t[6];
-      }
-      pts.set([q.x * k, q.y * k + y, q.z * k, n.x, n.y, n.z, h ? 1 : 0], i * 7);
-    }
-    const o = porX(pts),
-      s = mk();
-    s.n = new Float32Array(N * 3);
-    o.forEach((j, i) => {
-      const q = j * 7;
-      set(s, i, pts[q], pts[q + 1], pts[q + 2], 0, pts[q + 6]);
-      s.n.set([pts[q + 3], pts[q + 4], pts[q + 5]], i * 3);
-    });
-    s.obj = nome;
-    s.py = y;
-    return (ob[id] = s);
-  };
   const ic = {};
   /* a conversa: o lado de quem falou vira o objeto que ele disse; o do outro continua onda */
   S.meio = (lado, src, { y = 0.9, w = S.VW, meu = -1, s: esc = 0.6, id } = {}) => {
@@ -442,7 +327,7 @@ export function acrescentarFormas(S, THREE, Tema) {
     const key = [id, y.toFixed(2), esc, S.VH.toFixed(2)].join(),
       gk = id || '';
     if (gk && ic[key]) return ic[key];
-    const G = (gk && geo.get(gk)) || forma3(src);
+    const G = (gk && geo.get(gk)) || (src.width > 300 ? gravura(src) : forma3(src));
     if (!G) return null;
     if (gk) {
       geo.delete(gk);
@@ -470,6 +355,106 @@ export function acrescentarFormas(S, THREE, Tema) {
     return gk ? (ic[key] = s) : s;
   };
   const geo = new Map();
+  /* a gravura grande (`public/sinal/objetos`): os traços finos ficam na tinta, e a silhueta cheia dá o volume em que eles se
+     deitam. Uma face só: de costas ela não se vê, e toda partícula vai para o desenho */
+  const gravura = (src) => {
+    const Z = phone ? 300 : 460,
+      c = document.createElement('canvas');
+    c.width = c.height = Z;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(src, 0, 0, Z, Z);
+    const d = x.getImageData(0, 0, Z, Z).data,
+      T = Z * Z,
+      /* o vazio de fora, a partir das bordas: o que sobra é a silhueta */
+      fora = new Uint8Array(T),
+      fila = new Int32Array(T);
+    let ini = 0,
+      fim = 0;
+    const entra = (i) => {
+      if (!fora[i] && d[i * 4 + 3] < 90) {
+        fora[i] = 1;
+        fila[fim++] = i;
+      }
+    };
+    for (let i = 0; i < Z; i++) {
+      entra(i);
+      entra(T - 1 - i);
+      entra(i * Z);
+      entra(i * Z + Z - 1);
+    }
+    while (ini < fim) {
+      const i = fila[ini++],
+        a = i % Z;
+      if (a) entra(i - 1);
+      if (a < Z - 1) entra(i + 1);
+      if (i >= Z) entra(i - Z);
+      if (i < T - Z) entra(i + Z);
+    }
+    const D = new Float32Array(T),
+      R = Z * 0.13,
+      alto = Z * 0.085;
+    for (let i = Z + 1; i < T - Z - 1; i++)
+      if (!fora[i]) D[i] = Math.min(D[i - 1] + 1, D[i - Z] + 1, D[i - Z - 1] + 1.41, D[i - Z + 1] + 1.41);
+    for (let i = T - Z - 2; i > Z; i--)
+      if (!fora[i]) D[i] = Math.min(D[i], D[i + 1] + 1, D[i + Z] + 1, D[i + Z + 1] + 1.41, D[i + Z - 1] + 1.41);
+    const L = [],
+      W = [];
+    let t = 0,
+      ax = Z,
+      ay = Z,
+      bx = 0,
+      by = 0;
+    for (let i = 0; i < T; i++) {
+      const al = d[i * 4 + 3];
+      if (al < 70) continue;
+      t += al;
+      L.push(i);
+      W.push(t);
+      const a = i % Z,
+        b = (i / Z) | 0;
+      if (a < ax) ax = a;
+      if (a > bx) bx = a;
+      if (b < ay) ay = b;
+      if (b > by) by = b;
+    }
+    if (L.length < 60) return null;
+    const cx = (ax + bx) / 2,
+      cy = (ay + by) / 2,
+      g = new Float32Array(N * 3),
+      n = new Float32Array(N * 3),
+      c1 = new Float32Array(N),
+      ordem = new Uint32Array(N);
+    /* uma amostra por fatia igual de tinta: cobre o traço por igual, sem buracos nem montes */
+    for (let i = 0, j = 0; i < N; i++) {
+      const v = ((i + R0()) / N) * t;
+      while (W[j] < v) j++;
+      ordem[i] = L[j];
+    }
+    /* o motor leva cada partícula à do mesmo número: por coluna, a vizinha continua vizinha */
+    ordem.sort((p, q) => (p % Z) - (q % Z));
+    const H = (i) => {
+      const q = Math.min(1, D[i] / R);
+      return Math.sqrt(1 - (1 - q) * (1 - q)) * alto;
+    };
+    for (let i = 0, q = 0; i < N; i++, q += 3) {
+      const j = ordem[i],
+        X = j % Z,
+        Y = (j / Z) | 0,
+        gx = X && X < Z - 1 ? (H(j + 1) - H(j - 1)) / 2 : 0,
+        gy = Y && Y < Z - 1 ? (H(j + Z) - H(j - Z)) / 2 : 0,
+        l = Math.sqrt(gx * gx * 0.2 + gy * gy * 0.2 + 1);
+      g[q] = X + R0() - 0.5 - cx;
+      g[q + 1] = cy - Y + R0() - 0.5;
+      g[q + 2] = H(j);
+      /* a sombra já está nos traços: a luz do palco só a acompanha de leve */
+      n[q] = (-gx * 0.45) / l;
+      n[q + 1] = (gy * 0.45) / l;
+      n[q + 2] = 1 / l;
+      c1[i] = d[j * 4] > 140 ? 1 : 0;
+    }
+    return { g, n, c: c1, t: Math.max(by - ay, (bx - ax) * 0.8) };
+  };
   const forma3 = (src) => {
     const Z = 200,
       fz = Z / 144,

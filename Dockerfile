@@ -1,5 +1,6 @@
 # Imagens base do espelho oficial da AWS (public.ecr.aws/docker/library): o Docker Hub dá 429 aos runners do
-# GitHub (16/12/2026). Sem a linha `# syntax=`: ela baixava o frontend do Docker Hub, e o embutido no BuildKit basta.
+# GitHub (16/12/2026). A CI troca o endereço por `REGISTRO` (mirror.gcr.io), porque o da AWS também tem teto de dados sem
+# login (26/12/2026). Sem a linha `# syntax=`: ela baixava o frontend do Docker Hub, e o embutido no BuildKit basta.
 #
 # Imagem de produção do Frasy (modo PÚBLICO multi-usuário).
 #
@@ -8,7 +9,8 @@
 # Node 22 é o que o CI fixa (.github/workflows/ci.yml).
 
 # ─── build ────────────────────────────────────────────────────────────────────
-FROM public.ecr.aws/docker/library/node:22-slim AS build
+ARG REGISTRO=public.ecr.aws/docker/library
+FROM ${REGISTRO}/node:22-slim AS build
 WORKDIR /app
 
 # Camada de dependências separada do código: só reinstala quando o lock muda.
@@ -80,7 +82,7 @@ RUN test -n "$VITE_SUPABASE_URL" && test -n "$VITE_SUPABASE_ANON_KEY" || \
 RUN npm run build
 
 # ─── runtime ──────────────────────────────────────────────────────────────────
-FROM public.ecr.aws/docker/library/node:22-slim AS runtime
+FROM ${REGISTRO}/node:22-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 

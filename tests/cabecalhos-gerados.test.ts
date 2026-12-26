@@ -132,6 +132,7 @@ describe('gerarHeaders', () => {
     expect(bloco(h, '/trilha/*')).toBe('Cache-Control: public, max-age=86400, must-revalidate')
     expect(bloco(h, '/historias/*')).toBe('Cache-Control: public, max-age=86400, must-revalidate')
     expect(bloco(h, '/sinal/desenhos/*')).toBe('Cache-Control: public, max-age=604800')
+    expect(bloco(h, '/sinal/objetos/*')).toBe('Cache-Control: public, max-age=604800')
   })
 
   it('diagnostico-audio.html fica sem CSP', () => {

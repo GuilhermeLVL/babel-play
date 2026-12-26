@@ -18,4 +18,5 @@
 - [x] 3.10 As partículas viram o objeto da palavra dita no Ao vivo, na conversa e no audiolivro (`useObjetoDaFala`; pedido do dono,
       26/12/2026: era assim no protótipo e tinha ficado de fora)
 - [x] 3.11 Sem WebGL 2, a cena parada (`CenaParada`) no lugar do vazio
+- [x] 3.12 Os objetos do app em gravura detalhada (`public/sinal/objetos`), no lugar dos geométricos (pedido do dono, 26/12/2026)
 - [ ] 4.1 Medir num celular médio de verdade antes de ligar para alguém

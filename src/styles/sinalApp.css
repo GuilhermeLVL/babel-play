@@ -998,23 +998,6 @@ html[data-visual='sinal'] main .q-num b {
   }
 }
 
-/* AVISOS QUE PASSAM: planos como o resto, e abaixo do cabeçalho (cobriam a busca, os avisos e a conta por alguns segundos) */
-html[data-visual='sinal'] .novidade-discreta {
-  top: 74px !important;
-  border: 0 !important;
-  border-radius: 12px !important;
-  background: var(--canvas) !important;
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent),
-    0 12px 30px color-mix(in srgb, #000 18%, transparent) !important;
-}
-@media (max-width: 760px) {
-  html[data-visual='sinal'] body .toast,
-  html[data-visual='sinal'] .novidade-discreta {
-    top: calc(60px + env(safe-area-inset-top, 0px)) !important;
-    bottom: auto !important;
-  }
-}
 html[data-visual='sinal'] .px-pronto .cel-conversa,
 html[data-visual='sinal'] .px-pronto .cel-conversa * {
   flex-shrink: 0;

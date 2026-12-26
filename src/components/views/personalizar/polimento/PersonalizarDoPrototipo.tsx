@@ -263,18 +263,12 @@ export default function PersonalizarDoPrototipo({
   if (aba === 'colecao' && sinal)
     corpo = (
       <EstiloSinal
-        nivel={nivel}
-        saldo={saldo}
         theme={theme}
         fonte={fonte}
         setFonte={setFonte}
         escuro={escuro}
         aoTrocarModo={aoTrocarModo}
-        emProva={emProva}
-        versao={versao}
-        aoProvar={provarTema}
         aoEquipar={equiparTema}
-        aoIrPara={setAba}
         aoAbrirVisual={setFolha}
         aoAbrirEstudio={onOpenStudio}
       />

@@ -1,4 +1,5 @@
 import '../../../styles/sinalApp.css';
+import '../../../styles/sinalTemas.css';
 import '../../../styles/sinalTelas.css';
 import '../../../styles/sinalPorta.css';
 

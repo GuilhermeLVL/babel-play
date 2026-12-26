@@ -16,7 +16,7 @@
   min-width: 0;
   padding: 4px 2px 6px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--s-rb, 12px);
   background: none;
   color: var(--ink-muted);
   font: 500 14px var(--font-body);
@@ -107,7 +107,7 @@ html[data-visual='sinal'] .folha-frase-trad {
 }
 html[data-visual='sinal'] .folha-pal {
   font: 600 38px/1.05 var(--font-display);
-  letter-spacing: -0.03em;
+  letter-spacing: var(--s-esp, -0.03em);
 }
 html[data-visual='sinal'] .folha-ipa {
   margin-top: 0;
@@ -128,7 +128,7 @@ html[data-visual='sinal'] .folha-acao {
   padding: 0 14px 0 10px;
   gap: 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--s-rb, 10px);
   background: none;
   box-shadow: none;
   color: var(--ink);
@@ -171,7 +171,7 @@ html[data-visual='sinal'] .folha-palavras {
 html[data-visual='sinal'] .folha-palavras button {
   padding: 0 10px;
   border: 0 !important;
-  border-radius: 8px;
+  border-radius: var(--s-r2, 8px);
   background: none;
   box-shadow: none !important;
   font: 500 17px var(--font-body);

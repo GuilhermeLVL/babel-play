@@ -134,44 +134,44 @@ export const FONTE_OPTIONS: FonteOption[] = [
 export const THEME_OPTIONS: ThemeOption[] = [
   {
     id: 'babel',
-    name: 'Babel Atelier',
+    name: 'Ateliê',
     desc: 'Cinza quente com acentos terracotta.',
     swatches: { canvas: '#E6E2D6', surface: '#F5F2EA', accent: '#F04E23', ink: '#26241F' },
   },
   {
     id: 'linear',
-    name: 'Linear Indigo',
+    name: 'Índigo',
     desc: 'Índigo elegante, claro ou escuro.',
     swatches: { canvas: '#f9f9fb', surface: '#ffffff', accent: '#5e6ad2', ink: '#1c1d21' },
   },
   {
     id: 'vercel',
-    name: 'Vercel Geist',
+    name: 'Monocromo',
     desc: 'Monocromático, cantos retos e contraste.',
     swatches: { canvas: '#ffffff', surface: '#fafafa', accent: '#000000', ink: '#000000' },
   },
   {
     id: 'mochi',
-    name: 'Mochi Parchment',
+    name: 'Mochi',
     desc: 'Orgânico everforest, cantos arredondados.',
     swatches: { canvas: '#f3efdf', surface: '#fdf6e3', accent: '#87c095', ink: '#2b3339' },
   },
   {
     id: 'notion',
-    name: 'Notion Charcoal',
+    name: 'Carvão',
     desc: 'Minimalismo corporativo cinza e azul.',
     swatches: { canvas: '#ffffff', surface: '#f7f7f5', accent: '#2383e2', ink: '#37352f' },
   },
   {
     id: 'premium',
-    name: 'Instrument Premium',
-    desc: 'Dark premium: camadas profundas teal→navy, brilho e metal sutis.',
-    swatches: { canvas: '#05090D', surface: '#0D1720', accent: '#2DD4BF', ink: '#E9F2F0' },
+    name: 'Instrumento',
+    desc: 'O mostrador de um relógio: ouro velho gravado linha a linha.',
+    swatches: { canvas: '#F3F0E8', surface: '#FDFCF8', accent: '#85631F', ink: '#17150F' },
   },
   {
     id: 'aurora',
     name: 'Aurora',
-    desc: 'Exclusivo de conquista: noite polar com verde-aurora e violeta.',
+    desc: 'Noite polar com verde-aurora e violeta.',
     swatches: { canvas: '#070B14', surface: '#0E1626', accent: '#4ADE80', ink: '#E6EDF7' },
   },
   {
@@ -224,7 +224,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
   },
   {
     id: 'custom',
-    name: 'Customizado',
+    name: 'Cores próprias',
     desc: 'Crie sua própria paleta de cores.',
     swatches: { canvas: '#E6E2D6', surface: '#F5F2EA', accent: '#F04E23', ink: '#26241F' },
   },

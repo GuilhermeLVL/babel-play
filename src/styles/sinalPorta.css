@@ -28,7 +28,7 @@
 }
 .st .sp-marca {
   font: 500 22px/1.2 var(--font-display, inherit);
-  letter-spacing: -0.03em;
+  letter-spacing: var(--s-esp, -0.03em);
 }
 .sp-cena {
   flex: 1;
@@ -69,7 +69,7 @@
 }
 .st-porta :is(.qen-cab h1, .sp-passo h1) {
   font: 500 clamp(36px, 3.6vw, 54px) / 1.04 var(--font-display, inherit);
-  letter-spacing: -0.038em;
+  letter-spacing: var(--s-esp, -0.038em);
 }
 .st-porta .qen-cab p,
 .sp-passo .sp-desc {
@@ -101,7 +101,7 @@
   min-height: 52px;
   padding: 0 14px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--s-r, 6px);
   background: var(--canvas);
   box-shadow: var(--fio);
   color: var(--ink);
@@ -136,7 +136,7 @@ html.dark .st-porta .qen-campo :is(input, select, textarea) {
   width: 48px;
   height: 48px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--s-r, 6px);
 }
 .st-porta .qen-olho svg {
   width: 20px;
@@ -147,7 +147,7 @@ html.dark .st-porta .qen-campo :is(input, select, textarea) {
   min-height: 52px;
   padding: 0 22px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--s-r, 6px);
   background: none;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent);
   color: var(--ink);
@@ -211,7 +211,7 @@ html.dark .st-porta .qen-campo :is(input, select, textarea) {
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--s-r, 6px);
   background: none;
 }
 .st-porta .qen-divisor {
@@ -329,7 +329,7 @@ html.dark .st-porta .qen-campo :is(input, select, textarea) {
 .st :is(.sp-idiomas, .sp-jeitos) button {
   min-height: 48px;
   padding: 0 14px;
-  border-radius: 6px;
+  border-radius: var(--s-r, 6px);
   box-shadow: var(--fio);
   font-weight: 500;
   transition:
@@ -369,7 +369,7 @@ html.dark .st-porta .qen-campo :is(input, select, textarea) {
   min-height: 52px;
   padding: 0 14px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--s-r, 6px);
   background: var(--canvas);
   box-shadow: var(--fio);
 }

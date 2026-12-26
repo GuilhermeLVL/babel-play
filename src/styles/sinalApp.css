@@ -28,6 +28,15 @@ html[data-visual='sinal'] {
   width: 100%;
   height: 100%;
 }
+/* o cenário do tema (`CenarioDoTema`): um desenho parado, atrás das partículas */
+.sinal-cenario {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 html[data-visual='sinal'] .q-casca {
   position: relative;
   z-index: 1;
@@ -195,8 +204,8 @@ html[data-visual='sinal'] .q-casca > main::before {
 .s-tela :is(h1, h2) {
   margin: 0;
   font-family: var(--font-display, inherit);
-  font-weight: 500;
-  letter-spacing: -0.038em;
+  font-weight: var(--s-peso, 500);
+  letter-spacing: var(--s-esp, -0.038em);
   line-height: 1.04;
   text-wrap: balance;
 }
@@ -261,7 +270,7 @@ html[data-visual='sinal'] .q-casca > main::before {
   gap: 3px;
   min-height: 104px;
   padding: 18px 20px;
-  border-radius: 10px;
+  border-radius: var(--s-rb, 10px);
   text-align: left;
   background: var(--s-bloco);
   transition:
@@ -492,8 +501,8 @@ html[data-visual='sinal'] :is(.q-palco, .tela, .rolagem) {
 }
 html[data-visual='sinal'] main :is(h1, h2, h3, .q-cab h1, .q-secao h2) {
   font-family: var(--font-display, inherit) !important;
-  font-weight: 500 !important;
-  letter-spacing: -0.03em !important;
+  font-weight: var(--s-peso, 500) !important;
+  letter-spacing: var(--s-esp, -0.03em) !important;
 }
 html[data-visual='sinal'] main :is(.q-cab, .cab) h1 {
   font-size: clamp(30px, 3.4vw, 46px) !important;
@@ -508,7 +517,7 @@ html[data-visual='sinal'] :is(main, dialog, [role='dialog']) :is(b, strong) {
 /* blocos planos */
 html[data-visual='sinal'] main :is(.q-tile, .q-linha, .q-cartao, .cartao, .q-aviso, .q-faixa, .q-vazio, .ladrilho) {
   border: 0 !important;
-  border-radius: 10px !important;
+  border-radius: var(--s-rb, 10px) !important;
   background: var(--s-bloco) !important;
   box-shadow: none !important;
 }
@@ -543,7 +552,7 @@ html[data-visual='sinal']
   :is(main, dialog, .q-vivo, [role='dialog'], .toast)
   :is(.q-ctl, .q-chip, .btn, .chip, .voltar) {
   border: 0 !important;
-  border-radius: 6px !important;
+  border-radius: var(--s-r, 6px) !important;
   background: none !important;
   box-shadow: inset 0 0 0 1px var(--s-contorno) !important;
   color: var(--ink) !important;
@@ -578,7 +587,7 @@ html[data-visual='sinal'] :is(main, dialog, .s-barra, .q-vivo) :is(.q-abas, .aba
   gap: 2px;
   padding: 3px !important;
   border: 0 !important;
-  border-radius: 8px !important;
+  border-radius: var(--s-r2, 8px) !important;
   background: color-mix(in srgb, var(--ink) 9%, transparent) !important;
   box-shadow: none !important;
 }
@@ -586,7 +595,7 @@ html[data-visual='sinal'] :is(main, dialog, .s-barra, .q-vivo) :is(.q-abas, .aba
   min-height: 42px;
   padding: 0 15px;
   border: 0 !important;
-  border-radius: 6px !important;
+  border-radius: var(--s-r, 6px) !important;
   background: none !important;
   box-shadow: none !important;
   color: var(--ink-muted) !important;
@@ -611,7 +620,7 @@ html[data-visual='sinal']
   :is(main, dialog, [role='dialog'])
   :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), textarea, select) {
   border: 1px solid var(--s-contorno) !important;
-  border-radius: 8px !important;
+  border-radius: var(--s-r2, 8px) !important;
   background: var(--canvas) !important;
   box-shadow: none !important;
   color: var(--ink) !important;
@@ -626,7 +635,7 @@ html[data-visual='sinal'] main :is(.q-rotulo, .rotulo, .mono, .q-chip, .selo, .e
 /* painéis e janelas */
 html[data-visual='sinal'] :is(dialog, .q-vivo, .q-mais, .toast) {
   border: 0 !important;
-  border-radius: 12px !important;
+  border-radius: var(--s-rb, 12px) !important;
   background: var(--canvas) !important;
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent),
@@ -768,7 +777,7 @@ html[data-visual='sinal'] .int-metade {
 }
 html[data-visual='sinal'] :is(.int-modo, .int-voz, .int-ib, .int-idioma-btn, .int-conferir-ler) {
   border: 0 !important;
-  border-radius: 6px !important;
+  border-radius: var(--s-r, 6px) !important;
   background: none !important;
   box-shadow: inset 0 0 0 1px var(--s-contorno) !important;
   color: var(--ink) !important;
@@ -988,7 +997,7 @@ html[data-visual='sinal'] main .q-num {
 }
 html[data-visual='sinal'] main .q-num b {
   font: 500 clamp(28px, 3vw, 42px) / 1.15 var(--font-display, inherit) !important;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--s-esp, -0.03em);
 }
 @media (max-width: 900px) {
   /* as fileiras sangravam para fora da margem para esfumar as pontas: aqui elas começam na margem */
@@ -1038,7 +1047,7 @@ html[data-visual='sinal'] main .qr-cartao {
 }
 html[data-visual='sinal'] main .qr-cartao .termo {
   font: 500 clamp(26px, 3vw, 40px) / 1.1 var(--font-display, inherit) !important;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--s-esp, -0.03em);
 }
 html[data-visual='sinal'] main .qr-cartao .exemplo {
   font: 400 clamp(19px, 1.9vw, 26px) / 1.4 var(--font-body, inherit) !important;
@@ -1046,7 +1055,7 @@ html[data-visual='sinal'] main .qr-cartao .exemplo {
 }
 html[data-visual='sinal'] .qr-cartao .cx-resposta-texto > b {
   font: 500 clamp(26px, 3vw, 40px) / 1.15 var(--font-display, inherit) !important;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--s-esp, -0.03em);
   color: var(--accent-ink);
 }
 html[data-visual='sinal'] .qr-cartao .qr-principal {
@@ -1062,7 +1071,7 @@ html[data-visual='sinal'] .qr-cartao .fsrs {
 html[data-visual='sinal'] .qr-cartao .fsrs button {
   min-height: 62px;
   border: 0 !important;
-  border-radius: 6px !important;
+  border-radius: var(--s-r, 6px) !important;
   background: none !important;
   box-shadow: inset 0 0 0 1px var(--s-contorno) !important;
   color: var(--ink) !important;
@@ -1311,7 +1320,7 @@ html[data-visual='sinal'] .px-vivo:not(.px-pronto) > .cel-rola > :not(.cel-conve
   color: var(--ink-muted);
 }
 html[data-visual='sinal'] .px-vivo > .cel-rola :is(.bg-accent, .aviso-info .btn) {
-  border-radius: 6px !important;
+  border-radius: var(--s-r, 6px) !important;
 }
 html[data-visual='sinal'] .px-vivo :is(.q-leg, .q-historico) {
   border: 0 !important;
@@ -1357,7 +1366,7 @@ html[data-visual='sinal'] .px-vivo .q-linha-da-fala.atual {
 }
 html[data-visual='sinal'] .px-vivo .q-linha-da-fala.atual .q-o {
   font: 500 calc(clamp(26px, 3.1vw, 46px) * var(--q-escala, 1)) / 1.16 var(--font-display, inherit) !important;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--s-esp, -0.03em);
 }
 html[data-visual='sinal'] .px-vivo .q-linha-da-fala.atual .q-t {
   margin-top: 6px;
@@ -1433,7 +1442,7 @@ html[data-visual='sinal'] .lv .q-aba svg {
 html[data-visual='sinal'] .lv-cartao {
   padding: 0 0 8px;
   border: 0 !important;
-  border-radius: 12px !important;
+  border-radius: var(--s-rb, 12px) !important;
   background: none !important;
   box-shadow: none !important;
   gap: 10px;
@@ -1442,7 +1451,7 @@ html[data-visual='sinal'] .s-capa {
   aspect-ratio: 1;
   padding: 9%;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--s-rb, 12px);
   background: var(--surface);
   color: var(--ink);
   box-shadow: none;

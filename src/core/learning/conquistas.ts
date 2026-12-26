@@ -36,7 +36,6 @@ export type RaridadeDaConquista = 'comum' | 'raro' | 'epico' | 'lendario';
  * uma moldura ou um título (`core/catalogoConquistas.ts`).
  */
 export type CosmeticoExclusivo =
-  | 'tema-aurora'
   | 'part-cometa'
   | 'ras-arcoiris'
   /* As molduras e os títulos do OURO (recompensas v2, onda 5) — `core/catalogoConquistas.ts`. */
@@ -46,6 +45,7 @@ export type CosmeticoExclusivo =
   | 'titulo-conquista-ouvido'
   | 'titulo-conquista-impecavel'
   | 'moldura-conquista-arcade'
+  | 'titulo-conquista-constante'
   | 'titulo-conquista-inabalavel'
   | 'moldura-conquista-calendario'
   | 'titulo-conquista-veterano';
@@ -530,7 +530,7 @@ export const CONQUISTAS: Conquista[] = [
     raridade: 'lendario',
     icone: 'Flame',
     nivel: 'prata',
-    recompensa: { seeds: 150, xp: 200, cosmetico: 'tema-aurora' },
+    recompensa: { seeds: 150, xp: 200, cosmetico: 'titulo-conquista-constante' },
     progresso: (c) => ({ atual: m(c).maiorSequenciaPresenca ?? 0, meta: 30 }),
   },
   {

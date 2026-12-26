@@ -1,4 +1,5 @@
 import '../../../styles/sinalApp.css';
+import '../../../styles/sinalTemas.css';
 
 import type { EstadoDasMissoes } from '@core';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';

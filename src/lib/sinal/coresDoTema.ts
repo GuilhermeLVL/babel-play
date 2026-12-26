@@ -1,3 +1,5 @@
+import type { CoresDoCenario } from './cenario';
+
 /** As três cores de tudo o que é feito de partículas, em `#rrggbb`. */
 export interface CoresDoSinal {
   fundo: string;
@@ -28,6 +30,20 @@ export function coresDoTema(el: Element): CoresDoSinal {
     fundo,
     traco: emHex(token('--ink', '#efece4'), fundo),
     destaque: emHex(token('--accent-ink', '#ff8c66'), fundo),
+  };
+}
+
+/** As cinco do cenário (`cenario.ts`): as de cima, com a segunda e a terceira cor do tema. */
+export function coresDoCenario(el: Element): CoresDoCenario {
+  const s = getComputedStyle(el);
+  const cor = (nome: string, fundo = '#808080') => emHex(s.getPropertyValue(nome).trim() || fundo, fundo);
+  const fundo = cor('--canvas', '#000000');
+  return {
+    fundo,
+    traco: cor('--ink', fundo),
+    destaque: cor('--accent', fundo),
+    raro: cor('--rare', fundo),
+    bom: cor('--good', fundo),
   };
 }
 

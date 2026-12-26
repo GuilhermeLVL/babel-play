@@ -1,5 +1,6 @@
 import '../../styles/navegacaoSimples.css';
 import '../../styles/sinalApp.css';
+import '../../styles/sinalTemas.css';
 import '../../styles/sinalPaginas.css';
 import '../../styles/sinalDialogos.css';
 

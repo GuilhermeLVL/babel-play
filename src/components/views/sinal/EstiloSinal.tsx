@@ -1,17 +1,16 @@
-import React, { type ReactNode, useEffect, useMemo, useState } from 'react';
+import React, { type ReactNode, useEffect, useState } from 'react';
 
 import { FONTE_OPTIONS, type FonteType, type ThemeType } from '../../../lib/appearance';
+import { carregarFontesDoTema } from '../../../lib/fontesDosTemas';
 import { lerPaletaAtiva, paletaPorId } from '../../../lib/galeria/paletas';
 import { t } from '../../../lib/i18n';
-import { CATALOGO_DA_LOJA, type ItemDaLoja, itemVisivel } from '../../../lib/loja';
-import { lerAmostras } from '../../../lib/polimento/personalizar';
-import type { AbaDaLojaV2 } from '../../../lib/rotas';
+import { CATALOGO_DA_LOJA, type ItemDaLoja } from '../../../lib/loja';
 import type { CenaDoSinal, FormaDoSinal, ObjetoDoSinal } from '../../../lib/sinal/cenas';
 import { cabeNoPalco } from '../../../lib/sinal/cenas';
 import { MATERIAS, mudarGosto, useGosto } from '../../../lib/sinal/gosto';
 import { desenhoDaPalavra } from '../../../lib/sinal/palavras';
+import { CenarioEmMiniatura } from '../../sinal/CenarioDoTema';
 import CenaSinal from '../../sinal/CenaSinal';
-import { ABA_DA_ORIGEM, origemDoTema, rotuloDaOrigem } from '../personalizar/polimento/ColecaoDoPrototipo';
 import { Filtros, Seg } from './pecas';
 
 const FORMAS: readonly [FormaDoSinal, string][] = [
@@ -50,41 +49,31 @@ const MOVIMENTOS: readonly [string, readonly number[]][] = [
   ['Pêndulo', [12, 1.3, 0.75]],
 ];
 
+/** Todos de graça (26/12/2026). O Sinal vem primeiro: é o da casa. */
+const TEMAS = CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema').sort(
+  (a, b) => Number(b.alvo === 'sinal') - Number(a.alvo === 'sinal'),
+);
+
 /**
  * ESTILO (protótipo "Frasy Sinal"): à esquerda, as letras em partículas no seu tema; à direita, o tema, a letra e a matéria do som,
- * ou o laboratório das partículas. Tocar num tema seu já o veste; num que ainda não é seu, ele aparece no app inteiro para
- * experimentar, e a tela diz como se consegue. O resto do que se equipa abre pela lista do fim.
+ * ou o laboratório das partículas. Todos os temas são de todo mundo: tocar num já o veste. O resto do que se equipa abre pela lista do fim.
  */
 export default function EstiloSinal({
-  nivel,
-  saldo,
   theme,
   fonte,
   setFonte,
   escuro,
   aoTrocarModo,
-  emProva,
-  versao,
-  aoProvar,
   aoEquipar,
-  aoIrPara,
   aoAbrirVisual,
   aoAbrirEstudio,
 }: {
-  nivel: number;
-  saldo: number;
   theme: ThemeType;
   fonte: FonteType;
   setFonte: (f: FonteType) => void;
   escuro: boolean;
   aoTrocarModo?: () => void;
-  /** O tema em prova (pintado, não equipado), ou `null`. */
-  emProva: ThemeType | null;
-  /** Muda quando a posse muda: a lista é relida. */
-  versao: number;
-  aoProvar: (id: ThemeType) => void;
   aoEquipar: (item: ItemDaLoja) => void;
-  aoIrPara: (aba: AbaDaLojaV2) => void;
   aoAbrirVisual: (secao: string) => void;
   /** As cores do tema próprio. */
   aoAbrirEstudio: () => void;
@@ -99,22 +88,10 @@ export default function EstiloSinal({
   }, [frase]);
   const [lab, setLab] = useState<CenaDoSinal>({ tipo: 'movimento', forma: 'helice', movimento: MOVIMENTOS[2][1] });
 
-  const temas = useMemo(
-    () =>
-      CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema' && itemVisivel(i)).map((item) => ({
-        item,
-        id: item.alvo as ThemeType,
-        origem: origemDoTema(item, nivel, saldo),
-      })),
-    [nivel, saldo, versao], // eslint-disable-line react-hooks/exhaustive-deps -- `versao` relê a posse
-  );
-  const amostras = lerAmostras(temas.map((x) => x.id));
-  const naTela = emProva ?? theme;
-  const provado = emProva ? temas.find((x) => x.id === emProva) : undefined;
-  const nomeDe = (id: ThemeType) => {
-    const paleta = id === 'custom' ? lerPaletaAtiva() : null;
-    return (paleta && paletaPorId(paleta)?.nome) || (temas.find((x) => x.id === id)?.item.nome ?? id);
-  };
+  /* Cada cartão usa a letra do tema dele. São arquivos pequenos, e só esta tela os pede. */
+  useEffect(() => TEMAS.forEach((i) => carregarFontesDoTema(i.alvo)), []);
+  const doTema = TEMAS.find((i) => i.alvo === theme);
+  const paleta = theme === 'custom' ? lerPaletaAtiva() : null;
 
   return (
     <div className="st-gosto">
@@ -124,42 +101,16 @@ export default function EstiloSinal({
           cena={aba === 'tema' ? { tipo: 'texto', texto: cenaDoTexto, duasCores: true } : lab}
         />
         <h1>{t('O som com a sua cara.')}</h1>
-        {provado ? (
-          <div className="st-prova" role="status">
-            <p>
-              {t('Você está experimentando {tema}. {comoSeConsegue}.', {
-                tema: nomeDe(provado.id),
-                comoSeConsegue: rotuloDaOrigem(provado.item, provado.origem),
-              })}
-            </p>
-            <div className="st-acoes">
-              <button type="button" className="st-b" data-px-tema={theme} onClick={() => aoProvar(theme)}>
-                {t('Voltar ao {tema}', { tema: nomeDe(theme) })}
-              </button>
-              <button
-                type="button"
-                className="st-b o"
-                data-px="ver-na-loja"
-                onClick={() => aoIrPara(ABA_DA_ORIGEM[provado.origem])}
-              >
-                {t('Como conseguir')}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <p>{t('Mexa nas letras com o ponteiro. Segure para juntar, solte para espalhar.')}</p>
-            {aba === 'tema' && (
-              <input
-                type="text"
-                value={frase}
-                maxLength={26}
-                autoComplete="off"
-                aria-label={t('Texto de teste')}
-                onChange={(e) => setFrase(e.target.value)}
-              />
-            )}
-          </>
+        <p>{t('Mexa nas letras com o ponteiro. Segure para juntar, solte para espalhar.')}</p>
+        {aba === 'tema' && (
+          <input
+            type="text"
+            value={frase}
+            maxLength={26}
+            autoComplete="off"
+            aria-label={t('Texto de teste')}
+            onChange={(e) => setFrase(e.target.value)}
+          />
         )}
       </div>
       <div className="st-gosto-painel">
@@ -188,26 +139,28 @@ export default function EstiloSinal({
               />
             )}
             <h2>{t('Tema')}</h2>
+            {doTema && (
+              <p className="st-sm st-tema-desc" role="status">
+                {(paleta && paletaPorId(paleta)?.nome) || doTema.desc}
+              </p>
+            )}
             <div className="st-temas">
-              {temas.map(({ item, id, origem }) => {
-                const [fundo, , cor, tinta] = amostras[id];
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    data-px-tema={id}
-                    aria-pressed={naTela === id}
-                    onClick={() => (origem === 'seu' ? id !== theme && aoEquipar(item) : aoProvar(id))}
-                  >
-                    <i style={{ background: fundo, color: tinta }} aria-hidden>
-                      Aa
-                      <u style={{ background: cor }} />
-                    </i>
-                    <span>{item.nome}</span>
-                    {origem !== 'seu' && <small>{rotuloDaOrigem(item, origem)}</small>}
-                  </button>
-                );
-              })}
+              {TEMAS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-px-tema={item.alvo}
+                  aria-pressed={theme === item.alvo}
+                  onClick={() => item.alvo !== theme && aoEquipar(item)}
+                >
+                  <span className="st-tema" data-theme={item.alvo} aria-hidden>
+                    <CenarioEmMiniatura tema={item.alvo} escuro={escuro} />
+                    <b>Aa</b>
+                    <u />
+                  </span>
+                  <span>{item.nome}</span>
+                </button>
+              ))}
             </div>
             {theme === 'custom' && (
               <button type="button" className="st-b o p" onClick={aoAbrirEstudio}>

@@ -86,11 +86,11 @@ export function rotuloDaRecompensa(r: Recompensa): string {
   if (r.tipo === 'estudio') return 'estúdio de cores e layout';
   if (r.tipo === 'posicao') return r.id === 'right' ? 'menu à direita' : 'menu embaixo';
   const nomes: Record<string, string> = {
-    linear: 'tema Linear Indigo',
-    vercel: 'tema Vercel Geist',
-    mochi: 'tema Mochi Parchment',
-    notion: 'tema Notion Charcoal',
-    premium: 'tema Instrument Premium',
+    linear: 'tema Índigo',
+    vercel: 'tema Monocromo',
+    mochi: 'tema Mochi',
+    notion: 'tema Carvão',
+    premium: 'tema Instrumento',
     custom: 'tema Customizado',
   };
   return nomes[r.id] ?? r.id;

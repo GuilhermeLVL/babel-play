@@ -22,6 +22,12 @@ export interface MotorDoApp extends Omit<Motor, 'go'> {
     o?: { y?: number; w?: number; h?: number; hot?: number; lines?: [texto: string, destaque: number][][] },
   ): Estado;
   duo(quem: -1 | 0 | 1, o?: { y?: number; amp?: number; w?: number; meu?: -1 | 1 }): Estado;
+  /** O lado `lado` (-1 ou 1) forma o desenho; o outro continua onda. */
+  meio(
+    lado: -1 | 1,
+    imagem: CanvasImageSource & { width: number; height: number },
+    o?: { y?: number; w?: number; meu?: -1 | 1; s?: number; id?: string },
+  ): Estado | null;
   medida(fracao: number, texto: string, o?: Lugar): Estado;
   objeto(nome: string, o?: Lugar): Estado;
   volume(imagem: CanvasImageSource & { width: number; height: number }, o?: Lugar & { id?: string }): Estado | null;

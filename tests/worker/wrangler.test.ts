@@ -99,7 +99,8 @@ describe('wrangler.jsonc', () => {
     expect(lista.filter((p) => /^!\/(api|metrics)/i.test(p))).toEqual([])
     // R35: a página de anúncios não mora no app; `/anuncios/*` é caminho comum da SPA (passa pelo Worker)
     expect(lista).not.toContain('!/anuncios/*')
-    for (const p of ['!/assets/*', '!/i18n/*', '!/trilha/*', '!/glosas/*']) expect(lista, p).toContain(p)
+    for (const p of ['!/assets/*', '!/i18n/*', '!/trilha/*', '!/glosas/*', '!/sinal/*', '!/historias/*'])
+      expect(lista, p).toContain(p)
   })
 
   it('preview_urls ligado no topo (portão antes do tráfego) e workers.dev desligado na produção', () => {

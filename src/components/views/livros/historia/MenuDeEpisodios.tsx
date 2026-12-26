@@ -25,7 +25,13 @@ export default function MenuDeEpisodios({
   aoVerResumo: () => void;
 }) {
   const sugerido = useRef<HTMLButtonElement>(null);
-  useEffect(() => sugerido.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    const b = sugerido.current;
+    b?.focus({ preventScroll: true });
+    /* Na tela estreita a lista é uma fileira que desliza: começa no episódio da vez. */
+    const item = b?.closest('li');
+    if (item?.parentElement) item.parentElement.scrollLeft = item.offsetLeft - 18;
+  }, []);
 
   const { ep, trecho, vistos } = progresso;
   const noMeio = trecho > 0 && vistos[ep] == null;

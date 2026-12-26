@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
+import { informarFaltaDePalco } from '../../lib/sinal/cenas';
 import { aoMudarOTema, coresDoTema } from '../../lib/sinal/coresDoTema';
 import { criarPalcoDoApp } from '../../lib/sinal/palcoDoApp';
 
@@ -33,11 +34,12 @@ export default function PalcoSinal({ movimento }: { movimento: MovimentoDoPalco 
           return;
         }
         palco = p;
+        informarFaltaDePalco(!p);
         /* As telas escondem o texto que o palco escreve em partículas, e só quando ele está de pé. */
         if (p) document.documentElement.dataset.palco = 'de-pe';
         if (p) largar = aoMudarOTema(() => p.pintar());
       })
-      .catch(() => undefined); /* sem o motor, as telas seguem com o texto */
+      .catch(() => vivo && informarFaltaDePalco(true)); /* sem o motor, as telas seguem com o texto e a cena parada */
     return () => {
       vivo = false;
       delete document.documentElement.dataset.palco;

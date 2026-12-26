@@ -369,6 +369,7 @@ const porcento = (v: number) => `${Math.round(v * 100)}%`;
 export function PainelDaNarracao({
   modo,
   seguir,
+  desenhos,
   opcoes,
   narrador,
   idiomaDoLivro,
@@ -384,6 +385,8 @@ export function PainelDaNarracao({
 }: {
   modo: ModoDaNarracao;
   seguir: boolean;
+  /** Os desenhos em partículas ao lado da página; ausente = sem eles nesta conta. */
+  desenhos?: { ligados: boolean; aoMudar: (v: boolean) => void };
   opcoes: OpcoesDaNarracao;
   narrador: Narrador | null;
   idiomaDoLivro: string;
@@ -550,6 +553,12 @@ export function PainelDaNarracao({
         <input type="checkbox" checked={seguir} onChange={(e) => aoSeguir(e.target.checked)} />
         <span>{t('Seguir a leitura (a página vira com a frase lida)')}</span>
       </label>
+      {desenhos && (
+        <label className="leitor-alternar">
+          <input type="checkbox" checked={desenhos.ligados} onChange={(e) => desenhos.aoMudar(e.target.checked)} />
+          <span>{t('Desenhar o que está sendo lido')}</span>
+        </label>
+      )}
 
       {idiomas.map((idioma) => (
         <section key={idioma} className="leitor-grupo">

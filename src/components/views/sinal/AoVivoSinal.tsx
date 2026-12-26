@@ -1,11 +1,14 @@
 import React, { type ComponentProps, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
+import { baseLang } from '../../../core/texto/idioma';
 import { type PalavraDaCaptura, usePalavrasDaCaptura } from '../../../hooks/usePalavrasDaCaptura';
+import { glosaLocal } from '../../../lib/dicionarioLocal';
 import { perfilDoDispositivo } from '../../../lib/dispositivo/perfil';
 import { numero, t, tp } from '../../../lib/i18n';
 import { celular } from '../../../lib/polimento/captura';
 import { cabeNoPalco, nivelDoSom } from '../../../lib/sinal/cenas';
 import { useDesenhoDaPalavra } from '../../../lib/sinal/palavras';
+import { FORMA_MS, useObjetoDaFala } from '../../../lib/sinal/useObjetoDaFala';
 import CenaSinal from '../../sinal/CenaSinal';
 import { DialogoBase } from '../../ui/Dialogo';
 import type CapturaDoPrototipo from '../captura/celular/CapturaDoPrototipo';
@@ -267,6 +270,9 @@ export default function AoVivoSinal({
       ) : (
         <div className="st-vivo-corpo">
           <PalavraDaVez
+            fala={gravando && !pausada ? falas.at(-1) : undefined}
+            idioma={idioma}
+            nativo={nativo}
             palavras={palavras}
             sabe={sabe}
             guardada={guardada}
@@ -361,14 +367,40 @@ const Toca = () => (
   </svg>
 );
 
-/** A palavra em vista, com o desenho dela, e as que acabaram de ser ditas. */
+/** A tradução do aparelho para a palavra que virou objeto (`''` enquanto não chega ou sem dicionário). */
+function useGlosa(palavra: string | undefined, lang: string, nativo: string): string {
+  const [glosa, setGlosa] = useState<{ de: string; texto: string } | null>(null);
+  useEffect(() => {
+    if (!palavra || baseLang(lang) === baseLang(nativo)) return;
+    let vivo = true;
+    void glosaLocal(palavra, lang, nativo)
+      .then((a) => vivo && setGlosa({ de: palavra, texto: a?.glosa ?? '' }))
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [palavra, lang, nativo]);
+  return glosa && glosa.de === palavra ? glosa.texto : '';
+}
+
+/**
+ * A palavra em vista, com o desenho dela, e as que acabaram de ser ditas. Enquanto alguém fala, as partículas viram cada
+ * objeto dito (o cartão acompanha) e voltam a ser onda entre um e outro.
+ */
 function PalavraDaVez({
+  fala,
+  idioma,
+  nativo,
   palavras,
   sabe,
   guardada,
   aoGuardar,
   aoOuvir,
 }: {
+  /** A última fala da legenda, pronta ou ainda saindo. */
+  fala: Acoes['falas'][number] | undefined;
+  idioma: string;
+  nativo: string;
   palavras: readonly PalavraDaCaptura[];
   sabe: boolean;
   guardada: Acoes['guardada'];
@@ -377,14 +409,40 @@ function PalavraDaVez({
 }) {
   const [escolhida, setEscolhida] = useState<string | null>(null);
   /* a mais nova toma o palco; a que a pessoa tocou fica até sair da lista */
-  const p = palavras.find((x) => x.chave === escolhida) ?? palavras[0];
-  const desenho = useDesenhoDaPalavra(p?.palavra, p?.lang ?? 'en');
+  const tocada = palavras.find((x) => x.chave === escolhida);
+  const [mao, setMao] = useState(false);
+  const dito = useObjetoDaFala(fala ? { id: fala.id, texto: fala.originalText, lang: fala.lang || idioma } : null, {
+    segurar: mao,
+  });
+  const traducaoDoDito = useGlosa(dito?.palavra, dito?.lang ?? idioma, nativo);
+  const p: PalavraDaCaptura | undefined =
+    tocada ??
+    (dito
+      ? {
+          palavra: dito.palavra.toLocaleLowerCase(baseLang(dito.lang)),
+          chave: dito.nome,
+          traducao: traducaoDoDito,
+          frase: fala?.originalText ?? '',
+          lang: dito.lang,
+        }
+      : palavras[0]);
+  const daLista = useDesenhoDaPalavra(p?.palavra, p?.lang ?? 'en');
+  /* Quem está falando agora é a onda: o desenho da palavra que vale guardar fica para quando a fala para. */
+  const desenho = !tocada && dito ? dito.nome : daLista;
   const ja = p && guardada(p.palavra, p.lang);
   return (
-    <aside className="st-pal1" aria-label={t('Palavras desta captura')}>
+    <aside
+      className="st-pal1"
+      aria-label={t('Palavras desta captura')}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setMao(true)}
+      onPointerLeave={() => setMao(false)}
+      onFocus={() => setMao(true)}
+      onBlur={() => setMao(false)}
+    >
       <CenaSinal
         className="st-vs"
         nivel={nivelDoSom}
+        ms={dito ? FORMA_MS : undefined}
         cena={
           p && desenho
             ? { tipo: 'desenho', nome: desenho }
@@ -398,7 +456,7 @@ function PalavraDaVez({
           <b lang={p.lang}>{p.palavra}</b>
           <span>{p.traducao}</span>
           <div>
-            <button type="button" className="st-b o p" disabled={ja} onClick={() => aoGuardar(p)}>
+            <button type="button" className="st-b o p" disabled={ja || !p.traducao} onClick={() => aoGuardar(p)}>
               {ja ? t('Guardada') : t('Guardar')}
             </button>
             <button type="button" className="st-b o p" onClick={() => aoOuvir(p)}>

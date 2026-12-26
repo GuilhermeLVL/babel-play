@@ -15,6 +15,7 @@
 
 - [x] 2.7 Capítulos 3 a 12: o livro inteiro, com 90 cenas animadas, e o menu com os doze capítulos
 - [x] 2.8 Aparelho sem WebGL 2 vê a mesma cena em imagem parada
+- [x] 2.9 A cena cabe inteira acima da lista de episódios, do jogo e do fim, seja a folha alta ou baixa (26/12/2026)
 
 ## 3. Prova
 

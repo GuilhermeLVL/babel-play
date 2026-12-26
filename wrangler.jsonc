@@ -62,6 +62,8 @@
       "!/silero_vad_*",
       "!/fontes/*",
       "!/icones/*",
+      "!/sinal/*",
+      "!/historias/*",
     ],
   },
 

@@ -1,7 +1,7 @@
 import '../../../../styles/historia.css';
 
 import { ChevronLeft, ChevronRight, Languages, ListVideo, Pause, Play, Volume2, VolumeX, Wind, X } from 'lucide-react';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { partirNaPalavra } from '../../../../core/historia/jogo';
@@ -9,7 +9,7 @@ import type { EpisodioDaHistoria, PacoteDaHistoria, TrechoDaHistoria } from '../
 import { empilharCamada } from '../../../../lib/camadasDeEscape';
 import { criarNarrador, type Narrador } from '../../../../lib/historia/narrador';
 import { carregarHistoria } from '../../../../lib/historia/pacotes';
-import type { Palco } from '../../../../lib/historia/palco';
+import type { EspacoLivre, Palco } from '../../../../lib/historia/palco';
 import {
   capituloAtual,
   chaveDoCapitulo,
@@ -41,6 +41,16 @@ const abertura = (p: PacoteDaHistoria): TrechoDaHistoria => ({
   foco: undefined,
   clima: 0.12,
 });
+
+/** O véu da folha começa um pouco acima dela (`.hq-folha::before`): o desenho termina antes dele. */
+const VEU = 26;
+/** O que sobra acima da folha aberta (menu, jogo, fim). O desenho cabe inteiro aí, seja a folha alta ou baixa. */
+function espacoAcimaDaFolha(caixa: HTMLElement | null): EspacoLivre | null {
+  const folha = caixa?.querySelector('.hq-folha');
+  if (!folha) return null;
+  const topo = innerWidth < 760 ? (caixa?.querySelector('.hq-topo')?.getBoundingClientRect().bottom ?? 64) : 14;
+  return { topo: Math.round(topo), base: Math.round(folha.getBoundingClientRect().top - VEU) };
+}
 
 /**
  * O LIVRO EM HISTÓRIA ANIMADA (openspec `livro-em-historia`; flag `livro_em_historia`): o capítulo inteiro, palavra por
@@ -126,11 +136,23 @@ function CapituloDaHistoria({
       : pacote.episodios[aberto]
     : null;
 
+  /* A cena fora da leitura é montada depois de a folha entrar na tela: é a altura dela que diz quanto espaço há. */
+  const [cenaPedida, setCenaPedida] = useState<{ trecho: TrechoDaHistoria; ms?: number } | null>(null);
   const mostrar = useCallback((trecho: TrechoDaHistoria, ms?: number) => {
     emCena.current = trecho;
     if (!palco.current) setParada(trecho);
-    void palco.current?.mostrar(trecho, { muda: true, primeira: trecho.cena !== 'desenhos', ms });
+    setCenaPedida({ trecho, ms });
   }, []);
+  useLayoutEffect(() => {
+    if (!cenaPedida || emCena.current !== cenaPedida.trecho) return;
+    const { trecho, ms } = cenaPedida;
+    void palco.current?.mostrar(trecho, {
+      muda: true,
+      primeira: trecho.cena !== 'desenhos',
+      ms,
+      livre: espacoAcimaDaFolha(caixa.current),
+    });
+  }, [cenaPedida]);
 
   const guardarProgresso = useCallback(
     (p: typeof progresso) => {
@@ -193,7 +215,13 @@ function CapituloDaHistoria({
       espera = window.setTimeout(() => {
         palco.current?.medir();
         if (tocador.current && modo === 'ler') tocador.current.refazer();
-        else if (emCena.current) void palco.current?.mostrar(emCena.current, { muda: true, primeira: false, ms: 700 });
+        else if (emCena.current)
+          void palco.current?.mostrar(emCena.current, {
+            muda: true,
+            primeira: false,
+            ms: 700,
+            livre: espacoAcimaDaFolha(caixa.current),
+          });
       }, 260);
     };
     window.addEventListener('resize', medir);

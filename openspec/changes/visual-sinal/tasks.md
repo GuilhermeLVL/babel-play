@@ -15,4 +15,7 @@
 - [ ] 3.8 O Corredor, como jogo novo, atrás de uma flag própria (depois da estreia do Sinal: não segura a entrega)
 - [x] 3.6 Planos, Estilo, conquistas, loja, Ajustes, Perfil, Ajuda e trazer um livro no arranjo novo
 - [x] 3.9 Entrada (login, conta nova, senha, segundo fator, idade, aceite do responsável, primeiros passos) na `PortaSinal`
+- [x] 3.10 As partículas viram o objeto da palavra dita no Ao vivo, na conversa e no audiolivro (`useObjetoDaFala`; pedido do dono,
+      26/12/2026: era assim no protótipo e tinha ficado de fora)
+- [x] 3.11 Sem WebGL 2, a cena parada (`CenaParada`) no lugar do vazio
 - [ ] 4.1 Medir num celular médio de verdade antes de ligar para alguém

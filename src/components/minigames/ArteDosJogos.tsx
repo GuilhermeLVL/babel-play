@@ -442,6 +442,7 @@ const ARTE: Record<MinigameId, (p: { tom: string }) => React.JSX.Element> = {
   shiritori: ArteEmbaralhada,
   cadavre: ArteConectores,
   taboo: ArteDuelo,
+  corredor: ArteDuelo,
 };
 
 /** A miniatura de um jogo. Cai em `null` se algum jogo novo ainda não tiver arte. */

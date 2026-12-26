@@ -50,6 +50,7 @@ export const NOME_DO_JOGO_NA_MAESTRIA: Record<MinigameId, string> = {
   shiritori: 'Shiritori',
   cadavre: 'Cadavre exquis',
   taboo: 'Tabu',
+  corredor: 'Corredor',
 };
 
 /** Os jogos na ordem do catálogo — a mesma de `MINIGAMES`. */

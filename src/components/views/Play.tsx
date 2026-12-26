@@ -122,7 +122,7 @@ import { previaDaFolha } from '../../core/minigames/previaDaFolha';
 import { type MaterialDaRodada, montarRodada as montarRodadaPura } from '../../core/minigames/rodada';
 import { itensSoRevisao } from '../../core/minigames/soRevisao';
 import { rodadaFoiBoa } from '../../core/ofertaUnica';
-import { FLAG_JOGOS_DO_ALUNO_V2 } from '../../core/planos';
+import { FLAG_JOGOS_DO_ALUNO_V2, FLAG_VISUAL_SINAL } from '../../core/planos';
 import { ehDificil } from '../../core/selecao/dificil';
 import {
   bulkAddCards,
@@ -308,6 +308,7 @@ export default function Play({
 }: PlayProps) {
   /* Jogo x memória e dificuldade adaptativa (openspec `modelo-do-aluno-e-dados` 3.4 e 3.6). Desligada, tudo como antes. */
   const jogosV2 = useFlag(FLAG_JOGOS_DO_ALUNO_V2);
+  const visualSinal = useFlag(FLAG_VISUAL_SINAL);
   const [deck, setDeck] = useState<VocabCard[] | null>(null);
   /* Preferência de ordem/fixados, lida do `localStorage` na montagem. `lerOrdem` já é defensiva:
      um storage corrompido devolve a ordem padrão em vez de derrubar a grade. */
@@ -2234,8 +2235,10 @@ export default function Play({
        navegador, que vai à rede. Onde ele existe, o jogo espera a rede e diz isso; os outros continuam. */
     if (semRede && porId.karaoke.ok && recursosDoAparelho(perfilDoDispositivo()).reconhecimentoDoNavegador)
       porId.karaoke = { ...porId.karaoke, ok: false, motivo: 'sem-rede' };
-    return JOGOS.map((j) => ({ ...j, estado: porId[j.id] }));
+    /* O Corredor é do desenho do Sinal: sem ele, não há onde mostrar. */
+    return JOGOS.filter((j) => j.id !== 'corredor' || visualSinal).map((j) => ({ ...j, estado: porId[j.id] }));
   }, [
+    visualSinal,
     semRede,
     jogaveis,
     frasesDoIdioma,

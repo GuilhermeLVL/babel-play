@@ -37,7 +37,8 @@ export type MinigameId =
   | 'vitendawili'
   | 'shiritori'
   | 'cadavre'
-  | 'taboo';
+  | 'taboo'
+  | 'corredor';
 
 /**
  * Um item jogável: a pergunta que a pessoa precisa responder de cabeça.
@@ -339,6 +340,15 @@ export const MINIGAMES: Record<MinigameId, MinigameDef> = {
     modalidade: 'palavra',
   },
   taboo: { id: 'taboo', minItems: 4, maxItems: 8, requiresTranslation: true, writesSrs: true, modalidade: 'palavra' },
+  /* Três portas por palavra: abaixo de quatro palavras faltariam alternativas do próprio acervo. */
+  corredor: {
+    id: 'corredor',
+    minItems: 4,
+    maxItems: 12,
+    requiresTranslation: true,
+    writesSrs: true,
+    modalidade: 'palavra',
+  },
 };
 
 /* ── DE ONDE VÊM OS ITENS DE UMA RODADA ──────────────────────────────────────────────────────

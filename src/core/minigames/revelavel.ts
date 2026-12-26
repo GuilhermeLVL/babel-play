@@ -91,6 +91,7 @@ export const REVELAVEL: Record<MinigameId, ReadonlySet<Faceta>> = {
   shiritori: new Set<Faceta>(['pista', 'forma', 'estado', 'quando', 'nivel', 'origem']),
   cadavre: new Set<Faceta>(['pista', 'forma', 'estado', 'quando', 'nivel', 'origem']),
   taboo: new Set<Faceta>(['pista', 'forma', 'estado', 'quando', 'nivel', 'origem']),
+  corredor: new Set<Faceta>(['pista', 'forma', 'estado', 'quando', 'nivel', 'origem']),
 };
 
 /**

@@ -35,4 +35,7 @@ Triângulos por quadro, original e pontilhado: Safári 12 mil e 92 mil; Pesca 18
 4. Reduzir os pacotes: a Arena baixa dois personagens que somam 11 MB.
 5. Cada jogo novo nasce atrás de uma flag desligada, com OpenSpec.
 
+**25/12/2026:** o Corredor entrou no app, escrito do zero (`src/components/minigames/corredor/`, openspec `jogo-corredor`): canvas 2D
+em pontos, sem three.js e sem modelo para baixar, com as palavras da pessoa, e só no visual do Sinal.
+
 Ordem sugerida: Corredor; Safári e Martelo; Pesca, Meteoro e Arena.

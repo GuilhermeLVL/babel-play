@@ -148,6 +148,7 @@ const ACERTO_DO_JOGO: Record<MinigameId, [nome: string, desc: string]> = {
   shiritori: ['Elo da Corrente', 'Raios no tom do tema a cada palavra encadeada.'],
   cadavre: ['Frase Viva', 'Fumaça verde a cada frase aceita.'],
   taboo: ['Dica Limpa', 'Corações dourados a cada palavra adivinhada.'],
+  corredor: ['Porta Aberta', 'Raios no tom do tema a cada porta certa.'],
 };
 
 /** A finalização de cada jogo — maestria nível 4 (Platina). */
@@ -173,6 +174,7 @@ const FINALIZACAO_DO_JOGO: Record<MinigameId, [nome: string, desc: string]> = {
   shiritori: ['Corrente Completa', 'Pixels no tom do tema atravessam a tela.'],
   cadavre: ['Frase Maluca', 'Corações dourados dos quatro cantos.'],
   taboo: ['Palavra Liberada', 'Fumaça verde sobe dos quatro cantos.'],
+  corredor: ['Reta Final', 'Raios verdes cruzam a tela, como na chegada.'],
 };
 
 const JOGOS = Object.keys(FINALIZACAO_DO_JOGO) as MinigameId[];

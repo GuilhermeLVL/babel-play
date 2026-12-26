@@ -35,6 +35,7 @@ const ORDEM = [
   'livro',
   'estante',
   'diario',
+  'corredor',
 ] as const;
 /** Um desenho da folha (jogos e tipos de mídia), um assunto (`core/sinal/assuntos.ts`) ou uma palavra (`palavras.ts`). */
 export type NomeDoDesenho = (typeof ORDEM)[number] | `assunto:${Assunto}` | `palavra:${number}`;

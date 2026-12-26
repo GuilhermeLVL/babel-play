@@ -36,6 +36,7 @@ const ARQUIVO: Record<MinigameId, string> = {
   shiritori: 'culturais/ShiritoriDoPrototipo',
   cadavre: 'culturais/CadavreDoPrototipo',
   taboo: 'culturais/TabuDoPrototipo',
+  corredor: 'corredor/Corredor',
 }
 
 /**

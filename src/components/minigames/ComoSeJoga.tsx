@@ -356,6 +356,17 @@ export const COMO_SE_JOGA: Record<MinigameId, ConteudoComoSeJoga> = {
     limites: 'NAO agenda revisao. Vale como producao livre, nao como memoria.',
     ajudas: [{ o_que: 'Trocar uma palavra da leva.', custo: 'nao custa nota' }],
   },
+  corredor: {
+    treina: 'Lembrar a palavra depressa, enquanto a pista corre.',
+    passos: [
+      'A tradução aparece no alto e três portas chegam, cada uma com uma palavra.',
+      'Mude de faixa com as setas, com as teclas 1 a 3 ou tocando na palavra.',
+      'Passe pela porta certa. A cada três acertos seguidos a pista aperta o passo.',
+    ],
+    avaliacao: 'Acertar vale "bom"; passar na porta errada vale "de novo".',
+    limites: 'As portas erradas são outras palavras suas do mesmo idioma.',
+    ajudas: [{ o_que: 'Fechar uma porta errada.', custo: 'limita a nota a "dificil"' }],
+  },
   taboo: {
     treina: 'Reconhecer a palavra por uma definicao que evita os termos obvios.',
     passos: [

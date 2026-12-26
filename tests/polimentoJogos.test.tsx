@@ -72,8 +72,8 @@ const TODOS: MinigameId[] = [
 const porNivel = <T,>(f: (n: (typeof NIVEIS_DO_JOGO)[number]) => T) => NIVEIS_DO_JOGO.map(f)
 
 describe('a tabela de níveis do protótipo (DIF)', () => {
-  it('16 jogos têm nível; Cadavre e Karaokê não', () => {
-    expect(JOGOS_COM_NIVEL.length).toBe(16)
+  it('17 jogos têm nível; Cadavre e Karaokê não', () => {
+    expect(JOGOS_COM_NIVEL.length).toBe(17)
     expect(TODOS.filter((j) => !temNivel(j))).toEqual(['cadavre', 'karaoke'])
   })
 
@@ -272,7 +272,7 @@ describe('a ordem dos jogos (ORDEM_JOGOS, jogos.js:116)', () => {
     expect(jogosSeguintes('tenis')[0]).toBe('koffer')
     expect(jogosSeguintes('ditadoDeFrase')[0]).toBe('paresMinimos')
     expect(jogosSeguintes('paresMinimos')[0]).toBe('memory')
-    expect(jogosSeguintes('tenis').length).toBe(20)
+    expect(jogosSeguintes('tenis').length).toBe(21)
     expect(nomeCurtoDoJogo('koffer')).toBe('Mala')
   })
 })

@@ -29,4 +29,5 @@ export const TELA_DO_JOGO: Record<MinigameId, TelaDoJogo> = {
   shiritori: lazyComRecarga(() => import('../../minigames/culturais/ShiritoriDoPrototipo')),
   cadavre: lazyComRecarga(() => import('../../minigames/culturais/CadavreDoPrototipo')),
   taboo: lazyComRecarga(() => import('../../minigames/culturais/TabuDoPrototipo')),
+  corredor: lazyComRecarga(() => import('../../minigames/corredor/Corredor')),
 };

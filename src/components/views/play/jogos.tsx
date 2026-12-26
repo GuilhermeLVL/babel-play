@@ -297,6 +297,17 @@ export const JOGOS: JogoUI[] = [
       senior: 'Descubra a palavra pela definição',
     },
   },
+  {
+    chave: 'corredor',
+    id: 'corredor',
+    icone: <IconePixel id="corredor" className="w-5 h-5" />,
+    titulo: { kids: 'Corredor', pro: 'Corredor: a porta certa, em movimento', senior: 'Corredor das portas' },
+    descricao: {
+      kids: 'Corra e passe pela porta com a palavra certa',
+      pro: 'Três portas por palavra e a pista aperta o passo a cada sequência',
+      senior: 'Escolha a porta com a palavra certa antes de chegar nela',
+    },
+  },
 ];
 
 /**

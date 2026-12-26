@@ -46,6 +46,7 @@
  *                (sempre 3). "+10 s".
  *   taboo        `proibidasLiberadas` (1 no Fácil: a primeira já vem solta) · `segundos` (45/30/23) ·
  *                `alternativas` (3/4/4). "+10 s".
+ *   corredor     `segundos` (9/7/5 até a porta). Fechar uma porta 3/2/1 e "+10 s".
  *   escuta       `alternativas` (3/4/4) · `ouvirDevagar` (falso no Difícil: o botão não existe).
  *   ditado       `limiar` (70/80/90 %) · `segundaChance` (Fácil e Médio). Dica 4/3/2.
  *   conectores   `limiar` (60/70/80) · `dizQuantos` (no Fácil a tela diz quantos procurar).
@@ -106,6 +107,7 @@ export interface RegrasPorJogo {
   vitendawili: { alternativas: number; traducaoAVista: boolean; umaTentativa: boolean };
   shiritori: { letraAVista: boolean; segundos: number; alternativas: number };
   taboo: { proibidasLiberadas: number; segundos: number; alternativas: number };
+  corredor: { segundos: number };
   escuta: { alternativas: number; ouvirDevagar: boolean };
   ditado: { limiar: number; segundaChance: boolean };
   conectores: { limiar: number; dizQuantos: boolean };
@@ -222,6 +224,11 @@ const DIF: { [J in JogoComNivel]: Linha<J> } = {
       alternativas: alternativas(n),
     }),
   },
+  /* Do Frasy, não do protótipo das 18: `segundos` é o tempo até a porta; o passo aperta a cada três acertos. */
+  corredor: {
+    texto: ['9 segundos até cada porta', '5 segundos até cada porta'],
+    regras: (n) => ({ segundos: nv(n, 9, 7, 5) }),
+  },
   /* `jogos4.js:43`; `jogos2.js:664-665` */
   escuta: {
     texto: ['3 alternativas', 'Sem o botão de ouvir devagar'],
@@ -307,11 +314,12 @@ const AJUDAS_DE_BASE: Partial<Record<MinigameId, readonly AjudaDeBase[]>> = {
   vitendawili: [['ouvir', 'volume-2', 'Ouvir', Infinity]] /* `jogos2.js:381` */,
   shiritori: [['letra', 'lightbulb', 'Ver a letra', Infinity]] /* `jogos2.js:433` */,
   taboo: [['liberar', 'lightbulb', 'Liberar 1', Infinity, true]] /* `jogos2.js:529` */,
+  corredor: [['fechar', 'scissors', 'Fechar 1 porta', 2, true]],
   ditado: [['palavra', 'lightbulb', 'Dica', 3, true]] /* `jogos2.js:695` */,
 };
 
 /** Os jogos com relógio, que ganham o "+10 s" (`jogos4.js:67`). O Duelo entra. */
-const COM_TEMPO: ReadonlySet<MinigameId> = new Set(['blitz', 'karuta', 'choseong', 'tenis', 'shiritori', 'taboo']);
+const COM_TEMPO: ReadonlySet<MinigameId> = new Set(['blitz', 'karuta', 'choseong', 'tenis', 'shiritori', 'taboo', 'corredor']);
 /** Onde "Ver resposta" não existe (`jogos4.js:68`, `jogos5.js:43`). */
 const SEM_RESPOSTA: ReadonlySet<MinigameId> = new Set(['cadavre', 'karaoke', 'koffer', 'memory']);
 
@@ -393,6 +401,7 @@ const COM_NIVEL_NA_PAUSA: ReadonlySet<MinigameId> = new Set([
   'taboo',
   'koffer',
   'bao',
+  'corredor',
 ]);
 
 export function jogoTemNiveis(jogo: MinigameId): boolean {

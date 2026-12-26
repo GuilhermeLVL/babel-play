@@ -333,7 +333,7 @@ html[data-visual='sinal'] .novidade-discreta {
   font-size: 15px !important;
 }
 /* com os controles da captura no pé, o recado sobe para não cobrir o microfone e a legenda flutuante */
-@media (min-width: 721px) {
+@media (min-width: 761px) {
   html[data-visual='sinal']:has(.st-cl) :is(.toast, .novidade-discreta) {
     inset: auto 28px 100px auto !important;
   }
@@ -365,7 +365,7 @@ html[data-visual='sinal'] :is(.toast, .novidade-discreta) button:is(button, .btn
   font-weight: 600;
   text-decoration: none;
 }
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   html[data-visual='sinal'] .toast,
   html[data-visual='sinal'] .novidade-discreta {
     /* em pé, o botão principal mora embaixo: o recado desce do alto */

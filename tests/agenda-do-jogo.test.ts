@@ -25,6 +25,7 @@ describe('jogo x memória (flag jogos_do_aluno_v2)', () => {
     expect(reconhecimentoQueGravava().sort()).toEqual([
       'bao',
       'blitz',
+      'corredor',
       'karuta',
       'koffer',
       'memory',

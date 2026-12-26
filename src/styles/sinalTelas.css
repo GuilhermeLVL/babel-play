@@ -934,8 +934,12 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
 }
 
 /* ── JOGAR ──────────────────────────────────────────────────────────────────── */
+/* Fundo próprio: no celular a lista rola por baixo, e o desenho em partículas passava por cima do aviso. */
 .st-avisos {
+  position: relative;
+  z-index: 1;
   flex: none;
+  background: var(--canvas);
 }
 .st-hl {
   flex: 1;

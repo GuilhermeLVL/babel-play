@@ -112,3 +112,18 @@ test('o capítulo 2: trocar no menu, ler e voltar nele depois', async ({ page })
   })
   await expect(page.getByText('Continuar do trecho 3')).toBeVisible()
 })
+
+test('sem WebGL 2: a cena vira imagem parada e o toque no desenho continua valendo', async ({ page }) => {
+  await page.addInitScript(() => {
+    const antes = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, tipo: string, ...resto: unknown[]) {
+      return tipo.startsWith('webgl') ? null : (antes as (...a: unknown[]) => unknown).call(this, tipo, ...resto)
+    } as typeof antes
+  })
+  await comFlags(page, { livro_em_historia: true })
+  await abrirHistoria(page)
+  await expect(page.getByTestId('historia-parada').locator('.cena')).toBeVisible()
+  await page.getByRole('button', { name: /Atrás do coelho/ }).click()
+  await expect(page.getByTestId('historia-parada').locator('.cena')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Bagunçar' })).toHaveCount(0)
+})

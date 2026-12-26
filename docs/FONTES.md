@@ -131,6 +131,14 @@ de cada uma).
   próprio Frasy como referência; os desenhos soltos são do nosso conjunto (três deles, desenhados para este capítulo). O leque é um recorte da cena `d3`.
 - **Narração:** a mesma voz do capítulo 1, inclusive no resumo.
 
+### Capítulos 3 a 12 — `public/historias/alice-3/` a `alice-12/`
+
+- **Texto:** o mesmo livro, até o fim, em domínio público, da edição da Standard Ebooks (CC0). A divisão em trechos e a
+  tradução para o português são do Frasy.
+- **Cenas** (`cenas.webp`, nove por capítulo): geradas em 25/12/2026 no Higgsfield (Nano Banana 3), na conta do dono, com a
+  folha do próprio Frasy como referência. A Lagarta aparece sem cachimbo, por causa dos menores de idade.
+- **Desenhos soltos:** do conjunto do Sinal, abaixo. **Narração:** a mesma voz dos dois primeiros capítulos.
+
 ## Desenhos do Sinal: `public/sinal/desenhos.webp` e `public/sinal/assuntos/*.webp`
 
 Conjunto próprio do Frasy, em linóleo preto e laranja: um desenho por jogo, por tipo de mídia e por assunto de livro ou gravação. Feitos para o
@@ -138,7 +146,7 @@ Frasy com IA (Higgsfield, conta do dono). Qual desenho vai em qual livro foi esc
 
 ## Desenhos das palavras: `public/sinal/desenhos/*.webp` e `public/sinal/palavras/*.txt`
 
-- **Desenhos (923):** o mesmo conjunto próprio em linóleo, feito para o Frasy com IA (Higgsfield, conta do dono). Um arquivo por desenho,
+- **Desenhos (1207):** o mesmo conjunto próprio em linóleo, feito para o Frasy com IA (Higgsfield, conta do dono). Um arquivo por desenho,
   carregado só quando a palavra aparece.
 - **Listas (dez idiomas):** qual palavra usa qual desenho. Os nomes saem das anotações do **Unicode CLDR** (Unicode License v3,
   <https://www.unicode.org/license.txt>), com acertos e acréscimos feitos à mão. Palavra sem desenho aparece escrita.

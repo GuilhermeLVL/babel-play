@@ -73,4 +73,4 @@ pedido, as cenas SHALL trocar sem viagem de partículas.
 #### Scenario: Aparelho sem WebGL 2
 
 - **WHEN** o motor não consegue abrir
-- **THEN** a história começa só com texto e voz
+- **THEN** a história começa com a cena em imagem parada, o texto e a voz, e cada desenho solto aparece quando é dito

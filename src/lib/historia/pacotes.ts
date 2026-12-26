@@ -4,7 +4,20 @@ import { baseLang } from '../languages';
 /** Os livros do catálogo que já têm história animada, com uma pasta por capítulo em `public/historias/`, na ordem, e o idioma da tradução. */
 const HISTORIAS: Readonly<Record<string, { capitulos: readonly string[]; traducao: string }>> = {
   'se-lewis-carroll-alices-adventures-in-wonderland-john-tenniel': {
-    capitulos: ['alice-1', 'alice-2'],
+    capitulos: [
+      'alice-1',
+      'alice-2',
+      'alice-3',
+      'alice-4',
+      'alice-5',
+      'alice-6',
+      'alice-7',
+      'alice-8',
+      'alice-9',
+      'alice-10',
+      'alice-11',
+      'alice-12',
+    ],
     traducao: 'pt',
   },
 };

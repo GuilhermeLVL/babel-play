@@ -56,6 +56,7 @@ const ENTRADA: Record<MinigameId, 'apontar' | 'teclado-na-tela' | 'teclado' | 'f
   shiritori: 'apontar',
   cadavre: 'teclado',
   taboo: 'apontar',
+  corredor: 'apontar',
 };
 
 /** Os grupos, na ordem em que aparecem: o que funciona bem com o controle vem na frente. */

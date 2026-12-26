@@ -88,6 +88,27 @@ test('jogar: a rodada acontece na mesa e termina com os números', async ({ page
   await expect(page.locator('[data-fim-da-rodada=memory] h2')).toHaveText('Rodada perfeita.')
 })
 
+/** O CORREDOR: escolher a faixa pela tecla, correr até a porta e ver a resposta; a pista não segura a rodada. */
+test('jogar: no Corredor a pessoa muda de faixa, passa pela porta e segue para a próxima', async ({ page }) => {
+  test.slow()
+  await semearCartoes()
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.addInitScript(() => localStorage.setItem('babel_tour_corredor', '1'))
+  await comFlags(page, { visual_sinal: true })
+  await page.goto('/jogar')
+  await page.locator('#grade-de-jogos [data-jogo=corredor]').click({ timeout: 60_000 })
+  await page.getByTestId('jogar-este').click()
+  const mesa = page.locator('[data-jogo-na-mesa=corredor]')
+  const portas = mesa.getByRole('group', { name: 'Portas' }).getByRole('button')
+  await expect(portas.first()).toBeEnabled({ timeout: 30_000 })
+  await page.keyboard.press('ArrowLeft')
+  await expect(portas.first()).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('ArrowUp')
+  await expect(mesa.locator('.corredor-portas .certa')).toHaveCount(1)
+  await expect(mesa.locator('[data-pj=rotulo]')).toHaveText(/^1 de \d+ portas$/)
+  await expect(portas.first()).toBeEnabled({ timeout: 10_000 })
+})
+
 test('conversar: a tela pronta e os ajustes, com os mesmos recursos de antes', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await comFlags(page, { visual_sinal: true })

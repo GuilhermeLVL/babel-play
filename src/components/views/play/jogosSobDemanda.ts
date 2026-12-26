@@ -32,6 +32,7 @@ export const carregadores: Record<MinigameId, () => Promise<unknown>> = {
   shiritori: () => import('../../minigames/culturais/ShiritoriDoPrototipo'),
   cadavre: () => import('../../minigames/culturais/CadavreDoPrototipo'),
   taboo: () => import('../../minigames/culturais/TabuDoPrototipo'),
+  corredor: () => import('../../minigames/corredor/Corredor'),
 };
 
 /** Baixa o tabuleiro do jogo e as telas que o cercam (casca, fim da rodada) sem esperar o clique. */

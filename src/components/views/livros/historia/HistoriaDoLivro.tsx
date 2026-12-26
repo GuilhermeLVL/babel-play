@@ -23,6 +23,7 @@ import { t } from '../../../../lib/i18n';
 import { useLangConfig } from '../../../../lib/langConfig';
 import { movimentoReduzido } from '../../../../lib/movimento/reduzido';
 import { aoMudarOTema, coresDoTema } from '../../../../lib/sinal/coresDoTema';
+import DesenhoParado from './DesenhoParado';
 import FimDoEpisodio from './FimDoEpisodio';
 import InteracaoDoTrecho, { moverAlvos } from './InteracaoDoTrecho';
 import JogoDoEpisodio from './JogoDoEpisodio';
@@ -44,7 +45,8 @@ const abertura = (p: PacoteDaHistoria): TrechoDaHistoria => ({
 /**
  * O LIVRO EM HISTÓRIA ANIMADA (openspec `livro-em-historia`; flag `livro_em_historia`): o capítulo inteiro, palavra por
  * palavra, contado em episódios de poucos minutos, com partículas que formam cada cena no ritmo da voz e um jogo curto no
- * fim. Tela cheia por cima do app. O desenho é apoio: sem WebGL 2 ou sem imagem, o texto, a voz e o jogo seguem iguais.
+ * fim. Tela cheia por cima do app. O desenho é apoio: sem WebGL 2 a cena vira imagem parada, e sem imagem o texto, a voz e
+ * o jogo seguem iguais.
  */
 export default function HistoriaDoLivro({
   livroId,
@@ -110,6 +112,8 @@ function CapituloDaHistoria({
   const [extras, setExtras] = useState(0);
   const [placar, setPlacar] = useState({ acertos: 0, total: 0 });
   const [semDesenho, setSemDesenho] = useState(false);
+  /** Sem partículas: o que a imagem parada mostra fora da leitura (o menu, o jogo e o fim). */
+  const [parada, setParada] = useState<TrechoDaHistoria | null>(null);
 
   const jeitoAtual = useRef(jeito);
   jeitoAtual.current = jeito;
@@ -124,6 +128,7 @@ function CapituloDaHistoria({
 
   const mostrar = useCallback((trecho: TrechoDaHistoria, ms?: number) => {
     emCena.current = trecho;
+    if (!palco.current) setParada(trecho);
     void palco.current?.mostrar(trecho, { muda: true, primeira: trecho.cena !== 'desenhos', ms });
   }, []);
 
@@ -289,6 +294,7 @@ function CapituloDaHistoria({
 
   const responderNoJogo = async (acertou: boolean, seguidas: number, i?: number) => {
     palco.current?.reagir(acertou, seguidas);
+    setParada((p) => p && { ...p, desenhos: p.desenhos?.map((d) => ({ ...d, palavra: -1 })) });
     const voz = episodio && Object.values(episodio.vozes)[0];
     if (i == null || !voz || !jeito.voz || !episodio) return;
     await narrador.current?.falar({
@@ -349,6 +355,15 @@ function CapituloDaHistoria({
       onKeyDown={teclas}
     >
       <canvas ref={tela} aria-hidden className="hq-palco" hidden={semDesenho} />
+      {semDesenho && pacote && (trecho ?? parada) && (
+        <DesenhoParado
+          pasta={pasta}
+          trecho={(trecho ?? parada)!}
+          dita={trecho ? estado.palavra : -1}
+          quantosDesenhos={pacote.desenhos}
+          alvos={alvos}
+        />
+      )}
       <header className="hq-topo">
         <p>
           <b lang={pacote?.idioma}>{pacote?.titulo}</b> <span>{subtitulo}</span>

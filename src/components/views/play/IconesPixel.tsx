@@ -178,6 +178,13 @@ const ICONES: Record<MinigameId, (className?: string) => React.ReactNode> = {
       <rect x="3" y="16" width="15" height="3" fill="var(--warn)" />
     </Px>
   ),
+  corredor: (c) => (
+    <Px className={c}>
+      <path d="M10 4 4 21M14 4l6 17" stroke="var(--ink-faint)" strokeWidth="2" />
+      <rect x="6" y="9" width="12" height="3" fill="var(--warn)" />
+      <rect x="10" y="16" width="4" height="4" fill="var(--accent)" />
+    </Px>
+  ),
   taboo: (c) => (
     <Px className={c}>
       <circle cx="12" cy="12" r="8" fill="none" stroke="var(--warn)" strokeWidth="2" />

@@ -735,3 +735,240 @@
 945 crabe crabes
 947 jure jurer cygne jures jurez cygnes jurerais
 948 répète perroquet perroquets
+950 couple couples
+951 parents
+953 coriace coriaces
+954 trier trie trié triés
+955 passer passez passera passait passent passés passons passant passerai passées passais passerait passerez passerais passeras
+957 rater ratez raterai ratent raterais ratera ratais raterait manquer manqué manquait manquent manquez manquera manquerai manquais manquerait manqueras manquons manquerez manquerais manquaient manqueront
+958 attendre attends attendez attend attendais attendant attendu attendent attendait attendons attendrai attendra attendiez attendaient attende
+959 juste justes équitable
+960 charger chargé chargée chargez chargera chargerai chargent chargeons chargeait chargeront
+962 désordre désordres pagaille
+966 profiter profite profitez profité profites profitent profitons profitera profitant profitait profiterai profiterait profitais profiterais
+967 témoin témoins
+968 piste pistes
+971 frais fraîche fraîches
+972 rouler roulez roulait roulent roulais rouliez roulera roulons roulaient
+973 double doubles
+976 levais leviez
+978 abondance
+979 défi défis
+980 vue
+981 cible cibles
+982 nourrira nourrisse nourrirai nourrissais
+983 antique antiques
+984 chaîne chaînes
+985 commis
+986 gilet gilets
+988 queue queues
+989 brouillard
+990 levier leviers
+991 dé
+993 bocaux pot
+994 flamme flammes
+995 givre gel
+996 douzaine douzaines
+997 cave caves
+998 marchand marchands
+999 mécanisme mécanismes
+1000 ramer rama ramez
+1001 poker
+1002 soucoupe soucoupes
+1004 tartelette
+1005 rôti rôtis
+1007 glissant
+1008 bas collants
+1009 crocodile crocodiles
+1010 morse
+1011 hippopotame hippopotames
+1012 griffes griffe
+1013 éclaboussure éclaboussures
+1014 bêche
+1015 huître huîtres
+1016 pudding
+1018 pipe pipes
+1020 lézard lézards
+1021 pigeon pigeons
+1022 flamant flamants
+1023 homard homards
+1024 escargot escargots
+1025 anguille anguilles
+1026 chenilles
+1027 dinde dindes
+1028 oie
+1029 âne
+1030 phoque phoques
+1031 taupe taupes
+1034 faucon faucons
+1035 buffle buffles bison bisons
+1036 bélier
+1037 taureau taureaux
+1038 bétail
+1040 crevette crevettes
+1041 grillon grillons criquet criquets
+1042 saumon saumons
+1043 corbeau corbeaux
+1044 théière
+1046 miettes miette
+1047 mélasse sirop
+1048 moutarde
+1049 vinaigre
+1050 tabouret tabourets
+1052 chaudron
+1053 casserole casseroles poêles
+1055 haie haies
+1056 tombe tombeau tombeaux
+1057 corne cornes cor
+1058 crochet crochets hameçons
+1059 métal métaux
+1060 véhicule véhicules
+1061 centime centimes penny pence pennies
+1062 poussière poussières
+1063 rivage rivages
+1065 tarte tartes tourte tourtes
+1066 garage garages
+1067 journaliste journalistes
+1069 empereur empereurs
+1070 lys
+1071 vallée vallées
+1072 fil
+1073 réservoir réservoirs citerne
+1076 baie baies
+1078 chasseur chasseurs chasseuse
+1079 plat plats
+1082 concert concerts
+1084 plastique plastiques
+1085 aile
+1086 golf
+1087 sauce
+1088 serviteur serviteurs domestique domestiques
+1089 scénario scénarios
+1090 jungle jungles
+1091 bœuf boeuf boeufs
+1092 chips
+1093 sonnettes
+1095 falaise falaises
+1096 grêle
+1097 stand stands
+1098 malle malles
+1099 festival festivals
+1100 fosse fosses
+1101 abri abris refuge refuges
+1102 moine moines
+1103 évier lavabo lavabos
+1105 boue
+1106 signature signatures
+1108 capuche
+1109 cabanon hangars
+1110 buisson buissons
+1112 meubles
+1113 perceuse
+1114 parent parente
+1115 album albums
+1116 poudre poudres
+1117 poteau poteaux perche perches
+1119 lame lames
+1120 roman romans romane
+1121 opéra opéras
+1122 casier casiers
+1123 entrepôt entrepôts
+1124 grue grues
+1125 moteur moteurs
+1126 tas
+1127 soda sodas
+1128 câble câbles
+1129 menton mentons
+1130 coude coudes
+1131 poignet poignets
+1132 orteil orteils
+1133 joue joues
+1134 front fronts
+1135 dessert desserts
+1137 boulanger
+1138 bûches
+1139 cirer
+1141 pull pulls
+1142 grange granges
+1144 radar radars
+1145 palmier palmiers
+1146 toile toiles
+1149 bacon lard
+1150 drap draps
+1151 cendre cendres
+1153 défilé défilés parade parades
+1154 vapeur vapeurs
+1155 perle
+1156 nounou nounous
+1157 charrette charrettes
+1158 jambon jambons
+1159 bijoux
+1160 briquet
+1162 pâte
+1163 mouchoir mouchoirs
+1164 vase vases
+1165 coton
+1166 soie soies
+1168 liquide liquides
+1169 festin banquet banquets
+1171 armoires
+1173 conserve conserves
+1174 cargaison cargaisons
+1175 caravane caravanes remorque
+1176 galerie galeries
+1177 gingembre
+1178 certificat certificats
+1179 cadran
+1180 charbon charbons
+1181 villa villas
+1182 ruisseau ruisseaux
+1183 orgue
+1184 spray vaporiser vaporisé vaporise
+1185 béton ciment
+1186 saucisse saucisses
+1187 roseau roseaux
+1188 égout égouts canalisation canalisations
+1189 chauve chauves
+1190 hockey
+1191 bulle bulles
+1192 carrosse
+1193 quai quais plateforme plateformes
+1194 inondation inondations
+1195 port ports
+1197 collation goûter goûte goûtez goûtes
+1198 passager passagers passagère
+1199 colonne
+1200 couloir couloirs
+1201 laiton
+1202 encre
+1203 pelouse pelouses
+1204 toux tousser tousse toussez toussé
+1205 tissu tissus chiffon chiffons
+1207 armure armures
+1208 chorale chorales chœur
+1209 balcon balcons
+1210 barbecue barbecues
+1211 chaumière cottage
+1212 short shorts
+1213 éternuer éternue éternué éternuement
+1214 sanglot sanglots sangloter sanglote
+1215 jury jurys
+1216 ardoise
+1217 parchemin parchemins
+1218 perruque perruques
+1219 maillet
+1220 exécution exécutions bourreau bourreaux
+1221 marcheront marchions marcherais marcherons marcheras
+1222 duchesse
+1223 laquais
+1225 bâton bâtons
+1226 cabriole culbute
+1227 berceuse berceuses
+1228 guirlande
+1229 arche arches
+1230 trembler trembles tremblent tremblait tremblez tremblais tremblaient frissonner frissonne
+1231 presser pressez pressons pressait serrant serrais serrerais serrerai
+1232 fouet fouets
+1233 plateau plateaux
+1234 personnes
+1235 souriais sourie sourira

@@ -50,6 +50,7 @@ export const RECEITAS_DE_ACERTO: Record<string, Receita> = {
   'acerto-shiritori': { kind: 'xp', forma: 'raio', cor: '--accent', contagem: 10 },
   'acerto-cadavre': { kind: 'xp', forma: 'fumaca', cor: '--good', contagem: 12, gravidade: -0.015 },
   'acerto-taboo': { kind: 'xp', forma: 'coracao', cor: '--warn', contagem: 12 },
+  'acerto-corredor': { kind: 'xp', forma: 'raio', cor: '--accent', contagem: 12 },
 };
 
 /** Combos: o degrau do multiplicador (base `combo`, faísca quente). */
@@ -89,6 +90,7 @@ export const RECEITAS_DE_FINALIZACAO: Record<string, Receita> = {
   'finalizacao-vitendawili': { kind: 'perfeito', forma: 'raio', origem: 'radial', cor: '--accent', contagem: 28 },
   'finalizacao-shiritori': { kind: 'perfeito', forma: 'pixel', origem: 'travessia', cor: '--accent' },
   'finalizacao-cadavre': { kind: 'perfeito', forma: 'coracao', origem: 'cantos', cor: '--warn', contagem: 40 },
+  'finalizacao-corredor': { kind: 'perfeito', forma: 'raio', origem: 'travessia', cor: '--good', contagem: 28 },
   'finalizacao-taboo': {
     kind: 'perfeito',
     forma: 'fumaca',

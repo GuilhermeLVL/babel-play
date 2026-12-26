@@ -34,9 +34,16 @@ export default function MenuDeEpisodios({
     <div className="hq-folha" data-testid="historia-menu">
       {quantos > 1 && (
         <div className="hq-capitulos" role="group" aria-label={t('Capítulos')}>
+          <span aria-hidden>{t('Capítulos')}</span>
           {Array.from({ length: quantos }, (_, i) => (
-            <button key={i} type="button" aria-pressed={i === capitulo} onClick={() => aoTrocarDeCapitulo(i)}>
-              {t('Capítulo {n}', { n: i + 1 })}
+            <button
+              key={i}
+              type="button"
+              aria-pressed={i === capitulo}
+              aria-label={t('Capítulo {n}', { n: i + 1 })}
+              onClick={() => aoTrocarDeCapitulo(i)}
+            >
+              {i + 1}
             </button>
           ))}
         </div>

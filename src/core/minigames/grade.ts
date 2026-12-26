@@ -79,6 +79,7 @@ export function gradeFor(gameId: MinigameId, outcome: ItemOutcome): Grade {
     case 'vitendawili':
     case 'shiritori':
     case 'taboo':
+    case 'corredor':
       // Escolha entre alternativas reais: acertar de primeira é bom, nunca fácil.
       return outcome.attempts <= 1 ? 3 : 2;
   }

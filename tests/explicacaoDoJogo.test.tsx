@@ -22,7 +22,7 @@ afterEach(cleanup)
 const JOGOS = Object.keys(MINIGAMES) as MinigameId[]
 
 describe('os textos do protótipo', () => {
-  it('os 21 jogos têm título, o que treina, três passos e a miniatura', () => {
+  it('os 22 jogos têm título, o que treina, três passos e a miniatura', () => {
     for (const jogo of JOGOS) {
       const t = textosDoJogo(jogo)!
       expect(t, jogo).toBeTruthy()

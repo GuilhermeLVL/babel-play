@@ -15,12 +15,12 @@ type Jeito = 'comecar' | 'ouvir' | 'escrever' | 'montar' | 'achar' | 'rapidos';
 const curto = (j: JogoUI, perfil: AgeProfileType): string => tituloDoJogo(j, perfil).replace(/\s*[:(].*$/, '');
 /** O que a pessoa faz em cada jogo: os filtros do protótipo. */
 const JEITOS: Record<Jeito, readonly MinigameId[]> = {
-  comecar: ['memory', 'blitz', 'escuta', 'scramble', 'wordsearch', 'termo'],
+  comecar: ['memory', 'corredor', 'blitz', 'escuta', 'scramble', 'wordsearch', 'termo'],
   ouvir: ['escuta', 'karaoke', 'ditado', 'ditadoDeFrase', 'paresMinimos', 'karuta'],
   escrever: ['termo', 'ditado', 'ditadoDeFrase', 'retraducao', 'tenis', 'cadavre'],
   montar: ['scramble', 'conectores', 'koffer', 'choseong', 'bao'],
   achar: ['memory', 'wordsearch', 'taboo', 'vitendawili', 'shiritori'],
-  rapidos: ['blitz', 'karuta', 'tenis', 'paresMinimos'],
+  rapidos: ['corredor', 'blitz', 'karuta', 'tenis', 'paresMinimos'],
 };
 const nomeDoJeito = (j: Jeito): string =>
   ({

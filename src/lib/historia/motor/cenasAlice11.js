@@ -1,0 +1,78 @@
+/** As cenas do capítulo 11 de Alice (`m0` a `m8`): as peças de cada desenho da folha `cenas.webp` do pacote `alice-11`. */
+import { agua, balanco, cabeca, cena, cresce, cx, pulo, respiro, tremor, voo } from './pecas.js';
+
+export const ALICE_11 = {
+  m0: cena(0, [
+    cabeca('rainha', cx(480, 21, 585, 179), [533, 181], 3, 1.1),
+    cabeca('rei', cx(219, 6, 318, 167), [268, 169], 2, 3.4),
+    balanco('cetro', cx(153, 95, 199, 223), [202, 223], 3, 3),
+    cabeca('valete', cx(361, 179, 439, 262), [402, 265], 2.4, 4),
+  ]),
+  m1: cena(1, [
+    cabeca('texugo', cx(76, 52, 208, 164), [137, 166], 2, 2.6),
+    cabeca('rato1', cx(222, 62, 319, 160), [272, 162], 2.4, 2.2),
+    cabeca('ourico', cx(331, 54, 460, 164), [384, 166], 2, 2.4),
+    cabeca('coruja', cx(480, 40, 581, 113), [530, 125], 4, 5),
+    balanco('rabo', cx(677, 64, 757, 187), [700, 186], 5, 2),
+    balanco('lagarto', cx(407, 199, 507, 287), [442, 289], 3, 2),
+    cabeca('rato2', cx(245, 209, 346, 299), [296, 301], 3, 1.8),
+    cabeca('ave1', cx(542, 193, 609, 261), [565, 266], 4, 1.6),
+    cabeca('ave2', cx(671, 193, 753, 254), [695, 260], 3, 2),
+    cabeca('esquilo', cx(137, 226, 222, 301), [172, 303], 2.4, 2),
+  ]),
+  m2: cena(2, [
+    balanco('trombeta', cx(132, 79, 368, 223), [355, 179], 2.6, 1.6),
+    balanco('flamula', cx(207, 192, 305, 359), [261, 192], 6, 1.6, 'trombeta'),
+    balanco('orelhas', cx(406, 4, 550, 110), [443, 113], 5, 1.6),
+    balanco('rolo', cx(494, 148, 663, 430), [569, 160], 2, 3),
+    respiro('corpo', cx(324, 185, 481, 500), [406, 506], 1, 2.4),
+  ]),
+  m3: cena(3, [
+    cabeca('chapeleiro', cx(311, 6, 490, 225), [404, 227], 3, 1.8),
+    balanco('pao', cx(462, 179, 571, 318), [466, 308], 6, 1.3),
+    balanco('xicara', cx(255, 225, 437, 336), [268, 256], 3, 1.2),
+    balanco('perna', cx(441, 404, 540, 518), [453, 436], 5, 1.5),
+    balanco('casaca', cx(253, 318, 311, 410), [305, 324], 4, 1.4),
+  ]),
+  m4: cena(4, [
+    tremor('corpo', cx(217, 6, 611, 525), 2),
+    cabeca('cabeca', cx(315, 6, 485, 230), [395, 232], 3, 0.7, 'corpo'),
+    balanco('xicara', cx(217, 174, 340, 298), [328, 274], 4, 0.6, 'corpo'),
+    balanco('pao', cx(481, 242, 611, 412), [512, 262], 7, 0.7, 'corpo'),
+    balanco('sapato', cx(219, 396, 318, 489), [309, 427], 8, 0.6, 'corpo'),
+    tremor('gotas1', cx(251, 82, 288, 146), 2),
+    tremor('gotas2', cx(488, 82, 522, 134), 2),
+  ]),
+  m5: cena(5, [
+    tremor('porquinho', cx(296, 187, 466, 329), 2.4),
+    balanco('guarda1', cx(71, 4, 296, 499), [129, 501], 1.4, 1.6),
+    balanco('guarda2', cx(490, 4, 728, 499), [683, 501], 1.4, 1.8),
+    balanco('saco', cx(264, 329, 535, 525), [393, 527], 1.4, 1),
+    balanco('laco', cx(423, 361, 496, 473), [444, 367], 5, 1.4, 'saco'),
+  ]),
+  m6: cena(6, [
+    pulo('corpo', cx(266, 4, 673, 510), 8, 0.6),
+    cabeca('cabeca', cx(440, 7, 615, 220), [533, 223], 3, 0.7, 'corpo'),
+    balanco('braco', cx(266, 176, 488, 284), [469, 214], 7, 0.7, 'corpo'),
+    balanco('perna1', cx(266, 322, 412, 417), [412, 392], 7, 0.6, 'corpo'),
+    balanco('perna2', cx(539, 347, 647, 506), [542, 373], 7, 0.6, 'corpo'),
+    voo('riscos', cx(177, 151, 374, 195), -14, 0, 0.8),
+    voo('riscos2', cx(177, 284, 270, 309), -14, 0, 0.9),
+  ]),
+  m7: cena(7, [
+    balanco('pimenta', cx(444, 93, 565, 292), [451, 270], 6, 0.6),
+    cabeca('cozinheira', cx(230, 25, 430, 268), [360, 270], 3, 0.9),
+    agua('nuvem', cx(553, 18, 683, 190), 5, 3, 2),
+    balanco('juiz', cx(42, 193, 138, 316), [90, 342], 5, 0.9),
+    balanco('senhora', cx(671, 214, 781, 364), [727, 370], 5, 0.8),
+    balanco('senhor', cx(559, 210, 655, 334), [607, 340], 5, 1),
+    balanco('laco', cx(132, 362, 250, 442), [240, 388], 4, 1),
+  ]),
+  m8: cena(8, [
+    cresce('alice', cx(275, 5, 674, 519), [470, 523]),
+    cabeca('cabeca', cx(411, 5, 591, 165), [501, 167], 2, 3.4, 'alice'),
+    respiro('leirao', cx(196, 254, 341, 343), [275, 345], 1, 3),
+    balanco('rabo', cx(172, 325, 236, 445), [230, 328], 4, 4),
+    voo('publico', cx(20, 121, 409, 211), 2, 1, 6),
+  ]),
+};

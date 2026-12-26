@@ -1,6 +1,7 @@
 import type { MinigameId } from '@core';
 import {
   Briefcase,
+  DoorOpen,
   Ear,
   Keyboard,
   Languages,
@@ -31,6 +32,7 @@ export const ICONE_DO_JOGO: Record<MinigameId, LucideIcon> = {
   vitendawili: Puzzle /* `jogos2.js:379` */,
   shiritori: Link2 /* `jogos2.js:431` */,
   cadavre: PenLine /* `jogos2.js:484` */,
+  corredor: DoorOpen,
   taboo: TriangleAlert /* `jogos2.js:527` */,
   karaoke: Mic /* `jogos2.js:580` */,
   escuta: Volume2 /* `jogos2.js:648` */,

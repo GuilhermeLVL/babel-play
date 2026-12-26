@@ -32,6 +32,55 @@
 .hq > :not(.hq-palco) {
   position: relative;
 }
+/* A cena sem partículas (aparelho sem WebGL 2): a mesma imagem, no espaço acima do texto. */
+.hq > .hq-parada {
+  position: absolute;
+  inset: 76px 16px auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 24px;
+  height: calc(100% - 76px - clamp(250px, 44vh, 420px));
+  pointer-events: none;
+}
+.hq-parada i {
+  --lado: min(100%, 300px);
+  height: var(--lado);
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity 0.35s,
+    scale 0.35s;
+}
+.hq-parada:is([data-quantos='2'], [data-quantos='3']) i {
+  --lado: min(100%, 27vw, 260px);
+}
+.hq-parada[data-quantos='4'] i {
+  --lado: min(47%, 27vw, 200px);
+}
+.hq-parada i[data-visivel],
+.hq-parada .cena {
+  opacity: 1;
+  scale: 1;
+}
+.hq-parada .cena {
+  height: auto;
+  width: min(100%, 860px);
+  max-height: 100%;
+  aspect-ratio: 800 / 538;
+}
+.hq-parada .porta {
+  width: auto;
+  height: min(100%, 420px);
+  aspect-ratio: 1;
+}
+/* Tinta preta no papel; no escuro, tinta clara. O giro de matiz devolve o laranja. */
+.dark .hq-parada i {
+  filter: invert(1) hue-rotate(180deg);
+}
 /* O véu: o desenho pode chegar perto do texto, nunca passar na frente dele. */
 .hq-texto,
 .hq-folha {
@@ -276,12 +325,19 @@
 .hq-capitulos {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
   gap: 6px;
   margin-bottom: 14px;
 }
+.hq-capitulos span {
+  margin-right: 8px;
+  font-weight: 600;
+}
 .hq .hq-capitulos button {
+  min-width: 44px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 10px;
   border: 1.5px solid color-mix(in srgb, currentcolor 26%, transparent);
   border-radius: 99px;
   background: none;
@@ -595,6 +651,14 @@
   }
 }
 @media (max-width: 699px) {
+  /* doze capítulos em duas linhas, para sobrar tela para o desenho */
+  .hq-capitulos {
+    display: grid;
+    grid-template-columns: repeat(6, 44px);
+  }
+  .hq-capitulos span {
+    display: none;
+  }
   .hq {
     padding-inline: 14px;
   }
@@ -649,6 +713,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hq-parada i {
+    transition: none;
+  }
   .hq-peixe {
     animation: none;
   }

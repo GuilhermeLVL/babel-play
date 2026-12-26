@@ -621,3 +621,261 @@
 947 schwöre schwör schwören schwört schwörst schwur schwan schwäne
 948 piraten pirat papagei
 949 stachel igel stacheln
+950 paar paares ehepaar ehepaare
+952 mensch menschlich menschliche menschlichen menschliches menschlicher menschlichem
+953 zäh
+954 sortieren sortiert sortiere
+955 bestehen besteht bestanden bestand bestehe bestehst bestünde bestände
+956 gerichten
+957 verfehlen verfehlt verfehlte verpassen verpasst verpasse verpasste verpass verpassten
+958 erwarten erwartet erwarte erwartest erwartete erwarteten
+959 gerecht gerechten gerechter gerechtes
+960 aufladen aufgeladen aufzuladen laden lädt läden lud lad lädst ladet geladene ladens luden
+961 richtung richtungen
+963 stark stärker starke starken starker starkes stärkste stärksten stärkere stärkeres starks stärkeren starkem
+964 süß niedlich niedliche niedlichen niedliches niedlicher
+966 genießen genossen genießt genieße genieß
+967 zeuge zeugin
+968 spur
+969 video videos
+970 druck
+971 frisch frische frischen frisches frischer frischem
+972 rollen rolle roll rollt gerollt rollte
+973 doppelt doppelte doppelten doppelter doppeltes
+974 kosten kostet gekostet kostete koste kostest kosteten
+977 schönheit schönheiten
+978 reichlich
+979 herausforderung herausforderungen
+980 sicht anblick
+981 ziels zielscheiben
+982 füttern gefüttert füttere füttert fütterst fütterte
+983 uralt uralte uralten uralter uraltes antikes
+984 kette
+986 weste
+987 schnurrhaare
+988 schwanz
+989 nebel nebels
+990 hebel
+991 fingerhut
+993 gläser einmachglas
+994 flamme
+995 frost
+996 dutzend dutzende dutzenden
+997 keller kellers
+998 händler händlern kaufmann kaufleute
+1000 rudern rudert rudere
+1001 poker
+1002 untertasse untertassen
+1004 törtchen
+1005 brate brat brät
+1007 rutschig glatt glatter glatte glatten
+1009 krokodil krokodile krokodilen
+1010 walross
+1011 nilpferd
+1012 krallen gekrallt
+1013 platschen platsch spritzer
+1015 auster austern
+1016 pudding
+1017 kleides robe roben
+1018 pfeife rohr rohre rohren
+1020 eidechse eidechsen
+1022 flamingo
+1023 hummer
+1024 schnecke schnecken
+1025 aal
+1026 raupen
+1027 truthahn truthähne pute
+1028 gans gänse
+1029 esel
+1030 robbe seehund
+1031 maulwurf maulwürfe
+1032 wurm würmer würmern
+1033 rotkehlchen
+1034 falke falken habicht
+1035 büffel
+1036 widder
+1037 stier
+1038 vieh rinder
+1039 haustier haustiere haustieren
+1040 garnele garnelen krabben
+1041 grille
+1042 lachs lachse
+1043 rabe raben
+1044 teekanne
+1045 teetasse
+1046 krümel
+1047 sirup
+1048 senf
+1049 essig
+1050 hocker schemel
+1051 sessel
+1052 kessel
+1053 topf töpfe kochtopf
+1054 kissen
+1055 hecke
+1056 grab gräber grabes
+1057 horn hörner horne horns
+1058 haken hakt hak
+1059 metall metalle
+1060 fahrzeug fahrzeuge fahrzeugen fahrzeugs
+1061 penny pence pennys groschen
+1062 staub
+1064 biest biester bestie bestien
+1065 kuchen pastete pasteten
+1066 garage
+1067 reporter reportern journalist journalisten
+1068 ausrüstung
+1069 kaiser kaisers
+1070 lilie lilien
+1071 tal
+1072 draht drähte drähten
+1073 tanks
+1074 hof
+1075 mumie mumien
+1076 bucht
+1077 dienstmädchen zimmermädchen
+1078 jäger jägern jägers
+1082 konzerten
+1084 plastik
+1085 flügel
+1086 golf
+1087 soße soßen sauce
+1088 diener
+1089 drehbuch drehbücher skript
+1090 dschungel dschungels
+1091 rindfleisch
+1092 chips
+1093 türklingel türklingeln klingel
+1094 kostüm kostüme kostümen
+1095 klippe klippen
+1096 hagel
+1097 kabine kabinen stand stande stände standes
+1098 truhen
+1099 festival festivals
+1101 unterschlupf unterkünfte
+1102 mönchen
+1103 spüle waschbecken
+1104 unterwäsche unterhose unterhosen
+1105 schlamm matsch
+1106 unterschrift unterschriften
+1108 kapuze kapuzen
+1110 busch büsche büschen
+1112 möbel
+1113 bohrer bohrmaschine
+1114 elternteile
+1115 album alben
+1116 puder pulver
+1117 mast masten pfosten
+1118 autobahnen
+1121 oper opern
+1122 spind schließfach schließfächer
+1123 lager lagers lagerhaus lagerhäuser
+1124 kran
+1125 motor motoren
+1126 haufen
+1127 limonade
+1128 kabel
+1129 kinn
+1130 ellbogen
+1131 handgelenk handgelenke handgelenken
+1132 zeh zehen
+1133 wange wangen
+1134 stirn
+1135 nachtisch dessert desserts
+1136 boden böden bodens
+1137 bäcker
+1138 baumstämme
+1139 polieren polier poliere
+1140 unkraut
+1141 pullover
+1142 scheune scheunen
+1143 flicken geflickt
+1144 radar
+1145 palme palmen
+1146 spinnennetz
+1147 tagebuch tagebücher
+1148 wagten
+1149 speck
+1150 laken bettlaken
+1151 asche
+1152 leder
+1153 parade paraden umzug
+1155 perle
+1156 kindermädchen
+1157 karren karre
+1158 schinken
+1159 schmuck juwelen
+1160 feuerzeug
+1161 kleidung
+1162 teig
+1163 taschentuch taschentücher
+1164 gefäß gefäße
+1165 baumwolle
+1166 seide
+1167 mülleimer
+1168 flüssigkeit flüssigkeiten
+1169 festmahl bankett
+1170 flugzeuges
+1171 schranke
+1172 lautsprechern
+1173 dose
+1174 fracht ladung ladungen
+1175 anhänger anhängern wohnwagen
+1176 galerie galerien
+1177 ingwer
+1178 urkunde zertifikat
+1179 skala
+1180 kohle
+1181 villa villen
+1182 bach bäche
+1183 orgel
+1184 spray sprühen gesprüht sprüht
+1185 zement
+1186 wurst würste würstchen
+1187 schilf
+1188 abfluss
+1189 glatze kahl kahlen kahle
+1190 hockey
+1191 blase blasen bläst blas blies blast
+1192 kutsche
+1193 bahnsteig plattform
+1194 flut überschwemmung überschwemmungen
+1195 hafen
+1196 herrenhaus anwesen anwesens
+1197 imbiss snack snacks
+1198 passagier passagiere passagieren fahrgast fahrgäste
+1200 flure fluren
+1201 messing
+1202 tinte
+1203 rasen rast rasend gerast rasenden
+1204 husten hustet gehustet huste
+1205 stoff stoffe stoffen tuch tücher tüchern
+1206 landebahn startbahn
+1207 rüstung rüstungen
+1208 chor
+1209 balkon
+1210 grill
+1211 häuschen
+1212 shorts
+1213 niesen niest geniest
+1214 schluchzen schluchzt schluchzend
+1215 jury geschworene
+1216 schiefertafel
+1217 pergament schriftrolle schriftrollen
+1218 perücke perücken
+1219 richterhammer
+1220 hinrichtung hinrichtungen henker
+1221 marsch marschieren marschierten marschiere marschierte marschierst
+1222 herzogin
+1223 lakai lakaien
+1225 stock stöcke stöcken
+1226 purzelbaum salto
+1227 wiegenlied
+1228 girlande kranz
+1229 bogen
+1230 zittern zittert zitterst zittere gezittert zitterte zitternd zitterten
+1231 drücken drück drückt gedrückt drücke drückst drückte drückten auspressen
+1232 peitsche
+1233 tablett tablette
+1234 person personen
+1235 grinsen grinst

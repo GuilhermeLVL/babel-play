@@ -1082,5 +1082,73 @@
     ],
     "ajudasHud": [],
     "selo": true
+  },
+  "corredor": {
+    "titulo": "Corredor: a porta certa, em movimento",
+    "instr": "A tradução vai na frente. Passe pela porta com a palavra certa.",
+    "treina": "lembrar a palavra depressa, enquanto a pista corre.",
+    "passos": [
+      "Três portas chegam, cada uma com uma palavra. Só uma responde à tradução do alto.",
+      "Mude de faixa com as setas ou as teclas 1 a 3, ou toque na palavra. Tocar de novo corre até a porta.",
+      "A cada três acertos seguidos a pista aperta o passo. Um erro devolve o passo calmo."
+    ],
+    "niveis": [
+      [
+        "facil",
+        "9 segundos até cada porta"
+      ],
+      [
+        "medio",
+        "A regra normal do jogo"
+      ],
+      [
+        "dificil",
+        "5 segundos até cada porta. Cada acerto vale 5 pontos a mais"
+      ]
+    ],
+    "ajudas": [
+      {
+        "nome": "Fechar 1 porta",
+        "resto": " · 2 por rodada",
+        "txt": null,
+        "custo": "zera o combo"
+      },
+      {
+        "nome": "+10 s",
+        "resto": " · 2 por rodada",
+        "txt": "Devolve 10 segundos ao relógio.",
+        "custo": "de graça"
+      },
+      {
+        "nome": "Ver resposta",
+        "resto": " · 1 por rodada",
+        "txt": "Mostra a resposta por um instante. O acerto vale só o mínimo.",
+        "custo": "zera o combo"
+      }
+    ],
+    "paragrafos": [
+      "O nível vale só para este jogo. Travou? Depois de dois erros seguidos o jogo aponta uma ajuda. E o que você errar sai sozinho: não precisa apagar."
+    ],
+    "mini": "<span class=\"mm-tabu\"><b>1</b><b>2</b><b>3</b></span>",
+    "rodada": "Rodada · 12 portas",
+    "instrPalco": "A tradução vai na frente. Passe pela porta com a palavra certa.",
+    "ajudasHud": [
+      [
+        "fechar",
+        "Fechar 1 porta2",
+        "Conta como dica: zera o combo"
+      ],
+      [
+        "tempo",
+        "+10 s2",
+        "De graça"
+      ],
+      [
+        "resposta",
+        "Ver resposta1",
+        "Conta como dica: zera o combo"
+      ]
+    ],
+    "selo": true
   }
 }

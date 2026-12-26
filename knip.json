@@ -2,6 +2,7 @@
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": [
     "index.html",
+    "src/site/inicio.js",
     "src/gateway/adapters/mtWorker.ts",
     "src/gateway/adapters/bergamotWorker.ts",
     "src/gateway/adapters/whisperWorker.ts",

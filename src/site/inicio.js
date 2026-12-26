@@ -414,7 +414,7 @@ async function ligar() {
       const ctx = { S, THREE, parado, imagem: () => imagem('/historias/alice-1/cenas.webp') };
       const historia = [];
       for (const [nome] of HISTORIA) {
-        historia.push(await montaCena(ctx, nome, { w: S.phone ? 0.92 : 0.56, h: S.phone ? 0.36 : 0.54, y }));
+        historia.push(await montaCena(ctx, nome, { w: S.phone ? 0.92 : 0.5, h: S.phone ? 0.36 : 0.54, y }));
         await new Promise((r) => setTimeout(r, 60));
       }
       if (historia.every(Boolean) && w === innerWidth) prontos.historia = historia;
@@ -523,6 +523,7 @@ async function ligar() {
   let rolagem = scrollY;
   let ponteiro = 0.5;
   addEventListener('pointermove', (e) => (ponteiro = e.clientX / innerWidth), { passive: true });
+  const veu = $('.veu');
   const fixos = [...document.querySelectorAll('.fixo')].map((f) => [f, f.parentElement]);
   const frases = $('#livro');
   const estilo = $('#estilo');
@@ -559,6 +560,7 @@ async function ligar() {
     if (y <= trilha[0][2]) {
       if (!noTopo) {
         noTopo = true;
+        veu.style.opacity = 1;
         S.scrub(atual, atual, 1);
         Object.assign(S.cam, NEUTRA);
         S.cam.ry = 0;
@@ -598,7 +600,10 @@ async function ligar() {
     S.firme = aTinta;
     S.rijo = aTinta ? 90 : 0;
     S.viva = comPecas;
-    S.off(S.phone ? 0 : S.VW * 0.18 * ((de.rig ? 1 - e : 0) + (k[1].rig ? e : 0)), 0);
+    const naHistoria = S.phone ? 0 : (de.rig ? 1 - e : 0) + (k[1].rig ? e : 0);
+    /* no computador a cena fica ao lado do texto, então o véu do rodapé sai de cima dela */
+    S.off(S.VW * 0.25 * naHistoria, 0);
+    veu.style.opacity = 1 - naHistoria;
     S.zoom = aTinta ? 1 + 0.6 * (giro(de) < 1 && de.obj ? 1 - e : 0) + 0.6 * (giro(k[1]) < 1 && k[1].obj ? e : 0) : 1;
     S.cam.ry = parado ? 0 : peso * (Math.sin(t * 0.45) * 0.75 + (ponteiro - 0.5) * 1.4);
     S.cam.rx = 0;

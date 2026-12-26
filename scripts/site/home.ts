@@ -208,7 +208,8 @@ main>section em{font-style:normal;color:var(--destaque)}
 .vivo main>section :is(a,button,input){pointer-events:auto}
 .vivo .fixo{position:sticky;top:0;height:100vh;height:100svh;padding:0 var(--lado) 92px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start}
 ${ALTURAS.map(([id, h]) => `.vivo #${id}{height:${h}vh}`).join('')}
-@media (min-width:701px){.vivo #historia .fixo{isolation:isolate}.vivo #historia .fixo::before{content:"";position:absolute;z-index:-1;left:0;bottom:0;width:58%;height:66%;pointer-events:none;background:radial-gradient(ellipse at 0 100%,var(--papel) 52%,transparent 100%)}}
+@media (min-width:701px) and (min-aspect-ratio:1/1){.vivo #historia .fixo h2{font-size:clamp(30px,3.8vw,60px)}.vivo #historia .fixo p{max-width:min(46ch,36vw)}}
+@media (min-width:701px){.vivo #historia .fixo{isolation:isolate}.vivo #historia .fixo::before{content:"";position:absolute;z-index:-1;left:0;bottom:0;width:54%;height:72%;pointer-events:none;background:radial-gradient(farthest-side at 0 100%,var(--papel) 45%,color-mix(in srgb,var(--papel) 60%,transparent) 72%,transparent)}}
 .vivo main>#tudo{pointer-events:auto}
 main>#tudo,.vivo main>#tudo{background:var(--papel);padding:14vh var(--lado)}
 #tudo h2{font-size:clamp(32px,4.4vw,60px);max-width:14ch;margin:0 0 clamp(30px,6vh,64px)}

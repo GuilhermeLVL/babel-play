@@ -938,6 +938,7 @@
   "Abrir a legenda flutuante ao começar": "Open floating captions when capture starts",
   "Abrir a Memória: sequência, retenção, previsão e calendário": "Open Memory: streak, retention, forecast and calendar",
   "Abrir a página de pagamento de novo": "Open the payment page again",
+  "Abrir a palavra: {palavra}": "Open the word: {palavra}",
   "Abrir a sessão": "Open the session",
   "Abrir a sessão salva": "Open the saved session",
   "Abrir a sessão, exportar": "Open the session, export",
@@ -2769,6 +2770,7 @@
   "Esconder a lista completa": "Hide the full list",
   "Esconder a palavra na frase": "Hide the word in the sentence",
   "Esconder as etapas": "Hide the stages",
+  "Esconder as palavras": "Hide the words",
   "Esconder os {n} itens": {
     "one": "Hide the item",
     "other": "Hide the {n} items"
@@ -4188,6 +4190,7 @@
   "Mostrar o avatar": "Show the avatar",
   "Mostrar o intérprete": "Show the interpreter",
   "Mostrar original, tradução ou os dois": "Show original, translation or both",
+  "Mostrar palavras": "Show words",
   "Mostrar resposta": "Show answer",
   "Mostrar senha": "Show password",
   "Mostrar só o nível": "Show only the level",

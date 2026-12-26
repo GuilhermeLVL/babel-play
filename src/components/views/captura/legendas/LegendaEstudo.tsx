@@ -1,4 +1,5 @@
 import '../../../../styles/legendaEstudo.css';
+import '../../../../styles/sinalFlutuante.css';
 
 import { MARCADOR } from '@core/moderacao/legendaSegura';
 import {
@@ -59,9 +60,11 @@ import {
   type TemaDaLegenda,
   TEMAS,
 } from '../../../../core/legendas/legendaEstudo';
+import { FLAG_VISUAL_SINAL } from '../../../../core/planos';
 import { useFalasComParcialVivo } from '../../../../lib/captura/parcialVivo';
 import { palavrasDoPedaco } from '../../../../lib/captura/trechosTocaveis';
 import type { Etiquetador } from '../../../../lib/etiquetas/indiceDeEtiquetas';
+import { useFlag } from '../../../../lib/flags';
 import { t, tp } from '../../../../lib/i18n';
 import { direcaoDoTexto } from '../../../../lib/languages';
 import { useHistoricoDaSessao } from '../../../../lib/legendas/historicoDaSessao';
@@ -71,6 +74,7 @@ import {
   lerPreferenciasDaLegendaEstudo,
   type PreferenciasDaLegendaEstudo,
 } from '../../../../lib/legendas/preferenciasDaLegendaEstudo';
+import { FiguraDaFala } from '../../../sinal/FigurasDaFrase';
 import EstadoVazio, { type EscutaDaJanela } from './EstadoVazio';
 import FaixaDaLegenda, { type ControleDaFaixa, type FalaDaFaixa, type NavegacaoDaFaixa } from './FaixaDaLegenda';
 import HistoricoDaLegenda, { type FalaNoHistorico } from './HistoricoDaLegenda';
@@ -830,6 +834,8 @@ export default function LegendaEstudo({
   );
 
   const vazio = <EstadoVazio escuta={escuta} />;
+  const comFigura = useFlag(FLAG_VISUAL_SINAL) && !faixa && tam !== 'P' && modo !== 'alto';
+  const falaDeAgora = pausado ? undefined : comTexto.at(-1);
 
   return (
     <div
@@ -844,6 +850,7 @@ export default function LegendaEstudo({
       data-tam={tam}
       data-modo={modo}
       data-encaixe={encaixe}
+      data-figura={comFigura ? '' : undefined}
       data-tema={prefs.tema === 'sistema' ? undefined : prefs.tema}
       data-estado={tipoDoEstado}
       style={estilo}
@@ -963,6 +970,7 @@ export default function LegendaEstudo({
             })}
           </div>
 
+          {comFigura && <FiguraDaFala fala={falaDeAgora} />}
           <div
             ref={lista}
             className={acima ? 'le-lista tem-acima' : 'le-lista'}

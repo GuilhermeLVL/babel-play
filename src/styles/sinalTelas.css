@@ -1947,11 +1947,55 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   grid-template-columns: minmax(270px, 31fr) minmax(0, 69fr);
   gap: 10px clamp(32px, 4.4vw, 72px);
 }
+.st-vivo .st-vivo-corpo.st-vivo-corpo[data-so-legenda] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.st-vivo .st-vivo-corpo[data-so-legenda] .st-lad {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+}
 .st-pal1 {
+  position: relative;
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+/* Com o painel da frase aberto ao lado, três colunas apertam a legenda: as palavras dão lugar. */
+@media (max-width: 1599px) {
+  html[data-painel-da-frase='lado'] .st-vivo-corpo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  html[data-painel-da-frase='lado'] .st-pal1 {
+    display: none;
+  }
+}
+/* recolher o painel das palavras: discreto até o ponteiro chegar perto */
+.st .st-recolhe {
+  position: absolute;
+  z-index: 2;
+  top: 4px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+.st .st-recolhe:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+}
+.st-recolhe svg {
+  width: 20px;
+  height: 20px;
 }
 .st-pcd {
   flex: none;

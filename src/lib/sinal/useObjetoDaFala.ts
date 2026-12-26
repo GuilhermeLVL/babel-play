@@ -18,6 +18,8 @@ export interface FalaDeAgora {
 
 /** Quanto um objeto fica formado: menos que isto a pessoa não chega a reconhecê-lo. */
 const FICA_MS = 1900;
+/** Quanto o desenho da frase anterior ainda fica depois que outra começa: o bastante para as partículas não darem um solavanco. */
+const SAI_LOGO_MS = 500;
 /** Em quanto tempo o objeto se forma, e a onda volta. */
 export const FORMA_MS = 620;
 /** A mesma palavra não volta logo em seguida (a fala parcial e a pronta trazem o mesmo texto). */
@@ -95,7 +97,9 @@ export function useObjetoDaFala(
     if (id !== s.id) {
       s.id = id;
       s.lidas = 0;
-      if (narrada) s.fila = [];
+      /* O desenho é da frase que está na tela: o que sobrou da anterior não aparece atrasado, e o que está à vista sai logo. */
+      s.fila = [];
+      if (!narrada) s.desde = Math.min(s.desde, performance.now() - FICA_MS + SAI_LOGO_MS);
     }
     const palavras = palavrasDaFala(texto, lang);
     const novas = palavras.slice(s.lidas);

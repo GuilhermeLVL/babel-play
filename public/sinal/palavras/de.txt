@@ -1,210 +1,206 @@
-0 zug züge eisenbahn zügen zuge zuges dampf gleis lokomotive schiene
-1 kaffee espresso cappuccino cafe koffein most
-2 brot wecken geweckt weckt weck weckst wecke weckte brote toast brötchen weißbrot kohlenhydrate
-3 schirm regenschirm
-4 schlüssel grundsätzlich
-5 lernen gelernt geöffnet lernt lernte lerne lernst lernten lern blättern buch büchern buches ratgeber buchs
-6 visitenkarte
-7 nachts brücke brücken übergang
-8 tragen trägt koffer trage trug trägst getragen trag trugen tragt ballast koffern gepäck
-9 gruppe kreis versammlung trupp schar versammlungen gitarre
-10 wal wale tausender
+0 zug züge zügen zuge zuges lokomotive eisenbahn
+1 kaffee espresso cappuccino cafe koffein frühstück
+2 brot brote toast brötchen
+3 regenschirm
+4 schlüssel schraubenschlüssel
+5 buch büchern buches buchs bücher katalog
+7 brücke brücken
+8 koffer koffern gepäck
+9 gitarre
+10 wal wale
 11 eule eulen
 12 fuchs füchse
-13 pferd pferde pferden hengst stute pferdes rennpferd
+13 pferd pferde pferden stute pferdes hengst
 14 hase hasen
-15 katze katzen puma kätzchen miez
-16 yacht jacht segelboot
-17 fahrrad bike fahrräder motorrad motorräder moped
+15 katze puma kätzchen katzen miez
+16 yacht segelboot jacht navigation boot
+17 fahrrad bike fahrräder
 18 laterne laternen
-19 stunde
-20 pilze giftig pilz giftige giftigen pilzen
-21 rose rosen vornehmen exklusiv vornehm exklusive exklusiven
+19 stunde armbanduhr uhr
+20 pilze pilz pilzen
+21 rose rosen
 22 berg berges
-23 tür türen gang flur eingang stall gange korridor gänge gangs durchgang flurs eingänge speisekammer ballsaal ganges ställe gängen ställen
-24 schreiben geschickt geschrieben brief schreibt schrieb schreibe schreib schreibst schrieben wisch anschreiben briefes empfangen empfange empfängt empfing gesendet
-25 gesucht gewünscht benötigt gewünschten
-26 dachte denke denken denkst denkt denk dachten nachgedacht nachdenken überlegen überlegt vorstellung gedanke studiert betrachten studieren bedenken betrachtet überlege nachzudenken intelligent überleg betracht bedenkt betrachte überdenken vorstellungen bedacht nachdenke studiere erwägung studierte intelligente überlegst nachdenkt intelligenter bedenke erwägen studierst anspruchsvoll überlegung nachdenkst überlegte intelligenten betrachtete intelligentes reflektiert überlegungen betrachtest erwogen fragen gefragt frag fragt fragte gewissen fragst zweifel wundern wundert fragten schuldgefühle schnarchen schnarcht gewundert wundere grübeln skrupel gewissensbisse sägen fragtest gewissens wunderst vorbehalte wunderte befruchtung empfängnis
-27 gehört hör hören hört höre hörst hörte zuhören hörten zugehört mitbekommen zuzuhören hingehört gehorcht zuhört mitgekriegt lauschen zuhörst vernehmen mitkriegen hörtest aufgeschnappt gelauscht mitbekommt horch zuhöre hörgerät
-28 sagen gesagt sagte sag sagt sage sagst sagten sagtest quatsch thema unterhaltung diskussion kommentar austausch plaudern quatschen schnattert ausweise themen konversation dialog kommentare sagtet diskussionen stellungnahme quatscht ausweisen verwiesen geplaudert unterhaltungen aussprache verweisen gequatscht schnattern unterredung ausgewiesen verweis dialoge quatschst plaudert
-32 gibt geben gib gab gebe geschenk gibst gebt gäbe geb gaben geschenke schachtel gebet gabst abfindung verpackt geschenken gegebenen gegeben vorhanden gegebener vorhandenen
-34 helfen hilft hilf geholfen helfe helft hilfst half helf halfen
-35 finden gefunden finde fand suche findet findest sucht fanden find prüfen ermittlungen anzeichen prüfung ermittlung bestimmung fände nachforschungen prüfungen fandest prüfe recherche prüft recherchen fänden prüf bestimmungen prüfte fändest nachweis lupe indizien anhaltspunkt anhaltspunkte
-36 wahl ausgewählt analyse abstimmung wahlen schlussfolgerung urne zusammenfassung analysen schlussfolgerungen fazit auswählen auszuwählen
-37 annehmen akzeptieren zustimmen zugestimmt anzunehmen akzeptiere zugesagt annimmt annehme akzeptierst zusagen zustimmt annahm eingewilligt akzeptierte annimmst annahmen zustimme zuzustimmen einwilligen
-38 versprochen verspreche versprechen versprich garantiert versprach versprichst garantieren versprech garantiere verspricht versprachen gewährleisten versprecht versprachst
-39 sofort direkt lauf strom umgehend unverzüglich direkten direkte unmittelbar strömung direkter geradewegs augenblicklich schleunigst sogleich unmittelbare direktem prompt
-40 mitkommen verfolgt verfolgen verfolge flüchtlinge verfolgte mitgekommen mitkommst mitzukommen verfolgst flüchtling verfolgten mitkomme mitkommt flüchtlingen eilt schaufeln eilen schöpfen schöpft reinhauen eilte
-41 umgehauen umhauen
-42 leben lebt erde lebens lebe lebendig lebst gelebt lebte lebend leb jünger getrieben lebten frühling lebenden lebende jüngste trieb frühjahr lebendige lebendigem lebender lebendiger lebendigen lebendes lebendiges halbinsel lenz treiben treibt treibst treib treibe trieben triebe ausschlagen austreiben ausgeschlagen
-43 pleite bruch bankrott abgebrannt brüche mittellos
-46 blick aussicht starren starrt starrst aussichten starrte starre linsen linse gebannt gestarrt geheim geheime geheimen geheimes verdeckt geheimer unsichtbar unsichtbare depressiv unsichtbaren unsichtbarer
-47 schlafen geschlafen schlaf schläft schlafe schläfst schlief buchstaben schlaft schliefen schlafend schliefst träume träumen geträumt träumte träumt träum träumst erhofft erhoffen träumten sternschnuppe
-48 milde
-49 abschied lebewohl ausgeschieden
-50 papi paps vati senior senioren
-51 mutter mama mami mütter mutti mamas mutters müttern mam mamis
-52 bauer bauern bube
+23 tür türen eingang eingänge
+24 geschickt brief briefes briefe briefen
+26 dachte denken denkst denkt denk dachten gedanke betrachten betrachtet betracht betrachte betrachtete betrachtest denke überlegen überlegt überlege überleg nachdenke überlegst nachdenkt nachdenkst überlegte nachdenken überlegung überlegungen meinung meinungen gedanken
+27 gehört hör hören hört höre hörst hörte zuhören hörten zugehört zuzuhören hingehört lauschen hörtest gelauscht zuhört zuhörst horch zuhöre
+28 sagen gesagt sagte sag sagt sagst sagten sagtest thema unterhaltung diskussion plaudern themen konversation dialog sagtet diskussionen unterhaltungen dialoge sage quatsch quatschen quatscht geplaudert gequatscht quatschst plaudert reden sprechen spricht gesprochen redest redet geredet sprichst sprecht redete redeten sprachst gespräch gespräche gesprächen gesprächs
+29 erinnern erinnere erinnerst erinnert erinnerte erinner erinnerten
+31 erwarten erwartet erwarte erwartest erwartete erwarteten
+32 gibt geben gib gab gebe geschenk gibst gebt gäbe geschenke gabst geschenken gegeben geb
+34 helfen hilft hilf geholfen helfe helft hilfst helf halfen half unterstützung
+35 finden finde suche findet find ermittlungen prüfung ermittlung prüfungen recherche recherchen sucht nachforschungen gesucht suchen suchst suchte suchten
+36 wahl abstimmung wahlen urne ausgewählt auszuwählen bestimmung bestimmungen
+37 zustimmen zugestimmt zuzustimmen
+39 frist termin termine
+40 verfolgt verfolgen verfolge verfolgte verfolgst verfolgten eilt eilen eilte eile laufen
+45 tragen trägt trägst getragen trag trugen tragt
+46 verdeckt verbergen verborgen verbirgt maskierte verbarg verbirgst maskierten
+47 schlaf träume träumen geträumt träumte träumt träum träumst träumten schlafend schlafe schlaft
+48 freundlich freundlicher
+49 abschied lebewohl
+50 papi paps vati vater papa vaters väter vätern papst papstes
+51 mutter mama mami mütter mutti mamas müttern mam mamis mutters
 53 tochter töchter töchtern töchterchen
-54 bruder bruders brüdern bruderherz männer brüder
-55 schwester schwestern schwesterherz frauen
-56 oma großmutter omi omas großmama
-57 großvater opa großvaters opas opi ältester
+54 bruderherz bruder bruders brüdern brüder
+55 schwesterherz schwester schwestern
+56 oma großmutter omas omi großmama
+57 großvater opa großvaters opas opi
 58 onkel onkels
 60 cousin cousins vetter
-61 familie familien eltern zuhause stamm geschlecht stämme stammes sippe geschlechts
-62 baby babys
-63 enkelsohn
-64 mädchen mädchens enkelin enkeltochter angie
-65 mann herr kerl typ herrn männern mannes kerle bursche burschen kerlen dude kerls manns patron macker vater dad papa daddy vaters single väter dads knabe daddys junggeselle knaben junggesellen vätern patrone singles jüngling
-66 geliebte jungfrau hausfrau jungfrauen mätresse hausfrauen konkubine
-67 kinder enkel enkelkinder kleinkind enkelkind enkeln kind kindern kindes
-68 frau alte weib ehefrau weiber gattin ehefrauen gemahlin olle weibern bedeckt schleier bedecken verschleiern
-69 partner ehemann ehemänner gemahl gatte partnern partners ehemanns ehemannes ehepartner kamm kämmen
-70 heiraten geheiratet freien heiratet heirate heirat heiratest heiratete boom heirateten ehelichen klingelt ring klingeln verlobung geklingelt klingelte klimpern
-71 mönch mönche
-73 freund freundin freundinnen liebhaber freundes geliebter partnerin vertraute lover kavalier zusammen
-74 leute menschen freunde bande mafia herrschaften syndikat
-75 team teams mannschaft auswahl besetzung mannschaften aufgebot
-78 könig königs könige königen boss majestät hoheit anführer krone papst kronen durchlaucht papstes gottheit
+61 familie familien sippe eltern
+62 baby babys kleinkind
+63 knabe knaben enkel enkelkinder enkelkind enkeln
+64 mädchen mädchens
+65 mann dude manns single mannes kavalier
+66 hausfrau hausfrauen frauen frau weib weiber weibern
+67 kinder kind kindern kindes
+68 ehefrau ehefrauen
+69 ehemann ehemänner gemahl gatte ehemanns ehemannes
+70 heiraten geheiratet heiratet heirate heirat heiratest heiratete heirateten verlobung
+71 freund freundin freundinnen freundes freunde
+73 liebhaber
+74 leute
+75 team teams
+76 anführer leiter leitern
+77 führer führers
+78 könig königs könige königen
+79 königin
 80 prinz prinzen
 81 prinzessin prinzessinnen
-82 entdeckt maske verbergen entdecken entdeckte verkleidet verborgen verbirgt entdeckten verkleidung spionieren spioniert spionierst entdecke maskierte verbarg inkognito verbirgst maskierten fremder unbekannter
+82 maske verkleidung verkleidet fremder unbekannter
 83 gäste gast besucher gästen besuchern
-84 label etikett
-85 alt alten älter altes ältere älteren älteste ältesten älterer altem gealtert
-86 doktor arzt doc ärzte ärztin ärzten mediziner arztes doktors doktoren patienten patient klienten klient kranker hebamme psychiater kinderarzt gynäkologe
-88 professor lehrer lehrerin coach einleiten eingeleitet ausbilder professoren lehrern professors briefe unterricht unterrichten unterrichtet verständigen benachrichtigen unterrichte briefen benachrichtigt eingeweiht verständigt einweihen belehren guru orientieren unterrichtete benachrichtige
-89 elternteil
-90 polizei bullen patrouillieren polizist polizisten unterirdischen unterirdisch unterirdische
-91 detektiv detektive ermittler
-94 wache
-95 frachter dampfer tanker frachtschiff
-96 führer pilot piloten führers
+85 alt alten älter altes ältesten altem
+86 doktor arzt ärzte ärztin ärzten mediziner arztes doktors doktoren patienten patient psychiater
+88 professor lehrer lehrerin professoren lehrern professors
+90 polizei polizist polizisten
+91 detektiv detektive
+94 oberste obersten oberst heer
+96 pilot piloten
 97 fahrer autofahrer
-98 farmer
-99 braten pfanne pfannen spiegeleier chefkoch küchenchef
-100 kellner kellnerin oberste oberen obersten ober bedienung oberster kellnerinnen
-101 künstler schöpfer künstlern künstlers
-102 schauspieler schauspielerin darsteller schauspielerinnen macher imitation beherrschen manipuliert beeinflussen beeinflusst manipulieren lenken beherrscht masken lenkt lenk lenke beherrsche gelenkt lenkst manipulierte
-103 sänger
-104 tanzen tanz tanzt getanzt tanze tanzte tanzten genie tänzerin einstein genies tänzerinnen ballerina
-105 autor schriftsteller dichter autoren schreiber
-106 labor labors mikroskop labore inspektor wissenschaftler psychologen psychologe seelenklempner wissenschaftlern wissenschaft wissenschaften
+98 farmer bauer bauern
+99 chefkoch
+100 kellner kellnerin ober bedienung kellnerinnen
+101 künstler künstlern künstlers
+102 schauspieler schauspielerin schauspielerinnen masken
+103 sänger lied lieder liedern singen singt sing gesungen singe singst sangen
+104 tanzen tanz tanzt getanzt tanze tanzte tanzten tänzerin tänzerinnen ballerina
+105 autor schriftsteller dichter autoren schreiber schreiben geschrieben schreibt schreib schreibst
+106 labor labors labore wissenschaftler wissenschaftlern wissenschaft wissenschaften
 107 ingenieur ingenieure
-108 schraubenschlüssel jukebox verarzten
 109 feuerwehrmann feuerwehrmänner feuerwehrleute
-111 kämpfer ninja ninjas raub raubüberfall melken ausbeuten milk
-114 assistent assistenten concierge empfangsdame
+110 sichere
+111 ninja ninjas raub
+114 assistent assistenten
 115 superheld superhelden
 116 hexe zauberin
-117 clown clowns einfaltspinsel
-118 seele geist albern seelen gruselig naiv geistes kindisch wes gespenst buh gespenster geiste gemüt gruselige unreif gruseligen gruseliger gemüter spuk
-119 unschuldig brav segne unschuldige unschuldigen braver braves gesegnet unschuldiger segnen brave unschuldiges gebenedeit ahnungslos braven segnet
-120 wütend dämon dämonen geladen aufgebracht aggressiv angepisst zornig wütender wütende empört wütenden aggressive aggressiver aggressiven dämons erzürnt
+117 clown clowns
+118 gespenst gespenster spuk geist geistes geiste
+119 segne gesegnet segnen segnet
+120 dämon dämonen dämons
 122 kopf schatten kopfes
-123 gesicht gesichter steif förmlich gesichtern gesichts formell todernst
-124 wohnzimmer salon pferdeschwanz flechten
+123 gesicht gesichter gesichtern gesichts
+124 flechten
 125 augen auge
-126 ohren ohr gehör
+126 ohren ohr
 128 mund münder
 130 zahn
 131 zunge zungen
+132 hals
 133 rachen
-135 mechanische mechanischen
-136 hand händen pfoten pfote flosse kralle
+136 hand händen hände
 137 finger fingers
-139 nehmen nimm nehme genommen nimmt nahm nimmst nehmt nehm nahmen nahmst solidarität nähme kampf kampfes
+138 daumen
+140 herz
 142 bauch unterleib bäuche
 144 beine bein beinen schenkel oberschenkel
-145 knie winkel
+145 knie
 146 fuß füße füßen
-148 knochen rippen röntgen rippe röntgenbilder röntgenbild
-150 verstand kenntnisse wissend gehirn hirn gehirns gehirne
-153 mühe ungeheuer aufwand anstrengung anstrengungen gigantische gigantischen gigantisch ungeheure riesengroß
-155 liebeskummer
-156 luft atmen atmet atme atem hauch puste atmung atmest atmete
-158 spaß vergnügen freude jubel freuden spass begeisterung enthusiasmus späße euphorie froh frohe frohes entzückt frohen
-160 cholera
-161 angst gefährlich erschrecken gefährliche schrecken gefährlicher gefährlichen schreck gefährliches erschrickt entsetzt erschreckend schockierend schreiend gefährlichste gefährlichsten schreckt entsetzen schreckens erschreckst
-162 zwei date rendezvous dates zweien liebe lieber lieben liebt lieb geliebt liebst liebes liebte liebste geliebten liebster liebend roter liebten liebevoll liebevolle liebtest liebevoller liebstes liebevollen bewundere verknallt bewundern bewundert anbeten bewunderte
-163 allein schmerz gebrochen einzigen einziger einziges einzig lediglich zerbrochen ausschließlich gebrochene gebrochenen gebrochenes gebrochenem gebrochener alleinige schmerzes zerbrochene zerbrochenen
-164 seltsam erstaunlich seltsame unfassbar überraschend seltsames seltsamen seltsamer erstaunliche verblüffend lacher seltsamerweise erstaunliches erstaunlichen ironischerweise erstaunlicher komischerweise
-165 sorgen sorge sorgt gesorgt sorg sorgst sorgte sorgten nervös besorgt durcheinander aufgeregt beunruhigt erregt unruhig gereizt aufgewühlt aufgedreht aufgeregtes nervöser nervöse besorgter akzent herausgestellt beton betonen herausstellt herausstellte betont herausstellen
-166 zufrieden entspannt entspannter locker lockerer lockere
-168 schämen schäme scham schämst schämt schäm geschämt schämte
-169 eifersüchtig neidisch beneide neid beneiden begierig eifersüchtige eifersüchtiger
-170 außerhalb einsam einsame einsamen öde einsamer einsames abgelegenen abgelegen öden
-171 langweilig langweilige langweiligen langweiliger langweiliges gelangweilt
-172 hungrig fehlschlag hungrige hungrigen hungriger todmüde durchsichtig
-173 durchgeknallt crazy durchgeknallte durchgeknallten
-174 dahin vermisst verschwunden verschollen futsch verschwundenen ignoranz verschwundene unauffindbar verwirrung ungewiss zweifelhaft fraglich fragwürdig fraglichen
-175 neugierig waschbär waschbären neugierige neugierigen ungerade
-176 erhitzt
-177 danke dank danken dankbar dankeschön dankt erfreuen beglückt
-181 zufall zufälle würfeln zusammenhang mechanismus umstand
-183 freundlich freundliche freundlicher freundlichen freundliches
-184 lacht lachen gelacht lachst lache lach lachend lachte lachten gelächter strahlen strahlt strahlst strahl strahlend
+148 knochen rippen rippe
+150 gehirn hirn gehirns gehirne
+153 anstrengung anstrengungen mächtig
+156 atmen atmet atme atmung atmest atmete atem hauch puste
+158 spaß freude freuden spass späße froh frohe jubel frohen glücklich glückliche glücklicher glücklichsten fröhlich fröhlicher lustig lustiger
+159 traurig
+160 wütend zornig
+161 angst entsetzt entsetzen erschrecken schrecken schreck erschrickt erschreckend schreckt schreckens erschreckst
+162 lieben liebt geliebt liebst liebte liebend liebten liebevoll liebtest liebevoller anbeten liebe liebes liebste geliebten liebster liebevolle liebstes liebevollen lieber lieblich
+164 erstaunlich überraschend erstaunlicher erstaunliche verblüffend erstaunliches erstaunlichen unglaublich unglaublicher
+165 sorgen sorge nervös nervöser nervöse sorgt sorg sorgst sorgte sorgten beunruhigt
+166 entspannt entspannter frieden friedens
+168 scham schämen schäme schämst schämt schäm schämte
+169 eifersüchtig neid neidisch eifersüchtige eifersüchtiger
+170 einsam einsame einsamen einsamer einsames
+171 langweilig langweilige langweiligen langweiliger langweiliges
+172 todmüde
+173 crazy
+174 verwirrung zweifelhaft
+175 neugierig neugierige neugierigen
+177 danke dank danken dankeschön dankt
+183 zufrieden
+184 lacht lachen lachst lachte lachten gelacht lache lach lachend gelächter
 185 kuss
-187 aua blutung blutungen
-188 angefasst betroffen bedrückt bestürzt betroffenen bekümmert
-189 runterkommen runtergekommen
-191 schick friedlich sanft harmlos sanfte friedliche schickes sanfter friedlichen schicker harmlose sanften friedlicher harmloser mild harmlosen friedliches
-194 haus heim häuser hauses bude häusern suite penthouse
-195 zimmer raum kammer kabinett gemach stube zimmers kammern gemächer raumes raums
-197 dusche
-198 schlafzimmer
+187 aua blutung blutungen schmerz schmerzes
+194 haus heim häuser hauses häusern penthouse haushalt
+196 küche
+197 dusche bad badezimmer bäder
+198 schlafzimmer zimmer raum kammer gemach stube zimmers kammern gemächer raums
 199 bett bettes
-200 stuhl sitz stühle stühlen thron thrones
-202 couch sofa lampe wartezimmer aufenthaltsraum
-205 fenster öffnung lüften lüfte gelüftet erkennbar
-206 wand grenze mauer ziegel
-209 treppe maßnahmen stufen treppen aufstieg maßnahme
-210 plantage
-212 spiegel spiegelbild
+200 stuhl stühle stühlen thron thrones sitz
+201 tisch
+202 couch sofa wohnzimmer
+205 fenster
+206 wand mauer ziegel
+209 treppe treppen
+210 garten
+212 spiegel spiegelbild nachgedacht nachzudenken
 214 badewanne
-215 bad toilette badezimmer toiletten bäder
-216 seife riegel
-217 handtuch handtücher trocknen trocknet trockne abtrocknen getrocknet
-218 ausruhen kopfkissen auszuruhen ausgeruht
+215 toilette toiletten
+216 seife
+217 handtuch handtücher
+218 kopfkissen
 221 vorhang gardinen
-222 bord borden
-223 schublade fach schubladen
-224 paket lade transport päckchen truhe pakete schrein
-226 verschwenden wegwerfen weggeworfen vergeuden verschwende verschwendest vertan aas vergeude wegzuwerfen wegschmeißen vergeudest papierkorb verschwendete
-227 chaos kehren kehrt kehre kehrte kehr kehrten fegen kehrst gekehrt besen zicke krähe
-228 kerze
-231 schüssel brei haferbrei schüsseln
-233 flasche flaschen korken
+222 fach
+223 schublade schubladen lade
+224 päckchen paket pakete schachtel
+225 sack säcke
+226 papierkorb
+227 fegen kehren kehrt kehre kehrte kehr kehrten kehrst gekehrt sauber sauberer
+228 kerze kerzen
+231 schüssel haferbrei schüsseln
+232 glas
+233 flasche flaschen
 234 löffel
-235 hunger messer messern messers gabel
-238 kühlschrank gefrierschrank
-239 ofen kamin
-240 frühstück
-241 mittagessen lunch
-242 abendessen abendbrot
-244 essen isst iss fressen frisst gefressen einnehmen esst aßen speisen friss einzunehmen ess futtern essens verspeisen verdrücken vernaschen einnimmt fresst esse fresse teller futter eingenommen fraß einnahmen speise
-245 trinken drink getrunken trink trinke trinkt trinkst drinks trank getränke getränk cocktail tranken cocktails milchshake trunk abgehauen weggelaufen geflüchtet abwesend trunkenheit
+235 gabel
+236 messer messern messers
+237 pfanne pfannen
+238 kühlschrank
+239 ofen
+241 lunch
+242 abendessen abendbrot mittagessen
+244 essen isst iss frisst gefressen esst aßen friss futtern essens fresst teller futter speisen ess esse speise
+245 trinken drink getrunken trink trinke trinkt trinkst drinks getränke getränk tranken trunkenheit trank
+246 hunger
 247 durst
-248 wasser nass nassen nasse wassers nasser tropfen tropft tropf
-249 glas milch
-251 operiert operieren taiwan
+248 wasser wassers tropfen
+249 milch
 252 wein
-253 bier alkoholiker säufer trinker ale
+253 bier ale
+254 ei
 255 käse
 256 butter butters
 257 reis
-258 fleisch fleisches steak steaks schnitzel
-259 feigling huhn hühner feiglinge angsthase hühnern hosenscheißer henne memme hennen hähnchen
-260 gericht gerichts eintopf
+258 fleisch fleisches steak steaks
+259 huhn hühner hühnern henne hennen hähnchen
+260 eintopf
 261 salat
 262 sandwich sandwiches sandwichs
 263 pizza pizzeria pizzen
 265 bonbons bonbon marshmallows
-266 erwachsen erwachsene reif erwachsenen erwachsener volljährig reifer apfel äpfel
+266 apfel äpfel
 267 banane bananen
 269 trauben weintrauben
-270 sauer saures saure zitrone zitronen
+270 sauer zitrone zitronen
 271 erdbeeren erdbeere
 272 wassermelone
 273 ananas
@@ -212,425 +208,387 @@
 275 tomaten tomate
 276 zwiebel
 277 karotten karotte möhren
-278 mais
-279 chili pfeffer peperoni
-280 aussehen aussieht salz aspirin ass salzig
-281 behandelt behandeln angeht angehen behandelst behandle befassen muffins muffin behandelte cupcakes befasst anzugehen cupcake anging angegangen behandelten behandele zucker
+279 pfeffer
+280 salz
+281 zucker
 284 kekse keks keksen cookie cookies
 285 obst frucht früchten
-286 bete vegetarier rübe rüben vegetarierin gemüse grünes knete kraut spinat kräutern krauts
+286 vegetarier vegetarierin gemüse
 287 walnüsse
 288 bohnen bohne
-290 fett fette fetten fetter fettes erdöl petroleum
-291 baum baumes
-292 blume blüht blüte blühen blüten orchideen orchidee gänseblümchen tulpen
+290 erdöl petroleum
+291 baum baumes tannenbaum
+292 blume blüte blüten orchideen orchidee tulpen blüht blühen blumen
+293 blättern blatt
 294 gras
-295 holz lagerfeuer baumstamm tannenbaum
-298 standort vertretung filiale filialen kräuter
-299 anlage
-300 weingut
-302 heute tag tages sonnenschein sonnig sonnigen sonne sol
-303 voll volle vollen gefüllt vollmond vollem volles
-304 liebling favorit schützling favoriten lieblinge lieblings astronomie
-305 himmel himmels wetter klima
+295 holz
+298 kräuter kraut kräutern krauts
+302 sonnig sonne sol sonnenschein sonnigen
+303 mond
+304 favorit favoriten sternschnuppe stern
+305 himmel himmels klima luft
 306 wolken wolke
-307 regen reg regt regst
+307 regen regt regst
 308 winter schnee schneit schneien
-309 schlag weglaufen schläge stoß wegzulaufen furz blitze hieb furzen schlägen blitzen furzt wegläuft weglief
-311 blitz
+309 furzen furzt
+311 blitz strahlen strahl blitze donner
 312 regenbogen
-313 feuer brand feuers brände verbrennungen verbrennung
-314 zigarette zigaretten kippe lunte
-315 welle surfer
-318 luxus
+313 feuer brand feuers brände abgebrannt feuerwerk
+315 welle surfer meer meeres meere
+317 fluss flüssen
 319 strand strände
 320 insel inseln
 321 wüste
 323 stein steinen steine felsen
-325 welt welten planeten planet saturn afrika weltweit internationalen internationale international global sowjetunion europäischen globale internationaler europäische globalen internationales weltweite weltweiten afrikas udssr südamerika globus nordamerika
-326 universum universums universen
+325 welt welten planeten planet afrika weltweit global europäischen globale europäische globalen afrikas südamerika globus nordamerika
+326 universum universums universen saturn
 327 sommer
-329 herbst laub
+328 frühling frühjahr
+329 herbst
+330 kalt
 332 loch grube
-334 ausbruch lava ausbrüche vulkan
-335 wasserfall
-337 fluss flüssen
-338 hund hunde hunden tierarzt hundes
+334 vulkan ausbruch lava
+338 hund hunde hunden hundes
 339 vogel vogels
-340 fisch fische aquarium
-341 kuh kühe kühen muh
+340 fisch fische
+341 kuh kühe kühen
 342 schwein schweine schweinen sau
-343 haare haar wolle schafe fell schaf lamm pelz matte schafen schäfchen lämmer woll muhen felle
+343 wolle schafe schaf lamm schafen lämmer woll schäfchen
 344 ziege ziegen
 345 hahn
-346 see ente teich enten seen sees
-347 löwen löwe lei donner dröhnen safari dröhnt
+346 ente enten teich
+347 löwen löwe safari
 348 tiger tigers
-349 bär anhaben groll grollen grollt anhatte anhat anhast
+349 bär groll
 350 wolf wölfe wölfen
 351 elefanten elefant
 352 affen affe
-353 schlange träger
-354 frosch frösche quak
-356 mäuse maus mäusen
-357 ratte ratten
+354 frosch frösche
+355 schildkröte schildkröten
+357 ratte mäuse maus mäusen
 358 schmetterling schmetterlinge
-359 bienen biene maja hummel
+359 hummel bienen biene
 360 ameisen ameise
 361 spinne
-362 insekten insekt raupe
+362 insekten insekt
 363 hai haie haien
-364 delphine delfine delfin
+364 delfine delfin delphine
 365 adler
-366 pinguin pinguine anzugträger
-367 flecken giraffe
+366 pinguin pinguine
+367 giraffe
 368 zebra
-369 idiot idioten
-370 hirsch ren rentier
+370 ren hirsch rentier
 371 drache
-373 wesen kreatur kreaturen lebewesen geschöpf geschöpfe wesens klaue
-375 stadt städte städten siedlung
-376 straße straßen asphalt avenue gasse boulevard gassen
-377 autobahn schnellstraße auffahrt
-379 gebäude bau gebäudes gebäuden
-380 wohnung wohnungen appartement
-381 schule akademie campus klassenzimmer
-382 uni universität hochschule universitäten
-383 krankenhaus notaufnahme krankenhäuser krankenhauses krankenhäusern station krankenstation stationen
-384 kirche altar christen christ kirchen christliche christlichen christentum christlich
-385 bank banken deponieren
-386 geschäft geschäfts sammeln erfasst gesammelt apotheke sammelt aufbewahrt erfassen stapel sammle aufbewahren speicher gespeichert kaufhaus buchladen sammelte speichern einsammeln zusammenbringen stapeln sammelst eingesammelt buchhandlung zusammenzubringen lebensmittelladen aufzubewahren einzusammeln
-387 restaurant schuppen schenke lokal kneipe restaurants pub griechen lokale lokalen gasthaus taverne grieche wirtshaus gasthof tränke kneipen
-389 hotel bleibe motel übernachten hotels unterkunft lobby lounge foyer übernachte motels herberge eingangshalle
-390 abteilung sektion abteilungen hochhaus
-391 fabrik fabriken mühle
+373 lebewesen pfoten pfote
+374 stadt
+376 avenue boulevard gasse gassen städte städten straße
+377 autobahn straßen
+378 winkel
+379 gebäude gebäudes gebäuden
+380 wohnung wohnungen appartement suite
+381 schule campus klassenzimmer schulen
+382 uni universität universitäten
+383 krankenhaus krankenhäuser krankenhauses krankenhäusern
+384 kirche altar kirchen
+385 bank banken
+386 apotheke kaufhaus buchladen buchhandlung laden lädt läden lud lad lädst ladet ladens
+387 restaurant restaurants gasthaus gasthof
+388 club clubs verein
+389 hotel motel hotels lobby motels herberge
+391 fabrik fabriken
 393 bibliothek bücherei
-394 schauspiel
-395 operation aktion operationen handlung handlungen aktionen kino kinos
-396 flughafen flugplatz airport flughäfen
-397 bahnhof feuerwache
-398 park parken stehenbleiben abstellen geparkt abgestellt parkt parke haines parkte
-399 gefängnis knast bunker kerker kahn gefängnisse verlies zuchthaus häfen kittchen gefängnissen gefängniszelle gefängnisses
-400 schloss burg schlösser
-402 tokio tokyo
+394 schauspiel theater theaters
+395 kino kinos
+396 flughafen airport flughäfen
+397 bahnhof station stationen
+398 park parkte spielplatz
+399 gefängnis gefängnisse gefängnissen gefängnisses knast kerker gefängniszelle
+400 burg
+402 hochhaus
 403 brunnen
 404 schiff schiffes schiffs
 405 land landes länder ländern
-406 landkarte
+406 fahrt fahrten
 409 irgendwo
-410 auto wagen autos wagt wage wagst wagens wag wagte automobil verkehr limo limousine trucker
-411 bus schulbus car
+410 auto wagen autos wagt wage wagst wagens wag wagte automobil limo limousine parken parkt parke
+411 bus
 412 taxi taxis
-413 umziehen umgezogen umzuziehen laster lkw lastwagen lkws lieferwagen
-415 flugzeug flugzeuge eingegangen flugzeugen flugzeugs
-416 hubschrauber helikopter heli
-417 griff gründe gründen greifen greift rakete aufgebaut aufbauen raketen aufzubauen greif gegründet einrichten eingerichtet griffen greife durchsetzen gegriffen gründete greifst durchzusetzen einzurichten durchgesetzt aufbaut gründet gründeten etablieren
-418 bildschirm metro röhre glotze
+413 lkw lastwagen lkws laster lieferwagen
+414 motorrad motorräder
+415 flugzeug flugzeuge flugzeugen flugzeugs
+416 hubschrauber heli helikopter
+417 rakete raketen
+418 metro
 419 krankenwagen rettungswagen
-420 drehen dreh dreht drehe drehte drehst drehten
-421 reifen rad reife
-423 benzin tank tankstelle tanken feuerholz getankt kerosin tankstellen treibstoff
-424 konzert ticket tickets konzerte
-427 reise fahrt fahrten
-429 fliege made maden verfall
-430 landen gelandet ankunft landet landung lande landete landest landeten angekommen eingehen ankommen ankommt ankam ankamen einzugehen eingeht ankommst ankomme eingehender anzukommen
+421 reifen
+423 tankstelle tanken kerosin tankstellen benzin treibstoff
+424 ticket tickets
+429 fliege
+430 landen gelandet ankunft landet lande landete landest landeten angekommen ankommen anzukommen landung ankommt ankam ankamen ankommst ankomme
 432 zurück
-433 anhalten angehalten anhält anzuhalten anhielt
+433 anhalten angehalten anzuhalten
 434 anfang
-435 kaputt kaputte kaputten kaputtes kaputter
-436 demnächst zukünftige zukünftigen kommenden zukünftiger kommende bevorstehende zukünftig
-437 pferderennen jockey
-438 geht gehen geh gehe ging gehst gegangen schritt gingen ginge gingst vorgehensweise uninteressant fußgänger promenade spaziergang spaziergänge
-440 fußabdrücke
-442 langsam langsamer schildkröte langsame schildkröten langsamen
-446 telefon telefone festnetz hörer empfänger
-447 telefonieren telefoniert telefoniere telefonierte mobiltelefon
-448 computer computers laptop
-449 art weise stil manieren weisen weiser stiles tastatur
-451 fotos fotografieren fotograf fotografen fotografiere kamera kameras fotoapparat
-452 bild bilder gemälde zeichnen gezeichnet bildern zeichnungen zeichnung zeichnet zeichne zeichnete zeichnest
+435 geht gehe ging gehst gegangen gingen ginge gingst
+437 jockey
+438 schritt spaziergang spaziergänge geh gehen
+442 langsam langsamer langsame langsamen
+445 verkehr
+446 telefon telefone hörer
+448 computer computers laptop rechner
+449 tastatur
+450 bildschirm
+451 fotos fotografieren fotograf fotografen fotografiere fotoapparat kamera kameras
+452 bild bilder bildern
 453 radio radios
 454 fernsehen fernseher ferngesehen
-455 nachrichten zeitung neuigkeiten zeitungen blatt heft meldungen journal gazette medien
-457 seite seiten
-458 kugelschreiber stäbchen
+455 nachrichten zeitung zeitungen meldungen journal nachricht
+457 papier
+458 kugelschreiber
 459 bleistift bleistifte
-460 notizbuch
+460 notizbuch heft
 461 alphabet abc
 462 schere
-465 seil beteiligt engagiert segeln knoten segel schnürsenkel segelt
-466 hammer verbesserung verbesserungen
-471 leiter leitern
+465 seil knoten
+466 hammer
+469 sägen
+471 stufen
 472 batterie batterien
-473 maschine system maschinen systeme systems rechner
+473 maschine system maschinen systeme systems
 474 roboter
 475 brille brillen
-476 armbanduhr
-478 halskette halsband collier
-479 lady madame ladys signora dolly
-480 spielzeug spielsachen spielzeuge
+477 ring ringe ringen
+478 halskette halsband
+479 dolly
+480 spielzeug spielzeuge
 483 hemd shirt hemden shirts
 484 hose hosen jeans
-485 kleid kleider kleidern
-486 rock rockmusik rocks röcke
-487 jacke mantel mäntel jacken brr
-489 anzug riesen schrank bulle kragen anzüge riese kleiderschrank goliath schlips anzügen zwirn
-491 schuhe schuh schuhen latschen flach gleichmäßig flachen flache absatz absätze modus sportlich turnschuhe
-492 boot stiefel wanderung
+486 rock rocks röcke
+487 jacke mantel mäntel jacken
+489 anzug anzüge anzügen schlips
+491 schuhe schuh schuhen
+492 stiefel
 493 socken socke strümpfe strumpf
-496 hals schal
+494 hut
 497 handschuhe
-498 ruder riemen skull
-500 knopf schalter taste
-503 sack budget haushalt säcke kleingeld kupfer
-504 schatz sparen münze spar münzen gespart spart spare sparst
-507 kaufen kauft kaufe kaufte kaufst kauften einkäufe erwerben einkauf erkaufen aufgekauft gekauft kauf markt nest erworben kaff märkte kaffe
+500 knopf taste
+502 kleid kleider kleidern
+503 budget küste küsten geld
+504 münze münzen
+507 kaufen kauft kaufe kaufte kaufst kauften einkäufe einkauf gekauft kauf markt märkte erwerben
+509 zahlen zahlt zahle gezahlt zahlst zahlte zahlten
 514 gold goldes
-516 etwa ungefähr rund runden annähernd geschätzt diamant circa juwel edelsteine edelstein zirka klunker geschätzter
-517 rechnung rechnungen formel buchhalter quittung buchhaltung abrechnung gleichung quittungen beleg gleichungen empfang audienz
-518 sehen gesehen sieht siehst sehe sieh sah seht herausfinden seh sahen herauszufinden herausgefunden sahst sähe rauskriegen siehe durchschauen rausgekriegt aufgedeckt aufdecken herausbekommen rauszukriegen gesehene aufzudecken sähen durchschaue rauskriegt saht herauszubekommen
-519 wege
-521 westen europa steuern kompass steuert gesteuert westens navigation
-523 schließen enden ausgehen endet schließt schließ ausgegangen schließe ausgeht endete end auszugehen ablaufen verfallen abläuft schlossen ausging schliesst ausgehe endest schliessen schloß ausgehst auslaufen verfällt endeten
-527 wissen verstehe wusste kennen verstehen verstanden kennst verstehst kennt wisst wussten weiss wüsste gewusst kannte versteht wusstest versteh kenn kannten wüssten gekannt wüsstest kanntest wusstet wissens nachvollziehen wisse kanntet wüsstet
-528 ahnung kenne fähigkeiten fähigkeit kenntnis horizont vermerkt kompetenz
-529 meinung meinungen
-531 arbeit job beruf beschäftigung tätigkeit anstellung gewerbe arbeiten arbeitet arbeite gearbeitet arbeitest arbeitete mitarbeiter arbeiter arbeiteten angestellte angestellter aktentasche mitarbeitern arbeitern postbote briefträger mappe fachgebiet metier beschäftigter postboten arbeitskräfte bedienstete
-532 geprüft eingeführt nachgewiesen
-534 ausnutzen ausgenutzt auszunutzen ausbeutung ausnutzt
-536 antrag anträge gesuch eingabe
-539 reden sprechen rede spricht gesprochen redest redet geredet sprach spreche erklärt sprichst sprich sprachen spruch sprecht redete redeten sprichwort sprüche sprachst
-540 erklären erkläre erklär schulen erklärte erklärst einweisen eingewiesen erklärten
-542 gespräch gespräche besprechung beratung gesprächen gesprächs besprechungen angenommen akzeptiert verlag handschlag zusage
-544 identität identitäten
-545 fälschung fälschungen
-547 bergsteiger
-553 verwahrung
-557 pfeile
-559 schicken schickt schicke schickte senden schickten schickst sendet sende gesandt sandte entsenden
-561 null nix nils nil
-565 anfassen angerührt anfasst anrühren anzufassen anpacken anfasse anzurühren
-566 nase duft nasen aroma
-567 funktionieren funktionierte zurechtkommen weiterkommen reizend entzückend reizende reizenden entzückende reizendes reizender liebliche lieblich
-568 eingeschlafen einschlafen einzuschlafen gähnt mittagsschlaf einschläft gähnen
-569 aufwachen aufgewacht aufwacht aufwachte erwachen aufwachst aufzuwachen aufwache erwachte erwache
-572 geboren geburtstag geborene jahrgang geburtstage geborener kerzen
-574 runde streiten schlacht gestritten begegnung streitet stritten fetzen streite wehr fight match begegnungen stritt gerüstet zanken streitest boxen boxer zoff boxt boxkampf
-575 erster verdienst sieger champion trophäe pokal trophäen verdienste errungenschaften siegreich triumphale
-579 retten gerettet rette rettet rettete rettest retteten lebensretter
+515 schatz hort
+516 diamant edelsteine edelstein juwel klunker luxus
+517 rechnung rechnungen quittung quittungen empfang
+518 sehen gesehen sieht siehst sehe sieh sah seht seh sahen sahst siehe gesehene saht blick
+520 gefunden fand findest fanden fände fandest fänden fändest
+522 geöffnet
+523 schließen schließt schließ schlossen schloß geschlossen
+524 lesen
+526 lernen gelernt lernt lernte lerne lernst lernten lern studie studien
+528 kenne kenntnis kenntnisse wissen wusste wisst wussten wüsste gewusst wusstest wüssten wüsstest wusstet wissens wisse wüsstet verstehe verstehen verstanden verstehst versteht versteh
+531 arbeit job beruf beschäftigung tätigkeit arbeiten arbeitet arbeite gearbeitet arbeitest arbeitete arbeiter arbeiteten arbeitern arbeitskräfte
+536 fragen gefragt frag fragt fragte fragst fragten fragtest
+537 antwort
+540 erklären erkläre erklär erklärte erklärst erklärten
+542 kennen kennst kennt kannte kenn kannten gekannt kanntest kanntet
+546 springen spring springt gesprungen sprang springe springst sprangen hüpfen hüpft hüpf
+556 drehen dreht drehte drehst drehten
+557 austausch verändert verändern veränderte veränderten verändere
+559 schicken schickt schicke schickte senden schickten schickst sendet sende sandte
+565 anfassen anzufassen
+566 duft aroma
+568 einschlafen geschlafen schläft schläfst schliefst schlafen
+569 aufwachen aufgewacht erwachen aufzuwachen erwachte erwache wecken geweckt weckt weckst weckte
+570 leben lebt lebens lebe lebst gelebt lebte leb lebten
+571 tod
+572 geburtstag geburtstage
+574 streiten schlacht streite fight boxen boxt
+575 verdienst sieger champion trophäe trophäen siegreich
+579 retten gerettet rette rettet rettete rettest retteten bergen birgt
 580 entkommen entgehen entkommt entkam entgangen entgeht entfliehen entwischen entkommst entkamen entrinnen
-581 verhaften festgenommen festnehmen verhafte festzunehmen festnahmen verhafteten verhaftete
-584 zählt zählen zähle gezählt zähl berechnungen zählst zählte berechnung anzahl
-587 hände weihrauch glückwunsch glückwünsche feier partei parteien feierlichkeiten juhu yay
-588 beten flehe betet betete flehen flehte aufgerufen betest aufrufen anflehen fleht appellieren rosenkranz
-590 zeit früh weile zeiten phase protokoll früheren frühen uhrzeit dauer wecker frühere periode memo frist zeitraum zeitlang protokolle früherer phasen frühes früheres
-592 nacht mitternacht nächte nächten
-593 meer meeres meere vormittag
+581 verhaften festgenommen festnehmen verhafte festzunehmen verhafteten verhaftete
+586 gemälde
+587 feier partei parteien
+588 beten betet betete betest gebet
+590 zeit zeiten wetter
+591 tag tages
+592 mitternacht vollmond abend abende abenden nacht
+593 vormittag morgen
 594 nachmittag
-595 abend abende abenden
-597 morgen frühe tagesanbruch
+596 heute
 598 gestern
 600 monate monaten monat monats
 601 jahre jahren jahr jahres
-602 moment minuten augenblick minute sekunden sekunde momente momenten augenblicke augenblicken stoppuhr
+602 moment minuten augenblick minute sekunde momente momenten augenblicke augenblicken
+603 früh frühen frühes wecker frühe
 608 geschichte vergangenheit
-609 zukunft
-610 zuerst vorab
-612 idee erinnern erinnere gedanken erinnerst erkennen erinnert ideen unterstützung erkannt erkenne erkennt hell erkennst erkannte erinnerte heller beraten helle wiedererkennen beistehen hellen wiedererkannt beistand helles erinner erkannten glühbirne glühbirnen diagramm berät erinnerten
-613 frage fragezeichen anhörung verhör befragung vernehmung befragungen
-614 schwer schwierig kompliziert teile schwere schwerer hinweise schweren verwickelt schwieriger schwierige hobby schweres schwierigen partie komplex puzzle part heikel hobbys schwerste komplexe schwierigste heikle zusammensetzen schwersten schwieriges zusammenpassen puzzles zusammengesetzt kompliziertes schwierigsten schwerem knifflig komplexer komplexen heiklen aufgabe kapitulation
-616 wahr wahre wahres wahrer aufrichtig erwiesen wahrhaftig aufrichtiges wahrsten aufrichtige zutreffend
-618 ruhig still leise geschlossen dicht meinetwegen stille pst ruhige leiser gesperrt sch abgelaufen ruhiger leises ruhigen geschlossenen ruhiges piano stiller geschlossene dichte leiseste gedämpft gedämpfte stilles abgeschirmt
-619 krimi krimis
-625 fehler versehen irrtum fehlern ausrutscher versah versiehst
-626 klären korrigiert klarstellen korrigieren kläre klarzustellen klärt klär korrigiere
-627 schön glücklich schöne schönen schönes schöner fein schönste gefreut angenehm positiv glückliche glücklicher charmant schönsten feine glücklichen positive angenehme feiner günstig glückliches feinen sympathisch glücklichste angenehmer feines angenehmen schöneres positiven positives feinsten glücklichsten erfreulich günstiger schönere tadellos charmanten schöneren angenehmes charmanter feinste günstigen positiver günstige toll super cool wunderbar sauber fantastisch prima toller wundervoll tolles bestens ausgezeichnet geil tollen wunderbare genial geklärt daumen brillant fabelhaft absurd umwerfend wundervolle top mitfahren coole saubere wunderbaren wunderbarer einzigartig wunderbares fantastische billigen cooler hinreißend leinwand doll wundervollen exzellent coolen cooles einzigartige überwältigend wundervoller phantastisch sauberen sauberes geniale wundervolles himmlisch geiler sauberer tollste fantastischen traumhaft atemberaubend coolste glänzend ausgezeichneter himmlische fabelhafte grandios himmlischen einzigartigen genialen genialer fantastischer sagenhaft fantastisches glänzenden himmlischer gutheißen absurde phänomenal tollsten dolls exzellenter einzigartiges ausgezeichneten rockt wunderbarste fabelhaften fabelhafter general oberst orden medaille generäle generals medaillen ordens
-628 schlecht schlechte schlechter schlechten schlechtes bedrohliche beängstigend schlechteste bedrohlich schlechtesten schlechtem grotesk rätselhaft schlechtere falsch falsche falschen falsches falscher verkehrt falschem fehlerhaft
-629 spitze hervorragend hervorragende einmalige einmalig hervorragender erstklassige erstklassig erstklassiger hervorragenden einmaliges erstklassigen erstklassiges
-630 neue neuen neues neu neuer neuesten neueste neuem neusten neuste
-631 weit großen groß großer unglaublich großes größte weiteren größten extrem größere mächtig riesige riesig krass weiterer riesigen größeren größeres unglaubliche gewaltig größter mächtigen großem mächtige grosse riesiger riesiges enorm gross weitem extreme außerordentlich enorme gewaltige unglaublichen grosser unglaubliches größerer mächtigste größtes gewaltigen bedeutend mächtigsten enormen unglaublicher bedeutende krasse erheblich extremen größerem grosses gewaltiger mächtiges bedeutender bedeutenden grösste gewaltiges erhebliche extremer grösser außerordentliche krasser weitesten bedeutendes
-632 kurz kleinen klein kurze kurzem dünn geringste bescheiden kleinste geringsten winzig kürzer winzige winzigen gering zart kleinere mikro kurzes kleinsten dünne zarte kleineren geringe dünner unbedeutend bescheidenen dünnen winziges mini bescheidene zarten winziger kleinem bescheidener kürzeren geringen kürzester kürzeste zartes unbedeutende kleineres klitzekleines dünnem klitzekleine
-638 gewicht anker läufer
-645 leer billig billiger platt billige oberflächlich leeres billiges leerer hohl banal leerem beliebige beliebigen hohle leere leeren platte platten
-647 zeichen fleck unrein
-649 trocken trockenen trockene trockenes trockener dürren ausgetrocknet dehydriert
-650 gefälligst wacker
-652 jung junger junges jüngsten jüngeren jüngere jüngster jüngerer
-653 freiheit rettung erlösung unabhängigkeit befreiung freiheiten
-655 erledigt ergibt abgeschlossen ergeben treu treue vollständig loyal zuverlässig ergab vollständige treuer treuen vertrauenswürdig ergebe ergebt vollständigen abgehakt ergib ergaben zuverlässige zuverlässiger ergebener loyale
-656 persönlich schutz persönliche persönlichen persönliches privat private privaten vertraulich persönlicher privates intim privater vertrauliche intime vertraulichen intimen
-657 ernst wichtig dringend wichtiger wichtige wichtigste eilig wichtiges angelegenheit zentrale wichtigen ernstes angelegenheiten wichtigsten ernste wesentlich gegenstand wichtigeres materie gegenstände entscheidend relevant entscheidende ernster wesentliche wichtigere massive ernsten wesentlichen dringender entscheidenden dringendes massiv massiven zentralen akute gegenständen
-658 fieber messe messen grippe massen gemessen mass
-659 gesundheit wohlbefinden
-660 gewagt schwindelig schwindlig leichtsinnig leichtfertig
-661 plan ziel pläne absicht mitte zweck vorhaben zentrum absichten kern vorhat konzentration vorhast volltreffer perspektive plans mittelpunkt plänen zielscheibe vorhatte vorhabe vorhabt vorhatten dart perspektiven vorgehabt vollkommen vollkommene vollkommener
-662 eile elektrizität
-663 wunder bombe zauberei aufsehen hypnose knaller sensation zauberstab hexer trance knüller abrakadabra hut mütze kappe cap haube zylinder mützen magie zauber aura
-664 lied melodie lieder melodien liedern
+609 zukunft zukünftig
+610 zuerst erster
+612 idee erkennen ideen erkannt erkenne erkennt erkennst erkannte erkannten glühbirne glühbirnen intelligent intelligenter herausfinden herauszufinden herausgefunden bemerkt bemerken bemerkte bemerkten bemerke bemerkst
+613 frage befragung befragungen
+614 kompliziert
+615 herausbekommen herauszubekommen teile
+618 ruhig still leise stille leiser ruhiger stiller
+620 geschichten
+621 plan pläne plänen
+625 fehler fehlern
+626 vollständig
+627 wunderbar fantastisch wundervoll wunderbarer fantastische phantastisch fantastischen fantastischer sagenhaft fantastisches medaille medaillen
+628 schlecht schlechter schlechtesten
+629 prima
+630 neue neuen neues neu neuer neuem neusten
+631 großen groß großer großes größten großem grosse enorm gross enorme grosser enormen grosses grösser größer
+632 kleinen klein kleinste winzig kleinere kleinsten kleineren winziger kleinem kleineres kleine kleiner kleines
+638 schwer schwerer schwersten wiegt wiegen wiegst
+644 voll
+645 leer leerer
+646 glänzend
+648 nass
+649 trocken trockene trockener ausgetrocknet trocknen trocknet trockne getrocknet
+650 schön schöne schönen schönes schöner schönsten
+652 jung jüngsten
+653 freiheit befreiung freiheiten frei freier
+656 schutz privat private privaten privates privater sicher sicherer sichersten sicherheit sicherheiten sicherheits
+657 ernst wichtig wichtiger ernstes wichtigsten ernster gefährlich gefährlicher
+658 fieber grippe
+659 gesundheit
+661 ziel zweck vollkommen vollkommener
+662 elektrizität
+663 magie
+664 musik
 665 kunst künste
 667 spiel spiels
-668 überprüfen überprüft fußball überprüfe überprüf überprüfte überprüfst überprüften football fußballspiel
+668 fußball football fußballspiel
 669 basketball
 670 tennis
-671 training erziehung vorbereitungen vorbereitung turnhalle sporthalle zucht trainings
-674 öffentlich lautsprecher öffentlichen öffentliche kreischt kreischen öffentliches öffentlicher
-675 schweigen wahren schweig schweigt schweige geschwiegen schweigst schweigend
-676 geplant planen farben plant maler planst plante planten komponist ausgearbeitet ausarbeiten komponisten zeichner palette
-678 frei frieden freie freier taube friede freies freiem friedens
-679 rot roten rote rotes rotem
-680 blau blaue blauen blaues blauer
-681 grün grünen grüne grüner
-683 kleine kleiner kleines weitere größer weiteres kurzen weiten kurzer mächtiger weite geringer pharao
+671 training trainings akademie
+673 scheiben
+674 öffentlich lautsprecher lärm krach
+676 farben maler zeichnen gezeichnet zeichnungen zeichnung zeichnet zeichne zeichnete zeichnest
+678 taube tauben
+682 kreis
 684 hälfte hälften division geteilt
-686 gesetz gerechtigkeit gesetzes gesetzen gesetze gleichgewicht wiegt justiz wiege wiegen run balance gerichte waage wiegst
-687 verbrechen verbrechens straftat straftaten entführer bösewicht kidnapper bösewichte entführern
-688 krieg krieges feldzug kriegs ritter samurai schwerter edelmann brandzeichen
-692 gott gottes götter göttern geheiligt heiligtum
-697 regierung verwaltung regierungen obrigkeit club klub clubs verein antiker antike antiken schlachthaus klubs schlachthof antik
-698 drogen pillen tabletten pille droge beruhigungsmittel kapsel dope arznei betäubungsmittel rauschgift medizin
-699 verletzt wunde verwundet pflaster umschlag verband trauma bandagen umschläge
-701 schleife
-702 alarm notfall notruf notfälle notlage leuchtfeuer
-703 schlaganfall abgestürzt zusammengebrochen zusammenbrechen abstürzen flugzeugabsturz crash zusammenbricht zusammenstoß kollision interferenzen
-706 passwort kodex codewort zugangscode passwörter ehrenkodex
-707 internet netzwerk
+685 gruppe
+686 gesetz gerechtigkeit gesetzes gesetzen gesetze gleichgewicht justiz balance gerichte waage gerichten gerecht gerechter
+687 verbrechen verbrechens straftat straftaten
+688 krieg krieges kriegs
+689 bombe
+692 gott gottes götter göttern
+695 seele seelen
+696 ungeheuer
+697 regierung regierungen
+698 drogen pillen tabletten pille droge kapsel arznei medizin
+699 wunde trauma bandagen
+702 alarm
+703 schlaganfall crash zusammenstoß kollision
+706 passwort kodex codewort passwörter
+707 internet
 708 mail mails
-709 stift spenden spende ausgestattet gespendet stifte stiften spendet zuwenden gestiftet
-711 kreditkarte kreditkarten
-713 blumen bund strauß bündel blumenstrauß
+709 adresse adressen
+711 kreditkarte kreditkarten kredit kredite
+713 blumenstrauß
 714 gedächtnis
-717 leider gescheitert frustriert verbittert versagt versagen scheitern scheitert versagte versage versagst scheiterte
-719 versuch versuchs vorsatz
-720 aufschreiben aufgeschrieben dokumentiert dokumentieren aufzuschreiben
-722 singen singt sing interview befragen gesungen befragt singe sang singst gastgeber interviewen sangen karaoke interviewt befragte befrage
-727 bücher roman romane romans ausbildung bildung entstehung
-729 versuchen versucht nachricht liste adresse versuchte bemerkt probieren versuchst papier testen beschreiben probier probiert versuchten ausprobieren bemerken datenbank getestet ausschau beschrieben beachten bemerkte probiere adressen ausprobiert beschreibt beachtet überblick aufstellung katalog anmerken teste beachte beschrieb register gutschein testet auszuprobieren bemerkten probierst bemerke datenbanken beschreibe bemerkst probierte gutscheine kontrolle test tests kontrollen schularbeiten
+717 gescheitert frustriert versagt versagen scheitern scheitert versagte versage versagst scheiterte fehlschlag
+722 interview gastgeber interviewen interviewt
+723 rede
+727 ausbildung bildung erziehung
+729 liste testen getestet teste testet test tests zusammenfassung aufgabe beweis
 730 rechnen gerechnet mathe mathematik rechne rechnet rechnete
-732 versuche chemie substanz chemikalien dünger chemiker substanzen chemikalie
-733 suchen suchst suchte suchten forschen gesuchten fahnden
-736 band gebunden binden binde bindet banden bind bände zusammenkommen zusammengekommen
-737 gehören gehörte gehörst gehöre gehörten
+732 chemie chemikalien chemiker chemikalie untersuchung untersuchungen
+733 entdeckt entdecken entdeckte entdeckten entdecke kompass
 738 scheidung scheidungen
-739 verbundenheit
-743 schaufel spaten
-747 biss mücken mücke malaria moskitos
-749 glocke glocken
-750 hallo trubel
-751 nick nicken
-755 angestarrt anstarren anzustarren anstarrt
-758 ballon ballons luftballons
-759 steig steigen steigt drachen stieg gestiegen steige steigst stiegen
-760 verärgern aufbringen kränken aufzubringen
+749 glocke
+750 hallo
+758 ballon ballons
 761 schach
 763 weihnachten weihnacht weihnachtsfest weihnachtsbaum
-764 weihnachtsmann fröhliche fröhlich fröhliches fröhlichen fröhlicher
+764 weihnachtsmann
 765 halloween
-767 feuerwerk
-768 kalt kalte kalten kühl kaltes kühlen kühler kalter kälter kühles kaltem herzchen motte
 769 zelt pavillon zelten zelte camping
 771 aufzug fahrstuhl lift aufzüge
-773 wäsche korb picknick körbe wäschekorb
-774 eimer behälter
+773 korb körbe
+774 eimer
+776 kamm kämmen
 777 zahnbürste bürste
-778 klinge rasieren rasiermesser rasierer rasiere rasier säule säulen
-779 parfüm parfum
-780 lippenstift schminke makeup
-783 leine faden fäden schnur spule schneider stiche nähen genäht nähte näht
-784 regenmantel
-787 wochenende freitag montag datum wochenenden samstags termin termine kalender
-790 amerika usa staaten amerikanische amerikanischen amerikas amerikanischer amerikanisches amerikanisch freiheitsstatue amerikanischem
+778 rasiermesser
+779 parfüm
+780 makeup
+787 freitag montag datum samstags kalender
+790 staaten
 791 tunnel tunnels
-792 signal symbol signale
-795 sicher sicherheit sicherer sicheren sichere wachmann portier sicherste sicheres türsteher sichersten schutzschild pförtner wachleute sicherheiten schutzschilde sicherheits
-796 zeiger
+792 signal signale zeichen
+793 krone kronen
+794 schwerter
+796 pfeile
+797 anker
 798 feder
+800 nest
+803 mühle
 804 traktor
 805 teleskop
 806 rezept rezepte
-807 karte speisekarte menü
+807 menü
 808 dienst service dienste diensten
-809 beschäftigt beschäftigen beschäftige beschäftigte
-811 provision
-812 verbringen verbracht verbrachte verbringt verbringe verbringst
-813 übernehmen übernehme leihen übernimmt übernommen geliehen ausleihen borg adoptiert übernimmst verleihen adoptieren übernahm borgen übernimm verleiht ausgeliehen verliehen leih leihe leiht leihst lieh übernahmen übernehmt übernehm verlieh ausborgen
-814 kredit darlehen kredite anleihen pump
-815 aufregen erregen aufregt aufzuregen aufregst erregte
-816 lustig witzig scherz lustige amüsant lustiger lustiges spaßig witzige lustigen witziger witziges urkomisch ulkig
-819 beweis streit lärm krach ringe rang schlägerei ringen prügelei ringt begründung streits schlägereien krawall gegensatz
-820 vergeben vergib erteilen erteilt vergebe vergebt vergibt vergibst erteile
+816 scherz
+819 krawall
 821 erlaubnis
-822 verboten out altmodisch überholt altmodische veraltet altmodischen verbotenes überkam ausgeschlossen verbieten ausschließen verbiete verbietet verbot untersagt verbotene auszuschließen verbotenen zuvorgekommen zuvorkommen
+822 verboten verbieten verbiete verbietet verbot
+823 annehmen anzunehmen angenommen
 827 vergleich vergleichen verglichen vergleiche vergleicht
-828 verschmelzen verschmolzen
-834 vision visionen einbildung
-835 geschichten theater konzentrieren konzentriert durchhalten konzentrier konzentriere fokus durchgehalten konzentrierst konzentrierte zicken theaters
-837 ändern verändert geändert ändert verändern verbessern änderte ändere verbessert bearbeitet bearbeiten veränderte änderst bessern änderten veränderten verändere umschreiben modifiziert verbesserte bearbeite modifizieren umgeschrieben bessert zahlen daten zahlt zahle wirtschaft gezahlt zahlst zahlte statistiken statistik zahlten steigend balken
+835 fokus konzentration
+837 verbessern verbessert verbesserte wirtschaft
 839 ruinieren ruinierst ruiniere ruinierte
-840 existiert existieren existiere existierte existierst
 842 bäckerei
 844 yoga
 845 arena stadion
 846 zoo
 847 zirkus
-848 spielplatz
-849 rutsch rutscht rutschen rutschte gerutscht
+850 aquarium
 851 friedhof
 852 tempel tempels
 853 ägypten
 854 hütte hütten
-855 küste ufer küsten
-856 schienen gleise zurückbleiben zurückgeblieben nachlassen absteigen nachlässt absteige nachgelassen abstieg zurückfallen lebensstil lebensweise lebensart
-857 baustelle scheide
-858 weg weges
+856 weg weges
+857 grenze
+858 westen westens
+861 zentrum mittelpunkt
+870 zusammen
 881 rucksack
-883 packen pack packt gepackt ergreifen beutel packe ergreift ergriffen packst packte heimgesucht ergriff ergreifend heimsuchen ergreife brieftasche portemonnaie geldbörse
-886 sonnenbrille
+882 portemonnaie
 890 badeanzug
-891 armee heer armeen kämpferin bergen sanitäter birgt helm helme
+891 helm helme
 894 trommel
-896 geige violine fidel
+896 geige violine
 897 trompete trompeten
 899 mikrofon
-901 drucker
 902 satelliten satellit
-904 pole anziehungskraft magnet anziehung magneten hufeisen
+903 mikroskop
+904 magnet magneten
 905 taschenlampe
-907 hacken axt gehackt hack spalt spalten hackt spalte gespalten hackte
+907 axt
 910 käfig käfige
-913 entspannung
 915 zwillinge zwillingen
-917 kinderwagen
-918 windel
-919 kindheit kindergarten hort
-920 teenager kid jugendliche teen teenagern
-921 untersuchen untersuchung untersucht höhe ebene schicht stufe ermitteln level untersuchungen studie ermittelt niveau studien recherchiert untersuche erkunden untersuchte recherchieren abschlussfeier ermittle nachforschen untersuchten
+919 kindheit kindergarten
+920 teenager jugendliche teen teenagern
+921 stufe abschlussfeier
 925 zahnarzt
 927 burger hamburger
-928 fritten
-929 nudeln spaghetti pasta nudel
+929 spaghetti pasta
 930 sushi
 931 popcorn
 933 knoblauch
 934 kokosnuss kokosnüsse
-936 scheiben gurke
+936 gurke
 939 birne birnen
-940 eichhörnchen
-941 springen spring springt gesprungen sprang springe hüpfen springst hüpft hüpf sprangen känguru
+941 känguru
 942 panda
-945 krebs krabbe
-947 schwöre schwör schwören schwört schwörst schwur schwan schwäne
-948 piraten pirat papagei
-949 stachel igel stacheln
-950 paar paares ehepaar ehepaare
-952 mensch menschlich menschliche menschlichen menschliches menschlicher menschlichem
-953 zäh
+947 schwan schwäne
+948 papagei
+949 igel
+950 paar paares ehepaar ehepaare partner partnern partners
+952 mensch menschlich menschlicher menschen
 954 sortieren sortiert sortiere
-955 bestehen besteht bestanden bestand bestehe bestehst bestünde bestände
-956 gerichten
-957 verfehlen verfehlt verfehlte verpassen verpasst verpasse verpasste verpass verpassten
-958 erwarten erwartet erwarte erwartest erwartete erwarteten
-959 gerecht gerechten gerechter gerechtes
-960 aufladen aufgeladen aufzuladen laden lädt läden lud lad lädst ladet geladene ladens luden
 961 richtung richtungen
 963 stark stärker starke starken starker starkes stärkste stärksten stärkere stärkeres starks stärkeren starkem
 964 süß niedlich niedliche niedlichen niedliches niedlicher
@@ -639,7 +597,7 @@
 968 spur
 969 video videos
 970 druck
-971 frisch frische frischen frisches frischer frischem
+971 frisch frische frischen frisches frischer frischem kühl
 972 rollen rolle roll rollt gerollt rollte
 973 doppelt doppelte doppelten doppelter doppeltes
 974 kosten kostet gekostet kostete koste kostest kosteten
@@ -653,7 +611,7 @@
 984 kette
 986 weste
 987 schnurrhaare
-988 schwanz
+988 schwanz pferdeschwanz
 989 nebel nebels
 990 hebel
 991 fingerhut
@@ -672,8 +630,9 @@
 1009 krokodil krokodile krokodilen
 1010 walross
 1011 nilpferd
-1012 krallen gekrallt
+1012 krallen gekrallt kralle
 1013 platschen platsch spritzer
+1014 schaufel
 1015 auster austern
 1016 pudding
 1017 kleides robe roben
@@ -717,7 +676,7 @@
 1057 horn hörner horne horns
 1058 haken hakt hak
 1059 metall metalle
-1060 fahrzeug fahrzeuge fahrzeugen fahrzeugs
+1060 fahrzeug fahrzeuge fahrzeugen fahrzeugs transport
 1061 penny pence pennys groschen
 1062 staub
 1064 biest biester bestie bestien
@@ -729,13 +688,13 @@
 1070 lilie lilien
 1071 tal
 1072 draht drähte drähten
-1073 tanks
+1073 tanks tank
 1074 hof
 1075 mumie mumien
 1076 bucht
 1077 dienstmädchen zimmermädchen
 1078 jäger jägern jägers
-1082 konzerten
+1082 konzerten konzert konzerte
 1084 plastik
 1085 flügel
 1086 golf
@@ -753,7 +712,7 @@
 1098 truhen
 1099 festival festivals
 1101 unterschlupf unterkünfte
-1102 mönchen
+1102 mönchen mönch mönche
 1103 spüle waschbecken
 1104 unterwäsche unterhose unterhosen
 1105 schlamm matsch
@@ -767,10 +726,11 @@
 1116 puder pulver
 1117 mast masten pfosten
 1118 autobahnen
+1120 roman romane romans
 1121 oper opern
 1122 spind schließfach schließfächer
 1123 lager lagers lagerhaus lagerhäuser
-1124 kran
+1124 kran bau
 1125 motor motoren
 1126 haufen
 1127 limonade
@@ -784,7 +744,7 @@
 1135 nachtisch dessert desserts
 1136 boden böden bodens
 1137 bäcker
-1138 baumstämme
+1138 baumstämme baumstamm
 1139 polieren polier poliere
 1140 unkraut
 1141 pullover
@@ -800,6 +760,7 @@
 1151 asche
 1152 leder
 1153 parade paraden umzug
+1154 dampf
 1155 perle
 1156 kindermädchen
 1157 karren karre
@@ -816,7 +777,7 @@
 1168 flüssigkeit flüssigkeiten
 1169 festmahl bankett
 1170 flugzeuges
-1171 schranke
+1171 schranke schrank kleiderschrank
 1172 lautsprechern
 1173 dose
 1174 fracht ladung ladungen
@@ -830,7 +791,7 @@
 1182 bach bäche
 1183 orgel
 1184 spray sprühen gesprüht sprüht
-1185 zement
+1185 zement beton
 1186 wurst würste würstchen
 1187 schilf
 1188 abfluss
@@ -840,11 +801,12 @@
 1192 kutsche
 1193 bahnsteig plattform
 1194 flut überschwemmung überschwemmungen
-1195 hafen
+1195 hafen häfen
 1196 herrenhaus anwesen anwesens
 1197 imbiss snack snacks
 1198 passagier passagiere passagieren fahrgast fahrgäste
-1200 flure fluren
+1199 säule säulen
+1200 flure fluren flur korridor flurs
 1201 messing
 1202 tinte
 1203 rasen rast rasend gerast rasenden

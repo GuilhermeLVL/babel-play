@@ -94,6 +94,7 @@ const EXCECOES: Array<{ motivo: string; chaves: string[] }> = [
       'leitor:paginar-marca-conhecidas',
       'leitor:narracao:velocidade',
       'leitor:perfil',
+      'sinal:vivo:palavras',
       'practice.activeProduction.stabilityThreshold',
       'reading_forced_lang',
       'reading_layout_width',

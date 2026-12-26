@@ -939,6 +939,7 @@
   "Abrir a legenda flutuante ao começar": "[Ábrír á légéñdá flütüáñté áö çöméçár ··············]",
   "Abrir a Memória: sequência, retenção, previsão e calendário": "[Ábrír á Mémóríá: šéqüêñçíá, rétéñçãö, prévíšãö é çáléñdáríö ························]",
   "Abrir a página de pagamento de novo": "[Ábrír á págíñá dé págáméñtö dé ñövö ··············]",
+  "Abrir a palavra: {palavra}": "[Ábrír á pálávrá: {palavra} ··········]",
   "Abrir a sessão": "[Ábrír á šéššãö ······]",
   "Abrir a sessão salva": "[Ábrír á šéššãö šálvá ········]",
   "Abrir a sessão, exportar": "[Ábrír á šéššãö, éxpörtár ··········]",
@@ -2770,6 +2771,7 @@
   "Esconder a lista completa": "[Éšçöñdér á líštá çömplétá ··········]",
   "Esconder a palavra na frase": "[Éšçöñdér á pálávrá ñá frášé ···········]",
   "Esconder as etapas": "[Éšçöñdér áš étápáš ·······]",
+  "Esconder as palavras": "[Éšçöñdér áš pálávráš ········]",
   "Esconder os {n} itens": {
     "one": "[Éšçöñdér öš {n} ítéñš ········]",
     "other": "[Éšçöñdér öš {n} ítéñš ········]"
@@ -4189,6 +4191,7 @@
   "Mostrar o avatar": "[Möštrár ö ávátár ······]",
   "Mostrar o intérprete": "[Möštrár ö íñtérprété ········]",
   "Mostrar original, tradução ou os dois": "[Möštrár örígíñál, trádüçãö öü öš döíš ···············]",
+  "Mostrar palavras": "[Möštrár pálávráš ······]",
   "Mostrar resposta": "[Möštrár réšpöštá ······]",
   "Mostrar senha": "[Möštrár šéñhá ·····]",
   "Mostrar só o nível": "[Möštrár šó ö ñívél ·······]",

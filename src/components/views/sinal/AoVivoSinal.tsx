@@ -7,6 +7,7 @@ import { perfilDoDispositivo } from '../../../lib/dispositivo/perfil';
 import { numero, t, tp } from '../../../lib/i18n';
 import { celular } from '../../../lib/polimento/captura';
 import { cabeNoPalco, nivelDoSom } from '../../../lib/sinal/cenas';
+import { gravarPalavrasAVista, lerPalavrasAVista } from '../../../lib/sinal/painelDoVivo';
 import { useDesenhoDaPalavra } from '../../../lib/sinal/palavras';
 import { FORMA_MS, useObjetoDaFala } from '../../../lib/sinal/useObjetoDaFala';
 import CenaSinal from '../../sinal/CenaSinal';
@@ -120,6 +121,12 @@ export default function AoVivoSinal({
   retomando,
 }: Props) {
   const [letraGigante, setLetraGigante] = useState(false);
+  /* Recolhido, o painel das palavras sai da árvore (e o palco com ele): a legenda ganha a tela e o aparelho descansa. */
+  const [palavrasAVista, setPalavrasAVista] = useState(lerPalavrasAVista);
+  const alternarPalavras = (v: boolean) => {
+    setPalavrasAVista(v);
+    gravarPalavrasAVista(v);
+  };
   const pronta = !gravando && !temFalas;
   const pausada = gravando && !!pausa?.pausada;
   const nivel = useNiveisDaCaptura(niveis, {
@@ -188,6 +195,11 @@ export default function AoVivoSinal({
           <span className="e st-onde">{nivel.chipDeEstado}</span>
           {avatar?.botao}
           {ajustes}
+          {!pronta && !palavrasAVista && (
+            <button type="button" className="st-lk" onClick={() => alternarPalavras(true)}>
+              {t('Mostrar palavras')}
+            </button>
+          )}
           {!pronta && (
             <button
               type="button"
@@ -268,17 +280,20 @@ export default function AoVivoSinal({
           </div>
         </>
       ) : (
-        <div className="st-vivo-corpo">
-          <PalavraDaVez
-            fala={gravando && !pausada ? falas.at(-1) : undefined}
-            idioma={idioma}
-            nativo={nativo}
-            palavras={palavras}
-            sabe={sabe}
-            guardada={guardada}
-            aoGuardar={aoGuardar}
-            aoOuvir={aoOuvirPalavra}
-          />
+        <div className="st-vivo-corpo" data-so-legenda={palavrasAVista ? undefined : ''}>
+          {palavrasAVista && (
+            <PalavraDaVez
+              fala={gravando && !pausada ? falas.at(-1) : undefined}
+              idioma={idioma}
+              nativo={nativo}
+              palavras={palavras}
+              sabe={sabe}
+              guardada={guardada}
+              aoGuardar={aoGuardar}
+              aoOuvir={aoOuvirPalavra}
+              aoRecolher={() => alternarPalavras(false)}
+            />
+          )}
           <div className="st-lad">{legenda}</div>
         </div>
       )}
@@ -396,6 +411,7 @@ function PalavraDaVez({
   guardada,
   aoGuardar,
   aoOuvir,
+  aoRecolher,
 }: {
   /** A última fala da legenda, pronta ou ainda saindo. */
   fala: Acoes['falas'][number] | undefined;
@@ -406,6 +422,7 @@ function PalavraDaVez({
   guardada: Acoes['guardada'];
   aoGuardar: Acoes['aoGuardar'];
   aoOuvir: Acoes['aoOuvirPalavra'];
+  aoRecolher: () => void;
 }) {
   const [escolhida, setEscolhida] = useState<string | null>(null);
   /* a mais nova toma o palco; a que a pessoa tocou fica até sair da lista */
@@ -439,6 +456,17 @@ function PalavraDaVez({
       onFocus={() => setMao(true)}
       onBlur={() => setMao(false)}
     >
+      <button
+        type="button"
+        className="st-recolhe"
+        aria-label={t('Esconder as palavras')}
+        title={t('Esconder as palavras')}
+        onClick={aoRecolher}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+          <path d="M12.5 6.5 7 12l5.5 5.5M18 6.5 12.5 12l5.5 5.5" />
+        </svg>
+      </button>
       <CenaSinal
         className="st-vs"
         nivel={nivelDoSom}

@@ -1,0 +1,221 @@
+/*
+ * O PAINEL DA FRASE E DA PALAVRA NO SINAL: papel, tinta e uma cor. A frase vem contada em figuras; as ações são texto com ícone,
+ * sem caixa, e só a principal é cheia. Fora da flag `visual_sinal`, nada daqui vale.
+ */
+.s-figuras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.s-figuras button {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  min-width: 0;
+  padding: 4px 2px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink-muted);
+  font: 500 14px var(--font-body);
+  cursor: pointer;
+}
+.s-figuras button:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+.s-figuras canvas {
+  width: 100%;
+  max-width: 116px;
+  height: auto;
+  aspect-ratio: 1;
+}
+.s-figuras[data-n='1'] {
+  justify-items: start;
+}
+.s-figuras[data-n='1'] canvas {
+  width: 168px;
+  max-width: 168px;
+}
+.s-figuras span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.s-figura {
+  display: block;
+  width: min(210px, 62%);
+  height: auto;
+  aspect-ratio: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .s-figuras button,
+  .s-figura,
+  .le-figura canvas {
+    animation: s-figura-entra 0.32s ease-out backwards;
+  }
+  .s-figuras button:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .s-figuras button:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .s-figuras button:nth-child(4) {
+    animation-delay: 0.18s;
+  }
+}
+@keyframes s-figura-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+html[data-visual='sinal'] .painel-da-frase[data-modo='lado'] {
+  padding: 0 26px 28px;
+  border: 0;
+  box-shadow: none;
+  background: var(--surface);
+}
+html[data-visual='sinal'] .painel-da-frase .pf-topo {
+  min-height: 56px;
+  margin-bottom: 0;
+}
+html[data-visual='sinal'] .painel-da-frase .pf-topo .pf-fechar {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] .painel-da-frase .pf-topo .pf-fechar:hover {
+  background: var(--surface-hover) !important;
+}
+html[data-visual='sinal'] .folha-frase {
+  font: 600 23px/1.24 var(--font-display);
+  letter-spacing: -0.02em;
+}
+html[data-visual='sinal'] .folha-frase-trad {
+  margin-top: -4px;
+  font-size: 17px;
+  color: var(--accent-ink);
+}
+html[data-visual='sinal'] .folha-pal {
+  font: 600 38px/1.05 var(--font-display);
+  letter-spacing: -0.03em;
+}
+html[data-visual='sinal'] .folha-ipa {
+  margin-top: 0;
+  font: 400 15px var(--font-body);
+}
+html[data-visual='sinal'] .folha-glosa {
+  font-size: 19px;
+  color: var(--accent-ink);
+}
+html[data-visual='sinal'] .folha-grade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 4px 0 2px;
+}
+html[data-visual='sinal'] .folha-acao {
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  gap: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font: 500 15px var(--font-body);
+}
+html[data-visual='sinal'] .folha-acao svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] .folha-acao:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+html[data-visual='sinal'] .folha-acao.pri {
+  padding: 0 18px 0 14px;
+  background: var(--ink);
+  color: var(--canvas);
+}
+html[data-visual='sinal'] .folha-acao.pri:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 86%, var(--canvas));
+}
+html[data-visual='sinal'] .folha-acao.pri svg {
+  color: inherit;
+}
+html[data-visual='sinal'] .folha-acao[aria-pressed='true'] {
+  background: var(--surface-hover);
+  color: var(--accent-ink);
+}
+html[data-visual='sinal'] :is(.folha-rotulo, .painel-da-frase .nf-rotulo) {
+  margin-top: 6px;
+  font: 500 15px var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-muted);
+}
+html[data-visual='sinal'] .folha-palavras {
+  gap: 0 2px;
+  margin-left: -10px;
+}
+html[data-visual='sinal'] .folha-palavras button {
+  padding: 0 10px;
+  border: 0 !important;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none !important;
+  font: 500 17px var(--font-body);
+}
+html[data-visual='sinal'] .folha-palavras button:hover {
+  background: var(--surface-hover);
+}
+html[data-visual='sinal'] .folha-palavras button[data-nova] {
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+html[data-visual='sinal'] .folha-corpo button.folha-voltar.q-chip {
+  margin-left: -6px;
+  padding: 0 10px 0 4px !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  font: 500 15px var(--font-body);
+}
+html[data-visual='sinal'] .painel-da-frase .q-aviso.px-nuance:not(:has(.q-ctl)) {
+  min-height: 0;
+  margin: 6px 0 -4px;
+  padding: 14px 0 0 !important;
+  overflow: visible !important;
+  flex: none;
+  border: 0 !important;
+  border-top: 1px solid var(--border-subtle) !important;
+  border-radius: 0;
+  background: none !important;
+  box-shadow: none;
+}
+html[data-visual='sinal']
+  .painel-da-frase
+  :is(.hist-palavra h3, .hist-palavra h4, .hist-palavra .rotulo, .hist-palavra label) {
+  font: 500 15px var(--font-body) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--ink-muted) !important;
+}
+
+/* a frase escolhida, na legenda: um traço ao lado, sem caixa em volta */
+html[data-visual='sinal'] .st-lad [data-frase-escolhida] {
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  box-shadow: -18px 0 0 -15px var(--accent);
+}

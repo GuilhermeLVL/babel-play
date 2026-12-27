@@ -1,15 +1,10 @@
 import '../../../styles/legendas.css';
 
-import {
-  classesDoEstilo,
-  ESTILOS_DE_LEGENDA,
-  possuiEstiloDeLegenda,
-  resolverEstiloDeLegenda,
-} from '../../../lib/estilosDeLegenda';
+import { classesDoEstilo, ESTILOS_DE_LEGENDA, resolverEstiloDeLegenda } from '../../../lib/estilosDeLegenda';
 import { CATALOGO_DA_LOJA } from '../../../lib/loja';
 import type { TranscriptSettings } from '../../../lib/transcriptUtils';
 
-/** O nome de um estilo de legenda, do catálogo (a mesma fonte da Loja). */
+/** O nome de um estilo de legenda, do catálogo. */
 const nomeDoEstilo = (id: string) =>
   CATALOGO_DA_LOJA.find((i) => i.tipo === 'legenda' && i.alvo === id)?.nome.replace(/^Legenda /, '') ?? id;
 
@@ -102,9 +97,7 @@ export default function TranscriptVisualSettings({
     else updateSetting(chave, v as never);
   };
   const traduzida = <span className="t">Vamos repassar o roteiro.</span>;
-  /* O ESTILO (onda 4): só os que a pessoa tem; a prévia veste o estilo resolvido, com a cor de
-     alto contraste por cima, igual à legenda de verdade. */
-  const meusEstilos = ESTILOS_DE_LEGENDA.filter((e) => possuiEstiloDeLegenda(e.id));
+  /* A prévia veste o estilo resolvido, com a cor de alto contraste por cima, igual à legenda de verdade. */
   const estilo = resolverEstiloDeLegenda(tsSettings.estilo, { altoContraste: tsSettings.textColor === 'highContrast' });
   return (
     <>
@@ -138,7 +131,7 @@ export default function TranscriptVisualSettings({
             value={estilo.id}
             onChange={(e) => updateSetting('estilo', e.target.value)}
           >
-            {meusEstilos.map((e) => (
+            {ESTILOS_DE_LEGENDA.map((e) => (
               <option key={e.id} value={e.id}>
                 {nomeDoEstilo(e.id)}
               </option>

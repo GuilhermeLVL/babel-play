@@ -108,8 +108,8 @@ export default function HistoricoDaPalavra({
 
   const anotacoes = useMemo(() => anotacoesQueCitam(chave, lang).slice(0, ANOTACOES_NO_CARTAO), [chave, lang]);
 
-  const linkDaSessao = (sessaoId: string, aba?: 'reading') => {
-    const alvo = estadoParaUrl({ view: 'analysis', sessionId: sessaoId, ...(aba ? { subTab: aba } : {}) });
+  const linkDaSessao = (sessaoId: string) => {
+    const alvo = estadoParaUrl({ view: 'analysis', sessionId: sessaoId });
     return {
       href: comBaseDoApp(alvo),
       ...(novaAba
@@ -118,7 +118,7 @@ export default function HistoricoDaPalavra({
             onClick: (e: MouseEvent<HTMLAnchorElement>) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
               e.preventDefault();
-              navegarPara({ view: 'analysis', sessionId: sessaoId, ...(aba ? { subTab: aba } : {}) });
+              navegarPara({ view: 'analysis', sessionId: sessaoId });
             },
           }),
     };
@@ -250,7 +250,7 @@ export default function HistoricoDaPalavra({
           <ul className="hist-onde">
             {anotacoes.map(({ sessaoId, anotacao }) => (
               <li key={`${sessaoId}:${anotacao.id}`}>
-                <a {...linkDaSessao(sessaoId, 'reading')}>{anotacao.content || anotacao.wordText || palavra}</a>
+                <a {...linkDaSessao(sessaoId)}>{anotacao.content || anotacao.wordText || palavra}</a>
               </li>
             ))}
           </ul>

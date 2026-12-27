@@ -138,29 +138,14 @@ export const ITENS_REMOVIDOS_DO_CATALOGO: ReadonlyMap<string, { tipo: string; al
 /** Os ids antigos que saíram (a interface do plano). */
 export const ITENS_REMOVIDOS: ReadonlySet<string> = new Set(ITENS_REMOVIDOS_DO_CATALOGO.keys());
 
-/**
- * O QUE FICOU DE GRAÇA (26/12/2026): os temas, o Estúdio e as paletas prontas continuam no catálogo, sem preço. Quem tinha
- * pagado recebe as Seeds de volta pelo mesmo caminho do que saiu. Tabela fixa: são os que um dia tiveram preço.
- */
-export const ITENS_QUE_FICARAM_LIVRES: ReadonlySet<string> = new Set([
-  ...['linear', 'vercel', 'mochi', 'notion', 'premium', 'custom'].map((t) => `tema-${t}`),
-  ...['radio', 'papel', 'jardim', 'agua', 'neon', 'fliperama', 'observatorio'].map((t) => `tema-${t}`),
-  ...['pastel', 'escuro', 'neon', 'meia-noite'].map((e) => `gal-estilo-${e}`),
-  'estudio',
-]);
-
 /** Prefixo dos créditos de reembolso. O `reason` do crédito é `reembolso:<reason do gasto>`. */
 export const PREFIXO_DO_REEMBOLSO = 'reembolso:';
 
 /** O gasto comprou algo que saiu, que ficou de graça, ou um aprimoramento? */
 function gastoReembolsavel(reason: string): boolean {
   if (reason.startsWith('aprimoramento:')) return true;
-  if (reason.startsWith('loja:')) {
-    const id = reason.slice('loja:'.length);
-    return ITENS_REMOVIDOS.has(id) || ITENS_QUE_FICARAM_LIVRES.has(id);
-  }
-  if (reason.startsWith('croma:')) return ITENS_REMOVIDOS.has(reason.split(':')[1] ?? '');
-  return false;
+  /* A Loja saiu e tudo ficou de graça (27/12/2026): toda compra dela, de qualquer peça, volta uma vez. */
+  return reason.startsWith('loja:') || reason.startsWith('croma:');
 }
 
 /**

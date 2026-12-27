@@ -58,6 +58,23 @@ export function criarMotor(THREE, cv, Tema, { parado: still = false, leve = fals
     NB = 36,
     tBN = new THREE.DataTexture(new Float32Array(NB * 24 * 4), NB, 24, THREE.RGBAFormat, THREE.FloatType),
     mask0 = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+  /* A matéria "Letra": 64 sinais de várias escritas num quadro só (8 × 8). Só o alfa vale; a cor é a da partícula. */
+  const letras = () => {
+    const c = document.createElement('canvas'),
+      x = c.getContext('2d'),
+      t = new THREE.CanvasTexture(c);
+    c.width = c.height = 512;
+    if (!x) return mask0;
+    x.font = '700 46px system-ui, sans-serif';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillStyle = '#fff';
+    [...'aegkmrstABEFGKMRSQWZñçãéøßжяфщюДЖЯאשמבعسموあのめかをふ語字音声文話한글말ΩλπΣ&?@']
+      .slice(0, 64)
+      .forEach((l, i) => x.fillText(l, (i % 8) * 64 + 32, (i >> 3) * 64 + 34));
+    t.flipY = false;
+    return t;
+  };
   mask0.needsUpdate = true;
   tBN.needsUpdate = true;
   g.setAttribute('position', new THREE.BufferAttribute(ref, 3));
@@ -303,7 +320,7 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
     X: uPos,
     Y: uVel,
     G: tg.G,
-    L: { value: mask0 },
+    L: { value: letras() },
     px: { value: 1 },
     dim: { value: 1 },
     m: { value: 0 },
@@ -336,8 +353,8 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
  if(rg.x>.5&&s<1.)al*=mix(vis(p-off,texture2D(RA,u),0,MA,qa,rg.z),1.,s);if(rg.y>.5&&s>0.)al*=mix(1.,vis(p-off,texture2D(RB,u),6,MB,qb,rg.w),s);al*=smoothstep(.7,2.6,-mv.z);ang=atan(v.y,v.x);st=0.;
  /* volume: some o que está atrás, luz de cima à esquerda; no claro, a sombra é que é densa */
  vec3 n=mix(na,nb,s);float nl=min(1.,length(n));if(nl>.05){vec3 w=normalize(normalMatrix*n);float li=max(dot(w,normalize(vec3(-.5,.62,.6))),0.),f=smoothstep(-.05,.2,w.z),q=mix(.36+1.*li*li+.12*li,1.1-.82*li,luz);al=mix(al,f*q+.018,nl*nl);b*=mix(1.,.86+.25*q,nl);}
- if(m<.5){}else if(m<1.5){st=clamp(sp*1.3,1.4,9.);b*=1.5+min(sp*.75,5.);al*=.9;}else if(m<2.5){b=cell*px*z*98.;al=min(1.,al*1.35);}else if(m<3.5){b*=3.5;al*=.95;}else if(m<4.5){float k=step(.84,g.w);b*=mix(1.05,2.1+2.3*g.y*g.y,k);st=k;}else{b*=4.3;al*=.2+luz*.07;}
- ch=vec2(floor(g.w*8.),floor(g.y*8.));gl_PointSize=b*(1.+luz*.1);hot=clamp(mix(ca,cb,s)+sin(s*3.14159)*.6*(1.-jt)*step(.4,g.y),0.,1.);hot=mix(hot,step(p.x,cut.x),cut.y);}`,
+ if(m<.5){}else if(m<1.5){st=clamp(sp*1.3,1.4,9.);b*=1.5+min(sp*.75,5.);al*=.9;}else if(m<2.5){b=cell*px*z*98.;al=min(1.,al*1.35);}else if(m<3.5){float k=step(g.w,${phone ? '.04' : '.016'});b*=7.*k;al*=k;}else if(m<4.5){float k=step(.84,g.w);b*=mix(1.05,2.1+2.3*g.y*g.y,k);st=k;}else{b*=4.3;al*=.2+luz*.07;}
+ ch=floor(vec2(fract(g.w*511.),g.y)*8.);gl_PointSize=b*(1.+luz*.1);hot=clamp(mix(ca,cb,s)+sin(s*3.14159)*.6*(1.-jt)*step(.4,g.y),0.,1.);hot=mix(hot,step(p.x,cut.x),cut.y);}`,
       fragmentShader: `uniform sampler2D L;uniform vec3 ink,own;uniform float dim,m,luz;varying float al,hot,ang,st;varying vec2 ch;
  void main(){vec2 c=gl_PointCoord-.5;float d,a;if(m<.5)a=1.-smoothstep(.28,.5,length(c));else if(m<1.5){c.y=-c.y;c=vec2(c.x*cos(ang)+c.y*sin(ang),-c.x*sin(ang)+c.y*cos(ang));d=length(vec2(c.x,c.y*st));a=1.-smoothstep(.3,.5,d);}
  else if(m<2.5){a=step(max(abs(c.x),abs(c.y)),.44);}else if(m<3.5)a=texture2D(L,(ch+gl_PointCoord)/8.).a;else if(m<4.5){d=length(c);a=st>.5?smoothstep(.5,.44,d)*(smoothstep(.3,.45,d)*.9+.12):1.-smoothstep(.28,.5,d);}else{d=length(c);a=exp(-d*d*13.)-.04;}

@@ -9,7 +9,7 @@ import { desenhoDaGravacao } from './GravacoesSinal';
 import { firmeza } from './PalavrasSinal';
 import { Filtros, Numeros, Seg, TelaSinal, useJanelaEstreita, VoltarSinal } from './pecas';
 
-type Aba = 'transcript' | 'estudar' | 'overview' | 'practice' | 'reading';
+type Aba = 'transcript' | 'estudar' | 'overview';
 
 /**
  * A GRAVAÇÃO ABERTA NO DESENHO DO SINAL (flag `visual_sinal`; protótipo "Frasy Sinal"): um cabeçalho numa linha, o texto com a
@@ -27,7 +27,7 @@ export default function GravacaoAbertaSinal({
   children,
 }: {
   gravacao: Recording;
-  /** A aba da `Analysis` (`practice` = jogos com esta gravação; `reading` = modo de leitura). */
+  /** A aba da `Analysis`. */
   aba: string;
   aoTrocarAba: (id: string) => void;
   aoVoltar: () => void;
@@ -45,10 +45,7 @@ export default function GravacaoAbertaSinal({
   return (
     <TelaSinal nome="gravacao" data-testid="sessao-do-quest" data-aba={naTela}>
       <header className="st-gh">
-        <VoltarSinal
-          rotulo={noTexto || aba === 'overview' ? t('Gravações') : t('Voltar')}
-          aoClicar={() => (noTexto || aba === 'overview' ? aoVoltar() : aoTrocarAba('transcript'))}
-        />
+        <VoltarSinal rotulo={t('Gravações')} aoClicar={aoVoltar} />
         <div>
           <h1>{gravacao.title}</h1>
           <span>

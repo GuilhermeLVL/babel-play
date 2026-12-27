@@ -14,7 +14,6 @@ import {
 
 import { type NivelDoJogo, regrasDoJogo } from '../../../core/minigames/regras';
 import { FLAG_VISUAL_SINAL } from '../../../core/planos';
-import { definirJogoEmCurso } from '../../../lib/comemoracao';
 import { perfilDoDispositivo } from '../../../lib/dispositivo/perfil';
 import { recursosDoAparelho } from '../../../lib/dispositivo/recursos';
 import { noHeadset } from '../../../lib/dispositivo/telaNovaDoQuest';
@@ -154,12 +153,6 @@ export default function CascaDaRodada({
   const [onb, setOnb] = useState<{ pagina: 0 | 2; primeira: boolean } | null>(null);
   const [primeiraVez] = useState(() => !jaFezTour(jogo));
 
-  /* O JOGO EM CURSO para o motor de comemoração (recompensas v2, onda 3): o acerto e o combo não
-     dizem de que jogo vieram, e o efeito de maestria equipado só vale no jogo de origem. */
-  useEffect(() => {
-    definirJogoEmCurso(jogo);
-    return () => definirJogoEmCurso(null);
-  }, [jogo]);
   /* Ao sair da rodada nada fica pendurado na tela (`encerrarPartida`, `jogos.js:157`). */
   useEffect(() => limparRetorno, []);
 

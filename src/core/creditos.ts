@@ -49,10 +49,6 @@ export const CATALOGO_DE_CREDITOS: PacoteDeCredito[] = [
   },
 ];
 
-export function pacotePorSku(sku: string): PacoteDeCredito | undefined {
-  return CATALOGO_DE_CREDITOS.find((p) => p.sku === sku);
-}
-
 /** Reais para o provedor (que cobra em BRL) — a única conversão do sistema. */
 export function centavosParaReais(centavos: number): number {
   return Math.round(centavos) / 100;

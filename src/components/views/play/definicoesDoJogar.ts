@@ -1,5 +1,4 @@
 import { type CefrLevel, type ItemDaAntessala, type MinigameId, MINIGAMES } from '@core';
-import type React from 'react';
 
 import type { FiltroDaPratica } from '../../../core/minigames/filtro';
 import type { AppMetrics } from '../../../data/api';
@@ -10,7 +9,6 @@ import type { RecorteDoJogar } from '../../../lib/revisao/pratica';
 import type { PracticeSeed } from '../../../lib/sentences';
 import type { Recording } from '../../../types';
 import { familiaDoJogo } from '../../minigames/ArteDosJogos';
-import type { JogoParaOQuest, TileDoQuest } from './quest/jogosNoQuest';
 
 /**
  * AS DEFINIÇÕES DA TELA JOGAR que não dependem do estado dela: as props, a aba "Clássicos", o ajuste
@@ -47,35 +45,9 @@ export interface PlayProps {
   recorte?: RecorteDoJogar | null;
   /** O recorte virou rodada (ou não deu para montar): o App o esquece, para não reabrir ao voltar. */
   aoUsarRecorte?: () => void;
-  /**
-   * Esta tela está DENTRO de outra (a aba "Jogos" da sessão), não é a view de primeiro nível.
-   *
-   * Muda três coisas, todas porque o dono do layout passa a ser o container da aba: o lobby
-   * abre mão do seu próprio scroller e do seu padding (senão vira rolagem dentro de rolagem e
-   * padding dobrado), o `<h1>` some (a sessão já tem o dela logo acima, e duas na mesma página
-   * quebram a navegação por cabeçalho do leitor de tela) e a faixa de progresso do PERFIL some
-   * — ela fala de nível/streak/seeds, e a aba fala de UMA sessão.
-   */
-  embutido?: boolean;
   /** O som do app (App.tsx): o interruptor "Sons" da pausa liga e desliga o mesmo som. */
   soundEnabled?: boolean;
   toggleSound?: () => void;
-  /**
-   * Embutido: quantos jogos ficaram prontos com o material desta sessão — o número da aba "Jogos"
-   * (`Abas(... n)` do protótipo). Vem DAQUI, e não de uma conta paralela na sessão, para a aba e a
-   * grade nunca discordarem.
-   */
-  aoContarProntos?: (n: number) => void;
-  /**
-   * DESENHO NOVO, embutido: no lugar do lobby, a sessão desenha os ladrilhos DELA (os quatro do
-   * protótipo, `telas3.js:74-82`, em `analise/quest/JogosDaSessao`). Recebe os cartões como o lobby
-   * do desenho novo os classifica (`tilesDoQuest`: etiqueta, apagado, o que falta), ou `null` enquanto
-   * o baralho carrega, e a função que abre a rodada pelo caminho de sempre (`pedirParaJogar`).
-   */
-  ladrilhos?: (
-    tiles: readonly TileDoQuest<JogoParaOQuest>[] | null,
-    aoJogar: (id: MinigameId) => void,
-  ) => React.ReactNode;
 }
 
 /* A HABILIDADE É A FAMÍLIA DO JOGO — a mesma que pinta o ponto da carta (`tomDoJogo`). Antes os

@@ -497,7 +497,7 @@ export default function CabecalhoSimples({
         <div className="ns-vazio">
           <BellOff aria-hidden style={{ width: 28, height: 28 }} />
           <b>{t('Nada por aqui')}</b>
-          {t('Avisos de revisão, conquistas e sessões salvas aparecem aqui.')}
+          {t('Avisos de revisão e sessões salvas aparecem aqui.')}
         </div>
       ) : (
         avisos.map((a, i) => (
@@ -508,7 +508,7 @@ export default function CabecalhoSimples({
             data-primeiro={i === 0 ? '' : undefined}
             data-ultima={a.lida ? undefined : 'true'}
             onClick={() => {
-              marcarLida(a.ids);
+              marcarLida(a.id);
               ir(a.ir as ViewType, a.dado);
             }}
           >
@@ -560,7 +560,7 @@ export default function CabecalhoSimples({
           {convidado && (
             <small>
               {t(
-                'Fica só neste aparelho, até {sessoes} gravações e {palavras} palavras. Loja, ranking, importação e sincronização pedem conta.',
+                'Fica só neste aparelho, até {sessoes} gravações e {palavras} palavras. Ranking, importação e sincronização pedem conta.',
                 tetoAnonimoDa({ edicaoEstatica: semServidor }),
               )}
             </small>
@@ -597,7 +597,6 @@ export default function CabecalhoSimples({
           {novos > 0 && <span className="q-fim">{novos > 99 ? '99+' : novos}</span>}
         </button>
       )}
-      {comNomes && doMenu('loja')}
       {comNomes && !semServidor && doMenu('planos')}
       {comNomes && diario && linhaDeDestino('diario', PenLine, t('Diário'))}
       {comNomes && (
@@ -751,12 +750,7 @@ export default function CabecalhoSimples({
             <button type="button" className="s-so-largo" onClick={() => ir('ajuda')} data-testid="ajuda-no-cabecalho">
               {t('Ajuda')}
             </button>
-            <button
-              type="button"
-              onClick={() => ir('loja', { aba: 'meu-visual' })}
-              aria-label={t('Estilo')}
-              data-testid="estilo"
-            >
+            <button type="button" onClick={() => ir('loja')} aria-label={t('Estilo')} data-testid="estilo">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
                 <circle cx="12" cy="12" r="8.5" />
                 <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none" />

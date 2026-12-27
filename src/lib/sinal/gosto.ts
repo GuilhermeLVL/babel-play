@@ -71,7 +71,6 @@ const DO_TEMA: Partial<Record<string, readonly [number, number, Record<string, n
   neon: [1, 1, { k: 26, c: 4, w: 0.55, f: 4.5 }],
   fliperama: [2, 1, { k: 80, c: 13, w: 0.02 }],
   observatorio: [0, 1, { k: 16, c: 4, w: 0.26, t: 1 }],
-  custom: [3, 1, {}],
 };
 const FISICA = { k: 38, c: 7.2, w: 0.22, f: 3.2, g: 0, t: 0, u: 0 };
 /** O que o motor recebe, com o tema em vigor e a escolha da pessoa. */

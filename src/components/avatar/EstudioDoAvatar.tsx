@@ -1,19 +1,7 @@
 import '../../styles/avatar.css';
 import '../../styles/avatar-estudio.css';
 
-import {
-  ArrowDown,
-  ArrowUp,
-  Check,
-  Crown,
-  Download,
-  Glasses,
-  Lock,
-  RotateCcw,
-  Sparkles,
-  Undo2,
-  Upload,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Crown, Download, Glasses, RotateCcw, Sparkles, Undo2, Upload } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { aplicar, desfazer, type Historico, iniciarHistorico, receitasIguais } from '../../core/avatar/edicao';
@@ -32,7 +20,6 @@ import type { TierDoAvatar } from '../../core/avatar/tiers';
 import { baixarReceita, lerArquivoDeReceita } from '../../lib/avatar/estudio';
 import type { RelatorioDePecas } from '../../lib/avatar/pecas3d';
 import { t } from '../../lib/i18n';
-import { CATALOGO_DA_LOJA, estadoPorAlvo } from '../../lib/loja';
 import AvatarCanvas from './AvatarCanvas';
 import { fraseDaNegativa, frasesDeAviso, frasesDeErroDeImportacao } from './estudio/mensagens';
 import { nomeDaPeca, NOMES_DAS_CATEGORIAS } from './estudio/nomesDasPecas';
@@ -48,9 +35,6 @@ export interface EstudioDoAvatarProps {
   usuarioId?: string | null;
   /** Lado da prévia viva, em pixels. */
   tamanho?: number;
-  /** Nível e saldo de Seeds da conta, para a régua da loja (`estadoPorAlvo`). */
-  nivel?: number;
-  saldoSeeds?: number;
   /** Recebe a miniatura de 192 px (data URL) quando a pessoa pede; o M2 grava com `salvarMeuAvatar({ miniatura })`. */
   aoMiniatura?: (dataUrl: string) => void;
   /** Entrega a função que captura a miniatura da prévia do Estúdio (quando a prévia da tela está escondida). */
@@ -70,7 +54,7 @@ type Mensagem = { tom: 'ok' | 'erro' | 'aviso'; linhas: string[] } | null;
  * Acessibilidade primeiro: tudo é botão nativo (teclado e leitor de tela), o estado nunca depende só de cor (o
  * escolhido leva borda grossa, visto e a palavra "Em uso"), mensagens em `role="status"`, sem animação com movimento
  * reduzido. Aparelho auditivo, implante coclear e óculos são livres para sempre (representação não é recompensa).
- * Peça da loja sem posse aparece trancada, com o preço em Seeds; a posse vem da régua da loja (`estadoPorAlvo`).
+ * Todas as peças são livres (27/12/2026: a Loja saiu).
  */
 export default function EstudioDoAvatar({
   receita,
@@ -79,8 +63,6 @@ export default function EstudioDoAvatar({
   fonte,
   usuarioId,
   tamanho = 280,
-  nivel = 1,
-  saldoSeeds = 0,
   aoMiniatura,
   aoCapturar,
   aoPecas,
@@ -106,18 +88,13 @@ export default function EstudioDoAvatar({
     [aoMudar],
   );
 
-  const liberada = useCallback(
-    (id: string) => estadoPorAlvo('avatar', id, nivel, saldoSeeds).estado !== 'bloqueado',
-    [nivel, saldoSeeds],
-  );
-
   const alternar = (id: string) => {
     if (atual.pecas.includes(id)) {
       mudar(desligarPeca(atual, id));
       setMsg({ tom: 'ok', linhas: [t('{peca} saiu do avatar.', { peca: nomeDaPeca(id) })] });
       return;
     }
-    const r = ligarPeca(atual, id, liberada);
+    const r = ligarPeca(atual, id);
     if (r.negado) {
       setMsg({ tom: 'aviso', linhas: [fraseDaNegativa(r.negado.motivo, id)] });
       return;
@@ -165,18 +142,8 @@ export default function EstudioDoAvatar({
       setMsg({ tom: 'erro', linhas: [t('Esta receita não foi aberta.'), ...frasesDeErroDeImportacao(r.erros)] });
       return;
     }
-    // Item da loja que a pessoa ainda não tem não entra por arquivo.
-    const bloqueadas = r.receita.pecas.filter((id) => !liberada(id));
-    let recebida = r.receita;
-    for (const id of bloqueadas) recebida = desligarPeca(recebida, id);
-    mudar(recebida);
+    mudar(r.receita);
     const avisos = frasesDeAviso(r.avisos);
-    if (bloqueadas.length)
-      avisos.push(
-        t('Itens da loja que você ainda não tem ficaram de fora: {pecas}.', {
-          pecas: bloqueadas.map(nomeDaPeca).join(', '),
-        }),
-      );
     setMsg({ tom: avisos.length ? 'aviso' : 'ok', linhas: [t('Receita aberta.'), ...avisos] });
   };
 
@@ -195,12 +162,11 @@ export default function EstudioDoAvatar({
     () => CATEGORIAS_DA_PECA.map((c) => ({ categoria: c, pecas: PECAS.filter((p) => p.categoria === c) })),
     [],
   );
-  const precoDaLoja = (id: string) => CATALOGO_DA_LOJA.find((i) => i.tipo === 'avatar' && i.alvo === id)?.precoSeeds;
   const { cortadas } = useMemo(() => pecasParaOTier(atual.pecas, tier), [atual.pecas, tier]);
 
   const pecasDaCena = useMemo(
-    () => ({ ids: atual.pecas.filter(liberada), cores: atual.coresDasPecas }),
-    [atual.pecas, atual.coresDasPecas, liberada],
+    () => ({ ids: atual.pecas, cores: atual.coresDasPecas }),
+    [atual.pecas, atual.coresDasPecas],
   );
 
   return (
@@ -271,15 +237,12 @@ export default function EstudioDoAvatar({
                 <ul className="es-grade">
                   {pecas.map((p) => {
                     const ligada = atual.pecas.includes(p.id);
-                    const trancada = !liberada(p.id);
-                    const preco = precoDaLoja(p.id);
                     return (
                       <li key={p.id}>
                         <button
                           type="button"
                           className="es-peca"
                           aria-pressed={ligada}
-                          aria-disabled={trancada || undefined}
                           data-peca={p.id}
                           onClick={() => alternar(p.id)}
                         >
@@ -289,12 +252,7 @@ export default function EstudioDoAvatar({
                               <Check aria-hidden /> {t('Em uso')}
                             </span>
                           )}
-                          {trancada && (
-                            <span className="es-trava">
-                              <Lock aria-hidden /> {t('Na loja: {preco} Seeds', { preco: preco ?? 0 })}
-                            </span>
-                          )}
-                          {ehPecaDeAcessibilidade(p.id) && !ligada && !trancada && (
+                          {ehPecaDeAcessibilidade(p.id) && !ligada && (
                             <span className="es-livre">{t('Sempre livre')}</span>
                           )}
                         </button>

@@ -48,25 +48,12 @@ export type ViewDeRota =
   | 'diario'
   | 'naoencontrado';
 
-/** As duas áreas clássicas de Personalizar (sem a flag `recompensas_v2`). */
-export type AbaClassica = 'personalizar' | 'conquistas';
-/** Toda aba de Personalizar que tem endereço: as clássicas e as cinco das recompensas v2. */
-export type AbaDaLoja = AbaClassica | 'colecao' | 'maestria' | 'temporada' | 'loja';
-
 export interface EstadoDeRota {
   view: ViewDeRota;
   /** Para `analysis`: qual gravação. Para `cartoes` estudando: a sessão que recorta a rodada. */
   sessionId?: string;
   /** Só para `analysis`: qual aba. */
-  subTab?: 'transcript' | 'reading' | 'practice' | 'overview' | 'study';
-  /**
-   * Só para `loja` (Personalizar): qual das DUAS áreas. Sem ela, a tela abre na padrão.
-   *
-   * Eram quatro até 2026-09-12, quando Loja e Passe deixaram de ser abas e viraram seções dentro
-   * de Desafios (decisão do dono). Os nomes antigos seguem resolvendo — em `APELIDO_DE_ABA` —
-   * porque links gravados e o histórico do navegador não se atualizam sozinhos.
-   */
-  lojaTab?: AbaDaLoja;
+  subTab?: 'transcript' | 'overview' | 'study';
   /**
    * Só para `play`: o filtro facetado serializado como query string (sem o `?`).
    * OPACO de propósito: quem sabe ler/escrever o formato é `lib/filtroDaPratica` — aqui a rota só
@@ -125,7 +112,7 @@ const ABA_DOS_AJUSTES_DE_SEGMENTO = Object.fromEntries(
 export const ehAbaDosAjustes = (s: string | null | undefined): s is AbaDosAjustes =>
   !!s && (ABAS_DOS_AJUSTES as readonly string[]).includes(s);
 
-export const ABAS_DE_CARTOES = ['hoje', 'palavras', 'memoria'] as const;
+export const ABAS_DE_CARTOES = ['hoje', 'palavras'] as const;
 export type AbaDeCartoes = (typeof ABAS_DE_CARTOES)[number];
 const ehAbaDeCartoes = (s: string | undefined): s is AbaDeCartoes =>
   !!s && (ABAS_DE_CARTOES as readonly string[]).includes(s);
@@ -153,7 +140,7 @@ const SEGMENTO: Record<Exclude<ViewDeRota, 'analysis'>, string> = {
   settings: 'ajustes',
   profile: 'perfil',
   sobre: 'sobre',
-  loja: 'loja',
+  loja: 'estilo',
   planos: 'plano',
   estatisticas: 'estatisticas',
   ajuda: 'ajuda',
@@ -176,17 +163,16 @@ const SEGMENTO: Record<Exclude<ViewDeRota, 'analysis'>, string> = {
  * Só de leitura: `estadoParaUrl` continua publicando o canônico, senão a mesma tela teria dois
  * endereços na barra e o histórico ficaria ambíguo.
  */
-const ALIAS_DE_SEGMENTO: Record<
-  string,
-  { view: ViewDeRota; lojaTab?: EstadoDeRota['lojaTab']; cartoesAba?: AbaDeCartoes }
-> = {
+const ALIAS_DE_SEGMENTO: Record<string, { view: ViewDeRota; cartoesAba?: AbaDeCartoes }> = {
   planos: { view: 'planos' },
   /* O Vocabulário virou a aba "Palavras" da tela Cartões (10/10/2026). O endereço antigo abre o
      catálogo, que é o que ele sempre abriu. */
   vocabulario: { view: 'cartoes', cartoesAba: 'palavras' },
-  // A tela chama-se Personalizar desde o protótipo aprovado (23/09); o endereço canônico segue /loja.
+  /* A tela é o Estilo (27/12/2026). Os endereços de quando ela era Personalizar, com Loja, Maestria, Temporada e
+     Conquistas (`/loja/<aba>`), seguem abrindo nela. */
+  loja: { view: 'loja' },
   personalizar: { view: 'loja' },
-  creditos: { view: 'loja', lojaTab: 'loja' },
+  creditos: { view: 'loja' },
 };
 const VIEW_DE_SEGMENTO = Object.fromEntries(
   Object.entries(SEGMENTO)
@@ -194,96 +180,15 @@ const VIEW_DE_SEGMENTO = Object.fromEntries(
     .map(([v, seg]) => [seg, v as ViewDeRota]),
 ) as Record<string, ViewDeRota>;
 
-/** Aba da sessão → segmento. `study` não entra: a revisão mora em Cartões (`/cartoes/estudar`). */
+/**
+ * Aba da sessão → segmento. `study` não entra: a revisão mora em Cartões (`/cartoes/estudar`). Os antigos `leitura` e
+ * `jogos` (27/12/2026) abrem a gravação: jogar com ela é o botão de lá, e o documento se lê no leitor.
+ */
 const ABA: Record<string, string> = {
   transcript: 'transcricao',
-  reading: 'leitura',
-  practice: 'jogos',
   overview: 'metricas',
 };
 const ABA_DE_SEGMENTO = Object.fromEntries(Object.entries(ABA).map(([k, v]) => [v, k]));
-
-/**
- * Área de Personalizar → segmento (ux-v2 §1.6: sem isto, recarregar e deep-link caíam sempre na
- * aba padrão). O segmento fala a língua do RÓTULO ("meu-visual", "desafios"), não a do id
- * interno — a URL é interface.
- */
-const ABA_DA_LOJA: Record<AbaDaLoja, string> = {
-  personalizar: 'meu-visual',
-  conquistas: 'desafios',
-  // As abas das recompensas v2 (Task 5.4): o id já é a palavra do rótulo.
-  colecao: 'colecao',
-  maestria: 'maestria',
-  temporada: 'temporada',
-  loja: 'loja',
-};
-const ABA_DA_LOJA_DE_SEGMENTO = Object.fromEntries(Object.entries(ABA_DA_LOJA).map(([k, v]) => [v, k])) as Record<
-  string,
-  NonNullable<EstadoDeRota['lojaTab']>
->;
-
-/**
- * NOMES ANTIGOS DE ABA, resolvidos ANTES de virar URL (auditoria de 2026-09-07, achado A16).
- *
- * A tabela vivia dentro de `Loja.tsx`, que a usava para escolher a aba a mostrar. Só que quem
- * escreve a URL é `estadoParaUrl`, aqui, e ela não conhecia os apelidos: `Play.tsx` navegava com
- * `aba: 'progressao'`, a Loja abria certo (o apelido resolve) e a barra de endereço
- * mostrava `/loja/undefined`. Recarregar aquela página caía na aba padrão.
- *
- * O apelido é do VOCABULÁRIO DE ROTAS, então mora com as rotas. `Loja.tsx` passa a perguntar aqui.
- */
-const APELIDO_DE_ABA: Record<string, AbaClassica> = {
-  cofre: 'personalizar',
-  /* Sem a flag, as abas das recompensas v2 (um link gravado com ela ligada) abrem a área clássica
-     que tem o mesmo conteúdo. */
-  colecao: 'personalizar',
-  maestria: 'conquistas',
-  temporada: 'conquistas',
-  /* As quatro portas viraram duas em 2026-09-12: Loja e Passe são seções de Desafios. Todo nome
-     que apontava para uma delas cai em `conquistas`, que é onde o conteúdo está — um link antigo
-     abre a página certa, e não a aba padrão. */
-  loja: 'conquistas',
-  itens: 'conquistas',
-  passe: 'conquistas',
-  progressao: 'conquistas',
-  recompensas: 'conquistas',
-  desafios: 'conquistas',
-};
-
-/** A aba canônica CLÁSSICA (sem a flag) para um nome qualquer. `null` = desconhecida. */
-export function normalizarAbaDaLoja(bruta: string | null | undefined): AbaClassica | null {
-  if (!bruta) return null;
-  if (bruta === 'personalizar' || bruta === 'conquistas') return bruta;
-  return APELIDO_DE_ABA[bruta] ?? null;
-}
-
-/** As cinco abas de Personalizar com as recompensas v2 (spec 10.3). */
-export const ABAS_DA_LOJA_V2 = ['colecao', 'maestria', 'temporada', 'conquistas', 'loja'] as const;
-export type AbaDaLojaV2 = (typeof ABAS_DA_LOJA_V2)[number];
-
-/**
- * OS NOMES DE SEMPRE, NA TELA NOVA. Com a flag, cada nome antigo abre a aba onde aquele conteúdo
- * mora agora: o Meu visual virou Coleção, o Passe virou Temporada, "Ver progressão" (fim de
- * rodada) abre a Maestria, e a prateleira e os Créditos abrem a Loja.
- */
-const APELIDO_DE_ABA_V2: Record<string, AbaDaLojaV2> = {
-  personalizar: 'colecao',
-  'meu-visual': 'colecao',
-  cofre: 'colecao',
-  passe: 'temporada',
-  progressao: 'maestria',
-  desafios: 'conquistas',
-  recompensas: 'conquistas',
-  itens: 'loja',
-  creditos: 'loja',
-};
-
-/** A aba canônica das recompensas v2 para um nome qualquer. `null` = desconhecida. */
-export function normalizarAbaDaLojaV2(bruta: string | null | undefined): AbaDaLojaV2 | null {
-  if (!bruta) return null;
-  if ((ABAS_DA_LOJA_V2 as readonly string[]).includes(bruta)) return bruta as AbaDaLojaV2;
-  return APELIDO_DE_ABA_V2[bruta] ?? null;
-}
 
 export function estadoParaUrl(e: EstadoDeRota): string {
   /* A revisão: quem ainda fala a língua antiga (`analysis` + `study`) recebe o endereço novo. */
@@ -301,13 +206,6 @@ export function estadoParaUrl(e: EstadoDeRota): string {
     if (!e.sessionId) return e.subTab && ABA[e.subTab] ? `/sessao/-/${ABA[e.subTab]}` : '/sessao';
     const aba = e.subTab ? ABA[e.subTab] : '';
     return aba ? `/sessao/${e.sessionId}/${aba}` : `/sessao/${e.sessionId}`;
-  }
-  if (e.view === 'loja' && e.lojaTab) {
-    /* Aba desconhecida vira `/loja`, e nunca `/loja/undefined`: uma URL quebrada na barra de
-       endereço é pior que uma URL menos específica — ela não recarrega e não se compartilha. */
-    const canonica =
-      e.lojaTab in ABA_DA_LOJA ? e.lojaTab : (normalizarAbaDaLojaV2(e.lojaTab) ?? normalizarAbaDaLoja(e.lojaTab));
-    return canonica ? `/loja/${ABA_DA_LOJA[canonica]}` : '/loja';
   }
   if (e.view === 'settings' && ehAbaDosAjustes(e.ajustesAba)) {
     return `/${SEGMENTO.settings}/${SEGMENTO_DA_ABA_DOS_AJUSTES[e.ajustesAba]}`;
@@ -351,6 +249,8 @@ export function urlParaEstado(caminho: string): EstadoDeRota {
         : { view: 'cartoes', estudando: true };
     }
     // Aba desconhecida degrada para a tela, nunca para o 404: a pessoa pediu Cartões.
+    /* A Memória dos cartões mora no Progresso desde 27/12/2026. */
+    if (partes[1] === 'memoria') return { view: 'estatisticas' };
     return ehAbaDeCartoes(partes[1]) ? { view: 'cartoes', cartoesAba: partes[1] } : { view: 'cartoes' };
   }
 
@@ -364,18 +264,6 @@ export function urlParaEstado(caminho: string): EstadoDeRota {
     return aba
       ? { view: 'analysis', sessionId: partes[1], subTab: aba as EstadoDeRota['subTab'] }
       : { view: 'analysis', sessionId: partes[1] };
-  }
-
-  if (partes[0] === 'loja' && partes[1]) {
-    /* Segmento canônico primeiro; depois o APELIDO, que é o que salva os endereços gravados das
-       abas extintas — `/loja/itens` e `/loja/passe` foram URLs de verdade até 2026-09-12, e sem
-       este recuo elas caíam na aba padrão em vez da página onde o conteúdo ficou. */
-    /* O apelido é o da tela de hoje (cinco abas): a prateleira virou a Loja e o Passe, a Temporada.
-       A tabela clássica mandava os dois para Conquistas, a seção que não existe mais. */
-    const aba =
-      ABA_DA_LOJA_DE_SEGMENTO[partes[1]] ?? normalizarAbaDaLojaV2(partes[1]) ?? normalizarAbaDaLoja(partes[1]);
-    // Sub-aba desconhecida degrada para a tela, nunca para o Hub: o usuário pediu Personalizar.
-    return aba ? { view: 'loja', lojaTab: aba } : { view: 'loja' };
   }
 
   if (partes[0] === SEGMENTO.livros && partes[1]) {
@@ -414,7 +302,7 @@ export function urlParaEstado(caminho: string): EstadoDeRota {
     return ehSubTelaDePlanos(partes[1]) ? { view: 'planos', planosTela: partes[1] } : { view: 'planos' };
   }
   if (alias?.cartoesAba) return { view: alias.view, cartoesAba: alias.cartoesAba };
-  if (alias) return alias.lojaTab ? { view: alias.view, lojaTab: alias.lojaTab } : { view: alias.view };
+  if (alias) return { view: alias.view };
 
   const view = VIEW_DE_SEGMENTO[partes[0]];
   if (view === 'play' && query) return { view, jogarQuery: query };

@@ -32,8 +32,6 @@ export interface DependenciasDaNavegacao {
   setSelectedRecordingId: Dispatch<SetStateAction<string | null>>;
   setResumingRecordingId: Dispatch<SetStateAction<string | null>>;
   recordings: Recording[];
-  lojaAba: string | null;
-  setLojaAba: Dispatch<SetStateAction<string | null>>;
   setPedindoLogin: (v: boolean | 'login' | 'signup') => void;
 }
 
@@ -105,8 +103,6 @@ export function useNavegacao(deps: DependenciasDaNavegacao): EstadoDaNavegacao {
     setSelectedRecordingId,
     setResumingRecordingId,
     recordings,
-    lojaAba,
-    setLojaAba,
     setPedindoLogin,
   } = deps;
 
@@ -160,7 +156,7 @@ export function useNavegacao(deps: DependenciasDaNavegacao): EstadoDaNavegacao {
      desenho novo (ou com as animações desligadas) ela chama `aplicar` na hora. */
   const doNavigate = (view: string, data?: any) => {
     /* A revisão e o Vocabulário moram em Cartões: é o item do menu que acende no toque. */
-    const destino = view === 'study' || view === 'metrics' ? 'cartoes' : view === 'reading' ? 'analysis' : view;
+    const destino = view === 'study' || view === 'metrics' ? 'cartoes' : view;
     trocarDeTela(destino, activeView, () => aplicarNavegacao(view, data));
   };
 
@@ -191,13 +187,8 @@ export function useNavegacao(deps: DependenciasDaNavegacao): EstadoDaNavegacao {
       setEstudo(null);
       const aba = view === 'metrics' ? 'palavras' : data?.aba;
       setCartoesAba((ABAS_DE_CARTOES as readonly string[]).includes(aba) ? (aba as AbaDeCartoes) : 'hoje');
-    } else if (view === 'reading') {
-      setActiveView('analysis');
-      setAnalysisSubTab('reading');
     } else {
       setActiveView(view as ViewType);
-      // v3: Personalizar aceita a aba de destino ("progressao" do fim de rodada, "loja" do cadeado).
-      if (view === 'loja') setLojaAba(typeof data?.aba === 'string' ? data.aba : null);
       if (view === 'livros') {
         setLivroAberto(
           typeof data?.livro === 'string' && data.livro ? { id: data.livro, lendo: data?.lendo === true } : null,
@@ -241,7 +232,7 @@ export function useNavegacao(deps: DependenciasDaNavegacao): EstadoDaNavegacao {
     via(e.subTab === 'study' || (e.view === 'cartoes' && e.estudando) ? 'study' : e.view, {
       id: e.sessionId,
       subTab: e.subTab,
-      aba: e.view === 'cartoes' ? e.cartoesAba : e.view === 'settings' ? e.ajustesAba : e.lojaTab,
+      aba: e.view === 'cartoes' ? e.cartoesAba : e.view === 'settings' ? e.ajustesAba : undefined,
       planosTela: e.planosTela,
       livro: e.livroId,
       lendo: e.lendo,
@@ -309,7 +300,7 @@ export function useNavegacao(deps: DependenciasDaNavegacao): EstadoDaNavegacao {
   useEffect(() => {
     if (!rotaRestaurada.current || isOnAuthCallback()) return;
     publicarUrl({
-      view: (activeView === 'study' || activeView === 'reading' ? 'analysis' : activeView) as ViewDeRota,
+      view: (activeView === 'study' ? 'analysis' : activeView) as ViewDeRota,
       sessionId:
         activeView === 'analysis'
           ? (selectedRecordingId ?? recordings[0]?.id ?? undefined)
@@ -317,24 +308,13 @@ export function useNavegacao(deps: DependenciasDaNavegacao): EstadoDaNavegacao {
             ? (estudo?.sessionId ?? undefined)
             : undefined,
       subTab: activeView === 'analysis' ? (analysisSubTab as EstadoDeRota['subTab']) : undefined,
-      lojaTab: activeView === 'loja' ? ((lojaAba ?? undefined) as EstadoDeRota['lojaTab']) : undefined,
       ajustesAba: activeView === 'settings' ? (ajustesAba ?? undefined) : undefined,
       cartoesAba: activeView === 'cartoes' && !estudo ? cartoesAba : undefined,
       estudando: activeView === 'cartoes' && !!estudo,
       livroId: activeView === 'livros' ? livroAberto?.id : undefined,
       lendo: activeView === 'livros' ? livroAberto?.lendo : undefined,
     });
-  }, [
-    activeView,
-    selectedRecordingId,
-    recordings,
-    analysisSubTab,
-    lojaAba,
-    ajustesAba,
-    cartoesAba,
-    estudo,
-    livroAberto,
-  ]);
+  }, [activeView, selectedRecordingId, recordings, analysisSubTab, ajustesAba, cartoesAba, estudo, livroAberto]);
 
   /* 3) BOTÃO VOLTAR. Sem isto, "voltar" saía do app — era o beco relatado na auditoria.
         Passa pelo `navGuard`: uma captura em andamento ainda pode pedir confirmação. */

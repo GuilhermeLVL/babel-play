@@ -51,7 +51,6 @@ interface SettingsProps {
   darkMode: boolean;
   /** Troca claro/escuro. Sem ele, o seletor aciona o botão da barra de controles (o dono atual). */
   setDarkMode?: (escuro: boolean) => void;
-  onOpenStudio: () => void;
   /** Reabre a apresentação só na sessão atual (não apaga a escolha de IA). */
   onReplayTour: () => void;
   /** Mantido por compatibilidade: o Sobre saiu dos Ajustes (fica no menu), como no protótipo. */

@@ -17,7 +17,6 @@ import { timingSafeEqual } from 'node:crypto'
 import { json, Router } from 'express'
 import { z } from 'zod'
 
-import { centavosParaReais, pacotePorSku } from '../../src/core/creditos'
 import { autorizarGastoDeCredito, ehRecusa } from '../../src/core/economiaAutoridade'
 import {
   DIAS_DO_TESTE_PREMIUM,
@@ -46,10 +45,8 @@ import {
   asaasConfigurado,
   buscarAssinatura,
   buscarClientePorReferencia,
-  buscarPagamento,
   criarAssinatura,
   criarCliente,
-  criarCobrancaAvulsa,
   criarParcelamento,
   listarCobrancasDaAssinatura,
   listarCobrancasDoParcelamento,
@@ -62,7 +59,6 @@ import { aplicarEvento, eventoSchema, providerRefDoEvento, referenciaDoEvento } 
 import {
   cancelarTentativa,
   CheckoutEmAndamento,
-  COMPRAS_PENDENTES_CONFERIDAS,
   comTravaDeCheckout,
   situacaoDaTentativa,
 } from '../lib/checkoutIdempotente'
@@ -311,86 +307,17 @@ async function testeDoPedido(
  * como `pendente`. Quem concede é o webhook, quando o pagamento confirmar. Conceder aqui seria
  * dar crédito a quem abandonou o checkout — e o crédito é dinheiro.
  */
-const comprarSchema = z.object({
-  sku: z.string().min(2).max(24),
-  nome: z.string().min(2).max(120),
-  cpfCnpj: z.string().regex(/^\d{11}$|^\d{14}$/, 'CPF (11) ou CNPJ (14) dígitos'),
-  email: z.string().email().max(160).optional(),
-  paraUsuario: z.string().min(1).max(128).optional(),
-})
-
-billingRouter.post('/comprar', async (req, res) => {
-  const dados = parseOr400(comprarSchema, req.body, res)
-  if (!dados) return
-  const destino = await autorizarPagamento(req, res, dados.paraUsuario)
-  if (!destino) return
-  if (!asaasConfigurado()) {
-    res.status(501).json({ error: 'cobrança não configurada no servidor (ASAAS_API_KEY ausente)' })
-    return
-  }
-  const pacote = pacotePorSku(dados.sku)
-  if (!pacote) {
-    res.status(400).json({ error: 'pacote inexistente' })
-    return
-  }
-
-  try {
-    /* SEC-F4-4: a mesma trava por conta de `/assinar` (as duas rotas podem criar o cliente Asaas da conta). */
-    await comTravaDeCheckout(destino, async () => {
-      /* A COBRANÇA DESTE PACOTE QUE AINDA SE PAGA é devolvida de novo, em vez de abrir outra a cada clique. Só a que o
-       Asaas diz PENDENTE: a vencida, a removida e a já paga ficam como estão (a paga o webhook credita; a vencida
-       ainda pode ser paga e creditar, por isso a compra dela NÃO é cancelada aqui) e uma nova nasce. */
-      for (const compra of await creditsRepo.comprasPendentesDoPacote(
-        destino,
-        pacote.sku,
-        COMPRAS_PENDENTES_CONFERIDAS,
-      )) {
-        if (!compra.providerPaymentId) continue
-        const cobranca = await buscarPagamento(compra.providerPaymentId)
-        if (cobranca && !cobranca.deleted && cobranca.status === 'PENDING' && cobranca.invoiceUrl) {
-          log('info', {
-            event: 'billing_compra_reaproveitada',
-            route: '/api/billing/comprar',
-            requestId: req.requestId,
-          })
-          res.json({ linkDePagamento: cobranca.invoiceUrl, cobranca: cobranca.id, reaproveitada: true })
-          return
-        }
-      }
-      // Um cliente Asaas por conta: o da assinatura, ou o que o Asaas já tem com o nosso `externalReference`.
-      const atual = await subscriptionsRepo.getActive(destino)
-      const clienteId =
-        atual?.providerCustomerId ??
-        (await buscarClientePorReferencia(destino)) ??
-        (await criarCliente(destino, dados.nome, dados.cpfCnpj, dados.email)).id
-
-      const cobranca = await criarCobrancaAvulsa(
-        destino,
-        clienteId,
-        centavosParaReais(pacote.precoCentavos),
-        `Frasy — ${pacote.nome}`,
-      )
-      await creditsRepo.registrarCompra(destino, {
-        sku: pacote.sku as import('../db/repositories/credits').SkuDeCredito,
-        creditos: pacote.creditos,
-        valorCentavos: pacote.precoCentavos,
-        providerPaymentId: cobranca.id,
-      })
-      log('info', { event: 'billing_compra_criada', route: '/api/billing/comprar', requestId: req.requestId })
-      res.json({ linkDePagamento: cobranca.invoiceUrl ?? null, cobranca: cobranca.id })
-    })
-  } catch (err) {
-    if (err instanceof CheckoutEmAndamento) {
-      responderErro(
-        res,
-        409,
-        'outra compra desta conta ainda está em andamento; tente de novo em instantes',
-        'checkout_em_andamento',
-      )
-      return
-    }
-    res.status(502).json({ error: `falha ao criar cobrança: ${erroDeRota(err, { event: 'billing_error' })}` })
-  }
+/**
+ * OS CRÉDITOS DE PEÇAS NÃO SE VENDEM MAIS (27/12/2026): a Loja saiu e tudo o que eles compravam é livre. A rota fica, sem
+ * efeito, porque uma aba com o bundle anterior ainda a chama. As compras já feitas seguem no webhook, no extrato e no estorno.
+ */
+billingRouter.post('/comprar', (_req, res) => {
+  responderErro(
+    res,
+    410,
+    'os Créditos não são mais vendidos: tudo o que eles compravam já é seu',
+    'creditos_encerrados',
+  )
 })
 
 /** Saldo e histórico — derivados do razão, nunca de um campo mutável. */

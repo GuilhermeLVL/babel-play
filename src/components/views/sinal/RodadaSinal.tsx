@@ -307,8 +307,6 @@ export function FimSinal({
   cartoes,
   lembradas,
   tempo,
-  xp,
-  seeds,
   grupos,
   missao,
   sequencia,
@@ -361,8 +359,6 @@ export function FimSinal({
             [cartoes, tp(cartoes, 'cartão', 'cartões')],
             [lembradas, t('lembradas')],
             [tempo, t('de estudo')],
-            xp > 0 && [`+${xp}`, 'XP'],
-            !!seeds && [`+${seeds}`, 'Seeds'],
             !!sequencia && [sequencia, t('de sequência')],
           ]}
         />

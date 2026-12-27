@@ -6,7 +6,6 @@ import type { AgeProfileType, FontScale, MenuPositionType } from '../../componen
 import { fetchSettings, patchUiSettings } from '../../data/api';
 import { CREDENTIAL_KEY, MODE_KEY, PROFILE_KEY } from '../../gateway/activeProfile';
 import type { FonteType, ThemeType } from '../appearance';
-import { ativarLiberacaoTotal, liberadoTudo } from '../desbloqueios';
 import { definirReduzirEfeitos, reduzirEfeitos, reduzirEfeitosMedido } from '../dispositivo/perfil';
 import { estaAnonimo } from '../identidade';
 import { animacoesLigadasPorPadrao } from '../movimento/padraoDeAnimacoes';
@@ -27,8 +26,6 @@ export interface EstadoDaAparencia {
   setFonte: (next: FonteType) => void;
   darkMode: boolean;
   toggleDarkMode: () => void;
-  isStudioOpen: boolean;
-  setIsStudioOpen: (v: boolean) => void;
   buscaAberta: boolean;
   setBuscaAberta: (v: boolean) => void;
   ageProfile: AgeProfileType;
@@ -58,7 +55,6 @@ export function useAparencia(): EstadoDaAparencia {
   const [theme, setThemeState] = useState<ThemeType>(readTheme);
   const [fonte, setFonteState] = useState<FonteType>(readFonte);
   const [darkMode, setDarkMode] = useState<boolean>(readDarkMode);
-  const [isStudioOpen, setIsStudioOpen] = useState(false);
   /* O atalho vem do hook; o botão do shell escreve no mesmo estado. Enquanto o Study estiver
      montado ele assume o Ctrl+K (pilha LIFO em `useCommandPalette`) e este fica quieto. */
   const [buscaAberta, setBuscaAberta] = useCommandPalette();
@@ -241,27 +237,6 @@ export function useAparencia(): EstadoDaAparencia {
   // Rastro do mouse (item de loja): listeners globais uma vez; o estilo é lido a cada evento.
   useEffect(() => instalarRastroDoMouse(), []);
 
-  /* LIBERACAO TOTAL para demonstracao: `window.babel.liberarTudo()` (ou `.travarTudo()`) no
-     console, ou abrir com `?liberar=1`. So destrava cosmeticos (temas/posicoes/estudio). */
-  useEffect(() => {
-    /* SÓ EM DESENVOLVIMENTO (2026-08-28): na versão publicada este atalho era um jeito de burlar
-       níveis, Seeds e conquistas. Em produção o objeto e o parâmetro `?liberar` não existem. */
-    const env = (import.meta as unknown as { env?: { DEV?: boolean } }).env;
-    if (!env?.DEV) return;
-    (window as unknown as { babel?: unknown }).babel = {
-      liberarTudo: () => {
-        ativarLiberacaoTotal(true);
-        location.reload();
-      },
-      travarTudo: () => {
-        ativarLiberacaoTotal(false);
-        location.reload();
-      },
-      liberado: () => liberadoTudo(),
-    };
-    if (new URLSearchParams(location.search).get('liberar') === '1') ativarLiberacaoTotal(true);
-  }, []);
-
   /* A PELE NOVA SE ABRE EM CÍRCULO a partir do toque, em 800 ms (`telas2.js:27-37`). Quem chama pode
      estar no meio de um render, onde `flushSync` não cabe: a transição espera dois quadros, o tempo de
      o React levar a pele nova ao documento. */
@@ -308,8 +283,6 @@ export function useAparencia(): EstadoDaAparencia {
     setFonte,
     darkMode,
     toggleDarkMode,
-    isStudioOpen,
-    setIsStudioOpen,
     buscaAberta,
     setBuscaAberta,
     ageProfile,

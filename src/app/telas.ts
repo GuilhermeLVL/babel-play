@@ -22,7 +22,7 @@ const carregarPlanos = () => import('../components/views/Planos');
 const carregarSobre = () => import('../components/views/Sobre');
 const carregarEstatisticas = () => import('../components/views/Estatisticas');
 const carregarAjuda = () => import('../components/views/Ajuda');
-const carregarLoja = () => import('../components/views/Loja');
+const carregarEstilo = () => import('../components/views/sinal/EstiloSinal');
 export const LiveCapture = lazyComRecarga(carregarCaptura);
 export const Library = lazyComRecarga(carregarBiblioteca);
 /* Livros: o catálogo de domínio público. Pedaço de rota; o JSON do catálogo só desce quando a tela abre. */
@@ -34,7 +34,6 @@ export const Settings = lazyComRecarga(carregarAjustes);
 export const Cartoes = lazyComRecarga(carregarCartoes);
 export const Play = lazyComRecarga(carregarJogar);
 export const IChat = lazyComRecarga(() => import('../components/IChat'));
-export const LayoutStudio = lazyComRecarga(() => import('../components/LayoutStudio'));
 export const Perfil = lazyComRecarga(carregarPerfil);
 export const Planos = lazyComRecarga(carregarPlanos);
 export const Sobre = lazyComRecarga(carregarSobre);
@@ -49,7 +48,7 @@ export const LeituraAtiva = lazyComRecarga(() => import('../components/views/lei
 export const Diario = lazyComRecarga(() => import('../components/views/diario/Diario'));
 export const NaoEncontrado = lazyComRecarga(() => import('../components/views/NaoEncontrado'));
 export const Admin = lazyComRecarga(() => import('../components/views/Admin'));
-export const Loja = lazyComRecarga(carregarLoja);
+export const Estilo = lazyComRecarga(carregarEstilo);
 /* A pré-carga passa pelo `carregar` de cada `lazyComRecarga`: o componente fica guardado e a primeira
    visita desenha a tela direto, sem o vazio do `Suspense` (auditoria de 23/10/2026, B3). O Intérprete
    pede também a página dele, que é um pedaço à parte dentro da captura. */
@@ -66,7 +65,7 @@ registrarTelas({
   sobre: Sobre.carregar,
   estatisticas: Estatisticas.carregar,
   ajuda: Ajuda.carregar,
-  loja: Loja.carregar,
+  loja: Estilo.carregar,
   leituraAtiva: LeituraAtiva.carregar,
   diario: Diario.carregar,
 });
@@ -84,14 +83,6 @@ if (typeof window !== 'undefined') {
   void TrilhoDoQuest.carregar().catch(() => undefined);
   if (/^\/(app\/?)?$/.test(window.location.pathname)) void InicioDoQuest.carregar().catch(() => undefined);
 }
-/* O modal de resgate: só quando há recompensa na fila (a fila em si mora em `lib/filaDeRecompensas`).
-   O chunk é PEDIDO NO ARRANQUE (efeito abaixo), fora do JS inicial: sob demanda pura, o download só
-   começava quando a fila enchia, e o modal abria atrasado pelo tempo do chunk — já com a pessoa
-   mexendo na tela, roubando o foco do que ela fazia (e2e `fundacao`: as setas da alça do iChat caíam
-   no "Resgatar", o hover do menu esbarrava no diálogo). Pedido em paralelo com as métricas, ele chega
-   pronto quando a fila enche, como no import estático de antes. */
-export const carregarRecompensaDesbloqueada = () => import('../components/RecompensaDesbloqueada');
-export const RecompensaDesbloqueada = lazyComRecarga(carregarRecompensaDesbloqueada);
 export const Login = lazyComRecarga(() => import('../components/Login'));
 export const ResetPassword = lazyComRecarga(() => import('../components/auth/ResetPassword'));
 export const DesafioSegundoFator = lazyComRecarga(() => import('../components/auth/DesafioSegundoFator'));

@@ -8,11 +8,11 @@ import { idiomaDaInterface, t } from '../../../lib/i18n';
 import type { ImagemDaPalavra } from '../../../lib/imagens/criterios';
 import { baseLang, langLabel, langLabelNaUI } from '../../../lib/languages';
 import { linkExternoSeguro } from '../../../lib/leitor/politicaDeRecursos';
+import { DE_DICIONARIO, MT_ENGINE_LABELS } from '../../../lib/traducao/motoresNaTela';
 import { glosaDoVerbete } from '../../../lib/traducaoDePalavra';
 import type { VocabWord } from '../../../types';
 import Provenance from '../../Provenance';
 import MarcarPalavra from '../../vocab/MarcarPalavra';
-import { DE_DICIONARIO, MT_ENGINE_LABELS } from '../../VocabularyPanel';
 import ExplicacaoDaFrase from '../captura/estudo/ExplicacaoDaFrase';
 import ControleDeForcaDaPalavra, { useForcaDaPalavra, type VocabularioDoCartao } from './ControleDeForcaDaPalavra';
 

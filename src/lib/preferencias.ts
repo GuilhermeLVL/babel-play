@@ -26,7 +26,7 @@ export const NOME_DO_NIVEL: Record<Cefr, string> = {
   C2: 'Proficiente',
 };
 
-export type TipoDeAviso = 'revisao' | 'conquista' | 'fatura' | 'novidades';
+export type TipoDeAviso = 'revisao' | 'fatura' | 'novidades';
 export type Canal = 'app' | 'email' | 'push';
 /**
  * `nuvem` (Fase 2 do lançamento): mandar fala e texto a servidores de IA — tradução, transcrição e
@@ -92,7 +92,6 @@ export const PADRAO: Preferencias = {
   lembrete: { on: true, hora: '19:00' },
   avisos: {
     revisao: { app: true, email: false, push: true },
-    conquista: { app: true, email: false, push: false },
     fatura: { app: true, email: true, push: false },
     novidades: { app: true, email: false, push: false },
   },

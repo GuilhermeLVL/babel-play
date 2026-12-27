@@ -112,14 +112,11 @@ const TODOS_OS_ITENS: NavItemDef[] = [
     labels: { kids: 'Meu progresso', pro: 'Progresso', senior: 'Meu progresso' },
   },
   {
-    // A vitrine da progressão: desbloqueios por nível e compras com Seeds.
+    // O visual inteiro numa tela só: tema, letra, matéria do som, legendas, cartões e efeitos. Tudo livre.
     id: 'loja',
-    // Camiseta, não sacola (ux-v2 §1.3): a tela é primeiro o guarda-roupa ("Meu visual" é a aba
-    // default); a sacola sugeria loja e a Loja é só uma das quatro áreas.
     icon: Shirt,
-    short: 'Personalizar',
-    /* A tela ÚNICA de personalização (2026-08-28): visual, loja e conquistas num lugar só. */
-    labels: { kids: 'Meu visual', pro: 'Personalizar', senior: 'Personalizar' },
+    short: 'Estilo',
+    labels: { kids: 'Meu estilo', pro: 'Estilo', senior: 'Estilo' },
   },
   {
     // Quem fez o app, contato e apoio — identidade de projeto independente à vista.

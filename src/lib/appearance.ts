@@ -230,13 +230,6 @@ export const THEME_OPTIONS: ThemeOption[] = [
   },
 ];
 
-// Friendly height presets for the Layout tab; power users can still set exact px.
-export const SIZE_PRESETS: { label: string; value: number }[] = [
-  { label: 'Compacto', value: 250 },
-  { label: 'Padrão', value: 400 },
-  { label: 'Amplo', value: 600 },
-];
-
 export function readCustomColors(): CustomColors {
   try {
     const saved = localStorage.getItem('custom_theme_colors');

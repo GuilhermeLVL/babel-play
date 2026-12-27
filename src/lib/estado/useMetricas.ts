@@ -10,10 +10,7 @@ import {
   lerMissoes,
   type RecordeDoJogo,
 } from '../../data/api';
-import { hidratarCromas } from '../galeria/cromas';
 import { t } from '../i18n';
-import { estadoDeIdentidade } from '../identidade';
-import { hidratarPosse } from '../loja';
 import { reivindicarMetaDoDia } from '../metaDoDia';
 import { registrarPresencaHoje } from '../presenca';
 import { type DerivedProgress, deriveProgress } from '../progress';
@@ -101,13 +98,6 @@ export function useMetricas(quantidadeDeSessoes: number): EstadoDasMetricas {
         setMetrics(m);
         setMetricasFalharam(false);
         setRecordes(rs);
-        /* B4: o servidor é a fonte da posse da Loja. COM CONTA ele SUBSTITUI o espelho local
-           (01/09): a união de antes preservava a compra offline e, junto com ela, qualquer id
-           injetado à mão no localStorage — que nunca mais saía. Sem conta a união continua,
-           porque ali o espelho local é a única fonte que existe. */
-        const comConta = estadoDeIdentidade() === 'conta';
-        hidratarPosse(m?.itensComprados, comConta);
-        hidratarCromas(m?.cromasComprados, comConta);
       })
       .catch(() => {
         pedido.falhou = true;
@@ -126,15 +116,13 @@ export function useMetricas(quantidadeDeSessoes: number): EstadoDasMetricas {
     void registrarPresencaHoje();
   }, []);
 
-  /* O REEMBOLSO DO CORTE DO CATÁLOGO (recompensas v2): uma vez por sessão, DEPOIS que as métricas
-     carregam, com a flag ligada ou não (o corte é regra do servidor). Não corre contra o cache das
-     flags: não depende dele. O aviso é por conta (`avisoPendente`). */
+  /* O REEMBOLSO DO QUE SE COMPROU NA LOJA (27/12/2026: ela saiu e tudo ficou livre): uma vez por sessão, depois das
+     métricas. As Seeds voltam ao saldo sem aviso, porque o app não mostra mais Seeds em lugar nenhum. */
   const metricasCarregadas = metrics !== null;
   useEffect(() => {
     if (!metricasCarregadas) return;
     void reembolsarUmaVez().then((n) => {
       if (!n) return;
-      toast.info(t('Trocamos os cursores e emojis por recompensas novas. Suas Seeds voltaram: +{n}', { n }));
       setVersaoDasMetricas((v) => v + 1);
     });
   }, [metricasCarregadas]);
@@ -152,7 +140,7 @@ export function useMetricas(quantidadeDeSessoes: number): EstadoDasMetricas {
       setMissoesRespondidas(true);
       const r = await reivindicarMetaDoDia(estado);
       if (!alive || !r) return;
-      toast.ok(t('Meta do dia concluída: +{n} Seeds', { n: r.seeds }));
+      toast.ok(t('Meta do dia concluída.'));
       setVersaoDasMetricas((v) => v + 1);
     });
     return () => {

@@ -49,8 +49,6 @@ import { log } from './logger'
  * cobrança, ler a 1ª fatura = 120 s) e o `/comprar`, no máximo 5 (`COMPRAS_PENDENTES_CONFERIDAS` + 3 = 75 s).
  */
 export const PRAZO_DA_TRAVA_MS = 300_000
-/** Quantas compras pendentes do mesmo pacote `/comprar` confere no Asaas (cada uma é uma chamada). */
-export const COMPRAS_PENDENTES_CONFERIDAS = 2
 /** Quanto quem chega com a lease tomada espera por ela antes de responder 409 `checkout_em_andamento`. */
 export const ESPERA_MAXIMA_MS = 25_000
 const PASSO_DA_ESPERA_MS = 100

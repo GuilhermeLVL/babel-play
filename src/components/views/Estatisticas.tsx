@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Brain,
   CalendarCheck,
   CalendarClock,
   CalendarDays,
@@ -10,13 +11,14 @@ import {
   Sprout,
   Target,
 } from 'lucide-react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 
 import { FLAG_VISUAL_SINAL } from '../../core/planos';
 import type { AppMetrics } from '../../data/api';
 import { type ExerciseResultRow, fetchDeck, fetchExerciseResults } from '../../data/api';
 import { useFlag } from '../../lib/flags';
 import { t, tp } from '../../lib/i18n';
+import { lazyComRecarga } from '../../lib/lazyComRecarga';
 import { usePreferencias } from '../../lib/preferencias';
 import type { VocabCard } from '../../types';
 import AncoraNoCelular from '../anuncios/AncoraNoCelular';
@@ -25,6 +27,8 @@ import MetaDeNivel from './estatisticas/MetaDeNivel';
 import EstatisticasDoQuest, { type PainelDoQuest } from './estatisticas/quest/EstatisticasDoQuest';
 import { TelaSinal } from './sinal/pecas';
 import ProgressoSinal from './sinal/ProgressoSinal';
+
+const MemoriaNoProgresso = lazyComRecarga(() => import('./estatisticas/MemoriaNoProgresso'));
 
 /**
  * ESTATÍSTICAS — a tela do protótipo aprovado (`T.estatisticas`), sobre dado REAL.
@@ -665,6 +669,16 @@ export default function Estatisticas({ metrics, onChangeView }: EstatisticasProp
       vazio: porNivel.length ? undefined : t('Sem palavras no caderno ainda.'),
       cab: [t('Nível'), t('Palavras')],
       linhas: porNivel,
+    },
+    {
+      id: 'retencao',
+      Icone: Brain,
+      aba: t('Memória em detalhe'),
+      conteudo: (
+        <Suspense fallback={<p role="status">{t('Carregando…')}</p>}>
+          <MemoriaNoProgresso metrics={metrics} onChangeView={onChangeView} />
+        </Suspense>
+      ),
     },
     { id: 'meta', Icone: Target, aba: t('Meta'), conteudo: <MetaDeNivel metrics={metrics} /> },
   ];

@@ -1,17 +1,19 @@
-import React, { type ReactNode, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { FONTE_OPTIONS, type FonteType, type ThemeType } from '../../../lib/appearance';
 import { carregarFontesDoTema } from '../../../lib/fontesDosTemas';
 import { lerPaletaAtiva, paletaPorId } from '../../../lib/galeria/paletas';
 import { t } from '../../../lib/i18n';
-import { CATALOGO_DA_LOJA, type ItemDaLoja } from '../../../lib/loja';
+import { CATALOGO_DA_LOJA } from '../../../lib/loja';
 import type { CenaDoSinal, FormaDoSinal, ObjetoDoSinal } from '../../../lib/sinal/cenas';
 import { cabeNoPalco } from '../../../lib/sinal/cenas';
 import { MATERIAS, mudarGosto, useGosto } from '../../../lib/sinal/gosto';
 import { desenhoDaPalavra } from '../../../lib/sinal/palavras';
+import type { AgeProfileType } from '../../shell/navItems';
 import { CenarioEmMiniatura } from '../../sinal/CenarioDoTema';
 import CenaSinal from '../../sinal/CenaSinal';
-import { Filtros, Seg } from './pecas';
+import { CoresProprias, MaisDoVisual } from './MaisDoVisual';
+import { Filtros, Seg, TelaSinal } from './pecas';
 
 const FORMAS: readonly [FormaDoSinal, string][] = [
   ['helice', 'Hélice'],
@@ -56,27 +58,27 @@ const TEMAS = CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema').sort(
 
 /**
  * ESTILO (protótipo "Frasy Sinal"): à esquerda, as letras em partículas no seu tema; à direita, o tema, a letra e a matéria do som,
- * ou o laboratório das partículas. Todos os temas são de todo mundo: tocar num já o veste. O resto do que se equipa abre pela lista do fim.
+ * ou o laboratório das partículas. É a única tela do visual (27/12/2026: saíram a Loja, a Maestria, a Temporada e as Conquistas):
+ * tudo é de todo mundo, tocar já veste, e o resto do visual abre na própria lista do fim.
  */
 export default function EstiloSinal({
   theme,
+  setTheme,
   fonte,
   setFonte,
   escuro,
   aoTrocarModo,
-  aoEquipar,
-  aoAbrirVisual,
-  aoAbrirEstudio,
+  ageProfile,
+  setAgeProfile,
 }: {
   theme: ThemeType;
+  setTheme: (t: ThemeType) => void;
   fonte: FonteType;
   setFonte: (f: FonteType) => void;
   escuro: boolean;
-  aoTrocarModo?: () => void;
-  aoEquipar: (item: ItemDaLoja) => void;
-  aoAbrirVisual: (secao: string) => void;
-  /** As cores do tema próprio. */
-  aoAbrirEstudio: () => void;
+  aoTrocarModo: () => void;
+  ageProfile: AgeProfileType;
+  setAgeProfile: (p: AgeProfileType) => void;
 }) {
   const [aba, setAba] = useState<'tema' | 'particulas'>('tema');
   const [frase, setFrase] = useState(() => t('Do meu jeito'));
@@ -94,39 +96,39 @@ export default function EstiloSinal({
   const paleta = theme === 'custom' ? lerPaletaAtiva() : null;
 
   return (
-    <div className="st-gosto">
-      <div className="st-gosto-palco">
-        <CenaSinal
-          className="st-cena-cheia"
-          cena={aba === 'tema' ? { tipo: 'texto', texto: cenaDoTexto, duasCores: true } : lab}
-        />
-        <h1>{t('O som com a sua cara.')}</h1>
-        <p>{t('Mexa nas letras com o ponteiro. Segure para juntar, solte para espalhar.')}</p>
-        {aba === 'tema' && (
-          <input
-            type="text"
-            value={frase}
-            maxLength={26}
-            autoComplete="off"
-            aria-label={t('Texto de teste')}
-            onChange={(e) => setFrase(e.target.value)}
+    <TelaSinal nome="estilo" data-testid="estilo">
+      <div className="st-gosto">
+        <div className="st-gosto-palco">
+          <CenaSinal
+            className="st-cena-cheia"
+            cena={aba === 'tema' ? { tipo: 'texto', texto: cenaDoTexto, duasCores: true } : lab}
           />
-        )}
-      </div>
-      <div className="st-gosto-painel">
-        <Seg<'tema' | 'particulas'>
-          classe="inteiro"
-          rotulo={t('Painel')}
-          valor={aba}
-          opcoes={[
-            { id: 'tema', rotulo: t('Tema') },
-            { id: 'particulas', rotulo: t('Partículas') },
-          ]}
-          aoTrocar={setAba}
-        />
-        {aba === 'tema' ? (
-          <>
-            {aoTrocarModo && (
+          <h1>{t('O som com a sua cara.')}</h1>
+          <p>{t('Mexa nas letras com o ponteiro. Segure para juntar, solte para espalhar.')}</p>
+          {aba === 'tema' && (
+            <input
+              type="text"
+              value={frase}
+              maxLength={26}
+              autoComplete="off"
+              aria-label={t('Texto de teste')}
+              onChange={(e) => setFrase(e.target.value)}
+            />
+          )}
+        </div>
+        <div className="st-gosto-painel">
+          <Seg<'tema' | 'particulas'>
+            classe="inteiro"
+            rotulo={t('Painel')}
+            valor={aba}
+            opcoes={[
+              { id: 'tema', rotulo: t('Tema') },
+              { id: 'particulas', rotulo: t('Partículas') },
+            ]}
+            aoTrocar={setAba}
+          />
+          {aba === 'tema' ? (
+            <>
               <Seg<'claro' | 'escuro'>
                 classe="inteiro"
                 rotulo={t('Claro ou escuro')}
@@ -137,64 +139,56 @@ export default function EstiloSinal({
                 ]}
                 aoTrocar={(m) => (m === 'escuro') !== escuro && aoTrocarModo()}
               />
-            )}
-            <h2>{t('Tema')}</h2>
-            {doTema && (
-              <p className="st-sm st-tema-desc" role="status">
-                {(paleta && paletaPorId(paleta)?.nome) || doTema.desc}
-              </p>
-            )}
-            <div className="st-temas">
-              {TEMAS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  data-px-tema={item.alvo}
-                  aria-pressed={theme === item.alvo}
-                  onClick={() => item.alvo !== theme && aoEquipar(item)}
-                >
-                  <span className="st-tema" data-theme={item.alvo} aria-hidden>
-                    <CenarioEmMiniatura tema={item.alvo} escuro={escuro} />
-                    <b>Aa</b>
-                    <u />
-                  </span>
-                  <span>{item.nome}</span>
-                </button>
-              ))}
-            </div>
-            {theme === 'custom' && (
-              <button type="button" className="st-b o p" onClick={aoAbrirEstudio}>
-                {t('Escolher as cores')}
-              </button>
-            )}
-            <h2>{t('Letra')}</h2>
-            <Filtros<FonteType>
-              classe="livre"
-              rotulo={t('Letra')}
-              valor={fonte}
-              opcoes={FONTE_OPTIONS.map((f) => ({ id: f.id, rotulo: f.name.replace(/ \(.*/, '') }))}
-              aoTrocar={setFonte}
-            />
-            <Materia />
-            <h2>{t('Mais do seu visual')}</h2>
-            <Lista
-              itens={[
-                [t('Efeitos ao tocar'), t('faíscas e rastro'), 'efeitos'],
-                [t('Legendas'), t('o estilo da legenda flutuante'), 'legendas'],
-                [t('Cartões'), t('a capa dos cartões'), 'cartoes'],
-                [t('Jogos'), t('o que acontece quando você acerta'), 'jogos'],
-                [t('Perfil'), t('moldura e título'), 'perfil'],
-                [t('Conjuntos'), t('guardar e trocar o visual inteiro'), 'perfis'],
-                [t('Acessibilidade'), t('leitura ampliada e linguagem'), 'acessibilidade'],
-              ]}
-              aoAbrir={aoAbrirVisual}
-            />
-          </>
-        ) : (
-          <Laboratorio cena={lab} aoMudar={setLab} />
-        )}
+              <h2>{t('Tema')}</h2>
+              {doTema && (
+                <p className="st-sm st-tema-desc" role="status">
+                  {(paleta && paletaPorId(paleta)?.nome) || doTema.desc}
+                </p>
+              )}
+              <div className="st-temas">
+                {TEMAS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    data-px-tema={item.alvo}
+                    aria-pressed={theme === item.alvo}
+                    onClick={() => item.alvo !== theme && setTheme(item.alvo as ThemeType)}
+                  >
+                    <span className="st-tema" data-theme={item.alvo} aria-hidden>
+                      <CenarioEmMiniatura tema={item.alvo} escuro={escuro} />
+                      <b>Aa</b>
+                      <u />
+                    </span>
+                    <span>{item.nome}</span>
+                  </button>
+                ))}
+              </div>
+              {theme === 'custom' && <CoresProprias setTheme={setTheme} />}
+              <h2>{t('Letra')}</h2>
+              <Filtros<FonteType>
+                classe="livre"
+                rotulo={t('Letra')}
+                valor={fonte}
+                opcoes={FONTE_OPTIONS.map((f) => ({ id: f.id, rotulo: f.name.replace(/ \(.*/, '') }))}
+                aoTrocar={setFonte}
+              />
+              <Materia />
+              <h2>{t('Mais do seu visual')}</h2>
+              <MaisDoVisual
+                theme={theme}
+                setTheme={setTheme}
+                fonte={fonte}
+                setFonte={setFonte}
+                ageProfile={ageProfile}
+                setAgeProfile={setAgeProfile}
+              />
+            </>
+          ) : (
+            <Laboratorio cena={lab} aoMudar={setLab} />
+          )}
+        </div>
       </div>
-    </div>
+    </TelaSinal>
   );
 }
 
@@ -233,27 +227,6 @@ function Materia() {
         />
       </label>
     </>
-  );
-}
-
-function Lista({
-  itens,
-  aoAbrir,
-}: {
-  itens: readonly (readonly [nome: string, sobre: string, id: string])[];
-  aoAbrir: (id: string) => void;
-}): ReactNode {
-  return (
-    <ul className="st-lista">
-      {itens.map(([nome, sobre, id]) => (
-        <li key={id}>
-          <button type="button" data-secao={id} onClick={() => aoAbrir(id)}>
-            {nome}
-            <span>{sobre}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
   );
 }
 

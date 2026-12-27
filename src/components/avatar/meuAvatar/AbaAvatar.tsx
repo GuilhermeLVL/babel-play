@@ -102,7 +102,7 @@ function linhaDeCredito(c: CreditoDoModelo | null, modelo?: ModeloDaColecao): st
  *
  * Só a prévia desta tela é viva (um contexto WebGL); o resto do app mostra a miniatura estática.
  */
-export default function AbaAvatar({ nivel = 1, saldoSeeds = 0 }: { nivel?: number; saldoSeeds?: number }) {
+export default function AbaAvatar() {
   const { perfil } = usePerfil();
   const usuario = perfil?.id;
   const protegido = useProtegidoParaAvatar();
@@ -493,8 +493,6 @@ export default function AbaAvatar({ nivel = 1, saldoSeeds = 0 }: { nivel?: numbe
                 tier={tier}
                 fonte={fonteDaPrevia}
                 usuarioId={usuario}
-                nivel={nivel}
-                saldoSeeds={saldoSeeds}
                 tamanho={celular ? TAMANHO_NO_CELULAR : 220}
                 aoMiniatura={(url) => {
                   miniaturaDoEstudio.current = url;

@@ -10,7 +10,7 @@
  * POST `/api/metrics/presenca`, GET `/api/metrics/maestria`, GET `/api/metrics/missoes`,
  * GET `/api/metrics/temporada`, POST `/api/billing/gastar`.
  */
-import { type EstadoDasMissoes, fusoDoAmbiente, type MaestriaDoJogo, type Temporada } from '@core'
+import { type EstadoDasMissoes, fusoDoAmbiente,  } from '@core'
 
 import { apiFetch, type ErroDaApi,lerErro } from '../funil'
 
@@ -77,27 +77,6 @@ export async function reembolsarSeeds(): Promise<{ creditado: number; reembolsad
   }
 }
 
-/** Um jogo na resposta da maestria: pontos e nível somados no servidor, e quanto falta. */
-export interface MaestriaNoServidor extends MaestriaDoJogo {
-  proximo: number | null
-  pctNoNivel: number
-}
-
-/**
- * A MAESTRIA DOS 18 JOGOS (recompensas v2, onda 3). Os pontos são do servidor (linhas gravadas,
- * uma vez por `roundId`); `creditados` são os `maestria:<jogo>:<nível>` já lançados. `null` em
- * falha — a tela esconde a barra em vez de inventar número.
- */
-export async function lerMaestria(): Promise<{ jogos: MaestriaNoServidor[]; creditados: string[] } | null> {
-  try {
-    const res = await apiFetch('/api/metrics/maestria')
-    if (!res.ok) return null
-    return (await res.json()) as { jogos: MaestriaNoServidor[]; creditados: string[] }
-  } catch {
-    return null
-  }
-}
-
 /**
  * AS MISSÕES DO DIA (recompensas v2, onda 5): as três do dia LOCAL, com o progresso contado no
  * servidor, a meta e a ofensiva com congelamento. `null` em falha — a tela esconde o cartão em vez
@@ -108,31 +87,6 @@ export async function lerMissoes(): Promise<EstadoDasMissoes | null> {
     const res = await apiFetch(`/api/metrics/missoes?fuso=${encodeURIComponent(fusoDoAmbiente())}`)
     if (!res.ok) return null
     return (await res.json()) as EstadoDasMissoes
-  } catch {
-    return null
-  }
-}
-
-/** A temporada como o servidor a vê: datas, XP da janela, nível, assinatura e casas já creditadas. */
-export interface TemporadaNoServidor {
-  temporada: Temporada | null
-  proxima: Temporada | null
-  xp: number
-  nivel: number
-  assinante: boolean
-  creditados: string[]
-}
-
-/**
- * A TEMPORADA (recompensas v2, onda 5). O XP é o da conta ganho dentro da janela, somado no
- * servidor; `creditados` são os `temporada:<id>:<nível>:<trilha>` já lançados. `null` em falha — a
- * tela mostra as trilhas sem inventar progresso.
- */
-export async function lerTemporada(): Promise<TemporadaNoServidor | null> {
-  try {
-    const res = await apiFetch('/api/metrics/temporada')
-    if (!res.ok) return null
-    return (await res.json()) as TemporadaNoServidor
   } catch {
     return null
   }
@@ -162,26 +116,6 @@ export async function registrarPresenca(dia: number): Promise<{ jaExistia: boole
  * servidor recusa quando o `amount` não bate com o catálogo, em vez de cobrar em silêncio um
  * valor que a tela não mostrou.
  */
-
-/**
- * O mesmo gasto de Créditos, com o MOTIVO da recusa (recompensas v2, onda 6): o perfil protegido
- * recebe 403 `menor_nao_compra` (ou `idade_nao_informada`), e a tela precisa dizer isso em vez de
- * "tente de novo". Gêmeo de `gastarSeedsEx`.
- */
-export async function gastarCreditosEx(payload: { spendId: string; amount: number; reason: string; ref?: string }):
-  Promise<{ resultado: { jaExistia: boolean; gasto: number; saldo: number } | null; erro?: ErroDaApi }> {
-  try {
-    const r = await apiFetch('/api/billing/gastar', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    if (!r.ok) return { resultado: null, erro: await lerErro(r) };
-    return { resultado: (await r.json()) as { jaExistia: boolean; gasto: number; saldo: number } };
-  } catch (e) {
-    return { resultado: null, erro: { status: 0, error: String((e as Error)?.message ?? e), code: 'rede' } };
-  }
-}
 
 /**
  * Credita Seeds/XP de um evento — conquista ou cofre do passe. Idempotente por `creditoId`.

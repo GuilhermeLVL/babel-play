@@ -42,7 +42,6 @@ type TelaDoPrototipo = 'sessao' | 'revisao' | 'vocabulario' | 'jogar' | 'bibliot
 function telaDoPrototipo(view: ViewType): TelaDoPrototipo {
   switch (view) {
     case 'analysis':
-    case 'reading':
       return 'sessao';
     case 'study':
       return 'revisao';

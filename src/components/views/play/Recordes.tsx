@@ -18,7 +18,6 @@ import { numero, t } from '../../../lib/i18n';
 import type { AgeProfileType } from '../../../lib/profile';
 import { perfilProtegido } from '../../../lib/protecaoDoMenor';
 import { JOGOS_COM_RANKING, lerApelido, lerRanking, type LinhaDoRanking } from '../../../lib/ranking';
-import MolduraETitulo from '../../perfil/MolduraETitulo';
 import { IconePixel } from './IconesPixel';
 import { JOGOS } from './jogos';
 import { OpcoesDoQuest, PainelDoQuest } from './quest/pecasDoQuest';
@@ -204,12 +203,6 @@ export default function Recordes({ ageProfile, onFechar }: { ageProfile: AgeProf
                         <td>
                           {l.apelido}
                           {voce && <small> {t('(você)')}</small>}
-                          {voce && (
-                            <>
-                              {' '}
-                              <MolduraETitulo compacto />
-                            </>
-                          )}
                         </td>
                         <td>×{l.combo}</td>
                         <td>

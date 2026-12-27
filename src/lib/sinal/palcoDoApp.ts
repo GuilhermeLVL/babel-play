@@ -166,6 +166,7 @@ export async function criarPalcoDoApp(
     quadrosParado = 0;
     if (!pedido) {
       semCenaDesde = performance.now();
+      S.dorme = false; /* com menos movimento o palco já dormia: acorda para apagar a cena que saiu */
       S.dim(0);
       return;
     }

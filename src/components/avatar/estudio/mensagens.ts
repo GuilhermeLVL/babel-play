@@ -47,8 +47,6 @@ export function frasesDeAviso(avisos: readonly AvisoDoArquivo[]): string[] {
 export function fraseDaNegativa(motivo: MotivoDaNegativa, id: string): string {
   const nome = nomeDaPeca(id);
   switch (motivo) {
-    case 'bloqueada':
-      return t('{peca} é um item da loja que você ainda não tem.', { peca: nome });
     case 'limite':
     case 'orcamento':
       return t('Já são peças demais. Tire uma para colocar {peca}.', { peca: nome });

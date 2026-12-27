@@ -18,7 +18,6 @@ export function nomeDaTela(view: ViewType, perfil: AgeProfileType): string {
   if (item) return navLabel(item, perfil);
   switch (view) {
     case 'analysis':
-    case 'reading':
       return t('Sessão');
     case 'study':
       return t('Revisão');
@@ -76,10 +75,7 @@ export function camposDaTela({
     case 'library':
       return [plural(recordings.length, 'mídia', 'mídias')];
     case 'analysis':
-    case 'reading':
-      return selectedRecording
-        ? [`sessão “${selectedRecording.title}”`, ...(view === 'reading' ? ['aba Leitura'] : [])]
-        : [];
+      return selectedRecording ? [`sessão “${selectedRecording.title}”`] : [];
     case 'study':
       return [
         `${plural(pendentes, 'palavra pendente', 'palavras pendentes')}`,
@@ -93,8 +89,6 @@ export function camposDaTela({
             `${plural(pendentes, 'pendente', 'pendentes')}`,
           ]
         : [];
-    case 'loja':
-      return p ? [`${p.seeds} Seeds`] : [];
     case 'estatisticas':
       return metrics
         ? [`ofensiva de ${plural(metrics.streakDays, 'dia', 'dias')}`, plural(metrics.reviews, 'revisão', 'revisões')]

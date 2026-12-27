@@ -246,7 +246,7 @@ export default function AjustesDoQuest({
             <div className="q-ajuste">
               <div>
                 <b>{t('Tema')}</b>
-                <small>{t('Claro ou escuro. O tema de cores você troca em Personalizar.')}</small>
+                <small>{t('Claro ou escuro. O tema de cores você troca em Estilo.')}</small>
               </div>
               <div className="q-abas q-seg" role="group" aria-label={t('Tema')}>
                 <button type="button" className="q-aba" aria-pressed={!escuro} onClick={() => aoEscolherEscuro(false)}>
@@ -297,7 +297,7 @@ export default function AjustesDoQuest({
             <div className="q-ajuste">
               <div>
                 <b>{t('Sons')}</b>
-                <small>{t('Efeitos sonoros dos jogos e das conquistas.')}</small>
+                <small>{t('Efeitos sonoros dos jogos.')}</small>
               </div>
               <button
                 type="button"

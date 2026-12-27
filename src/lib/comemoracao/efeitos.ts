@@ -1,6 +1,5 @@
-import { efeitoPorId, efeitoValeNoJogo, type MinigameId, type TipoDeEfeito } from '@core';
+import { efeitoPorId, type TipoDeEfeito } from '@core';
 
-import { nivelCreditado } from '../maestriaPosse';
 import type { PacoteDeEfeito } from './tipos';
 
 /**
@@ -137,32 +136,12 @@ export function equiparEfeito(tipo: TipoDeEfeito, id: string): void {
   }
 }
 
-/* O JOGO EM CURSO. O acerto e o combo não dizem de que jogo vieram — a casca da rodada diz, ao
-   montar (`CascaDaRodada`). O fim de rodada traz o próprio jogo no evento. */
-let jogoEmCurso: MinigameId | null = null;
-
-export function definirJogoEmCurso(jogo: MinigameId | null): void {
-  jogoEmCurso = jogo;
-}
-
-export function jogoDaComemoracao(): MinigameId | null {
-  return jogoEmCurso;
-}
-
 /**
- * O id que VALE para este tipo neste jogo: o equipado, se ele existe no catálogo, tem receita, a
- * maestria que o abre continua creditada e a regra de jogo deixa (`efeitoValeNoJogo`: o de
- * maestria vale no jogo de origem, e em qualquer jogo depois do nível 5 dele). Senão, `'padrao'`.
+ * O id que VALE para este tipo: o equipado, se ele existe no catálogo e tem receita. Senão, `'padrao'`.
  */
-export function efeitoQueVale(tipo: TipoDeEfeito, id: string | undefined, jogo: MinigameId | null): string {
+export function efeitoQueVale(tipo: TipoDeEfeito, id: string | undefined): string {
   if (!id || id === 'padrao') return 'padrao';
   const efeito = efeitoPorId(id);
   if (!efeito || efeito.tipo !== tipo || !RECEITAS[tipo][id]) return 'padrao';
-  if (efeito.jogo) {
-    const nivelDaOrigem = nivelCreditado(efeito.jogo);
-    const exigido = efeito.tipo === 'finalizacao' ? 4 : 2;
-    if (nivelDaOrigem < exigido) return 'padrao';
-    if (!efeitoValeNoJogo(efeito, jogo, nivelDaOrigem)) return 'padrao';
-  }
   return id;
 }

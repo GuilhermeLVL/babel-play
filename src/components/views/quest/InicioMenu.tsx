@@ -220,13 +220,13 @@ export default function InicioMenu({ onChangeView, metrics, progress, semConta, 
           className="q-tile"
           onClick={() => onChangeView('loja')}
           {...intencaoDe('loja')}
-          data-testid="bloco-personalizar"
+          data-testid="bloco-estilo"
         >
           <span className="q-ic">
             <Shirt aria-hidden />
           </span>
           <b>{rotulo('loja', ageProfile)}</b>
-          {pedeConta('loja') ?? <span className="q-d">{t('Seu visual, a loja e as conquistas.')}</span>}
+          {pedeConta('loja') ?? <span className="q-d">{t('Tema, letra, cores e efeitos.')}</span>}
         </button>
 
         {/* PLANOS PARA TODOS (pedido do dono, 28/11/2026): quem não assina vê o convite em destaque; quem assina, o plano. Não

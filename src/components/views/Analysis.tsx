@@ -1,27 +1,8 @@
-import { BarChart3, BookOpen, Gamepad2, MessagesSquare } from 'lucide-react';
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import { BarChart3, MessagesSquare } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { fluenciaDoBaralho } from '../../core/learning/fluencia';
 import { trechosDaSessao } from '../../core/leitura/coberturaDoConteudo';
-import type { AppMetrics, UtteranceRow } from '../../data/api';
-import { fetchDeck, fetchSessionTranscript, fetchSettings } from '../../data/api';
-import { useEscutaGuiada } from '../../lib/analise/escutaGuiada';
-import { type PontoDeFrasePorFrase, useFrasePorFrase } from '../../lib/analise/usarFrasePorFrase';
-import { applyOutputDevice } from '../../lib/audioDevices';
-import { MIN_FALAS_DO_RESUMO } from '../../lib/estudo/constantes';
-import { useEtiquetador } from '../../lib/etiquetas/indiceDeEtiquetas';
-import { useLangConfig } from '../../lib/langConfig';
-import { baseLang } from '../../lib/languages';
-import { lazyComRecarga } from '../../lib/lazyComRecarga';
-import { copyDoPerfil } from '../../lib/profile';
-import type { PracticeSeed, Sentence } from '../../lib/sentences';
-import { toSentences } from '../../lib/sentences';
-import { cancelSpeech, speak as ttsSpeak } from '../../lib/tts';
-import type { WordOrigin } from '../../lib/vocabWord';
-import { buildVocabWord } from '../../lib/vocabWord';
-import type { VocabWord } from '../../types';
-import { Recording } from '../../types';
-import Reading from './Reading';
 /**
  * O lobby de jogos, SOB DEMANDA.
  *
@@ -38,28 +19,44 @@ import Reading from './Reading';
  * uma sessão aberta antes do deploy rejeitava o `import()` (404) dentro do Suspense — a tela preta
  * que `lazyComRecarga` existe para evitar.
  */
-const PlayLobby = lazyComRecarga(() => import('./Play'));
 import { FLAG_VISUAL_SINAL } from '../../core/planos';
+import type { UtteranceRow } from '../../data/api';
+import { fetchDeck, fetchSessionTranscript, fetchSettings } from '../../data/api';
 import { buildGateway } from '../../gateway';
 import { getActiveProfile } from '../../gateway/activeProfile';
+import { useEscutaGuiada } from '../../lib/analise/escutaGuiada';
 import { useMetricasDaSessao } from '../../lib/analise/metricasDaSessao';
 import { criarPalavraDaAnalise } from '../../lib/analise/palavraDaAnalise';
 import { formatSeconds, usePlayerDaSessao } from '../../lib/analise/playerDaSessao';
 import type { FalaDaAnalise } from '../../lib/analise/tiposDaAnalise';
+import { type PontoDeFrasePorFrase, useFrasePorFrase } from '../../lib/analise/usarFrasePorFrase';
 import { useAudioDaSessao } from '../../lib/audioDaSessao';
+import { applyOutputDevice } from '../../lib/audioDevices';
 import { useFuncaoEstavel } from '../../lib/captura/conversaEstavel';
 import { usePalavrasConhecidas } from '../../lib/captura/usePalavrasConhecidas';
 import { consentiuNuvem } from '../../lib/consentimentoDeNuvem';
 import { escolherConteudo } from '../../lib/conteudo/loja';
 import { noHeadset } from '../../lib/dispositivo/telaNovaDoQuest';
 import { getEntitlements } from '../../lib/entitlements';
+import { MIN_FALAS_DO_RESUMO } from '../../lib/estudo/constantes';
+import { useEtiquetador } from '../../lib/etiquetas/indiceDeEtiquetas';
 import { useFlag } from '../../lib/flags';
 import { numero, t } from '../../lib/i18n';
+import { useLangConfig } from '../../lib/langConfig';
+import { baseLang } from '../../lib/languages';
+import { abrirSessaoNoLeitor } from '../../lib/livros/abrir';
 import { planoDeProva } from '../../lib/polimento/planos';
-import type { DerivedProgress } from '../../lib/progress';
+import { copyDoPerfil } from '../../lib/profile';
 import { perfilProtegido } from '../../lib/protecaoDoMenor';
+import type { Sentence } from '../../lib/sentences';
+import { toSentences } from '../../lib/sentences';
 import { TranscriptSettings } from '../../lib/transcriptUtils';
+import { cancelSpeech, speak as ttsSpeak } from '../../lib/tts';
+import type { WordOrigin } from '../../lib/vocabWord';
+import { buildVocabWord } from '../../lib/vocabWord';
 import { aparelhoTemVoz, haVozPara } from '../../lib/voz/haVoz';
+import type { VocabWord } from '../../types';
+import { Recording } from '../../types';
 import CoberturaDoConteudo from '../CoberturaDoConteudo';
 import EscutaGuiada from './analise/EscutaGuiada';
 import ExportarSessao from './analise/ExportarSessao';
@@ -67,7 +64,6 @@ import FrasePorFrase from './analise/FrasePorFrase';
 import { palavraFicouNoCaderno } from './analise/guardarDaSessao';
 import ParaEstudarDaSessao from './analise/ParaEstudarDaSessao';
 import PlayerInterativo from './analise/PlayerInterativo';
-import JogosDaSessao from './analise/quest/JogosDaSessao';
 import SessaoDoQuest from './analise/quest/SessaoDoQuest';
 import TranscricaoDoQuest, { type AjusteDeExibicao } from './analise/quest/TranscricaoDoQuest';
 import VisaoGeralDoQuest from './analise/quest/VisaoGeralDoQuest';
@@ -120,10 +116,7 @@ export default function Analysis({
   allRecordings,
   subTab,
   onSubTabChange,
-  practiceSeed,
   ageProfile = 'pro',
-  progress,
-  metrics,
 }: {
   onChangeView: (view: string, data?: any) => void;
   recording: Recording;
@@ -131,11 +124,8 @@ export default function Analysis({
   subTab: string;
   onSubTabChange: (tab: string) => void;
   /** Semente vinda de outra tela ("praticar esta frase") — repassada ao Study/lobby de jogos. */
-  practiceSeed?: PracticeSeed | null;
   ageProfile?: 'kids' | 'pro' | 'senior';
   /** Só existem porque a aba "Jogos" monta o lobby aqui dentro e o `Play` os exige. */
-  progress: DerivedProgress;
-  metrics: AppMetrics | null;
 }) {
   /* `selectedWord` foi removido junto com o overlay de pronúncia inalcançável que ele guardava. */
   const sinal = useFlag(FLAG_VISUAL_SINAL);
@@ -150,8 +140,6 @@ export default function Analysis({
    * conta é o próprio lobby embutido (`aoContarProntos`), com a mesma regra da grade; guardado com o
    * id da sessão para não mostrar o número de outra depois de trocar.
    */
-  const [prontosDaSessao, setProntosDaSessao] = useState<{ id: string; n: number } | null>(null);
-  const contarProntos = React.useCallback((n: number) => setProntosDaSessao({ id: recording.id, n }), [recording.id]);
 
   // Real-time Simulated Media Player states
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -675,17 +663,6 @@ export default function Analysis({
       icone: <MessagesSquare aria-hidden />,
     },
     {
-      id: 'reading',
-      rotulo: pro ? 'Leitura' : copyDoPerfil('sessionTab.reading', ageProfile),
-      icone: <BookOpen aria-hidden />,
-    },
-    {
-      id: 'practice',
-      rotulo: pro ? 'Jogos' : copyDoPerfil('sessionTab.practice', ageProfile),
-      icone: <Gamepad2 aria-hidden />,
-      contagem: prontosDaSessao?.id === recording.id ? prontosDaSessao.n : undefined,
-    },
-    {
       id: 'overview',
       rotulo: pro ? 'Visão geral & métricas' : copyDoPerfil('sessionTab.overview', ageProfile),
       icone: <BarChart3 aria-hidden />,
@@ -933,32 +910,16 @@ export default function Analysis({
           etiquetador={etiquetador}
           idiomaDasFalas={sentences[0]?.lang || sessionLangs?.src || undefined}
           maisAjustes={
-            <>
-              <h3>{t('Modo')}</h3>
-              <ItemDoPainel aoClicar={() => onSubTabChange('reading')}>{t('Abrir no modo de leitura')}</ItemDoPainel>
-            </>
+            documento ? (
+              <>
+                <h3>{t('Modo')}</h3>
+                <ItemDoPainel aoClicar={() => void abrirSessaoNoLeitor(recording.id, recording.title)}>
+                  {t('Abrir no leitor')}
+                </ItemDoPainel>
+              </>
+            ) : undefined
           }
         />
-      )}
-
-      {currentTab === 'reading' && <Reading recording={recording} onChangeView={onChangeView} />}
-
-      {currentTab === 'practice' && (
-        /* Os quatro ladrilhos do protótipo (`telas3.js:74-82`), em `JogosDaSessao`. O `Play` continua
-             sendo quem sabe o que abre com o material desta gravação e quem abre a rodada; ele só não
-             desenha o lobby aqui (`ladrilhos`). Enquanto o pedaço dele chega, os mesmos ladrilhos, à espera. */
-        <Suspense fallback={<JogosDaSessao tiles={null} aoJogar={() => {}} />}>
-          <PlayLobby
-            embutido
-            onChangeView={onChangeView}
-            ageProfile={ageProfile}
-            progress={progress}
-            metrics={metrics}
-            recording={recording}
-            seed={practiceSeed}
-            ladrilhos={(tiles, aoJogar) => <JogosDaSessao tiles={tiles} aoJogar={aoJogar} aoContar={contarProntos} />}
-          />
-        </Suspense>
       )}
 
       {(falaNaFolha || palavraNaFolha) && (

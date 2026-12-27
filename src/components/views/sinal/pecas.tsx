@@ -53,6 +53,19 @@ export const Filtros = <T extends string>(p: Escolha<T>) => (
   <Botoes {...p} classe={`st-chs ${p.classe ?? ''}`.trim()} />
 );
 
+/** A barra fina de sempre. */
+export const Fio = ({ fracao, rotulo }: { fracao: number; rotulo: string }) => (
+  <span
+    className="st-fio"
+    role="progressbar"
+    aria-valuemin={0}
+    aria-valuemax={100}
+    aria-valuenow={Math.round(fracao * 100)}
+    aria-label={rotulo}
+    style={{ '--f': `${Math.round(Math.max(0, Math.min(1, fracao)) * 100)}%` } as React.CSSProperties}
+  />
+);
+
 /** A tela inteira: ocupa a janela sem rolar (só as listas de dentro rolam). */
 export function TelaSinal({
   nome,

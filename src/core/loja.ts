@@ -423,11 +423,3 @@ export function temPortaDeNivel(
 export function abrePorNivel(item: Pick<ItemDaLoja, 'nivel'>, nivel: number): boolean {
   return temPortaDeNivel(item) && nivel >= item.nivel!;
 }
-
-/**
- * O item só se abre com Seeds? Tem preço e nenhuma porta de nível: a vitrine de nível, a próxima
- * recompensa e o Passe não o prometem, e o cadeado fala só em Seeds.
- */
-export function soPorSeeds(item: Pick<ItemDaLoja, 'nivel' | 'precoSeeds'>): boolean {
-  return item.precoSeeds !== undefined && !temPortaDeNivel(item);
-}

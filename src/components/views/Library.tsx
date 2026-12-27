@@ -53,7 +53,6 @@ import { T } from '../../lib/T';
 import { Recording } from '../../types';
 import { nomeDoIdioma as nomeDoIdiomaDoConteudo } from '../conteudo/fontes';
 import { type ControleDoSeletor, SeletorDeConteudo } from '../conteudo/SeletorDeConteudo';
-import EditablePanel from '../EditablePanel';
 import { toast } from '../Toast';
 import { Abas, CabecalhoDeTela, IconeEmBloco, TituloDeSecao } from '../ui';
 import EditarSessao from './biblioteca/EditarSessao';
@@ -905,14 +904,7 @@ export default function Library({ onChangeView, recordings, onRecordingsChange, 
             </section>
           )}
 
-          <EditablePanel
-            viewKey="library"
-            panelKey="gridList"
-            title="Grade de Mídia"
-            canResizeWidth={false}
-            canResizeHeight={false}
-            defaultHeight={0}
-          >
+          <div>
             <section className="secao" style={{ marginTop: 36 }}>
               <TituloDeSecao
                 icone={FolderOpen}
@@ -1096,7 +1088,7 @@ export default function Library({ onChangeView, recordings, onRecordingsChange, 
                 )}
               </div>
             </section>
-          </EditablePanel>
+          </div>
         </div>
       </div>
 

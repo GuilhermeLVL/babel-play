@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
+import { estadoDoCartao } from '../core/learning/estadoDoCartao';
 import { chaveAtiva } from '../core/texto/chaveAtiva';
 import { fetchDeck } from '../data/api';
 import type { VocabCard } from '../types';
-import { estadoDoCartao } from './pelesDeCartao';
 
 /**
  * AS PALAVRAS QUE A PESSOA JÁ APRENDEU — o que o estilo de legenda destaca (onda 4).

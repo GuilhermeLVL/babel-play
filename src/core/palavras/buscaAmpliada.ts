@@ -8,7 +8,7 @@
 import type { ContagensDeConteudo } from '../learning/contagensDeConteudo';
 
 export type AcaoDeEstudo = 'palavra-nova' | 'trazer-anki' | 'exportar' | 'revisar-dificeis' | 'revisar-hoje';
-export type TelaDeCartoes = 'hoje' | 'palavras' | 'memoria';
+export type TelaDeCartoes = 'hoje' | 'palavras';
 
 export type AlvoDaBusca =
   | { tipo: 'palavra'; id: string }
@@ -39,7 +39,6 @@ const ACOES: ReadonlyArray<[AcaoDeEstudo, string, string]> = [
 const TELAS: ReadonlyArray<[TelaDeCartoes, string, string]> = [
   ['hoje', 'Cartões · Hoje', 'início revisão'],
   ['palavras', 'Cartões · Palavras', 'lista vocabulário catálogo'],
-  ['memoria', 'Cartões · Memória', 'retenção estatísticas calendário previsão'],
 ];
 
 /** Sem acento, sem caixa e sem espaço sobrando: a forma em que a busca compara. */

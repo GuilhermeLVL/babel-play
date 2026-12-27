@@ -23,7 +23,6 @@ import {
   PenLine,
   Snowflake,
   Sparkles,
-  Sprout,
   Upload,
   Youtube,
 } from 'lucide-react';
@@ -42,7 +41,6 @@ import { edicaoEstatica } from '../../../lib/edicaoEstatica';
 import { getEntitlements } from '../../../lib/entitlements';
 import { tirarEsqueletoQuandoOInicioEstiverPronto } from '../../../lib/esqueleto';
 import { useFlag } from '../../../lib/flags';
-import { proximaRecompensa } from '../../../lib/galeria/progressao';
 import { numero, t, tp } from '../../../lib/i18n';
 import { useNavegacaoSimples } from '../../../lib/navegacaoSimples';
 import { comNomeDoPlano, planoParaNome } from '../../../lib/planoDeEntrada';
@@ -241,8 +239,6 @@ export default function InicioDoQuest({
   const quantas = (qual: TipoDeSessao) =>
     qual === 'all' ? sessoes.length : sessoes.filter((r) => r.type === qual).length;
   /* A frase da ofensiva e a próxima recompensa: as mesmas da faixa de progresso de sempre. */
-  const simples = ageProfile === 'senior';
-  const proxima = simples ? null : proximaRecompensa(progress.level);
   const fraseDaOfensiva = progress.practicedToday
     ? tp(progress.streakDays, 'Você revisou hoje, ofensiva de {n} dia.', 'Você revisou hoje, ofensiva de {n} dias.')
     : progress.streakDays > 0
@@ -407,18 +403,7 @@ export default function InicioDoQuest({
             </span>
             <small>
               {fraseDaOfensiva} {t('Faltam {n} XP', { n: progress.xpForLevel - progress.xpIntoLevel })}
-              {proxima && (
-                <>
-                  {' · '}
-                  {t('próximo:')}{' '}
-                  <b style={{ display: 'inline', font: 'inherit', fontWeight: 800 }}>{proxima.destaque.nome}</b>
-                </>
-              )}
             </small>
-          </span>
-          <span className="q-chip" style={{ flex: 'none' }}>
-            <Sprout aria-hidden />
-            {numero(progress.seeds)} Seeds
           </span>
           <span className="q-fim">
             {t('Estatísticas')} <ChevronRight aria-hidden style={{ width: 16, height: 16, verticalAlign: -3 }} />
@@ -469,8 +454,8 @@ export default function InicioDoQuest({
               <h2>{missoes.metaConcluida ? t('Meta do dia concluída') : t('Missões do dia')}</h2>
               <p>
                 {missoes.metaConcluida
-                  ? t('+{seeds} Seeds e +{xp} XP. Por hoje é isso: amanhã chegam missões novas.', missoes.recompensa)
-                  : t('Feche as três para ganhar +{seeds} Seeds e +{xp} XP.', missoes.recompensa)}
+                  ? t('Por hoje é isso: amanhã chegam missões novas.')
+                  : t('Três coisas pequenas, no seu ritmo.')}
               </p>
             </div>
             <span className="q-chip">

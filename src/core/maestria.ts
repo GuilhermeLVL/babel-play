@@ -25,8 +25,6 @@ export const NOMES_DE_MAESTRIA = ['Bronze', 'Prata', 'Ouro', 'Platina', 'Mestre'
 
 export type NivelDeMaestria = 0 | 1 | 2 | 3 | 4 | 5;
 export type NivelAlcancavel = Exclude<NivelDeMaestria, 0>;
-export const NIVEIS_DE_MAESTRIA_ALCANCAVEIS: readonly NivelAlcancavel[] = [1, 2, 3, 4, 5];
-
 /** O nome curto de cada jogo, para "Maestria: Memória Ouro" e "Mestre de Memória". */
 export const NOME_DO_JOGO_NA_MAESTRIA: Record<MinigameId, string> = {
   memory: 'Memória',

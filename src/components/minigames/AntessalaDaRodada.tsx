@@ -22,10 +22,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { EstrategiaDaUI, FaixaDificuldade } from '../../core/minigames/composicao';
 import { fetchRecordes, type RecordeDoJogo } from '../../data/api';
 import { eventosVistos, todosOsEventos } from '../../lib/eventosDeJogo';
-import { proximaRecompensa } from '../../lib/galeria/progressao';
 import { numero as formatar, t, tp } from '../../lib/i18n';
 import type { AgeProfileType } from '../../lib/profile';
-import BarraDeMaestria from '../maestria/BarraDeMaestria';
 import { IconePixel } from '../views/play/IconesPixel';
 import { InterruptorDoQuest, OpcoesDoQuest, VoltarDoQuest } from '../views/play/quest/pecasDoQuest';
 import { regraDaRodada } from './casca/regras';
@@ -105,9 +103,6 @@ interface AntessalaProps {
   /** Estado de memória de cada item da rodada (tag + motivo) — o "por que estas?". */
   estados?: ReadonlyMap<string, EstadoDoItem>;
   /** Nível GERAL do app, para dizer a próxima recompensa. */
-  nivelGeral?: number;
-  /** MAESTRIA deste jogo (recompensas v2): os pontos do servidor. `null`/ausente = sem barra. */
-  maestria?: { pontos: number } | null;
   /** Itens do acervo marcados como difíceis para você e a rodada de resgate. */
   leeches?: string[];
   onResgate?: (() => void) | null;
@@ -191,8 +186,6 @@ export default function AntessalaDaRodada({
   itensJogados,
   estados,
   leeches,
-  nivelGeral,
-  maestria,
   onResgate,
   auto,
   diagnosticoTermo,
@@ -313,7 +306,6 @@ export default function AntessalaDaRodada({
   const progresso = gameId && recorde ? nivelNoJogo(recorde.rodadas) : null;
   const pctVocab =
     acervoTotal && acervoTotal > 0 ? Math.min(100, Math.round(((itensJogados ?? 0) / acervoTotal) * 100)) : null;
-  const proxima = nivelGeral != null ? proximaRecompensa(nivelGeral) : null;
 
   const paginas = fases?.length ? Math.ceil(fases.length / FASES_POR_PAGINA) : 0;
   const pagina = Math.min(paginaDeFases, Math.max(0, paginas - 1));
@@ -382,12 +374,6 @@ export default function AntessalaDaRodada({
             </div>
           </div>
         </div>
-
-        {maestria && gameId && (
-          <section className="q-cartao">
-            <BarraDeMaestria jogo={gameId as MinigameId} pontos={maestria.pontos} />
-          </section>
-        )}
 
         {/* NÍVEL · FOCO: recolhido, dizendo o que está valendo. Só nos jogos de palavra. */}
         {filtroDificuldade && (
@@ -505,12 +491,6 @@ export default function AntessalaDaRodada({
                   total: progresso.porNivel,
                   proximo: progresso.nivel + 1,
                 }),
-                proxima
-                  ? t('próxima recompensa: {nome} no nível {nivel}', {
-                      nome: proxima.destaque.nome,
-                      nivel: proxima.nivel,
-                    })
-                  : null,
                 tp(recorde.rodadas, '{n} rodada jogada', '{n} rodadas jogadas'),
                 pctVocab != null ? t('{n}% do vocabulário já enfrentado', { n: pctVocab }) : null,
                 t('eventos raros: {a}/{b}', { a: vistos, b: totalEventos }),

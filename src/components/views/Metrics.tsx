@@ -502,7 +502,7 @@ export default function Metrics({
   const titulo =
     ageProfile === 'kids' ? (
       <>
-        Jardim de Palavras &amp; Recompensas <Sprout className="inline" style={{ width: 28, height: 28 }} aria-hidden />
+        Jardim de Palavras <Sprout className="inline" style={{ width: 28, height: 28 }} aria-hidden />
       </>
     ) : ageProfile === 'senior' ? (
       <>
@@ -513,7 +513,7 @@ export default function Metrics({
     );
   const sub =
     ageProfile === 'kids'
-      ? 'Suas palavras salvas prontas para regar! Revise suas cartas para ganhar Seeds e subir de nível.'
+      ? 'Suas palavras salvas prontas para regar! Revise suas cartas para subir de nível.'
       : ageProfile === 'senior'
         ? 'Veja todas as palavras salvas das suas gravações com botão de pronúncia em áudio e explicações fáceis.'
         : 'As palavras que você guardou, com revisão espaçada: cada acerto empurra a próxima revisão para mais longe.';

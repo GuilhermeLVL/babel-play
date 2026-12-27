@@ -36,7 +36,6 @@ import {
 import type { Recording } from '../../types';
 import { comPrazo } from '../dispositivo/sonda';
 import { edicaoEstatica } from '../edicaoEstatica';
-import { marcarOcupacaoDaCaptura } from '../filaDeRecompensas';
 import { t } from '../i18n';
 import { baseLang } from '../languages';
 import { pedirConta } from '../ofertas/eventos';
@@ -279,10 +278,8 @@ async function executar(e: EntradaDoSalvamento): Promise<ResultadoDoSalvamento> 
  */
 export function salvarCaptura(e: EntradaDoSalvamento): Promise<ResultadoDoSalvamento> {
   if (emCurso && emCurso.origemLocalId === e.origemLocalId) return emCurso.promessa;
-  marcarOcupacaoDaCaptura('salvamento', true);
   const promessa = executar(e).finally(() => {
     if (emCurso?.promessa === promessa) emCurso = null;
-    marcarOcupacaoDaCaptura('salvamento', false);
   });
   emCurso = { origemLocalId: e.origemLocalId, promessa };
   return promessa;

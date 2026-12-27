@@ -778,7 +778,7 @@ export default function TrilhoDoQuest({
                       <BellOff aria-hidden />
                     </span>
                     <h3>{t('Nada por aqui')}</h3>
-                    <p>{t('Avisos de revisão, conquistas e sessões salvas aparecem aqui.')}</p>
+                    <p>{t('Avisos de revisão e sessões salvas aparecem aqui.')}</p>
                   </div>
                 ) : (
                   avisos.map((a) => (
@@ -788,7 +788,7 @@ export default function TrilhoDoQuest({
                       className="q-linha"
                       aria-pressed={!a.lida}
                       onClick={() => {
-                        marcarLida(a.ids);
+                        marcarLida(a.id);
                         ir(a.ir as ViewType, a.dado);
                       }}
                     >
@@ -921,7 +921,7 @@ export default function TrilhoDoQuest({
                     <>
                       {' · '}
                       {t(
-                        'Fica só neste aparelho, até {sessoes} gravações e {palavras} palavras. Loja, ranking, importação e sincronização pedem conta.',
+                        'Fica só neste aparelho, até {sessoes} gravações e {palavras} palavras. Ranking, importação e sincronização pedem conta.',
                         tetoAnonimoDa({ edicaoEstatica: semServidor }),
                       )}
                     </>

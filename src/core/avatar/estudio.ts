@@ -27,16 +27,10 @@ function motivoDe(erro: string): MotivoDaNegativa {
 
 /**
  * Liga a peça. Se ela divide o lugar com outra já ligada, a outra SAI (trocar um chapéu por outro é um toque só).
- * `liberada(id)` diz se a pessoa pode usar a peça (posse da loja); omitido, todas valem.
  */
-export function ligarPeca(
-  r: ReceitaDeAvatar,
-  id: string,
-  liberada: (id: string) => boolean = () => true,
-): ResultadoDaEdicao {
+export function ligarPeca(r: ReceitaDeAvatar, id: string): ResultadoDaEdicao {
   const p = pecaPorId(id);
   if (!p) return { receita: r, negado: { motivo: 'desconhecida' } };
-  if (!liberada(id)) return { receita: r, negado: { motivo: 'bloqueada' } };
   const base = emV2(r);
   if (base.pecas.includes(id)) return { receita: r };
   const ocupados = new Set<LugarDaPeca>(p.lugares);

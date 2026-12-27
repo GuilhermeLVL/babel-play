@@ -251,14 +251,6 @@ export function creditosDaTemporadaDevidos(
   return devidos;
 }
 
-/** O item que um crédito de temporada entrega (ou `null` quando a casa paga Seeds). */
-export function itemDoCreditoDaTemporada(creditoId: string): ItemDaLoja | null {
-  const c = lerCreditoDaTemporada(creditoId);
-  if (!c) return null;
-  const r = recompensaDaTrilha(c.nivel, c.trilha, c.temporada.id);
-  return r && 'id' in r ? r : null;
-}
-
 /**
  * Assinante, para a temporada, é quem tem um plano PAGO concedido pelo servidor — a matriz diz qual
  * (`ehPlanoPago`; hoje, o Premium). `selfhost` não é assinatura (não há cobrança), e

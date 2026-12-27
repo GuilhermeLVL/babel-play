@@ -857,6 +857,7 @@ const FORCA: Readonly<Record<string, readonly [number, number]>> = {
   agua: [0.7, 0.85],
   neon: [0.62, 0.62],
   fliperama: [0.62, 0.62],
+  custom: [0.55, 0.45],
 };
 
 /** Desenha o cenário do tema na folha, que já está na medida e na escala certas. */

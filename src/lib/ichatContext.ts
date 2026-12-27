@@ -50,8 +50,6 @@ function nomeTela(view: ViewType): string {
       return 'Biblioteca';
     case 'analysis':
       return 'Análise da sessão';
-    case 'reading':
-      return 'Modo Leitura';
     case 'study':
       return 'Prática & Treinos';
     /* O Vocabulário virou a aba "Palavras" da tela Cartões (10/10/2026): o tutor recebe o mesmo contexto. */
@@ -102,7 +100,6 @@ async function _construir(
 
     case 'library':
     case 'analysis':
-    case 'reading':
     case 'study': {
       const seed = extras.practiceSeed?.trim();
       if (recording?.id) {

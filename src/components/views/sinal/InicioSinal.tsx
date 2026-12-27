@@ -286,8 +286,8 @@ export default function InicioSinal({
             <h2>{missoes.metaConcluida ? t('Meta do dia concluída') : t('Missões do dia')}</h2>
             <p>
               {missoes.metaConcluida
-                ? t('+{seeds} Seeds e +{xp} XP. Por hoje é isso: amanhã chegam missões novas.', missoes.recompensa)
-                : t('Feche as três para ganhar +{seeds} Seeds e +{xp} XP.', missoes.recompensa)}
+                ? t('Por hoje é isso: amanhã chegam missões novas.')
+                : t('Três coisas pequenas, no seu ritmo.')}
             </p>
           </header>
           <ul className="s-missoes">
@@ -310,8 +310,6 @@ export default function InicioSinal({
               {progress.streakDays > 0
                 ? tp(progress.streakDays, '{n} dia seguido', '{n} dias seguidos', { n: numero(progress.streakDays) })
                 : t('Uma revisão hoje começa a sua ofensiva.')}
-              {' · '}
-              {numero(progress.seeds)} Seeds
             </button>
           )}
         </section>

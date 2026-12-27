@@ -1750,6 +1750,19 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
 .st-outro > p {
   max-width: 64ch;
 }
+/* a memória dos cartões: os quadros com respiro entre eles */
+.st-outro > .ct-memoria {
+  display: grid;
+  gap: 16px;
+  padding: 14px 0 32px;
+}
+.st-outro .ct-memoria > * {
+  margin: 0;
+}
+.st-outro .qe-kpi b {
+  display: block;
+  margin: 6px 0 2px;
+}
 .st-outro .st-grafico {
   max-width: 1000px;
   margin: 26px 0;
@@ -2700,7 +2713,7 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
   height: 32px;
   accent-color: var(--hot);
 }
-.st-lista button {
+.st-lista > li > button {
   display: grid !important;
   grid-template-columns: 128px minmax(0, 1fr);
   gap: 10px;
@@ -2712,13 +2725,134 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
   font-size: 15px !important;
   font-weight: 500 !important;
 }
-.st-lista span {
+.st-lista > li > button > span {
   font-weight: 400;
   font-size: 14px;
   color: var(--dim);
 }
-.st-lista button:hover {
+.st-lista > li > button:hover {
   color: var(--hot-t);
+}
+/* o que abre dentro da linha */
+.st-mais {
+  padding: 2px 0 22px;
+}
+.st .st-mais h3 {
+  margin: 16px 0 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+.st .st-mais h3:first-child {
+  margin-top: 4px;
+}
+.st-mais > .st-sm {
+  margin: 10px 0 0 !important;
+}
+.st-pecas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+}
+.st .st-pecas button {
+  align-self: start;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 500;
+}
+.st-peca {
+  display: grid;
+  place-items: center;
+  height: 92px;
+  margin-bottom: 6px;
+  padding: 10px;
+  overflow: hidden;
+  border-radius: var(--s-rb, 10px);
+  background: color-mix(in srgb, var(--ink) 6%, var(--canvas));
+  box-shadow: 0 0 0 1px var(--s-contorno, transparent);
+}
+.st-pecas [aria-pressed='true'] .st-peca {
+  box-shadow:
+    0 0 0 2px var(--s-fundo-do-painel, #000),
+    0 0 0 4px var(--s-marca-do-painel, #f63);
+}
+.st-pecas [aria-pressed='true'] > span:last-child {
+  font-weight: 700;
+}
+.st-cores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 12px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.st-cores input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin-bottom: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--s-r, 6px);
+  background: none;
+  cursor: pointer;
+}
+.st-cores input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.st-cores input::-webkit-color-swatch {
+  border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  border-radius: var(--s-r, 6px);
+}
+.st-paletas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.st .st-paletas button {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: var(--s-r, 8px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.st .st-paletas .do-tema {
+  width: auto;
+  align-items: center;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.st .st-paletas [aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--s-fundo-do-painel, #000),
+    0 0 0 4px var(--s-marca-do-painel, #f63);
+}
+.st-paletas i {
+  flex: 1;
+}
+.st-conjuntos {
+  margin: 12px 0;
+}
+.st-conjuntos li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  border-top: 1px solid var(--line);
+}
+.st .st-conjuntos li > button:first-child {
+  flex: 1;
+  min-height: 44px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 500;
 }
 .st-desenhar {
   display: flex;

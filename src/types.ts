@@ -188,7 +188,6 @@ export type ViewType =
   | 'livros'
   | 'analysis'
   | 'settings'
-  | 'reading'
   | 'metrics'
   /** Cartões (`/cartoes`): a casa da revisão, dos baralhos e do catálogo de palavras. */
   | 'cartoes'

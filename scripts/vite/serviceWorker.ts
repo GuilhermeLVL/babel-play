@@ -13,6 +13,10 @@
  *    pesos do mesmo domínio (`/models/`, `/modelos/`), nada que não seja GET. Sem `respondWith`, o navegador
  *    segue como se o SW não existisse.
  *
+ * A TELA PRIMEIRO (28/12/2026): guardar espera a rede do app sossegar e vai em lotes pequenos, e o precache de uma
+ * atualização começa depois. Na primeira abertura depois de um deploy, a página, o cache velho e o precache novo
+ * pediam os mesmos ~200 arquivos ao mesmo tempo.
+ *
  * ATUALIZAÇÃO: o nome do cache leva a versão do build e o `activate` apaga as versões velhas. Sem `skipWaiting`: a
  * versão nova espera todas as abas do app fecharem, então NUNCA troca no meio de uma captura — entra na próxima
  * abertura. Só na PRIMEIRA instalação (nenhum cache velho) o SW assume a página aberta (`clients.claim`), para a
@@ -101,6 +105,10 @@ const BASE = (new URL(self.location.href).searchParams.get('base') || '/').repla
 const PRECACHE = ${JSON.stringify(o.precache.map((p) => `/${p}`))};
 const RUNTIME = /^\\/(assets\\/|ort-wasm-simd-threaded\\.(jsep\\.)?(wasm|mjs)$|silero_vad_|vad\\.worklet|loopback-worklet\\.js$|pcm-capture-worklet\\.js$|i18n\\/|smart-turn\\/|favicon\\.svg$)/;
 const ESPERA_DA_REDE_MS = 3000;
+/* A TELA PRIMEIRO: guardar arquivo espera a rede do app sossegar, e vai de poucos em poucos. */
+const SOSSEGO_MS = 1500;
+const DE_CADA_VEZ = 6;
+const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const urlDaBase = () => BASE || '/';
 const ehDoApp = (p) => (BASE ? p === BASE || p.startsWith(BASE + '/') : true);
@@ -118,8 +126,11 @@ self.addEventListener('message', (e) => {
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
+    // Atualização: a página aberta está baixando os mesmos arquivos agora; o precache espera a vez dele.
+    if ((await caches.keys()).some((k) => k.startsWith(${JSON.stringify(PREFIXO_DO_CACHE)}) && k !== CACHE)) await pausa(SOSSEGO_MS * 4);
     const c = await caches.open(CACHE);
-    await c.addAll([urlDaBase(), ...PRECACHE]);
+    const lista = [urlDaBase(), ...PRECACHE];
+    for (let i = 0; i < lista.length; i += DE_CADA_VEZ) await c.addAll(lista.slice(i, i + DE_CADA_VEZ));
   })());
 });
 
@@ -142,6 +153,35 @@ async function guardar(chave, r) {
   } catch {}
 }
 
+/* Os arquivos que passaram pela rede entram no cache depois, relidos do cache do navegador (têm hash, são imutáveis).
+   Com uma versão nova na fila, este cache está de saída: não guarda mais nada nele. */
+const fila = new Set();
+let ultimo = 0;
+let guardando = null;
+function guardarDepois(url) {
+  const reg = self.registration;
+  if (desligado || reg.installing || reg.waiting) return null;
+  fila.add(url);
+  ultimo = Date.now();
+  guardando ??= (async () => {
+    while (Date.now() - ultimo < SOSSEGO_MS) await pausa(SOSSEGO_MS / 3);
+    while (fila.size) {
+      const vez = [...fila].slice(0, DE_CADA_VEZ);
+      for (const u of vez) fila.delete(u);
+      await Promise.all(
+        vez.map(async (u) => {
+          try {
+            const r = await fetch(u);
+            if (r.ok && r.type === 'basic' && r.status === 200) await guardar(u, r);
+          } catch {}
+        }),
+      );
+    }
+    guardando = null;
+  })();
+  return guardando;
+}
+
 async function navegar(req) {
   try {
     const rede = fetch(req);
@@ -158,11 +198,14 @@ async function navegar(req) {
   }
 }
 
-async function estatico(req) {
-  const guardado = await caches.match(req, { cacheName: CACHE, ignoreSearch: true });
+async function estatico(e) {
+  const guardado = await caches.match(e.request, { cacheName: CACHE, ignoreSearch: true });
   if (guardado) return guardado;
-  const r = await fetch(req);
-  if (r.ok && r.type === 'basic' && r.status === 200) guardar(req, r.clone());
+  const r = await fetch(e.request);
+  if (r.ok && r.type === 'basic' && r.status === 200) {
+    const p = guardarDepois(e.request.url);
+    if (p) e.waitUntil(p);
+  }
   return r;
 }
 
@@ -177,7 +220,7 @@ self.addEventListener('fetch', (e) => {
     if (ehDoApp(p)) e.respondWith(navegar(req));
     return;
   }
-  if (RUNTIME.test(p) || PRECACHE.includes(p)) e.respondWith(estatico(req));
+  if (RUNTIME.test(p) || PRECACHE.includes(p)) e.respondWith(estatico(e));
 });
 `;
 }

@@ -23,6 +23,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import ErroDaTela from './components/ErroDaTela';
 import { toast } from './components/Toast';
+import { adiantarDados } from './data/funil';
 import { ligarMemoriaDeLeituras } from './data/memoriaDeLeituras';
 import { ligarAvisoDeNovaVersao } from './lib/avisoDeNovaVersao';
 import { capturarTokenDoConvite } from './lib/conviteNaUrl';
@@ -30,6 +31,7 @@ import { marcarDispositivoNoDocumento } from './lib/dispositivo/perfil';
 import { marcarQuestNovoNoDocumento } from './lib/dispositivo/telaNovaDoQuest';
 import { quandoPassarOLcp } from './lib/polimento/depoisDoLcp';
 import { instalarRelatorioDeErros } from './lib/relatorioDeErros';
+import { urlParaEstado } from './lib/rotas';
 import { bootTheme } from './lib/theme';
 import { ligarAVersaoDaChave } from './lib/versaoDaChave';
 
@@ -69,6 +71,8 @@ quandoPassarOLcp(() => void import('./lib/voz/preferenciaDeVoz').then((m) => m.l
 instalarRelatorioDeErros();
 // Voltar a uma tela não espera a rede de novo: as leituras recentes respondem da memória até a próxima escrita.
 ligarMemoriaDeLeituras();
+// Quem abre direto numa tela (link, favorito, recarregar): os dados dela saem junto com o código, como no toque do menu.
+void adiantarDados(urlParaEstado(window.location.pathname).view);
 // "Abrir com Frasy" (PWA instalado no Chromium de computador): só liga se o navegador tem `launchQueue`.
 if ('launchQueue' in globalThis) {
   void Promise.all([import('./lib/livros/abrirCom'), import('./lib/livros/abrir')]).then(([c, a]) =>

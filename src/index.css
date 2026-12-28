@@ -490,8 +490,8 @@
     --warn-contrast: #111111;  /* #f59e0b → 9.78:1 */
     --error-contrast: #111111; /* #ef4444 → 5.58:1 */
 
-    --font-display-val: "Geist", "Inter", "Inter Fallback", sans-serif;
-    --font-body-val: "Geist", "Inter", "Inter Fallback", sans-serif;
+    --font-display-val: "Geist", "Inter Fallback", sans-serif;
+    --font-body-val: "Geist", "Inter Fallback", sans-serif;
     --font-mono-val: "Geist Mono", monospace;
     --radius-card: 0px;
     --radius-btn: 0px;
@@ -532,8 +532,8 @@
     --warn-contrast: #111111;  /* #f5a623 → 10.36:1 */
     --error-contrast: #111111; /* #ff6b6b → 7.57:1 */
 
-    --font-display-val: "Geist", "Inter", "Inter Fallback", sans-serif;
-    --font-body-val: "Geist", "Inter", "Inter Fallback", sans-serif;
+    --font-display-val: "Geist", "Inter Fallback", sans-serif;
+    --font-body-val: "Geist", "Inter Fallback", sans-serif;
     --font-mono-val: "Geist Mono", monospace;
     --radius-card: 0px;
     --radius-btn: 0px;
@@ -1746,4 +1746,13 @@ html[data-visual='sinal'] .ns-cab-reserva { min-height: 68px; background: none; 
 /* O botão pequeno do aviso de IA de nuvem (40 px) chega aos 44 px de toque. */
 .aviso-info .btn.peq {
   min-height: 44px;
+}
+
+/* A área da tela tem a forma dela desde o primeiro quadro: o CSS da camada de polimento chega depois, e o "Carregando" pulava. */
+.px-tela {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }

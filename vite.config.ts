@@ -10,6 +10,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { bergamotNoPublic } from './scripts/baixar-modelos-bergamot.mjs'
 import { cabecalhosDoDeploy } from './scripts/vite/cabecalhos'
 import { esqueletoDoInicio } from './scripts/vite/esqueletoDoInicio'
+import { preCarregarCasca } from './scripts/vite/preCarregarCasca'
 import { preCarregarEfemeroNaEdicaoEstatica } from './scripts/vite/preCarregarEfemero'
 import { preCarregarFontes } from './scripts/vite/preCarregarFontes'
 import { precomprimir } from './scripts/vite/precomprimir'
@@ -162,6 +163,7 @@ export default defineConfig(({ mode }) => {
       // Edição estática: o servidor em memória vem como modulepreload (sem cascata no arranque).
       preCarregarEfemeroNaEdicaoEstatica(env.VITE_EDICAO_ESTATICA === '1' || process.env.VITE_EDICAO_ESTATICA === '1'),
       preCarregarFontes(),
+      preCarregarCasca(),
       /* O Início no HTML do `/app` para o visitante (carga-rapida-no-celular): só no modo público, com Supabase. */
       esqueletoDoInicio(
         (env.VITE_AUTH_REQUIRED ?? process.env.VITE_AUTH_REQUIRED) === '1' &&
@@ -228,6 +230,8 @@ export default defineConfig(({ mode }) => {
            */
           manualChunks(id: string) {
             if (!id.includes('node_modules')) return
+            /* OS ÍCONES NUM ARQUIVO SÓ: eram um arquivo de 400 bytes por ícone, e cada pedido custa mais que o ícone. */
+            if (/[\\/]node_modules[\\/]lucide-react[\\/]/.test(id)) return 'icones'
             if (/[\\/]node_modules[\\/](react-dom|react|scheduler)[\\/]/.test(id)) return 'vendor-react'
             if (/[\\/]node_modules[\\/](@supabase[\\/][^\\/]+|iceberg-js)[\\/]/.test(id)) return 'vendor-supabase'
             /* O 3D EM DOIS PEDAÇOS, os dois fora do arranque (`tests/avatar-bundle.test.ts` reprova se voltarem a ele): o

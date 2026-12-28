@@ -3103,3 +3103,10 @@ html[data-visual='sinal'] main .st-trazer :is(.lv-nota, .lv-direitos, .q-ctl) sv
     display: none;
   }
 }
+
+/* No celular a busca de Livros mostrava só "Buscar p": o idioma cede o espaço. */
+@media (max-width: 560px) {
+  .st .st-vh > select {
+    max-width: 112px;
+  }
+}

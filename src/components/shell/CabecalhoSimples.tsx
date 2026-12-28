@@ -44,7 +44,7 @@ import { t, tp } from '../../lib/i18n';
 import { aoMudarIdentidade, estaAnonimo } from '../../lib/identidade';
 import { limparNotificacoes, marcarLida, marcarTodasLidas, naoLidas, quando } from '../../lib/notificacoes';
 import { useJanelaEstreita } from '../../lib/polimento/celular';
-import { pedirTela, precarregarNoOcioso } from '../../lib/polimento/precarga';
+import { pedirTela, precarregarDepoisDaTela } from '../../lib/polimento/precarga';
 import { assinarGuia, guia, guiaLigado, ligarGuia } from '../../lib/sinal/guia';
 import { authRequired } from '../../lib/supabase';
 import { usePerfil } from '../../lib/usePerfil';
@@ -403,7 +403,7 @@ export default function CabecalhoSimples({
         .filter((id) => id !== 'hub' && abreDeVerdade(id) && (!estreita || id === 'capture' || id === 'play'))
         .join(' ')
     : '';
-  useEffect(() => precarregarNoOcioso(noOcioso.split(' ').filter(Boolean)), [noOcioso]);
+  useEffect(() => precarregarDepoisDaTela(noOcioso.split(' ').filter(Boolean)), [noOcioso]);
   const trocarModo = (d: DestinoAoVivo) => {
     if (d === activeView) return;
     guardarUltimaAoVivo(d);

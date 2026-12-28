@@ -39,6 +39,9 @@ const SEM_EFEITO = [
   /^\/api\/metricas\//,
   /^\/api\/erros-do-cliente$/,
   /^\/api\/me\/medicao-do-dia$/,
+  /* A carteira de Seeds e a presença do dia não estão em `LEMBRADAS`; saem em todo arranque e jogavam fora o que a tela já tinha
+     pedido. */
+  /^\/api\/metrics\/(seeds\/|presenca$)/,
 ];
 
 interface Corpo {

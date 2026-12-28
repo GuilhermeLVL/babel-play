@@ -14,6 +14,7 @@ import {
   arquivosIniciais,
   avaliarOrcamento,
   casaCuringa as casaCuringaDoOrcamento,
+  fechoEstatico,
 } from '../scripts/perf/orcamento-bundle.mjs'
 import { classificar, escolherPonderado, MISTURA_DE_ESTUDO, rng, wav } from '../scripts/perf/suite/cenarios.mjs'
 import { criarLimitador, seguradoPeloProvedor } from '../scripts/perf/suite/provedor-falso.mjs'
@@ -164,7 +165,7 @@ describe('orçamento do bundle e pré-compressão (frontend)', () => {
   })
 
   it('reprova acima do teto e com arquivo proibido, dizendo o quê', () => {
-    const { frontend } = carregarSlo()
+    const { telas: _telas, ...frontend } = carregarSlo().frontend
     expect(
       avaliarOrcamento({ jsGzipKB: frontend.jsInicialGzipMaxKB, cssGzipKB: 1, proibidosEncontrados: [] }, frontend),
     ).toEqual([])
@@ -178,6 +179,34 @@ describe('orçamento do bundle e pré-compressão (frontend)', () => {
     )
     expect(f).toHaveLength(3)
     expect(f[2]).toMatch(/prototipo-consistencia/)
+  })
+
+  it('uma tela que ficou 20 % mais pesada, ou com 20 % mais arquivos, reprova; até lá passa', () => {
+    const frontend = {
+      jsInicialGzipMaxKB: 9,
+      cssInicialGzipMaxKB: 9,
+      proibidosNoDist: [],
+      telas: { Play: { gzipKB: 100, arquivos: 10 } },
+    }
+    const com = (telas: Record<string, { gzipKB: number; arquivos: number }>) =>
+      avaliarOrcamento({ jsGzipKB: 1, cssGzipKB: 1, proibidosEncontrados: [], telas }, frontend)
+    expect(com({ Play: { gzipKB: 120, arquivos: 12 } })).toEqual([])
+    expect(com({ Play: { gzipKB: 121, arquivos: 10 } })[0]).toMatch(/Play precisa de 121 KB/)
+    expect(com({ Play: { gzipKB: 100, arquivos: 13 } })[0]).toMatch(/Play abre com 13 arquivos/)
+    expect(com({})[0]).toMatch(/não tem chunk/)
+  })
+
+  it('o que uma tela precisa para abrir: o que ela importa sem condição; o `import()` fica de fora', () => {
+    const chunks: Record<string, string> = {
+      'Play-a.js': 'import{x as y}from"./comum-b.js";import"./efeito-c.js";const z=()=>import("./depois-d.js")',
+      'comum-b.js': 'export{q}from"./efeito-c.js"',
+      'efeito-c.js': '',
+    }
+    expect([...fechoEstatico('Play-a.js', (n: string) => chunks[n])].sort()).toEqual([
+      'Play-a.js',
+      'comum-b.js',
+      'efeito-c.js',
+    ])
   })
 
   it('o plugin do build e o orçamento proíbem os MESMOS arquivos', () => {

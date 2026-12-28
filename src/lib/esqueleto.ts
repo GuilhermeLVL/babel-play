@@ -10,12 +10,17 @@ import { avisarTelaPronta } from './polimento/depoisDoLcp';
 
 type ComQuadro = typeof globalThis & { requestAnimationFrame?: (f: () => void) => number };
 
-/** Tira o esqueleto já. */
-export function tirarEsqueleto(): void {
-  avisarTelaPronta();
+/** Tira o esqueleto já, sem dizer que a tela está pronta: a pessoa abriu outra tela, e o pedaço dela ainda vai descer. */
+export function largarEsqueleto(): void {
   if (typeof document === 'undefined') return;
   document.getElementById('esqueleto')?.remove();
   document.documentElement.removeAttribute('data-esqueleto');
+}
+
+/** Tira o esqueleto e avisa que a tela de verdade está na frente. */
+export function tirarEsqueleto(): void {
+  avisarTelaPronta();
+  largarEsqueleto();
 }
 
 /** Tira o esqueleto depois de o React pintar o que está montando agora (dois quadros). */

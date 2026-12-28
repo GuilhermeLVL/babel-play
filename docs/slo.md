@@ -37,10 +37,13 @@ Medido em 28/11/2026 com as migrações PG reais e o usuário pesado do semeador
 | -------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | JS inicial (entrada + `modulepreload` do `index.html`), gzip 6 | **≤ `frontend.jsInicialGzipMaxKB`** (o medido + 10 %) | `orcamento-bundle.mjs`, job `carga` do CI                                                   |
 | CSS inicial, gzip 6                                            | **≤ `frontend.cssInicialGzipMaxKB`**                  | idem                                                                                        |
+| JS para abrir cada tela principal (KB gzip e nº de arquivos)   | **≤ o anotado em `frontend.telas` + 20 %**            | idem                                                                                        |
 | Arquivos só de desenvolvimento no `dist`                       | **nenhum** (`prototipo-*.html`, `lucide.min.js`)      | idem                                                                                        |
 | LCP (p75 de campo)                                             | < 2,5 s (mobile) — meta "bom" do Core Web Vitals      | `scripts/perf/frontend.mjs` (manual: workflow `lighthouse`)                                 |
 | CLS                                                            | < 0,1                                                 | idem                                                                                        |
 | INP                                                            | < 200 ms                                              | `scripts/perf/telas/medir-telas.mjs` (Event Timing por interação, celular médio, CPU 4×/6×) |
+
+Nota do teto de JS inicial (28/12/2026): subiu de 188 para 245 KB gzip sem código novo. O menu, o Início e os ícones já desciam em toda primeira visita, numa segunda rodada de rede; agora o HTML os pede com `modulepreload` (`scripts/vite/preCarregarCasca.ts`) e por isso entram na conta. A guarda que importa para uma tela ficar pesada passou a ser `frontend.telas`.
 
 Nota do teto de JS inicial (25/11/2026): subiu de 181 para 184 KB gzip porque a onda 3 do backlog deixou o medido em 182,3 KB (flags novas em `planos.ts`, armazém do áudio do cartão e medidor da conversa virtual na captura). Se a próxima mudança passar de 184, antes de subir o teto procure o que pode descer para um chunk sob demanda.
 

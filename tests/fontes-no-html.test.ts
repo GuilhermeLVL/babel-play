@@ -66,18 +66,18 @@ describe('as fontes de base e as de tema existem no próprio site', () => {
 })
 
 describe('preload das fontes críticas', () => {
-  /* Só a Inter (carga-rapida-no-celular): é a fonte do texto do LCP, e a Archivo disputava a banda com ele no 4G lento. */
-  it('acha só a Inter latin no bundle e ignora as demais (a Archivo inclusive)', async () => {
+  /* Só a Geist (28/12/2026): é a letra do visual de fábrica, logo a do texto do LCP; as outras disputavam a banda com ele no 4G lento. */
+  it('acha só a Geist latin no bundle e ignora as demais (a Inter e a Archivo inclusive)', async () => {
     const { fontesCriticas } = await import('../scripts/vite/preCarregarFontes')
     const asset = (fileName: string) => ({ type: 'asset' as const, fileName })
     const achados = fontesCriticas({
       a: asset('assets/archivo-latin-wght-normal-AbC123.woff2'),
-      b: asset('assets/inter-latin-ext-wght-normal-ZZZ.woff2'),
-      c: asset('assets/inter-latin-wght-normal-Dx4kXJAl.woff2'),
-      d: asset('assets/orbitron-latin-wght-normal-Q.woff2'),
-      e: { type: 'chunk' as const, fileName: 'assets/inter-latin-wght-normal-X.woff2' },
+      b: asset('assets/geist-latin-ext-wght-normal-ZZZ.woff2'),
+      c: asset('assets/geist-latin-wght-normal-BgDaEnEv.woff2'),
+      d: asset('assets/inter-latin-wght-normal-Q.woff2'),
+      e: { type: 'chunk' as const, fileName: 'assets/geist-latin-wght-normal-X.woff2' },
     })
-    expect(achados).toEqual(['assets/inter-latin-wght-normal-Dx4kXJAl.woff2'])
+    expect(achados).toEqual(['assets/geist-latin-wght-normal-BgDaEnEv.woff2'])
   })
 })
 

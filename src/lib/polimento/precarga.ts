@@ -15,6 +15,8 @@
  * Quem decide QUAIS telas pedir é o menu (`TrilhoDoQuest`): ele sabe o que o toque vai abrir de verdade
  * (sem conta, a Biblioteca abre um convite, e o pedaço dela não desce).
  */
+import { quandoPassarOLcp } from './depoisDoLcp';
+
 
 type Carregador = () => Promise<unknown>;
 
@@ -108,6 +110,22 @@ export function precarregarNoOcioso(rotas: readonly string[]): () => void {
     window.removeEventListener('load', comecar);
     if (ocioso) g.cancelIdleCallback?.(ocioso);
     if (relogio) window.clearTimeout(relogio);
+  };
+}
+
+/**
+ * O mesmo, só depois que a tela aberta apareceu (`depoisDoLcp`). No celular simples, o código do Ao vivo e do Jogar (180 KB)
+ * descia junto com o da tela pedida e a atrasava segundos (medido em 28/12/2026 em `/livros`).
+ */
+export function precarregarDepoisDaTela(rotas: readonly string[]): () => void {
+  let vivo = true;
+  let parar: () => void = () => undefined;
+  quandoPassarOLcp(() => {
+    if (vivo) parar = precarregarNoOcioso(rotas);
+  });
+  return () => {
+    vivo = false;
+    parar();
   };
 }
 

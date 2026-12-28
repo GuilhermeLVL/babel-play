@@ -68,7 +68,7 @@ import { instalarDialogos } from '../../lib/polimento/dialogos';
 import { instalarFolhas } from '../../lib/polimento/folha';
 import { instalarMinis } from '../../lib/polimento/minis';
 import { instalarPonteiro } from '../../lib/polimento/ponteiro';
-import { pedirTela, precarregarNoOcioso } from '../../lib/polimento/precarga';
+import { pedirTela, precarregarDepoisDaTela } from '../../lib/polimento/precarga';
 import { medirOPulso } from '../../lib/polimento/pulso';
 import { instalarSentidos } from '../../lib/polimento/sentidos';
 import { instalarTelas } from '../../lib/polimento/telas';
@@ -403,7 +403,7 @@ export default function TrilhoDoQuest({
   /* E do trilho, só Capturar e Jogar (os dois mais pesados e mais visitados): com o trilho inteiro a
      carga baixava 916 kB em vez de 484 em segundo plano; os outros descem no toque. */
   const destinosDoMenu = NO_TRILHO.filter((id) => (id === 'capture' || id === 'play') && baixa(id)).join(' ');
-  useEffect(() => precarregarNoOcioso(destinosDoMenu.split(' ').filter(Boolean)), [destinosDoMenu]);
+  useEffect(() => precarregarDepoisDaTela(destinosDoMenu.split(' ').filter(Boolean)), [destinosDoMenu]);
   /* R42: item do trilho não leva o marcador "Pede conta" (como a Biblioteca); o cadeado fica na própria tela
      e no ladrilho do "Mais" no celular. */
   const noTrilho = cinco ? NO_TRILHO_NO_CELULAR : NO_TRILHO;

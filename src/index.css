@@ -154,6 +154,15 @@
        --ease: desacelera no fim (entradas, deslizes). --ease-mola: passa do ponto e volta ("pop"). */
     --ease: cubic-bezier(.16, 1, .3, 1);
     --ease-mola: cubic-bezier(.34, 1.56, .64, 1);
+    /* O MOVIMENTO DO APP (docs/movimento.md): quatro tempos e quatro curvas. Peça nova usa estes; número solto na regra, só com motivo. */
+    --mv-toque: 120ms;
+    --mv-curto: 180ms;
+    --mv-medio: 260ms;
+    --mv-longo: 360ms;
+    --mv-entra: cubic-bezier(.22, 1, .36, 1);
+    --mv-move: cubic-bezier(.25, 1, .5, 1);
+    --mv-gaveta: cubic-bezier(.32, .72, 0, 1);
+    --mv-sai: cubic-bezier(.4, 0, 1, 1);
 
     /* ─────────── Presets de aparência da TRANSCRIÇÃO (src/lib/transcriptUtils.ts) ───────────
        `getTranscriptStyleClasses` deixa o usuário escolher um estilo de leitura para a transcrição

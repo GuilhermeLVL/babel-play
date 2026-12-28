@@ -21,9 +21,9 @@ export interface SettingsPayload {
   ui?: unknown
 }
 
-async function lerSettings(): Promise<AppSettings | null> {
+async function lerSettings(cache?: RequestCache): Promise<AppSettings | null> {
   try {
-    const res = await apiFetch('/api/settings')
+    const res = await apiFetch('/api/settings', cache ? { cache } : undefined)
     if (!res.ok) return null
     return (await res.json()) as AppSettings
   } catch {
@@ -33,7 +33,9 @@ async function lerSettings(): Promise<AppSettings | null> {
 
 /* Onze módulos leem as configurações ao montar; quem pede junto recebe a mesma leitura
    (fix/rotas-caras). Uma leitura que começou antes de um `saveSettings` não é reaproveitada. */
-const lerSettingsCompartilhado = compartilharEmVoo(lerSettings)
+const lerSettingsCompartilhado = compartilharEmVoo(() => lerSettings())
+/** Direto do servidor, sem a memória de leituras: para quem lê e grava por cima. */
+const lerSettingsDeAgora = compartilharEmVoo(() => lerSettings('no-cache'))
 
 /**
  * A LEITURA DA ABERTURA, ENTREGUE A QUEM PEDE LOGO DEPOIS (auditoria do servidor de 10/10/2026, achado A2).
@@ -94,7 +96,7 @@ export async function patchUiSettings(patch: Record<string, unknown>): Promise<A
   /* Ler-para-gravar nunca usa a leitura guardada da abertura: mesclar sobre um retrato de segundos atrás
      apagaria o que outra aba gravou nesse meio-tempo. */
   fecharAbertura()
-  const s = await lerSettingsCompartilhado()
+  const s = await lerSettingsDeAgora()
   let ui: Record<string, unknown>
   try { ui = s?.ui ? (JSON.parse(s.ui) as Record<string, unknown>) : {} } catch { ui = {} }
   return saveSettings({ ui: { ...ui, ...patch } })

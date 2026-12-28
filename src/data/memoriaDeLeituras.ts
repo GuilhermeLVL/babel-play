@@ -11,7 +11,7 @@
  *  - voltar à aba também: a pessoa pode ter estudado em outro aparelho;
  *  - trocar de conta apaga até os corpos guardados.
  *
- * Vencida, a leitura vai ao servidor com o ETag da última resposta; o 304 volta com o corpo que já está aqui.
+ * Vencida, a leitura vai ao servidor; a conferência por ETag é do próprio navegador (as rotas não mandam `no-store`).
  * Só em memória, e só com conta (ou no self-host). Desligada até `ligarMemoriaDeLeituras()`, que o `main.tsx` chama: os testes que
  * importam a camada de dados direto continuam vendo cada chamada sair.
  */
@@ -45,14 +45,11 @@ interface Corpo {
   texto: string;
   status: number;
   cabecalhos: [string, string][];
-  etag: string | null;
 }
 interface Leitura {
   em: number;
   geracao: number;
   resposta: Promise<Corpo>;
-  /** O último corpo inteiro, para o 304. */
-  corpo: Corpo | null;
 }
 
 let ligada = false;
@@ -97,13 +94,11 @@ const podeLembrar = (url: string) =>
   (estadoDeIdentidade() === 'conta' || estadoDeIdentidade() === 'selfhost') &&
   !estadoDaProtecao()?.restrita;
 
-async function guardar(res: Response, anterior: Corpo | null): Promise<Corpo> {
-  if (res.status === 304 && anterior) return anterior;
+async function guardar(res: Response): Promise<Corpo> {
   return {
     texto: await res.text(),
     status: res.status,
     cabecalhos: [...res.headers.entries()].filter(([k]) => k !== 'content-encoding' && k !== 'content-length'),
-    etag: res.headers.get('etag'),
   };
 }
 
@@ -121,23 +116,21 @@ function cancelavel<T>(promessa: Promise<T>, sinal?: AbortSignal | null): Promis
 }
 
 /**
- * A leitura lembrada, ou `null` quando este pedido não é daqui (quem chama segue para a rede). `buscar` faz o pedido de verdade,
- * com os cabeçalhos dados.
+ * A leitura lembrada, ou `null` quando este pedido não é daqui (quem chama segue para a rede). `buscar` faz o pedido de verdade.
  */
 export function lerLembrando(
   url: string,
   init: RequestInit,
-  buscar: (cabecalhos: Record<string, string>) => Promise<Response>,
+  buscar: () => Promise<Response>,
 ): Promise<Response> | null {
-  if ((init.method ?? 'GET').toUpperCase() !== 'GET' || !podeLembrar(url)) return null;
+  /* `no-cache` é de quem lê para gravar por cima: precisa do que está no servidor agora. */
+  if ((init.method ?? 'GET').toUpperCase() !== 'GET' || init.cache === 'no-cache' || !podeLembrar(url)) return null;
   const antes = leituras.get(url);
   if (!antes || antes.geracao !== geracao || Date.now() - antes.em > VALE_MS) {
-    const corpo = antes?.corpo ?? null;
     const nova: Leitura = {
       em: Date.now(),
       geracao,
-      corpo,
-      resposta: buscar(corpo?.etag ? { 'If-None-Match': corpo.etag } : {}).then((r) => guardar(r, corpo)),
+      resposta: buscar().then(guardar),
     };
     leituras.delete(url);
     leituras.set(url, nova);
@@ -151,7 +144,7 @@ export function lerLembrando(
     const esquecer = () => {
       if (leituras.get(url) === nova) leituras.delete(url);
     };
-    nova.resposta.then((c) => (c.status === 200 ? void (nova.corpo = c) : esquecer()), esquecer);
+    nova.resposta.then((c) => (c.status === 200 ? undefined : esquecer()), esquecer);
   }
   return cancelavel(leituras.get(url)!.resposta.then(devolver), init.signal);
 }

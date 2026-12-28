@@ -3,17 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { apiFetch } from '../src/data/funil'
 import { leiturasDaTela, ligarMemoriaDeLeituras, VALE_MS } from '../src/data/memoriaDeLeituras'
+import { patchUiSettings } from '../src/data/rotas/settings'
 
 /* Nos testes o build é o self-host: identidade `selfhost`, sem token. */
 let desligar: () => void
 let corpo = '["a"]'
-const rede = vi.fn((_url: string, init?: RequestInit) => {
-  const inm = (init?.headers as Record<string, string> | undefined)?.['If-None-Match']
-  const etag = `"${corpo}"`
-  return Promise.resolve(
-    inm === etag ? new Response(null, { status: 304 }) : new Response(corpo, { status: 200, headers: { etag } }),
-  )
-})
+const rede = vi.fn((_url: string, _init?: RequestInit) => Promise.resolve(new Response(corpo, { status: 200 })))
 const ler = async (url: string, init?: RequestInit) => (await apiFetch(url, init)).json()
 
 beforeEach(() => {
@@ -65,13 +60,20 @@ describe('a memória curta das leituras', () => {
     expect(rede).toHaveBeenCalledTimes(2)
   })
 
-  it('vencida, revalida com o ETag, e o 304 devolve o corpo inteiro', async () => {
+  it('vencida, vai ao servidor de novo', async () => {
     await ler('/api/vocab')
+    corpo = '["b"]'
     vi.setSystemTime(Date.now() + VALE_MS + 1)
-    const r = await apiFetch('/api/vocab')
-    expect(r.status).toBe(200)
-    expect(await r.json()).toEqual(['a'])
-    expect((rede.mock.calls[1][1]!.headers as Record<string, string>)['If-None-Match']).toBe('"["a"]"')
+    expect(await ler('/api/vocab')).toEqual(['b'])
+  })
+
+  it('salvar uma preferência mescla sobre o que está no servidor agora, e não sobre a leitura lembrada', async () => {
+    corpo = JSON.stringify({ ui: '{"tema":"claro"}' })
+    await ler('/api/settings')
+    corpo = JSON.stringify({ ui: '{"tema":"escuro"}' }) // outro aparelho gravou
+    await patchUiSettings({ letra: 'grande' })
+    const gravado = rede.mock.calls.find(([, init]) => init?.method === 'PUT')![1]!
+    expect(JSON.parse(gravado.body as string)).toEqual({ ui: { tema: 'escuro', letra: 'grande' } })
   })
 
   it('voltar à aba revalida; a falha não é lembrada; o que não está na lista sempre sai', async () => {

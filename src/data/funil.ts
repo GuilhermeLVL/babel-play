@@ -180,7 +180,7 @@ export async function apiFetch(input: string, init?: ApiInit): Promise<Response>
     /* A mesma leitura de há pouco, sem escrita no meio, responde na hora (`memoriaDeLeituras.ts`). O pedido compartilhado não
        leva o sinal de quem chamou: a tela que sai não derruba a leitura de quem pegou carona. */
     const { signal: _sinal, headers: _cabecalhos, ...resto } = init ?? {}
-    return lerLembrando(input, init ?? {}, (headers) => irAoServidor(input, { ...resto, headers })) ?? irAoServidor(input, init)
+    return lerLembrando(input, init ?? {}, () => irAoServidor(input, resto)) ?? irAoServidor(input, init)
   }
   if (metodo === 'HEAD') return irAoServidor(input, init)
   avisarEscrita(input)

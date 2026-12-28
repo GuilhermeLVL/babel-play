@@ -14,7 +14,7 @@ conta dele:
 ## What Changes
 
 - Armar a proteção de novo antes da resposta mantém a mesma espera.
-- `src/data/memoriaDeLeituras.ts`: a mesma leitura em até 90 s, sem escrita no meio, responde da memória; vencida, revalida com ETag.
+- `src/data/memoriaDeLeituras.ts`: a mesma leitura em até 90 s, sem escrita no meio, responde da memória; vencida, vai ao servidor.
 - O ponteiro sobre um nome do menu adianta o código e os dados da tela; no computador, o código das telas do menu desce no ocioso.
 - No Sinal a tela entra inteira em cerca de 0,2 s, sem cascata.
 - "Entrar" no cabeçalho do app para quem está sem conta; "Abrir o Frasy" no site para quem já está conectado, e um aviso no app.

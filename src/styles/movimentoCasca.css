@@ -23,9 +23,13 @@ html[data-visual='sinal'] .px-tela :is(.carregando-da-tela, .q-palco[aria-busy='
   animation: mv-esmaece var(--mv-curto) 180ms ease-out backwards;
 }
 html[data-visual='sinal'] .px-tela .q-esqueleto {
-  animation:
-    q-espera 1.2s ease-in-out infinite,
-    mv-esmaece var(--mv-curto) 180ms ease-out backwards;
+  /* transição, e não animação: o brilho do esqueleto (`q-espera`) já é a animação dele */
+  transition: opacity var(--mv-curto) 180ms ease-out;
+}
+@starting-style {
+  html[data-visual='sinal'] .px-tela .q-esqueleto {
+    opacity: 0;
+  }
 }
 
 /* ── O QUE ABRE POR CIMA ────────────────────────────────────────────────────── */

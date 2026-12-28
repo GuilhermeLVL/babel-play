@@ -106,15 +106,15 @@ describe('a página de uma grade', () => {
     const { rerender } = render(<Grade lista="a" pagina={0} />)
     expect(chamadas).toEqual([])
     rerender(<Grade lista="a" pagina={1} />)
-    expect(chamadas[0].quadros[0]).toEqual({ opacity: 0, transform: 'translateX(18px)' })
+    expect(chamadas[0].quadros[0]).toEqual({ opacity: 0.3, transform: 'translateX(18px)' })
     expect(chamadas.map((c) => c.o.delay)).toEqual([0, 20, 40, 0])
     chamadas = []
     rerender(<Grade lista="a" pagina={0} />)
-    expect(chamadas[0].quadros[0]).toEqual({ opacity: 0, transform: 'translateX(-18px)' })
+    expect(chamadas[0].quadros[0]).toEqual({ opacity: 0.3, transform: 'translateX(-18px)' })
     expect(chamadas.map((c) => c.o.delay)).toEqual([40, 20, 0, 40])
     chamadas = []
     rerender(<Grade lista="b" pagina={0} />)
-    expect(chamadas[0].quadros[0]).toEqual({ opacity: 0, transform: 'translateY(8px)' })
+    expect(chamadas[0].quadros[0]).toEqual({ opacity: 0.3, transform: 'translateY(8px)' })
   })
 })
 

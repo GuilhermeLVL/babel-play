@@ -851,7 +851,7 @@
 
 @layer components {
   .btn-solid {
-    @apply inline-flex items-center justify-center gap-2 bg-accent font-bold rounded-xl px-4 py-2.5 transition-all duration-200 active:scale-95 shadow-btn hover:shadow-btn-hover hover:brightness-105 text-[13.5px] cursor-pointer;
+    @apply inline-flex items-center justify-center gap-2 bg-accent font-bold rounded-xl px-4 py-2.5 transition-[scale,color,background-color,border-color,box-shadow,filter] duration-200 active:scale-95 shadow-btn hover:shadow-btn-hover hover:brightness-105 text-[13.5px] cursor-pointer;
     /* Texto seguro sobre o preenchimento accent: `white` some no accent branco do
        vercel-dark e lava no accent verde-claro do mochi. */
     color: var(--accent-contrast);
@@ -860,11 +860,11 @@
      `btn-solid bg-ink text-white`: no modo escuro o --ink é CLARO, então
      `text-white` era branco sobre branco. --ink-contrast é sempre o --canvas. */
   .btn-ink {
-    @apply inline-flex items-center justify-center gap-2 bg-ink font-bold rounded-xl px-4 py-2.5 transition-all duration-200 active:scale-95 shadow-btn hover:shadow-btn-hover hover:brightness-110 text-[13.5px] cursor-pointer;
+    @apply inline-flex items-center justify-center gap-2 bg-ink font-bold rounded-xl px-4 py-2.5 transition-[scale,color,background-color,border-color,box-shadow,filter] duration-200 active:scale-95 shadow-btn hover:shadow-btn-hover hover:brightness-110 text-[13.5px] cursor-pointer;
     color: var(--ink-contrast);
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 bg-surface text-ink-muted border border-border-subtle font-semibold rounded-xl px-4 py-2.5 transition-all duration-200 active:scale-95 shadow-card hover:border-accent hover:text-ink text-[13px] cursor-pointer;
+    @apply inline-flex items-center justify-center gap-2 bg-surface text-ink-muted border border-border-subtle font-semibold rounded-xl px-4 py-2.5 transition-[scale,color,background-color,border-color,box-shadow,filter] duration-200 active:scale-95 shadow-card hover:border-accent hover:text-ink text-[13px] cursor-pointer;
   }
   .card-panel {
     background-color: var(--color-surface);
@@ -874,7 +874,7 @@
     border-radius: var(--radius-2xl);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), var(--shadow-card);
     overflow: hidden;
-    transition: all 0.3s var(--ease);
+    transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease), box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
   }
   .card-panel:hover {
     box-shadow: var(--shadow-card);
@@ -921,7 +921,7 @@
     @apply font-mono text-accent bg-accent-soft px-3 py-1 mx-1 rounded-md border-b-2 border-dashed border-accent font-extrabold animate-pulse;
   }
   .ap-input {
-    @apply w-full p-4 border-2 border-border-subtle rounded-xl text-center text-lg font-semibold bg-canvas outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft/20 transition-all shadow-sm;
+    @apply w-full p-4 border-2 border-border-subtle rounded-xl text-center text-lg font-semibold bg-canvas outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft/20 transition-[border-color,box-shadow] shadow-sm;
   }
 
   .ap-result-correct {

@@ -14,8 +14,10 @@ Movimento explica uma mudança: o que abriu, de onde veio, o que deu certo. O qu
 | Realce ao passar o ponteiro, troca de cor | `--mv-toque` a `--mv-curto`                      | `ease`        |
 | Menu, balão, dica                         | `--mv-curto` a `--mv-medio`                      | `--mv-entra`  |
 | Folha, gaveta, diálogo                    | `--mv-longo`                                     | `--mv-gaveta` |
-| Troca de tela                             | `--mv-medio`                                     | `--mv-move`   |
+| Troca de tela                             | sai em 90 a 170 ms, entra em 200 ms              | `--mv-entra`  |
+| Marca que desliza (menu, seletor)         | `--mv-medio`                                     | `--mv-move`   |
 | Sair                                      | dois terços do tempo de entrar                   | `--mv-sai`    |
+| Sair, de folha e gaveta                   | dois terços do tempo de entrar                   | `--mv-gaveta` |
 
 Uma interação nunca passa de 500 ms. A saída existe sempre que a entrada existe.
 
@@ -29,6 +31,14 @@ Uma interação nunca passa de 500 ms. A saída existe sempre que a entrada exis
 - Passar do ponto: até 5 % em interface, 3 % em folha, nada em texto. Jogo e partícula podem mais.
 - Realce de ponteiro só em `@media (hover: hover) and (pointer: fine)`.
 - Laço que não para (onda, palco) dorme fora da vista e com a aba escondida.
+
+## As peças prontas
+
+- Abre por cima da tela (menu, painel, gaveta, folha): `abrirPeca`, em `src/lib/movimento/superficie.ts`. Dá a entrada a partir do botão, a saída depois que o React já tirou a peça, e abrir e fechar depressa sem pulo.
+- Seletor (`Seg`, `.q-abas`): a tinta desliza sozinha, por `porPilula` em `src/lib/polimento/telas.ts`.
+- Página de uma grade e texto do que está em vista: `useEntradaDaPagina` e `useTextoEmVista`. Frase que troca no lugar: `TextoQueTroca`.
+- Tempo e curva em código: `src/lib/movimento/tempos.ts`, os mesmos do CSS (um teste compara).
+- Numa troca de tela só a tela anda; as partes dela esmaecem, também as que chegam depois com os dados. Espera só aparece depois de 180 ms.
 
 ## Partículas e personagens
 

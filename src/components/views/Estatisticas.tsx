@@ -705,6 +705,14 @@ export default function Estatisticas({ metrics, onChangeView }: EstatisticasProp
         aoExportarCsv={exportarCsv}
         aoImprimir={imprimir}
         anuncio={anuncio}
+        /* Nenhuma resposta em 90 dias: em vez de um gráfico vazio, os três primeiros passos, com o que já foi feito. */
+        comecando={
+          dias.every((d) => d.respostas === 0) && !(metrics?.reviews || metrics?.drillItems)
+            ? { sessoes: metrics?.sessions ?? 0, palavras: metrics?.deckSize ?? 0 }
+            : null
+        }
+        aoLer={() => onChangeView('livros')}
+        aoJogar={() => onChangeView('play')}
       />
     );
   return (

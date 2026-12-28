@@ -98,6 +98,7 @@ export function sessionToRecording(s: SessionRow): Recording {
     id: s.id,
     title: s.title ?? 'Sessão sem título',
     date: fmtDate(s.createdAt),
+    criadaEm: s.createdAt,
     durationStr: fmtDuration(s.durationMs),
     wordCount: s.wordCount ?? 0,
     type: toRecordingType(s.kind),

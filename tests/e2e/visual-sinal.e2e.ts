@@ -42,7 +42,7 @@ for (const tamanho of [
     await page.getByTestId('avatar-da-conta').click()
     await expect(page.getByTestId('cabecalho-do-sinal').getByTestId('estilo')).toBeVisible()
     const conta = page.getByTestId('painel-da-conta')
-    const daConta = ['settings', 'profile', 'planos', 'ajuda', 'sobre']
+    const daConta = ['settings', 'planos', 'ajuda', 'sobre']
     for (const id of tamanho.width < 760 ? [...daConta, 'estatisticas'] : daConta)
       await expect(conta.locator(`[data-destino=${id}]`)).toHaveCount(1)
     await expect(conta.getByRole('button', { name: 'Perguntar ao assistente' })).toHaveCount(1)

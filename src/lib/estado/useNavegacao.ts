@@ -1,11 +1,14 @@
 import { type Dispatch, type SetStateAction, useEffect, useRef, useState } from 'react';
 
+import { FLAG_AVATAR_3D, FLAG_VISUAL_SINAL } from '../../core/planos';
 import type { Recording, ViewType } from '../../types';
 import { clearAuthCallbackUrl, isOnAuthCallback } from '../authCallback';
 import { caminhoInternoAtual } from '../baseDoApp';
 import { type Conteudo, lerConteudo } from '../conteudo/estado';
 import { edicaoEstatica } from '../edicaoEstatica';
-import { aoMudarIdentidade } from '../identidade';
+import { useFlag } from '../flags';
+import { flagLigada } from '../flagsCache';
+import { aoMudarIdentidade, estaAnonimo } from '../identidade';
 import { consumirIntencao } from '../intencaoDeLogin';
 import { askNavGuard } from '../navGuard';
 import { lembrarPlanoDoCheckout } from '../planoDoCheckout';
@@ -154,10 +157,22 @@ export function useNavegacao(deps: DependenciasDaNavegacao): EstadoDaNavegacao {
 
   /* A troca passa pela camada de polimento: a tela de antes sai antes de a nova entrar. Fora do
      desenho novo (ou com as animações desligadas) ela chama `aplicar` na hora. */
-  const doNavigate = (view: string, data?: any) => {
+  /* A tela de AGORA, para quem navega pela URL: o ouvinte de `popstate` nasce uma vez e guardava a tela do primeiro render. Abrir a
+     ficha de um livro parecia "do Início para Livros", a estante saía de cena e só voltava 4 s depois. Ler é outra tela; a ficha não. */
+  const telaDeAgora = useRef('');
+  useEffect(() => {
+    telaDeAgora.current = activeView === 'livros' && livroAberto?.lendo ? 'livros:lendo' : activeView;
+  });
+  const doNavigate = (pedida: string, dados?: any) => {
+    /* No desenho do Sinal o Perfil é a aba "Você" dos Ajustes (com o avatar 3D ligado, ele ainda tem tela própria). */
+    const perfilNosAjustes =
+      pedida === 'profile' && flagLigada(FLAG_VISUAL_SINAL) && !flagLigada(FLAG_AVATAR_3D) && !estaAnonimo();
+    const view = perfilNosAjustes ? 'settings' : pedida;
+    const data = perfilNosAjustes ? { aba: 'voce' } : dados;
     /* A revisão e o Vocabulário moram em Cartões: é o item do menu que acende no toque. */
     const destino = view === 'study' || view === 'metrics' ? 'cartoes' : view;
-    trocarDeTela(destino, activeView, () => aplicarNavegacao(view, data));
+    const tela = destino === 'livros' && data?.livro && data?.lendo === true ? 'livros:lendo' : destino;
+    trocarDeTela(tela, telaDeAgora.current, () => aplicarNavegacao(view, data));
   };
 
   const aplicarNavegacao = (view: string, data?: any) => {
@@ -315,6 +330,16 @@ export function useNavegacao(deps: DependenciasDaNavegacao): EstadoDaNavegacao {
       lendo: activeView === 'livros' ? livroAberto?.lendo : undefined,
     });
   }, [activeView, selectedRecordingId, recordings, analysisSubTab, ajustesAba, cartoesAba, estudo, livroAberto]);
+
+  /* Na primeira visita a flag chega depois de a rota ser lida: quem abriu `/perfil` direto vai para "Você" quando ela chega. */
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  const comAvatar = useFlag(FLAG_AVATAR_3D);
+  useEffect(() => {
+    if (activeView === 'profile' && sinal && !comAvatar && !estaAnonimo())
+      aplicarNavegacao('settings', { aba: 'voce' });
+    /* `aplicarNavegacao` é recriada a cada render e só escreve estado: não é ela que decide quando isto roda. */
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeView, sinal, comAvatar]);
 
   /* 3) BOTÃO VOLTAR. Sem isto, "voltar" saía do app — era o beco relatado na auditoria.
         Passa pelo `navGuard`: uma captura em andamento ainda pode pedir confirmação. */

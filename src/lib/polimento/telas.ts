@@ -335,7 +335,8 @@ export function trocarDeTela(proxima: string, atual: string, trocar: () => void)
   chegando = { dir, tipo, solta };
   const sair = !semMovimentoDeTela() && tipo === 'clique' && !!tela.firstElementChild;
   if (!sair) return trocar();
-  marcarTrilho(proxima);
+  /* `livros:lendo`: a leitura é outra tela, com o mesmo item do menu. */
+  marcarTrilho(proxima.split(':')[0]);
   limpar(tela);
   let feito = false;
   const fim = () => {

@@ -6,7 +6,6 @@ import '../../styles/sinalDialogos.css';
 
 import {
   Activity,
-  AudioLines,
   Bell,
   BellOff,
   ChevronLeft,
@@ -27,14 +26,15 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
-import { FLAG_DIARIO, FLAG_LEITURA_ATIVA } from '../../core/planos';
+import { FLAG_AVATAR_3D, FLAG_DIARIO, FLAG_LEITURA_ATIVA } from '../../core/planos';
 import { tetoAnonimoDa } from '../../core/tetoAnonimo';
 import { adiantarDados } from '../../data/api';
 import { ehAdmin } from '../../lib/admin';
 import * as auth from '../../lib/auth';
+import { quantasHoje, useRevisaoDeHoje } from '../../lib/cartoes/revisaoDeHoje';
 import { perfilDoDispositivo } from '../../lib/dispositivo/perfil';
 import { recursosDoAparelho } from '../../lib/dispositivo/recursos';
 import { noHeadset } from '../../lib/dispositivo/telaNovaDoQuest';
@@ -44,6 +44,7 @@ import { t, tp } from '../../lib/i18n';
 import { aoMudarIdentidade, estaAnonimo } from '../../lib/identidade';
 import { limparNotificacoes, marcarLida, marcarTodasLidas, naoLidas, quando } from '../../lib/notificacoes';
 import { useJanelaEstreita } from '../../lib/polimento/celular';
+import { useDepoisDoLcp } from '../../lib/polimento/depoisDoLcp';
 import { pedirTela, precarregarDepoisDaTela } from '../../lib/polimento/precarga';
 import { assinarGuia, guia, guiaLigado, ligarGuia } from '../../lib/sinal/guia';
 import { authRequired } from '../../lib/supabase';
@@ -100,7 +101,6 @@ const NOMES: { id: ViewType; dentro: ViewType[]; soLargo?: boolean }[] = [
   { id: 'library', dentro: ['library', 'analysis'] },
   { id: 'estatisticas', dentro: ['estatisticas'], soLargo: true },
 ];
-const DialogoDaVoz = lazy(() => import('../voz/DialogoDaVoz'));
 
 const item = (id: ViewType): NavItemDef | undefined => NAV_ITEMS.find((i) => i.id === id);
 
@@ -137,7 +137,7 @@ interface Props {
   comNomes?: boolean;
   /** Abre o assistente (no Sinal ele mora no alto, com nome, e não num botão flutuante). */
   aoPerguntar?: () => void;
-  /** Quantos cartões vencem agora: o número ao lado de Cartões. */
+  /** Quantos cartões vencem na conta; `null` sem conta. O número mostrado é o de Cartões (`useRevisaoDeHoje`). */
   cartoesHoje?: number | null;
 }
 
@@ -286,7 +286,6 @@ export default function CabecalhoSimples({
   cartoesHoje = null,
 }: Props) {
   const [aberto, setAberto] = useState<Aberto>(null);
-  const [vozAberta, setVozAberta] = useState(false);
   const botaoAvisos = useRef<HTMLButtonElement>(null);
   const botaoConta = useRef<HTMLButtonElement>(null);
   const estreita = useJanelaEstreita();
@@ -296,9 +295,14 @@ export default function CabecalhoSimples({
   const dicas = useSyncExternalStore(assinarGuia, guiaLigado);
   const novos = naoLidas(avisos);
   const { perfil } = usePerfil();
+  /* Depois da primeira tela: o número é um enfeite do menu, e as leituras dele não disputam a rede com ela. */
+  const passouLcp = useDepoisDoLcp();
+  const dia = useRevisaoDeHoje(comNomes && cartoesHoje !== null && cartoesHoje > 0 && passouLcp, cartoesHoje);
   const [anonimo, setAnonimo] = useState(estaAnonimo);
   useEffect(() => aoMudarIdentidade(() => setAnonimo(estaAnonimo())), []);
   const convidado = useFlag('modo_convidado') && anonimo;
+  const comAvatar = useFlag(FLAG_AVATAR_3D);
+  const perfilNosAjustes = comNomes && !comAvatar && !anonimo;
   const leituraAtiva = useFlag(FLAG_LEITURA_ATIVA);
   const diario = useFlag(FLAG_DIARIO);
   const semServidor = edicaoEstatica();
@@ -609,7 +613,8 @@ export default function CabecalhoSimples({
           </kbd>
         ) : undefined,
       )}
-      {linhaDeDestino('profile', UserRound, t('Seu perfil'))}
+      {/* No Sinal, com conta, o perfil e a voz de leitura moram em Ajustes, que tem busca. */}
+      {!perfilNosAjustes && linhaDeDestino('profile', UserRound, t('Seu perfil'))}
       {comNomes && estreita && doMenu('estatisticas')}
       {comNomes && (
         <button type="button" className="q-vivo-opcao" onClick={() => setAberto('avisos')} data-testid="abrir-avisos">
@@ -624,23 +629,6 @@ export default function CabecalhoSimples({
       )}
       {comNomes && !semServidor && doMenu('planos')}
       {comNomes && diario && linhaDeDestino('diario', PenLine, t('Diário'))}
-      {comNomes && (
-        <button
-          type="button"
-          className="q-vivo-opcao"
-          onClick={() => {
-            fechar();
-            setVozAberta(true);
-          }}
-        >
-          <span className="q-ic">
-            <AudioLines aria-hidden />
-          </span>
-          <span className="q-vivo-texto">
-            <b>{t('Voz de leitura')}</b>
-          </span>
-        </button>
-      )}
       {comNomes && aoPerguntar && (
         <button
           type="button"
@@ -736,7 +724,7 @@ export default function CabecalhoSimples({
             {NOMES.map(({ id, dentro, soLargo }) => {
               const i = id === 'capture' ? ITEM_AO_VIVO : item(id)!;
               const destino = id === 'capture' ? lerUltimaAoVivo() : id;
-              const n = id === 'cartoes' && cartoesHoje ? cartoesHoje : 0;
+              const n = id === 'cartoes' && dia ? quantasHoje(dia) : 0;
               const nomeDoItem = id === 'library' ? t('Gravações') : navLabel(i, ageProfile, true);
               return (
                 <button
@@ -802,11 +790,6 @@ export default function CabecalhoSimples({
         </header>
         {painelDeAvisos}
         {painelDaConta}
-        {vozAberta && (
-          <Suspense fallback={null}>
-            <DialogoDaVoz aoFechar={() => setVozAberta(false)} />
-          </Suspense>
-        )}
       </>
     );
   }

@@ -2,6 +2,8 @@ export interface Recording {
   id: string;
   title: string;
   date: string;
+  /** Quando foi criada (ms): decide se ela é a coisa mais recente do Início. */
+  criadaEm?: number;
   durationStr: string;
   wordCount: number;
   type: 'audio' | 'video' | 'document';

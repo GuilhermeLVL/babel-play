@@ -82,3 +82,5 @@ Origem, commit e lista de arquivos: `ORIGEM.txt`. Toda mudança está marcada co
   nem essa marca. Os livros de texto (`livroDeTexto.ts`) também a trazem.
 - Teto de zip (entradas, tamanho por entrada e total, razão 200:1, caminhos `..`/absolutos, páginas de CBZ) em
   `src/core/livros/zipSeguro.ts`, aplicado em `lerArquivoTrazido` antes de descompactar.
+- `paginator.js`: `columnize` não faz nada quando o documento do capítulo já saiu (fechar o leitor durante a medida lançava
+  "Cannot read properties of null (reading 'documentElement')").

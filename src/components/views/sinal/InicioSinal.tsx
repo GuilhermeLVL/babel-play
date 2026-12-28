@@ -7,10 +7,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { tetoAnonimoDa } from '../../../core/tetoAnonimo';
 import { type AppMetrics, fetchExerciseResults } from '../../../data/api';
 import { useVoltouAoInicio } from '../../../lib/anuncios/pausas';
+import { quantasHoje, useRevisaoDeHoje } from '../../../lib/cartoes/revisaoDeHoje';
 import { edicaoEstatica } from '../../../lib/edicaoEstatica';
 import { tirarEsqueletoQuandoOInicioEstiverPronto } from '../../../lib/esqueleto';
 import { numero, t, tp } from '../../../lib/i18n';
+import { abrirLivroNoLeitor } from '../../../lib/livros/abrir';
 import { recentes, useMeusLivros } from '../../../lib/livros/meusLivros';
+import { leitorMenor, tetoDoLeitor } from '../../../lib/livros/quemLe';
 import { movimentoReduzido } from '../../../lib/movimento/reduzido';
 import { pedirTela } from '../../../lib/polimento/precarga';
 import { usePreferencias } from '../../../lib/preferencias';
@@ -89,7 +92,10 @@ export default function InicioSinal({
   useEffect(() => tirarEsqueletoQuandoOInicioEstiverPronto(), []);
   const prefs = usePreferencias();
   const minutos = useMinutosDeHoje(!semConta);
-  const hoje = semConta ? 0 : (metrics?.dueToday ?? 0);
+  /* O mesmo número de Cartões; enquanto ele não chega, o convite existe sem número. */
+  const dia = useRevisaoDeHoje(!semConta, metrics);
+  const hoje = dia ? quantasHoje(dia) : 0;
+  const esperando = !dia && !semConta && (metrics?.dueToday ?? 0) > 0;
   const temCartoes = !semConta && (metrics?.deckSize ?? 0) > 0;
   const livros = useMeusLivros();
   const livro = useMemo(
@@ -105,6 +111,21 @@ export default function InicioSinal({
     ? recordings.slice(0, tetoAnonimoDa({ edicaoEstatica: edicaoEstatica() }).sessoes)
     : recordings;
   const ultima = sessoes[0];
+  /* DE ONDE PAROU: uma coisa só, a mais recente, e um toque abre direto nela. O título de um livro do catálogo passa pelo filtro
+     do perfil em Livros; para quem é menor, aqui ele não aparece. */
+  const continuar = useMemo(() => {
+    const l = livro && {
+      quando: livro.abertoEm ?? 0,
+      titulo: livro.origem !== 'catalogo' || !leitorMenor(tetoDoLeitor(ageProfile)) ? livro.titulo : t('o seu livro'),
+      ir: () => void abrirLivroNoLeitor({ id: livro.id }),
+    };
+    const g = ultima && {
+      quando: ultima.criadaEm ?? 0,
+      titulo: ultima.title,
+      ir: () => onChangeView(semConta ? 'play' : 'analysis', { id: ultima.id }),
+    };
+    return l && g ? (l.quando >= g.quando ? l : g) : (l ?? g);
+  }, [livro, ultima, ageProfile, semConta, onChangeView]);
 
   const convites = useMemo<Convite[]>(() => {
     const l: Convite[] = [
@@ -124,7 +145,7 @@ export default function InicioSinal({
         cena: { tipo: 'texto', texto: hoje > 999 ? '999+' : String(hoje) },
         ir: () => onChangeView('cartoes'),
       });
-    else if (temCartoes)
+    else if (temCartoes && !esperando)
       l.push({
         id: 'rev',
         frase: t('Revisão em dia'),
@@ -148,7 +169,7 @@ export default function InicioSinal({
               ? t('Continue o seu livro')
               : t('Um livro no seu nível'),
         cena: { tipo: 'objeto', nome: 'livro' },
-        ir: () => onChangeView('livros'),
+        ir: () => (livro ? void abrirLivroNoLeitor({ id: livro.id }) : onChangeView('livros')),
       },
       {
         id: 'duo',
@@ -158,7 +179,7 @@ export default function InicioSinal({
       },
     );
     return l;
-  }, [minutos, prefs.metaMin, hoje, temCartoes, livro, onChangeView]);
+  }, [minutos, prefs.metaMin, hoje, esperando, temCartoes, livro, onChangeView]);
 
   const [qual, setQual] = useState<QualCena>('som');
   const segura = useRef(false);
@@ -236,7 +257,7 @@ export default function InicioSinal({
             data-testid="livros-no-inicio"
             {...apontar('livro', 'livros')}
           >
-            <b>{livro ? t('Continuar o livro') : t('Ler um livro')}</b>
+            <b>{t('Ler um livro')}</b>
             <small>{t('leia, ouça ou veja a história')}</small>
           </button>
           <button
@@ -258,16 +279,20 @@ export default function InicioSinal({
             <b>
               {hoje > 0
                 ? tp(hoje, 'Revisar {n} palavra', 'Revisar {n} palavras', { n: numero(hoje) })
-                : temCartoes
-                  ? t('Revisão em dia')
-                  : t('Cartões')}
+                : esperando
+                  ? t('Revisar')
+                  : temCartoes
+                    ? t('Revisão em dia')
+                    : t('Cartões')}
             </b>
             <small>
               {hoje > 0
                 ? t('uns {n} min', { n: numero(minutosDeRevisao) })
-                : temCartoes
-                  ? t('nada vence agora')
-                  : t('suas palavras, de volta na hora certa')}
+                : dia?.tetoDeHoje
+                  ? t('você já fez o limite de hoje')
+                  : temCartoes && !esperando
+                    ? t('nada vence agora')
+                    : t('suas palavras, de volta na hora certa')}
             </small>
           </button>
           <button type="button" className="s-bloco" onClick={() => onChangeView('play')} {...apontar('jogo', 'play')}>
@@ -275,13 +300,9 @@ export default function InicioSinal({
             <small>{t('com o que você ouviu')}</small>
           </button>
         </div>
-        {ultima ? (
-          <button
-            type="button"
-            className="s-continuar"
-            onClick={() => onChangeView(semConta ? 'play' : 'analysis', { id: ultima.id })}
-          >
-            <span>{t('Continuar')}</span> {ultima.title}
+        {continuar ? (
+          <button type="button" className="s-continuar" onClick={continuar.ir} data-testid="continuar-de-onde-parou">
+            <span>{t('Continuar')}</span> {continuar.titulo}
           </button>
         ) : (
           !carregandoSessoes && (

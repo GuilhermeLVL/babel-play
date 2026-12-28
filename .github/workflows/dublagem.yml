@@ -2,29 +2,16 @@
 name: dublagem
 on:
   push:
-    branches: ['temp/dublagem-alice']
+    branches: ['temp/dublagem-idiomas']
 permissions:
   contents: write
 jobs:
-  capitulo:
+  idiomas:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        n: [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          sparse-checkout: |
-            scripts/historia
-            public/historias/alice-${{ matrix.n }}
-      - run: pip install supertonic==1.3.1 faster-whisper==1.2.1 soundfile && sudo apt-get install -y -q ffmpeg
-      - run: python scripts/historia/dublar.py --capitulos ${{ matrix.n }} --idioma pt --voz F1
-      - name: Guardar num ramo temporário
-        run: |
-          git config user.name github-actions && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git checkout -b temp/dub-alice-${{ matrix.n }}
-          git add --sparse public/historias/alice-${{ matrix.n }}
-          git commit -qm "dublagem temporária do capítulo ${{ matrix.n }}"
-          git push -f origin temp/dub-alice-${{ matrix.n }}
+          sparse-checkout: scripts/historia
+      - run: pip install supertonic==1.3.1 faster-whisper==1.2.1
+      - run: python scripts/historia/idiomas.py

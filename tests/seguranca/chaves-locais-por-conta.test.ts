@@ -69,6 +69,8 @@ const EXCECOES: Array<{ motivo: string; chaves: string[] }> = [
       'frasy.avatar.interprete.*',
       'frasy.avatar.modo.*',
       'frasy.avatar.protegido',
+      'frasy.guia',
+      'frasy.guia.vistas',
       'frasy.historias.jeito',
       'frasy.leituraAtiva.avisoDoMicrofone',
       'frasy.leituraAtiva.modo',
@@ -83,6 +85,7 @@ const EXCECOES: Array<{ motivo: string; chaves: string[] }> = [
       'leitor:destaque-vocab',
       'leitor:dica-elenco',
       'leitor:glosa',
+      'leitor:modo-limpo',
       'leitor:modo-traducao',
       'leitor:narracao:modo',
       'leitor:narracao:opcoes',
@@ -210,6 +213,7 @@ const BANCOS_EXCECAO: Record<string, string> = {
 
 /** Arquivos em que a chave chega por parâmetro de helper (sem literal na chamada). */
 const DINAMICOS = [
+  'src/lib/sinal/guia.ts',
   'src/lib/avatar/avatarDoModo.ts',
   'src/components/CardDePlanos.tsx',
   'src/components/IChat.tsx',

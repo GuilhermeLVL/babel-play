@@ -16,8 +16,8 @@ export function guia(id: string, frase: string, o: { passo?: number; espera?: nu
   };
 }
 
-const LIGADO = 'frasy.guia';
-const VISTAS = 'frasy.guia.vistas';
+const LS_GUIA = 'frasy.guia';
+const LS_VISTAS = 'frasy.guia.vistas';
 const ouvintes = new Set<() => void>();
 
 const ler = (chave: string): string | null => {
@@ -35,13 +35,13 @@ const gravar = (chave: string, valor: string) => {
   }
 };
 
-export const guiaLigado = (): boolean => ler(LIGADO) !== '0';
+export const guiaLigado = (): boolean => ler(LS_GUIA) !== '0';
 /** Religar traz de volta também as dicas que já tinham aparecido. */
 export function ligarGuia(v: boolean): void {
-  gravar(LIGADO, v ? '1' : '0');
+  gravar(LS_GUIA, v ? '1' : '0');
   if (v) {
     vistas = new Set();
-    gravar(VISTAS, '');
+    gravar(LS_VISTAS, '');
   }
   for (const f of ouvintes) f();
 }
@@ -51,12 +51,12 @@ export function assinarGuia(f: () => void): () => void {
 }
 
 let vistas: Set<string> | null = null;
-const lerVistas = () => (vistas ??= new Set((ler(VISTAS) ?? '').split(' ').filter(Boolean)));
+const lerVistas = () => (vistas ??= new Set((ler(LS_VISTAS) ?? '').split(' ').filter(Boolean)));
 export const jaViu = (id: string): boolean => lerVistas().has(id);
 export function marcarVista(id: string): void {
   if (jaViu(id)) return;
   lerVistas().add(id);
-  gravar(VISTAS, [...lerVistas()].join(' '));
+  gravar(LS_VISTAS, [...lerVistas()].join(' '));
 }
 
 /** O ponto `u` (0 a 1) do contorno de um retângulo, com folga: o trilho por onde as partículas andam. */

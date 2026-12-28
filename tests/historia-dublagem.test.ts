@@ -29,7 +29,7 @@ async function contar(lingua: LinguaDaVoz, e = episodio) {
     palco: {
       mostrar: async () => undefined,
       preparar: () => undefined,
-      palavra: (n) => void noPalco.push(n),
+      palavra: (n: number) => void noPalco.push(n),
       ritmo: () => undefined,
     } as never,
     narrador: { falar, calar: () => undefined, adiantar: () => undefined } as never,

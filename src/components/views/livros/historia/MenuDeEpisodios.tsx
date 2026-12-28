@@ -70,16 +70,6 @@ export default function MenuDeEpisodios({
       <h2>
         {tudoVisto ? t('Você terminou o capítulo.') : noMeio ? t('Continue de onde parou.') : t('Escolha um episódio.')}
       </h2>
-      {temDublagem && (
-        <div className="hq-lingua" role="group" aria-label={t('Ouvir em')} data-testid="historia-lingua">
-          <span aria-hidden>{t('Ouvir em')}</span>
-          {(['original', 'dublada'] as const).map((l) => (
-            <button key={l} type="button" aria-pressed={lingua === l} onClick={() => aoTrocarDeLingua(l)}>
-              {langLabel(l === 'original' ? pacote.idioma : pacote.traducao)}
-            </button>
-          ))}
-        </div>
-      )}
       <ol className="hq-episodios">
         {pacote.episodios.map((e, i) => {
           const visto = vistos[i] != null;
@@ -109,9 +99,22 @@ export default function MenuDeEpisodios({
           );
         })}
       </ol>
-      <button type="button" className="hq-link" onClick={aoVerResumo}>
-        {t('Ver só o resumo animado, {n} min', { n: minutos(pacote.resumo) })}
-      </button>
+      {/* Na mesma linha: uma a mais tirava espaço do desenho em cima da folha. */}
+      <div className="hq-pe-do-menu">
+        {temDublagem && (
+          <div className="hq-lingua" role="group" aria-label={t('Ouvir em')} data-testid="historia-lingua">
+            <span aria-hidden>{t('Ouvir em')}</span>
+            {(['original', 'dublada'] as const).map((l) => (
+              <button key={l} type="button" aria-pressed={lingua === l} onClick={() => aoTrocarDeLingua(l)}>
+                {langLabel(l === 'original' ? pacote.idioma : pacote.traducao)}
+              </button>
+            ))}
+          </div>
+        )}
+        <button type="button" className="hq-link" onClick={aoVerResumo}>
+          {t('Ver só o resumo animado, {n} min', { n: minutos(pacote.resumo) })}
+        </button>
+      </div>
     </div>
   );
 }

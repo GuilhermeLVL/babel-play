@@ -368,9 +368,15 @@
 .hq-lingua {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 6px;
-  margin: 0 0 16px;
+}
+.hq-pe-do-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 28px;
+  margin-top: 10px;
 }
 .hq-lingua span {
   margin-right: 8px;
@@ -752,8 +758,9 @@
     min-width: 44px !important;
     padding: 0;
   }
+  /* Com o botão da dublagem a fileira passava da tela: a barra em cima dela já diz em que ponto a história está. */
   .hq-conta {
-    min-width: 64px;
+    display: none;
   }
   .hq-folha h2 {
     margin-bottom: 12px;

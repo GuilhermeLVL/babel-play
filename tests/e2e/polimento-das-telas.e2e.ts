@@ -3,6 +3,7 @@ import { join } from 'node:path'
 
 import { type APIRequestContext, expect, type Frame, type Locator, type Page, test } from '@playwright/test'
 
+import { esperarParar } from './_helpers'
 import { FRASES as FRASES_DO_LIVRO, preparar } from './_livro'
 
 /**
@@ -24,6 +25,7 @@ const cruza = (a: { x: number; y: number; width: number; height: number }, b: ty
   a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1
 
 const caixa = async (l: Locator) => {
+  await esperarParar(l)
   const b = await l.boundingBox()
   expect(b, 'o elemento precisa estar na tela').not.toBeNull()
   return b!

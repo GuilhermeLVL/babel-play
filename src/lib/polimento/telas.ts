@@ -61,6 +61,59 @@ function medir(g: HTMLElement): Caixa | null {
 export const recorte = (r: Caixa, w: number, h: number): string =>
   `inset(${r.y}px ${Math.max(0, w - r.x - r.w)}px ${Math.max(0, h - r.y - r.h)}px ${r.x}px round var(--s-r, 6px))`;
 
+/** Onde cada marca do Sinal está PARADA. Enquanto anda, ela não está aqui. */
+const parada = new WeakMap<HTMLElement, Caixa>();
+const mesmaCaixa = (a: Caixa, b: Caixa) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+
+/**
+ * EM MOVIMENTO, a marca cobre a barra inteira e o que anda é o RECORTE: a largura muda de um item para o outro sem layout por
+ * quadro e sem esticar os cantos.
+ */
+function vestirDeRecorte(p: HTMLElement, g: HTMLElement, r: Caixa): void {
+  const fim = g.lastElementChild instanceof HTMLElement ? g.lastElementChild : p;
+  /* Fileira que rola: a marca vai de ponta a ponta dela (da direita para a esquerda, a ponta é negativa). */
+  const x0 = Math.min(0, r.x);
+  const w = Math.max(g.clientWidth, fim.offsetLeft + fim.offsetWidth, r.x + r.w) - x0;
+  const h = Math.max(g.clientHeight, r.y + r.h);
+  Object.assign(p.style, { left: x0 + 'px', top: '0px', width: w + 'px', height: h + 'px', transform: '' });
+  p.style.borderRadius = '';
+  p.style.clipPath = recorte({ ...r, x: r.x - x0 }, w, h);
+}
+
+/**
+ * PARADA, ela é uma caixa do tamanho do item. Com o recorte, quem lê a página pelas caixas (o verificador de contraste, por
+ * exemplo) via a tinta debaixo de TODAS as opções, e não só da escolhida.
+ */
+function assentarMarca(p: HTMLElement, r: Caixa): void {
+  parada.set(p, r);
+  const antes = p.style.transition;
+  p.style.transition = 'none';
+  Object.assign(p.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', transform: '' });
+  p.style.borderRadius = 'var(--s-r, 6px)';
+  p.style.clipPath = 'none';
+  void p.offsetWidth;
+  p.style.transition = antes;
+}
+
+function levarMarcaDoSeletor(p: HTMLElement, g: HTMLElement, r: Caixa): void {
+  const de = parada.get(p);
+  if (p.style.transition === 'none' || reduz()) return assentarMarca(p, r);
+  if (de && mesmaCaixa(de, r)) return;
+  if (de) {
+    p.style.transition = 'none';
+    vestirDeRecorte(p, g, de);
+    void p.offsetWidth;
+    p.style.transition = '';
+    parada.delete(p);
+  }
+  vestirDeRecorte(p, g, r);
+  const vez = (p.dataset.vez = String(Number(p.dataset.vez ?? 0) + 1));
+  /* Pelo relógio e não por `transitionend`: a transição que não chega a rodar (aba escondida, peça fora da tela) não avisa. */
+  setTimeout(() => {
+    if (p.dataset.vez === vez && p.isConnected && !parada.has(p)) assentarMarca(p, medir(g) ?? r);
+  }, TEMPO.medio + 40);
+}
+
 function aplicar(p: HTMLElement, r: Caixa | null): void {
   if (!r) {
     p.style.opacity = '0';
@@ -68,22 +121,9 @@ function aplicar(p: HTMLElement, r: Caixa | null): void {
   }
   p.style.opacity = '1';
   const g = p.parentElement;
-  if (noSinal() && g) {
-    /* No Sinal a marca é tinta cheia. Ela cobre a barra inteira e o que anda é o RECORTE: a largura muda de um item para o
-       outro sem layout por quadro e sem esticar os cantos. */
-    const fim = g.lastElementChild instanceof HTMLElement ? g.lastElementChild : p;
-    /* Fileira que rola: a marca vai de ponta a ponta dela (da direita para a esquerda, a ponta é negativa). */
-    const x0 = Math.min(0, r.x);
-    const w = Math.max(g.clientWidth, fim.offsetLeft + fim.offsetWidth, r.x + r.w) - x0;
-    const h = Math.max(g.clientHeight, r.y + r.h);
-    p.style.left = x0 + 'px';
-    p.style.width = w + 'px';
-    p.style.height = h + 'px';
-    p.style.transform = '';
-    p.style.clipPath = recorte({ ...r, x: r.x - x0 }, w, h);
-    return;
-  }
-  p.style.clipPath = p.style.left = '';
+  if (noSinal() && g) return levarMarcaDoSeletor(p, g, r);
+  parada.delete(p);
+  p.style.clipPath = p.style.left = p.style.top = p.style.borderRadius = '';
   p.style.width = r.w + 'px';
   p.style.height = r.h + 'px';
   p.style.transform = `translate(${r.x}px, ${r.y}px)`;

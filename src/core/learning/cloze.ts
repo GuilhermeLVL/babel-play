@@ -27,7 +27,7 @@ const DE_PALAVRA = '[\\p{L}\\p{N}\\p{M}]';
  * Só letras latinas (até o Latim estendido B) e pontuação comum. Aí minúscula e maiúscula se resolvem com
  * `toLowerCase`, letra a letra, igual ao `iu` da expressão. Ficam de fora İ, ı e ſ, que o `iu` trata de outro jeito.
  */
-const SO_LATINO = /^[\u0000-\u012f\u0132-\u017e\u0180-\u024f\u2000-\u206f]*$/;
+const SO_LATINO = /^[\s\u0020-\u012f\u0132-\u017e\u0180-\u024f\u2000-\u206f]*$/;
 const E_DE_PALAVRA = new RegExp(`^${DE_PALAVRA}$`, 'u');
 /** As flexões, na ordem em que a expressão as tenta; a vazia por último. */
 const FLEXOES = ['s', 'es', 'ed', 'ing', 'd', 'r', 'ly', ''];
@@ -36,7 +36,11 @@ const FLEXOES = ['s', 'es', 'ed', 'ing', 'd', 'r', 'ly', ''];
  * O mesmo casamento da expressão com bordas, sem compilar uma por palavra: montar 2.700 delas (uma por cartão, na
  * entrada do Jogar) custava de 0,5 s a 2 s. Só para `SO_LATINO`; o resto segue pela expressão.
  */
-function acharLatino(frase: string, palavra: string, flexoes: readonly string[]): { inicio: number; fim: number } | null {
+function acharLatino(
+  frase: string,
+  palavra: string,
+  flexoes: readonly string[],
+): { inicio: number; fim: number } | null {
   const f = frase.toLowerCase();
   const p = palavra.toLowerCase();
   const letraEm = (i: number) => i >= 0 && i < f.length && E_DE_PALAVRA.test(f[i]);

@@ -118,6 +118,23 @@ export async function assentar(page: Page) {
   await fecharSobreposicoes(page)
 }
 
+/**
+ * Espera a entrada de `alvo` (e de quem o contém) acabar. As folhas e os cartões chegam deslizando: medir ou forçar um clique no
+ * meio do caminho pega o lugar errado.
+ */
+export async function esperarParar(alvo: Locator) {
+  await alvo.evaluate(async (el) => {
+    const finitas = () => {
+      const donos: Element[] = []
+      for (let n: Element | null = el; n; n = n.parentElement) donos.push(n)
+      return [...el.getAnimations({ subtree: true }), ...donos.flatMap((n) => n.getAnimations())].filter(
+        (a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime as number),
+      )
+    }
+    for (let a = finitas(); a.length; a = finitas()) await Promise.allSettled(a.map((x) => x.finished))
+  })
+}
+
 /** Abre uma rota, espera o `<main>` e fecha o que abrir na chegada. */
 export async function abrirTela(page: Page, caminho: string) {
   await page.goto(caminho)

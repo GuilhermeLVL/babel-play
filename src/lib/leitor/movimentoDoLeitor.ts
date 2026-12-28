@@ -90,6 +90,7 @@ export function andarDestaque(g: SVGElement, grupos: SVGElement[], antes: Linha[
 export function apagarDestaque(camada: SVGElement, g: SVGElement) {
   if (movimentoReduzido()) return;
   const resto = g.cloneNode(true) as SVGElement;
+  resto.removeAttribute('data-narracao'); /* quem procura a frase lida acha só a de agora */
   camada.prepend(resto);
   sumirCom(
     resto,

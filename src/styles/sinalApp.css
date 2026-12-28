@@ -234,12 +234,18 @@ html[data-visual='sinal'] .q-casca > main::before {
   font: 500 15px/1.35 var(--font-body, inherit);
   pointer-events: none;
 }
+/* `translate` à parte: o `transform` é do lugar dela, que acompanha o botão a cada quadro */
 .s-guia:not([hidden]) {
-  animation: s-guia-entra 0.35s 0.5s backwards;
+  animation: s-guia-entra var(--mv-longo, 280ms) 0.35s var(--mv-entra, ease-out) backwards;
+  transition: opacity 150ms var(--mv-sai, ease-in);
+}
+.s-guia[data-sai] {
+  opacity: 0;
 }
 @keyframes s-guia-entra {
   from {
     opacity: 0;
+    translate: var(--de-x, 0) var(--de-y, 8px);
   }
 }
 

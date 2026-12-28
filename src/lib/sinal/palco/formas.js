@@ -1,8 +1,10 @@
 /**
  * AS FORMAS DO SINAL (openspec `visual-sinal`): a onda, a palavra, o anel que mede, os objetos e a curva da memória, feitos
- * com as partículas do motor (`src/lib/historia/motor/motor.js`). Veio do protótipo "Frasy Sinal", já validado; quem chama é
- * o `palcoDoApp.ts`, nenhuma tela fala com este arquivo.
+ * com os pontos do motor ao lado (`motor.js`). Veio do protótipo "Frasy Sinal", já validado; quem chama é o `palcoDoApp.ts`,
+ * nenhuma tela fala com este arquivo. A ordem em que os pontos saem daqui não importa: é o motor que casa uma forma com a outra.
  */
+import { naOrdem, ordemDosPontos } from './contas';
+
 export function acrescentarFormas(S, THREE, Tema) {
   const N = S.N,
     phone = S.phone,
@@ -10,6 +12,11 @@ export function acrescentarFormas(S, THREE, Tema) {
     mk = S.mk,
     set = S.set,
     G = () => (R0() + R0() + R0() - 1.5) * 0.67;
+  /* O ACASO QUE NÃO MUDA: o ponto `i` sorteia sempre o mesmo número. Numa FAMÍLIA (o anel que mede, a conversa a dois, a curva
+     da memória) a forma nova é quase a de antes, e com isto cada ponto fica no papel dele: só anda quem tem para onde ir. */
+  const Q3 = new Float32Array(N * 3).map(() => R0()),
+    fixo = (i, k) => Q3[(i * 3 + k * 4001) % (N * 3)],
+    fixoG = (i, k) => (fixo(i, k) + fixo(i, k + 1) + fixo(i, k + 2) - 1.5) * 0.67;
   S.wave = ({
     y = -1.6,
     z0 = 1,
@@ -144,13 +151,14 @@ export function acrescentarFormas(S, THREE, Tema) {
     const s = mk(),
       cx = w / 4,
       W = w * 0.2;
+    s.familia = 'duo';
     s.sd = new Int8Array(N);
     s.cx = cx;
     for (let i = 0; i < N; i++) {
       const base = i / N < 0.5 ? -1 : 1,
         side = quem && (i * 7919) % 100 < 34 ? quem : base,
-        u = R0() * 2 - 1,
-        q = G(),
+        u = fixo(i, 0) * 2 - 1,
+        q = fixoG(i, 1),
         on = !quem || side == quem,
         e = Math.exp(-u * u * 3),
         f = quem ? 1 : 0.6;
@@ -161,13 +169,12 @@ export function acrescentarFormas(S, THREE, Tema) {
         side * cx + u * W,
         y + q * (on ? (0.1 + 0.45 * e) * f : 0.05),
         q,
-        (on ? 0.95 * amp * f : 0.14) * e * (0.4 + R0()),
+        (on ? 0.95 * amp * f : 0.14) * e * (0.4 + fixo(i, 4)),
         side == meu ? 1 : 0,
       );
     }
     return s;
   };
-  const Q3 = new Float32Array(N * 3).map(() => R0());
   /* a curva da memória: a linha com as revisões, o que elas seguram (preenchido) e a queda de quem não revisa.
      As contas chegam prontas (`core/learning/curvaDaMemoria.ts`); aqui só se espalham as partículas. */
   S.memoria = ({ linha, com, sem, salto }, { x0 = -4, x1 = 4, y = -0.3, h = 2 } = {}) => {
@@ -178,6 +185,7 @@ export function acrescentarFormas(S, THREE, Tema) {
     for (let i = 1; i < linha.length; i++)
       L.push(L[i - 1] + Math.hypot((linha[i][0] - linha[i - 1][0]) * Wd, (linha[i][1] - linha[i - 1][1]) * h));
     const T = L[L.length - 1];
+    s.familia = 'memoria';
     let j = 1;
     for (let i = 0; i < N; i++) {
       const u = i / N,
@@ -311,16 +319,24 @@ export function acrescentarFormas(S, THREE, Tema) {
     const d = S.duo(lado, { y, w, meu }),
       cx = lado * d.cx;
     d.n = new Float32Array(N * 3);
-    for (let i = 0; i < N; i++) {
-      if (d.sd[i] != lado) continue;
-      const j = (R0() * N) | 0;
+    /* os pontos deste lado, na mesma ordem dos do desenho: a onda dele se fecha no objeto em vez de se embaralhar */
+    const meus = [];
+    for (let i = 0; i < N; i++) if (d.sd[i] == lado) meus.push(i);
+    const xy = new Float32Array(meus.length * 2);
+    meus.forEach((i, q) => {
+      xy[q * 2] = d.p[i * 4];
+      xy[q * 2 + 1] = d.p[i * 4 + 1];
+    });
+    ordemDosPontos(xy, 2).forEach((q, vez) => {
+      const i = meus[q],
+        j = (((vez + R0()) * N) / meus.length) | 0;
       d.p[i * 4] = v.p[j * 4] + cx;
       d.p[i * 4 + 1] = v.p[j * 4 + 1] + y;
       d.p[i * 4 + 2] = v.p[j * 4 + 2];
       d.p[i * 4 + 3] = 0;
       d.c[i] = v.c[j];
       if (v.n) for (let q = 0; q < 3; q++) d.n[i * 3 + q] = v.n[j * 3 + q];
-    }
+    });
     return d;
   };
   S.volume = (src, { y = S.VH * (phone ? 0.16 : 0.17), s: esc = 1, id } = {}) => {
@@ -345,6 +361,7 @@ export function acrescentarFormas(S, THREE, Tema) {
     }
     s.c = G.c;
     s.n = G.n;
+    s.casada = true;
     s.obj = id || 'img';
     s.py = y;
     s.lim = 0.62;
@@ -355,6 +372,11 @@ export function acrescentarFormas(S, THREE, Tema) {
     return gk ? (ic[key] = s) : s;
   };
   const geo = new Map();
+  /* a ordem do casamento não muda com o tamanho nem com o lugar: a gravura é ordenada uma vez, e não a cada tela */
+  const casada = (g, n, c, t) => {
+    const o = ordemDosPontos(g, 3);
+    return { g: naOrdem(g, o, 3), n: naOrdem(n, o, 3), c: naOrdem(c, o, 1), t };
+  };
   /* a gravura grande (`public/sinal/objetos`): os traços finos ficam na tinta, e a silhueta cheia dá o volume em que eles se
      deitam. Uma face só: de costas ela não se vê, e toda partícula vai para o desenho */
   const gravura = (src) => {
@@ -431,8 +453,6 @@ export function acrescentarFormas(S, THREE, Tema) {
       while (W[j] < v) j++;
       ordem[i] = L[j];
     }
-    /* o motor leva cada partícula à do mesmo número: por coluna, a vizinha continua vizinha */
-    ordem.sort((p, q) => (p % Z) - (q % Z));
     const H = (i) => {
       const q = Math.min(1, D[i] / R);
       return Math.sqrt(1 - (1 - q) * (1 - q)) * alto;
@@ -453,7 +473,7 @@ export function acrescentarFormas(S, THREE, Tema) {
       n[q + 2] = 1 / l;
       c1[i] = d[j * 4] > 140 ? 1 : 0;
     }
-    return { g, n, c: c1, t: Math.max(by - ay, (bx - ax) * 0.8) };
+    return casada(g, n, c1, Math.max(by - ay, (bx - ax) * 0.8));
   };
   const forma3 = (src) => {
     const Z = 200,
@@ -568,28 +588,43 @@ export function acrescentarFormas(S, THREE, Tema) {
       n[q + 2] = bd ? 0.35 * f : f / l;
       c1[i] = f < 0 && !bd ? 0 : H[j];
     }
-    return { g, n, c: c1, t: Math.max(by - ay, (bx - ax) * 0.8) };
+    return casada(g, n, c1, Math.max(by - ay, (bx - ax) * 0.8));
   };
   S.medida = (fr, txt, { y = S.VH * 0.17, r = S.VH * 0.15 } = {}) => {
     const s = mk(),
       q = S.sample([[[txt, 1]]], 1200, 600, Tema.fonte),
       k = Math.min((r * 1.15) / (q.W - 60), (r * 0.72) / (q.z * 1.1));
+    s.familia = 'medida';
+    const doNumero = [];
     for (let i = 0; i < N; i++) {
-      if (i % 100 < 72) {
-        const a = R0() * 6.2832,
-          w = G() * 0.085 + (R0() < 0.2 ? 0.13 * (R0() < 0.5 ? -1 : 1) : 0),
-          m = a / 6.2832;
-        set(s, i, Math.sin(a) * r * (1 + w), Math.cos(a) * r * (1 + w) + y, G() * 0.12, 0, m < fr ? 1 : 0);
-        if (m >= fr && R0() < 0.62) {
-          s.p[i * 4] = Math.sin(a * fr) * r * (1 + w);
-          s.p[i * 4 + 1] = Math.cos(a * fr) * r * (1 + w) + y;
-          s.c[i] = 1;
-        }
-      } else {
-        const j = Math.min(q.n - 1, (R0() * q.n) | 0) * 3;
-        set(s, i, (q.o[j] + R0() * 2) * k, (q.o[j + 1] + R0() * 2) * k + y, 0, 0, 0);
+      if (i % 100 >= 72) {
+        doNumero.push(i);
+        continue;
       }
+      const a = fixo(i, 0) * 6.2832,
+        w = fixoG(i, 1) * 0.085 + (fixo(i, 4) < 0.2 ? 0.13 * (fixo(i, 5) < 0.5 ? -1 : 1) : 0),
+        m = a / 6.2832,
+        /* parte do que sobra do anel engrossa o que já foi feito */
+        corre = m >= fr && fixo(i, 6) < 0.62,
+        b = corre ? a * fr : a;
+      set(
+        s,
+        i,
+        Math.sin(b) * r * (1 + w),
+        Math.cos(b) * r * (1 + w) + y,
+        fixoG(i, 7) * 0.12,
+        0,
+        corre || m < fr ? 1 : 0,
+      );
     }
+    /* o número: os pontos dele também saem em ordem, e um algarismo vira o outro sem sair do meio do anel */
+    const xy = new Float32Array(doNumero.length * 2);
+    for (let i = 0; i < doNumero.length; i++) {
+      const j = Math.min(q.n - 1, (R0() * q.n) | 0) * 3;
+      xy[i * 2] = (q.o[j] + R0() * 2) * k;
+      xy[i * 2 + 1] = (q.o[j + 1] + R0() * 2) * k + y;
+    }
+    ordemDosPontos(xy, 2).forEach((q, vez) => set(s, doNumero[vez], xy[q * 2], xy[q * 2 + 1], 0, 0, 0));
     return s;
   };
   S.borra = (st, q) => {
@@ -607,7 +642,6 @@ export function acrescentarFormas(S, THREE, Tema) {
   };
   S.forma = (f, { y = S.VH * (phone ? 0.16 : 0.17), r = S.VH * 0.2 } = {}) => {
     const s = mk();
-    const L = [];
     for (let i = 0; i < N; i++) {
       const a = R0(),
         b = R0(),
@@ -643,10 +677,8 @@ export function acrescentarFormas(S, THREE, Tema) {
           c = Math.sqrt(1 - z * z);
         q = [c * Math.cos(t) * r, z * r, c * Math.sin(t) * r, 0];
       } else q = [(a * 2 - 1) * S.VW * 0.6, (b - 0.5) * S.VH, G() * 2, R0() < 0.05 ? 1 : 0];
-      L.push(q);
+      set(s, i, q[0], q[1] + y, q[2], 0, q[3]);
     }
-    L.sort((a, b) => a[0] - b[0]);
-    L.forEach((q, i) => set(s, i, q[0], q[1] + y, q[2], 0, q[3]));
     s.py = y;
     if (['helice', 'galaxia', 'cristal', 'esfera'].includes(f)) {
       s.gira = true;

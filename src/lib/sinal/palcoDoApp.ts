@@ -1,10 +1,18 @@
-import { criarMotor, type TemaDoMotor } from '../historia/motor/motor';
+import type { TemaDoMotor } from '../historia/motor/motor';
 import { assinarCenas, assinarReacoes, type CenaDoSinal, cenaPedida, type ObjetoDoSinal, type Pedido } from './cenas';
 import type { CoresDoSinal } from './coresDoTema';
 import { desenho } from './desenhos';
 import { assinarGosto, gosto, materiaPara } from './gosto';
 import { acrescentarFormas, type Estado } from './palco/formas';
+import { criarMotorDoSinal } from './palco/motor';
 
+/** O centro e o tamanho de um lugar, em fração da janela. */
+interface Lugar {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
 const luminancia = (c: string) => {
   const [r, g, b] = hex(c).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -14,6 +22,8 @@ const luminancia = (c: string) => {
 const ADORMECE_MS = 1600;
 /** Quanto tempo sem ninguém mexer até o palco desenhar a metade dos quadros. */
 const ACALMA_MS = 20_000;
+/** Quanto tempo sem ninguém mexer (e sem som) até a cena ir parando e o palco dormir com ela na tela. */
+const REPOUSA_MS = 90_000;
 
 /**
  * O PALCO DO APP: um canvas só, do tamanho da janela, atrás de todas as telas. Lê a cena pedida (`cenas.ts`), monta o estado
@@ -45,12 +55,9 @@ export async function criarPalcoDoApp(
     document.fonts?.load('600 80px Geist').catch(() => undefined),
     new Promise((r) => setTimeout(r, 1500)),
   ]);
-  const base = criarMotor(THREE, canvas, tema, { parado: o.parado, leve: o.leve });
+  const base = criarMotorDoSinal(THREE, canvas, tema, { parado: o.parado, leve: o.leve });
   if (!base) return null;
   const S = acrescentarFormas(base, THREE, tema);
-  S.forca = 0.2;
-  S.par = 1;
-  S.solta1 = false;
   /* O toque que gira um objeto só vale no lugar da cena: no resto da tela a pessoa está lendo e tocando em botões. */
   const aoTocar = (e: PointerEvent) => {
     S.fundo = (e.target as Element | null)?.closest?.('[data-cena-sinal]') ? '[data-nunca]' : '*';
@@ -58,28 +65,36 @@ export async function criarPalcoDoApp(
   window.addEventListener('pointerdown', aoTocar, true);
   /* Sem ninguém mexendo, o palco desenha a metade dos quadros. Voltou a mexer (ou a cena trocou), volta ao ritmo cheio. */
   let mexeuEm = performance.now();
-  const aoMexer = () => void (mexeuEm = performance.now());
+  const aoMexer = () => {
+    mexeuEm = performance.now();
+    if (S.repousa) {
+      S.repousa = false;
+      acordar();
+    }
+  };
   const SINAIS_DE_GENTE = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchmove'] as const;
   for (const s of SINAIS_DE_GENTE) window.addEventListener(s, aoMexer, { capture: true, passive: true });
 
   let pedido: Pedido | null = null;
   /** O lugar com que a cena atual foi montada; `null` = ainda sem tamanho (a tela está chegando). */
-  let lugar: { x: number; y: number; w: number; h: number } | null = null;
+  let lugar: Lugar | null = null;
+  /** A forma deste pedido já está a caminho. Antes disso (a gravura ainda abrindo) a anterior fica onde estava. */
+  let montada = false;
   let semCenaDesde = 0;
   let medida = '';
   let quadrosParado = 0;
   let quadrosFora = 0;
-  const faixas = new Float32Array(24);
+  /** A medida de agora, reusada a cada quadro. */
+  const agora: Lugar = { x: 0, y: 0, w: 0, h: 0 };
 
   /** O centro e o tamanho do lugar, em fração da janela (vale com qualquer zoom do texto). */
-  const medir = (el: HTMLElement) => {
+  const medir = (el: HTMLElement, m: Lugar): Lugar => {
     const r = el.getBoundingClientRect();
-    return {
-      x: (r.left + r.width / 2) / innerWidth,
-      y: (r.top + r.height / 2) / innerHeight,
-      w: r.width / innerWidth,
-      h: r.height / innerHeight,
-    };
+    m.x = (r.left + r.width / 2) / innerWidth;
+    m.y = (r.top + r.height / 2) / innerHeight;
+    m.w = r.width / innerWidth;
+    m.h = r.height / innerHeight;
+    return m;
   };
 
   /** Um objeto do app: a gravura grande dele, deitada no volume. */
@@ -182,31 +197,35 @@ export async function criarPalcoDoApp(
     }
     semCenaDesde = 0;
     S.dorme = false;
-    const m = medir(pedido.lugar);
+    const m = medir(pedido.lugar, { x: 0, y: 0, w: 0, h: 0 });
     lugar = null;
+    montada = false;
     if (!m.w || !m.h) return void S.dim(0); /* o lugar está escondido (a tela de baixo): nada a desenhar */
     lugar = m;
-    const comSom = pedido.cena.tipo === 'som' || (pedido.cena.tipo === 'duo' && !pedido.cena.objeto);
-    const viva = pedido.cena.tipo === 'onda' || comSom;
-    S.firme = !viva;
-    S.viva = comSom;
-    S.level = 0.35;
+    const { cena } = pedido;
+    const comSom = cena.tipo === 'som' || (cena.tipo === 'duo' && !cena.objeto);
     /* Gráfico fica parado e de frente: as marcas e os números em volta dele são da página. */
-    const grafico = pedido.cena.tipo === 'colunas' || pedido.cena.tipo === 'mapa' || pedido.cena.tipo === 'memoria';
-    S.par = grafico ? 0 : 1;
-    S.agita = !grafico;
-    const arrasta = pedido.cena.tipo === 'memoria' && antes?.cena.tipo === 'memoria' && antes.lugar === pedido.lugar;
+    const grafico = cena.tipo === 'colunas' || cena.tipo === 'mapa' || cena.tipo === 'memoria';
+    const arrasta = cena.tipo === 'memoria' && antes?.cena.tipo === 'memoria' && antes.lugar === pedido.lugar;
     S.dim(1);
-    S.off(viva && pedido.cena.tipo === 'onda' ? 0 : (m.x - 0.5) * S.VW, 0);
     const eu = pedido;
-    void montar(eu.cena, m)
+    void montar(cena, m)
       .then((e) => {
         /* Entre pedir e montar a pessoa pode ter mudado de tela: vale a última. */
         if (!e || eu !== pedido) return;
+        S.firme = !comSom && cena.tipo !== 'onda';
+        S.viva = comSom;
+        S.level = 0.35;
+        S.par = grafico ? 0 : 1;
+        S.agita = !grafico;
+        montada = true;
         if (arrasta) return S.troca(e);
-        const rx = 0.02;
-        S.giro.rx = rx;
-        S.go(e, o.parado ? 1 : ms, e.obj ? { rx } : undefined);
+        S.go(e, ms, {
+          rx: 0.02,
+          off: [cena.tipo === 'onda' ? 0 : (m.x - 0.5) * S.VW, 0],
+          /* A primeira cena nasce do silêncio: uma linha reta, no lugar dela. */
+          de: S.B ? undefined : S.line({ y: S.VH * (0.5 - m.y), amp: 0, th: 0.012, hot: 0 }),
+        });
       })
       .catch(() => S.dim(0)); /* a folha não abriu: a tela segue sem o desenho */
   };
@@ -234,7 +253,7 @@ export async function criarPalcoDoApp(
       if (semCenaDesde && performance.now() - semCenaDesde > ADORMECE_MS) S.dorme = true;
       return;
     }
-    const m = medir(pedido.lugar);
+    const m = medir(pedido.lugar, agora);
     /* O lugar ganhou tamanho (ou mudou bem) depois de a cena ser pedida: monta de novo, na medida certa. */
     if (!lugar || Math.abs(m.h - lugar.h) > 0.04 || Math.abs(m.w - lugar.w) > 0.06) {
       if (m.w && m.h) mostrar(lugar ? 700 : 1300);
@@ -248,27 +267,27 @@ export async function criarPalcoDoApp(
     const fora = m.y + m.h / 2 < 0 || m.y - m.h / 2 > 1;
     /* A cena anda com a página: o lugar rolou, as partículas vão junto. */
     const dx = pedido.cena.tipo === 'onda' ? 0 : (m.x - 0.5) * S.VW;
-    S.off(dx, (lugar.y - m.y) * S.VH);
+    if (montada) S.off(dx, (lugar.y - m.y) * S.VH);
     /* Dorme só depois de desenhar a saída: um salto (o foco no fim do formulário) deixava a cena parada sobre o texto. */
     if (!fora) quadrosFora = 0;
     else if (++quadrosFora > 24) {
       S.dorme = true;
       return;
     }
-    S.calma = !pedido.nivel && performance.now() - mexeuEm > ACALMA_MS;
-    const v = pedido.nivel?.() ?? 0;
-    S.vozT = v;
-    for (let i = 0; i < 24; i++) faixas[i] = v * Math.exp(-((i - 5) ** 2) / 26) * (0.7 + 0.5 * Math.random());
-    S.audio(!!pedido.nivel, faixas);
+    const quieta = pedido.nivel ? 0 : performance.now() - mexeuEm;
+    S.calma = quieta > ACALMA_MS;
+    S.repousa = quieta > REPOUSA_MS;
+    S.vozT = pedido.nivel?.() ?? 0;
+    S.audio(!!pedido.nivel);
     /* Menos movimento: a cena assenta em poucos quadros e o palco dorme com ela à vista. */
     if (o.parado && !pedido.nivel && ++quadrosParado > 12) S.dorme = true;
   });
-  const acordar = () => {
+  function acordar() {
     if (!pedido) return;
     if (o.parado) quadrosParado = 0;
     quadrosFora = 0;
     S.dorme = false;
-  };
+  }
   const aoRolar = () => acordar();
   document.addEventListener('scroll', aoRolar, { capture: true, passive: true });
 

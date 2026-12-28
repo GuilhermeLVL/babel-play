@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
 import { aoMudarOTema, coresDoTema } from '../../lib/sinal/coresDoTema';
+import { deslizar } from '../../lib/sinal/palco/deslizar';
 
 /** O PROGRESSO DESENHADO como a faixa de uma gravação: o que já passou leva a cor de destaque (protótipo "Frasy Sinal"). */
 export default function OndaDoProgresso({
@@ -15,6 +16,8 @@ export default function OndaDoProgresso({
   classe?: string;
 }) {
   const cv = useRef<HTMLCanvasElement>(null);
+  /** Até onde o destaque está pintado (0 a 1): um passo a mais desliza daqui, em vez de pular. */
+  const pintado = useRef<number | null>(null);
   useEffect(() => {
     const c = cv.current;
     if (!c) return;
@@ -29,7 +32,7 @@ export default function OndaDoProgresso({
       x.scale(k, k);
       const { traco, destaque } = coresDoTema(c);
       const n = Math.floor(w / 4);
-      const ate = Math.max(1, Math.round((n * feito) / Math.max(1, total)));
+      const ate = Math.max(1, Math.round(n * (pintado.current ?? 0)));
       for (let i = 0; i < n; i++) {
         const alto =
           2 + (h - 4) * Math.abs(Math.sin(i * 0.31) * Math.sin(i * 0.083 + 1) * Math.sin(i * 1.7 + 2)) ** 0.8;
@@ -38,11 +41,16 @@ export default function OndaDoProgresso({
         x.fillRect(i * 4, (h - alto) / 2, 2, alto);
       }
     };
-    pintar();
+    const alvo = feito / Math.max(1, total);
+    const parar = deslizar(pintado.current ?? alvo, alvo, (v) => {
+      pintado.current = v;
+      pintar();
+    });
     const largar = aoMudarOTema(pintar);
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(pintar);
     ro?.observe(c);
     return () => {
+      parar();
       largar();
       ro?.disconnect();
     };

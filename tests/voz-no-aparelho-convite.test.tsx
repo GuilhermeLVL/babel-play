@@ -92,7 +92,7 @@ describe('vozNoAparelhoLe (a "Automática" com o modelo pronto)', () => {
   })
   it('idioma fora do motor: nunca', () => {
     modeloPronto()
-    expect(vna.vozNoAparelhoLe('ja')).toBe(false)
+    expect(vna.vozNoAparelhoLe('he')).toBe(false)
   })
   it('sem a raiz dos pesos configurada: nunca', () => {
     modeloPronto()

@@ -29,6 +29,7 @@ import CenaSinal from '../../sinal/CenaSinal';
 import BaixarEpubDaFonte from './BaixarEpubDaFonte';
 import { autoresDe, CapaDoLivro, rotuloDoTempo } from './CartaoDoLivro';
 import OutrosIdiomasDaObra from './OutrosIdiomasDaObra';
+import OuvirResumo from './OuvirResumo';
 import { rotuloDaCategoria, rotuloDaClassificacao, rotuloDaFonte, rotuloDoIdioma, rotuloDoTamanho } from './rotulos';
 import TrocarCapa from './TrocarCapa';
 
@@ -227,6 +228,7 @@ export default function DetalheDoLivro({
               {livro.resumo}
             </p>
           )}
+          {livro.resumo && <OuvirResumo key={livro.id} texto={livro.resumo} idioma={livro.idioma} />}
           <p className="lv-nota">
             {t(
               'O nível é uma estimativa feita a partir do texto: o vocabulário comparado com as listas de cada nível e o tamanho das frases. Folhear as primeiras páginas ainda é o melhor teste.',

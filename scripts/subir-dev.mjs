@@ -48,7 +48,10 @@ const filho = spawn(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'server.
     // Outra lista substitui esta: `FLAGS_LIGADAS_NO_DEV=navegacao_simples npm run dev:local` abre o app com a navegação
     // "O Início é o menu" (openspec navegacao-mais-simples).
     FLAGS_LIGADAS_NO_DEV:
-      process.env.FLAGS_LIGADAS_NO_DEV ?? 'ia_de_estudo,parceiro_de_leitura,livro_em_historia,visual_sinal',
+      process.env.FLAGS_LIGADAS_NO_DEV ??
+      'ia_de_estudo,parceiro_de_leitura,livro_em_historia,visual_sinal,voz_no_aparelho',
+    // Os pesos da voz de alta qualidade (Supertonic 3), os mesmos de produção: baixados só quando a pessoa pede.
+    VITE_VOZ_MODELO_URL: process.env.VITE_VOZ_MODELO_URL || `http://localhost:${PORTA}/modelos-em-dev/supertonic-3`,
   },
   // `inherit`: os logs do servidor saem no seu terminal, sem arquivo intermediário.
   stdio: 'inherit',

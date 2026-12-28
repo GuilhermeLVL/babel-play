@@ -1,7 +1,7 @@
 /**
  * O MOTOR GLOBAL DA FALA — `speak()` (`lib/tts.ts`) é o ponto por onde o intérprete, a conversa virtual, o "Ouvir" de uma
  * palavra e os jogos falam. Com a voz de alta qualidade escolhida (ou a "Automática" com o modelo já baixado) e o
- * idioma do motor (pt, en, es), a fala sai pela Supertonic; em qualquer outro caso, pelo motor de antes. Decidido a
+ * idioma do motor (31, `IDIOMAS_DO_SUPERTONIC`), a fala sai pela Supertonic; em qualquer outro caso, pelo motor de antes. Decidido a
  * CADA fala, como `motorPorPreferencia.ts`: trocar a voz vale para a próxima.
  *
  * Se o motor ainda não carregou nesta página, a fala espera o carregamento (a primeira pode demorar); se ele falhar,

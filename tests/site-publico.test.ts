@@ -302,7 +302,11 @@ describe('layout do site', () => {
     const html = site().get('inicio.html')!
     expect(html.match(/<script src=/g)).toHaveLength(2)
     expect(html).toContain('<script src="/site/inicio.js" defer></script>')
-    expect(site().get('planos.html')!.match(/<script src=[^>]*>/g)).toEqual(['<script src="/site/conta.js" defer>'])
+    expect(
+      site()
+        .get('planos.html')!
+        .match(/<script src=[^>]*>/g),
+    ).toEqual(['<script src="/site/conta.js" defer>'])
   })
 
   it('home: sem o desenho, a página é texto corrido (só estica com `.vivo`, que o script põe)', () => {

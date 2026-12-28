@@ -69,11 +69,15 @@ export interface VozDoEpisodio {
   volume: string[];
 }
 
+/** Em que língua a história é contada: o original, ou a dublagem no idioma da tradução. */
+export type LinguaDaVoz = 'original' | 'dublada';
+
 export interface EpisodioDaHistoria {
   titulo: string;
   resumo: string;
   trechos: TrechoDaHistoria[];
   palavras: PalavraDoEpisodio[];
+  /** A gravação de cada voz: `emma` lê o original; a chave com o idioma da tradução (`pt`) é a dublagem. */
   vozes: Record<string, VozDoEpisodio>;
 }
 
@@ -97,9 +101,15 @@ export interface PacoteDaHistoria {
 /** As palavras de um trecho, na mesma divisão que a gravação usa. */
 export const palavrasDoTrecho = (en: string): string[] => en.split(' ');
 
+/** A gravação na língua pedida; sem dublagem pronta, a do original. */
+export function vozDoEpisodio(e: EpisodioDaHistoria, lingua: LinguaDaVoz, traducao: string): VozDoEpisodio | undefined {
+  const dublagem = Object.prototype.hasOwnProperty.call(e.vozes, traducao) ? e.vozes[traducao] : undefined;
+  if (lingua === 'dublada' && dublagem) return dublagem;
+  return Object.entries(e.vozes).find(([chave]) => chave !== traducao)?.[1];
+}
+
 /** Quantos minutos o episódio leva, contando a troca de cena e a pausa entre os trechos. */
-export function minutosDoEpisodio(e: EpisodioDaHistoria): number {
-  const voz = Object.values(e.vozes)[0];
+export function minutosDoEpisodio(e: EpisodioDaHistoria, voz = Object.values(e.vozes)[0]): number {
   if (!voz) return Math.max(1, Math.round((e.trechos.length * 7) / 60));
   return Math.max(1, Math.round(voz.tempos.reduce((s, t) => s + t.dura + 1.2, 0) / 60));
 }

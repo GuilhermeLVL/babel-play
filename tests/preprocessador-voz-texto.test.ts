@@ -175,7 +175,7 @@ describe('prepararTextoParaVoz: espaços e outros idiomas', () => {
 
   it.each<[IdiomaDeVoz, string, string]>([
     ['en', 'In 1889, Dr. Smith...', 'In 1889, Dr. Smith…'],
-    ['es', '—¿Vamos?  Año 1889.', '¿Vamos? Año 1889.'],
+    ['es', '—¿Vamos?  Bueno.', '¿Vamos? Bueno.'],
     ['en', '--Hello, she said.', 'Hello, she said.'],
   ])('%s só aplica regras neutras: %s', (idioma, entrada, saida) => {
     expect(prepararTextoParaVoz(entrada, idioma)).toBe(saida)
@@ -186,7 +186,7 @@ describe('prepararTextoParaVoz: espaços e outros idiomas', () => {
   })
 
   it('expõe a versão do pré-processador', () => {
-    expect(VERSAO_DO_PREPROCESSADOR).toBe('1')
+    expect(VERSAO_DO_PREPROCESSADOR).toBe('2')
   })
 })
 

@@ -2,10 +2,11 @@
  * PRÉ-PROCESSADOR DE TEXTO PARA VOZ — prepara o texto de um livro antes de ir ao sintetizador (pt-BR).
  * Puro: sem DOM, sem rede, sem `Intl`. Pipeline de regras na ordem: dicionário → ortografia → travessão →
  * reticências → moeda/data/% → ordinais → romanos → números → abreviações → siglas → espaços.
- * Idempotente: `f(f(x)) === f(x)`. Em `en`/`es` só valem as regras neutras (travessão, reticências, espaços)
- * e o dicionário do próprio livro. A versão vai ao manifesto: mudar uma regra exige subir `VERSAO_DO_PREPROCESSADOR`.
+ * Idempotente: `f(f(x)) === f(x)`. Espanhol, francês e italiano recebem o número por extenso; no
+ * resto só valem as regras neutras (travessão, reticências, espaços) e o dicionário do próprio livro. A versão vai ao manifesto: mudar uma regra exige subir `VERSAO_DO_PREPROCESSADOR`.
  */
 
+import { numerosDoTexto, temExtenso } from './numerosPorExtenso';
 import { cardinalPt, dataPt, moedaPt, ordinalPt, romanoParaNumero } from './numerosPt';
 
 export type IdiomaDeVoz = 'pt' | 'en' | 'es';
@@ -17,7 +18,7 @@ export interface OpcoesDoPreparo {
   ortografia?: 'original' | 'modernizada';
 }
 
-export const VERSAO_DO_PREPROCESSADOR = '1';
+export const VERSAO_DO_PREPROCESSADOR = '2';
 
 const LETRA = String.raw`\p{L}\p{N}_`;
 
@@ -267,8 +268,8 @@ function espacos(texto: string): string {
     .trim();
 }
 
-/** Texto do livro → texto que a voz lê. Idempotente; `en`/`es` só recebem as regras neutras. */
-export function prepararTextoParaVoz(texto: string, idioma: IdiomaDeVoz, opcoes: OpcoesDoPreparo = {}): string {
+/** Texto do livro → texto que a voz lê. Idempotente; o preparo completo é o do português (`pt`). */
+export function prepararTextoParaVoz(texto: string, idioma: string, opcoes: OpcoesDoPreparo = {}): string {
   let t = texto.replace(/\r\n?/g, '\n');
   if (opcoes.dicionario) t = trocarPalavras(t, opcoes.dicionario);
   if (idioma === 'pt' && opcoes.ortografia === 'modernizada') t = trocarPalavras(t, MODERNIZACAO);
@@ -276,6 +277,8 @@ export function prepararTextoParaVoz(texto: string, idioma: IdiomaDeVoz, opcoes:
   if (idioma === 'pt') {
     t = numeros(romanos(ordinais(horasEFaixas(moedaDataPorcento(t)))));
     t = siglas(abreviacoes(t));
+  } else if (temExtenso(idioma)) {
+    t = numerosDoTexto(t, idioma);
   }
   return espacos(t);
 }

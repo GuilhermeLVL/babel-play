@@ -7,7 +7,9 @@ import { expect, test } from '@playwright/test'
 
 import { comFlags } from '../e2e/_interprete'
 
-test('sem conta, "Entrar" fica no cabeçalho; com conta, o app abre direto e diz que já está conectado', async ({ page }) => {
+test('sem conta, "Entrar" fica no cabeçalho; com conta, o app abre direto e diz que já está conectado', async ({
+  page,
+}) => {
   test.slow()
   await comFlags(page, { visual_sinal: true, navegacao_simples: true })
   await page.route('**/api/me/idade', (r) =>

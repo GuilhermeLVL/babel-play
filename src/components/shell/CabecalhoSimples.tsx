@@ -776,7 +776,12 @@ export default function CabecalhoSimples({
             </button>
             {/* Sem conta, a porta fica à vista: antes ela só existia dentro do menu do avatar. */}
             {!semServidor && anonimo && aoEntrar && (
-              <button type="button" className="s-entrar s-so-largo" onClick={aoEntrar} data-testid="entrar-no-cabecalho">
+              <button
+                type="button"
+                className="s-entrar s-so-largo"
+                onClick={aoEntrar}
+                data-testid="entrar-no-cabecalho"
+              >
                 {t('Entrar')}
               </button>
             )}

@@ -192,6 +192,22 @@
 }
 /* Palavra no meio de uma frase não é botão de 56 px: sem o `!important`, a regra dos diálogos do Quest (`quest*.css`,
    `[role="dialog"] button`) separa as palavras e abre as linhas. */
+/* O original embaixo da dublagem: o tamanho da tradução, com as palavras ainda tocáveis. */
+.hq-original.menor {
+  margin-top: 10px;
+  color: var(--hq-apoio);
+  font-weight: 400;
+  font-size: clamp(16px, 1.25vw, 19px) !important;
+  line-height: 1.45 !important;
+  letter-spacing: 0;
+}
+.hq-original > span {
+  opacity: 0.28;
+  transition: opacity 0.35s;
+}
+.hq-original > span.dita {
+  opacity: 1;
+}
 .hq-original button {
   min-width: 0 !important;
   min-height: 0 !important;
@@ -344,6 +360,31 @@
   font-weight: 600;
 }
 .hq .hq-capitulos [aria-pressed='true'] {
+  border-color: currentcolor;
+  background: color-mix(in srgb, currentcolor 12%, transparent);
+}
+
+/* em que língua ouvir */
+.hq-lingua {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+.hq-lingua span {
+  margin-right: 8px;
+  color: var(--hq-apoio);
+}
+.hq .hq-lingua button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid color-mix(in srgb, currentcolor 26%, transparent);
+  border-radius: 99px;
+  background: none;
+  font-weight: 600;
+}
+.hq .hq-lingua [aria-pressed='true'] {
   border-color: currentcolor;
   background: color-mix(in srgb, currentcolor 12%, transparent);
 }

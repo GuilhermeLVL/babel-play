@@ -7,6 +7,16 @@ export function palavraNoTempo(palavras: readonly number[], t: number): number {
   return i;
 }
 
+/**
+ * Na dublagem, a cena continua marcada pelas palavras do ORIGINAL: a palavra dita agora vira a que fica na mesma altura da frase.
+ * A primeira cai na primeira e a última na última, para nenhum desenho deixar de aparecer.
+ */
+export function palavraNoOriginal(dita: number, ditas: number, originais: number): number {
+  if (dita < 0 || ditas < 1 || originais < 1) return -1;
+  if (dita >= ditas - 1) return originais - 1;
+  return Math.min(originais - 1, Math.floor((dita * originais) / ditas));
+}
+
 /** O volume gravado da voz no segundo `t`, de 0 a 1. */
 export function volumeNoTempo(volume: string, t: number): number {
   if (t < 0) return 0;

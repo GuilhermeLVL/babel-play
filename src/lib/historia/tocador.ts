@@ -1,10 +1,17 @@
-import { type EpisodioDaHistoria, palavrasDoTrecho, type TrechoDaHistoria } from '../../core/historia/tipos';
+import { palavraNoOriginal } from '../../core/historia/relogio';
+import {
+  type EpisodioDaHistoria,
+  type LinguaDaVoz,
+  palavrasDoTrecho,
+  type TrechoDaHistoria,
+  vozDoEpisodio,
+} from '../../core/historia/tipos';
 import type { Narrador } from './narrador';
 import type { Palco } from './palco';
 
 export interface EstadoDoTocador {
   trecho: number;
-  /** A última palavra dita (as até ela ficam acesas). */
+  /** A última palavra dita, na língua da voz (as até ela ficam acesas). */
   palavra: number;
   tocando: boolean;
   /** O áudio não abriu e a história seguiu sem voz. */
@@ -17,6 +24,10 @@ export interface OpcoesDoTocador {
   palco: Pick<Palco, 'mostrar' | 'preparar' | 'palavra' | 'ritmo'>;
   narrador: Pick<Narrador, 'falar' | 'calar' | 'adiantar'>;
   comVoz: () => boolean;
+  /** Em que língua contar, relida a cada trecho. Padrão: o original. */
+  lingua?: () => LinguaDaVoz;
+  /** O idioma da tradução do pacote (a chave da dublagem). */
+  traducao?: string;
   /** `esperando` enquanto a interação do trecho não tem resposta; `respondida` logo depois dela. */
   interacao: () => 'nenhuma' | 'esperando' | 'respondida';
   aoMudar: (e: EstadoDoTocador) => void;
@@ -43,8 +54,12 @@ export function criarTocador(o: OpcoesDoTocador) {
   };
   const mesmaCena = (a: TrechoDaHistoria | null, b: TrechoDaHistoria) =>
     !!a && a.cena === b.cena && (b.cena !== 'desenhos' || a === b);
+  const lingua = () => o.lingua?.() ?? 'original';
+  const voz = () => vozDoEpisodio(o.episodio, lingua(), o.traducao ?? '');
+  /** A dublagem existe E foi pedida: o texto que anda é o traduzido. */
+  const dublando = () => lingua() === 'dublada' && !!o.traducao && voz() === o.episodio.vozes[o.traducao];
   const gravacao = (i: number) => {
-    const v = Object.values(o.episodio.vozes)[0];
+    const v = voz();
     return v ? { url: o.pasta + v.audio[i], tempos: v.tempos[i], volume: v.volume[i] } : undefined;
   };
 
@@ -64,17 +79,23 @@ export function criarTocador(o: OpcoesDoTocador) {
       await esperar(muda ? (comeco ? 1100 : t.cena === 'desenhos' ? 950 : 1500) : 120);
       if (eu !== vez) return;
 
-      const palavras = palavrasDoTrecho(t.en);
+      const originais = palavrasDoTrecho(t.en).length;
+      const dublada = dublando();
+      const palavras = palavrasDoTrecho(dublada ? t.pt : t.en);
+      /* O palco recebe as palavras do original uma a uma, mesmo quando a dublagem pula de uma para outra mais adiante. */
+      let noPalco = -1;
       const aoFalar = (n: number) => {
         if (eu !== vez) return;
         mudar({ palavra: n });
-        o.palco.palavra(n);
+        const ate = dublada ? palavraNoOriginal(n, palavras.length, originais) : n;
+        while (noPalco < ate) o.palco.palavra(++noPalco);
       };
       const grava = o.comVoz() && !estado.semAudio ? gravacao(i) : undefined;
-      if (grava && seguinte) o.narrador.adiantar(o.pasta + Object.values(o.episodio.vozes)[0].audio[i + 1]);
+      if (grava && seguinte) o.narrador.adiantar(o.pasta + voz()!.audio[i + 1]);
       const fim = await o.narrador.falar({ palavras, gravacao: grava, aoFalar });
       if (eu !== vez) return;
       if (fim === 'sem-audio') {
+        noPalco = -1;
         mudar({ semAudio: true });
         await o.narrador.falar({ palavras, aoFalar });
         if (eu !== vez) return;

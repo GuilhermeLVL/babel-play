@@ -271,6 +271,15 @@ export default defineConfig(({ mode }) => {
       /* WORKTREE COM `node_modules` EM JUNÇÃO: o Vite resolve a junção para a pasta de verdade, que
          fica fora da raiz, e recusava (403) as fontes do @fontsource. A pasta real entra na lista. */
       fs: { allow: [__dirname, fs.realpathSync(path.join(__dirname, 'node_modules'))] },
+      /* Os modelos de voz ficam em `modelos.frasy.com.br`, que só responde às páginas do Frasy. Na versão local o próprio servidor
+         de desenvolvimento busca por elas (`scripts/subir-dev.mjs` aponta `VITE_VOZ_MODELO_URL` para cá). */
+      proxy: {
+        '/modelos-em-dev': {
+          target: 'https://modelos.frasy.com.br',
+          changeOrigin: true,
+          rewrite: (caminho) => caminho.replace(/^\/modelos-em-dev/, ''),
+        },
+      },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       /* `VITE_HMR_PORT`: em modo middleware o canal do Vite (recarga e HMR) abre na porta fixa 24678. Um
          segundo servidor de dev na mesma máquina (outra worktree) perde a porta, e a página dele fica

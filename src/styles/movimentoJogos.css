@@ -88,11 +88,7 @@
   button:is(.certa, .ok) {
   transition-duration: 60ms;
 }
-:root[data-visual='sinal'][data-visual]
-  main
-  .st-mesa
-  :is(.opcoes-blitz, .pj-opcoes, .pj-lista):has(.certa)
-  button:not(.certa, .errada, .pj-fora) {
+:root[data-visual='sinal'][data-visual] main .st-mesa .opcoes-blitz button:disabled:not(.certa, .errada, .pj-fora) {
   opacity: 0.45;
 }
 

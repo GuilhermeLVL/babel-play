@@ -97,13 +97,16 @@ describe('aplicarEntrarDaUrl', () => {
     expect(barra()).toBe('/app')
   })
 
-  it('com conta: só limpa a URL, sem pedir a porta', () => {
+  it('com conta: limpa a URL, não pede a porta e avisa que a pessoa já está conectada', () => {
     definirIdentidade('conta')
     irPara('/app?entrar=login')
     const pedir = vi.fn()
-    expect(aplicarEntrarDaUrl(pedir)).toBeNull()
+    const jaConectado = vi.fn()
+    expect(aplicarEntrarDaUrl(pedir, jaConectado)).toBeNull()
     expect(pedir).not.toHaveBeenCalled()
     expect(barra()).toBe('/app')
+    /* A tela diz por que não abriu o login. */
+    expect(jaConectado).toHaveBeenCalledOnce()
   })
 
   it('edição estática: só limpa a URL (lá não há porta)', () => {

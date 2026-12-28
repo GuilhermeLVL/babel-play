@@ -254,6 +254,12 @@ function revelarTitulo(tela: HTMLElement): void {
     );
 }
 
+/**
+ * No desenho do Sinal a tela chega inteira e de uma vez. A cascata de blocos do desenho antigo (700 ms por bloco, 60 ms entre
+ * um e outro) fazia toda troca de tela levar perto de 1 s, mesmo com os dados já na mão (28/12/2026).
+ */
+const noSinal = () => document.documentElement.dataset.visual === 'sinal';
+
 /** Os blocos que entram em cascata (`prototipo.js:317-326`). */
 function pecas(tela: HTMLElement): HTMLElement[] {
   const out: HTMLElement[] = [];
@@ -273,6 +279,7 @@ function entrar(tela: HTMLElement, dir: number): void {
   /* Uma entrada só: a conversa do Intérprete entra pelas metades; animar a raiz junto eram duas
      animações desencontradas (B2). */
   if (temEntradaPropria(tela)) return;
+  if (noSinal()) return void anima(tela, ENTRA_A_TELA(8 * dir), { d: 170 });
   revelarTitulo(tela);
   const lista = pecas(tela);
   if (!lista.length) anima(tela, ENTRA_A_TELA(10 * dir), { d: 240 });
@@ -306,6 +313,7 @@ let ultimoPonteiro = 0;
    mais lenta: ~170 ms). Então a troca começa `SAIDA - montagem` ms depois do toque: a tela nova monta
    enquanto a antiga termina de sumir. Começa em 100 (máquina média) e se ajusta pelas medidas reais. */
 const SAIDA_MS = 150;
+const SAIDA_NO_SINAL_MS = 70;
 let montagemMs = 100;
 let trocaEm: number | null = null;
 
@@ -338,9 +346,10 @@ export function trocarDeTela(proxima: string, atual: string, trocar: () => void)
   };
   /* A navegação nunca fica presa à animação: numa aba em segundo plano o navegador congela as
      animações e a promessa não chega. O relógio garante a troca. */
-  window.setTimeout(fim, Math.min(400, Math.max(0, SAIDA_MS - montagemMs)));
+  const saida = noSinal() ? SAIDA_NO_SINAL_MS : SAIDA_MS;
+  window.setTimeout(fim, Math.min(400, Math.max(0, saida - montagemMs)));
   anima(tela, [{ opacity: 0, transform: `translateY(${-18 * dir}px) scale(0.985)` }], {
-    d: SAIDA_MS,
+    d: saida,
     e: 'ease-out',
     fill: 'forwards',
   }).finished.then(fim, fim);

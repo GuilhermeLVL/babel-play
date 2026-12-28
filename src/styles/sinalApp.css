@@ -149,6 +149,13 @@ html[data-visual='sinal'] .q-casca > main::before {
 .s-lado > button:not(.ns-avatar)[aria-expanded='true'] {
   color: var(--ink);
 }
+.s-lado > button.s-entrar:not(.ns-avatar) {
+  margin-inline: 6px;
+  padding: 0 16px;
+  border-radius: var(--s-r, 6px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent);
+  color: var(--ink);
+}
 .s-lado svg {
   display: none;
   width: 21px;

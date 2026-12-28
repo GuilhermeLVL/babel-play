@@ -61,10 +61,15 @@ export function definirProtecao(novo: EstadoDeProtecao | null): void {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(EVENTO));
 }
 
-/** O App chama ao entrar com conta: a partir daqui o funil espera a primeira resposta. */
+/**
+ * O App chama ao entrar com conta: a partir daqui o funil espera a primeira resposta. Chamar de novo ANTES da resposta mantém a
+ * mesma espera: trocar a promessa deixava quem já esperava preso até o teto, e todo carregamento de quem tem conta parava 4 s
+ * (o App arma no primeiro desenho e outra vez quando a sessão chega; medido em produção em 28/12/2026).
+ */
 export function armarProtecao(): void {
   armada = true;
   estado = null;
+  if (resolver) return;
   pronta = new Promise((r) => {
     resolver = r;
   });

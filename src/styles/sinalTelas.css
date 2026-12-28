@@ -58,7 +58,7 @@
   outline-offset: 3px;
 }
 .st > * {
-  animation: st-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation: st-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 @keyframes st-in {
   from {

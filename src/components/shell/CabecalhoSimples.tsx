@@ -31,6 +31,7 @@ import { createPortal } from 'react-dom';
 
 import { FLAG_DIARIO, FLAG_LEITURA_ATIVA } from '../../core/planos';
 import { tetoAnonimoDa } from '../../core/tetoAnonimo';
+import { adiantarDados } from '../../data/api';
 import { ehAdmin } from '../../lib/admin';
 import * as auth from '../../lib/auth';
 import { perfilDoDispositivo } from '../../lib/dispositivo/perfil';
@@ -42,7 +43,7 @@ import { t, tp } from '../../lib/i18n';
 import { aoMudarIdentidade, estaAnonimo } from '../../lib/identidade';
 import { limparNotificacoes, marcarLida, marcarTodasLidas, naoLidas, quando } from '../../lib/notificacoes';
 import { useJanelaEstreita } from '../../lib/polimento/celular';
-import { pedirTela } from '../../lib/polimento/precarga';
+import { pedirTela, precarregarNoOcioso } from '../../lib/polimento/precarga';
 import { authRequired } from '../../lib/supabase';
 import { usePerfil } from '../../lib/usePerfil';
 import type { ViewType } from '../../types';
@@ -380,6 +381,21 @@ export default function CabecalhoSimples({
 
   /* O SELETOR DO AO VIVO (dentro da tela, no lugar do submenu): troca entre a mesma captura aberta para legendar e para
      conversar, e lembra a escolha para o bloco do Início. */
+  /* O ponteiro sobre um nome do menu já adianta o código e os dados daquela tela: quando o clique vem, ela está pronta. */
+  const abreDeVerdade = (id: ViewType) => !(id === 'library' && estaAnonimo());
+  const chegarPerto = (id: ViewType, palpite = false) => {
+    if (id === activeView || !abreDeVerdade(id)) return;
+    void pedirTela(id, palpite);
+    adiantarDados(id);
+  };
+  /* No computador, com o navegador ocioso, o código das telas do menu desce uma por vez; no celular, só as duas mais visitadas
+     (a mesma conta do `TrilhoDoQuest`). */
+  const noOcioso = comNomes
+    ? NOMES.map(({ id }) => id)
+        .filter((id) => id !== 'hub' && abreDeVerdade(id) && (!estreita || id === 'capture' || id === 'play'))
+        .join(' ')
+    : '';
+  useEffect(() => precarregarNoOcioso(noOcioso.split(' ').filter(Boolean)), [noOcioso]);
   const trocarModo = (d: DestinoAoVivo) => {
     if (d === activeView) return;
     guardarUltimaAoVivo(d);
@@ -718,8 +734,9 @@ export default function CabecalhoSimples({
                   type="button"
                   aria-current={dentro.includes(activeView) ? 'page' : undefined}
                   onClick={() => ir(destino)}
-                  onPointerDown={() => void pedirTela(destino)}
-                  onFocus={() => void pedirTela(destino, true)}
+                  onPointerEnter={() => chegarPerto(destino, true)}
+                  onPointerDown={() => chegarPerto(destino)}
+                  onFocus={() => chegarPerto(destino, true)}
                   data-px-rota={id}
                 >
                   {nomeDoItem}
@@ -757,6 +774,12 @@ export default function CabecalhoSimples({
               </svg>
               <span>{t('Estilo')}</span>
             </button>
+            {/* Sem conta, a porta fica à vista: antes ela só existia dentro do menu do avatar. */}
+            {!semServidor && anonimo && aoEntrar && (
+              <button type="button" className="s-entrar s-so-largo" onClick={aoEntrar} data-testid="entrar-no-cabecalho">
+                {t('Entrar')}
+              </button>
+            )}
             {avatar}
           </div>
         </header>

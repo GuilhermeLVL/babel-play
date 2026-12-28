@@ -47,7 +47,7 @@ import { usePedacoDoQuest } from './components/conta/quest/usePedacoDoQuest';
 import FloatingScoreLayer from './components/FloatingScoreLayer';
 import IndicadorDeSalvamento from './components/IndicadorDeSalvamento';
 import PracticeMenu from './components/PracticeMenu';
-import Toaster from './components/Toast';
+import Toaster, { toast } from './components/Toast';
 import Vazio from './components/ui/Vazio';
 import PortaoDoDiario from './components/views/diario/PortaoDoDiario';
 import PortaoDaLeituraAtiva from './components/views/leituraAtiva/PortaoDaLeituraAtiva';
@@ -127,7 +127,9 @@ export default function App() {
   useEffect(() => {
     /* Sob demanda: só quem chega com `?entrar=` paga o módulo (orçamento do JS inicial). */
     if (!window.location.search.includes('entrar=')) return;
-    void import('./lib/entrarNaUrl').then((m) => m.aplicarEntrarDaUrl(setPedindoLogin)).catch(() => {});
+    void import('./lib/entrarNaUrl')
+      .then((m) => m.aplicarEntrarDaUrl(setPedindoLogin, () => toast.info(t('Você já está conectado à sua conta.'))))
+      .catch(() => {});
   }, [session, anonimo, setPedindoLogin]);
   /* O gate só desce quando o evento `babel_exige_conta` abre (gate !== null); o host das ofertas
      desce já no primeiro desenho, porque escuta eventos desde o começo. */

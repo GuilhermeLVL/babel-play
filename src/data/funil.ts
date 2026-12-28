@@ -28,6 +28,7 @@ import { aguardarProtecao, rotaLiberadaNaRestricao } from '../lib/protecaoDoMeno
 import { cabecalhoDaSessaoDeCaptura } from '../lib/sessaoDeCaptura'
 import { authRequired,supabase } from '../lib/supabase'
 import { CABECALHO_DA_VERSAO, conferirVersaoDoServidor } from '../lib/versao'
+import { avisarEscrita, leiturasDaTela, lerLembrando } from './memoriaDeLeituras'
 
 /**
  * O SERVIDOR EM MEMÓRIA SOB DEMANDA (auditoria de performance do frontend, 26/09/2026).
@@ -174,6 +175,29 @@ function renovarUmaVez(sb: NonNullable<typeof supabase>): Promise<boolean> {
 }
 
 export async function apiFetch(input: string, init?: ApiInit): Promise<Response> {
+  const metodo = (init?.method ?? 'GET').toUpperCase()
+  if (metodo === 'GET') {
+    /* A mesma leitura de há pouco, sem escrita no meio, responde na hora (`memoriaDeLeituras.ts`). O pedido compartilhado não
+       leva o sinal de quem chamou: a tela que sai não derruba a leitura de quem pegou carona. */
+    const { signal: _sinal, headers: _cabecalhos, ...resto } = init ?? {}
+    return lerLembrando(input, init ?? {}, (headers) => irAoServidor(input, { ...resto, headers })) ?? irAoServidor(input, init)
+  }
+  if (metodo === 'HEAD') return irAoServidor(input, init)
+  avisarEscrita(input)
+  try {
+    return await irAoServidor(input, init)
+  } finally {
+    /* De novo no fim: uma leitura que correu junto com a escrita pode não a ter visto. */
+    avisarEscrita(input)
+  }
+}
+
+/** O ponteiro chegou perto de um destino do menu: os dados dele saem na frente do clique. Nunca falha para quem chama. */
+export function adiantarDados(tela: string): void {
+  for (const url of leiturasDaTela(tela)) void apiFetch(url).catch(() => undefined)
+}
+
+async function irAoServidor(input: string, init?: ApiInit): Promise<Response> {
   const { timeoutMs, ...rest } = init ?? {}
   const metodo = (rest.method ?? 'GET').toUpperCase()
   if (metodo !== 'GET' && metodo !== 'HEAD') escritas++

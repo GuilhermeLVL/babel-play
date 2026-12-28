@@ -177,7 +177,7 @@ export default function CaptchaDaPorta({ sitekey, rodada, onToken }: CaptchaDaPo
 
   return (
     <div data-testid="captcha-da-porta" className="grid gap-2">
-      <div ref={alvo} className="min-h-[65px]" aria-label={t('Verificação de segurança')} />
+      <div ref={alvo} className={problema === 'indisponivel' ? undefined : 'min-h-[65px]'} aria-label={t('Verificação de segurança')} />
       {problema && (
         <p className="qen-erro" role="status">
           <CircleAlert aria-hidden />

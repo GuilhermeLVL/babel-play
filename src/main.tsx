@@ -23,6 +23,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import ErroDaTela from './components/ErroDaTela';
 import { toast } from './components/Toast';
+import { ligarMemoriaDeLeituras } from './data/memoriaDeLeituras';
 import { ligarAvisoDeNovaVersao } from './lib/avisoDeNovaVersao';
 import { capturarTokenDoConvite } from './lib/conviteNaUrl';
 import { marcarDispositivoNoDocumento } from './lib/dispositivo/perfil';
@@ -66,6 +67,8 @@ quandoPassarOLcp(() => void import('./lib/voz/preferenciaDeVoz').then((m) => m.l
 // E4 — erro de runtime do navegador deixou de morrer no console: window.onerror e
 // unhandledrejection reportam ao diário do servidor (só erro; nenhum dado do usuário).
 instalarRelatorioDeErros();
+// Voltar a uma tela não espera a rede de novo: as leituras recentes respondem da memória até a próxima escrita.
+ligarMemoriaDeLeituras();
 // "Abrir com Frasy" (PWA instalado no Chromium de computador): só liga se o navegador tem `launchQueue`.
 if ('launchQueue' in globalThis) {
   void Promise.all([import('./lib/livros/abrirCom'), import('./lib/livros/abrir')]).then(([c, a]) =>

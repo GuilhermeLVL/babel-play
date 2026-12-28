@@ -5,7 +5,7 @@ import { expect, type Locator, type Page } from '@playwright/test'
 
 /**
  * O CAMINHO ATÉ UM JOGO E ATÉ O FIM DA RODADA, no desenho novo (09/10/2026) — o que as e2e que jogam
- * têm em comum (`jogos`, `comemoracao`, `personalizar-v2`, `edicao-estatica`, `idioma-da-sessao`).
+ * têm em comum (`jogos`, `comemoracao`, `estilo`, `edicao-estatica`, `idioma-da-sessao`).
  *
  *  - LOBBY: quem não tem palavra própria joga com a Trilha, direto (a sala "O que você vai praticar" só
  *    abre por Opções desde 10/10/2026; o ramo dela abaixo fica para quem a abrir); escolhe-se "Trilha" e
@@ -16,7 +16,7 @@ import { expect, type Locator, type Page } from '@playwright/test'
  *  - EXPLICAÇÃO: na primeira partida de cada jogo abre uma explicação em três telas, antes de a rodada
  *    andar. `semExplicacao` a dispensa pelo `localStorage['babel_tour_<jogo>']`, como quem já jogou.
  *  - FIM: `casca/FimDaRodada` mora dentro do palco (`[data-fim-da-rodada=<id>]`), com "Jogar de novo"
- *    e "Voltar aos jogos". As recompensas (baú, conquista, nível) são diálogos por cima: um por vez.
+ *    e "Voltar aos jogos".
  *  - PAUSA: não há botão; é a tecla Esc.
  *
  * DETERMINISMO. As respostas saem do mesmo arquivo que o app baixa (`dist/trilha/en.json`): a pista é
@@ -198,24 +198,6 @@ export const ultimaFala = (page: Page, idioma = '') =>
 
 /* ─────────────────────────── o caminho ─────────────────────────── */
 
-/** As recompensas (baú, conquista, nível) são diálogos por cima da tela: fecha um por um. */
-export async function dispensarRecompensas(page: Page) {
-  // A novidade discreta (cartão no canto, 22/10/2026) não é diálogo, mas cobre o que está embaixo.
-  const cartao = page.getByTestId('novidade-discreta').getByRole('button', { name: 'Fechar' })
-  if (await cartao.isVisible().catch(() => false)) await cartao.click({ timeout: 2000 }).catch(() => {})
-  for (let i = 0; i < 6; i++) {
-    const b = page
-      .getByRole('dialog')
-      .getByRole('button', { name: /^(Resgatar e continuar|Continuar)$/ })
-      .first()
-    if (!(await b.isVisible().catch(() => false))) return
-    /* O clique vai AO BOTÃO, e não ao ponto da tela onde ele estava: um diálogo dá lugar ao outro, a
-       altura muda, e um clique forçado por coordenada caía em "ver em Personalizar", logo abaixo. */
-    await b.evaluate((el) => (el as HTMLElement).click(), undefined, { timeout: 3000 }).catch(() => {})
-    await page.waitForTimeout(500)
-  }
-}
-
 export const cartaoDoJogo = (page: Page, jogo: string) => page.locator(`#grade-de-jogos .q-tile[data-jogo="${jogo}"]`)
 export const palco = (page: Page) => page.locator('#palco')
 
@@ -228,7 +210,6 @@ export async function abrirLobbyDaTrilha(page: Page, rota = '/jogar') {
     await pular.click()
     await page.getByRole('button', { name: /Começar/ }).click()
   }
-  await dispensarRecompensas(page)
   /* Sem palavra própria o saguão já abre com a Trilha; se a sala estiver aberta, escolhe-se nela. */
   const sala = page.getByRole('dialog', { name: 'O que você vai praticar' })
   const trilha = sala.getByRole('radio', { name: /Trilha/ })
@@ -260,29 +241,20 @@ export async function abrirJogo(page: Page, jogo: Jogo) {
 /** A tela de fim de rodada (comum a todos os jogos), dentro do palco. */
 export const fimDaRodada = (page: Page) => page.locator('#palco [data-fim-da-rodada]')
 
-/** A rodada acabou: a tela de fim está no palco, ou uma recompensa abriu por cima dela. */
+/** A rodada acabou: a tela de fim está no palco. */
 export async function terminou(page: Page) {
-  return (
-    (await fimDaRodada(page)
-      .isVisible()
-      .catch(() => false)) ||
-    (await page
-      .getByRole('dialog')
-      .getByRole('button', { name: 'Resgatar e continuar' })
-      .first()
-      .isVisible()
-      .catch(() => false))
-  )
+  return fimDaRodada(page)
+    .isVisible()
+    .catch(() => false)
 }
 
 /**
- * O fim de rodada comum: espera a tela de fim, dispensa as recompensas que abrirem e confere as duas
+ * O fim de rodada comum: espera a tela de fim e confere as duas
  * saídas ("Jogar de novo" e "Voltar aos jogos"). Devolve a tela de fim.
  */
 export async function chegarAoFim(page: Page, jogo: Jogo, espera = 30_000): Promise<Locator> {
   const fim = page.locator(`#palco [data-fim-da-rodada="${jogo}"]`)
   await expect(fim, 'a rodada deveria terminar no fim de rodada comum').toBeVisible({ timeout: espera })
-  await dispensarRecompensas(page)
   await expect(page.locator('#palco')).toHaveClass(/pj-acabou/)
   await expect(fim.getByRole('button', { name: /Jogar de novo/ })).toBeVisible()
   await expect(fim.getByRole('button', { name: /Voltar aos jogos/ })).toBeVisible()

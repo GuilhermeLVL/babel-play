@@ -127,8 +127,9 @@ export function efeitosGuardados(): Guardados {
   }
 }
 
-/** Equipa um efeito (quem confere a posse é `equiparItem`). `'padrao'` volta ao efeito da casa. */
-export function equiparEfeito(tipo: TipoDeEfeito, id: string): void {
+/** Equipa um efeito que tenha receita; `'padrao'` (ou um id sem receita) volta ao efeito da casa. */
+export function equiparEfeito(tipo: TipoDeEfeito, pedido: string): void {
+  const id = Object.keys(RECEITAS[tipo]).find((r) => r === pedido) ?? 'padrao';
   try {
     localStorage.setItem(CHAVE, JSON.stringify({ ...efeitosGuardados(), [CAMPO[tipo]]: id }));
   } catch {

@@ -44,7 +44,6 @@ export const RASTROS: EstiloDeRastro[] = [
   { id: 'estrelas', nome: 'Lampejo', kind: 'rastroEstrelas' },
   { id: 'coracoes', nome: 'Corações', kind: 'rastroCoracoes' },
   { id: 'pixel', nome: 'Pixel', kind: 'rastroPixel' },
-  /* Exclusivo de conquista ("Colecionador"): não está à venda. */
   { id: 'arcoiris', nome: 'Arco-íris', kind: 'rastroArcoiris' },
 ];
 

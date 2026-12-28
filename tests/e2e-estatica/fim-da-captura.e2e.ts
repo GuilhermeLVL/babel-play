@@ -47,20 +47,15 @@ async function abrir(page: Page, rota: string) {
   await page.waitForTimeout(600)
 }
 
-/** Fecha comemorações e avisos que a semente dispara — podem vir em sequência. */
+/** Fecha os avisos que a semente dispara — podem vir em sequência. */
 async function fecharDialogos(page: Page) {
-  // A novidade discreta (cartão no canto, 22/10/2026) não é diálogo, mas cobre o que está embaixo.
-  const cartao = page.getByTestId('novidade-discreta').getByRole('button', { name: 'Fechar' })
-  if (await cartao.isVisible().catch(() => false)) await cartao.click({ timeout: 2000 }).catch(() => {})
   for (let i = 0; i < 6; i++) {
     const aberto = page.locator('dialog[open]')
     if (!(await aberto.count())) {
       await page.waitForTimeout(300)
       if (!(await aberto.count())) return
     }
-    const resgatar = page.getByRole('button', { name: 'Resgatar e continuar' })
-    if (await resgatar.isVisible().catch(() => false)) await resgatar.click()
-    else await page.keyboard.press('Escape')
+    await page.keyboard.press('Escape')
     await page.waitForTimeout(400)
   }
 }

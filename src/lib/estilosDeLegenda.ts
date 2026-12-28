@@ -88,7 +88,8 @@ export function lerEstiloDeLegenda(): string {
 }
 
 /** Equipa: grava junto dos outros ajustes da legenda (sem apagar nenhum) e avisa quem está aberto. */
-export function equiparEstiloDeLegenda(id: string): void {
+export function equiparEstiloDeLegenda(pedido: string): void {
+  const id = (ESTILOS_DE_LEGENDA.find((e) => e.id === pedido) ?? PADRAO).id;
   try {
     const salvo = JSON.parse(localStorage.getItem(CHAVE) || '{}') as Record<string, unknown>;
     // Os padrões por baixo: equipar antes de abrir a captura não pode gravar ajustes pela metade.

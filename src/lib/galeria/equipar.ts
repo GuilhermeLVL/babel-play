@@ -6,7 +6,7 @@ import { efeitosGuardados, equiparEfeito } from '../comemoracao/efeitos';
 import { equiparEstiloDeLegenda, lerEstiloDeLegenda } from '../estilosDeLegenda';
 import type { ItemDaLoja } from '../loja';
 import { type ParticulasType, readParticulas, setParticulas } from '../particulas';
-import { readRastro, setRastro } from '../rastroDoMouse';
+import { RASTROS, readRastro, setRastro } from '../rastroDoMouse';
 
 /** Veste a peça. `false` = o tipo não se veste por aqui. */
 export function equiparItem(item: ItemDaLoja): boolean {
@@ -15,7 +15,7 @@ export function equiparItem(item: ItemDaLoja): boolean {
       setParticulas(item.alvo as ParticulasType);
       return true;
     case 'rastro':
-      setRastro(item.alvo);
+      setRastro(RASTROS.find((r) => r.id === item.alvo)?.id ?? 'off');
       return true;
     case 'efeito-acerto':
     case 'efeito-combo':

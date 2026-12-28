@@ -43,9 +43,7 @@ const doTipo = (tipo: Tipo) => CATALOGO_DA_LOJA.filter((i) => i.tipo === tipo &&
 
 /** O nome sem a palavra que o título do grupo já diz ("Legenda Cinema" vira "Cinema"). */
 const curto = (nome: string) =>
-  t(nome)
-    .replace(/^(Legenda|Cartão|Acerto|Combo|Partículas|Rastro) (?=\S)/, '')
-    .replace(/^./, (l) => l.toUpperCase());
+  t(nome.replace(/^(Legenda|Acerto|Combo|Partículas|Rastro) (?=\S)/, '')).replace(/^./, (l) => l.toUpperCase());
 
 /** Como voltar ao da casa nos tipos em que o catálogo só tem as variações. */
 const PADRAO: Partial<Record<Tipo, () => void>> = {

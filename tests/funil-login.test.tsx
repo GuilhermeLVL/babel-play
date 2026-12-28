@@ -157,8 +157,6 @@ function montarNavegacao() {
     setSelectedRecordingId: vi.fn(),
     setResumingRecordingId: vi.fn(),
     recordings: [],
-    lojaAba: null,
-    setLojaAba: vi.fn(),
     setPedindoLogin: vi.fn(),
   }
   renderHook(() => useNavegacao(deps))
@@ -420,8 +418,6 @@ describe('o convite explícito e a porta no cadastro', () => {
         setSelectedRecordingId: vi.fn(),
         setResumingRecordingId: vi.fn(),
         recordings: [],
-        lojaAba: null,
-        setLojaAba: vi.fn(),
         setPedindoLogin,
       }),
     )

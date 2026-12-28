@@ -1,13 +1,7 @@
 /**
- * O CRÉDITO COMPRADO GANHA DESTINO (mudança credito-com-destino).
- *
- * O que este arquivo prende, e por que ele não existia: `creditsRepo.debitar` estava escrito,
- * testado e NUNCA CHAMADO por rota nenhuma. Dava para comprar Créditos e não havia onde gastá-los
- * — quem pagasse R$ 49,90 pelos 700 recebia um número que aparecia no cabeçalho e não comprava
- * nada. (O Passe de 100 casas, que também prometia Créditos na trilha, saiu na onda 5 das
- * recompensas v2: a trilha paga agora é a de assinante da temporada, e ela não entrega Créditos.)
- *
- * A régua do gasto é a mesma das Seeds, e com mais razão: esta moeda custou dinheiro.
+ * O CRÉDITO COMPRADO (moeda que custou dinheiro). Tinha destino na vitrine da Loja até 27/12/2026
+ * (`openspec/changes/estilo-unico`); desde então nada se vende e nada se gasta. O que fica preso aqui: o servidor recusa
+ * todo gasto, o saldo de quem comprou não some, e o catálogo ainda sabe o preço das peças (é por ele que o reembolso devolve).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -65,45 +59,20 @@ afterAll(async () => {
 })
 
 describe('gastar Créditos', () => {
-  it('o catálogo tem item vendido em Créditos — senão a moeda não teria destino', () => {
+  it('o catálogo guarda o preço das peças vendidas em Créditos, para o reembolso', () => {
     expect(PREMIUM, 'nenhum item com precoCreditos').toBeTruthy()
     expect(PREMIUM.precoSeeds, 'item premium não pode ter as duas moedas').toBeUndefined()
   })
 
-  it('com saldo, o gasto passa e debita o preço DO CATÁLOGO', async () => {
+  /* A LOJA SAIU (27/12/2026): o que os Créditos compravam é livre, e nenhum gasto passa, com saldo e preço certos. */
+  it('nenhum item se compra mais: 400, e o saldo de quem tem fica como estava', async () => {
     await darCreditos('u-cc1', 500, 'pay-cc1')
-    const r = await gastar(
-      { spendId: 'cc-compra-001', amount: PREMIUM.precoCreditos, reason: `premium:${PREMIUM.id}` },
-      'u-cc1',
-    )
-    expect(r.statusCode).toBe(200)
-    expect(r.body).toMatchObject({ jaExistia: false, gasto: PREMIUM.precoCreditos })
-    expect(r.body.saldo).toBe(500 - PREMIUM.precoCreditos!)
-  })
-
-  it('o reenvio é idempotente e não cobra de novo', async () => {
-    const r = await gastar(
-      { spendId: 'cc-compra-001', amount: PREMIUM.precoCreditos, reason: `premium:${PREMIUM.id}` },
-      'u-cc1',
-    )
-    expect(r.body.jaExistia).toBe(true)
-    expect(r.body.saldo).toBe(500 - PREMIUM.precoCreditos!)
-  })
-
-  it('sem saldo, 402 dizendo quanto falta', async () => {
-    const r = await gastar(
-      { spendId: 'cc-sem-saldo1', amount: PREMIUM.precoCreditos, reason: `premium:${PREMIUM.id}` },
-      'u-cc2',
-    )
-    expect(r.statusCode).toBe(402)
-    expect(r.body.falta).toBe(PREMIUM.precoCreditos)
-  })
-
-  it('preço abaixo do catálogo é recusado, e a resposta diz o certo', async () => {
-    await darCreditos('u-cc3', 500, 'pay-cc3')
-    const r = await gastar({ spendId: 'cc-barato-001', amount: 1, reason: `premium:${PREMIUM.id}` }, 'u-cc3')
-    expect(r.statusCode).toBe(400)
-    expect(r.body.preco).toBe(PREMIUM.precoCreditos)
+    for (const amount of [PREMIUM.precoCreditos!, 1]) {
+      const r = await gastar({ spendId: `cc-compra-${amount}`, amount, reason: `premium:${PREMIUM.id}` }, 'u-cc1')
+      expect(r.statusCode).toBe(400)
+      expect(r.body.error).toContain('a Loja saiu')
+    }
+    expect(await creditsRepo.saldo(asUserId('u-cc1'))).toBe(500)
   })
 
   it('motivo desconhecido e item que não é premium são recusados', async () => {
@@ -113,12 +82,6 @@ describe('gastar Créditos', () => {
     expect(
       (await gastar({ spendId: 'cc-x0000002', amount: 150, reason: `premium:${deSeeds.id}` }, 'u-cc4')).statusCode,
     ).toBe(400)
-  })
-
-  it('a posse do que se pagou vem do SERVIDOR, derivada do log', async () => {
-    const itens = await creditsRepo.itensPremium(asUserId('u-cc1'))
-    expect(itens).toContain(PREMIUM.id)
-    expect(await creditsRepo.itensPremium(asUserId('u-cc2'))).toEqual([])
   })
 })
 

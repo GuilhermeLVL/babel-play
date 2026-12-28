@@ -36,6 +36,11 @@ const mundo = vi.hoisted(() => ({
   estado: null as null | { faixa: string | null; tratamentoDeAnuncio?: string },
 }))
 
+/* Nenhum premiado está no ar desde 27/12/2026 (davam Seeds). O do fim da rodada fica ligado AQUI para o aperto de mão seguir provado. */
+vi.mock('../src/core/anuncios/premiado', async (original) => ({
+  ...(await original<typeof import('../src/core/anuncios/premiado')>()),
+  ESPACOS_PREMIADOS_ATIVOS: ['fim-premiado', 'loja-seeds'],
+}))
 vi.mock('../src/lib/flags', () => ({ useFlag: () => mundo.flag }))
 vi.mock('../src/lib/flagsCache', () => ({ flagLigada: (chave: string) => chave === 'anuncios' && mundo.flag }))
 vi.mock('../src/lib/entitlements', () => ({

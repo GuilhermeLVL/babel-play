@@ -205,8 +205,6 @@ describe('Revisão no Quest', () => {
     expect([...palco().querySelectorAll('.q-ctl.pri')].map((b) => b.textContent?.trim())).toEqual(['Mostrar resposta'])
     // Sem teclado físico: nenhum atalho na tela.
     expect(container.querySelector('kbd')).toBeNull()
-    // A pele de cartão equipada continua vestindo o cartão.
-    expect(container.querySelector('.qr-cartao')?.className).toMatch(/pele-/)
   })
 
   it('Lembrar: as quatro notas com o intervalo; a nota vai ao servidor, a fila anda e dá para desfazer', async () => {

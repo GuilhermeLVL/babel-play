@@ -39,14 +39,12 @@ describe('ECA Digital art. 20 — recompensa aleatória não se compra', () => {
     expect(sorteaveis.filter((i) => i.precoCreditos !== undefined).map((i) => i.id)).toEqual([])
   })
 
-  it('gastar Créditos compra UM item escolhido, pelo preço do catálogo — nunca um sorteio', () => {
+  it('Créditos não compram nada desde 27/12/2026: nem item nomeado, nem sorteio', () => {
     const pagos = CATALOGO_DA_LOJA.filter((i) => i.precoCreditos !== undefined)
     expect(pagos.length).toBeGreaterThan(0)
     for (const item of pagos) {
-      const a = autorizarGastoDeCredito(`premium:${item.id}`)
-      expect(a).toEqual({ tipo: 'premium', itemId: item.id, preco: item.precoCreditos })
+      expect(autorizarGastoDeCredito(`premium:${item.id}`)).toHaveProperty('erro')
     }
-    // Não existe motivo de gasto que não seja um item nomeado (ex.: "abrir baú").
     expect(autorizarGastoDeCredito('drop:qualquer')).toHaveProperty('erro')
     expect(autorizarGastoDeCredito('bau')).toHaveProperty('erro')
   })

@@ -18,7 +18,6 @@ export * from './learning/xp';
 /* Reexporte NOMEADO, e não `export *`: `cefrWordlist` também declara `CefrLevel` e `NIVEIS`, que
    já vêm de `contract` e de `trilha`. Um `export *` criaria ambiguidade no barril e o TypeScript
    recusaria, melhor escolher aqui do que renomear tipos que meia dúzia de arquivos já importa. */
-export { escalaDe } from './learning/cefrWordlist';
 
 /* Vocabulario compartilhado das notas de Anki (estado, filtro, cursor de paginacao): cliente,
    schema Zod e repositorio passam a ler a MESMA definicao — os tres discordavam (achado A21). */

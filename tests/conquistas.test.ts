@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import {
   avaliarConquistas,
@@ -9,7 +9,6 @@ import {
   progressoDasConquistas,
 } from '../src/core/learning/conquistas'
 import type { AppMetrics } from '../src/core/learning/contract'
-import { conquistasDesbloqueadas } from '../src/lib/conquistasPosse'
 import { CATALOGO_DA_LOJA } from '../src/lib/loja'
 
 function metricas(p: Partial<AppMetrics> = {}): AppMetrics {
@@ -96,37 +95,5 @@ describe('catálogo de conquistas', () => {
 
   it('já desbloqueadas não voltam', () => {
     expect(avaliarConquistas(ctx({ sessions: 1 }), new Set(['primeira-captura']))).toEqual([])
-  })
-})
-
-describe('cliente: crédito antes da posse', () => {
-  beforeEach(() => {
-    localStorage.removeItem('babel.conquistas')
-    localStorage.removeItem('babel.conquistas_datas')
-    vi.resetModules()
-  })
-
-  it('sem crédito no servidor, a conquista NÃO é marcada (fica para a próxima)', async () => {
-    vi.doMock('../src/data/api', () => ({ creditarSeeds: vi.fn(async () => null), fetchRecordes: vi.fn() }))
-    const { verificarConquistas } = await import('../src/lib/conquistas')
-    const feitas = await verificarConquistas(ctx({ sessions: 1 }))
-    expect(feitas).toEqual([])
-    expect(conquistasDesbloqueadas().has('primeira-captura')).toBe(false)
-  })
-
-  it('com crédito, marca uma vez e credita com id idempotente', async () => {
-    const creditar = vi.fn(async () => ({ jaExistia: false, seedsCreditadas: 25, xpCreditado: 30 }))
-    vi.doMock('../src/data/api', () => ({ creditarSeeds: creditar, fetchRecordes: vi.fn() }))
-    const { verificarConquistas } = await import('../src/lib/conquistas')
-    const feitas = await verificarConquistas(ctx({ sessions: 1 }))
-    expect(feitas.map((c) => c.id)).toEqual(['primeira-captura'])
-    /* O CORPO É SÓ O `creditoId`. `amount` e `xp` saíram da chamada em 07/09: quem decide quanto
-       vale é `valorDoCredito`, no servidor. Enquanto o valor viajava daqui, este teste provava
-       que o cliente mandava o número certo — e o que importava era ele não mandar número nenhum. */
-    expect(creditar).toHaveBeenCalledWith({ creditoId: 'conquista-primeira-captura' })
-    expect(conquistasDesbloqueadas().has('primeira-captura')).toBe(true)
-    // segunda avaliação: nada novo, nada creditado de novo
-    expect(await verificarConquistas(ctx({ sessions: 1 }))).toEqual([])
-    expect(creditar).toHaveBeenCalledTimes(1)
   })
 })

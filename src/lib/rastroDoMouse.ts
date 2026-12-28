@@ -125,11 +125,6 @@ export function setRastro(id: string): string {
 export function idDeRastroGerado(forma: string, paletaId: string): string {
   return `gen:${forma}:${paletaId}`;
 }
-/** Monta o id de um rastro na cor de um croma comprado. */
-export function idDeRastroDeCroma(forma: string, matiz: string): string {
-  return `croma:${forma}:${matiz}`;
-}
-
 function animacoesDesligadas(): boolean {
   const b = document.body;
   return b.classList.contains('performance-mode') || b.classList.contains('animations-off') || reduzirEfeitos();

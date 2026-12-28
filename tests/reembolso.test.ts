@@ -9,7 +9,7 @@
  */
 import 'fake-indexeddb/auto'
 
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { autorizarGasto, ehRecusa, itensSorteaveisNoDrop, vendavelEmCreditos } from '../src/core/economiaAutoridade'
 import { recompensasV2Ativas } from '../src/core/flags'
@@ -43,7 +43,7 @@ describe('reembolsosDevidos — o núcleo puro', () => {
     )
   })
 
-  it('aprimoramento, croma de item removido e posição paga também voltam; o resto não', () => {
+  it('toda compra da Loja volta, da peça que saiu à que ficou livre; o que não era da Loja não', () => {
     const gastos = [
       { reason: 'aprimoramento:particulas:1', amount: 50 },
       { reason: 'croma:ras-emoji:ambar', amount: 60 },
@@ -56,9 +56,11 @@ describe('reembolsosDevidos — o núcleo puro', () => {
     expect(devidos.map((d) => d.creditoId).sort()).toEqual([
       'reembolso:aprimoramento:particulas:1',
       'reembolso:croma:ras-emoji:ambar',
+      'reembolso:croma:tema-linear:ambar',
       'reembolso:loja:pos-direita',
+      'reembolso:loja:tema-linear',
     ])
-    expect(devidos.reduce((n, d) => n + d.seeds, 0)).toBe(50 + 60 + 45)
+    expect(devidos.reduce((n, d) => n + d.seeds, 0)).toBe(50 + 60 + 45 + 60 + 15)
   })
 
   it('os removidos saíram do catálogo e do baú', () => {
@@ -134,16 +136,8 @@ describe('equipado que saiu cai no padrão, sem lançar', () => {
       raridade: 'raro',
       nivel: 1,
     } as unknown as ItemDaLoja
-    const ctx = {
-      setTheme: vi.fn(),
-      setFonte: vi.fn(),
-      setMenuPosition: vi.fn(),
-      onOpenStudio: vi.fn(),
-      nivel: 99,
-      saldo: 0,
-    }
-    expect(() => equiparItem(fantasma, ctx)).not.toThrow()
-    expect(equiparItem(fantasma, ctx)).toBe(false)
+    expect(() => equiparItem(fantasma)).not.toThrow()
+    expect(equiparItem(fantasma)).toBe(false)
   })
 })
 

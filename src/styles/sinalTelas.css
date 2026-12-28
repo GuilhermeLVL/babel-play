@@ -2596,12 +2596,6 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
   background: none !important;
   font-size: 17px;
 }
-.st-prova .st-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 18px 0 10px;
-}
 .st-gosto-painel {
   --s-fundo-do-painel: var(--canvas);
   --s-marca-do-painel: var(--accent);
@@ -2861,13 +2855,6 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
 .st-desenhar input {
   flex: 1;
 }
-.st-rola {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  scrollbar-width: none;
-  padding-top: 8px;
-}
 @media (max-width: 959px) {
   .st-gosto {
     display: block;
@@ -2901,137 +2888,6 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
 }
 .st-vi .st-fio {
   max-width: 420px;
-}
-.st .st-premios.so-texto > li > button {
-  justify-content: flex-start;
-  padding: 16px 18px;
-}
-.st-premios.so-texto .st-fio {
-  margin-top: auto;
-}
-.st-premios small {
-  min-height: 0;
-}
-.st-premios [data-pronto] small {
-  color: var(--hot-t);
-}
-.st-premios.so-texto b {
-  margin: 0 0 4px;
-  font-size: 17px;
-  line-height: 1.25;
-}
-.st-regras {
-  width: min(460px, calc(100vw - 48px));
-  max-height: min(60vh, 520px);
-  overflow: auto;
-  padding: 4px 10px !important;
-}
-.st-regras li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 16px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-.st-regras li:first-child {
-  border: 0;
-}
-.st-regras b {
-  font-weight: 600;
-}
-.st-regras span {
-  grid-row: 2;
-  font-size: 14px;
-  color: var(--dim);
-}
-.st-regras em {
-  font-style: normal;
-  font-size: 14px;
-  color: var(--hot-t);
-}
-.st-nivel,
-.st-texto {
-  width: min(320px, calc(100vw - 48px));
-  padding: 8px 10px 10px !important;
-}
-.st-nivel p,
-.st-nivel li {
-  margin-top: 8px;
-  font-size: 15px;
-  color: var(--dim);
-}
-.st-trilha {
-  flex: 1;
-  min-height: 0;
-  margin-top: 6px;
-  display: flex;
-  flex-direction: column;
-  overflow: auto;
-  scrollbar-width: none;
-}
-.st-trilha > div {
-  flex: 1 0 44px;
-  max-height: 62px;
-  display: grid;
-  grid-template-columns: 56px 1fr 1fr;
-  gap: 12px;
-  align-items: center;
-  border-top: 1px solid var(--line);
-}
-.st-trilha .st-trilha-topo {
-  flex: none;
-  min-height: 36px;
-  border: 0;
-  font-size: 14px;
-  color: var(--dim);
-}
-.st-degrau b {
-  font-size: 19px;
-  font-weight: 500;
-  color: var(--dim);
-}
-.st-degrau[data-feito] b {
-  color: var(--hot-t);
-}
-.st .st-degrau button {
-  min-height: 44px;
-  text-align: left;
-  font-weight: 500;
-}
-.st-degrau small {
-  margin-left: 10px;
-  font-size: 14px;
-  color: var(--dim);
-}
-.st .st-degrau button[data-estado='resgatar'] small {
-  color: var(--hot-t);
-}
-.st .st-degrau button:is([data-estado='longe'], [data-estado='assinatura']) {
-  color: var(--dim);
-}
-/* a amostra da peça, no lugar das partículas */
-.st-amostra {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  background: none !important;
-  border: 0 !important;
-  padding: 0 !important;
-}
-.st-amostra .px-arte {
-  width: min(100%, 440px);
-  height: 220px;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  border: 0 !important;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--ink) 5%, var(--canvas)) !important;
-}
-.st .px-segurar {
-  position: relative;
-  overflow: hidden;
 }
 
 /* ── TRAZER UM LIVRO ────────────────────────────────────────────────────────── */

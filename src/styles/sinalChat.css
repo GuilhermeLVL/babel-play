@@ -1,0 +1,186 @@
+/*
+ * O ASSISTENTE NO SINAL. A janela era a última peça com o azul e os degradês do desenho antigo. Aqui ela é o que as outras
+ * janelas são: fundo chapado, um fio só entre as partes, título na fonte do tema, e a cor do tema reservada ao que é da pessoa
+ * (a pergunta dela, o que está ligado). Só cor, borda e tipo: medidas e comportamento seguem os de sempre.
+ */
+html[data-visual='sinal'] .painel-chat {
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--canvas);
+}
+html[data-visual='sinal'] .painel-chat .ch-redim {
+  background: none;
+}
+html[data-visual='sinal'] .painel-chat .ch-cab {
+  padding: 18px 14px 10px 20px;
+  border: 0;
+  background: none;
+}
+html[data-visual='sinal'] .painel-chat .ch-cab > .ib {
+  display: none;
+}
+html[data-visual='sinal'] .painel-chat .ch-cab b {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+html[data-visual='sinal'] .painel-chat .ch-btn {
+  border-radius: var(--s-r, 6px);
+}
+html[data-visual='sinal'] .painel-chat .ch-btn[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--canvas);
+}
+html[data-visual='sinal'] .painel-chat :is(.ch-ctx, .ch-gaveta) {
+  padding-inline: 20px;
+  background: none;
+}
+html[data-visual='sinal'] .painel-chat .ch-ctx-linha svg {
+  color: inherit !important;
+}
+html[data-visual='sinal'] .painel-chat .ch-auto {
+  border-color: transparent;
+  background: none;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+html[data-visual='sinal'] .painel-chat .ch-auto.on {
+  color: var(--ink);
+}
+html[data-visual='sinal'] .painel-chat .ch-auto.on .ch-trilho {
+  background: var(--accent);
+}
+html[data-visual='sinal'] .painel-chat .ch-ctx-det i {
+  background: var(--accent);
+}
+html[data-visual='sinal'] .painel-chat .ch-item.atual {
+  background: var(--surface-hover);
+  box-shadow: none;
+}
+html[data-visual='sinal'] .painel-chat .ch-item .ch-achado {
+  color: var(--accent-ink);
+}
+html[data-visual='sinal'] .painel-chat :is(.ch-item b, .ch-pop b) {
+  font-weight: 500;
+}
+html[data-visual='sinal'] .painel-chat .ch-stats div {
+  border: 0;
+  background: none;
+}
+html[data-visual='sinal'] .painel-chat .ch-stats b {
+  font-weight: 500;
+  font-size: 20px;
+}
+/* A conversa: a resposta é texto na página; a pergunta da pessoa é o único balão, na cor do tema. */
+html[data-visual='sinal'] .painel-chat .ch-msgs {
+  padding: 18px 20px;
+  gap: 18px;
+}
+html[data-visual='sinal'] .painel-chat .ch-msg.ia {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 15px;
+}
+html[data-visual='sinal'] .painel-chat .ch-msg.eu {
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  box-shadow: none;
+}
+html[data-visual='sinal'] .painel-chat .ch-tokens-msg span {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+html[data-visual='sinal'] .painel-chat .ch-ferramenta {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+html[data-visual='sinal'] .painel-chat .ch-origem {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 12.5px var(--font-body);
+}
+html[data-visual='sinal'] .painel-chat .ch-proposta {
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: none;
+}
+html[data-visual='sinal'] .painel-chat .pill {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--s-r, 6px);
+  background: none;
+  color: var(--ink);
+  font-weight: 500;
+}
+html[data-visual='sinal'] .painel-chat .pill:hover {
+  border-color: var(--ink);
+}
+/* O campo e os botões do pé: um campo só, com o "+" e o enviar dentro da mesma linha. */
+html[data-visual='sinal'] .painel-chat .ch-compor {
+  padding: 12px 16px 16px;
+  background: none;
+}
+html[data-visual='sinal'] .painel-chat :is(.ch-mais, .ch-enviar) {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--s-r, 6px);
+  box-shadow: none;
+}
+html[data-visual='sinal'] .painel-chat .ch-mais {
+  border-color: transparent;
+  background: none;
+}
+html[data-visual='sinal'] .painel-chat .ch-mais[aria-expanded='true'] {
+  background: none;
+  color: var(--ink);
+}
+html[data-visual='sinal'] .painel-chat .ch-enviar {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--canvas);
+}
+html[data-visual='sinal'] .painel-chat .ch-pop {
+  border-color: var(--border-subtle);
+  background: var(--canvas);
+}
+html[data-visual='sinal'] .painel-chat :is(.ch-pop-cab, .ch-pop-cab.destaque, .ch-sec) {
+  padding: 12px 14px 4px;
+  background: var(--canvas);
+  color: var(--ink-muted);
+  font: 500 13px var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-visual='sinal'] .painel-chat .ch-pop-cab.destaque svg {
+  display: none;
+}
+html[data-visual='sinal'] .painel-chat .ch-pop button {
+  padding: 10px 14px;
+  border: 0;
+}
+html[data-visual='sinal'] .painel-chat .ch-pop button .ib {
+  display: none;
+}
+html[data-visual='sinal'] .painel-chat .btn {
+  border: 0;
+  border-radius: var(--s-r, 6px);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--s-contorno);
+  color: var(--ink);
+  font-weight: 500;
+}
+html[data-visual='sinal'] .painel-chat .btn-solid {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--canvas);
+}
+html[data-visual='sinal'] .painel-chat :is(.btn-solid, .ch-enviar):hover:not([disabled]) {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}

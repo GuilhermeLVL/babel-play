@@ -29,53 +29,30 @@ import {
   lerEstiloDeLegenda,
   resolverEstiloDeLegenda,
 } from '../src/lib/estilosDeLegenda'
-import { CATALOGO_DA_LOJA, marcarPosse, soPorSeeds } from '../src/lib/loja'
+import { CATALOGO_DA_LOJA } from '../src/lib/loja'
 import { DEFAULT_TRANSCRIPT_SETTINGS } from '../src/lib/transcriptUtils'
 
 const css = readFileSync(path.join(process.cwd(), 'src/styles/legendas.css'), 'utf8')
-const tudoLivre = { possui: () => true, movimentoReduzido: false, altoContraste: false }
+const tudoLivre = { movimentoReduzido: false, altoContraste: false }
 
 beforeEach(() => localStorage.clear())
 afterEach(cleanup)
 
 describe('o catálogo dos estilos', () => {
-  it('são 8, com a clássica de graça e os outros só com Seeds (comum ou raro)', () => {
+  it('são 8, e cada um tem a sua peça no catálogo', () => {
     expect(ESTILOS_DE_LEGENDA).toHaveLength(8)
     expect(ESTILO_PADRAO).toBe('classica')
     expect(DEFAULT_TRANSCRIPT_SETTINGS.estilo).toBe('classica')
     const itens = CATALOGO_DA_LOJA.filter((i) => i.tipo === 'legenda')
     expect(itens.map((i) => i.alvo).sort()).toEqual(ESTILOS_DE_LEGENDA.map((e) => e.id).sort())
-    for (const i of itens) {
-      if (i.alvo === 'classica') {
-        expect(i.nivel).toBe(1)
-        expect(i.precoSeeds).toBeUndefined()
-        continue
-      }
-      /* Onda 5: o candidato à temporada virou exclusivo da Temporada 1 — sem preço agora, com o preço
-         de volta (`precoSeedsDepois`) um ano depois do fim. A faixa vale para os dois. */
-      if (i.origemTemporada) expect(i.precoSeeds, i.id).toBeUndefined()
-      else expect(soPorSeeds(i), i.id).toBe(true)
-      const preco = i.precoSeeds ?? i.origemTemporada!.precoSeedsDepois
-      expect(['comum', 'raro'], i.id).toContain(i.raridade)
-      const [min, max] = i.raridade === 'comum' ? [350, 450] : [1000, 1300]
-      expect(preco, i.id).toBeGreaterThanOrEqual(min)
-      expect(preco, i.id).toBeLessThanOrEqual(max)
-    }
   })
 })
 
 describe('resolver o estilo', () => {
-  it('estilo não possuído (ou desconhecido, ou ausente) cai na clássica', () => {
-    const naoTem = { ...tudoLivre, possui: () => false }
-    expect(resolverEstiloDeLegenda('vidro', naoTem).id).toBe('classica')
+  it('estilo desconhecido ou ausente cai na clássica; os outros valem para todo mundo', () => {
+    expect(resolverEstiloDeLegenda('vidro').id).toBe('vidro')
     expect(resolverEstiloDeLegenda('estilo-que-saiu', tudoLivre).id).toBe('classica')
     expect(resolverEstiloDeLegenda(undefined, tudoLivre).id).toBe('classica')
-  })
-
-  it('a posse vem da régua da Loja: comprado abre, sem compra não abre', () => {
-    expect(resolverEstiloDeLegenda('vidro').id).toBe('classica')
-    marcarPosse(CATALOGO_DA_LOJA.find((i) => i.tipo === 'legenda' && i.alvo === 'vidro')!.id)
-    expect(resolverEstiloDeLegenda('vidro').id).toBe('vidro')
   })
 
   it('com movimento reduzido a palavra não entra animada', () => {
@@ -137,14 +114,12 @@ describe('a palavra já aprendida é marcada na legenda', () => {
   })
 
   it('legenda flutuante veste o estilo equipado', () => {
-    marcarPosse(CATALOGO_DA_LOJA.find((i) => i.tipo === 'legenda' && i.alvo === 'cinema')!.id)
     equiparEstiloDeLegenda('cinema')
     const { container } = render(<LegendasFlutuantes falas={[]} aoFechar={vi.fn()} />)
     expect(container.querySelector('.leg-flut')!.className).toContain('leg-caixa-solida')
   })
 
   it('transcrição da captura: data-aprendida na palavra do caderno já aprendida, e o estilo no contêiner', () => {
-    marcarPosse(CATALOGO_DA_LOJA.find((i) => i.tipo === 'legenda' && i.alvo === 'fita')!.id)
     const { container } = render(
       <ChatTranscript
         segments={[

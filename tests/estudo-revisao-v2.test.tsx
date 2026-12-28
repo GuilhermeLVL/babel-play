@@ -73,6 +73,7 @@ vi.mock('../src/lib/langConfig', async (orig) => {
 vi.mock('../src/lib/voz/haVoz', () => ({ haVozPara: () => true }))
 
 import Cartoes from '../src/components/views/Cartoes'
+import MemoriaNoProgresso from '../src/components/views/estatisticas/MemoriaNoProgresso'
 import type { ContagensDeConteudo } from '../src/core/learning/contagensDeConteudo'
 import { conteudoAtual, zerarConteudoParaTeste } from '../src/lib/conteudo/loja'
 import { _reiniciarIdentidade } from '../src/lib/identidade'
@@ -137,6 +138,14 @@ const montar = (extra: Partial<React.ComponentProps<typeof Cartoes>> = {}) => {
   )
   return { ir, trocar, ...r }
 }
+/** A Memória dos cartões, que mora no Progresso (`Mais números`). */
+const montarMemoria = async () => {
+  const ir = vi.fn()
+  render(<MemoriaNoProgresso metrics={{ streakDays: 4, maiorSequenciaPresenca: 11 } as never} onChangeView={ir} />)
+  await waitFor(() => expect(screen.queryByText('Carregando…')).toBeNull())
+  return { ir }
+}
+
 const pronta = () =>
   waitFor(() => {
     expect(screen.getByTestId('cartoes').querySelector('.q-esqueleto')).toBeNull()
@@ -248,8 +257,7 @@ describe('sequência com congelamento (cartões 8.1)', () => {
 
   it('o calendário da Memória marca o dia congelado', async () => {
     api.resumo = comGelo()
-    montar({ aba: 'memoria' })
-    await pronta()
+    await montarMemoria()
     expect(screen.getByTestId('memoria-dos-cartoes').querySelectorAll('.ct-cal i.gelo')).toHaveLength(1)
     expect(screen.getByTestId('sequencia-da-semana').querySelectorAll('.ct-semana li.gelo')).toHaveLength(1)
   })
@@ -257,8 +265,7 @@ describe('sequência com congelamento (cartões 8.1)', () => {
   it('sem o campo no resumo (flag desligada) não há gelo nenhum', async () => {
     api.flagLigada = false
     api.resumo = resumoBase({ calendario: Array.from({ length: 84 }, (_, i) => (i === 82 ? 0 : 5)) })
-    montar({ aba: 'memoria' })
-    await pronta()
+    await montarMemoria()
     expect(document.querySelector('.gelo')).toBeNull()
   })
 })
@@ -266,8 +273,7 @@ describe('sequência com congelamento (cartões 8.1)', () => {
 describe('tempo por cartão na Memória (cartões 3.7)', () => {
   it('mostra a média só com 10 respostas ou mais', async () => {
     api.resumo = resumoBase({ tempo: { n: 12, mediaMs: 7400 } })
-    montar({ aba: 'memoria' })
-    await pronta()
+    await montarMemoria()
     expect(screen.getByTestId('memoria-dos-cartoes').textContent).toContain('Tempo por cartão')
     expect(screen.getByTestId('memoria-dos-cartoes').textContent).toContain('7 s em média (12 respostas)')
   })
@@ -279,16 +285,14 @@ describe('tempo por cartão na Memória (cartões 3.7)', () => {
       calendario: Array.from({ length: 84 }, (_, i) => (i === 82 ? 0 : 5)),
       sequencia: { atual: 12, congelamentos: 1, praticados: [], congelados: [1] },
     })
-    montar({ aba: 'memoria' })
-    await pronta()
+    await montarMemoria()
     expect(screen.getByTestId('memoria-dos-cartoes').textContent).not.toContain('Tempo por cartão')
     expect(document.querySelector('.gelo')).toBeNull()
   })
 
   it('com 9 respostas, não mostra número nenhum', async () => {
     api.resumo = resumoBase({ tempo: { n: 9, mediaMs: 7400 } })
-    montar({ aba: 'memoria' })
-    await pronta()
+    await montarMemoria()
     expect(screen.getByTestId('memoria-dos-cartoes').textContent).not.toContain('Tempo por cartão')
   })
 })

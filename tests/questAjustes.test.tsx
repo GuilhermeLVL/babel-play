@@ -266,8 +266,8 @@ describe('Ajustes no computador', () => {
 describe('Ajustes no Quest: Notificações', () => {
   it('lembrete e horário, a matriz tipo × canal inteira, o silêncio e o resumo com "Ver exemplo"', async () => {
     const { container } = montar('notificacoes')
-    // 4 tipos × 3 canais na matriz.
-    expect(container.querySelectorAll('.q-aju-matriz [role="switch"]')).toHaveLength(12)
+    // 3 tipos × 3 canais na matriz (as conquistas saíram em 27/12/2026).
+    expect(container.querySelectorAll('.q-aju-matriz [role="switch"]')).toHaveLength(9)
 
     expect(screen.getByRole('combobox', { name: 'Horário do lembrete' })).toBeTruthy()
     fireEvent.click(interruptor('Lembrete diário'))

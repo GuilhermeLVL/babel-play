@@ -212,18 +212,3 @@ export function efeitoPorId(id: string): EfeitoDeJogo | undefined {
 
 /** O nível de maestria que libera um efeito do jogo de origem em QUALQUER jogo. */
 export const NIVEL_QUE_LIBERA_EM_TODOS = 5;
-
-/**
- * O efeito vale NESTE jogo? Genérico vale sempre; o de maestria vale no jogo de origem e, depois
- * do nível 5 daquele jogo, em qualquer um. `nivelDaOrigem` é o nível de maestria do jogo de ORIGEM
- * do efeito (não o do jogo atual). Sem jogo atual conhecido, só o genérico vale.
- */
-export function efeitoValeNoJogo(
-  efeito: Pick<EfeitoDeJogo, 'jogo'>,
-  jogoAtual: MinigameId | null,
-  nivelDaOrigem: number,
-): boolean {
-  if (!efeito.jogo) return true;
-  if (nivelDaOrigem >= NIVEL_QUE_LIBERA_EM_TODOS) return true;
-  return jogoAtual === efeito.jogo;
-}

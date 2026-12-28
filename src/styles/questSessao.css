@@ -94,19 +94,6 @@ html[data-quest-novo='true'] .qs-apoio {
   font: 600 16px/1.45 var(--font-body, inherit);
   color: var(--ink-muted);
 }
-html[data-quest-novo='true'] .qs-erro {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: 700 16px/1.4 var(--font-body, inherit);
-  color: var(--error-ink, var(--error));
-}
-html[data-quest-novo='true'] .qs-erro svg {
-  width: 20px;
-  height: 20px;
-  flex: none;
-}
 html[data-quest-novo='true'] .qs-esqueleto {
   min-height: 88px;
 }
@@ -417,21 +404,6 @@ html[data-quest-novo='true'] dialog > .qs-miolo::-webkit-scrollbar-thumb {
     background: var(--surface);
   }
 }
-html[data-quest-novo='true'] .qs-folha {
-  display: grid;
-  gap: 16px;
-}
-html[data-quest-novo='true'] .qs-folha-texto {
-  margin: 0;
-  font: 700 24px/1.3 var(--font-display, inherit);
-  text-wrap: pretty;
-}
-html[data-quest-novo='true'] .qs-folha-trad {
-  margin: 0;
-  font: 600 18px/1.45 var(--font-body, inherit);
-  color: var(--ink-muted);
-  text-wrap: pretty;
-}
 /* As palavras como botões: o raio não acerta uma palavra solta no meio do texto. */
 html[data-quest-novo='true'] .qs-palavras {
   display: flex;
@@ -618,66 +590,8 @@ html[data-quest-novo='true'] .qp-miniatura:focus-visible {
   outline: 3px solid var(--q-acento);
   outline-offset: 3px;
 }
-html[data-quest-novo='true'] .qp-texto {
-  min-width: 0;
-  display: grid;
-  gap: 18px;
-}
-html[data-quest-novo='true'] .qp-bloco {
-  display: grid;
-  gap: 8px;
-}
 html[data-quest-novo='true'] .qp :is(p, ul) {
   margin: 0;
-}
-html[data-quest-novo='true'] .qp-traducao {
-  font: 800 26px/1.2 var(--font-display, inherit);
-  text-wrap: balance;
-}
-html[data-quest-novo='true'] .qp-nota {
-  font: 600 16px/1.45 var(--font-body, inherit);
-  color: var(--warn-ink, var(--ink));
-}
-html[data-quest-novo='true'] .qp-apoio {
-  font: 600 16px/1.45 var(--font-body, inherit);
-  color: var(--ink-muted);
-}
-html[data-quest-novo='true'] .qp-espera {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: 600 16px/1.4 var(--font-body, inherit);
-  color: var(--ink-muted);
-}
-html[data-quest-novo='true'] .qp-espera svg {
-  width: 18px;
-  height: 18px;
-  flex: none;
-}
-html[data-quest-novo='true'] .qp-exemplo {
-  font: 600 17px/1.45 var(--font-body, inherit);
-}
-html[data-quest-novo='true'] .qp-sentidos {
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 12px;
-}
-html[data-quest-novo='true'] .qp-sentidos li {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
-}
-html[data-quest-novo='true'] .qp-sentidos p {
-  font: 600 16px/1.45 var(--font-body, inherit);
-}
-html[data-quest-novo='true'] .qp-ipa {
-  font: 600 19px/1.3 var(--font-mono, monospace);
-}
-html[data-quest-novo='true'] .qp-o-que-fazem {
-  flex-basis: 100%;
-  font: 600 15px/1.4 var(--font-body, inherit);
-  color: var(--ink-muted);
 }
 /* O SELO DE PROCEDÊNCIA (`Provenance`, o de sempre) com as medidas do headset: o selo em 14 px, a
    origem em 15, e "verificar" / "o que isso significa" como alvos de 56 px com contorno. */
@@ -725,16 +639,8 @@ html[data-quest-novo='true'] .qp-procedencia > p {
   font-size: 16px !important;
   line-height: 1.45;
 }
-html[data-quest-novo='true'] .qp-no-deck {
-  border-color: var(--good);
-  color: var(--good-ink, var(--good));
-}
 
 /* ── JOGOS: a faixa "Revisar as palavras desta sessão" sobre o lobby embutido ─────────────────── */
-html[data-quest-novo='true'] .qs-jogos {
-  display: grid;
-  gap: 16px;
-}
 html[data-quest-novo='true'] .qs-revisar b {
   display: flex;
   align-items: center;
@@ -749,63 +655,6 @@ html[data-quest-novo='true'] .qs-revisar small {
   margin-top: 4px;
   font: 600 15px/1.35 var(--font-body, inherit);
   color: var(--ink-muted);
-}
-
-/* O LOBBY EMBUTIDO (`<Play embutido>`, de outra frente: aqui só a moldura desta aba). As cartas dos
-   jogos são as de sempre; no headset, favoritar e "como se joga" viram alvos de 56 px (e ficam à
-   vista: não há hover para revelá-los), e o texto das cartas sobe para o piso do Quest. */
-html[data-quest-novo='true'] .qs-jogos .jogo .arte {
-  height: 132px;
-}
-html[data-quest-novo='true'] .qs-jogos .jogo :is(.fav, .como) {
-  top: 8px;
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  opacity: 1;
-  transition:
-    transform var(--q-toque),
-    border-color var(--q-cor),
-    background-color var(--q-cor);
-}
-html[data-quest-novo='true'] .qs-jogos .jogo .fav {
-  right: 8px;
-  border: 1.5px solid var(--border-subtle);
-  background: var(--surface);
-}
-html[data-quest-novo='true'] .qs-jogos .jogo .arte .como {
-  right: 72px;
-  border-width: 1.5px;
-}
-html[data-quest-novo='true'] .qs-jogos .jogo :is(.fav, .como):hover {
-  border-color: var(--q-acento);
-  transform: scale(1.05);
-}
-html[data-quest-novo='true'] .qs-jogos .jogo :is(.fav, .como):focus-visible {
-  outline: 3px solid var(--q-acento);
-  outline-offset: 3px;
-}
-html[data-quest-novo='true'] .qs-jogos .jogo :is(.fav, .como) svg {
-  width: 22px;
-  height: 22px;
-}
-html[data-quest-novo='true'] .qs-jogos .jogo h3 {
-  font-size: 19px;
-}
-html[data-quest-novo='true'] .qs-jogos .jogo h3 svg {
-  width: 18px;
-  height: 18px;
-}
-html[data-quest-novo='true'] .qs-jogos .jogo p {
-  font-size: 16px;
-  line-height: 1.4;
-}
-html[data-quest-novo='true'] .qs-jogos :is(.jogo .nota, .legenda-cat) {
-  font-size: 15px;
-}
-html[data-quest-novo='true'] .qs-jogos .legenda-cat i {
-  width: 12px;
-  height: 12px;
 }
 
 /* ── VISÃO GERAL: os números, as palavras-chave, os microdados e o ritmo ──────────────────────── */
@@ -926,9 +775,6 @@ html[data-quest-novo='true'] .qs-falante .q-barra {
   }
   html[data-quest-novo='true'] .qs-o {
     font-size: 18px;
-  }
-  html[data-quest-novo='true'] .qs-folha-texto {
-    font-size: 21px;
   }
   html[data-quest-novo='true'] .qp {
     grid-template-columns: minmax(0, 1fr);

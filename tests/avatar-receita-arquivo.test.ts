@@ -194,10 +194,9 @@ describe('edição de peças (estudio.ts)', () => {
     r = ligarPeca(r, 'cartola').receita
     expect(r.pecas).toEqual(['cartola'])
   })
-  it('peça bloqueada pela loja e desconhecida são negadas sem mudar a receita', () => {
+  it('peça desconhecida é negada sem mudar a receita', () => {
     const r = base()
-    expect(ligarPeca(r, 'capa', () => false)).toEqual({ receita: r, negado: { motivo: 'bloqueada' } })
-    expect(ligarPeca(r, 'nada').negado?.motivo).toBe('desconhecida')
+    expect(ligarPeca(r, 'nada')).toEqual({ receita: r, negado: { motivo: 'desconhecida' } })
   })
   it('cabem oito peças sem conflito; o fone tira os implantes do mesmo lado da cabeça', () => {
     let r = base()

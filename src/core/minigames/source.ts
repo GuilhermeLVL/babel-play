@@ -31,7 +31,7 @@ import type { FonteDeItens } from './types';
  *
  * `types.ts` é o contrato dos minigames e não importa nenhum dos dois — é o lugar certo para um
  * tipo que os dois lados precisam. Reexportados abaixo para nenhum chamador mudar de import. */
-export type { FonteDeItens, FonteId } from './types';
+export type { FonteDeItens } from './types';
 
 /**
  * O id sintético com que a trilha ESCREVE — e só isso.

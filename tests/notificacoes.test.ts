@@ -1,10 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { avisarTemporadaNova, notificacaoDaRecompensa } from '../src/lib/estado/useNotificacoes'
 import {
   _zerarNotificacoes,
-  agruparParaExibir,
   arrumar,
   arrumarNotificacoes,
   diaLocal,
@@ -59,42 +57,6 @@ describe('central de notificações', () => {
     expect(quando(agora - 5 * 3_600_000, agora)).toBe('hoje')
     expect(quando(agora - 24 * 3_600_000, agora)).toBe('ontem')
     expect(quando(new Date(2026, 8, 20).getTime(), agora)).toBe('20/09')
-  })
-
-  it('cada recompensa entregue vira o fato certo, sem inventar nada', () => {
-    const c = notificacaoDaRecompensa({
-      tipo: 'conquista',
-      id: 'x',
-      nome: 'Primeira captura',
-      seeds: 25,
-      xp: 30,
-    })
-    expect(c).toMatchObject({
-      chave: 'recompensa:conquista:x',
-      titulo: 'Conquista: Primeira captura',
-      detalhe: '+25 Seeds e +30 XP.',
-    })
-    const n = notificacaoDaRecompensa({ tipo: 'nivel', nivel: 3, itens: [] })
-    expect(n.titulo).toBe('Você subiu para o nível 3')
-  })
-
-  /* SPEC 10.2: "temporada nova" no sino, UMA vez por temporada, quando ela começa — sem contagem
-     regressiva (serve igual para o perfil protegido). */
-  it('temporada nova: avisa uma vez quando começa, e nunca antes', () => {
-    expect(avisarTemporadaNova(new Date('2026-09-27T12:00:00-03:00'))).toBe(false)
-    expect(notificacoes()).toHaveLength(0)
-
-    expect(avisarTemporadaNova(new Date('2026-10-01T09:00:00-03:00'))).toBe(true)
-    const [n] = notificacoes()
-    expect(n).toMatchObject({ chave: 'temporada:t1', ir: 'loja', dado: { aba: 'temporada' } })
-    expect(n.titulo).toMatch(/Temporada 1/)
-    expect(`${n.titulo} ${n.detalhe}`).not.toMatch(/termina em|faltam|dias/)
-
-    // Lida, não volta; outro dia da mesma temporada também não recria.
-    marcarLida(n.id)
-    expect(avisarTemporadaNova(new Date('2026-10-12T09:00:00-03:00'))).toBe(false)
-    expect(notificacoes()).toHaveLength(1)
-    expect(naoLidas()).toBe(0)
   })
 })
 
@@ -182,31 +144,5 @@ describe('central enxuta: vence, limpa, agrupa', () => {
     expect(notificacoes()).toHaveLength(1)
     arrumarNotificacoes(Date.now() + DIA)
     expect(notificacoes()).toEqual([])
-  })
-
-  it('recompensas do mesmo dia viram uma linha; marcar a linha marca todas', () => {
-    const premio = { tipo: 'conquista' as const, icone: 'award' as const, detalhe: '+5', ir: 'loja' }
-    notificar({ ...premio, chave: 'recompensa:a', titulo: 'Conquista: A' })
-    notificar({ ...premio, chave: 'recompensa:b', titulo: 'Conquista: B' })
-    notificar({ ...premio, chave: 'recompensa:c', titulo: 'Conquista: C' })
-    notificar({ ...base, chave: 'revisao:x', titulo: 'Rev' })
-    const linhas = agruparParaExibir(notificacoes())
-    expect(linhas.map((l) => l.titulo)).toEqual(['Rev', '3 recompensas novas'])
-    expect(linhas[1].detalhe).toBe('Conquista: C · Conquista: B e mais 1.')
-    expect(naoLidas(linhas)).toBe(2)
-    marcarLida(linhas[1].ids)
-    expect(naoLidas()).toBe(1)
-  })
-
-  it('uma recompensa sozinha continua como está', () => {
-    notificar({
-      tipo: 'conquista',
-      icone: 'award',
-      detalhe: '+5',
-      ir: 'loja',
-      chave: 'recompensa:a',
-      titulo: 'Conquista: A',
-    })
-    expect(agruparParaExibir(notificacoes())[0]).toMatchObject({ titulo: 'Conquista: A' })
   })
 })

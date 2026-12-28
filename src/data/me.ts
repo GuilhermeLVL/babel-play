@@ -78,19 +78,3 @@ export interface HistoricoDeXp {
   xpTotal: number
 }
 
-/**
- * A curva de XP no tempo.
- *
- * Rota própria (`/api/metrics/xp`) e não um campo de `/profile`: aquele endpoint varre cinco tabelas
- * inteiras e roda a cada mudança da lista de gravações. Quem paga por este cálculo é a tela que
- * desenha o gráfico.
- */
-export async function fetchHistoricoDeXp(balde: 'dia' | 'semana' = 'dia'): Promise<HistoricoDeXp | null> {
-  try {
-    const res = await apiFetch(`/api/metrics/xp?balde=${balde}`)
-    if (!res.ok) return null
-    return await res.json() as HistoricoDeXp
-  } catch {
-    return null
-  }
-}

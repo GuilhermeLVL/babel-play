@@ -128,7 +128,6 @@ describe('consentimento de nuvem', () => {
       'src/components/AiEnginePanel.tsx',
       'src/components/views/Analysis.tsx',
       'src/components/views/LiveCapture.tsx',
-      'src/components/views/Reading.tsx',
       'src/lib/exercicios/activeProduction.tsx',
       'src/lib/useExameDePalavra.ts',
     ]) {

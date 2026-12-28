@@ -14,7 +14,6 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { CATALOGO_DA_TEMPORADA } from '../src/core/catalogoTemporada'
 import {
   autorizarGasto,
   autorizarGastoDeCredito,
@@ -27,12 +26,10 @@ import { CATALOGO_DA_LOJA, type ItemDaLoja, temPortaDeNivel } from '../src/core/
 import {
   creditoDaTemporada,
   creditosDaTemporadaDevidos,
-  DIAS_ATE_VOLTAR_NA_LOJA,
   ehAssinanteDaTemporada,
   lerCreditoDaTemporada,
   limitesDaTemporada,
   nivelDaTemporada,
-  precoSeedsDoItem,
   proximaTemporada,
   recompensaDaTrilha,
   temporadaAtual,
@@ -141,29 +138,6 @@ describe('as duas trilhas', () => {
     expect((recompensaDaTrilha(30, 'gratis') as ItemDaLoja).id).toBe('tema-observatorio')
   })
 
-  it('todo item de temporada cai em exatamente uma casa, e toda casa aponta para item do catálogo', () => {
-    const vistos = new Map<string, number>()
-    for (const temporada of ['t1', 't2']) {
-      for (const trilha of ['gratis', 'assinante'] as const) {
-        for (let n = 1; n <= 30; n++) {
-          const r = recompensaDaTrilha(n, trilha, temporada)
-          if (ehItem(r)) {
-            expect(
-              CATALOGO_DA_LOJA.some((i) => i.id === r.id),
-              r.id,
-            ).toBe(true)
-            expect(r.origemTemporada?.temporada, r.id).toBe(temporada)
-            vistos.set(r.id, (vistos.get(r.id) ?? 0) + 1)
-          }
-        }
-      }
-    }
-    const daTemporada = CATALOGO_DA_LOJA.filter((i) => i.origemTemporada)
-    expect(daTemporada.length).toBeGreaterThanOrEqual(CATALOGO_DA_TEMPORADA.length + 3)
-    for (const i of daTemporada) expect(vistos.get(i.id), i.id).toBe(1)
-    expect(vistos.size).toBe(daTemporada.length)
-  })
-
   it('item de temporada não abre por nível, não tem Seeds nem Créditos, e não cai no baú', () => {
     const sorteaveis = new Set(itensSorteaveisNoDrop(new Set()).map((i) => i.id))
     for (const i of CATALOGO_DA_LOJA.filter((x) => x.origemTemporada)) {
@@ -264,32 +238,5 @@ describe('nenhuma rota compra nível', () => {
       const fonte = readFileSync(f, 'utf8')
       expect(/comprar-?n[ií]vel|pular-?casa|nivel-da-temporada/i.test(fonte), f).toBe(false)
     }
-  })
-})
-
-describe('o item volta à Loja com Seeds um ano depois do fim', () => {
-  const observatorio = CATALOGO_DA_LOJA.find((i) => i.id === 'tema-observatorio')!
-  const fim = limitesDaTemporada(T1).fim
-  const DIA = 86_400_000
-
-  it('durante e logo depois da temporada, sem preço; 365 dias depois do fim, com o preço de volta', () => {
-    expect(DIAS_ATE_VOLTAR_NA_LOJA).toBe(365)
-    expect(precoSeedsDoItem(observatorio, brasilia('2026-10-10T12:00:00').getTime())).toBeUndefined()
-    expect(precoSeedsDoItem(observatorio, fim + 364 * DIA)).toBeUndefined()
-    expect(precoSeedsDoItem(observatorio, fim + 365 * DIA + 1)).toBe(3000)
-  })
-
-  it('item comum da Loja continua com o próprio preço', () => {
-    const radio = CATALOGO_DA_LOJA.find((i) => i.id === 'tema-radio')!
-    expect(precoSeedsDoItem(radio, 0)).toBe(radio.precoSeeds)
-  })
-
-  it('a autoridade do gasto usa a mesma régua: recusa agora, vende depois do ano', () => {
-    expect(ehRecusa(autorizarGasto('loja:tema-observatorio', brasilia('2026-10-10T12:00:00').getTime()))).toBe(true)
-    expect(autorizarGasto('loja:tema-observatorio', fim + 366 * DIA)).toEqual({
-      tipo: 'loja',
-      itemId: 'tema-observatorio',
-      preco: 3000,
-    })
   })
 })

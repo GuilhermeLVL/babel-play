@@ -65,7 +65,6 @@ function montarAjustes(aba: string | null = null) {
       animationsEnabled
       performanceMode={false}
       setDarkMode={vi.fn()}
-      onOpenStudio={vi.fn()}
       onReplayTour={vi.fn()}
       setAgeProfile={vi.fn()}
       setMenuPosition={vi.fn()}

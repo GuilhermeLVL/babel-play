@@ -141,9 +141,6 @@ html[data-visual='sinal'] dialog :is(.selo, .etiqueta, .badge, .q-chip, [class*=
   color: var(--accent-ink) !important;
 }
 /* "Meu visual": a seção escolhida direto, sem o resumo do que já está vestido */
-html[data-visual='sinal'] dialog .qp-equipados {
-  display: none;
-}
 html[data-visual='sinal'] dialog :is(.cartao, .q-cartao, .q-linha, .q-tile, .q-aviso) {
   border: 0 !important;
   border-radius: var(--s-rb, 12px) !important;
@@ -315,8 +312,7 @@ html[data-visual='sinal'] dialog .recompensa .link {
 }
 
 /* ── o recado que passa (toast) e as novidades: uma linha preta e branca no pé, sem ícone; no canto, longe do botão da tela ── */
-html[data-visual='sinal'] .toast,
-html[data-visual='sinal'] .novidade-discreta {
+html[data-visual='sinal'] .toast {
   inset: auto 28px 28px auto !important;
   width: max-content !important;
   max-width: min(620px, calc(100vw - 28px)) !important;
@@ -334,25 +330,25 @@ html[data-visual='sinal'] .novidade-discreta {
 }
 /* com os controles da captura no pé, o recado sobe para não cobrir o microfone e a legenda flutuante */
 @media (min-width: 761px) {
-  html[data-visual='sinal']:has(.st-cl) :is(.toast, .novidade-discreta) {
+  html[data-visual='sinal']:has(.st-cl) .toast {
     inset: auto 28px 100px auto !important;
   }
 }
 html[data-visual='sinal'] .toast:not(.on) {
   visibility: hidden;
 }
-html[data-visual='sinal'] :is(.toast > svg, .novidade-icone, .novidade-texto svg) {
+html[data-visual='sinal'] .toast > svg {
   display: none !important;
 }
-html[data-visual='sinal'] :is(.toast, .novidade-discreta) :is(b, small, span) {
+html[data-visual='sinal'] .toast :is(b, small, span) {
   color: inherit !important;
 }
-html[data-visual='sinal'] :is(.toast, .novidade-discreta) small {
+html[data-visual='sinal'] .toast small {
   font-family: inherit !important;
   font-size: 14px !important;
   opacity: 0.72;
 }
-html[data-visual='sinal'] :is(.toast, .novidade-discreta) button:is(button, .btn, .btn-outline) {
+html[data-visual='sinal'] .toast button:is(button, .btn, .btn-outline) {
   min-width: 44px;
   min-height: 44px;
   padding: 0 6px;
@@ -366,8 +362,7 @@ html[data-visual='sinal'] :is(.toast, .novidade-discreta) button:is(button, .btn
   text-decoration: none;
 }
 @media (max-width: 760px) {
-  html[data-visual='sinal'] .toast,
-  html[data-visual='sinal'] .novidade-discreta {
+  html[data-visual='sinal'] .toast {
     /* em pé, o botão principal mora embaixo: o recado desce do alto */
     inset: calc(58px + env(safe-area-inset-top, 0px)) 14px auto !important;
     width: auto !important;

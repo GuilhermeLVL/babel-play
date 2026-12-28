@@ -59,7 +59,7 @@ html[data-painel-da-frase='baixo'] [data-frase-escolhida] {
 }
 
 /* O que flutua no canto (o botão e a janela do iChat, os avisos) sai de cima do painel. */
-html[data-painel-da-frase='lado'] :is(.fab, .painel-chat, .toast, .novidade-discreta) {
+html[data-painel-da-frase='lado'] :is(.fab, .painel-chat, .toast) {
   right: calc(var(--pf-largura) + 22px + var(--shell-inset-right, 0px));
 }
 html[data-painel-da-frase='baixo'] .fab {

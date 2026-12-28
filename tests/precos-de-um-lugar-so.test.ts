@@ -22,7 +22,6 @@ const TELAS = [
   'src/components/ofertas/quest/CartaoDeOfertaDoQuest.tsx',
   'src/components/views/sobre/quest/SobreDoQuest.tsx',
   'src/components/CardDePlanos.tsx',
-  'src/components/views/loja/ComprarCreditos.tsx',
   'src/components/views/planos/Checkout.tsx',
   'src/components/views/planos/Assinado.tsx',
   'src/components/views/planos/Cancelar.tsx',

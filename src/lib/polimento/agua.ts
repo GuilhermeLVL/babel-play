@@ -49,7 +49,10 @@ export function instalarAgua(): () => void {
   };
 
   const observador = new MutationObserver(ligarAgua);
-  observador.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-px', 'data-visual'] });
+  observador.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme', 'data-px', 'data-visual'],
+  });
   ligarAgua();
 
   return () => {

@@ -24,7 +24,7 @@ import { CATALOGO_DAS_CONQUISTAS } from './catalogoConquistas';
 import { CATALOGO_DA_MAESTRIA } from './catalogoMaestria';
 import { CATALOGO_DA_TEMPORADA } from './catalogoTemporada';
 
-export type { ItemDaLoja, Raridade, TipoDesbloqueavel } from './tiposDaLoja';
+export type { ItemDaLoja, Raridade } from './tiposDaLoja';
 import type { ItemDaLoja } from './tiposDaLoja';
 
 /* PREÇOS (recompensas v2, 27/09) — calibrados por SIMULAÇÃO (`scripts/economia/simular-ritmo.ts`,
@@ -417,9 +417,4 @@ export function temPortaDeNivel(
   item: Pick<ItemDaLoja, 'nivel'>,
 ): item is Pick<ItemDaLoja, 'nivel'> & { nivel: number } {
   return item.nivel !== undefined && item.nivel < NIVEL_SO_SEEDS;
-}
-
-/** O nível `nivel` já abre o item? */
-export function abrePorNivel(item: Pick<ItemDaLoja, 'nivel'>, nivel: number): boolean {
-  return temPortaDeNivel(item) && nivel >= item.nivel!;
 }

@@ -92,53 +92,45 @@ describe('o motivo precisa autorizar', () => {
   })
 })
 
-describe('o preço é o do catálogo', () => {
-  it('pagar menos que o preço é recusado, e a resposta diz o preço certo', async () => {
+describe('a Loja saiu (27/12/2026)', () => {
+  it('item do catálogo, com saldo e com o preço certo, é recusado; o saldo não muda', async () => {
     await darSaldo('u-a4')
-    const r = await gastar({ spendId: 'sp-barato-01', amount: 1, reason: `loja:${CARO.id}` }, 'u-a4')
-    expect(r.statusCode).toBe(400)
-    /* O PREÇO CERTO CHEGA À TELA, e agora por um lugar só: `detalhes` no envelope
-       `{ error, code?, detalhes? }`. Antes viajava solto no topo, e nenhuma tela o lia — o
-       servidor dizia o preço e a pessoa via "erro" (achado A30). */
-    expect(r.body.code).toBe('preco_divergente')
-    expect(r.body.detalhes).toMatchObject({ preco: CARO.precoSeeds })
+    for (const item of [BARATO, CARO]) {
+      const r = await gastar(
+        { spendId: `sp-loja-${item.id}`, amount: item.precoSeeds!, reason: `loja:${item.id}` },
+        'u-a4',
+      )
+      expect(r.statusCode).toBe(400)
+      expect(r.body.error).toContain('a Loja saiu')
+    }
   })
 })
 
 describe('o saldo precisa pagar', () => {
-  it('sem saldo nenhum, a compra é recusada com 402 e o quanto falta', async () => {
-    const r = await gastar(
-      { spendId: 'sp-sem-saldo1', amount: BARATO.precoSeeds!, reason: `loja:${BARATO.id}` },
-      'u-a5',
-    )
+  it('sem saldo nenhum, o gasto é recusado com 402 e o quanto falta', async () => {
+    const r = await gastar({ spendId: 'sp-sem-saldo1', amount: 40, reason: 'pular-rodada' }, 'u-a5')
     expect(r.statusCode).toBe(402)
     expect(r.body.code).toBe('saldo_insuficiente')
-    expect(r.body.detalhes?.falta).toBe(BARATO.precoSeeds)
+    expect(r.body.detalhes?.falta).toBe(40)
   })
 
-  it('com saldo, a compra passa — e o reenvio continua idempotente mesmo com o saldo zerado', async () => {
+  it('preço diferente do fixo é recusado, e a resposta diz o preço certo', async () => {
+    await darSaldo('u-a9')
+    const r = await gastar({ spendId: 'sp-barato-01', amount: 1, reason: 'pular-rodada' }, 'u-a9')
+    expect(r.statusCode).toBe(400)
+    /* O PREÇO CERTO CHEGA À TELA por um lugar só: `detalhes` no envelope `{ error, code?, detalhes? }` (achado A30). */
+    expect(r.body.code).toBe('preco_divergente')
+    expect(r.body.detalhes).toMatchObject({ preco: 40 })
+  })
+
+  it('o reenvio continua idempotente mesmo quando o saldo não pagaria outro gasto', async () => {
     const u = 'u-a6'
-    await darSaldo(u) // 120 Seeds
-    /* + 1000 sem XP: os preços calibrados das recompensas v2 começam em 350. */
-    const { economiaRepo } = (await h.load('../../server/db/repositories/economia')) as any
-    await economiaRepo.creditar(asUserId(u), { creditoId: 'fixture-seeds-a6', amount: 1000, xp: 0, reason: 'fixture' })
-    const compravel = [...CATALOGO_DA_LOJA]
-      .filter((i) => i.precoSeeds !== undefined && !i.exclusivoDe && i.precoSeeds <= 1100)
-      .sort((a, b) => b.precoSeeds! - a.precoSeeds!)[0]
-
-    const r1 = await gastar(
-      { spendId: 'sp-ok-000001', amount: compravel.precoSeeds!, reason: `loja:${compravel.id}` },
-      u,
-    )
-    expect(r1.statusCode).toBe(200)
-    expect(r1.body).toMatchObject({ jaExistia: false, gasto: compravel.precoSeeds })
-
-    /* O REENVIO. Sem a guarda de "já foi cobrado", esta chamada viraria 402: o saldo já foi
-       consumido pela primeira. Idempotência que só funciona com saldo sobrando não é idempotência. */
-    const r2 = await gastar(
-      { spendId: 'sp-ok-000001', amount: compravel.precoSeeds!, reason: `loja:${compravel.id}` },
-      u,
-    )
+    await darSaldo(u) // 120 Seeds: três gastos de 40 esvaziam
+    const corpo = (n: number) => ({ spendId: `sp-ok-00000${n}`, amount: 40, reason: 'pular-rodada' })
+    for (const n of [1, 2, 3]) expect((await gastar(corpo(n), u)).statusCode).toBe(200)
+    /* O REENVIO. Sem a guarda de "já foi cobrado", esta chamada viraria 402. Idempotência que só funciona com saldo
+       sobrando não é idempotência. */
+    const r2 = await gastar(corpo(3), u)
     expect(r2.statusCode).toBe(200)
     expect(r2.body.jaExistia).toBe(true)
   })

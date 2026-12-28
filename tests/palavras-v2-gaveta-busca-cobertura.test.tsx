@@ -157,7 +157,7 @@ describe('busca global ampliada', () => {
   }
   const digitar = (texto: string) => fireEvent.change(screen.getByRole('combobox'), { target: { value: texto } })
 
-  it('acha o baralho do Anki, uma ação de estudo e a tela da Memória', async () => {
+  it('acha o baralho do Anki, uma ação de estudo e a tela das Palavras', async () => {
     montar()
     digitar('verbos')
     await waitFor(() =>
@@ -167,9 +167,9 @@ describe('busca global ampliada', () => {
     await waitFor(() =>
       expect(screen.getAllByRole('option').some((o) => /Exportar palavras/.test(o.textContent ?? ''))).toBe(true),
     )
-    digitar('memoria')
+    digitar('vocabulário')
     await waitFor(() =>
-      expect(screen.getAllByRole('option').some((o) => /Cartões · Memória/.test(o.textContent ?? ''))).toBe(true),
+      expect(screen.getAllByRole('option').some((o) => /Cartões · Palavras/.test(o.textContent ?? ''))).toBe(true),
     )
   })
 

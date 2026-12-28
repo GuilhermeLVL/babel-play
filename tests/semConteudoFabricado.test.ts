@@ -35,11 +35,7 @@ const semComentarios = (txt: string) => txt.replace(/\/\*[\s\S]*?\*\//g, ' ').re
  */
 const CANARIOS = ['basically', 'leverage', 'heuristics', 'synergy', 'bottleneck', 'volatility']
 
-const TELAS = [
-  'src/components/views/Analysis.tsx',
-  'src/components/views/Metrics.tsx',
-  'src/components/views/Reading.tsx',
-]
+const TELAS = ['src/components/views/Analysis.tsx', 'src/components/views/Metrics.tsx']
 
 describe('nenhuma palavra de demonstração sobrevive no código de tela', () => {
   for (const rel of TELAS) {

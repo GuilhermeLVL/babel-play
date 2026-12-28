@@ -59,11 +59,11 @@ describe('a regra da porta', () => {
     }
   })
   it('o que exige conta é o que persiste; capturar, jogar, início e ajustes ficam livres', () => {
-    for (const v of ['library', 'analysis', 'study', 'reading', 'metrics', 'profile', 'estatisticas'])
+    for (const v of ['library', 'analysis', 'study', 'metrics', 'profile', 'estatisticas'])
       expect(exigeConta(v), v).toBe(true)
     for (const v of ['hub', 'capture', 'play', 'settings', 'ajuda', 'naoencontrado'])
       expect(exigeConta(v), v).toBe(false)
-    expect(EXIGE_CONTA.size).toBe(7)
+    expect(EXIGE_CONTA.size).toBe(6)
   })
 })
 

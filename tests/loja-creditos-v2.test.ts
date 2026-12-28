@@ -91,14 +91,8 @@ describe('a vitrine de Créditos', () => {
 })
 
 describe('autorizarGastoDeCredito — o que o servidor aceita', () => {
-  it('item da vitrine: o preço é o do catálogo', () => {
-    for (const i of VITRINE_DE_CREDITOS) {
-      expect(autorizarGastoDeCredito(`premium:${i.id}`)).toEqual({
-        tipo: 'premium',
-        itemId: i.id,
-        preco: i.precoCreditos,
-      })
-    }
+  it('nada: a Loja saiu, e nem os itens da vitrine se compram mais', () => {
+    for (const i of VITRINE_DE_CREDITOS) expect(ehRecusa(autorizarGastoDeCredito(`premium:${i.id}`)), i.id).toBe(true)
   })
 
   it('recusa maestria, conquista, temporada, item de Seeds e o que não existe', () => {
@@ -158,11 +152,8 @@ describe('edição estática: sem cobrança', () => {
     }
   })
 
-  it('o build estático não liga a conta — a carteira fica `disponivel: false`', () => {
+  it('o build estático não liga a conta — nada se vende nela', () => {
     const build = readFileSync('scripts/build-estatica.mjs', 'utf8')
     expect(build).toMatch(/VITE_AUTH_REQUIRED:\s*''/)
-    const carteira = readFileSync('src/lib/carteira.ts', 'utf8')
-    // Sem conta, a carteira nunca pergunta ao servidor e se declara indisponível.
-    expect(carteira).toMatch(/if \(!authRequired\) \{ setDisponivel\(false\); return \}/)
   })
 })

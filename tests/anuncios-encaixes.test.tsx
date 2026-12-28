@@ -20,6 +20,8 @@ import { prepararDialogoNoJsdom } from './_dialogoNoJsdom'
 const chave = vi.hoisted(() => ({ comEspaco: true, celular: false, protegido: false }))
 
 /* O perfil protegido (menor, sem idade, sem conta): a política nega antes de tudo, inclusive na demonstração. */
+/* A memória dos cartões chega depois, por um pedido próprio: aqui só interessam os encaixes de anúncio. */
+vi.mock('../src/components/views/estatisticas/MemoriaNoProgresso', () => ({ default: () => null }))
 vi.mock('../src/lib/protecaoDoMenor', async (original) => ({
   ...(await original<typeof import('../src/lib/protecaoDoMenor')>()),
   perfilProtegido: () => chave.protegido,
@@ -59,7 +61,6 @@ const { iniciarAtualizacaoDeFlags } = await import('../src/lib/flags')
 const { default: InicioDoQuest } = await import('../src/components/views/quest/InicioDoQuest')
 const { default: BibliotecaDoQuest } = await import('../src/components/views/biblioteca/quest/BibliotecaDoQuest')
 const { default: FimDaRodada } = await import('../src/components/minigames/casca/FimDaRodada')
-const { default: LojaDoPrototipo } = await import('../src/components/views/personalizar/polimento/LojaDoPrototipo')
 const { default: Estatisticas } = await import('../src/components/views/Estatisticas')
 const { default: LobbyDoQuest } = await import('../src/components/views/play/quest/LobbyDoQuest')
 const { default: PainelTrilha } = await import('../src/components/views/PainelTrilha')
@@ -67,7 +68,6 @@ const { default: NuvemPremiadaNaCaptura } = await import('../src/components/view
 const { default: EspacoDeAnuncio } = await import('../src/components/anuncios/EspacoDeAnuncio')
 const { JOGOS } = await import('../src/components/views/play/jogos')
 const { marcarAjudaEsgotada, rodadaComAjudas } = await import('../src/lib/jogos/ajudaEsgotada')
-const { marcarRecompensaAberta } = await import('../src/lib/filaDeRecompensas')
 const { registrarProvedorDeAnuncios, provedorDeAnuncios } = await import('../src/lib/anuncios/provedor')
 const { ligarDemonstracaoDeAnuncios } = await import('../src/components/anuncios/demonstracao/ligar')
 const { INTERVALO_DO_INTERSTICIAL_MS } = await import('../src/core/anuncios/politicaDeAnuncio')
@@ -164,19 +164,6 @@ const fimDaRodada = (aoJogarDeNovo: () => void = nada) => (
     aoVoltar={nada}
   />
 )
-const loja = () => (
-  <LojaDoPrototipo
-    nivel={3}
-    saldo={37}
-    mostrado={37}
-    versao={0}
-    aoMudar={nada}
-    aoContarSeeds={nada}
-    aoProvarTema={nada}
-    aoUsar={nada}
-    aoGanhar={nada}
-  />
-)
 
 const TELAS: Array<{
   nome: string
@@ -233,8 +220,8 @@ const TELAS: Array<{
     },
   },
   {
-    nome: 'Fim de rodada: premiado e bloco nativo',
-    espacos: ['fim-premiado', 'fim-bloco'],
+    nome: 'Fim de rodada: bloco nativo',
+    espacos: ['fim-bloco'],
     tela: () => (
       <FimDaRodada
         report={RELATORIO}
@@ -246,36 +233,19 @@ const TELAS: Array<{
         aoVoltar={nada}
       />
     ),
-    /* O premiado logo ACIMA dos botões (abaixo do XP); o bloco nativo ABAIXO deles, nunca dentro. */
+    /* O bloco nativo ABAIXO dos botões, nunca dentro. O premiado que dava Seeds saiu (27/12/2026). */
     onde: (raiz) => {
       const acoes = raiz.querySelector('.pj-fim-acoes')!
-      expect(acoes.previousElementSibling?.getAttribute('data-ad')).toBe('fim-premiado')
       expect(acoes.nextElementSibling?.getAttribute('data-ad')).toBe('fim-bloco')
       expect(acoes.querySelector('[data-ad]')).toBeNull()
-      expect(raiz.querySelector('.xp-fim')?.nextElementSibling?.getAttribute('data-ad')).toBe('fim-premiado')
-    },
-  },
-  {
-    nome: 'Loja: premiado de Seeds e tema patrocinado',
-    espacos: ['loja-seeds', 'loja-tema'],
-    tela: loja,
-    /* O premiado logo abaixo da carteira de Seeds, antes das categorias; o tema patrocinado como o TERCEIRO item
-       da prateleira ("Tudo"), com o mesmo desenho dos outros. */
-    onde: (raiz) => {
-      const carteira = raiz.querySelector('.px-carteira')!
-      expect(carteira.nextElementSibling?.getAttribute('data-ad')).toBe('loja-seeds')
-      const prateleira = [...raiz.querySelectorAll('.px-loja > *')]
-      expect(prateleira.length).toBeGreaterThan(3)
-      expect(prateleira[2].getAttribute('data-ad')).toBe('loja-tema')
-      expect(prateleira.filter((x) => x.hasAttribute('data-ad'))).toHaveLength(1)
     },
   },
   {
     nome: 'Fim de rodada com uma ajuda que acabou: "+1 ajuda"',
-    espacos: ['fim-premiado', 'ajuda-premiada', 'fim-bloco'],
+    espacos: ['ajuda-premiada', 'fim-bloco'],
     preparar: () => marcarAjudaEsgotada('memory'),
     tela: () => fimDaRodada(),
-    /* Acima dos botões, depois do bônus de Seeds; nunca dentro da fileira de ações. */
+    /* Acima dos botões; nunca dentro da fileira de ações. */
     onde: (raiz) => {
       const acoes = raiz.querySelector('.pj-fim-acoes')!
       expect(acoes.previousElementSibling?.getAttribute('data-ad')).toBe('ajuda-premiada')
@@ -540,16 +510,6 @@ const NOVOS: Array<{
   { espaco: 'intersticial', tela: () => fimDaRodada(), agir: (raiz) => clicar(jogarDeNovo(raiz)) },
   { espaco: 'ancora', tela: estatisticas, preparar: () => void (chave.celular = true) },
   { espaco: 'estat-faixa', tela: estatisticas },
-  { espaco: 'loja-tema', tela: loja },
-  {
-    espaco: 'tema-24h',
-    tela: loja,
-    /* Provar um tema da Loja ("Ver prévia" de uma peça da categoria Temas) é o que abre a oferta. */
-    agir: async (raiz) => {
-      await clicar(raiz.querySelector('[data-px-cat="Temas"]'))
-      await clicar(raiz.querySelector('.px-loja [data-px-previa]'))
-    },
-  },
   { espaco: 'trilha-oferecida', tela: TELAS.find((x) => x.espacos[0] === 'trilha-oferecida')!.tela },
   { espaco: 'jogar-miniatura', tela: lobby },
   { espaco: 'nuvem-30', tela: () => <NuvemPremiadaNaCaptura /> },
@@ -590,26 +550,6 @@ describe.each(NOVOS)('espaço $espaco', ({ espaco, tela, preparar, agir }) => {
     expect(document.querySelector(seletorDosPremiados('data-ad-falso'))).toBeNull()
     expect(document.querySelector('.consentimento-de-anuncios')).toBeNull()
     expect(document.querySelector(`[data-ad-falso="${espaco}"]`), espaco).toBeNull()
-  })
-})
-
-/* O "Baú da rodada" (e qualquer modal de recompensa) abre por cima do fim da rodada. Escolha: o baú fica, e os espaços
-   do fim ESPERAM ele fechar, em vez de serem pedidos atrás do modal (um anúncio coberto não é visto, e a rede conta a
-   exibição do mesmo jeito). Fechado o baú, eles aparecem. */
-describe('fim de rodada com o baú aberto', () => {
-  afterEach(() => marcarRecompensaAberta(false))
-
-  it('os espaços do fim esperam o baú fechar e aparecem depois', async () => {
-    pedirDemonstracao()
-    registrarProvedorDeAnuncios(PROVEDOR_FALSO)
-    marcarAjudaEsgotada('memory')
-    marcarRecompensaAberta(true)
-    await fotografar(() => fimDaRodada(), true)
-    for (const e of ['fim-premiado', 'ajuda-premiada', 'fim-bloco'])
-      expect(document.querySelector(`[data-ad-falso="${e}"]`), e).toBeNull()
-    act(() => marcarRecompensaAberta(false))
-    for (const e of ['fim-premiado', 'ajuda-premiada', 'fim-bloco'])
-      expect(document.querySelector(`[data-ad-falso="${e}"]`), e).not.toBeNull()
   })
 })
 

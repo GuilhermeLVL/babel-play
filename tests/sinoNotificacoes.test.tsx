@@ -12,7 +12,6 @@ import { _zerarNotificacoes, marcarLida, naoLidas, notificar } from '../src/lib/
 
 const avisos = {
   revisao: { app: false, email: false, push: false },
-  conquista: { app: true, email: false, push: false },
   fatura: { app: true, email: false, push: false },
   novidades: { app: true, email: false, push: false },
 }
@@ -30,12 +29,12 @@ describe('sino de notificações', () => {
       ir: 'study',
     })
     notificar({
-      chave: 'c',
-      tipo: 'conquista',
-      icone: 'award',
-      titulo: 'Conquista: Primeira captura',
+      chave: 's2',
+      tipo: 'sessao',
+      icone: 'library',
+      titulo: 'Sessão salva: Reunião',
       detalhe: 'd',
-      ir: 'loja',
+      ir: 'analysis',
     })
     notificar({
       chave: 's',
@@ -52,14 +51,14 @@ describe('sino de notificações', () => {
     const { result } = renderHook(() => useListaDeNotificacoes())
     const titulos = () => result.current.map((n) => n.titulo)
     expect(titulos()).not.toContain('3 palavras esperando revisão')
-    expect(titulos()).toEqual(expect.arrayContaining(['Conquista: Primeira captura', 'Sessão salva: Aula']))
+    expect(titulos()).toEqual(expect.arrayContaining(['Sessão salva: Reunião', 'Sessão salva: Aula']))
     expect(naoLidas(result.current)).toBe(2)
   })
 
   it('marcar como lida tira da contagem, e a lista acompanha na hora', () => {
     const { result } = renderHook(() => useListaDeNotificacoes())
-    const conquista = result.current.find((n) => n.titulo === 'Conquista: Primeira captura')!
-    act(() => marcarLida(conquista.id))
+    const sessao = result.current.find((n) => n.titulo === 'Sessão salva: Reunião')!
+    act(() => marcarLida(sessao.id))
     expect(naoLidas(result.current)).toBe(1)
   })
 })

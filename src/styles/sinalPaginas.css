@@ -145,12 +145,12 @@ html[data-visual='sinal'] main .q-palco :is(.q-ctl, .btn) {
   font-size: 16px;
   font-weight: 600;
 }
-html[data-visual='sinal'] main .q-palco :is(.q-ctl.pri, .btn-solid) {
+html[data-visual='sinal'] main :is(.q-ctl.pri, .btn-solid) {
   background: var(--ink) !important;
   color: var(--canvas) !important;
   box-shadow: none !important;
 }
-html[data-visual='sinal'] main .q-palco :is(.q-ctl.pri, .btn-solid):hover {
+html[data-visual='sinal'] main :is(.q-ctl.pri, .btn-solid):hover {
   background: var(--accent) !important;
   color: var(--accent-contrast) !important;
 }
@@ -457,4 +457,27 @@ html[data-visual='sinal'] .paleta-cmd .cmd-meta {
   html[data-visual='sinal'] main .q-palco > .q-abas:not(.q-seg) {
     overflow-x: auto;
   }
+}
+
+/* A tela sem nada para mostrar: uma frase grande e um botão, à esquerda como o resto das páginas, sem caixa em volta. */
+html[data-visual='sinal'] main .vazio-de-tela {
+  align-items: flex-start;
+  max-width: 640px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+}
+html[data-visual='sinal'] main .vazio-de-tela h3 {
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+html[data-visual='sinal'] main .vazio-de-tela p {
+  font-size: 17px !important;
+}
+html[data-visual='sinal'] main .vazio-de-tela :is(.btn-solid, .btn-outline) {
+  border-radius: var(--s-r, 6px);
 }

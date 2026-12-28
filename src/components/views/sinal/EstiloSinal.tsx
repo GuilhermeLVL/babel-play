@@ -142,7 +142,7 @@ export default function EstiloSinal({
               <h2>{t('Tema')}</h2>
               {doTema && (
                 <p className="st-sm st-tema-desc" role="status">
-                  {(paleta && paletaPorId(paleta)?.nome) || doTema.desc}
+                  {(paleta && paletaPorId(paleta)?.nome) || t(doTema.desc)}
                 </p>
               )}
               <div className="st-temas">
@@ -159,7 +159,7 @@ export default function EstiloSinal({
                       <b>Aa</b>
                       <u />
                     </span>
-                    <span>{item.nome}</span>
+                    <span>{t(item.nome)}</span>
                   </button>
                 ))}
               </div>
@@ -169,7 +169,7 @@ export default function EstiloSinal({
                 classe="livre"
                 rotulo={t('Letra')}
                 valor={fonte}
-                opcoes={FONTE_OPTIONS.map((f) => ({ id: f.id, rotulo: f.name.replace(/ \(.*/, '') }))}
+                opcoes={FONTE_OPTIONS.map((f) => ({ id: f.id, rotulo: t(f.name.replace(/ \(.*/, '')) }))}
                 aoTrocar={setFonte}
               />
               <Materia />

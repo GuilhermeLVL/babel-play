@@ -533,6 +533,26 @@ export interface BurstEvent {
 type Listener = (e: BurstEvent) => void;
 const listeners = new Set<Listener>();
 
+/** O Sinal está no ar? Quem marca é o `App`, em `data-visual`. */
+const noSinal = () => typeof document !== 'undefined' && document.documentElement.dataset?.visual === 'sinal';
+
+/**
+ * No Sinal a comemoração sai na cor de destaque do tema: ali só existe a tinta e UMA cor, e o verde
+ * de "acerto" e o âmbar de "sequência" destoavam em todos os temas. O erro guarda a cor dele.
+ */
+export function corNoVisual(token: string): string {
+  return noSinal() && (token === '--good' || token === '--warn') ? '--accent' : token;
+}
+
+/**
+ * De onde a rajada sai num elemento. No Sinal, do pé dele: do centro ela cobria a palavra
+ * justamente na hora em que a pessoa confere a resposta.
+ */
+export function pontoDaRajada(el: Element): { x: number; y: number } {
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: noSinal() ? r.bottom : r.top + r.height / 2 };
+}
+
 export function onBurst(fn: Listener): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);
@@ -553,6 +573,6 @@ export function emitBurst(x: number, y: number, kind: BurstKind, sobrescrever?: 
 /** Atalho: rajada no centro de um elemento (o botão que o usuário acabou de clicar). */
 export function burstFromElement(el: Element | null | undefined, kind: BurstKind): void {
   if (!el) return;
-  const r = el.getBoundingClientRect();
-  emitBurst(r.left + r.width / 2, r.top + r.height / 2, kind);
+  const { x, y } = pontoDaRajada(el);
+  emitBurst(x, y, kind);
 }

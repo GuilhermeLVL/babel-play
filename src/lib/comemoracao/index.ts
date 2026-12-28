@@ -9,6 +9,7 @@ import {
   type FormaParticula,
   type OrigemRajada,
   type ParticlePreset,
+  pontoDaRajada,
 } from '../effects';
 import {
   eventoRaroDoAcerto,
@@ -247,8 +248,7 @@ function alvoDe(ev: EventoDeComemoracao): Element | null {
 
 function centro(el: Element | null): { x: number; y: number } {
   if (!el) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-  const r = el.getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  return pontoDaRajada(el);
 }
 
 function executar(ev: EventoDeComemoracao, plano: PlanoDeComemoracao): void {

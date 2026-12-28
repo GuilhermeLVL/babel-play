@@ -1782,6 +1782,12 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
   color: var(--dim);
   font-size: 15px;
 }
+/* Tela em pé (tablet): o gráfico não estica até o pé, senão um dia de poucos minutos vira uma torre vazia. */
+@media (orientation: portrait) {
+  .st-grafico-e-pe > .s-grafico {
+    max-height: 46vh;
+  }
+}
 @media (max-width: 959px) {
   .st-grafico-e-pe > .s-grafico {
     margin: 40px 10px 44px 40px;
@@ -3023,5 +3029,12 @@ html[data-visual='sinal'] main .st-trazer :is(.lv-nota, .lv-direitos, .q-ctl) sv
   }
   .st-avisos-do-vivo .btn {
     margin-left: 0 !important;
+  }
+}
+
+/* No celular as datas do eixo se encostavam: fica uma sim, uma não, contando de hoje para trás. */
+@media (max-width: 560px) {
+  .st-grafico-e-pe .s-eixo-x i:nth-last-child(even):not([data-dia]) {
+    display: none;
   }
 }

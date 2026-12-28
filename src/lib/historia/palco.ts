@@ -1,5 +1,6 @@
 import type { DesenhoDoTrecho, MomentoForte, TrechoDaHistoria } from '../../core/historia/tipos';
 import type { CoresDoSinal } from '../sinal/coresDoTema';
+import { andaMola, passoDaMola } from './motor/atuacao';
 import { boneco, type ContextoDoBoneco, montaCena, type Peca } from './motor/boneco';
 import { sn, su } from './motor/cenas';
 import { type Caixa, type Camera, type Cena, criarMotor, type TemaDoMotor } from './motor/motor';
@@ -38,6 +39,14 @@ const PASSAGENS_DOS_DESENHOS: [number, number][] = [
 const LADO = 196;
 const COLUNAS = 10;
 const CENAS_GUARDADAS = 10;
+/* A câmera é uma mola que chega sem passar do ponto: sai devagar, chega devagar, e mudar de alvo no meio do caminho não dá
+   tranco (a velocidade continua). Em oscilações por segundo. */
+const MOLA_DA_CAMERA = 0.66;
+const MOLA_DO_FOCO = 0.52;
+const EIXOS = ['x', 'y', 'z'] as const;
+/* Pausada, a cena freia em pouco mais de um segundo, passa a metade dos quadros e depois dorme, até alguém mexer. */
+const FREIO_DA_PAUSA = 2.6;
+const DORME_DEPOIS_DE = 3500;
 
 export interface AlvoNaTela {
   /** Centro e tamanho em fração da janela (0 a 1): vale com qualquer zoom do texto. */
@@ -132,6 +141,11 @@ export async function criarPalco(
   let trocas = 0;
   let andando = false;
   const desvio = [0, 0];
+  /** `[lugar, velocidade]` de cada eixo da câmera e, no fim, do desvio para o foco (x e y). */
+  const molas = new Float64Array(10);
+  const passoDaCamera = { xx: 1, xv: 0, vx: 0, vv: 1 };
+  const passoDoFoco = { xx: 1, xv: 0, vx: 0, vv: 1 };
+  let parouEm = 0;
   const faixas = new Float32Array(24);
   const prontas = new Map<string, Promise<Cena | null>>();
 
@@ -193,6 +207,7 @@ export async function criarPalco(
         lado,
       );
       x.restore();
+      const jeito = { X: 0, Y: 0, sx: 1, sy: 1, al: 0, gira: 0, o: 0 };
       return {
         n: `i${i}`,
         sr: 1,
@@ -205,17 +220,21 @@ export async function criarPalco(
           const some = r.sk?.[i];
           const idade = nasce == null ? -1 : t - nasce;
           const indo = some == null ? 0 : t - some;
+          /* Nasce: cresce, passa do tamanho e volta; enquanto isso estica e amassa, sem mudar de volume.
+             Vai embora: encolhe um tico (toma impulso) e só então sobe, cada vez mais depressa. */
           const salto = idade < 0 ? 0.001 : 1 - Math.exp(-6.5 * idade) * Math.cos(10.5 * idade);
-          const cresce = 1 + indo * 1.3;
-          return {
-            X: 0,
-            Y: -7 * sn(t, 4.2, i * 1.7) - indo * 70,
-            sx: salto * cresce,
-            sy: salto * cresce,
-            al: idade < 0 ? 0 : Math.min(1, idade * 6) * Math.max(0, 1 - indo * 1.5),
-            gira: 8 * sn(t, 6.4, i * 1.3),
-            o: 0,
-          };
+          const mole = idade < 0 ? 1 : 1 + 0.16 * Math.exp(-5.2 * idade) * Math.sin(12.5 * idade);
+          const impulso = 1 - 0.1 * Math.sin(Math.PI * Math.min(1, indo / 0.24));
+          const saida = Math.max(0, indo - 0.12);
+          const tamanho = salto * impulso * (1 + saida * saida * 1.7);
+          jeito.Y = -7 * sn(t, 4.2, i * 1.7) - 150 * saida * saida;
+          jeito.sx = tamanho / mole;
+          jeito.sy = tamanho * mole;
+          jeito.al = idade < 0 ? 0 : Math.min(1, idade * 6) * (1 - su(0.12, 0.72, indo));
+          jeito.gira = 8 * sn(t, 6.4, i * 1.3);
+          /* balança ao chegar, para lados alternados, e assenta */
+          jeito.o = idade < 0 ? 0 : (i % 2 ? -7 : 7) * Math.exp(-3.4 * idade) * Math.cos(8 * idade);
+          return jeito;
         },
       };
     });
@@ -352,7 +371,18 @@ export async function criarPalco(
     );
   }
 
-  S.run(() => {
+  /** A cena está pausada e nada mais se mexe: o palco freia, economiza e dorme. Qualquer pedido novo o acorda. */
+  function descansar(dt: number) {
+    S.fluxo += ((andando ? 1 : 0) - S.fluxo) * (1 - Math.exp(-dt * FREIO_DA_PAUSA));
+    const agora = performance.now();
+    if (andando || S.tw || S.sl || S.solto > 0.03 || agora - S.mexeu < DORME_DEPOIS_DE) parouEm = agora;
+    const parado = agora - parouEm;
+    S.calma = parado > 600;
+    if (parado > DORME_DEPOIS_DE) S.dorme = true;
+  }
+
+  S.run((_t, dt) => {
+    descansar(dt);
     /* A voz mexe nas partículas: o volume gravado, no instante do áudio. */
     const v = o.volume();
     S.vozT = v;
@@ -367,21 +397,42 @@ export async function criarPalco(
       ax = -p[0] * 0.6;
       ay = (cena.mp.y - p[1]) * 0.6;
     }
-    desvio[0] += (ax - desvio[0]) * 0.028;
-    desvio[1] += (ay - desvio[1]) * 0.028;
+    passoDaMola(MOLA_DO_FOCO, 1, dt, passoDoFoco);
+    desvio[0] = andaMola(molas, 6, ax, passoDoFoco);
+    desvio[1] = andaMola(molas, 8, ay, passoDoFoco);
     S.off(desvio[0], desvio[1]);
     moverAlvos();
-    if (!cena?.camera || S.tw || o.parado) return;
+    if (!cena?.camera || S.tw || o.parado) {
+      /* a troca de cena leva a câmera por conta dela: a mola retoma de onde ela parar */
+      for (let i = 0; i < 3; i++) {
+        molas[i * 2] = S.cam[EIXOS[i]] ?? 0;
+        molas[i * 2 + 1] = 0;
+      }
+      return;
+    }
     const c = cena.camera(cena.rig.t);
-    if (foco && c.z) c.z /= foco[2] || 1.2;
-    for (const eixo of Object.keys(c)) S.cam[eixo] = (S.cam[eixo] ?? 0) + ((c[eixo] ?? 0) - (S.cam[eixo] ?? 0)) * 0.035;
+    passoDaMola(MOLA_DA_CAMERA, 1, dt, passoDaCamera);
+    for (let i = 0; i < 3; i++) {
+      const alvo = c[EIXOS[i]];
+      if (alvo === undefined) continue;
+      S.cam[EIXOS[i]] = andaMola(molas, i * 2, i === 2 && foco ? alvo / (foco[2] || 1.2) : alvo, passoDaCamera);
+    }
   });
 
+  /** Todo pedido de fora passa por aqui: acorda o laço antes de mexer na cena. */
+  const acordado =
+    <A extends unknown[], R>(f: (...a: A) => R) =>
+    (...a: A): R => {
+      parouEm = performance.now();
+      S.acorda();
+      return f(...a);
+    };
+
   return {
-    mostrar,
+    mostrar: acordado(mostrar),
     preparar: (t: TrechoDaHistoria) => void montar(t).catch(() => {}),
     /** A palavra `n` acabou de ser dita. */
-    palavra(n: number) {
+    palavra: acordado((n: number) => {
       const r = cena?.rig;
       if (!trecho) return;
       trecho.desenhos?.forEach((d, i) => {
@@ -392,37 +443,37 @@ export async function criarPalco(
       if (trecho.escurece === n) S.dim(0.16);
       const m = trecho.momentos?.find((q) => q.palavra === n);
       if (m) momento(m);
-    },
-    ritmo(anda: boolean) {
+    }),
+    ritmo: acordado((anda: boolean) => {
       andando = anda;
       ajustarRitmo();
-    },
+    }),
     /** O desenho da rodada do jogo aparece (se estava escondido) e reage ao acerto ou ao erro. */
-    reagir(acertou: boolean, seguidas = 1) {
+    reagir: acordado((acertou: boolean, seguidas = 1) => {
       const r = cena?.rig;
       if (r?.mk) r.mk[0] ??= r.t;
       if (!cena || o.parado) return;
       const [x, y] = ponto(cena.mp.cx, cena.mp.cy);
       if (acertou) S.salto(x, y, { tipo: 1, f: 1 + 0.15 * Math.min(4, seguidas), q: 0.4, r: 1.9, d: 1.6 });
       else S.salto(x, y, { tipo: 4, f: 0.8, d: 2 });
-    },
-    festejar() {
+    }),
+    festejar: acordado(() => {
       if (!cena || o.parado) return;
       const [x, y] = ponto(cena.mp.cx, cena.mp.cy);
       S.salto(x, y, { tipo: 1, f: 1.6, q: 0.5, r: 2.4, d: 2.4, cam: 0.4 });
-    },
+    }),
     /** Um ponto da janela (px) salta para quem assiste. */
-    saltarEm(x: number, y: number) {
+    saltarEm: acordado((x: number, y: number) => {
       if (!o.parado) S.salto(S.wx(x) - desvio[0], S.wy(y) - desvio[1], { tipo: 1, f: 1.15, q: 0.45, r: 0.9, d: 1.5 });
-    },
-    baguncar: () => S.estoura(),
+    }),
+    baguncar: acordado(() => S.estoura()),
     /** O tema do app mudou. */
-    pintar,
+    pintar: acordado(pintar),
     /** A janela mudou de tamanho: as cenas guardadas eram da medida antiga. */
-    medir() {
+    medir: acordado(() => {
       S.size();
       prontas.clear();
-    },
+    }),
     encerrar() {
       vivo = false;
       S.encerra();

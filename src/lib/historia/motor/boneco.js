@@ -1,9 +1,10 @@
+import { criarEsqueleto, prepararPecas } from './esqueleto.js';
 import { CENAS } from './todasAsCenas.js';
 
 /* ===== boneco: anima um desenho parado =====
-   Cada peça tem um contorno (em pontos da imagem), uma junta e um pai. O movimento é contínuo: nada de trocar pose. */
-const MA_ = 4,
-  GR = Math.PI / 180;
+   Cada peça tem um contorno (em pontos da imagem), uma junta e um pai. O movimento é contínuo: nada de trocar pose.
+   Aqui se decide que partícula pertence a que peça; como a peça se mexe é com `esqueleto.js`. */
+const MA_ = 4;
 export function boneco(
   { S, THREE, parado: still },
   st,
@@ -21,24 +22,15 @@ export function boneco(
       },
       ...ps,
     ];
-  const { k, cx, cy, y, sw, sh } = st.mp,
+  const { k, y, sw, sh } = st.mp,
     N = st.N,
-    NB = 36,
     gw = Math.ceil(sw / MA_) + 1,
     gh = Math.ceil(sh / MA_) + 1,
-    id = {},
     cv = document.createElement('canvas');
   cv.width = gw;
   cv.height = gh;
   const x = cv.getContext('2d', { willReadFrequently: true });
-  ps.forEach((b, i) => {
-    b.i = i + 1;
-    id[b.n] = b;
-  });
-  ps.forEach((b) => {
-    b.f = [];
-    for (let q = b.pai; q; q = id[q].pai) b.f.push(id[q]);
-  });
+  const id = prepararPecas(ps);
   const raster = (L, bl) => {
     x.clearRect(0, 0, gw, gh);
     x.fillStyle = '#fff';
@@ -99,15 +91,6 @@ export function boneco(
     for (const c of ps) if (c.f.includes(b)) L.push(...poli(c));
     b.LL = L;
     b.m0 = raster(L, b.bl ?? 8);
-    const [vx, vy] = b.v || [0, 0],
-      e = b.e || 1,
-      L0 = b.L0 || 0;
-    b.d2 = b.d
-      ? (X, Y) =>
-          Math.pow(Math.min(1, Math.max(0, ((X - vx) * b.d[0] + (Y - vy) * b.d[1]) / Math.hypot(...b.d) - L0) / b.L), e)
-      : b.r
-        ? (X, Y) => Math.pow(Math.min(1, Math.max(0, Math.hypot(X - vx, Y - vy) - L0) / b.r), e)
-        : () => 1;
   }
   const at = (a, X, Y) => {
     const u = X / MA_,
@@ -329,74 +312,17 @@ export function boneco(
     tex.minFilter = tex.magFilter = THREE.LinearFilter;
     tex.needsUpdate = true;
   }
-  const R = {
-    w,
-    tex,
-    t: 0,
-    g: 0,
-    v: 0,
-    vai: 1,
-    fase: 0,
-    dist: 0,
-    rit: 0,
-    ritA: 0,
+  const R = criarEsqueleto(ps, st.mp, {
+    cena,
     z0: cam ? cam(0).z : 10,
-    o: new Float32Array(NB * 24),
-    q: new Float32Array(NB * 24),
-    mq: [0, 0, 0, 0],
-    nova: 1,
     nev: nev ?? 1,
-  };
-  const calc = () => {
-    const o = R.o,
-      g = R.g;
-    o.fill(0);
-    const M = (i, l, a, b, c, d) => o.set([a, b, c, d], (l * NB + i) * 4);
-    let fx = 0,
-      fy = 0;
-    for (const b of ps) {
-      const m = b.m ? b.m(R.t, R, g) || {} : {},
-        v = b.v || [0, 0],
-        i = b.i;
-      if (b.fig) {
-        fx = m.x || 0;
-        fy = m.y || 0;
-      }
-      M(i, 0, (v[0] - cx) * k, (cy - v[1]) * k + y, -(m.o || 0) * g * GR, m.al ?? 1);
-      M(i, 1, -(m.a || 0) * g * GR, m.f || 0, m.l || 0, m.fo ?? m.f ?? 0);
-      M(i, 2, ((m.x || 0) * g + (m.X || 0)) * k, -((m.y || 0) * g + (m.Y || 0)) * k, m.sx ?? 1, m.sy ?? 1);
-      if (m.H) M(i, 3, m.H * k, (m.sobe || 0) * k, (m.lado || 0) * k, (cy - (m.y0 || 0)) * k + y);
-      if (m.W) M(i, 3, -m.W * k, -(m.anda || 0) * k, 0, ((m.x0 || 0) - cx) * k);
-      if (m.gx || m.gy) M(i, 4, (m.gx || 0) * k * g, (m.gy || 0) * k * g, (m.kx ?? 0.03) / k, (m.ky ?? 0) / k);
-      M(i, 5, (m.gira || 0) * GR, m.bd ?? 0.11, m.dz || 0, m.oc ?? (b.chao || (b.sr && (b.z || 0) < 0) ? 1 : 0));
-    }
-    const iw = 1 / (k * (gw - 1) * MA_),
-      ih = 1 / (k * (gh - 1) * MA_);
-    R.mq = [(cx - fx * g) * k * iw, (cy - fy * g) * k * ih + y * ih, iw, -ih];
-  };
-  R.passo = (dt) => {
-    if (still) {
-      dt = 0;
-      R.t = 8;
-    }
-    R.v += (R.vai - R.v) * (1 - Math.exp(-dt * 3));
-    R.ritA += (R.rit - R.ritA) * (1 - Math.exp(-dt * 1.4));
-    const d = dt * R.v * (0.72 + 0.8 * S.clima);
-    R.t += d;
-    R.g = still ? 0 : R.t < 2.4 ? Math.pow(Math.min(1, R.t / 2.4), 2) * (3 - 2 * Math.min(1, R.t / 2.4)) : 1;
-    cena?.(R, d);
-    R.q.set(R.o);
-    calc();
-    if (R.nova) {
-      R.q.set(R.o);
-      R.nova = 0;
-    }
-  };
-  R.zera = () => {
-    R.t = R.g = R.fase = R.dist = R.v = R.ritA = 0;
-    R.vai = 1;
-    R.nova = 1;
-  };
+    parado: still,
+    clima: () => S.clima,
+    voz: () => S.vozT || 0,
+    malha: [(gw - 1) * MA_, (gh - 1) * MA_],
+  });
+  R.w = w;
+  R.tex = tex;
   st.rig = R;
   return st;
 }

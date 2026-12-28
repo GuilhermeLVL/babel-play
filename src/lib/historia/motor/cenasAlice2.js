@@ -2,19 +2,23 @@
  * AS CENAS DO CAPÍTULO 2 DE ALICE (`d0` a `d8`): contorno, junta e movimento de cada peça, em pontos da imagem
  * `cenas.webp` do pacote `alice-2`. A letra muda por capítulo; o número é o lugar na folha (3 colunas de 800×538).
  */
-import { on, sn, su } from './cenas.js';
+import { folego, passada, rajada } from './atuacao.js';
+import { olha, on, sn, su } from './cenas.js';
 
 /* água: a faixa inteira ondula para o lado e sobe um pouco */
 const agua = (n, p, gx = 7, gy = 3, T = 4.6) => ({
   n,
   p,
   bl: 14,
-  m: (t) => ({ gx, gy, fo: on(t, T), kx: 0.014, ky: 0.03 }),
+  m: (t) => ({ gx: gx * rajada(t, p[0] * 0.01), gy, fo: on(t, T), kx: 0.014, ky: 0.03 }),
 });
 /* quem boia: sobe, desce e balança junto com a água */
 const boiar =
   (y, o, T, f = 0) =>
   (t) => ({ y: y * sn(t, T, f), o: o * sn(t, T, f + 1.1) });
+
+/* O trote do coelho da cena d2: a mesma passada da corrida (ver `PASSADA`), mais curta. */
+const TROTE = { y: 0, inclina: 0, estica: 0, tras: 0, frente: 0 };
 
 export const ALICE_2 = {
   /* crescendo: o corpo estica até a cabeça encostar no teto */
@@ -47,7 +51,7 @@ export const ALICE_2 = {
         d: [-1, 0],
         L: 120,
         bl: 7,
-        m: (t) => ({ a: 3, f: on(t, 5.6), l: 0.5 }),
+        m: olha(3, 5.6, 0.6),
       },
       {
         n: 'chave',
@@ -86,7 +90,7 @@ export const ALICE_2 = {
         d: [0, -1],
         L: 210,
         bl: 8,
-        m: (t) => ({ sy: 1 + 0.018 * sn(t, 2.4), a: 0.5, f: on(t, 2.4) }),
+        m: (t) => ({ sy: 1 + 0.018 * folego(t, 2.4), a: 0.5, f: on(t, 2.4) }),
       },
       {
         n: 'cabeca',
@@ -95,7 +99,8 @@ export const ALICE_2 = {
         d: [0.2, -1],
         L: 110,
         bl: 7,
-        m: (t) => ({ a: 1.8, f: on(t, 2.4), y: 2.2 * sn(t, 1.2) }),
+        /* soluça em crises: três ou quatro trancos, e um tempo para tomar ar */
+        m: (t) => ({ a: 1.8, f: on(t, 2.4), y: 2.8 * sn(t, 0.8) * su(-0.1, 0.7, sn(t, 5.2)) }),
       },
       {
         n: 'cabelo',
@@ -132,6 +137,7 @@ export const ALICE_2 = {
     cam: (t) => ({ z: 10 - 0.6 * su(0, 12, t), x: 0.6 * sn(t, 13) }),
     cena: (R, d) => {
       R.fase += (d * 6.2832) / (1.15 - 0.4 * R.ritA);
+      passada(R.fase, TROTE);
     },
     ps: [
       {
@@ -140,10 +146,15 @@ export const ALICE_2 = {
         p: [160, 24, 470, 24, 470, 190, 630, 185, 630, 300, 480, 330, 510, 450, 400, 480, 200, 505, 200, 400, 160, 340],
         v: [350, 330],
         bl: 3,
-        m: (t, R) => ({
-          y: -6 + (7 + 5 * R.ritA) * Math.cos(R.fase),
-          o: (1.4 + 2 * R.ritA) * Math.sin(R.fase - 0.7) + 2.5 * R.ritA,
-        }),
+        m: (t, R) => {
+          const s = 1 + 0.045 * TROTE.estica;
+          return {
+            y: TROTE.y * (0.8 + 0.45 * R.ritA),
+            o: TROTE.inclina * (0.7 + 0.5 * R.ritA) + 2.5 * R.ritA,
+            sy: s,
+            sx: 1 / s,
+          };
+        },
       },
       {
         n: 'cabeca',
@@ -153,7 +164,7 @@ export const ALICE_2 = {
         d: [0.2, -1],
         L: 90,
         bl: 6,
-        m: (t, R) => ({ a: 2.4 + R.ritA, f: R.fase + 2.2 }),
+        m: (t) => ({ o: -0.6 * TROTE.inclina, a: 1.4, f: on(t, 2.9) }),
       },
       {
         n: 'orelhaE',
@@ -163,7 +174,7 @@ export const ALICE_2 = {
         d: [-0.65, -0.75],
         L: 115,
         bl: 5,
-        m: (t, R) => ({ a: 6 + 3 * R.ritA, f: R.fase + 1.1, l: 1.1 }),
+        m: (t, R) => ({ a: 2.2, f: on(t, 1.8), l: 1.1, o: -4 * R.ritA }),
       },
       {
         n: 'orelhaD',
@@ -173,7 +184,7 @@ export const ALICE_2 = {
         d: [-0.35, -1],
         L: 95,
         bl: 5,
-        m: (t, R) => ({ a: 6 + 3 * R.ritA, f: R.fase + 0.7, l: 1.2 }),
+        m: (t, R) => ({ a: 1.9, f: on(t, 2.2, 1), l: 1.2, o: -2.8 * R.ritA }),
       },
       {
         n: 'leque',
@@ -183,7 +194,8 @@ export const ALICE_2 = {
         d: [0, -1],
         L: 120,
         bl: 5,
-        m: (t) => ({ a: 9, f: on(t, 1.5), l: 0.5 }),
+        /* abana em rajadas: o braço cansa e recomeça */
+        m: (t) => ({ a: 9.5 * rajada(t * 1.6, 2), f: on(t, 1.15), l: 0.6 }),
       },
       {
         n: 'luvas',
@@ -203,7 +215,7 @@ export const ALICE_2 = {
         d: [0.7, 0.4],
         L: 100,
         bl: 7,
-        m: (t, R) => ({ a: -8 - 6 * R.ritA, f: R.fase + 0.4, l: 0.3 }),
+        m: (t, R) => ({ o: TROTE.frente * (0.7 + 0.15 * R.ritA) }),
       },
       {
         n: 'tras',
@@ -213,7 +225,7 @@ export const ALICE_2 = {
         d: [-0.3, 1],
         L: 95,
         bl: 7,
-        m: (t, R) => ({ a: 8 + 6 * R.ritA, f: R.fase + 0.4, l: 0.3 }),
+        m: (t, R) => ({ o: TROTE.tras * (0.7 + 0.15 * R.ritA) }),
       },
     ],
   },
@@ -229,7 +241,7 @@ export const ALICE_2 = {
         d: [-0.5, -1],
         L: 150,
         bl: 6,
-        m: (t) => ({ a: 9, f: on(t, 1.9), l: 0.6 }),
+        m: (t) => ({ a: 9 * rajada(t, 1), f: on(t, 1.9), l: 0.6 }),
       },
       {
         n: 'cabeca',
@@ -238,7 +250,7 @@ export const ALICE_2 = {
         d: [0, -1],
         L: 120,
         bl: 7,
-        m: (t) => ({ a: 1.8, f: on(t, 6.2) }),
+        m: olha(2.2, 6.2, 1.1),
       },
       {
         n: 'cabelo',

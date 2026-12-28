@@ -1,6 +1,8 @@
 /** AS CENAS DO CAPÍTULO 1 DE ALICE: contorno, junta e movimento de cada peça (em pontos da imagem `cenas.webp`). */
-/* ondas simples: s(t,período,adiantamento) vai e volta sem fim */
-export const on = (t, T, f = 0) => (t * 6.2832) / T + f,
+import { cochilo, folego, gesto, mergulho, onda, passada, rajada } from './atuacao.js';
+
+/* ondas simples: s(t,período,adiantamento) vai e volta sem fim, e nenhum ciclo dura igual ao anterior */
+export const on = onda,
   sn = (t, T, f = 0) => Math.sin(on(t, T, f)),
   su = (a, b, x) => {
     x = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -15,8 +17,26 @@ const capim = (n, p, by, L, gx = 6, T = 4.2, o = {}) => ({
   e: 1.4,
   bl: 4,
   ...o,
-  m: (t) => ({ gx, fo: on(t, T), kx: 0.016, ky: 0.01 }),
+  m: (t) => ({ gx: gx * rajada(t, -p[0] * 0.004), fo: on(t, T), kx: 0.016, ky: 0.01 }),
 });
+/** Uma cabeça que olha, espera e olha de novo (ver `gesto`): `a` graus, `T` segundos de ida e volta, `s` a semente dela. */
+export const olha = (a, T, s = 0, inclinada = 0) => {
+  const r = { o: 0, y: 0 };
+  return (t, R) => {
+    const k = a * (R?.animo ?? 1);
+    r.o = inclinada + k * gesto(t, T, s);
+    r.y = 0.5 * k * mergulho(t, T, s);
+    return r;
+  };
+};
+/* só o lado de cá do gesto: uma olhada, um gole. O resto do tempo, nada. */
+export const relance = (t, T, s = 0) => Math.max(0, gesto(t, T, s));
+
+/* A passada do coelho: `cena` a calcula uma vez por quadro e as peças dele leem daqui. */
+const CORRIDA = { y: 0, inclina: 0, estica: 0, tras: 0, frente: 0 };
+/* De quanto em quanto tempo ele confere a hora; o braço só se mexe depois do olho. */
+const CONFERE_A_HORA = 5.2,
+  BRACO_DEPOIS_DO_OLHO = 0.14;
 
 export const CENAS = {
   /* Alice e a irmã na beira do rio: vento nas folhas, água correndo, a cabeça da Alice pesando de sono */
@@ -121,7 +141,7 @@ export const CENAS = {
         d: [0, -1],
         L: 260,
         e: 1,
-        m: (t) => ({ a: 0.7, f: on(t, 5.4), sy: 1 + 0.006 * sn(t, 4.2) }),
+        m: (t) => ({ a: 0.7, f: on(t, 5.4), sy: 1 + 0.008 * folego(t, 4.2) }),
       },
       {
         n: 'irmaC',
@@ -131,7 +151,7 @@ export const CENAS = {
         d: [0, -1],
         L: 34,
         bl: 6,
-        m: (t) => ({ a: 2.4, f: on(t, 6.4, 1) }),
+        m: olha(2.2, 7.4, 1),
       },
       {
         n: 'pagina',
@@ -148,12 +168,11 @@ export const CENAS = {
         v: [300, 272],
         d: [0, -1],
         L: 46,
-        m: (t) => ({
-          o: 3.2 * su(-0.4, 1, sn(t, 7, -1.2)),
-          y: 2.5 * su(-0.4, 1, sn(t, 7, -1.2)),
-          a: 0.9,
-          f: on(t, 4.1),
-        }),
+        /* o sono pesa, a cabeça cede aos poucos, ela cai em si num susto e recomeça */
+        m: (t) => {
+          const s = cochilo(t, 7.4);
+          return { o: 4.6 * s, y: 3.4 * s, a: 0.8, f: on(t, 4.1) };
+        },
       },
       {
         n: 'cabelo',
@@ -175,7 +194,9 @@ export const CENAS = {
       },
     ],
   },
-  /* o coelho corre no lugar e o campo passa por trás dele */
+  /* O coelho corre no lugar e o campo passa por ele, para trás. A passada (ver `PASSADA`): junta as patas e amassa, empurra
+     com as de trás e estica, voa, toca com as da frente. A cabeça compensa a inclinação do corpo (é ela que a gente segue),
+     e de vez em quando o olho desce para o relógio e o braço sobe atrás. Orelhas, rabo e corrente vêm pela mola. */
   c1: {
     z: (x, y, m) => (m && !m.chao ? 0 : -2.6 + 3.2 * su(380, 530, y)),
     mais: [
@@ -191,7 +212,7 @@ export const CENAS = {
         y: 404,
         z: -8,
         ds: 0.4,
-        m: (t, R) => ({ W: 1500, x0: -350, anda: -R.dist * 0.22 }),
+        m: (t, R) => ({ W: 1500, x0: -350, anda: R.dist * 0.22 }),
       },
       {
         c: 0,
@@ -206,7 +227,7 @@ export const CENAS = {
         y: 404,
         z: -9,
         ds: 0.4,
-        m: (t, R) => ({ W: 1500, x0: -350, anda: -R.dist * 0.22 }),
+        m: (t, R) => ({ W: 1500, x0: -350, anda: R.dist * 0.22 }),
       },
       {
         c: 1,
@@ -218,7 +239,7 @@ export const CENAS = {
         z: 2.8,
         ds: 0.42,
         bo: 3.5,
-        m: (t, R) => ({ W: 1900, x0: -500, anda: -R.dist * 2.1, bd: 0.05 }),
+        m: (t, R) => ({ W: 1900, x0: -500, anda: R.dist * 2.1, bd: 0.05 }),
       },
     ],
     cam: (t) => ({ z: 10 - 0.5 * su(0, 14, t), x: 0.5 * sn(t, 13) }),
@@ -234,6 +255,7 @@ export const CENAS = {
       const v = R.ritA;
       R.fase += (d * 6.2832) / (1.25 - 0.45 * v);
       R.dist += d * (95 + 210 * v);
+      passada(R.fase, CORRIDA);
     },
     ps: [
       ...[
@@ -256,7 +278,7 @@ export const CENAS = {
           ky: 0.008,
           W: 880,
           x0: -45,
-          anda: -R.dist % 8.8e4,
+          anda: R.dist % 8.8e4,
         }),
       })),
       {
@@ -269,10 +291,15 @@ export const CENAS = {
         ],
         v: [390, 300],
         bl: 3,
-        m: (t, R) => ({
-          y: -9 + (9 + 3 * R.ritA) * Math.cos(R.fase),
-          o: (2 + 1.6 * R.ritA) * Math.sin(R.fase - 0.7) + 2 * R.ritA,
-        }),
+        m: (t, R) => {
+          const s = 1 + 0.04 * CORRIDA.estica;
+          return {
+            y: CORRIDA.y * (1 + 0.25 * R.ritA),
+            o: CORRIDA.inclina * (1 + 0.3 * R.ritA) + 2 * R.ritA,
+            sy: s,
+            sx: 1 / s,
+          };
+        },
       },
       {
         n: 'cabeca',
@@ -281,7 +308,9 @@ export const CENAS = {
         v: [448, 196],
         d: [0.4, -1],
         L: 50,
-        m: (t, R) => ({ a: 2.6 + R.ritA, f: R.fase + 2.4 }),
+        /* quem corre segura a cabeça: o tranco fica nas orelhas */
+        solto: [2.6, 0.8, 0.12],
+        m: (t) => ({ o: -0.7 * CORRIDA.inclina + 4 * relance(t, CONFERE_A_HORA), a: 0.8, f: on(t, 2.3) }),
       },
       {
         n: 'orelhaE',
@@ -291,7 +320,7 @@ export const CENAS = {
         d: [-0.6, -0.75],
         L: 115,
         e: 1.1,
-        m: (t, R) => ({ a: 7 + 3 * R.ritA, f: R.fase + 1.2, l: 1.1, o: -4 * R.ritA }),
+        m: (t, R) => ({ a: 2.2, f: on(t, 1.7), l: 1.1, o: -5 * R.ritA }),
       },
       {
         n: 'orelhaD',
@@ -301,7 +330,7 @@ export const CENAS = {
         d: [-0.35, -1],
         L: 105,
         e: 1.1,
-        m: (t, R) => ({ a: 7 + 3 * R.ritA, f: R.fase + 0.8, l: 1.2, o: -4 * R.ritA }),
+        m: (t, R) => ({ a: 1.9, f: on(t, 2.1, 1), l: 1.2, o: -3.6 * R.ritA }),
       },
       {
         n: 'bracoE',
@@ -310,7 +339,7 @@ export const CENAS = {
         v: [352, 192],
         d: [-1, 0.25],
         L: 90,
-        m: (t, R) => ({ a: 9 + 4 * R.ritA, f: R.fase + 2.2, l: 0.3 }),
+        m: (t, R) => ({ a: 7 + 3 * R.ritA, f: R.fase + 2.2, l: 0.3 }),
       },
       {
         n: 'bracoD',
@@ -319,7 +348,7 @@ export const CENAS = {
         v: [474, 262],
         d: [1, -0.1],
         L: 80,
-        m: (t, R) => ({ a: 5 + 2 * R.ritA, f: R.fase + 0.4 }),
+        m: (t, R) => ({ a: 2.5 + R.ritA, f: R.fase + 0.4, o: -7 * relance(t - BRACO_DEPOIS_DO_OLHO, CONFERE_A_HORA) }),
       },
       {
         n: 'corrente',
@@ -343,7 +372,7 @@ export const CENAS = {
         v: [292, 352],
         d: [-0.7, 0.75],
         L: 80,
-        m: (t, R) => ({ a: 9 + 7 * R.ritA, f: R.fase + 0.6 }),
+        m: (t, R) => ({ o: CORRIDA.tras * (0.85 + 0.15 * R.ritA) }),
       },
       {
         n: 'peT',
@@ -352,7 +381,7 @@ export const CENAS = {
         v: [236, 408],
         d: [-0.3, 1],
         L: 38,
-        m: (t, R) => ({ a: 9 + 5 * R.ritA, f: R.fase - 0.5 }),
+        m: (t, R) => ({ a: 5 + 2 * R.ritA, f: R.fase - 0.5 }),
       },
       {
         n: 'frente',
@@ -361,16 +390,18 @@ export const CENAS = {
         v: [438, 352],
         d: [0.6, 0.6],
         L: 62,
-        m: (t, R) => ({ a: -9 - 7 * R.ritA, f: R.fase + 0.4, l: 0.2 }),
+        m: (t, R) => ({ o: CORRIDA.frente * (0.85 + 0.15 * R.ritA) }),
       },
       {
         n: 'rabo',
         pai: 'corpo',
+        /* pompom curto: treme com a passada, não chicoteia */
+        solto: [2.2, 0.45, 0.6],
         p: [250, 264, 295, 264, 295, 335, 250, 335],
         v: [292, 308],
         d: [-1, -0.1],
         L: 36,
-        m: (t, R) => ({ a: 9, f: R.fase + 2.6 }),
+        m: (t, R) => ({ a: 4, f: R.fase + 2.6 }),
       },
     ],
   },
@@ -419,7 +450,12 @@ export const CENAS = {
         v: [338, 246],
         d: [0.5, -1],
         L: 44,
-        m: (t) => ({ a: 2.8, f: on(t, 5), x: 3 * sn(t, 6), o: 1.5 }),
+        /* espia a toca, espera, recua: o queixo vai na frente e o resto da cabeça vem atrás */
+        m: (t) => ({
+          o: 1.5 + 3.2 * gesto(t, 5.6, 0.4),
+          x: 3.4 * gesto(t + 0.08, 5.6, 0.4),
+          y: 1.6 * mergulho(t, 5.6, 0.4),
+        }),
       },
       {
         n: 'cabelo',
@@ -637,7 +673,7 @@ export const CENAS = {
         ],
         v: [430, 330],
         bl: 2,
-        m: (t) => ({ o: 7 * sn(t, 9.5), y: 11 * sn(t, 6.3), x: 9 * sn(t, 12.7, 0.6) }),
+        m: (t) => ({ o: 9 * sn(t, 8.6), y: 13 * sn(t, 6.3), x: 12 * sn(t, 11.3, 0.6) }),
       },
       {
         n: 'cabeca',
@@ -646,7 +682,7 @@ export const CENAS = {
         v: [362, 248],
         d: [-0.1, -1],
         L: 40,
-        m: (t) => ({ a: 4, f: on(t, 7, 1.3) }),
+        m: olha(5, 6, 1.3),
       },
       {
         n: 'cabelo',
@@ -665,7 +701,7 @@ export const CENAS = {
         v: [318, 264],
         d: [-0.45, 0.9],
         L: 75,
-        m: (t) => ({ a: 9, f: on(t, 5.1), l: 0.5 }),
+        m: (t) => ({ a: 10 * rajada(t, 1), f: on(t, 3.7), l: 0.6 }),
       },
       {
         n: 'maoE',
@@ -684,7 +720,7 @@ export const CENAS = {
         v: [400, 254],
         d: [1, -0.2],
         L: 75,
-        m: (t) => ({ a: 9, f: on(t, 5.6, 2), l: 0.5 }),
+        m: (t) => ({ a: 9 * rajada(t, 4), f: on(t, 4.3, 2), l: 0.6 }),
       },
       {
         n: 'maoD',
@@ -778,7 +814,7 @@ export const CENAS = {
         d: [0, -1],
         L: 190,
         bl: 3,
-        m: (t) => ({ a: 1.1, f: on(t, 5), sy: 1 + 0.007 * sn(t, 3.2) }),
+        m: (t) => ({ a: 1.1, f: on(t, 5), sy: 1 + 0.008 * folego(t, 3.2) }),
       },
       {
         n: 'cabeca',
@@ -788,7 +824,7 @@ export const CENAS = {
         d: [0, -1],
         L: 14,
         bl: 4,
-        m: (t) => ({ a: 5, f: on(t, 6), x: 2.4 * sn(t, 8) }),
+        m: olha(5.5, 5.4, 0.7),
       },
       {
         n: 'bE',
@@ -808,7 +844,7 @@ export const CENAS = {
         d: [0.3, 1],
         L: 60,
         bl: 4,
-        m: (t) => ({ a: -5, f: on(t, 4), l: 0.3 }),
+        m: (t) => ({ a: -4.1, f: on(t, 4.7, 0.7), l: 0.3 }),
       },
       {
         n: 'saia',
@@ -941,7 +977,7 @@ export const CENAS = {
         v: [474, 318],
         d: [0, -1],
         L: 50,
-        m: (t) => ({ a: 2.6, f: on(t, 6.2) }),
+        m: olha(3, 5.8, 2),
       },
       {
         n: 'cabelo',
@@ -1038,7 +1074,7 @@ export const CENAS = {
         d: [0, -1],
         L: 500,
         bl: 5,
-        m: (t) => ({ a: 1.2, f: on(t, 5.4), sy: 1 + 0.006 * sn(t, 3) }),
+        m: (t) => ({ a: 1.2, f: on(t, 5.4), sy: 1 + 0.008 * folego(t, 3) }),
       },
       {
         n: 'cabeca',
@@ -1048,7 +1084,8 @@ export const CENAS = {
         d: [0.25, -1],
         L: 60,
         bl: 12,
-        m: (t) => ({ a: 2.6, f: on(t, 5, -1), o: -1.5 }),
+        /* um gole: a cabeça vai para trás com a garrafa, espera, e volta */
+        m: (t) => ({ o: -0.6 - 3.4 * relance(t, 4.8, 0.7), y: -1.4 * relance(t, 4.8, 0.7), a: 0.7, f: on(t, 3.9) }),
       },
       {
         n: 'cabelo',
@@ -1146,7 +1183,7 @@ export const CENAS = {
         d: [0, -1],
         L: 26,
         bl: 5,
-        m: (t) => ({ a: 5, f: on(t, 5), o: 3 * su(3, 6, t) }),
+        m: olha(5, 5, 0.3, 1.5),
       },
       {
         n: 'bE',
@@ -1166,7 +1203,7 @@ export const CENAS = {
         d: [0.5, 0.8],
         L: 60,
         bl: 4,
-        m: (t) => ({ a: -5, f: on(t, 3.6), l: 0.4 }),
+        m: (t) => ({ a: -4.2, f: on(t, 4.3, 0.8), l: 0.4 }),
       },
       {
         n: 'saia',

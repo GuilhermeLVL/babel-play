@@ -110,8 +110,25 @@ export function readRastro(): string {
   }
 }
 
+/** O mesmo id remontado a partir das listas daqui; o que não existe nelas vira `'off'`. É só isto que vai para o armazenamento. */
+function idDasListas(id: string): string {
+  const fixo = RASTROS.find((r) => r.id === id);
+  if (fixo) return fixo.id;
+  const [familia, formaId, corId] = id.split(':');
+  const forma = FORMAS_DE_RASTRO.find((f) => f.id === formaId);
+  if (forma && familia === 'gen') {
+    const paleta = paletaPorId(corId ?? '');
+    if (paleta) return `gen:${forma.id}:${paleta.id}`;
+  }
+  if (forma && familia === 'croma') {
+    const matiz = MATIZES.find((m) => m.id === corId);
+    if (matiz) return `croma:${forma.id}:${matiz.id}`;
+  }
+  return 'off';
+}
+
 export function setRastro(id: string): string {
-  const valido = rastroValido(id) ? id : 'off';
+  const valido = idDasListas(id);
   try {
     localStorage.setItem(CHAVE, valido);
   } catch {

@@ -37,7 +37,7 @@ const MAO_LARGA_S = 0.42;
 /** O rastro da mão a segue com este atraso: é o que dá massa ao gesto. */
 const MAO_RASTRO_S = 0.11;
 /** Em aparelho fraco, depois de baixar a resolução, desenha esta parte dos pontos (cada um um pouco maior). */
-const POUCOS = 0.6;
+const POUCOS = 0.6; /* os três quintos que são desenhados primeiro */
 /** Texto constante no shader: número sempre com ponto. */
 const n = (v) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
 
@@ -254,7 +254,7 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
    t+=(vec3(-d.y,d.x,0.)/L*${n(M.ARCO)}*(.75+.5*g.y)+vec3(0.,0.,${n(M.PROFUNDO)}*(g.z-.35))+curl(r*.8+g.w*.2)*${n(M.REDEMOINHO)})*l*bojo;
    pronta=smoothstep(.55,1.,u);acesa=max(max(step(1.,u),1.-smoothstep(.1,.6,L)),mesma*step(.5,pele.w));}
   /* a vida da forma parada: um passeio miúdo, sempre em curva */
-  t+=curl(t+g.w*.35)*w*.06;t.y+=up*(.5+sin(T*.7+g.w*6.28))*.035;
+  if(w>.05)t+=curl(t+g.w*.35)*(w-.05)*.075;if(up>0.)t.y+=up*(.5+sin(T*.7+g.w*6.28))*.035;
   /* a mão e o toque empurram na TELA; daí volta para o espaço da forma, que pode estar girada */
   vec3 W=Mr*(t-pv)+pv,f=vec3(0.);
   if(vento.z>.002){vec2 ab=mao.xy-mao.zw,c=W.xy-mao.zw-ab*clamp(dot(W.xy-mao.zw,ab)/(dot(ab,ab)+1e-5),0.,1.);float r=length(c)+1e-4,q=exp(-r*r/${phone ? '.14' : '.2'})*vento.z*(.55+.9*g.y);
@@ -286,21 +286,19 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
   };
 
   /* ---------- os pontos na tela ---------- */
-  /* a ordem de DESENHO é embaralhada: desenhar só uma parte deles tira pontos por igual, e não um pedaço da forma */
+  /* a ordem de DESENHO: primeiro três de cada cinco pontos, depois os outros dois. Os três quintos sozinhos já são a forma inteira,
+     só que mais rala, e quem é desenhado em seguida continua perto na tela (sorteada, a ordem custava um terço a mais da placa) */
   const geo = new THREE.BufferGeometry(),
     onde = lista(3);
   {
-    const s = new Uint32Array(N).map((_, i) => i);
-    for (let i = N - 1; i > 0; i--) {
-      const j = (R0() * (i + 1)) | 0,
-        q = s[i];
-      s[i] = s[j];
-      s[j] = q;
-    }
-    for (let i = 0; i < N; i++) {
-      onde[i * 3] = s[i] % D;
-      onde[i * 3 + 1] = (s[i] / D) | 0;
-    }
+    let q = 0;
+    for (const vez of [0, 1])
+      for (let i = 0; i < N; i++) {
+        if ((i % 5) % 2 !== vez) continue;
+        onde[q++] = i % D;
+        onde[q++] = (i / D) | 0;
+        onde[q++] = 0;
+      }
   }
   geo.setAttribute('position', new THREE.BufferAttribute(onde, 3));
   const cena = new THREE.Scene(),
@@ -536,7 +534,8 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
     U.voo.value = 0;
     if (still) U.salta.value = 1;
   };
-  /* Sem movimento, a troca é de opacidade: apaga, muda e acende (o navegador faz, sem quadro nosso). */
+  /* Sem movimento, a troca é de opacidade: apaga, muda e acende (o navegador faz, sem quadro nosso). É `animate`, e não uma
+     transição: com menos movimento o CSS do app zera a duração de toda transição, e isto virava um corte. */
   let trocaParada = 0;
   const TROCA_PARADA_MS = 150;
   const trocarParado = (st, off) => {
@@ -549,12 +548,14 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
       S.px = off[0];
       S.dorme = false;
       S.tick(0.016);
-      cv.style.opacity = '1';
     };
-    cv.style.transition = `opacity ${TROCA_PARADA_MS}ms ease`;
-    if (primeira) return muda();
-    cv.style.opacity = '0';
-    trocaParada = window.setTimeout(muda, TROCA_PARADA_MS);
+    if (primeira || !cv.animate) return muda();
+    const some = { duration: TROCA_PARADA_MS, easing: 'ease', fill: 'forwards' };
+    cv.animate({ opacity: 0 }, some);
+    trocaParada = window.setTimeout(() => {
+      muda();
+      cv.animate({ opacity: [0, 1] }, some);
+    }, TROCA_PARADA_MS);
   };
 
   /* ---------- a mão ---------- */

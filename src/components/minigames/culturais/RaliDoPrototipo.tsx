@@ -46,6 +46,12 @@ interface Ponto {
 const BASE_POR_NIVEL = { facil: 11, medio: 8, dificil: 6 } as const;
 const SEM_TECLADO = 3;
 
+/** A raquete corre até a bola por `translate`: andar pelo `left` refazia o layout da quadra a cada quadro. */
+const RAQUETE: React.CSSProperties = {
+  left: 0,
+  transition: 'translate 0.5s var(--px-mola-suave, cubic-bezier(0.32, 0.72, 0, 1))',
+};
+
 const semAcento = (c: string) => c.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const ehLetra = (c: string) => /\p{L}/u.test(c);
 const kf = (p: Ponto) => `translate(${p.x}px, ${p.y}px) scale(${p.s})`;
@@ -197,8 +203,8 @@ export default function RaliDoPrototipo({ items, onFinish, onExit }: Props) {
         const [w, h] = [q.clientWidth, q.clientHeight];
         A.current = { x: w * (0.5 + (fx - 0.5) * 0.4), y: h * 0.4, s: 0.42 };
         B.current = { x: w * fx, y: h * 0.88, s: 1.12 };
-        if (opp.current) opp.current.style.left = A.current.x + 16 + 'px';
-        if (eu.current) eu.current.style.left = B.current.x + 30 + 'px';
+        if (opp.current) opp.current.style.translate = `${A.current.x + 16}px`;
+        if (eu.current) eu.current.style.translate = `${B.current.x + 30}px`;
         escrever(nivel === 'facil' ? item.answer[0] : '');
         if (!semTeclado) campo.current?.focus({ preventScroll: true });
         bater(opp.current);
@@ -458,13 +464,13 @@ export default function RaliDoPrototipo({ items, onFinish, onExit }: Props) {
                 <line x1="50" y1="12" x2="50" y2="44" />
               </g>
             </svg>
-            <span ref={opp} className="rl-raq ele" />
+            <span ref={opp} className="rl-raq ele" style={RAQUETE} />
             <div className="rl-rede" />
             <span ref={sombra} className="rl-sombra" />
             <span ref={bola} className="rl-bola">
               <i ref={miolinho} />
             </span>
-            <span ref={eu} className="rl-raq eu" />
+            <span ref={eu} className="rl-raq eu" style={RAQUETE} />
             <div className="rl-pista">
               <small>{t('Devolva escrevendo')}</small>
               <b>{item?.prompt}</b>

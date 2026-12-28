@@ -18,9 +18,14 @@ html[data-visual='sinal'] .st > * {
     opacity: 0;
   }
 }
-/* A espera só aparece se demorar: um esqueleto que pisca por 100 ms parece defeito. */
-html[data-visual='sinal'] .px-tela :is(.carregando-da-tela, .q-palco[aria-busy='true']:has(.q-esqueleto)) {
-  animation: mv-esmaece var(--mv-curto) 280ms ease-out backwards;
+/* A espera só aparece se demorar: um esqueleto que pisca por 150 ms parece defeito. */
+html[data-visual='sinal'] .px-tela :is(.carregando-da-tela, .q-palco[aria-busy='true'] > .q-cab) {
+  animation: mv-esmaece var(--mv-curto) 180ms ease-out backwards;
+}
+html[data-visual='sinal'] .px-tela .q-esqueleto {
+  animation:
+    q-espera 1.2s ease-in-out infinite,
+    mv-esmaece var(--mv-curto) 180ms ease-out backwards;
 }
 
 /* ── O QUE ABRE POR CIMA ────────────────────────────────────────────────────── */
@@ -123,13 +128,32 @@ html[data-visual='sinal'][data-px='on']
   }
 }
 
-/* ── O AVISO: entra e sai pela borda de cima, com o texto dentro ─────────────── */
-html[data-visual='sinal'][data-px='on'] .toast:not(.on) {
+/* ── O AVISO: entra e sai pela borda em que mora, com o texto dentro ──────────
+   No computador ele fica embaixo, à direita, e vinha de cima; no celular fica no alto. */
+html[data-visual='sinal'][data-px='on'] .toast {
+  --mv-fora: translateY(calc(100% + 28px));
+}
+html[data-visual='sinal'][data-px='on'] .toast:not(.on, .px-arrastando) {
+  transform: var(--mv-fora);
   opacity: 0 !important;
+  transition: none;
+}
+/* `inert` é o aviso que está saindo ainda escrito (`Toast.tsx`); o do chat, que se esvazia ao sair, some na hora como antes */
+html[data-visual='sinal'][data-px='on'] .toast[inert]:not(.on, .px-arrastando) {
   transition:
     transform var(--mv-curto) var(--mv-sai),
     opacity var(--mv-curto) var(--mv-sai),
     visibility 0s linear var(--mv-curto);
+}
+html[data-visual='sinal'][data-px='on'] .toast.on:not(.px-arrastando) {
+  transition:
+    transform var(--mv-longo) var(--mv-gaveta),
+    opacity var(--mv-toque) ease;
+}
+@media (max-width: 760px) {
+  html[data-visual='sinal'][data-px='on'] .toast {
+    --mv-fora: translateY(calc(-100% - 24px));
+  }
 }
 
 /* ── O BOTÃO AFUNDA NO TOQUE: na hora ao descer, `--mv-toque` ao soltar ───────
@@ -191,5 +215,8 @@ html[data-visual='sinal'] .st .st-lvc button:active .st-cp {
   }
   html[data-visual='sinal'] :is(button, .st-cp):active {
     scale: none !important;
+  }
+  html[data-visual='sinal'][data-px='on'] .toast {
+    --mv-fora: none;
   }
 }

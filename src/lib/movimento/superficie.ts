@@ -186,5 +186,5 @@ function fecharPeca(p: Peca): void {
 /** Outra peça tomou a vaga: esta se apaga por cima dela, sem andar e sem um segundo véu. */
 function apagarPorCima(p: Peca): Animation {
   if (p.veu) p.veu.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 700, pseudoElement: '::before' });
-  return p.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: TEMPO.toque, easing: 'ease', fill: 'forwards' });
+  return p.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 90, easing: 'ease-out', fill: 'forwards' });
 }

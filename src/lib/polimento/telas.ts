@@ -108,6 +108,23 @@ function seguirRolagem(g: HTMLElement, p: HTMLElement): void {
   );
 }
 
+/**
+ * O SELETOR QUE TROCA DE TELA CONSIGO (Hoje | Palavras, em Cartões): cada lado é uma tela inteira, com a sua barra e o seu
+ * seletor, iguais no mesmo lugar. A tinta do novo parte de onde estava a do antigo, e a barra não esmaece: para quem olha, ela
+ * nunca saiu. Vale só dentro da mesma tela do menu (`vez`); vindo de outra, não há o que continuar.
+ */
+const ultimaDoSeletor = new Map<string, { p: HTMLElement; r: Caixa; vez: number }>();
+const nomeDoSeletor = (g: HTMLElement) =>
+  noSinal() && g.matches('.st-bar > .st-seg') ? g.getAttribute('aria-label') : null;
+
+function continuarSeletor(g: HTMLElement): Caixa | null {
+  const antes = ultimaDoSeletor.get(nomeDoSeletor(g) ?? '');
+  if (!antes || antes.p.isConnected || antes.vez !== vezDaTela) return null;
+  const barra = g.parentElement;
+  if (barra) barra.style.animation = 'none';
+  return antes.r;
+}
+
 function porPilula(g: HTMLElement): void {
   if (!polido()) return;
   let p = $(':scope > .px-pilula', g);
@@ -118,11 +135,14 @@ function porPilula(g: HTMLElement): void {
     g.prepend(p);
     g.classList.add('px-com-pilula');
     p.style.transition = 'none';
-    aplicar(p, medir(g));
+    aplicar(p, continuarSeletor(g) ?? medir(g));
     void p.offsetWidth;
     p.style.transition = '';
   }
-  aplicar(p, medir(g));
+  const r = medir(g);
+  aplicar(p, r);
+  const nome = nomeDoSeletor(g);
+  if (nome && r) ultimaDoSeletor.set(nome, { p, r, vez: vezDaTela });
   seguirRolagem(g, p);
 }
 

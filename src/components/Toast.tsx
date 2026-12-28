@@ -162,8 +162,8 @@ function closeConfirm(ok: boolean) {
 
 /* ─────────────────────────────────── UI ──────────────────────────────────── */
 
-/** Quanto o aviso que saiu ainda fica escrito: o tempo da saída dele (`movimentoCasca.css`), e um quadro de folga. */
-const SAINDO_MS = 200;
+/** Quanto o aviso que saiu ainda fica escrito: o tempo da saída dele (`movimentoCasca.css`), e uma folga. */
+const SAINDO_MS = 240;
 
 /** O aviso sai com o texto dentro. Antes o texto sumia primeiro e quem subia era uma caixa vazia. */
 function useAteSair(vivo: ToastItem | undefined): ToastItem | undefined {

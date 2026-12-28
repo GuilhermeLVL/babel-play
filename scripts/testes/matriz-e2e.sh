@@ -19,11 +19,10 @@ mkdir -p "$S/audio" "$S/erros"
 # No Windows o Node precisa do caminho nativo em `DATABASE_URL`; noutros sistemas os dois coincidem.
 SW="$(cd "$S" && { pwd -W 2>/dev/null || pwd; })"
 
-LOTE1="tests/e2e/fumaca.e2e.ts tests/e2e/grade-so-com-jogos-do-sistema.e2e.ts tests/e2e/idioma-da-interface.e2e.ts tests/e2e/quatro-superficies-alcancaveis.e2e.ts tests/e2e/rota-de-aquisicao.e2e.ts tests/e2e/login.e2e.ts tests/e2e/limites-anonimo.e2e.ts"
+LOTE1="tests/e2e/fumaca.e2e.ts tests/e2e/grade-so-com-jogos-do-sistema.e2e.ts tests/e2e/idioma-da-interface.e2e.ts tests/e2e/quatro-superficies-alcancaveis.e2e.ts tests/e2e/login.e2e.ts tests/e2e/limites-anonimo.e2e.ts"
 LOTE2="tests/e2e/baralhos.e2e.ts tests/e2e/facetas.e2e.ts tests/e2e/trilha-carregamento.e2e.ts tests/e2e/pseudo-localizacao.e2e.ts"
-LOTE3="tests/e2e/estatisticas.e2e.ts tests/e2e/fsrs-revisao.e2e.ts tests/e2e/seeds.e2e.ts tests/e2e/tema.e2e.ts tests/e2e/transcricao.e2e.ts"
+LOTE3="tests/e2e/estatisticas.e2e.ts tests/e2e/fsrs-revisao.e2e.ts tests/e2e/tema.e2e.ts tests/e2e/transcricao.e2e.ts"
 LOTE4="tests/e2e/sessao-de-jogo.e2e.ts"
-LOTE5="tests/e2e/dois-dispositivos.e2e.ts"
 
 falhou=0
 
@@ -51,7 +50,6 @@ for proj in mobile-375 tablet-768 desktop-1280; do
   rodar "$proj" 2 $LOTE2
   rodar "$proj" 3 $LOTE3
   rodar "$proj" 4 $LOTE4
-  rodar "$proj" 5 $LOTE5
 done
 echo "MATRIZ COMPLETA — JSON por lote em $S"
 exit $falhou

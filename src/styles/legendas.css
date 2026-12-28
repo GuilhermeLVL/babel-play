@@ -90,7 +90,7 @@
   border-radius: 3px;
 }
 .leg-destaque-cor [data-aprendida] {
-  color: color-mix(in srgb, var(--good) 55%, currentColor);
+  color: color-mix(in srgb, var(--good) 44%, currentColor);
   text-decoration: underline 1px dotted;
   text-underline-offset: 3px;
 }

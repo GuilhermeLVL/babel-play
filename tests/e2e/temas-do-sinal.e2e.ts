@@ -12,23 +12,17 @@ test.skip(({ viewport }) => (viewport?.width ?? 0) < 1200, 'um tamanho basta: o 
 
 test('todo tema se veste com um toque, e o texto passa em cima do cenário', async ({ page }) => {
   test.slow()
-  await page.addLocatorHandler(page.locator('dialog[open] .recompensa'), () =>
-    page.getByRole('button', { name: 'Resgatar e continuar' }).click(),
-  )
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await comFlags(page, { visual_sinal: true })
-  await page.goto('/personalizar')
+  await page.goto('/estilo')
   const cartoes = page.locator('.st-temas button')
   await expect(cartoes).toHaveCount(16, { timeout: 60_000 })
   await expect(page.locator('.st-temas small')).toHaveCount(0)
 
   /* Os que mais custavam (Seeds, conquista e temporada): um toque e pronto, e a escolha fica. */
   for (const id of ['aurora', 'observatorio', 'premium']) {
-    /* `toPass`: o aviso de recompensa pode abrir bem na hora do toque */
-    await expect(async () => {
-      await page.locator(`.st-temas button[data-px-tema="${id}"]`).click()
-      await expect(page.locator('html')).toHaveAttribute('data-theme', id, { timeout: 1500 })
-    }).toPass()
+    await page.locator(`.st-temas button[data-px-tema="${id}"]`).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', id)
     await expect(page.locator(`.st-temas button[data-px-tema="${id}"]`)).toHaveAttribute('aria-pressed', 'true')
   }
   await expect

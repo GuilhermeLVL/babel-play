@@ -19,12 +19,6 @@ import { abasDePraticar, abrirAoVivo, abrirMais, clicarRobusto, fecharSobreposic
 async function abrir(page: Page, caminho = '/') {
   await page.goto(caminho)
   await expect(page.getByRole('main')).toBeVisible()
-  /* O MODAL DE RESGATE CHEGA DEPOIS DO `<main>`. Contexto novo = posse local vazia: as conquistas
-     que o banco já cumpre (as das sessões e cartões que outros testes gravaram — a sessão demo
-     do banco novo não conta desde 30/09) são reavaliadas, creditadas e entram na fila — métricas, créditos e o chunk do modal, tudo
-     assíncrono. Fechar logo após o `<main>` corria contra isso: o diálogo abria no meio do teste,
-     roubava o foco (as setas da alça do iChat iam para o "Resgatar") e barrava o hover do menu.
-     A rede quieta marca o fim dessa cadeia; aí fecha-se o que ela enfileirou. */
   await page.waitForLoadState('networkidle')
   await fecharSobreposicoes(page)
   await expect(page.locator('dialog[open]')).toHaveCount(0)
@@ -60,7 +54,7 @@ test('o trilho leva a todo destino: os do trilho direto, o resto pelo "Mais"', a
   /* A NAVEGAÇÃO DE 22/10/2026 (R40). No computador e no tablet o trilho tem oito destinos: Início,
      Ao vivo (Capturar e Intérprete), Cartões, Jogar, Biblioteca, Livros, Progresso e Planos. Abaixo de 720 px ele é a barra
      de cinco (Início, Cartões, Ao vivo, Jogar, Mais): Biblioteca e Progresso passam ao
-     "Mais" e Planos fica na faixa "Planos e Premium" dele. Personalizar mora no "Mais" em todo aparelho. */
+     "Mais" e Planos fica na faixa "Planos e Premium" dele. Estilo mora no "Mais" em todo aparelho. */
   const noTrilho: Array<[RegExp, RegExp]> = [
     [/^(Início|Página Inicial)$/, /\/$/],
     // O Jogar antes dos outros: a sala da primeira visita abre por cima, e sair da tela a leva junto.
@@ -75,7 +69,7 @@ test('o trilho leva a todo destino: os do trilho direto, o resto pelo "Mais"', a
   const progresso: [RegExp, RegExp] = [/^(Progresso|Meu progresso)/, /\/estatisticas/]
   const planos: [RegExp, RegExp] = [/^(Planos|Planos e preços)/, /\/plano/]
   const soNoMais: Array<[RegExp, RegExp]> = [
-    [/^(Personalizar|Meu visual)/, /\/loja/],
+    [/^(Estilo|Meu estilo)/, /\/estilo/],
     [/^Sobre/, /\/sobre/],
     [/^(Ajustes|Configurações)/, /\/ajustes/],
   ]
@@ -120,7 +114,7 @@ test('o trilho leva a todo destino: os do trilho direto, o resto pelo "Mais"', a
     await expect(page.getByTestId('cartoes')).toBeVisible()
     await clicarRobusto(page, abasDePraticar(page).getByRole('tab', { name: 'Jogos' }))
     await expect(page).toHaveURL(/\/jogar/)
-    /* A sala e as recompensas do Jogar engolem o primeiro toque: fecha e repete até a troca acontecer. */
+    /* A sala do Jogar engole o primeiro toque: fecha e repete até a troca acontecer. */
     await expect(async () => {
       await fecharSobreposicoes(page)
       await clicarRobusto(page, abasDePraticar(page).getByRole('tab', { name: 'Cartões' }))
@@ -130,7 +124,7 @@ test('o trilho leva a todo destino: os do trilho direto, o resto pelo "Mais"', a
   } else {
     // Acima de 720 px cada tela tem o seu item no trilho, e as abas de praticar não existem.
     await expect(abasDePraticar(page)).toHaveCount(0)
-    for (const nome of [/^(Personalizar|Meu visual)/])
+    for (const nome of [/^(Estilo|Meu estilo)/])
       await expect(nav.getByRole('button', { name: nome }), `${nome} saiu do trilho`).toHaveCount(0)
     /* O "Mais" não repete o que o trilho já tem: nem Progresso, nem Biblioteca, nem o ladrilho de Planos. */
     const mais = await abrirMais(page)

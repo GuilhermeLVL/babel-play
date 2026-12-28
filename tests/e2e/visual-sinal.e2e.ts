@@ -3,13 +3,6 @@ import { expect, test } from '@playwright/test'
 import { semearCartoes } from './_fixtures'
 import { comFlags } from './_interprete'
 
-/* A suíte divide um banco só: a recompensa que outro teste ganhou (5 sessões, um nível) abre por cima de qualquer tela. */
-test.beforeEach(async ({ page }) => {
-  await page.addLocatorHandler(page.locator('dialog[open] .recompensa'), () =>
-    page.getByRole('button', { name: 'Resgatar e continuar' }).click(),
-  )
-})
-
 /** O DESENHO DO SINAL (flag `visual_sinal`): com ela, o menu com nomes e o palco; sem ela, o app de antes. */
 test('sem a flag, nada do Sinal', async ({ page }) => {
   await comFlags(page, {})
@@ -45,8 +38,9 @@ for (const tamanho of [
 
     /* O que não tem nome no alto mora no menu da conta. */
     await page.getByTestId('avatar-da-conta').click()
+    await expect(page.getByTestId('cabecalho-do-sinal').getByTestId('estilo')).toBeVisible()
     const conta = page.getByTestId('painel-da-conta')
-    for (const id of ['settings', 'profile', 'loja', 'planos', 'ajuda', 'sobre'])
+    for (const id of ['settings', 'profile', 'planos', 'ajuda', 'sobre'])
       await expect(conta.locator(`[data-destino=${id}]`)).toHaveCount(1)
     await expect(conta.getByRole('button', { name: 'Perguntar ao assistente' })).toHaveCount(1)
   })

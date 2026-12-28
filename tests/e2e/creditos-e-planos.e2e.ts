@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { abrirMais, abrirTela, clicarRobusto, naBarraDeCinco, trilho } from './_helpers'
 
 /**
- * `/creditos` E `/planos` NO NAVEGADOR (mudança `vender-onde-se-ve`, tarefa 6.2).
+ * `/planos` E OS ENDEREÇOS DAS TELAS QUE SAÍRAM, NO NAVEGADOR (mudança `vender-onde-se-ve`, tarefa 6.2).
  *
  * A spec pede: cada tela de compra tem URL própria; `/planos` (plural) abre a tela de planos e não o Hub;
  * Planos é alcançável pela navegação principal. E o ANUAL está fechado (`src/core/planos.ts`): não pode
@@ -38,12 +38,11 @@ test('Planos está na navegação principal e leva à tela de planos', async ({ 
   await expect(page.getByTestId('planos-do-quest')).toBeVisible()
 })
 
-test('/creditos abre a compra de Créditos na aba Loja; sem cobrança (self-host), a tela diz que não há o que vender', async ({
-  page,
-}) => {
-  await abrirTela(page, '/creditos')
-  await expect(page).toHaveURL(/\/loja\/loja$/)
-  const nota = page.getByTestId('comprar-creditos')
-  await expect(nota).toBeVisible()
-  await expect(nota).toContainText('não há compra com dinheiro')
+/** AS TELAS QUE SAÍRAM (27/12/2026): o endereço guardado abre o Estilo, a única tela do visual. */
+test('/creditos, /personalizar e as abas antigas da Loja abrem o Estilo', async ({ page }) => {
+  for (const antigo of ['/creditos', '/personalizar', '/loja/maestria']) {
+    await abrirTela(page, antigo)
+    await expect(page).toHaveURL(/\/estilo$/)
+    await expect(page.getByTestId('estilo')).toBeVisible()
+  }
 })

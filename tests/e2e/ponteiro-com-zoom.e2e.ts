@@ -1,8 +1,8 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import { falar, iniciarCaptura } from './_captura'
-import { semearCartoes, semearSessaoComCartoes } from './_fixtures'
-import { abrirTela, clicarRobusto, fecharSobreposicoes } from './_helpers'
+import { semearCartoes } from './_fixtures'
+import { abrirTela, clicarRobusto } from './_helpers'
 import { abrirLobbyDoCaderno, entrarNoJogo, semExplicacao } from './_jogos'
 
 /**
@@ -135,48 +135,6 @@ test.describe('tamanho do texto: caça-palavras', () => {
       await page.mouse.move(f.x, f.y, { steps: 6 })
       expect(await marcadas(), `a seleção segue até a letra sob o ponteiro (${rotulo})`).toEqual([ini, ini + 1, fim])
       await page.mouse.up()
-    })
-  }
-})
-
-test.describe('tamanho do texto: desenho livre', () => {
-  let sessionId = ''
-  test.beforeAll(async () => {
-    ;({ sessionId } = await semearSessaoComCartoes())
-  })
-
-  for (const [escala, rotulo] of ESCALAS) {
-    test(`tamanho ${rotulo}: o traço sai sob o ponteiro`, async ({ page }) => {
-      await noTamanho(page, escala)
-      await abrirTela(page, `/sessao/${sessionId}/leitura`)
-      await fecharSobreposicoes(page)
-      await page.getByRole('radio', { name: 'Desenho livre' }).click()
-      const tela = page.getByLabel('Área de desenho')
-      await expect(tela).toBeVisible()
-      await tela.scrollIntoViewIfNeeded()
-      await page.waitForTimeout(600) // a rolagem suave termina antes de medir
-      const b = (await tela.boundingBox())!
-      // Dentro da janela: a tela do desenho cobre o texto inteiro, que pode passar da dobra.
-      const alvo = { x: b.x + b.width * 0.4, y: Math.max(b.y, 0) + 150 }
-      await page.mouse.move(alvo.x, alvo.y)
-      await page.mouse.down()
-      await page.mouse.move(alvo.x + 60, alvo.y + 20, { steps: 8 })
-      await page.mouse.up()
-      /* O ponto mais próximo do começo do traço, medido DENTRO da tela do desenho (em px da janela): ao soltar,
-         a barra ganha a fileira "Últimas" e empurra a tela para baixo, então a posição da página não serve. */
-      const local = { x: alvo.x - b.x, y: alvo.y - b.y }
-      const marca = await tela.evaluate((c: HTMLCanvasElement, p) => {
-        const r = c.getBoundingClientRect()
-        const ex = c.width / r.width
-        const ey = c.height / r.height
-        const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data
-        let melhor = Infinity
-        for (let y = 0; y < c.height; y++)
-          for (let x = 0; x < c.width; x++)
-            if (d[(y * c.width + x) * 4 + 3] > 0) melhor = Math.min(melhor, Math.hypot(x / ex - p.x, y / ey - p.y))
-        return melhor
-      }, local)
-      expect(marca, `o traço começa sob o ponteiro (${rotulo})`).toBeLessThanOrEqual(6)
     })
   }
 })

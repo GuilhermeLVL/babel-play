@@ -1,8 +1,7 @@
 /**
  * CARACTERIZAÇÃO — N compras ao mesmo tempo, por HTTP, contra o app montado.
  *
- * O par em vitest do e2e `dois-dispositivos`: lá são dois navegadores e a prova é que as duas
- * telas convergem; aqui são N requisições simultâneas na mesma rota e a prova é aritmética — o
+ * São N requisições simultâneas na mesma rota, e a prova é aritmética — o
  * saldo nunca fica negativo e a soma dos débitos aceitos nunca passa do que havia.
  *
  * A corrida importa porque o caminho tem duas etapas (conferir saldo, depois gravar o gasto) e

@@ -8,7 +8,7 @@ import { expect, type Locator, type Page } from '@playwright/test'
  * de cinco destinos (Início, Cartões, Ao vivo, Jogar, Mais); no alto das duas telas de praticar há as
  * abas `abas-de-praticar` ("Cartões" e "Jogos"), e Intérprete e Biblioteca viram os primeiros ladrilhos
  * do "Mais" (e cartões no Início). O painel "Mais" (`.q-mais`, o diálogo "Mais destinos") traz
- * Personalizar, Ajustes, o perfil, a ajuda, Sobre (no celular, também Progresso) e a faixa "Planos e
+ * Estilo, Ajustes, o perfil, a ajuda, Sobre (no celular, também Progresso) e a faixa "Planos e
  * Premium" — e, no pé, o tema claro/escuro, o som dos toques e o Modo desempenho. O
  * Vocabulário deixou de ser destino: é a aba "Palavras" da tela Cartões (`/cartoes/palavras`).
  *
@@ -73,26 +73,11 @@ export async function devolverTudo(page: Page): Promise<void> {
 }
 
 /**
- * Fecha o que pode estar por cima da tela: as recompensas (conquista, baú, nível — um diálogo por vez,
- * cada um animando com atraso, botão "Resgatar e continuar" ou "Continuar") e a sala da primeira
- * visita ao Jogar ("Fechar sem mudar nada"). Chamado mais de uma vez de propósito: a fila de
- * recompensas chega depois do primeiro `<main>` visível.
+ * Fecha o que pode estar por cima da tela: a sala da primeira visita ao Jogar ("Fechar sem mudar nada"). As recompensas
+ * (conquista, baú, nível), que abriam por cima de qualquer tela, saíram do app em 27/12/2026.
  */
 export async function fecharSobreposicoes(page: Page) {
-  const recompensa = page
-    .getByRole('dialog')
-    .getByRole('button', { name: /^(Resgatar e continuar|Continuar)$/ })
-    .first()
-  for (let i = 0; i < 40; i++) {
-    if (!(await recompensa.isVisible().catch(() => false))) break
-    await recompensa.click({ force: true, timeout: 2000 }).catch(() => {})
-    await page.waitForTimeout(250)
-  }
-  /* A NOVIDADE DISCRETA (22/10/2026): a recompensa sem peça é um cartão no canto, não um diálogo. Ele
-     some sozinho em 6 s, mas até lá cobre o que estiver embaixo (os Ajustes da captura, no tablet). */
-  const cartao = page.getByTestId('novidade-discreta').getByRole('button', { name: 'Fechar' })
-  if (await cartao.isVisible().catch(() => false)) await cartao.click({ timeout: 2000 }).catch(() => {})
-  /* O CLIQUE PRECISA DE PRAZO: uma recompensa pode estar POR CIMA deste botão, e um `click()` sem
+  /* O CLIQUE PRECISA DE PRAZO: algo pode estar POR CIMA deste botão, e um `click()` sem
      prazo espera a interceptação sumir até o teste inteiro estourar. Com prazo curto e a falha
      engolida, quem chama tenta de novo (o laço de `irParaPraticar`). */
   const fecharSala = salaDeEscolha(page).getByRole('button', { name: 'Fechar sem mudar nada' })
@@ -102,7 +87,7 @@ export async function fecharSobreposicoes(page: Page) {
 }
 
 /**
- * Clica robusto às recompensas que continuam surgindo: tenta clicar e, se um diálogo interceptar,
+ * Clica robusto ao que abrir por cima: tenta clicar e, se um diálogo interceptar,
  * fecha as sobreposições e tenta de novo, em vez de martelar o mesmo clique por 30 s.
  *
  * O CLIQUE QUE ACERTOU E ESTOUROU O PRAZO (CI de 04/11/2026, trace do `avatar-descoberta`): o Playwright
@@ -127,20 +112,13 @@ export async function clicarRobusto(page: Page, locator: Locator) {
   await locator.click()
 }
 
-/**
- * AS RECOMPENSAS CHEGAM DEPOIS DO `<main>`. Navegador novo = posse local vazia: as conquistas que o
- * banco já cumpre são reavaliadas, creditadas e entram na fila — métricas, créditos e o pedaço do
- * diálogo, tudo assíncrono. Fechar logo após o `<main>` corria contra isso: a recompensa abria no meio
- * do teste, por cima do que ele ia tocar (e um diálogo modal por cima deixa o de baixo inerte: nem o
- * `getByRole` o enxerga). A rede quieta marca o fim dessa cadeia; aí fecha-se o que ela enfileirou.
- * O prazo é curto e a falha é engolida: uma tela que nunca aquieta a rede não pode travar o teste.
- */
+/** Espera a rede aquietar (prazo curto, falha engolida: uma tela que nunca aquieta não pode travar o teste) e fecha o que abriu por cima. */
 export async function assentar(page: Page) {
   await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {})
   await fecharSobreposicoes(page)
 }
 
-/** Abre uma rota, espera o `<main>` e fecha as recompensas da chegada. */
+/** Abre uma rota, espera o `<main>` e fecha o que abrir na chegada. */
 export async function abrirTela(page: Page, caminho: string) {
   await page.goto(caminho)
   await expect(page.getByRole('main')).toBeVisible({ timeout: 20_000 })
@@ -148,9 +126,8 @@ export async function abrirTela(page: Page, caminho: string) {
 }
 
 /**
- * Espera `alvo` ficar à vista fechando as recompensas que abrirem por cima no caminho. Para o que o
- * teste acabou de abrir (uma folha, um diálogo): uma recompensa que chega depois o cobre e o torna
- * inerte, e a espera simples falharia por um motivo que não é da tela testada.
+ * Espera `alvo` ficar à vista fechando o que abrir por cima no caminho. Para o que o teste acabou de abrir (uma folha, um
+ * diálogo): o que chega depois o cobre e o torna inerte, e a espera simples falharia por um motivo que não é da tela testada.
  */
 export async function verSemSobreposicao(page: Page, alvo: Locator, ms = 15_000) {
   await expect(async () => {
@@ -160,8 +137,7 @@ export async function verSemSobreposicao(page: Page, alvo: Locator, ms = 15_000)
 }
 
 /**
- * Abre o Jogar até o lobby estar livre: a sala da primeira visita e as recompensas entram em momentos
- * diferentes do primeiro `<main>` visível, então repete até a grade aparecer sem nada por cima.
+ * Abre o Jogar até o lobby estar livre: a sala da primeira visita entra depois do primeiro `<main>` visível, então repete até a grade aparecer sem nada por cima.
  */
 export async function irParaPraticar(page: Page, rota = '/jogar') {
   await page.goto(rota)

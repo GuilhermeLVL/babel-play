@@ -58,12 +58,6 @@ async function criarSessao(request: APIRequestContext) {
   return ((await criada.json()) as { id: string }).id
 }
 
-async function dispensarConquista(page: Page) {
-  const resgatar = page.getByRole('button', { name: 'Resgatar e continuar' })
-  if (await resgatar.isVisible().catch(() => false)) await resgatar.click()
-  await page.waitForTimeout(600)
-}
-
 async function abrirSessao(page: Page, compacto: boolean, id: string) {
   await page.route('**/api/flags', (r) =>
     r.fulfill({ json: { flags: compacto ? { escuta_player_compacto: { ligada: true } } : {} } }),
@@ -71,7 +65,6 @@ async function abrirSessao(page: Page, compacto: boolean, id: string) {
   await page.goto(`/sessao/${id}`)
   await expect(page.locator('.qs-fala').first()).toBeVisible({ timeout: 20_000 })
   await page.waitForTimeout(1500)
-  await dispensarConquista(page)
 }
 
 test.beforeEach(async ({ page }, info) => {

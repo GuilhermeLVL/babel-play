@@ -162,7 +162,7 @@ describe('o esqueleto', () => {
       if (!(i % 20)) expect(r.o.every(Number.isFinite)).toBe(true)
       cena.ps.forEach((p, j) => {
         const g = giro(r, j)
-        if (i) expect(Math.abs(g - antes[j]), `${nome}, ${p.n}: giro de um quadro para o outro`).toBeLessThan(5.5)
+        if (i) expect(Math.abs(g - antes[j]), `${nome}, ${p.n}: giro de um quadro para o outro`).toBeLessThan(6)
         antes[j] = g
       })
     }

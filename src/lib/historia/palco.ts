@@ -449,7 +449,7 @@ export async function criarPalco(
       ajustarRitmo();
     }),
     /** O desenho da rodada do jogo aparece (se estava escondido) e reage ao acerto ou ao erro. */
-    reagir: acordado((acertou: boolean, seguidas = 1) => {
+    reagir: acordado((acertou: boolean, seguidas: number = 1) => {
       const r = cena?.rig;
       if (r?.mk) r.mk[0] ??= r.t;
       if (!cena || o.parado) return;

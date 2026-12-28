@@ -503,6 +503,8 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
       S.pair(st, st);
       C.K.value = 1;
       snap.value = 3;
+      /* a primeira cena não vem de lugar nenhum: a tinta aparece aos poucos, em vez de estalar pronta */
+      U.dim.value = 0;
       if (cm) Object.assign(S.cam, cm);
       return;
     }

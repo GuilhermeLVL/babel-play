@@ -119,12 +119,6 @@
 /* Celular: o balão usa a largura do leitor (a posição já a limita), sem animar o que o movimento reduzido evita. */
 @media (prefers-reduced-motion: no-preference) {
   .leitor-balao {
-    animation: leitor-balao-entra 120ms ease-out;
-  }
-}
-@keyframes leitor-balao-entra {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
+    animation: leitor-nasce var(--mv-curto) var(--mv-entra);
   }
 }

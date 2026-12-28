@@ -13,7 +13,8 @@
  */
 import { t } from '../i18n';
 import { zoomDoCorpo } from '../zoomDoCorpo';
-import { anima, limpar, polido, reduz } from './base';
+import { anima, EO, limpar, polido, reduz } from './base';
+import { guardarNome } from './continuidade';
 import { anunciarChegada } from './telas';
 
 /** Tom do texto que sobe: verde, vermelho ou o da marca (`.ganho`, `.ganho.good`, `.ganho.erro`). */
@@ -28,8 +29,15 @@ export const VIDA_DO_SELO = 1050;
 export const VIDA_DO_PULSO = 3600;
 /** No segundo erro seguido, e só nele, o jogo aponta uma ajuda (`jogos4.js:128`). */
 export const ERROS_ATE_O_PULSO = 2;
+/** Até esta altura (px) o alvo é uma peça (opção, carta, linha); acima, é o tabuleiro. */
+const ALVO_DE_UMA_PECA = 160;
 
 const noDocumento = () => typeof document !== 'undefined';
+/**
+ * NO DESENHO DO SINAL (papel, tinta e uma cor) o retorno mora no próprio elemento, e não na tela inteira: sem clarão na borda,
+ * o acerto assenta com peso e o erro balança a cabeça. Nos outros desenhos vale o protótipo, com os números dele.
+ */
+const noSinal = () => noDocumento() && document.documentElement.dataset.visual === 'sinal';
 
 /** `centro()` de `prototipo.js:897-900`. */
 export function centro(el: Element): [number, number] {
@@ -53,16 +61,23 @@ export function flutuar(el: Element | null | undefined, texto: string, tom: TomD
   const g = document.createElement('span');
   g.className = `ganho ${tom}`.trim();
   const z = zoomDoCorpo(); // px da janela → px do body (zoom do A±)
-  g.style.left = `${x / z}px`;
-  g.style.top = `${y / z - 8}px`;
+  /* No Sinal o número nasce em cima da peça, e não no meio dela: ali ele cobria a palavra que a pessoa acabou de acertar.
+     Num alvo grande (o tabuleiro inteiro) o alto dele fica longe da jogada, e vale o meio. */
+  const caixa = noSinal() ? alvo.getBoundingClientRect() : null;
+  const deCima = caixa && caixa.height <= ALVO_DE_UMA_PECA ? caixa.top + 6 : y;
+  g.style.top = `${deCima / z - 8}px`;
   g.textContent = texto;
   document.body.append(g);
+  /* Uma frase em cima de um botão da beirada saía cortada pela janela: ela encosta na borda. */
+  const meia = g.offsetWidth / 2 + 8;
+  const largo = window.innerWidth / z;
+  g.style.left = `${Math.max(meia, Math.min(largo - meia, x / z))}px`;
   window.setTimeout(() => g.remove(), VIDA_DO_GANHO);
 }
 
 /** `vinheta()` de `jogos.js:203-208`: um clarão na borda da tela, que some em 0,6 s e sempre sai. */
 export function vinheta(tipo: TipoDeVinheta): void {
-  if (!noDocumento() || reduz()) return;
+  if (!noDocumento() || reduz() || noSinal()) return;
   const v = document.createElement('div');
   v.className = `fx-vinheta ${tipo}`;
   v.setAttribute('aria-hidden', 'true');
@@ -73,10 +88,47 @@ export function vinheta(tipo: TipoDeVinheta): void {
 /** `tremer()` de `jogos.js:209-215`: `.pj-treme` (0,4 s), recomeçando se já estava tremendo. */
 export function tremer(el: Element | null | undefined): void {
   if (!(el instanceof HTMLElement) || reduz()) return;
+  if (noSinal()) return balancarACabeca(el);
   el.classList.remove('pj-treme');
   void el.offsetWidth;
   el.classList.add('pj-treme');
   window.setTimeout(() => el.classList.remove('pj-treme'), VIDA_DA_TREMIDA);
+}
+
+/**
+ * O "NÃO" DO SINAL: três vaivéns que diminuem, em 340 ms, já fora do lugar no segundo quadro. Curto e pequeno de propósito:
+ * diz que não era essa, sem susto e sem bronca. Pela WAAPI, e não por classe: o React reescreve a classe da peça que errou, e
+ * o balanço morria antes do primeiro quadro. Um novo recomeça do zero em vez de empilhar.
+ */
+function balancarACabeca(el: HTMLElement): void {
+  if (!polido()) return;
+  for (const a of el.getAnimations?.() ?? []) if (a.id === 'nao') a.cancel();
+  const x = (px: number, offset?: number): Keyframe => ({
+    transform: `translateX(${px}px)`,
+    easing: 'ease-in-out',
+    ...(offset === undefined ? {} : { offset }),
+  });
+  const a = anima(el, [x(0), x(-7, 0.12), x(5, 0.36), x(-3, 0.6), x(1, 0.82), x(0)], { d: 340, e: 'linear' });
+  a.id = 'nao';
+}
+
+/**
+ * O ACERTO ASSENTA: a peça cresce um nada, passa do ponto para baixo e para. O crescimento é em px (até 6 de cada lado), e não
+ * em porcentagem: 4 % num botão é um toque, na frase inteira é um pulo.
+ */
+export function assentar(el: Element | null | undefined): void {
+  if (!(el instanceof HTMLElement) || !polido() || reduz()) return;
+  const cresce = Math.min(0.045, 12 / Math.max(1, el.offsetWidth));
+  anima(
+    el,
+    [
+      { transform: 'scale(1)', easing: EO },
+      { transform: `scale(${(1 + cresce).toFixed(4)})`, offset: 0.36, easing: 'ease-in-out' },
+      { transform: `scale(${(1 - cresce * 0.2).toFixed(4)})`, offset: 0.72, easing: 'ease-in-out' },
+      { transform: 'scale(1)' },
+    ],
+    { d: 340, e: 'linear' },
+  );
 }
 
 /** `selo()` de `jogos.js:216-222`: o letreiro que estoura no meio do palco ("Combo ×3"). */
@@ -93,6 +145,12 @@ export function selo(texto: string, classe = '', palco: Element | null = palcoDa
 /** O texto do ganho (`jogos.js:236`): "+20 ×2", ou só "+10" sem multiplicador. */
 export const textoDoGanho = (ganho: number, mult: number): string => `+${ganho}${mult > 1 ? ` ×${mult}` : ''}`;
 
+/** O retorno visual de um ACERTO: a vinheta do protótipo ou, no Sinal, o peso na própria peça. */
+export function retornoDeAcerto(el: Element | null | undefined): void {
+  vinheta('acerto');
+  if (noSinal()) assentar(el);
+}
+
 /** O retorno visual de um ERRO (`pjErro`, `jogos.js:247-249`): vinheta vermelha, tremida e a mensagem. */
 export function retornoDeErro(el: Element | null | undefined, msg?: string | null): void {
   vinheta('erro');
@@ -104,7 +162,10 @@ export function retornoDeErro(el: Element | null | undefined, msg?: string | nul
 export function retornoDeCombo(mult: number, combo: Element | null, mola: string): void {
   selo(`Combo ×${mult}`, '', combo?.closest('.palco-jogo') ?? palcoDaRodada());
   vinheta('combo');
-  if (combo && polido() && !reduz())
+  /* No Sinal o "×2" é um número miúdo na barra: um salto curto, sem girar a letra. */
+  if (combo && noSinal() && polido() && !reduz())
+    anima(combo, [{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { d: 420, e: mola });
+  else if (combo && polido() && !reduz())
     anima(combo, [{ transform: 'scale(1)' }, { transform: 'scale(1.5) rotate(-8deg)' }, { transform: 'scale(1)' }], {
       d: 640,
       e: mola,
@@ -162,10 +223,15 @@ export function sairDaTelaDoJogar(de: TelaDoJogar, para: TelaDoJogar, trocar: ()
   const dir = ORDEM_NO_JOGAR[para] < ORDEM_NO_JOGAR[de] ? -1 : 1;
   limpar(tela);
   let feito = false;
+  /* No Sinal a tela sai curta e sem desfoque (desfocar a janela inteira custa pintura a cada quadro), e o nome do jogo fica
+     guardado: a tela que chega o recebe de onde ele estava (`continuidade.ts`). */
+  if (noSinal()) guardarNome(tela.querySelector('.st-jogar .st-vi h2, .st-mesa-nome'));
   const saida = anima(
     tela,
-    [{ opacity: 0, transform: `translateY(${-18 * dir}px) scale(0.985)`, filter: 'blur(5px)' }],
-    { d: 150, e: 'ease-out', fill: 'forwards' },
+    noSinal()
+      ? [{ opacity: 0, transform: `translateY(${-8 * dir}px)` }]
+      : [{ opacity: 0, transform: `translateY(${-18 * dir}px) scale(0.985)`, filter: 'blur(5px)' }],
+    { d: noSinal() ? 120 : 150, e: 'ease-out', fill: 'forwards' },
   );
   const fim = () => {
     if (feito || vez !== vezDaTela) return;

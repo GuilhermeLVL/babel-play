@@ -1,14 +1,15 @@
 import type { ItemOutcome, MinigameItem, RoundReport } from '@core';
 import { scoreRound } from '@core';
 import { Eye } from 'lucide-react';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { regrasDoJogo, vezesDaAjuda } from '../../core/minigames/regras';
 import { celebrar } from '../../lib/comemoracao';
 import { t } from '../../lib/i18n';
 import { useNivelDoJogo } from '../../lib/jogos/nivelDoJogo';
-import { anima, limpar, MOLA_SUAVE, polido, reduz } from '../../lib/polimento/base';
-import { centro, tremer } from '../../lib/polimento/jogos';
+import { polido, reduz } from '../../lib/polimento/base';
+import { distribuir, juntarPar, recolher, virarCarta } from '../../lib/polimento/cartas';
+import { tremer } from '../../lib/polimento/jogos';
 import { sentir } from '../../lib/polimento/sentidos';
 import { useNaMesa } from '../views/sinal/MesaSinal';
 import { useRodada } from './casca/CascaDaRodada';
@@ -17,8 +18,8 @@ import { falarNoJogo as falar } from './noQuest';
 import { contagemDoPlacar, textosDoJogo } from './polimento/textos';
 
 /**
- * MEMÓRIA — o tabuleiro do protótipo (`jogos5.js:44-111`; o giro é `girar`, `prototipo.js:1011-1025`).
- * Dezesseis cartas (doze no Fácil) saem de um monte embaixo da mesa; duas viradas por vez; o par fica
+ * MEMÓRIA — o tabuleiro do protótipo (`jogos5.js:44-111`; o movimento das cartas é de `lib/polimento/cartas.ts`).
+ * Dezesseis cartas (doze no Fácil) saem do baralho desenhado ao lado da mesa; duas viradas por vez; o par fica
  * aberto e o que não combina treme e fecha sozinho.
  *
  * As regras e os números são os do protótipo. O que é do app: as palavras (as suas), a nota de revisão
@@ -82,7 +83,6 @@ export default function MemoriaDoPrototipo({ items, onFinish }: Props) {
 
   const mesa = useRef<HTMLDivElement>(null);
   const els = useRef(new Map<string, HTMLButtonElement>());
-  const vez = useRef(new Map<string, number>());
   const abertas = useRef<Carta[]>([]);
   const vistas = useRef(new Set<string>());
   const feitos = useRef(new Set<number>());
@@ -108,55 +108,17 @@ export default function MemoriaDoPrototipo({ items, onFinish }: Props) {
       return n;
     });
 
-  /**
-   * `girar` (`prototipo.js:1011-1025`): a carta levanta e fecha até ficar de perfil, troca a face, abre e
-   * pousa com mola. Se outro giro da mesma carta começar no meio, este desiste.
-   */
-  const girar = async (c: Carta, aberta: boolean) => {
-    const n = (vez.current.get(c.id) ?? 0) + 1;
-    vez.current.set(c.id, n);
-    const el = els.current.get(c.id);
-    if (!el || !polido() || reduz()) return face(c.id, aberta);
-    sentir('vira', 'select');
-    try {
-      await anima(el, [{ transform: 'rotateY(90deg) scale(1.14)' }], {
-        d: 190,
-        e: 'cubic-bezier(0.4, 0, 1, 1)',
-        fill: 'forwards',
-      }).finished;
-    } catch {
-      /* cancelada por um giro mais novo */
-    }
-    if (vez.current.get(c.id) !== n) return;
-    face(c.id, aberta);
-    limpar(el);
-    anima(el, [{ transform: 'rotateY(-90deg) scale(1.14)' }, { transform: 'rotateY(0deg) scale(1)' }], {
-      d: 520,
-      e: MOLA_SUAVE,
-    });
+  /** A carta vira, e a face troca quando ela está de perfil (`lib/polimento/cartas.ts`). */
+  const girar = (c: Carta, aberta: boolean) => {
+    if (polido() && !reduz()) sentir('vira', 'select');
+    void virarCarta(els.current.get(c.id), () => face(c.id, aberta));
   };
+  /** Os elementos na ordem da mesa. */
+  const naMesa = () => cartas.map((c) => els.current.get(c.id)).filter((x): x is HTMLButtonElement => !!x);
 
-  /* As cartas saem de um monte embaixo do tabuleiro, uma a uma (`jogos5.js:57-64`). */
-  useEffect(() => {
-    if (!mesa.current || !polido() || reduz()) return;
-    const [mx, my] = centro(mesa.current);
-    cartas.forEach((c, i) => {
-      const el = els.current.get(c.id);
-      if (!el) return;
-      const [x, y] = centro(el);
-      anima(
-        el,
-        [
-          {
-            opacity: 0,
-            transform: `translate(${mx - x}px, ${my - y + 240}px) rotate(${(i % 2 ? 1 : -1) * (10 + i * 2)}deg) scale(0.5)`,
-          },
-          { opacity: 1, offset: 0.2 },
-          { opacity: 1, transform: 'translate(0, 0) rotate(0deg) scale(1)' },
-        ],
-        { d: 700, atraso: 120 + i * 45, e: MOLA_SUAVE },
-      );
-    });
+  /* As cartas saem do baralho desenhado ao lado da mesa, uma a uma. */
+  useLayoutEffect(() => {
+    distribuir(mesa.current, naMesa());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- uma vez, ao montar a mesa
   }, []);
 
@@ -182,10 +144,13 @@ export default function MemoriaDoPrototipo({ items, onFinish }: Props) {
     });
     const p = recontar(outcomes.current);
     celebrar({ tipo: 'acerto', combo: seq.current, el: els.current.get(b.id) ?? null, pontos: p.ganho });
+    juntarPar(els.current.get(a.id), els.current.get(b.id));
     falar(a.en, it.lang);
     if (feitos.current.size < total || finalizou.current) return;
     finalizou.current = true;
     const todos = outcomes.current;
+    /* O último par se junta e, na metade final da pausa de sempre, as cartas voltam ao baralho: a mesa não some num corte. */
+    depois(480, () => recolher(mesa.current, naMesa(), 400));
     depois(900, () =>
       onFinish({
         gameId: 'memory',
@@ -201,7 +166,7 @@ export default function MemoriaDoPrototipo({ items, onFinish }: Props) {
     if (!ativo || trava.current || finalizou.current) return;
     if (abertas.current.includes(c) || viradas.has(c.id) || feitos.current.has(c.k)) return;
     abertas.current.push(c);
-    void girar(c, true);
+    girar(c, true);
     if (abertas.current.length < 2) return;
     trava.current = true;
     const [a, b] = abertas.current;
@@ -228,8 +193,8 @@ export default function MemoriaDoPrototipo({ items, onFinish }: Props) {
       for (const x of [a, b]) tremer(els.current.get(x.id));
       /* As duas fecham sozinhas; no Fácil ficam abertas mais tempo para dar para guardar. */
       depois(regras.fecharErradoEmMs, () => {
-        void girar(a, false);
-        void girar(b, false);
+        girar(a, false);
+        girar(b, false);
         trava.current = false;
       });
     });
@@ -241,11 +206,11 @@ export default function MemoriaDoPrototipo({ items, onFinish }: Props) {
     trava.current = true;
     const fechadas = cartas.filter((c) => !feitos.current.has(c.k) && !viradas.has(c.id));
     for (const c of fechadas) {
-      void girar(c, true);
+      girar(c, true);
       vistas.current.add(c.id);
     }
     depois(regras.espiarMs, () => {
-      for (const c of fechadas) if (!abertas.current.includes(c)) void girar(c, false);
+      for (const c of fechadas) if (!abertas.current.includes(c)) girar(c, false);
       trava.current = false;
     });
     seq.current = 0;
@@ -279,7 +244,7 @@ export default function MemoriaDoPrototipo({ items, onFinish }: Props) {
           ref={mesa}
           className="tabuleiro w-full"
           aria-label={t('Tabuleiro')}
-          style={{ margin: 'auto', gridTemplateColumns: 'repeat(4,1fr)', maxWidth: 720 }}
+          style={{ margin: 'auto', gridTemplateColumns: 'repeat(4,1fr)', maxWidth: 720, perspective: 'none' }}
         >
           {cartas.map((c, i) => {
             const par = fechados.has(c.k);

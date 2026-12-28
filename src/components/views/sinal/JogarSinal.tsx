@@ -1,7 +1,10 @@
-import React, { type ReactNode, useEffect, useState } from 'react';
+import '../../../styles/movimentoJogos.css';
+
+import React, { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { MinigameId } from '../../../core/minigames/types';
 import { t } from '../../../lib/i18n';
+import { receberNome } from '../../../lib/polimento/continuidade';
 import type { AgeProfileType } from '../../../lib/profile';
 import { guia } from '../../../lib/sinal/guia';
 import DesenhoSinal from '../../sinal/DesenhoSinal';
@@ -113,6 +116,13 @@ export default function JogarSinal<J extends JogoDoLobby>({
   const daPagina = lista.slice(p * porPagina, (p + 1) * porPagina);
   const x = lista.find((y) => y.jogo.chave === vista) ?? daPagina[0];
 
+  /* De volta da rodada, o nome do jogo volta da barra da mesa para o palco, se é ele que está em vista. */
+  const refNome = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => void receberNome(refNome.current), []);
+  /* Depois da primeira pintura, os jogos que chegam com um filtro ou uma página entram em cascata; na abertura quem entra é
+     a tela inteira, e as duas coisas juntas brigariam. */
+  const [trocou, setTrocou] = useState(false);
+
   const abrir = (y: TileDoQuest<J>) => {
     if (!presa(y)) return y.apagado ? undefined : aoJogar(y.jogo);
     const motivo = y.nota ?? '';
@@ -162,7 +172,9 @@ export default function JogarSinal<J extends JogoDoLobby>({
         sobre={
           x ? (
             <>
-              <h2>{curto(x.jogo, ageProfile)}</h2>
+              <h2 ref={refNome} key={x.jogo.chave} className={vista ? 'mj-troca' : undefined}>
+                {curto(x.jogo, ageProfile)}
+              </h2>
               <p className="st-mt">
                 {[nomeDoJeito(jeitoDoJogo(x.jogo.id)), presa(x) ? x.tag : conta(x.jogo)]
                   .filter(Boolean)
@@ -231,7 +243,10 @@ export default function JogarSinal<J extends JogoDoLobby>({
           <Filtros<Jeito | 'favoritos' | 'todos'>
             rotulo={t('Tipo de jogo')}
             valor={jeito}
-            aoTrocar={(j) => setJeito(j)}
+            aoTrocar={(j) => {
+              setTrocou(true);
+              setJeito(j);
+            }}
             opcoes={[
               ...(Object.keys(JEITOS) as Jeito[]).map((id) => ({ id, rotulo: nomeDoJeito(id) })),
               ...(favoritos.length ? [{ id: 'favoritos' as const, rotulo: t('Favoritos') }] : []),
@@ -243,11 +258,12 @@ export default function JogarSinal<J extends JogoDoLobby>({
         <ul
           ref={setLugar}
           id="grade-de-jogos"
+          data-trocou={trocou ? '' : undefined}
           className="st-hl st-grade"
           style={{ '--k': colunas, '--l': linhas } as React.CSSProperties}
         >
-          {daPagina.map((y) => (
-            <li key={y.jogo.chave}>
+          {daPagina.map((y, i) => (
+            <li key={y.jogo.chave} style={{ '--i': i } as React.CSSProperties}>
               <button
                 type="button"
                 data-jogo={y.jogo.id}
@@ -265,7 +281,14 @@ export default function JogarSinal<J extends JogoDoLobby>({
           ))}
           {!daPagina.length && <li className="st-vz">{t('Nenhum jogo com esse filtro.')}</li>}
         </ul>
-        <Paginas pagina={p} total={paginas} aoIr={setPagina} />
+        <Paginas
+          pagina={p}
+          total={paginas}
+          aoIr={(q) => {
+            setTrocou(true);
+            setPagina(q);
+          }}
+        />
       </VitrineSinal>
       {children}
     </TelaSinal>

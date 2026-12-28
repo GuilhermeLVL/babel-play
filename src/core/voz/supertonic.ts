@@ -11,6 +11,7 @@
  * com teto de 120 caracteres para o primeiro áudio sair cedo.
  */
 import { frasesDoTexto } from '../leitura/narracao';
+import { numerosDoTexto, temExtenso } from '../leitura/numerosPorExtenso';
 import { prepararTextoParaVoz } from '../leitura/prepararTextoParaVoz';
 import type { CapacidadesDoMotor } from './portaDeVoz';
 
@@ -31,8 +32,8 @@ export const ehVozDoSupertonic = (v: unknown): v is VozDoSupertonic =>
 
 /**
  * Os 31 idiomas do modelo (a lista do pacote oficial, `SUPPORTED_LANGUAGES` da versão 1.3.1). Dos que o app ensina, só hebraico
- * e chinês ficam de fora: neles segue a voz do sistema. O preparo completo (número e sigla por extenso) é só do português; nos
- * outros valem as regras neutras.
+ * e chinês ficam de fora: neles segue a voz do sistema. O preparo completo (número, sigla e abreviação) é só do português;
+ * espanhol, francês e italiano recebem o número por extenso, e nos outros valem as regras neutras.
  */
 export const IDIOMAS_DO_SUPERTONIC = [
   'pt',
@@ -202,7 +203,8 @@ export function idiomaDoSupertonic(idioma: string): IdiomaDoSupertonic | null {
 
 /** Texto do livro → trechos prontos para o modelo: preparo (números, siglas…) e o corte do leitor com teto 120. */
 export function trechosParaSintese(texto: string, idioma: IdiomaDoSupertonic): string[] {
-  const preparado = prepararTextoParaVoz(texto, idioma);
+  const neutro = prepararTextoParaVoz(texto, idioma);
+  const preparado = temExtenso(idioma) ? numerosDoTexto(neutro, idioma) : neutro;
   return frasesDoTexto(preparado.replace(/\n+/g, ' '), idioma, TETO_DO_TRECHO).map((f) => f.texto);
 }
 

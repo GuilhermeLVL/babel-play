@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 
 import { numerosDoTexto } from '../src/core/leitura/numerosPorExtenso'
-import { prepararTextoParaVoz } from '../src/core/leitura/prepararTextoParaVoz'
+import { trechosParaSintese } from '../src/core/voz/supertonic'
 
 it.each([
   ['es', 0, 'cero'],
@@ -31,9 +31,9 @@ it.each([
 })
 
 it('só troca o inteiro solto, e o fim da frase não atrapalha', () => {
-  expect(prepararTextoParaVoz('Nació en 1987.', 'es')).toBe('Nació en mil novecientos ochenta y siete.')
+  expect(trechosParaSintese('Nació en 1987.', 'es')).toEqual(['Nació en mil novecientos ochenta y siete.'])
   for (const t of ['3,14', 'B12', '10:30', '1.500', '50%', '2024-12-28', '1234567'])
     expect(numerosDoTexto(t, 'es')).toBe(t)
   /* Os idiomas sem extenso seguem com o algarismo. */
-  expect(prepararTextoParaVoz('Im Jahr 1987.', 'de')).toBe('Im Jahr 1987.')
+  expect(trechosParaSintese('Im Jahr 1987.', 'de')).toEqual(['Im Jahr 1987.'])
 })

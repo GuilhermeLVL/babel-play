@@ -33,7 +33,13 @@ export default function OuvirResumo({ texto, idioma }: { texto: string; idioma: 
     speak(texto, { lang: codigoDeFala(idioma), onEnd: () => mudar(false), onError: () => mudar(false) });
   };
   return (
-    <button type="button" className="q-chip lv-ouvir" aria-pressed={lendo} onClick={alternar} data-testid="ouvir-resumo">
+    <button
+      type="button"
+      className="q-chip lv-ouvir"
+      aria-pressed={lendo}
+      onClick={alternar}
+      data-testid="ouvir-resumo"
+    >
       {lendo ? <Square aria-hidden /> : <Volume2 aria-hidden />} {lendo ? t('Parar') : t('Ouvir o resumo')}
     </button>
   );

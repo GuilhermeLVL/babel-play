@@ -298,16 +298,6 @@ html[data-visual='sinal'] .q-casca > main::before {
 .s-tela .s-convite:hover {
   color: var(--ink);
 }
-.s-convite span {
-  display: inline-block;
-  animation: s-entra 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-@keyframes s-entra {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
 .s-caminhos {
   display: grid;
   grid-template-columns: 1.35fr repeat(4, 1fr);
@@ -324,13 +314,15 @@ html[data-visual='sinal'] .q-casca > main::before {
   border-radius: var(--s-rb, 10px);
   text-align: left;
   background: var(--s-bloco);
-  transition:
-    background-color 0.25s,
-    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .s-tela .s-bloco:hover {
   background: var(--s-bloco-2);
-  transform: translateY(-3px);
+}
+/* no toque o realce ficaria preso no bloco depois do dedo sair */
+@media (hover: hover) and (pointer: fine) {
+  .s-tela .s-bloco:hover {
+    transform: translateY(-3px);
+  }
 }
 .s-bloco b {
   font: 600 clamp(18px, 1.6vw, 22px) / 1.2 var(--font-display, inherit);
@@ -580,11 +572,6 @@ html[data-visual='sinal'] .q-casca > main::before {
     grid-column: 1 / -1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .s-convite span {
-    animation: none;
-  }
-}
 
 /* ── AS TELAS COM A MARCAÇÃO DE ANTES (`q-`, `.cartao`, `.btn`…), no acabamento do Sinal ─────────────
    O que sai de todas: a luz que segue o ponteiro, o botão flutuante do assistente (ele mora no alto, em "Perguntar"),
@@ -708,7 +695,7 @@ html[data-visual='sinal']
   color: var(--canvas) !important;
 }
 html[data-visual='sinal'] :is(.q-abas, .abas, .seg) svg,
-html[data-visual='sinal'] .px-pilula {
+html[data-visual='sinal']:not([data-px='on']) .px-pilula {
   display: none !important;
 }
 /* campos */
@@ -1392,7 +1379,6 @@ html[data-visual='sinal'] main .s-alca::before {
 html[data-visual='sinal'] .toast:not(.on) {
   opacity: 0 !important;
   box-shadow: none !important;
-  transition: none !important;
 }
 
 /* ── AO VIVO, LEGENDANDO: a fala de agora grande, a tradução na cor da pessoa, o resto recua ─── */

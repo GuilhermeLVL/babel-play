@@ -2,6 +2,7 @@ import React, { type ComponentProps, useEffect, useState } from 'react';
 
 import { assuntoDoTitulo } from '../../../core/sinal/assuntos';
 import { idiomaDaInterface, numero, t, tp } from '../../../lib/i18n';
+import { useEntradaDaPagina } from '../../../lib/movimento/useEntradaDaPagina';
 import { desenhoDoAssunto, type NomeDoDesenho } from '../../../lib/sinal/desenhos';
 import { guia } from '../../../lib/sinal/guia';
 import type { Recording } from '../../../types';
@@ -90,6 +91,7 @@ export default function GravacoesSinal({
   const p = Math.min(pagina, paginas - 1);
   useEffect(() => setPagina(0), [tipo, busca, ordem]);
   const daPagina = lista.slice(p * porPagina, (p + 1) * porPagina);
+  const grade = useEntradaDaPagina(setLugar, `${tipo}|${ordem}`, p, colunas);
   const g = lista.find((x) => x.id === vista) ?? daPagina[0];
   const buscando = !!busca?.trim();
 
@@ -210,6 +212,7 @@ export default function GravacoesSinal({
     >
       <VitrineSinal
         rotulo={t('Gravação selecionada')}
+        quem={g?.id}
         cena={g ? { tipo: 'desenho', nome: desenhoDaGravacao(g) } : { tipo: 'objeto', nome: 'fone' }}
         sobre={sobre}
       >
@@ -246,7 +249,7 @@ export default function GravacoesSinal({
           ]}
         />
         <ul
-          ref={setLugar}
+          ref={grade}
           className="st-ls st-grade"
           style={{ '--k': colunas } as React.CSSProperties}
           aria-label={t('Gravações')}

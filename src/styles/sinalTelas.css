@@ -265,13 +265,6 @@
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent),
     0 20px 50px rgb(0 0 0 / 0.38);
-  animation: st-pp 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-@keyframes st-pp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
 }
 .st-fo h3 {
   margin: 14px 0 8px;
@@ -1173,10 +1166,11 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
   background: linear-gradient(90deg, #0002 5px, #0000 5px), oklch(0.42 0.075 var(--c));
   color: #fff;
   overflow: hidden;
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.st-lvc button:hover .st-cp {
-  transform: translateY(-4px);
+@media (hover: hover) and (pointer: fine) {
+  .st-lvc button:hover .st-cp {
+    transform: translateY(-4px);
+  }
 }
 .st-cp :is(b, small) {
   position: relative;
@@ -2732,8 +2726,10 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
   box-shadow: 0 0 0 1px var(--s-contorno);
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.st-temas button:hover .st-tema {
-  transform: translateY(-3px);
+@media (hover: hover) and (pointer: fine) {
+  .st-temas button:hover .st-tema {
+    transform: translateY(-3px);
+  }
 }
 .st-tema canvas {
   position: absolute;
@@ -3119,7 +3115,6 @@ html[data-visual='sinal'] main .st-trazer :is(.lv-nota, .lv-direitos, .q-ctl) sv
   display: flex;
   justify-content: flex-end;
   background: color-mix(in srgb, var(--canvas) 55%, transparent);
-  animation: st-ficha-fundo 0.18s ease-out;
 }
 .st-ficha {
   width: min(640px, 100%);
@@ -3129,7 +3124,6 @@ html[data-visual='sinal'] main .st-trazer :is(.lv-nota, .lv-direitos, .q-ctl) sv
   background: var(--canvas);
   border-left: 1px solid var(--s-contorno);
   outline: none;
-  animation: st-ficha 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .st-ficha .lv-detalhe.na-estante {
   display: block;
@@ -3151,27 +3145,10 @@ html[data-visual='sinal'] .st-ficha .lv-detalhe-corpo {
   align-items: center;
   gap: 10px 18px;
 }
-@keyframes st-ficha {
-  from {
-    opacity: 0;
-    translate: 32px 0;
-  }
-}
-@keyframes st-ficha-fundo {
-  from {
-    opacity: 0;
-  }
-}
 @media (max-width: 760px) {
   .st-ficha {
     border-left: 0;
     padding-top: calc(12px + env(safe-area-inset-top));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .st-ficha,
-  .st-ficha-fundo {
-    animation: none;
   }
 }
 html[data-visual='sinal'] .st-ficha .q-cab {

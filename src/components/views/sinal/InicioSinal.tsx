@@ -15,6 +15,7 @@ import { abrirLivroNoLeitor } from '../../../lib/livros/abrir';
 import { recentes, useMeusLivros } from '../../../lib/livros/meusLivros';
 import { leitorMenor, tetoDoLeitor } from '../../../lib/livros/quemLe';
 import { movimentoReduzido } from '../../../lib/movimento/reduzido';
+import TextoQueTroca from '../../../lib/movimento/TextoQueTroca';
 import { pedirTela } from '../../../lib/polimento/precarga';
 import { usePreferencias } from '../../../lib/preferencias';
 import type { AgeProfileType } from '../../../lib/profile';
@@ -230,7 +231,7 @@ export default function InicioSinal({
       <section className="s-dobra">
         <CenaSinal cena={aqui.cena} className="s-cena-do-inicio" />
         <button type="button" className="s-convite" onClick={aqui.ir} data-testid="convite-do-inicio">
-          <span key={aqui.id}>{aqui.frase}</span>
+          <TextoQueTroca texto={aqui.frase} />
         </button>
         <h1>
           {ageProfile === 'kids'

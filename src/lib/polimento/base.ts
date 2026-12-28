@@ -44,6 +44,9 @@ export function polido(): boolean {
   return typeof document !== 'undefined' && html().dataset.px === 'on';
 }
 
+/** O desenho do Sinal (`<html data-visual="sinal">`): blocos planos, e um movimento mais curto que o do protótipo de polimento. */
+export const noSinal = (): boolean => typeof document !== 'undefined' && html().dataset.visual === 'sinal';
+
 /**
  * `enxuta()` de `enxuto.js:27`: a arrumação enxuta de Capturar e Jogar vale em todo aparelho menos no
  * headset. Não depende das animações: a marcação é a mesma com a camada desligada.

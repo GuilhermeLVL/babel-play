@@ -23,6 +23,7 @@ import { VolumeX, X } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { t } from '../lib/i18n';
+import { polido } from '../lib/polimento/base';
 import { useAviso } from '../lib/polimento/useAviso';
 import { play } from '../lib/soundFx';
 import { aoFaltarVoz } from '../lib/voz/avisoDeFaltaDeVoz';
@@ -161,21 +162,39 @@ function closeConfirm(ok: boolean) {
 
 /* ─────────────────────────────────── UI ──────────────────────────────────── */
 
+/** Quanto o aviso que saiu ainda fica escrito: o tempo da saída dele (`movimentoCasca.css`), e um quadro de folga. */
+const SAINDO_MS = 200;
+
+/** O aviso sai com o texto dentro. Antes o texto sumia primeiro e quem subia era uma caixa vazia. */
+function useAteSair(vivo: ToastItem | undefined): ToastItem | undefined {
+  const [ultimo, setUltimo] = useState(vivo);
+  if (vivo && vivo !== ultimo) setUltimo(vivo);
+  useEffect(() => {
+    if (vivo || !ultimo) return;
+    const id = window.setTimeout(() => setUltimo(undefined), SAINDO_MS);
+    return () => window.clearTimeout(id);
+  }, [vivo, ultimo]);
+  return vivo ?? (polido() ? ultimo : undefined);
+}
+
 /**
  * O AVISO — `.toast` do protótipo aprovado (`toast()`): a pílula escura no alto, à direita (no
  * celular, a faixa de largura inteira), com a barra que mostra o tempo que falta. Um de cada vez,
  * como no protótipo: o próximo entra quando o atual sai. Erro fica até ser dispensado (tem o "x").
  */
-function AvisoAtual({ item }: { item: ToastItem | undefined }) {
+function AvisoAtual({ item: vivo }: { item: ToastItem | undefined }) {
+  const item = useAteSair(vivo);
+  const saindo = !vivo && !!item;
   const caixa = useRef<HTMLDivElement>(null);
   /* A vida do aviso, a pausa com o ponteiro em cima e o arrasto para dispensar são os do protótipo
      (`src/lib/polimento/useAviso.ts`, porte de `prototipo.js:681-751`). */
-  const gestos = useAviso(caixa, item?.id, item?.duration ?? 0, () => item && dismissToast(item.id));
+  const gestos = useAviso(caixa, vivo?.id, vivo?.duration ?? 0, () => vivo && dismissToast(vivo.id));
 
   return (
     <div
       ref={caixa}
-      className={`toast ${item ? 'on' : ''}`}
+      className={`toast ${vivo ? 'on' : ''}`}
+      inert={saindo}
       role={item?.kind === 'error' ? 'alert' : 'status'}
       aria-live="polite"
       {...gestos}

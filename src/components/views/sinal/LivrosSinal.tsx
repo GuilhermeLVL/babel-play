@@ -27,6 +27,7 @@ import { lazyComRecarga } from '../../../lib/lazyComRecarga';
 import { useCapaLocal } from '../../../lib/livros/capasLocais';
 import { idNaEstante, type MeuLivro, mudarStatus, type StatusDeLeitura } from '../../../lib/livros/meusLivros';
 import { posicoes } from '../../../lib/livros/posicoesDoAparelho';
+import { useEntradaDaPagina } from '../../../lib/movimento/useEntradaDaPagina';
 import { desenhoDoAssunto } from '../../../lib/sinal/desenhos';
 import { guia } from '../../../lib/sinal/guia';
 import { autoresDe, rotuloDoTempo } from '../livros/CartaoDoLivro';
@@ -194,6 +195,8 @@ export default function LivrosSinal({
   const paginas = Math.max(1, Math.ceil(lista.length / porPagina));
   const p = Math.min(pagina, paginas - 1);
   const daPagina = lista.slice(p * porPagina, (p + 1) * porPagina);
+  /* Digitar na busca não anima: a cada letra a estante inteira tremeria. */
+  const estante = useEntradaDaPagina(setLugar, JSON.stringify([idioma, niveis, tamanho, prateleira]), p, colunas);
   /* O livro em vista pode não estar na prateleira aberta (chegou pelo endereço, ou é o que a pessoa está lendo). */
   const x =
     useMemo(() => {
@@ -311,6 +314,7 @@ export default function LivrosSinal({
   return (
     <VitrineSinal
       rotulo={t('Livro em vista')}
+      quem={x?.id}
       cena={
         x
           ? { tipo: 'desenho', nome: desenhoDoAssunto(assuntoDoLivro(livro ?? { id: x.id, titulo: x.titulo })) }
@@ -378,7 +382,7 @@ export default function LivrosSinal({
           ...ORDEM.filter((c) => categorias.includes(c)).map((id) => ({ id, rotulo: nomeCurto(id) })),
         ]}
       />
-      <ul ref={setLugar} className="st-lvc" style={{ '--k': colunas } as React.CSSProperties} aria-label={t('Livros')}>
+      <ul ref={estante} className="st-lvc" style={{ '--k': colunas } as React.CSSProperties} aria-label={t('Livros')}>
         {daPagina.map((y) => (
           <li key={y.id}>
             <button

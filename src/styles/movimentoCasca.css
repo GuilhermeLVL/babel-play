@@ -1,0 +1,195 @@
+/*
+ * O MOVIMENTO DA CASCA DO SINAL: menus, painéis, gaveta, janelas, seletor, avisos, botões e a troca de tela.
+ *
+ * As regras e os tempos são os de `docs/movimento.md` (`--mv-*`, em `index.css`). O que abre por cima é animado por código
+ * (`src/lib/movimento/superficie.ts`), porque precisa sair depois que o React já o tirou; aqui fica o que é só estado.
+ * Vem junto do cabeçalho (`CabecalhoSimples`), sob demanda. O prefixo `html[data-visual='sinal']` ganha de `sinalTelas.css`, que
+ * pode chegar depois desta folha.
+ */
+
+/* ── A TROCA DE TELA ──────────────────────────────────────────────────────────
+   Quem anda é a tela inteira (`telas.ts`); as partes dela só esmaecem, também as que chegam depois com os dados. Antes as duas
+   camadas esmaeciam e subiam, e a mesma tela entrava duas vezes. (`st-in`, de `sinalTelas.css`, continua na porta de entrada.) */
+html[data-visual='sinal'] .st > * {
+  animation: mv-esmaece 150ms ease-out backwards;
+}
+@keyframes mv-esmaece {
+  from {
+    opacity: 0;
+  }
+}
+/* A espera só aparece se demorar: um esqueleto que pisca por 100 ms parece defeito. */
+html[data-visual='sinal'] .px-tela :is(.carregando-da-tela, .q-palco[aria-busy='true']:has(.q-esqueleto)) {
+  animation: mv-esmaece var(--mv-curto) 280ms ease-out backwards;
+}
+
+/* ── O QUE ABRE POR CIMA ────────────────────────────────────────────────────── */
+/* O véu esmaece sozinho; a peça na frente dele corre inteira e opaca. */
+html[data-visual='sinal'] :is(.st-ficha-fundo, .q-vivo-fundo:has(> .ns-painel)) {
+  background: none;
+}
+html[data-visual='sinal'] :is(.st-ficha-fundo, .q-vivo-fundo:has(> .ns-painel))::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--canvas) 55%, transparent);
+}
+html[data-visual='sinal'] .q-vivo-fundo:has(> .ns-painel)::before {
+  background: color-mix(in srgb, #000 55%, transparent);
+}
+html[data-visual='sinal'] :is(.st-ficha, .ns-painel.q-vivo-folha) {
+  position: relative;
+}
+/* A peça que voltou só para sair já entrou uma vez: nada dentro dela recomeça. */
+[data-mv-saindo],
+[data-mv-saindo] * {
+  animation: none !important;
+}
+
+/* As janelas: o véu entra e sai com elas. */
+html[data-visual='sinal'][data-px='on'] dialog[open]::backdrop {
+  animation: mv-esmaece var(--mv-curto, 180ms) ease-out backwards;
+}
+html[data-visual='sinal'][data-px='on'] dialog[open][aria-hidden='true']::backdrop {
+  animation: mv-some var(--mv-curto, 180ms) ease-out forwards;
+}
+@keyframes mv-some {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ── O SELETOR: a tinta desliza de uma opção à outra (`porPilula`, em `telas.ts`) ── */
+html[data-visual='sinal'] .st-seg.px-com-pilula {
+  position: relative;
+}
+html[data-visual='sinal'][data-px='on'] :is(.q-abas, .st-seg) > .px-pilula {
+  display: block !important;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  box-shadow: none;
+  pointer-events: none;
+  will-change: auto;
+  transition:
+    clip-path var(--mv-medio) var(--mv-move),
+    opacity var(--mv-toque) ease;
+}
+html[data-visual='sinal'] :is(.q-abas, .st-seg).px-com-pilula > button {
+  position: relative;
+  z-index: 1;
+  transition:
+    color var(--mv-curto) ease,
+    scale var(--mv-toque) var(--mv-entra) !important;
+}
+html[data-visual='sinal'][data-px='on']
+  :is(.q-abas, .st-seg).px-com-pilula.px-com-pilula.px-com-pilula
+  > button:is([aria-pressed='true'], [aria-selected='true'], [aria-checked='true']) {
+  background: none !important;
+}
+
+/* ── O TEXTO QUE TROCA NO LUGAR (`TextoQueTroca`) ───────────────────────────── */
+.mv-troca {
+  display: inline-grid;
+  justify-items: center;
+}
+.mv-troca > span {
+  grid-area: 1 / 1;
+}
+.mv-troca-entra {
+  animation: mv-troca-entra var(--mv-longo) var(--mv-entra) backwards;
+}
+/* entra quando a de antes já está quase fora: as duas frases não se leem uma por cima da outra */
+.mv-troca-sai + .mv-troca-entra {
+  animation-delay: 90ms;
+}
+.mv-troca-sai {
+  animation: mv-troca-sai var(--mv-curto) var(--mv-sai) forwards;
+}
+@keyframes mv-troca-entra {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@keyframes mv-troca-sai {
+  to {
+    opacity: 0;
+    transform: translateY(-9px);
+  }
+}
+
+/* ── O AVISO: entra e sai pela borda de cima, com o texto dentro ─────────────── */
+html[data-visual='sinal'][data-px='on'] .toast:not(.on) {
+  opacity: 0 !important;
+  transition:
+    transform var(--mv-curto) var(--mv-sai),
+    opacity var(--mv-curto) var(--mv-sai),
+    visibility 0s linear var(--mv-curto);
+}
+
+/* ── O BOTÃO AFUNDA NO TOQUE: na hora ao descer, `--mv-toque` ao soltar ───────
+   `scale`, e não `transform`: soma com o que o bloco já faz ao passar o ponteiro. Só as peças da casca, pelo nome: as opções dos
+   jogos têm a resposta delas. */
+html[data-visual='sinal'] :is(.st, .st-fo, .st-dlg) :is(.st-b, .st-lk, .st-chs button, .st-pgn button, .st-item),
+html[data-visual='sinal'] .st .st-grade > li > button,
+html[data-visual='sinal'] :is(.s-cab .s-logo, .s-nav button, .s-lado > button),
+html[data-visual='sinal'] .ns-painel :is(.q-vivo-opcao, .ns-painel-cab .q-ctl, .ns-acoes .q-ctl),
+html[data-visual='sinal'] .s-tela :is(.s-convite, .s-continuar, .s-lista button) {
+  transition:
+    scale var(--mv-toque) var(--mv-entra),
+    color var(--mv-curto) ease,
+    background-color var(--mv-curto) ease,
+    box-shadow var(--mv-curto) ease;
+}
+html[data-visual='sinal'] .s-tela .s-bloco {
+  transition:
+    scale var(--mv-toque) var(--mv-entra),
+    transform var(--mv-medio) var(--mv-entra),
+    background-color var(--mv-curto) ease,
+    color var(--mv-curto) ease;
+}
+html[data-visual='sinal']
+  :is(.st, .st-fo, .st-dlg)
+  :is(.st-b, .st-lk, .st-chs button, .st-seg button, .st-pgn button):not(:disabled):active,
+html[data-visual='sinal'] :is(.s-cab .s-logo, .s-nav button, .s-lado > button):active,
+html[data-visual='sinal'] .ns-painel :is(.ns-painel-cab .q-ctl, .ns-acoes .q-ctl):active,
+html[data-visual='sinal'] main .q-abas > button:not(:disabled):active {
+  scale: 0.97;
+  transition-duration: 0s !important;
+}
+/* peça larga afunda menos: a mesma razão nela pareceria um tombo */
+html[data-visual='sinal'] :is(.st, .st-fo, .st-dlg) .st-item:not(:disabled):active,
+html[data-visual='sinal'] .st .st-grade > li > button:active,
+html[data-visual='sinal'] .ns-painel .q-vivo-opcao:active,
+html[data-visual='sinal'] .s-tela :is(.s-bloco, .s-continuar, .s-lista button, .s-convite):active {
+  scale: 0.985;
+  transition-duration: 0s;
+}
+/* a capa afunda dentro do botão, que tem o contorno da escolhida */
+html[data-visual='sinal'] .st .st-lvc button .st-cp {
+  transition:
+    transform var(--mv-medio) var(--mv-entra),
+    scale var(--mv-toque) var(--mv-entra);
+}
+html[data-visual='sinal'] .st .st-lvc button:active .st-cp {
+  scale: 0.97;
+  transition-duration: 0s;
+}
+
+/* ── MENOS MOVIMENTO: some o deslocamento, fica a opacidade ──────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .mv-troca-entra,
+  .mv-troca-sai {
+    animation-name: mv-esmaece;
+    animation-duration: 150ms;
+    animation-delay: 0s;
+  }
+  html[data-visual='sinal'] :is(button, .st-cp):active {
+    scale: none !important;
+  }
+}

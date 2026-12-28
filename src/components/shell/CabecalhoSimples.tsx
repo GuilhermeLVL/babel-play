@@ -3,6 +3,7 @@ import '../../styles/sinalApp.css';
 import '../../styles/sinalTemas.css';
 import '../../styles/sinalPaginas.css';
 import '../../styles/sinalDialogos.css';
+import '../../styles/movimentoCasca.css';
 
 import {
   Activity,
@@ -42,6 +43,7 @@ import { edicaoEstatica } from '../../lib/edicaoEstatica';
 import { useFlag } from '../../lib/flags';
 import { t, tp } from '../../lib/i18n';
 import { aoMudarIdentidade, estaAnonimo } from '../../lib/identidade';
+import { abrirPeca } from '../../lib/movimento/superficie';
 import { limparNotificacoes, marcarLida, marcarTodasLidas, naoLidas, quando } from '../../lib/notificacoes';
 import { useJanelaEstreita } from '../../lib/polimento/celular';
 import { useDepoisDoLcp } from '../../lib/polimento/depoisDoLcp';
@@ -172,6 +174,19 @@ function Painel({
     setPos({ right: Math.max(8, window.innerWidth - r.right), top: r.bottom + 8 });
   }, [ancora, folha]);
 
+  /* Nasce do botão (no celular, da borda de baixo) e sai por onde entrou. No computador espera ter lugar. */
+  const veu = useRef<HTMLDivElement>(null);
+  const noLugar = folha || !ancora || !!pos;
+  useLayoutEffect(() => {
+    if (!caixa.current || !noLugar) return;
+    return abrirPeca(caixa.current, {
+      jeito: folha ? 'folha' : 'menu',
+      chave: ancora ?? 'painel-do-cabecalho',
+      origem: ancora,
+      veu: folha ? veu.current : null,
+    });
+  }, [ancora, folha, noLugar]);
+
   /* O foco entra no primeiro alvo do painel (o teclado continua de onde a pessoa estava). */
   useEffect(() => {
     const c = caixa.current;
@@ -179,7 +194,7 @@ function Painel({
       c?.querySelector<HTMLElement>('[data-primeiro]') ??
       c?.querySelector<HTMLElement>('.q-vivo-opcao') ??
       c?.querySelector<HTMLElement>('button:not([disabled])')
-    )?.focus();
+    )?.focus({ preventScroll: true });
   }, []);
 
   const fechar = () => {
@@ -258,7 +273,7 @@ function Painel({
   );
   return createPortal(
     folha ? (
-      <div className="q-vivo-fundo" onClick={(e) => e.target === e.currentTarget && fechar()}>
+      <div ref={veu} className="q-vivo-fundo" onClick={(e) => e.target === e.currentTarget && fechar()}>
         {miolo}
       </div>
     ) : (

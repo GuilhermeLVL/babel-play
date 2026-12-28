@@ -9,8 +9,10 @@
  *
  * Itens da lista `fidelidade/casca-e-telas.md`: B27, B28, B30.
  */
+import { quadrosDaPeca } from '../movimento/superficie';
+import { CURVA, daSaida, TEMPO } from '../movimento/tempos';
 import { zoomDoCorpo } from '../zoomDoCorpo';
-import { anima, EG, MOLA_SUAVE, polido, reduz } from './base';
+import { anima, EG, MOLA_SUAVE, noSinal, polido, reduz } from './base';
 import { gatilhoRecente } from './folha';
 
 const $$ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode) => [...r.querySelectorAll<T>(s)];
@@ -27,11 +29,44 @@ let ultimoPonteiro = 0;
 const ehBusca = (d: Element) => d.classList.contains('paleta-cmd');
 const ehFolha = (d: Element) => d.classList.contains('folha-de-baixo');
 
+/** Nasce do botão que abriu: a origem do crescimento é o centro do gatilho. */
+function crescerDoGatilho(d: HTMLDialogElement): void {
+  const r = d.getBoundingClientRect();
+  const g = gatilhoRecente()?.getBoundingClientRect();
+  const z = zoomDoCorpo(); /* px da janela → px do body (zoom do A±) */
+  d.style.transformOrigin = g
+    ? `${(g.left + g.width / 2 - r.left) / z}px ${(g.top + g.height / 2 - r.top) / z}px`
+    : '50% 50%';
+}
+
+/** Encostado na borda de baixo ele é uma folha; no meio da tela, uma janela, também no celular. */
+const naBorda = (d: HTMLDialogElement) => {
+  const r = d.getBoundingClientRect();
+  return r.height > 0 && r.bottom >= window.innerHeight - 2;
+};
+
+/**
+ * NO SINAL a janela entra inteira e nítida: cresce um pouco a partir de quem abriu (ou sobe da borda, se é folha), sem
+ * desfoque e sem os filhos em cascata atrás dela. Ou o painel entra, ou os filhos entram (`docs/movimento.md`). O véu é do CSS
+ * (`movimentoCasca.css`).
+ */
+function entrarNoSinal(d: HTMLDialogElement): void {
+  if (ehBusca(d)) {
+    /* Quem busca já quer escrever: pelo teclado é imediata, e pelo toque só esmaece. */
+    if (ultimaTecla <= ultimoPonteiro) anima(d, [{ opacity: 0 }, { opacity: 1 }], { d: TEMPO.toque, e: 'ease' });
+    return;
+  }
+  if (naBorda(d)) return void anima(d, quadrosDaPeca('folha', 0, 1), { d: TEMPO.longo, e: CURVA.gaveta });
+  crescerDoGatilho(d);
+  anima(d, quadrosDaPeca('menu', 0, 1), { d: TEMPO.medio, e: CURVA.entra });
+}
+
 /** `abrirDialogo()` de `telas2.js:513-524` e `abrirBusca()` de `prototipo.js:631-634`. */
 function entrar(d: HTMLDialogElement): void {
   if (abertos.has(d) || saindo.has(d)) return;
   abertos.add(d);
   if (!polido() || reduz()) return;
+  if (noSinal()) return entrarNoSinal(d);
   if (ehFolha(d)) {
     /* `folhaDeBaixo()` de `telas.js:180-186`: a folha sobe de baixo e o conteúdo vem em cascata. */
     anima(d, [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { d: 560, e: MOLA_SUAVE });
@@ -95,13 +130,7 @@ function entrar(d: HTMLDialogElement): void {
       );
     return;
   }
-  /* Nasce do botão que abriu: a origem do crescimento é o centro do gatilho. */
-  const r = d.getBoundingClientRect();
-  const g = gatilhoRecente()?.getBoundingClientRect();
-  const z = zoomDoCorpo(); /* px da janela → px do body (zoom do A±) */
-  d.style.transformOrigin = g
-    ? `${(g.left + g.width / 2 - r.left) / z}px ${(g.top + g.height / 2 - r.top) / z}px`
-    : '50% 50%';
+  crescerDoGatilho(d);
   anima(
     d,
     [
@@ -126,16 +155,25 @@ function entrar(d: HTMLDialogElement): void {
   );
 }
 
-const duracaoDaSaida = (d: Element) => (ehFolha(d) ? 280 : celular() ? 300 : 200);
+const duracaoDaSaida = (d: HTMLDialogElement) =>
+  noSinal() ? daSaida(naBorda(d) ? TEMPO.longo : TEMPO.medio) : ehFolha(d) ? 280 : celular() ? 300 : 200;
+
+/** Um quadro só ("para onde"): fechada no meio da entrada, parte de onde está. */
+const sairNoSinal = (d: HTMLDialogElement): Animation =>
+  naBorda(d)
+    ? anima(d, [{ transform: 'translateY(100%)' }], { d: duracaoDaSaida(d), e: CURVA.gaveta, fill: 'forwards' })
+    : anima(d, [{ opacity: 0, transform: 'scale(0.97)' }], { d: duracaoDaSaida(d), e: CURVA.sai, fill: 'forwards' });
 
 /** A animação de saída de `fecharDialogo()` (`telas2.js:484-491`), a partir de `de` ms já corridos. */
 function animarSaida(d: HTMLDialogElement, de = 0): Animation {
-  const a = ehFolha(d)
-    ? /* `fecharFolhaDeBaixo()` de `telas.js:171`. */
-      anima(d, [{ transform: 'translateY(100%)' }], { d: 280, e: EG, fill: 'forwards' })
-    : celular()
-      ? anima(d, [{ transform: 'translateY(100%)' }], { d: 300, e: EG, fill: 'forwards' })
-      : anima(d, [{ opacity: 0, transform: 'scale(0.94)', filter: 'blur(6px)' }], { d: 200, fill: 'forwards' });
+  const a = noSinal()
+    ? sairNoSinal(d)
+    : ehFolha(d)
+      ? /* `fecharFolhaDeBaixo()` de `telas.js:171`. */
+        anima(d, [{ transform: 'translateY(100%)' }], { d: 280, e: EG, fill: 'forwards' })
+      : celular()
+        ? anima(d, [{ transform: 'translateY(100%)' }], { d: 300, e: EG, fill: 'forwards' })
+        : anima(d, [{ opacity: 0, transform: 'scale(0.94)', filter: 'blur(6px)' }], { d: 200, fill: 'forwards' });
   if (de > 0) a.currentTime = de;
   return a;
 }

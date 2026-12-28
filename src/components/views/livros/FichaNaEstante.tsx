@@ -1,7 +1,8 @@
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import { t } from '../../../lib/i18n';
+import { abrirPeca } from '../../../lib/movimento/superficie';
 
 /**
  * A FICHA DO LIVRO POR CIMA DA ESTANTE (desenho do Sinal): ao lado das capas no computador, a tela toda no celular. A estante
@@ -10,17 +11,27 @@ import { t } from '../../../lib/i18n';
  */
 export default function FichaNaEstante({ aoFechar, children }: { aoFechar: () => void; children: ReactNode }) {
   const caixa = useRef<HTMLDivElement>(null);
+  const veu = useRef<HTMLDivElement>(null);
   const fechar = useRef(aoFechar);
   useEffect(() => {
     fechar.current = aoFechar;
   });
+  /* A gaveta corre inteira, opaca: antes ela esmaecia no lugar e o texto dela se misturava com as capas de trás. */
+  useLayoutEffect(
+    () =>
+      caixa.current
+        ? abrirPeca(caixa.current, { jeito: 'gaveta', chave: 'ficha-do-livro', veu: veu.current })
+        : undefined,
+    [],
+  );
   useEffect(() => {
     const antes = document.activeElement as HTMLElement | null;
     caixa.current?.focus({ preventScroll: true });
     const tecla = (e: KeyboardEvent) => {
       /* O que abriu por cima dela (trocar a capa, a história) fecha primeiro. */
       if (e.key !== 'Escape' || e.defaultPrevented) return;
-      if ([...document.querySelectorAll('dialog[open], [role="dialog"]')].some((d) => d !== caixa.current)) return;
+      const abertos = document.querySelectorAll('dialog[open], [role="dialog"]:not([inert], [inert] *)');
+      if ([...abertos].some((d) => d !== caixa.current)) return;
       fechar.current();
     };
     document.addEventListener('keydown', tecla);
@@ -31,7 +42,7 @@ export default function FichaNaEstante({ aoFechar, children }: { aoFechar: () =>
   }, []);
   /* No `body`: a área da tela tem medida e recorte próprios, e o cabeçalho ficaria por cima. */
   return createPortal(
-    <div className="st-ficha-fundo" onClick={(e) => e.target === e.currentTarget && aoFechar()}>
+    <div ref={veu} className="st-ficha-fundo" onClick={(e) => e.target === e.currentTarget && aoFechar()}>
       <div
         ref={caixa}
         className="st-ficha"

@@ -35,6 +35,7 @@ import {
 } from '../../../lib/livros/meusLivros';
 import { posicoes } from '../../../lib/livros/posicoesDoAparelho';
 import { desenhoDoAssunto } from '../../../lib/sinal/desenhos';
+import { guia } from '../../../lib/sinal/guia';
 import { autoresDe, rotuloDoTempo } from '../livros/CartaoDoLivro';
 import { rotuloDaCategoria, rotuloDaFonte, rotuloDoIdioma, rotuloDoTamanho } from '../livros/rotulos';
 import { Filtros, Item, Paginas, Painel, useQuantasCabem, VitrineSinal } from './pecas';
@@ -102,6 +103,7 @@ export default function LivrosSinal({
   aoAbrir,
   aoLer,
   aoLerMeu,
+  aoOuvir,
   aoOrganizar,
   aoTrazer,
 }: {
@@ -115,6 +117,8 @@ export default function LivrosSinal({
   aoAbrir: (l: LivroDoCatalogo) => void;
   aoLer: (l: LivroDoCatalogo) => void;
   aoLerMeu: (l: MeuLivro) => void;
+  /** Abre o livro já narrando. */
+  aoOuvir: (id: string) => void;
   /** "Organizar seus livros": situação, etiquetas, cópia de segurança. */
   aoOrganizar: () => void;
   aoTrazer: () => void;
@@ -244,17 +248,34 @@ export default function LivrosSinal({
         </div>
       )}
       <div className="st-ac">
-        <button type="button" className="st-b" data-testid="ler-da-vitrine" onClick={() => ler(x)}>
+        <button
+          type="button"
+          className="st-b"
+          data-testid="ler-da-vitrine"
+          onClick={() => ler(x)}
+          {...guia('livro-ler', t('Leia e toque em qualquer palavra para entender'), { passo: 1 })}
+        >
           {andou > 0 ? t('Continuar a ler') : t('Ler')}
         </button>
-        {historia && (
-          <button type="button" className="st-b o" onClick={() => setVendo(true)}>
-            {t('Ver a história')}
+        {x.meu?.formato !== 'pdf' && (
+          <button
+            type="button"
+            className="st-b o"
+            data-testid="ouvir-da-vitrine"
+            onClick={() => aoOuvir(x.id)}
+            {...guia('livro-ouvir', t('O Frasy lê para você, e o texto acompanha'), { passo: 2 })}
+          >
+            {t('Ouvir')}
           </button>
         )}
-        {livro && (
-          <button type="button" className="st-b o" aria-pressed={!!x.meu} onClick={() => guardar(livro)}>
-            {x.meu ? t('Nos seus livros') : t('Guardar')}
+        {historia && (
+          <button
+            type="button"
+            className="st-b o"
+            onClick={() => setVendo(true)}
+            {...guia('livro-historia', t('Assista à história narrada, em partículas'), { passo: 3 })}
+          >
+            {t('Ver a história')}
           </button>
         )}
         <Painel rotulo={t('Sobre o livro')} nome="sobre-o-livro">
@@ -274,6 +295,11 @@ export default function LivrosSinal({
             </dl>
           )}
           {situacao}
+          {livro && (
+            <Item aoClicar={() => guardar(livro)} nome="guardar-o-livro">
+              {x.meu ? t('Tirar dos seus livros') : t('Guardar nos seus livros')}
+            </Item>
+          )}
           {livro && (
             <Item aoClicar={() => aoAbrir(livro)} nome="ficha-do-livro">
               {t('Ficha completa, capa e outras edições')}

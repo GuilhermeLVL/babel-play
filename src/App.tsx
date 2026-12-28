@@ -19,6 +19,7 @@ import {
   Diario,
   Estatisticas,
   Estilo,
+  GuiaDoSinal,
   IChat,
   InicioDoQuest,
   InicioSinal,
@@ -504,6 +505,11 @@ export default function App() {
       {sinal && passouLcp && (
         <Suspense fallback={null}>
           <PalcoSinal movimento={!animationsEnabled ? 'parado' : performanceMode ? 'leve' : 'cheio'} />
+        </Suspense>
+      )}
+      {sinal && passouLcp && (
+        <Suspense fallback={null}>
+          <GuiaDoSinal tela={`${activeView}:${livroAberto?.id ?? ''}:${livroAberto?.lendo ?? ''}`} />
         </Suspense>
       )}
       <div className="flex-1 flex min-h-0 w-full q-casca" data-nav={navSimples || sinal ? 'simples' : undefined}>

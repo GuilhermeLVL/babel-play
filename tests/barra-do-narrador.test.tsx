@@ -87,13 +87,9 @@ describe('a barra do narrador', () => {
     expect(screen.queryByTestId('convite-voz-no-aparelho')).toBeNull()
   })
 
-  it('tem play/pausa, frases, voltar 10 s e capítulos, cada um chamando o narrador', () => {
+  it('tem play/pausa, frases e voltar 10 s, cada um chamando o narrador', () => {
     const n = falso()
     montar(n)
-    fireEvent.click(screen.getByRole('button', { name: 'Capítulo anterior' }))
-    expect(n.irParaCapitulo).toHaveBeenCalledWith(-1)
-    fireEvent.click(screen.getByRole('button', { name: 'Próximo capítulo' }))
-    expect(n.irParaCapitulo).toHaveBeenCalledWith(1)
     fireEvent.click(screen.getByRole('button', { name: 'Voltar 10 segundos' }))
     expect(n.voltar).toHaveBeenCalledWith(10)
     fireEvent.click(screen.getByRole('button', { name: 'Frase anterior' }))
@@ -121,11 +117,10 @@ describe('a barra do narrador', () => {
     expect(atalho('Frase anterior')).toBe(',')
     expect(atalho('Próxima frase')).toBe('.')
     expect(atalho('Voltar 10 segundos')).toBe('J')
-    expect(atalho('Mais devagar')).toBe('[')
-    expect(atalho('Mais rápido')).toBe(']')
+    expect(screen.getByTestId('narrador-velocidade').getAttribute('aria-keyshortcuts')).toBe('[ ]')
   })
 
-  it('velocidade: 0,5 a 2,5 em passos de 0,1, com − e +', () => {
+  it('velocidade: 0,5 a 2,5 em passos de 0,1', () => {
     const n = falso({ ...OPCOES_PADRAO_DA_NARRACAO, velocidade: 1.3 })
     montar(n, vista({ opcoes: n.opcoes }))
     const seletor = screen.getByTestId('narrador-velocidade') as HTMLSelectElement
@@ -134,38 +129,34 @@ describe('a barra do narrador', () => {
     expect(valores[0]).toBe('0,5×')
     expect(valores.at(-1)).toBe('2,5×')
     expect(seletor.value).toBe('1.3')
-    fireEvent.click(screen.getByRole('button', { name: 'Mais rápido' }))
-    expect(n.definirVelocidade).toHaveBeenLastCalledWith(1.4)
-    fireEvent.click(screen.getByRole('button', { name: 'Mais devagar' }))
-    expect(n.definirVelocidade).toHaveBeenLastCalledWith(1.2)
     fireEvent.change(seletor, { target: { value: '2.5' } })
     expect(n.definirVelocidade).toHaveBeenLastCalledWith(2.5)
   })
 
-  it('as pontas da velocidade travam os botões', () => {
-    montar(falso(), vista({ opcoes: { ...OPCOES_PADRAO_DA_NARRACAO, velocidade: 2.5 } }))
-    expect(screen.getByRole('button', { name: 'Mais rápido' }).hasAttribute('disabled')).toBe(true)
-    expect(screen.getByRole('button', { name: 'Mais devagar' }).hasAttribute('disabled')).toBe(false)
-  })
-
-  it('temporizador de sono: 15, 30, 60 min, fim do capítulo e desligar', () => {
-    const n = falso()
-    montar(n)
-    const sono = screen.getByTestId('narrador-sono') as HTMLSelectElement
-    expect([...sono.options].map((o) => o.value)).toEqual(['', '15', '30', '60', 'capitulo'])
-    fireEvent.change(sono, { target: { value: '30' } })
-    expect(n.definirSono).toHaveBeenLastCalledWith(30)
-    fireEvent.change(sono, { target: { value: 'capitulo' } })
-    expect(n.definirSono).toHaveBeenLastCalledWith('capitulo')
-    fireEvent.change(sono, { target: { value: '' } })
-    expect(n.definirSono).toHaveBeenLastCalledWith(null)
-  })
-
-  it('com o sono armado, a tela mostra quanto falta', () => {
+  it('com o sono armado, a barra diz quando para', () => {
     montar(falso(), vista({ sono: { tipo: 'minutos', ate: Date.now() + 12 * 60_000 } }))
-    const sono = screen.getByTestId('narrador-sono') as HTMLSelectElement
-    expect(sono.value).toBe('ativo')
-    expect(sono.selectedOptions[0].textContent).toBe('Para em 12 min')
+    expect(screen.getByTestId('narrador-onde').textContent).toBe('Frase 2 de 10 · para em 12 min')
+    cleanup()
+    montar(falso(), vista({ sono: { tipo: 'capitulo' } }))
+    expect(screen.getByTestId('narrador-onde').textContent).toContain('para no fim do capítulo')
+  })
+
+  it('os desenhos se ligam e desligam na própria barra', () => {
+    const aoMudar = vi.fn()
+    render(
+      <BarraDoNarrador
+        vista={vista()}
+        narrador={falso()}
+        ajustesAbertos={false}
+        aoAlternar={vi.fn()}
+        aoAjustes={vi.fn()}
+        aoParar={vi.fn()}
+        desenhos={{ ligados: false, aoMudar }}
+      />,
+    )
+    const botao = screen.getByRole('button', { name: 'Desenhos', pressed: false })
+    fireEvent.click(botao)
+    expect(aoMudar).toHaveBeenCalledWith(true)
   })
 })
 
@@ -225,11 +216,13 @@ describe('os atalhos de teclado', () => {
 })
 
 describe('o painel da narração', () => {
-  const montar = (n = falso(), o = OPCOES_PADRAO_DA_NARRACAO) =>
+  const montar = (n = falso(), o = OPCOES_PADRAO_DA_NARRACAO, sono: VistaDoNarrador['sono'] = null) =>
     render(
       <PainelDaNarracao
         modo="original"
         seguir
+        sono={sono}
+        podeTrocarDeCapitulo
         opcoes={o}
         narrador={n}
         idiomaDoLivro="en"
@@ -241,6 +234,33 @@ describe('o painel da narração', () => {
         aoEscolherVoz={vi.fn()}
       />,
     )
+
+  it('troca de capítulo', () => {
+    const n = falso()
+    montar(n)
+    fireEvent.click(screen.getByRole('button', { name: 'Capítulo anterior' }))
+    expect(n.irParaCapitulo).toHaveBeenLastCalledWith(-1)
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo capítulo' }))
+    expect(n.irParaCapitulo).toHaveBeenLastCalledWith(1)
+  })
+
+  it('parar sozinho: 15, 30, 60 min, fim do capítulo e desligar; armado, mostra quanto falta', () => {
+    const n = falso()
+    montar(n)
+    const sono = screen.getByLabelText('Parar sozinho') as HTMLSelectElement
+    expect([...sono.options].map((o) => o.value)).toEqual(['', '15', '30', '60', 'capitulo'])
+    fireEvent.change(sono, { target: { value: '30' } })
+    expect(n.definirSono).toHaveBeenLastCalledWith(30)
+    fireEvent.change(sono, { target: { value: 'capitulo' } })
+    expect(n.definirSono).toHaveBeenLastCalledWith('capitulo')
+    fireEvent.change(sono, { target: { value: '' } })
+    expect(n.definirSono).toHaveBeenLastCalledWith(null)
+    cleanup()
+    montar(n, OPCOES_PADRAO_DA_NARRACAO, { tipo: 'minutos', ate: Date.now() + 12 * 60_000 })
+    expect((screen.getByLabelText('Parar sozinho') as HTMLSelectElement).selectedOptions[0].textContent).toBe(
+      'Para em 12 min',
+    )
+  })
 
   it('mostra os cinco estilos, com o atual marcado, e aplica o escolhido na hora', () => {
     const n = falso()

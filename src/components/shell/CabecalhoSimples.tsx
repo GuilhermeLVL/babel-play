@@ -13,6 +13,7 @@ import {
   Gauge,
   Languages,
   LifeBuoy,
+  Lightbulb,
   Lock,
   LogIn,
   LogOut,
@@ -26,7 +27,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
 import { FLAG_DIARIO, FLAG_LEITURA_ATIVA } from '../../core/planos';
@@ -44,6 +45,7 @@ import { aoMudarIdentidade, estaAnonimo } from '../../lib/identidade';
 import { limparNotificacoes, marcarLida, marcarTodasLidas, naoLidas, quando } from '../../lib/notificacoes';
 import { useJanelaEstreita } from '../../lib/polimento/celular';
 import { pedirTela, precarregarNoOcioso } from '../../lib/polimento/precarga';
+import { assinarGuia, guia, guiaLigado, ligarGuia } from '../../lib/sinal/guia';
 import { authRequired } from '../../lib/supabase';
 import { usePerfil } from '../../lib/usePerfil';
 import type { ViewType } from '../../types';
@@ -84,14 +86,19 @@ const teclaDosAjustes = (): string =>
 
 const AO_VIVO: ViewType[] = ['capture', 'interprete'];
 
-/** AS SEIS TELAS DO SINAL, na ordem do protótipo. O que não tem nome aqui mora no menu da conta ou dentro de uma delas. */
-const NOMES: { id: ViewType; dentro: ViewType[] }[] = [
+/**
+ * AS TELAS DO SINAL, cada uma a um toque (openspec `caminhos-a-vista`): Livros e Gravações eram duas abas dentro de
+ * "Biblioteca". No celular a barra de baixo leva seis; o Progresso (`soLargo`) fica no Início e no menu da conta. O que não
+ * tem nome aqui mora no menu da conta ou dentro de uma delas.
+ */
+const NOMES: { id: ViewType; dentro: ViewType[]; soLargo?: boolean }[] = [
   { id: 'hub', dentro: ['hub'] },
   { id: 'capture', dentro: AO_VIVO },
-  { id: 'cartoes', dentro: ['cartoes'] },
+  { id: 'livros', dentro: ['livros', 'leitor', 'leituraAtiva'] },
   { id: 'play', dentro: ['play'] },
-  { id: 'library', dentro: ['library', 'livros', 'leitor', 'analysis', 'leituraAtiva'] },
-  { id: 'estatisticas', dentro: ['estatisticas'] },
+  { id: 'cartoes', dentro: ['cartoes'] },
+  { id: 'library', dentro: ['library', 'analysis'] },
+  { id: 'estatisticas', dentro: ['estatisticas'], soLargo: true },
 ];
 const DialogoDaVoz = lazy(() => import('../voz/DialogoDaVoz'));
 
@@ -286,6 +293,7 @@ export default function CabecalhoSimples({
   const [headset] = useState(noHeadset);
   const [temTeclado] = useState(() => recursosDoAparelho(perfilDoDispositivo()).tecladoFisico);
   const avisos = useListaDeNotificacoes();
+  const dicas = useSyncExternalStore(assinarGuia, guiaLigado);
   const novos = naoLidas(avisos);
   const { perfil } = usePerfil();
   const [anonimo, setAnonimo] = useState(estaAnonimo);
@@ -602,6 +610,7 @@ export default function CabecalhoSimples({
         ) : undefined,
       )}
       {linhaDeDestino('profile', UserRound, t('Seu perfil'))}
+      {comNomes && estreita && doMenu('estatisticas')}
       {comNomes && (
         <button type="button" className="q-vivo-opcao" onClick={() => setAberto('avisos')} data-testid="abrir-avisos">
           <span className="q-ic">
@@ -658,6 +667,7 @@ export default function CabecalhoSimples({
       <div className="ns-sep" role="separator" />
       {interruptor(t('Tema escuro'), Moon, darkMode, toggleDarkMode, 'interruptor-tema')}
       {interruptor(t('Som dos toques'), Volume2, soundEnabled, toggleSound, 'interruptor-som')}
+      {comNomes && interruptor(t('Dicas na tela'), Lightbulb, dicas, () => ligarGuia(!dicas), 'interruptor-dicas')}
       {togglePerformanceMode &&
         interruptor(t('Modo desempenho'), Gauge, performanceMode, togglePerformanceMode, 'interruptor-desempenho')}
       <div className="ns-sep" role="separator" />
@@ -723,15 +733,16 @@ export default function CabecalhoSimples({
             Frasy
           </button>
           <nav className="s-nav" aria-label={t('Navegação principal')}>
-            {NOMES.map(({ id, dentro }) => {
+            {NOMES.map(({ id, dentro, soLargo }) => {
               const i = id === 'capture' ? ITEM_AO_VIVO : item(id)!;
               const destino = id === 'capture' ? lerUltimaAoVivo() : id;
               const n = id === 'cartoes' && cartoesHoje ? cartoesHoje : 0;
-              const nomeDoItem = navLabel(i, ageProfile, true);
+              const nomeDoItem = id === 'library' ? t('Gravações') : navLabel(i, ageProfile, true);
               return (
                 <button
                   key={id}
                   type="button"
+                  className={soLargo ? 's-so-menu-largo' : undefined}
                   aria-current={dentro.includes(activeView) ? 'page' : undefined}
                   onClick={() => ir(destino)}
                   onPointerEnter={() => chegarPerto(destino, true)}
@@ -759,6 +770,7 @@ export default function CabecalhoSimples({
                 aria-label={t('Buscar')}
                 title={t('Buscar gravação, palavra ou tela (Ctrl+K)')}
                 data-testid="busca-no-cabecalho"
+                {...guia('busca', t('Procurando algo? Escreva aqui'))}
               >
                 <Search aria-hidden />
                 <span>{t('Buscar')}</span>

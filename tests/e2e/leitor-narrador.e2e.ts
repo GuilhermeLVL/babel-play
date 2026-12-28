@@ -226,8 +226,8 @@ test.describe('Leitor — narração', () => {
     await expect.poll(async () => (await faladas(page)).length).toBe(1)
     expect(await faladas(page)).toMatchObject([{ rate: 1, pitch: 1, volume: 1 }])
 
-    // ── o passo fino da velocidade (+) e os atalhos ] e [ ──
-    await barra.getByRole('button', { name: 'Mais rápido' }).click()
+    // ── a velocidade em passos de 0,1 e os atalhos ] e [ ──
+    await barra.getByTestId('narrador-velocidade').selectOption('1.1')
     await expect.poll(async () => (await faladas(page)).at(-1)!.rate).toBeCloseTo(1.1)
     await page.keyboard.press(']')
     await expect.poll(async () => (await faladas(page)).at(-1)!.rate).toBeCloseTo(1.2)
@@ -271,11 +271,12 @@ test.describe('Leitor — narração', () => {
     await painel.getByTestId('salvar-meu-estilo').click()
     await expect(painel.getByRole('radio', { name: /Meu estilo/ })).toBeChecked()
 
-    // ── o sono: o seletor guarda a escolha e mostra quanto falta ──
-    await barra.getByTestId('narrador-sono').selectOption('30')
-    await expect(barra.getByTestId('narrador-sono')).toHaveValue('ativo')
-    await barra.getByTestId('narrador-sono').selectOption('')
-    await expect(barra.getByTestId('narrador-sono')).toHaveValue('')
+    // ── o sono: o seletor do painel guarda a escolha, e a barra diz quando para ──
+    await painel.getByTestId('narrador-sono').selectOption('30')
+    await expect(painel.getByTestId('narrador-sono')).toHaveValue('ativo')
+    await expect(barra.getByTestId('narrador-para')).toContainText('para em 30 min')
+    await painel.getByTestId('narrador-sono').selectOption('')
+    await expect(barra.getByTestId('narrador-para')).toHaveCount(0)
     await page.getByRole('button', { name: 'Parar e fechar a narração' }).click()
   })
 })

@@ -8,10 +8,12 @@ import { idiomaDaInterface, t } from '../../../lib/i18n';
 import type { ImagemDaPalavra } from '../../../lib/imagens/criterios';
 import { baseLang, langLabel, langLabelNaUI } from '../../../lib/languages';
 import { linkExternoSeguro } from '../../../lib/leitor/politicaDeRecursos';
+import { useDesenhoDaPalavra } from '../../../lib/sinal/palavras';
 import { DE_DICIONARIO, MT_ENGINE_LABELS } from '../../../lib/traducao/motoresNaTela';
 import { glosaDoVerbete } from '../../../lib/traducaoDePalavra';
 import type { VocabWord } from '../../../types';
 import Provenance from '../../Provenance';
+import CenaSinal from '../../sinal/CenaSinal';
 import MarcarPalavra from '../../vocab/MarcarPalavra';
 import ExplicacaoDaFrase from '../captura/estudo/ExplicacaoDaFrase';
 import ControleDeForcaDaPalavra, { useForcaDaPalavra, type VocabularioDoCartao } from './ControleDeForcaDaPalavra';
@@ -54,6 +56,8 @@ export interface CartaoDaPalavraProps {
   traduzirFrase: (frase: string) => Promise<string | null>;
   /** A imagem da palavra. Ausente = esta pessoa não vê imagem externa (perfil protegido). */
   imagens?: { lista: ImagemDaPalavra[]; carregando: boolean };
+  /** As partículas formam o objeto da palavra dentro do cartão (os desenhos ligados e nenhum palco ao lado da página). */
+  comDesenho?: boolean;
   /** A palavra está num link externo do livro. */
   link?: string;
   /** Um bloco a mais dentro do "Mais" (o histórico da palavra). */
@@ -169,7 +173,8 @@ export default function CartaoDaPalavra(props: CartaoDaPalavraProps) {
   const traducao = glosaNoContexto || vocab.translation;
   const deDicionario = !!glosaNoContexto || DE_DICIONARIO.has(vocab.mtEngine ?? '');
   const ipa = achado?.ipa ?? vocab.phonetics;
-  const imagem = props.imagens?.lista[0];
+  const desenho = useDesenhoDaPalavra(props.comDesenho ? vocab.word : undefined, idioma);
+  const imagem = desenho ? undefined : props.imagens?.lista[0];
 
   const pedirFrase = async () => {
     setAberta('frase');
@@ -207,6 +212,11 @@ export default function CartaoDaPalavra(props: CartaoDaPalavraProps) {
       }}
     >
       <div className="cartao-palavra-topo">
+        {desenho && (
+          <div className="cartao-palavra-desenho" data-testid="desenho-da-palavra">
+            <CenaSinal cena={{ tipo: 'desenho', nome: desenho }} ms={700} />
+          </div>
+        )}
         <div className="cartao-palavra-cab">
           <p className="cartao-palavra-linha1">
             <span id={titulo} className="cartao-palavra-termo" lang={idioma || undefined}>

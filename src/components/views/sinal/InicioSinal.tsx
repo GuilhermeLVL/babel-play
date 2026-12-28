@@ -17,6 +17,7 @@ import { usePreferencias } from '../../../lib/preferencias';
 import type { AgeProfileType } from '../../../lib/profile';
 import type { DerivedProgress } from '../../../lib/progress';
 import type { CenaDoSinal } from '../../../lib/sinal/cenas';
+import { guia } from '../../../lib/sinal/guia';
 import type { Recording } from '../../../types';
 import EspacoDeAnuncio from '../../anuncios/EspacoDeAnuncio';
 import OfertaDeMinutosPremiados from '../../anuncios/OfertaDeMinutosPremiados';
@@ -223,9 +224,20 @@ export default function InicioSinal({
             className="s-bloco pri"
             onClick={() => onChangeView('capture')}
             {...apontar('som', 'capture')}
+            {...guia('inicio-legendar', t('Comece por aqui'), { espera: 14 })}
           >
             <b>{t('Legendar agora')}</b>
             <small>{t('vídeo, aula, reunião ou jogo')}</small>
+          </button>
+          <button
+            type="button"
+            className="s-bloco"
+            onClick={() => onChangeView('livros')}
+            data-testid="livros-no-inicio"
+            {...apontar('livro', 'livros')}
+          >
+            <b>{livro ? t('Continuar o livro') : t('Ler um livro')}</b>
+            <small>{t('leia, ouça ou veja a história')}</small>
           </button>
           <button
             type="button"

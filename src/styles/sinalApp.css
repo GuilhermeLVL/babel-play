@@ -28,6 +28,10 @@ html[data-visual='sinal'] {
   width: 100%;
   height: 100%;
 }
+/* O leitor é opaco: enquanto ele tem uma cena (ao lado da página ou no cartão da palavra), o palco sobe para a frente. */
+html:has(.leitor [data-cena-sinal]) .sinal-palco {
+  z-index: 2;
+}
 /* o cenário do tema (`CenarioDoTema`): um desenho parado, atrás das partículas */
 .sinal-cenario {
   position: fixed;
@@ -207,6 +211,38 @@ html[data-visual='sinal'] .q-casca > main::before {
   outline-offset: 3px;
 }
 
+/* ── O GUIA DA TELA (`GuiaDoSinal`): as partículas em volta do botão e a frase encostada nele ── */
+.s-guia-p {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.s-guia {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 61;
+  max-width: min(300px, calc(100vw - 20px));
+  text-wrap: balance;
+  padding: 9px 14px;
+  border-radius: var(--s-r, 6px);
+  background: var(--ink);
+  color: var(--canvas);
+  font: 500 15px/1.35 var(--font-body, inherit);
+  pointer-events: none;
+}
+.s-guia:not([hidden]) {
+  animation: s-guia-entra 0.35s 0.5s backwards;
+}
+@keyframes s-guia-entra {
+  from {
+    opacity: 0;
+  }
+}
+
 /* ── TELA, BLOCO, SEÇÃO, LISTA ──────────────────────────────────────────────── */
 .s-tela {
   flex: 1;
@@ -238,7 +274,7 @@ html[data-visual='sinal'] .q-casca > main::before {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  min-height: calc(100dvh - 96px);
+  min-height: calc(100dvh / var(--zoom-a, 1) - 96px);
 }
 .s-dobra > h1 {
   font-size: clamp(36px, 5vw, 70px);
@@ -274,7 +310,7 @@ html[data-visual='sinal'] .q-casca > main::before {
 }
 .s-caminhos {
   display: grid;
-  grid-template-columns: 1.35fr 1fr 1fr 1fr;
+  grid-template-columns: 1.35fr repeat(4, 1fr);
   gap: 14px;
   width: 100%;
 }
@@ -438,9 +474,53 @@ html[data-visual='sinal'] .q-casca > main::before {
     display: none !important;
   }
 }
+/* Tablet em pé: sete nomes no alto não cabem, e "Início" é a própria marca ao lado. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .s-nav button[data-px-rota='hub'] {
+    display: none;
+  }
+  .s-caminhos {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .s-tela .s-bloco {
+    grid-column: span 2;
+  }
+  .s-tela .s-bloco:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
+/* celular deitado: os caminhos na primeira dobra */
+@media (max-height: 480px) and (min-width: 560px) {
+  .s-dobra > .s-cena-do-inicio {
+    min-height: 56px;
+  }
+  .s-dobra > h1 {
+    margin-bottom: 10px;
+    font-size: 26px;
+  }
+  .s-caminhos {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .s-tela .s-bloco.s-bloco.s-bloco {
+    grid-column: auto;
+    min-height: 74px;
+    padding: 10px 12px;
+  }
+  .s-bloco b {
+    font-size: 15px;
+  }
+  .s-bloco small {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+}
 @media (max-width: 760px) {
   .s-cab {
     height: 54px;
+  }
+  .s-nav button.s-so-menu-largo {
+    display: none;
   }
   .s-nav {
     position: fixed;
@@ -468,8 +548,12 @@ html[data-visual='sinal'] .q-casca > main::before {
   html[data-visual='sinal'] .q-casca > main {
     padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
   }
+  /* no leitor a barra das telas não existe, e o lugar dela é da página */
+  html[data-visual='sinal'] .q-casca > main:has(.leitor) {
+    padding-bottom: 0;
+  }
   .s-dobra {
-    min-height: calc(100dvh - 134px);
+    min-height: calc(100dvh / var(--zoom-a, 1) - 134px);
   }
   .s-cena-do-inicio {
     min-height: 150px;
@@ -492,11 +576,8 @@ html[data-visual='sinal'] .q-casca > main::before {
     font-size: 14px;
     line-height: 1.3;
   }
-  .s-tela .s-bloco:is(:first-child, :last-child) {
+  .s-tela .s-bloco:first-child {
     grid-column: 1 / -1;
-  }
-  .s-tela .s-bloco:last-child {
-    min-height: 62px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

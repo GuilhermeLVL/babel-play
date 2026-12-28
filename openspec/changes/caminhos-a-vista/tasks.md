@@ -1,0 +1,6 @@
+- [x] 1. Livros e Gravações no menu; "Ler um livro" no Início; "Ouvir" na estante e na página do livro
+- [x] 2. O guia da tela e o interruptor dele
+- [x] 3. Leitor: palavra tocada em partículas, modo limpo, barra mais simples
+- [x] 4. Celular pequeno, celular deitado, tablet em pé e monitor grande
+- [x] 5. Testes e traduções
+- [ ] 6. O dono confere na versão local

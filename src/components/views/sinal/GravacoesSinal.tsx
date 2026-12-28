@@ -3,36 +3,19 @@ import React, { type ComponentProps, useEffect, useState } from 'react';
 import { assuntoDoTitulo } from '../../../core/sinal/assuntos';
 import { idiomaDaInterface, numero, t, tp } from '../../../lib/i18n';
 import { desenhoDoAssunto, type NomeDoDesenho } from '../../../lib/sinal/desenhos';
+import { guia } from '../../../lib/sinal/guia';
 import type { Recording } from '../../../types';
 import EspacoDeAnuncio from '../../anuncios/EspacoDeAnuncio';
 import DesenhoSinal from '../../sinal/DesenhoSinal';
 import type BibliotecaDoQuest from '../biblioteca/quest/BibliotecaDoQuest';
 import type { OrdemDaBiblioteca } from '../biblioteca/quest/BibliotecaDoQuest';
-import { Filtros, Item, Paginas, Painel, Seg, TelaSinal, useQuantasCabem, VitrineSinal } from './pecas';
+import { Filtros, Item, Paginas, Painel, TelaSinal, useQuantasCabem, VitrineSinal } from './pecas';
 
-/** A barra das duas telas da Biblioteca: Gravações ou Livros, e trazer algo de fora. */
-export function BarraDaBiblioteca({
-  em,
-  aoTrocar,
-  aoTrazer,
-  trazer,
-}: {
-  em: 'gravacoes' | 'livros';
-  aoTrocar: () => void;
-  aoTrazer?: () => void;
-  trazer: string;
-}) {
+/** O alto de Livros e de Gravações: o nome da tela e a porta para trazer algo de fora. */
+export function BarraDeTrazer({ titulo, aoTrazer, trazer }: { titulo: string; aoTrazer?: () => void; trazer: string }) {
   return (
     <>
-      <Seg
-        rotulo={t('Biblioteca')}
-        valor={em}
-        opcoes={[
-          { id: 'gravacoes', rotulo: t('Gravações') },
-          { id: 'livros', rotulo: t('Livros') },
-        ]}
-        aoTrocar={(id) => id !== em && aoTrocar()}
-      />
+      <h1 className="st-nome">{titulo}</h1>
       {aoTrazer && (
         <button type="button" className="st-b o e" onClick={aoTrazer} data-testid="trazer">
           {trazer}
@@ -82,7 +65,6 @@ export default function GravacoesSinal({
   aoRevisar,
   aoCapturar,
   aoImportar,
-  aoLivros,
   aoFixar,
   aoRenomear,
   aoExcluir,
@@ -150,7 +132,12 @@ export default function GravacoesSinal({
         </p>
       )}
       <div className="st-ac">
-        <button type="button" className="st-b" onClick={() => aoAbrir(g)}>
+        <button
+          type="button"
+          className="st-b"
+          onClick={() => aoAbrir(g)}
+          {...guia('gravacao-abrir', t('Abra para ler e ouvir'), { espera: 13 })}
+        >
           {t('Abrir')}
         </button>
         <button
@@ -214,9 +201,8 @@ export default function GravacoesSinal({
       nome="gravacoes"
       data-testid="gravacoes-do-sinal"
       barra={
-        <BarraDaBiblioteca
-          em="gravacoes"
-          aoTrocar={() => aoLivros?.()}
+        <BarraDeTrazer
+          titulo={t('Gravações')}
           aoTrazer={conteudo?.aoTrazer ?? aoImportar}
           trazer={t('Trazer texto, áudio ou vídeo')}
         />

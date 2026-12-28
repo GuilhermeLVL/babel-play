@@ -3,10 +3,13 @@ import { flushSync } from 'react-dom';
 
 import { useCommandPalette } from '../../components/CommandPalette';
 import type { AgeProfileType, FontScale, MenuPositionType } from '../../components/shell/navItems';
+import { FLAG_VISUAL_SINAL } from '../../core/planos';
 import { fetchSettings, patchUiSettings } from '../../data/api';
 import { CREDENTIAL_KEY, MODE_KEY, PROFILE_KEY } from '../../gateway/activeProfile';
 import type { FonteType, ThemeType } from '../appearance';
+import { crescimentoDaTela } from '../dispositivo/crescimentoDaTela';
 import { definirReduzirEfeitos, reduzirEfeitos, reduzirEfeitosMedido } from '../dispositivo/perfil';
+import { useFlag } from '../flags';
 import { estaAnonimo } from '../identidade';
 import { animacoesLigadasPorPadrao } from '../movimento/padraoDeAnimacoes';
 import { revelarEmCirculo } from '../movimento/revelar';
@@ -103,6 +106,17 @@ export function useAparencia(): EstadoDaAparencia {
     };
   }, []);
 
+  /* A TELA GRANDE: num monitor de 27" ou numa TV a letra de 15 px fica miúda e a tela, vazia. O desenho do Sinal cresce com a
+     janela (`crescimentoDaTela`), por cima do A± de quem escolheu um. */
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  const [naJanela, setNaJanela] = useState(() => crescimentoDaTela(window.innerWidth, window.innerHeight));
+  useEffect(() => {
+    const f = () => setNaJanela(crescimentoDaTela(window.innerWidth, window.innerHeight));
+    window.addEventListener('resize', f);
+    return () => window.removeEventListener('resize', f);
+  }, []);
+  const cresce = sinal ? naJanela : 1;
+
   const FONT_SCALE_ORDER: FontScale[] = ['sm', 'md', 'lg', 'xl'];
   const [fontScale, setFontScaleState] = useState<FontScale>(
     /* Acompanha o perfil padrão (redesign-v4: 'pro', não mais 'senior' — ver profile.ts). O boot
@@ -130,8 +144,9 @@ export function useAparencia(): EstadoDaAparencia {
       lg: '1.15',
       xl: '1.3',
     };
+    const escala = String(Math.round(Number(scaleMap[fontScale]) * cresce * 100) / 100);
     document.documentElement.style.fontSize = '100%';
-    (document.body.style as unknown as { zoom: string }).zoom = scaleMap[fontScale];
+    (document.body.style as unknown as { zoom: string }).zoom = escala;
     /**
      * O ZOOM PRECISA SER LEGÍVEL PELO CSS — e sem isto o A± estourava a altura do app inteiro.
      *
@@ -144,12 +159,12 @@ export function useAparencia(): EstadoDaAparencia {
      * Fica no `documentElement`, que está FORA do subarvore com zoom: assim o valor lido é o
      * número puro, e não um número já escalado.
      */
-    document.documentElement.style.setProperty('--zoom-a', scaleMap[fontScale]);
+    document.documentElement.style.setProperty('--zoom-a', escala);
     /* O INVERSO, para quem precisa sair do zoom: o leitor de livros (`leitor.css`, `.leitor-pagina`). O paginador mede o
        contêiner com `getBoundingClientRect` (pixel já escalado) e rola em pixel CSS: com o A± fora de 100% as colunas e a
        rolagem discordavam e aparecia um pedaço da coluna seguinte na borda. */
-    document.documentElement.style.setProperty('--zoom-inv', String(1 / Number(scaleMap[fontScale])));
-  }, [fontScale]);
+    document.documentElement.style.setProperty('--zoom-inv', String(1 / Number(escala)));
+  }, [fontScale, cresce]);
 
   const setFontScale = (next: FontScale) => {
     setFontScaleState(next);

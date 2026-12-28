@@ -22,7 +22,7 @@ const ACALMA_MS = 20_000;
  */
 export async function criarPalcoDoApp(
   canvas: HTMLCanvasElement,
-  o: { cores: () => CoresDoSinal; parado: boolean; leve?: boolean },
+  o: { cores: (lugar?: Element) => CoresDoSinal; parado: boolean; leve?: boolean },
 ) {
   const THREE = (await import('../historia/motor/tres')) as unknown as typeof import('three');
   const tema: TemaDoMotor & { fonte: string } = {
@@ -32,8 +32,9 @@ export async function criarPalcoDoApp(
     ...materiaPara(undefined, gosto()),
     fonte: 'Geist',
   };
-  const pintar = () => {
-    const c = o.cores();
+  /** `lugar`: a cena pode estar num canto com cores próprias (o leitor no escuro com o app no claro). */
+  const pintar = (lugar?: Element) => {
+    const c = o.cores(lugar);
     tema.c = [c.fundo, c.traco, c.destaque];
     tema.claro = luminancia(c.fundo) > 0.35;
     Object.assign(tema, materiaPara(document.documentElement.dataset.theme, gosto()));
@@ -171,6 +172,7 @@ export async function criarPalcoDoApp(
     aoMexer();
     const antes = pedido;
     pedido = cenaPedida();
+    if (pedido && pedido.lugar !== antes?.lugar) pintar(pedido.lugar);
     quadrosParado = 0;
     if (!pedido) {
       semCenaDesde = performance.now();
@@ -214,7 +216,7 @@ export async function criarPalcoDoApp(
   });
 
   const pararGosto = assinarGosto(() => {
-    pintar();
+    pintar(pedido?.lugar);
     acordar();
   });
   const pararReacoes = assinarReacoes((r) => {
@@ -288,7 +290,7 @@ export async function criarPalcoDoApp(
   return {
     /** O tema do app mudou. */
     pintar() {
-      pintar();
+      pintar(pedido?.lugar);
       acordar();
     },
     encerrar() {

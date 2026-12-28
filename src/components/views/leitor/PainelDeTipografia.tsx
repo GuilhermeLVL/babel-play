@@ -54,6 +54,7 @@ export default function PainelDeTipografia({
   ehPdf,
   glosa,
   mudarGlosa,
+  desenhos,
   destaque,
 }: {
   perfil: PerfilDeLeitura;
@@ -64,6 +65,8 @@ export default function PainelDeTipografia({
   /** "Mostrar tradução das palavras novas" (a glosa sobre o texto). */
   glosa: boolean;
   mudarGlosa: (v: boolean) => void;
+  /** As partículas que viram o que é lido e tocado; ausente = sem elas nesta conta. */
+  desenhos?: { ligados: boolean; aoMudar: (v: boolean) => void };
   /** Flag `leitor_destaque_vocab`: o interruptor, a legenda e a densidade do destaque por vocabulário. Ausente = desligada. */
   destaque?: AjustesDoDestaque;
 }) {
@@ -200,6 +203,13 @@ export default function PainelDeTipografia({
             />
             <span>{t('Hifenizar palavras longas')}</span>
           </label>
+
+          {desenhos && (
+            <label className="leitor-alternar">
+              <input type="checkbox" checked={desenhos.ligados} onChange={(e) => desenhos.aoMudar(e.target.checked)} />
+              <span>{t('Desenhar em partículas as palavras lidas e tocadas')}</span>
+            </label>
+          )}
 
           <label className="leitor-alternar">
             <input

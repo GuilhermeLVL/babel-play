@@ -15,17 +15,19 @@ for (const tamanho of [
   { width: 1280, height: 800 },
   { width: 390, height: 844 },
 ]) {
-  test(`com a flag, ${tamanho.width} px: o menu leva às seis telas e nada fica sem porta`, async ({ page }) => {
+  test(`com a flag, ${tamanho.width} px: o menu leva a cada tela e nada fica sem porta`, async ({ page }) => {
     await page.setViewportSize(tamanho)
     await comFlags(page, { visual_sinal: true })
     await page.goto('/')
     const menu = page.getByTestId('cabecalho-do-sinal').getByRole('navigation')
     await expect(page.getByTestId('inicio-do-sinal')).toBeVisible({ timeout: 60_000 })
-    await expect(menu.getByRole('button')).toHaveCount(6)
+    /* No celular a barra de baixo leva seis; o Progresso mora no Início e no menu da conta. */
+    await expect(menu.getByRole('button')).toHaveCount(tamanho.width < 760 ? 6 : 7)
 
     for (const [nome, endereco] of [
       [/^Jogar/, /\/jogar/],
-      [/^Biblioteca/, /\/biblioteca/],
+      [/^Livros/, /\/livros/],
+      [/^Gravações/, /\/biblioteca/],
       [/^Cartões/, /\/cartoes/],
       [/^Ao vivo/, /\/capturar/],
       [/^Início/, /\/$/],
@@ -40,7 +42,8 @@ for (const tamanho of [
     await page.getByTestId('avatar-da-conta').click()
     await expect(page.getByTestId('cabecalho-do-sinal').getByTestId('estilo')).toBeVisible()
     const conta = page.getByTestId('painel-da-conta')
-    for (const id of ['settings', 'profile', 'planos', 'ajuda', 'sobre'])
+    const daConta = ['settings', 'profile', 'planos', 'ajuda', 'sobre']
+    for (const id of tamanho.width < 760 ? [...daConta, 'estatisticas'] : daConta)
       await expect(conta.locator(`[data-destino=${id}]`)).toHaveCount(1)
     await expect(conta.getByRole('button', { name: 'Perguntar ao assistente' })).toHaveCount(1)
   })

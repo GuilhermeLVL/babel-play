@@ -25,7 +25,7 @@ export default function PalcoSinal({ movimento }: { movimento: MovimentoDoPalco 
     let palco: Awaited<ReturnType<typeof criarPalcoDoApp>> = null;
     let largar = () => {};
     void criarPalcoDoApp(c, {
-      cores: () => coresDoTema(pai),
+      cores: (lugar) => coresDoTema(lugar ?? pai),
       parado: movimento === 'parado',
       leve: movimento === 'leve',
     })

@@ -76,6 +76,7 @@ export const TrilhoDoQuest = lazyComRecarga(() => import('../components/shell/Tr
 export const InicioDoQuest = lazyComRecarga(() => import('../components/views/quest/InicioDoQuest'));
 /* O desenho do Sinal (flag `visual_sinal`): o Início e o palco de partículas só descem com a flag ligada. */
 export const InicioSinal = lazyComRecarga(() => import('../components/views/sinal/InicioSinal'));
+export const GuiaDoSinal = lazyComRecarga(() => import('../components/sinal/GuiaDoSinal'));
 export const PalcoSinal = lazyComRecarga(() => import('../components/sinal/PalcoSinal'));
 /* PEDIDOS JÁ NA CARGA DESTE MÓDULO (carga-rapida-no-celular, 2.2): a casca e o Início são a primeira pintura de
    todo mundo (o elemento do LCP é o cartão "Legendar agora"). Antes eles só eram pedidos quando o React os

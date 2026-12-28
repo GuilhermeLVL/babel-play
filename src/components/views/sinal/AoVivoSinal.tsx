@@ -8,6 +8,7 @@ import { numero, t, tp } from '../../../lib/i18n';
 import { celular } from '../../../lib/polimento/captura';
 import { pedirAvisoDeNuvem } from '../../../lib/sinal/avisoDeNuvem';
 import { cabeNoPalco, nivelDoSom } from '../../../lib/sinal/cenas';
+import { guia } from '../../../lib/sinal/guia';
 import { gravarPalavrasAVista, lerPalavrasAVista } from '../../../lib/sinal/painelDoVivo';
 import { useDesenhoDaPalavra } from '../../../lib/sinal/palavras';
 import { FORMA_MS, useObjetoDaFala } from '../../../lib/sinal/useObjetoDaFala';
@@ -269,6 +270,7 @@ export default function AoVivoSinal({
               data-px="iniciar"
               disabled={!podeIniciar || abrindo}
               onClick={legendarAgora && !micLigado ? legendarAgora : aoIniciar}
+              {...guia('vivo-comecar', t('Dê play em algo e toque aqui'), { espera: 9 })}
               {...antecipa}
             >
               {abrindo ? t('Abrindo o som…') : temSom || celular() ? t('Começar') : t('Começar pelo microfone')}

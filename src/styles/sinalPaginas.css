@@ -249,6 +249,15 @@ html[data-visual='sinal'] main .q-palco :is(.lv-solte, [data-solte], .lv-area) {
 }
 
 /* ── O LEITOR: a página manda; as ferramentas são palavras ── */
+/* A página do livro pode estar no escuro com o app no claro: o que é do leitor usa as cores dela. */
+html[data-visual='sinal'] :is(.leitor-topo, .leitor-base, .leitor-painel, .cartao-palavra) {
+  --ink: var(--leitor-texto);
+  --ink-muted: var(--leitor-suave);
+  --canvas: var(--leitor-fundo);
+  --surface: var(--leitor-fundo);
+  --s-bloco: color-mix(in srgb, var(--leitor-texto) 6%, var(--leitor-fundo));
+  --s-bloco-2: color-mix(in srgb, var(--leitor-texto) 12%, var(--leitor-fundo));
+}
 html[data-visual='sinal'] .leitor-topo {
   padding: 8px var(--s-lado) !important;
   border: 0 !important;
@@ -263,10 +272,10 @@ html[data-visual='sinal'] .leitor-topo .leitor-botao {
   box-shadow: none !important;
   font-size: 15px;
   font-weight: 500;
-  color: color-mix(in srgb, var(--ink) 68%, var(--canvas));
+  color: color-mix(in srgb, var(--leitor-texto) 68%, var(--leitor-fundo));
 }
 html[data-visual='sinal'] .leitor-topo .leitor-botao:is(:hover, [aria-pressed='true'], [aria-expanded='true']) {
-  color: var(--ink);
+  color: var(--leitor-texto);
 }
 html[data-visual='sinal'] .leitor-topo .leitor-botao:is([aria-pressed='true'], [aria-expanded='true']) {
   text-decoration: underline;
@@ -276,8 +285,8 @@ html[data-visual='sinal'] .leitor-topo .leitor-botao:is([aria-pressed='true'], [
 }
 html[data-visual='sinal'] .leitor-topo > .leitor-botao:first-child {
   padding: 0 18px 0 12px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent) !important;
-  color: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--leitor-texto) 38%, transparent) !important;
+  color: var(--leitor-texto);
   font-size: 16px;
   font-weight: 600;
 }
@@ -294,9 +303,25 @@ html[data-visual='sinal'] .leitor-narrador :is(select, input) {
   border: 0 !important;
   background: none !important;
 }
+html[data-visual='sinal'] .leitor-narrador > .leitor-botao[aria-pressed='true'] {
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-visual='sinal'] .leitor-narrador > .leitor-botao[aria-pressed='false'] {
+  color: var(--leitor-suave);
+}
+html[data-visual='sinal'] .leitor-narrador > .leitor-botao[aria-pressed='true'] svg {
+  color: var(--accent);
+}
+html[data-visual='sinal'] .leitor-chip-voz-sintetizada {
+  padding: 0;
+  border: 0;
+  color: var(--leitor-suave);
+  font-weight: 400;
+}
 html[data-visual='sinal'] .leitor-painel {
-  border-left: 1px solid color-mix(in srgb, var(--ink) 17%, transparent) !important;
-  background: var(--canvas) !important;
+  border-left: 1px solid color-mix(in srgb, var(--leitor-texto) 17%, transparent) !important;
+  background: var(--leitor-fundo) !important;
 }
 html[data-visual='sinal'] .leitor-painel-cab {
   border: 0 !important;
@@ -313,12 +338,12 @@ html[data-visual='sinal'] .leitor-painel :is(legend, .leitor-legenda, .leitor-su
   font: 500 15px/1.4 var(--font-body, inherit) !important;
   letter-spacing: 0 !important;
   text-transform: none !important;
-  color: color-mix(in srgb, var(--ink) 68%, var(--canvas)) !important;
+  color: color-mix(in srgb, var(--leitor-texto) 68%, var(--leitor-fundo)) !important;
 }
 html[data-visual='sinal'] .leitor-painel :is(.cartao, .leitor-ferramenta, .leitor-ia-item, article) {
   padding: 14px 0 !important;
   border: 0 !important;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 17%, transparent) !important;
+  border-top: 1px solid color-mix(in srgb, var(--leitor-texto) 17%, transparent) !important;
   border-radius: 0 !important;
   background: none !important;
   box-shadow: none !important;
@@ -326,7 +351,7 @@ html[data-visual='sinal'] .leitor-painel :is(.cartao, .leitor-ferramenta, .leito
 html[data-visual='sinal'] .leitor-painel :is(.btn, .leitor-acoes button) {
   border: 0 !important;
   border-radius: var(--s-r, 6px) !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--leitor-texto) 38%, transparent);
 }
 
 html[data-visual='sinal'] .leitor-ia-item :is(h3, .btn) > svg {

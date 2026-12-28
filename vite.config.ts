@@ -230,8 +230,10 @@ export default defineConfig(({ mode }) => {
             if (!id.includes('node_modules')) return
             if (/[\\/]node_modules[\\/](react-dom|react|scheduler)[\\/]/.test(id)) return 'vendor-react'
             if (/[\\/]node_modules[\\/](@supabase[\\/][^\\/]+|iceberg-js)[\\/]/.test(id)) return 'vendor-supabase'
-            /* O AVATAR 3D (`three` + `@pixiv/three-vrm`): só o `import()` de `src/lib/avatar/motor.ts` os alcança.
-               Em chunk próprio, fora do arranque; `tests/avatar-bundle.test.ts` reprova se voltarem a ele. */
+            /* O 3D EM DOIS PEDAÇOS, os dois fora do arranque (`tests/avatar-bundle.test.ts` reprova se voltarem a ele): o
+               `three` é do palco de partículas, que toda visita baixa; o leitor de VRM/GLTF é só do avatar. Juntos, quem
+               nunca abriu um avatar baixava o leitor dele no Início. */
+            if (/[\\/]node_modules[\\/]three[\\/](build|src)[\\/]/.test(id)) return 'vendor-three'
             if (/[\\/]node_modules[\\/](three|@pixiv[\\/][^\\/]+)[\\/]/.test(id)) return 'vendor-avatar'
           },
         },

@@ -12,6 +12,8 @@ const luminancia = (c: string) => {
 };
 /** Quanto tempo o palco vazio espera a poeira baixar antes de parar de gastar a placa de vídeo. */
 const ADORMECE_MS = 1600;
+/** Quanto tempo sem ninguém mexer até o palco desenhar a metade dos quadros. */
+const ACALMA_MS = 20_000;
 
 /**
  * O PALCO DO APP: um canvas só, do tamanho da janela, atrás de todas as telas. Lê a cena pedida (`cenas.ts`), monta o estado
@@ -22,7 +24,7 @@ export async function criarPalcoDoApp(
   canvas: HTMLCanvasElement,
   o: { cores: () => CoresDoSinal; parado: boolean; leve?: boolean },
 ) {
-  const THREE = await import('three');
+  const THREE = (await import('../historia/motor/tres')) as unknown as typeof import('three');
   const tema: TemaDoMotor & { fonte: string } = {
     claro: false,
     c: ['#000000', '#ffffff', '#ff6633'],
@@ -53,6 +55,11 @@ export async function criarPalcoDoApp(
     S.fundo = (e.target as Element | null)?.closest?.('[data-cena-sinal]') ? '[data-nunca]' : '*';
   };
   window.addEventListener('pointerdown', aoTocar, true);
+  /* Sem ninguém mexendo, o palco desenha a metade dos quadros. Voltou a mexer (ou a cena trocou), volta ao ritmo cheio. */
+  let mexeuEm = performance.now();
+  const aoMexer = () => void (mexeuEm = performance.now());
+  const SINAIS_DE_GENTE = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchmove'] as const;
+  for (const s of SINAIS_DE_GENTE) window.addEventListener(s, aoMexer, { capture: true, passive: true });
 
   let pedido: Pedido | null = null;
   /** O lugar com que a cena atual foi montada; `null` = ainda sem tamanho (a tela está chegando). */
@@ -161,6 +168,7 @@ export async function criarPalcoDoApp(
   };
 
   const mostrar = (ms: number) => {
+    aoMexer();
     const antes = pedido;
     pedido = cenaPedida();
     quadrosParado = 0;
@@ -245,6 +253,7 @@ export async function criarPalcoDoApp(
       S.dorme = true;
       return;
     }
+    S.calma = !pedido.nivel && performance.now() - mexeuEm > ACALMA_MS;
     const v = pedido.nivel?.() ?? 0;
     S.vozT = v;
     for (let i = 0; i < 24; i++) faixas[i] = v * Math.exp(-((i - 5) ** 2) / 26) * (0.7 + 0.5 * Math.random());
@@ -289,6 +298,7 @@ export async function criarPalcoDoApp(
       window.clearTimeout(espera);
       window.removeEventListener('resize', aoRedimensionar);
       window.removeEventListener('pointerdown', aoTocar, true);
+      for (const s of SINAIS_DE_GENTE) window.removeEventListener(s, aoMexer, { capture: true });
       document.removeEventListener('scroll', aoRolar, { capture: true });
       S.encerra();
     },

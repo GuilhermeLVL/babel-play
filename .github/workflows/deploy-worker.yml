@@ -275,6 +275,9 @@ jobs:
           VITE_LOGIN_GOOGLE: ${{ vars.VITE_LOGIN_GOOGLE }}
           VITE_DESENHO_NOVO_PADRAO: ${{ vars.VITE_DESENHO_NOVO_PADRAO }}
           VITE_BERGAMOT_MODELOS_URL: ${{ vars.VITE_BERGAMOT_MODELOS_URL }}
+          # O que a PRIMEIRA visita presume ligado até `GET /api/flags` responder (`src/lib/flagsCache.ts`). Só o que já está
+          # ligado para todo mundo no banco: sem isto a pessoa nova via o desenho antigo piscar antes do de hoje.
+          VITE_FLAGS_DE_FABRICA: visual_sinal,navegacao_simples
           VITE_ANUNCIOS_ORIGEM: ${{ vars.VITE_ANUNCIOS_ORIGEM }}
           # A demonstração de anúncios (R38): só o Environment `staging` define a var, e mesmo assim ela só passa
           # quando o ambiente é o staging. Sem ela o Vite tira a demonstração do pacote.

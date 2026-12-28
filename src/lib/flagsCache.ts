@@ -40,12 +40,25 @@ let estado: FlagsAvaliadas | null = null;
 const seguirAMatriz = (flags: FlagsAvaliadas | null): void =>
   definirMatrizDaVitrine(versaoPelaFlag(flags?.[FLAG_VENDA_PLANOS_V5]?.ligada === true));
 
+/**
+ * A PRIMEIRA VISITA, antes de o servidor responder: as flags que este build presume ligadas (`VITE_FLAGS_DE_FABRICA`, lista
+ * separada por vírgula, só no deploy). Sem elas, quem chegava pela primeira vez baixava e via o desenho antigo por um instante,
+ * e só depois o de hoje. A resposta do servidor manda sempre: desligar a flag lá continua desligando aqui.
+ */
+const DE_FABRICA: FlagsAvaliadas = Object.fromEntries(
+  String(import.meta.env.VITE_FLAGS_DE_FABRICA ?? '')
+    .split(',')
+    .map((f) => f.trim())
+    .filter(Boolean)
+    .map((f) => [f, { ligada: true }]),
+);
+
 function lerCacheDuravel(): FlagsAvaliadas {
   try {
     const bruto = localStorage.getItem(CHAVE_DO_CACHE);
-    return (bruto && normalizar({ flags: JSON.parse(bruto) })) || {};
+    return (bruto && normalizar({ flags: JSON.parse(bruto) })) || DE_FABRICA;
   } catch {
-    return {};
+    return DE_FABRICA;
   }
 }
 

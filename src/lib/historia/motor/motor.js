@@ -2,7 +2,7 @@
  * O MOTOR DE PARTÍCULAS das histórias animadas (openspec `livro-em-historia`): o que o protótipo "Frasy Sinal" validou,
  * só com o que a história usa. Ver LEIA-ME.md. Quem chama é o `palco.ts`; nenhuma tela fala com este arquivo.
  */
-import { criarRitmo } from './ritmo.js';
+import { criarRitmo, nitidezInicial } from './ritmo.js';
 
 /* Motor do Sinal: 65 mil partículas com posição e velocidade na placa de vídeo.
    Cada uma é puxada por uma mola até o alvo e arrastada por um fluido que o ponteiro agita.
@@ -26,9 +26,16 @@ export function criarMotor(THREE, cv, Tema, { parado: still = false, leve = fals
     FT = gl.getExtension('EXT_color_buffer_float') ? THREE.FloatType : THREE.HalfFloatType;
   gl.getExtension('EXT_color_buffer_half_float');
   const phone = innerWidth < 700,
-    D = phone ? 160 : 256,
+    /* o Modo desempenho (e o aparelho fraco, que entra nele sozinho) desenha perto da metade dos pontos */
+    D = phone ? (leve ? 128 : 160) : leve ? 192 : 256,
     N = D * D,
-    dpr = Math.min(devicePixelRatio || 1, leve ? 1.25 : 2);
+    dpr = nitidezInicial({
+      largura: innerWidth,
+      altura: innerHeight,
+      razao: devicePixelRatio,
+      toque: !!window.matchMedia?.('(pointer: coarse)').matches,
+      leve,
+    });
   R.setPixelRatio(dpr);
   R.setClearColor(0, 0);
   R.autoClear = false;
@@ -871,8 +878,11 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
       quadro = requestAnimationFrame(r);
       if (S.dorme) return;
       if (leve && ms - pv < 14) return;
+      /* ninguém mexe há um tempo: 30 quadros por segundo bastam, e a bateria agradece */
+      const calma = S.calma && ms - pv < 250;
+      if (calma && ms - pv < 30) return;
       if (ritmo.meio && (pula = !pula)) return;
-      const q = ritmo.quadro(ms - pv);
+      const q = calma ? 0 : ritmo.quadro(ms - pv);
       pv = ms;
       if (q) {
         R.setPixelRatio(q);

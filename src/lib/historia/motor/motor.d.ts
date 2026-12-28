@@ -62,6 +62,8 @@ export interface Motor {
   level: number;
   /** O volume da voz agora (0 a 1). */
   vozT: number;
+  /** Ninguém mexe há um tempo: desenha a metade dos quadros. */
+  calma?: boolean;
   /** A pessoa pode bagunçar o desenho com o ponteiro. */
   solta1: boolean;
   solto: number;

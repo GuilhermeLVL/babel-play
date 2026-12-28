@@ -5,6 +5,18 @@
  * quadros por segundo, e aí menos resolução não muda nada: antes o palco perdia nitidez e ainda caía para 15. Agora, se o
  * corte não acelerou, a nitidez volta e o palco segue no ritmo que o navegador dá.
  */
+
+/**
+ * A NITIDEZ COM QUE O PALCO COMEÇA. Um tablet tem quase a tela de um computador com a placa de um celular: aberto na resolução
+ * cheia, ele engasgava por um segundo e meio até o ritmo abaixo cortar. Em tela de toque, começa dentro de um teto de pontos.
+ */
+const TETO_DE_PONTOS_NO_TOQUE = 3e6;
+export function nitidezInicial({ largura, altura, razao, toque, leve }) {
+  const cheia = Math.min(razao || 1, leve ? 1.25 : 2);
+  if (!toque) return cheia;
+  return Math.max(1, Math.min(cheia, Math.sqrt(TETO_DE_PONTOS_NO_TOQUE / (largura * altura))));
+}
+
 const JANELA = 90;
 /** Um quadro acima disto é um engasgo, em qualquer tela (60 Hz = 16,7 ms; 120 Hz = 8,3 ms). */
 const ENGASGO_MS = 26;

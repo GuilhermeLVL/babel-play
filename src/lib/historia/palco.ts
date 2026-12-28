@@ -81,7 +81,7 @@ export async function criarPalco(
     aoMoverAlvos?: (a: AlvoNaTela[]) => void;
   },
 ) {
-  const THREE = await import('three');
+  const THREE = (await import('./motor/tres')) as unknown as typeof import('three');
   const tema: TemaDoMotor = {
     claro: false,
     c: ['#000000', '#ffffff', '#ff6633'],

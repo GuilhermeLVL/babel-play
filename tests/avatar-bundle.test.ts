@@ -7,7 +7,7 @@
  *     por `import()`; e nenhum arquivo do arranque (`App`, `main`) importa o motor.
  *  2. BUILD (roda quando existe `dist/`; com `AVATAR_BUNDLE_EXIGIR=1` a falta do `dist` reprova): o JS inicial
  *     do `dist/index.html` (entrada + modulepreload, que é toda dependência estática) não contém o chunk
- *     `vendor-avatar` nem o código do `WebGLRenderer`, e o chunk existe e é alcançado por `import()`.
+ *     `vendor-avatar` nem o `vendor-three`, nem o código do `WebGLRenderer`, e o chunk existe e é alcançado por `import()`.
  *     Imprime o tamanho do chunk em gzip e brotli.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -41,6 +41,8 @@ const PORTAS_DO_MOTOR = [
   'src/lib/historia/palco.ts',
   'src/lib/historia/motor/motor.d.ts',
   'src/lib/historia/motor/boneco.d.ts',
+  // A lista do que o palco usa do `three`, por nome (`tests/palco-three-por-nome.test.ts`): também só por `import()`.
+  'src/lib/historia/motor/tres.ts',
   // O palco do Sinal (`visual_sinal`): pede o `three` por `import()` e só desce com a flag; os `.d.ts` só citam o tipo.
   'src/lib/sinal/palcoDoApp.ts',
   'src/lib/sinal/palco/formas.d.ts',
@@ -72,7 +74,8 @@ describe('orçamento de bundle do avatar: fonte', () => {
       .filter((f) => /^\s*import\s+(?!type\b)[^'"]*from\s+['"][^'"]*historia\/palco['"]/m.test(fonte(f)))
     expect(estaticos).toEqual([])
     expect(IMPORT_ESTATICO.test(fonte('src/lib/historia/palco.ts'))).toBe(false)
-    expect(fonte('src/lib/historia/palco.ts')).toMatch(/import\('three'\)/)
+    expect(fonte('src/lib/historia/palco.ts')).toMatch(/import\('\.\/motor\/tres'\)/)
+    expect(fonte('src/lib/sinal/palcoDoApp.ts')).toMatch(/import\('\.\.\/historia\/motor\/tres'\)/)
   })
 
   it('o carregador só importa three/three-vrm como tipo ou por import() dinâmico', () => {
@@ -102,8 +105,9 @@ describe('orçamento de bundle do avatar: fonte', () => {
     expect(estaticos).toEqual([])
   })
 
-  it('vite.config.ts põe three e three-vrm num chunk próprio', () => {
+  it('vite.config.ts põe three e three-vrm em chunks próprios', () => {
     expect(fonte('vite.config.ts')).toMatch(/vendor-avatar/)
+    expect(fonte('vite.config.ts')).toMatch(/vendor-three/)
   })
 })
 
@@ -134,7 +138,7 @@ describe('orçamento de bundle do avatar: modelos de teste', () => {
  * `vendor-avatar` só é alcançado por `import()`.
  */
 describe('orçamento de bundle do avatar: build isolado do harness', () => {
-  it('three e three-vrm ficam no chunk vendor-avatar, fora da entrada', async () => {
+  it('three e three-vrm ficam em chunks próprios, fora da entrada', async () => {
     const { build } = await import('vite')
     const react = (await import('@vitejs/plugin-react')).default
     const config = (await import('../vite.config')).default as unknown as (a: { mode: string; command: string }) => {
@@ -155,18 +159,20 @@ describe('orçamento de bundle do avatar: build isolado do harness', () => {
       })
       const assets = readdirSync(path.join(saida, 'assets'))
       const chunk = assets.find((n) => /^vendor-avatar-.*\.js$/.test(n))
+      const tres = assets.find((n) => /^vendor-three-.*\.js$/.test(n))
       expect(chunk).toBeTruthy()
+      expect(tres).toBeTruthy()
       const html = readFileSync(path.join(saida, 'index.html'), 'utf8')
       const { js } = arquivosIniciais(html) as { js: string[] }
       expect(js.length).toBeGreaterThan(0)
       for (const u of js) {
-        expect(u).not.toMatch(/vendor-avatar/)
+        expect(u).not.toMatch(/vendor-(avatar|three)/)
         const conteudo = readFileSync(path.join(saida, u.replace(/^\//, '')), 'utf8')
         expect(conteudo).not.toMatch(/WebGLRenderer|VRMLoaderPlugin/)
       }
       expect(html).not.toContain(chunk!)
       const bruto = readFileSync(path.join(saida, 'assets', chunk!))
-      expect(bruto.toString('utf8')).toMatch(/WebGLRenderer/)
+      expect(readFileSync(path.join(saida, 'assets', tres!), 'utf8')).toMatch(/WebGLRenderer/)
       expect(bruto.toString('utf8')).toMatch(/VRMLoaderPlugin/)
       // O Vite lista o chunk no mapa de pré-carga do `import()` (`__vite__mapDeps`): isso é carga SOB DEMANDA.
       // O que não pode existir é import ESTÁTICO dele (`from"./vendor-avatar-…"`/`import"./vendor-avatar-…"`).
@@ -176,10 +182,11 @@ describe('orçamento de bundle do avatar: build isolado do harness', () => {
         const conteudo = readFileSync(path.join(saida, 'assets', n), 'utf8')
         expect(estatico.test(conteudo), `${n} importa o chunk do avatar de forma estática`).toBe(false)
       }
-      // O chunk do motor (carregado por import()) é quem o importa de forma estática.
+      // O chunk do motor (carregado por import()) é quem importa o three de forma estática.
       const doMotor = assets.filter((n) => /^motor-.*\.js$/.test(n))
       expect(doMotor.length).toBeGreaterThan(0)
-      expect(doMotor.some((n) => estatico.test(readFileSync(path.join(saida, 'assets', n), 'utf8')))).toBe(true)
+      const estaticoDoTres = new RegExp(`(?:from|import)\\s*["']\\.?/?${tres!.replace('.', '\\.')}["']`)
+      expect(doMotor.some((n) => estaticoDoTres.test(readFileSync(path.join(saida, 'assets', n), 'utf8')))).toBe(true)
       // E alguém o carrega por import() dinâmico.
       const dinamico = assets.some(
         (n) =>
@@ -214,16 +221,18 @@ describe.skipIf(!temDist && process.env.AVATAR_BUNDLE_EXIGIR !== '1')('orçament
   const chunk = assets.find((n) => /^vendor-avatar-.*\.js$/.test(n))
 
   // Enquanto nenhuma tela do app usa o avatar (M2), o chunk NÃO existe no dist do app: é o que se espera.
-  it('se o chunk vendor-avatar existir no dist, traz o three', () => {
+  it('o leitor de avatar e o three moram em pedaços separados: o palco não baixa o do avatar', () => {
     if (!chunk) return
-    expect(readFileSync(path.join(DIST, 'assets', chunk), 'utf8')).toMatch(/WebGLRenderer/)
+    expect(readFileSync(path.join(DIST, 'assets', chunk), 'utf8')).not.toMatch(/getContext\("webgl2"/)
+    const tres = assets.find((n) => /^vendor-three-.*\.js$/.test(n))!
+    expect(readFileSync(path.join(DIST, 'assets', tres), 'utf8')).not.toMatch(/VRMLoaderPlugin/)
   })
 
   it('o JS inicial (entrada + modulepreload) não inclui o chunk nem código do three', () => {
     const { js } = arquivosIniciais(readFileSync(path.join(DIST, 'index.html'), 'utf8')) as { js: string[] }
     expect(js.length).toBeGreaterThan(0)
     for (const u of js) {
-      expect(u).not.toMatch(/vendor-avatar/)
+      expect(u).not.toMatch(/vendor-(avatar|three)/)
       const conteudo = readFileSync(path.join(DIST, u.replace(/^\/?(app\/)?/, '')), 'utf8')
       expect(conteudo).not.toMatch(/WebGLRenderer|VRMLoaderPlugin/)
     }

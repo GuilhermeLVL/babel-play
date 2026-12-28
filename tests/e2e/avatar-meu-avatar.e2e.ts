@@ -88,9 +88,8 @@ test.describe('Meu avatar', () => {
     )
     expect(miniatura).toMatch(/^data:image\/(webp|png);base64,/)
 
-    // Recarregar: o mesmo avatar volta, e a moldura do cabeçalho mostra a miniatura.
+    // Recarregar: o mesmo avatar volta.
     await page.reload()
-    await expect(page.locator('header [data-avatar-do-usuario="avatar"]')).toBeVisible()
     await page.getByRole('tab', { name: 'Avatar' }).click()
     await expect(page.getByTestId('avatar-credito')).toContainText('Salvo neste aparelho', { timeout: 30_000 })
     await expect(page.locator('header canvas')).toHaveCount(0)

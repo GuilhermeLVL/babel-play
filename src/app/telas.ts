@@ -6,6 +6,8 @@
 // gateway/offlineTranscribe (Análise/Biblioteca), pesos que só importam quando você abre aquela tela.
 // Agora cada view puxa o seu chunk quando aberta → app leve e dinâmica.
 import { PaginaDoInterprete } from '../components/views/captura/interprete/paginaSobDemanda';
+import { FLAG_NAVEGACAO_SIMPLES, FLAG_VISUAL_SINAL } from '../core/planos';
+import { flagLigada } from '../lib/flagsCache';
 import { lazyComRecarga } from '../lib/lazyComRecarga';
 import { registrarTelas } from '../lib/polimento/precarga';
 
@@ -78,10 +80,15 @@ export const PalcoSinal = lazyComRecarga(() => import('../components/sinal/Palco
 /* PEDIDOS JÁ NA CARGA DESTE MÓDULO (carga-rapida-no-celular, 2.2): a casca e o Início são a primeira pintura de
    todo mundo (o elemento do LCP é o cartão "Legendar agora"). Antes eles só eram pedidos quando o React os
    montava, depois da sessão e das configurações: uma ida à rede a mais no 4G lento. Na rota do Início, saem
-   em paralelo com o resto do boot; nas outras telas, a casca. */
+   em paralelo com o resto do boot; nas outras telas, a casca. Só o desenho que a flag manda: até 27/12/2026 o Início antigo
+   descia para todo mundo, e o de hoje esperava por ele. */
 if (typeof window !== 'undefined') {
+  const sinal = flagLigada(FLAG_VISUAL_SINAL);
   void TrilhoDoQuest.carregar().catch(() => undefined);
-  if (/^\/(app\/?)?$/.test(window.location.pathname)) void InicioDoQuest.carregar().catch(() => undefined);
+  if (sinal || flagLigada(FLAG_NAVEGACAO_SIMPLES))
+    void import('../components/shell/CabecalhoSimples').catch(() => undefined);
+  if (/^\/(app\/?)?$/.test(window.location.pathname))
+    void (sinal ? InicioSinal : InicioDoQuest).carregar().catch(() => undefined);
 }
 export const Login = lazyComRecarga(() => import('../components/Login'));
 export const ResetPassword = lazyComRecarga(() => import('../components/auth/ResetPassword'));

@@ -1,11 +1,10 @@
 import type { MinigameId, RoundReport } from '@core';
 import { estrelasDaRodada, multiplicador, pontuarRodada, summarize } from '@core';
 import { ArrowRight, Check, ChevronLeft, Flame, Heart, RotateCcw, Star } from 'lucide-react';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { type NivelDoJogo, nivelSugerido, pontosComBonus } from '../../../core/minigames/regras';
 import { celebrar } from '../../../lib/comemoracao';
-import { assinarRecompensaAberta, recompensaAberta } from '../../../lib/filaDeRecompensas';
 import { numero, t } from '../../../lib/i18n';
 import { ajudaEsgotadaNaRodada } from '../../../lib/jogos/ajudaEsgotada';
 import { guardarNivelDoJogo, lerNivelDoJogo } from '../../../lib/jogos/nivelDoJogo';
@@ -13,13 +12,10 @@ import type { DerivedProgress } from '../../../lib/progress';
 import EspacoDeAnuncio from '../../anuncios/EspacoDeAnuncio';
 import { useIntersticial } from '../../anuncios/Intersticial';
 import { useMesa } from '../../views/sinal/MesaSinal';
-import { Numeros } from '../../views/sinal/pecas';
-import { Fio } from '../../views/sinal/RecompensasSinal';
+import { Fio, Numeros } from '../../views/sinal/pecas';
 import { contagemDoPlacar, nomeCurtoDoJogo, textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
 import HudDaRodada from './HudDaRodada';
 import { nomeDoNivel } from './SeletorDeNivel';
-
-const semRecompensaAberta = () => false;
 
 /** A sugestão de nível entra 60 ms depois da tela de fim (`jogos4.js:143`). */
 const ATRASO_DA_SUGESTAO = 60;
@@ -121,11 +117,6 @@ export default function FimDaRodada({
   const { entre, tela: intersticial } = useIntersticial();
   /* "+1 ajuda" só para quem viu uma ajuda acabar nesta rodada (`lib/jogos/ajudaEsgotada.ts`), lido uma vez. */
   const [ajudaAcabou] = useState(() => ajudaEsgotadaNaRodada(jogo));
-  /* O "Baú da rodada" (ou outra recompensa) abre por cima desta tela: os espaços de anúncio daqui ESPERAM ele fechar,
-     em vez de serem pedidos atrás do modal, onde ninguém os vê. Escolhido por ser o menos invasivo: o baú, que é a
-     comemoração da rodada, fica sozinho na tela, e os espaços aparecem no lugar deles quando ele fecha. */
-  const comRecompensaAberta = useSyncExternalStore(assinarRecompensaAberta, recompensaAberta, semRecompensaAberta);
-
   if (mesa)
     return (
       <>
@@ -166,8 +157,7 @@ export default function FimDaRodada({
               <Fio fracao={larguraDoXp / 100} rotulo={t('XP do nível')} />
             </p>
           )}
-          {!comRecompensaAberta && <EspacoDeAnuncio espaco="fim-premiado" formato="premiado" />}
-          {ajudaAcabou && !comRecompensaAberta && <EspacoDeAnuncio espaco="ajuda-premiada" formato="premiado" />}
+          {ajudaAcabou && <EspacoDeAnuncio espaco="ajuda-premiada" formato="premiado" />}
           <div className="st-acoes">
             <button type="button" className="st-b" data-acao="recomecar" onClick={() => entre(aoJogarDeNovo)}>
               {t('Jogar de novo')}
@@ -203,7 +193,7 @@ export default function FimDaRodada({
                 : t('Ficou puxado? Jogar no {nivel}', { nivel: nomeDoNivel(para) })}
             </button>
           )}
-          {!comRecompensaAberta && <EspacoDeAnuncio espaco="fim-bloco" formato="nativo" pausa="fim_de_rodada" />}
+          <EspacoDeAnuncio espaco="fim-bloco" formato="nativo" pausa="fim_de_rodada" />
           {intersticial}
         </div>
       </>
@@ -293,10 +283,9 @@ export default function FimDaRodada({
           {/* OS ESPAÇOS DE ANÚNCIO DO FIM DE RODADA (flag `anuncios`, desligada de fábrica; sem provedor não
               desenham nada): o premiado, que é escolha, logo abaixo do XP; e o bloco nativo ABAIXO dos
               botões, longe do "Próximo jogo" (`plantarFim`, `anuncios.js:234-258` do protótipo). */}
-          {!comRecompensaAberta && <EspacoDeAnuncio espaco="fim-premiado" formato="premiado" />}
           {/* "+1 ajuda" (premiado, escolha), para a próxima rodada: o protótipo a põe no placar, no meio da
               rodada, onde a política não deixa anúncio nenhum. */}
-          {ajudaAcabou && !comRecompensaAberta && <EspacoDeAnuncio espaco="ajuda-premiada" formato="premiado" />}
+          {ajudaAcabou && <EspacoDeAnuncio espaco="ajuda-premiada" formato="premiado" />}
           <div className="pj-fim-acoes">
             {para && comSugestao && (
               <button
@@ -339,7 +328,7 @@ export default function FimDaRodada({
               <ChevronLeft data-pj-i="" aria-hidden /> {t('Voltar aos jogos')}
             </button>
           </div>
-          {!comRecompensaAberta && <EspacoDeAnuncio espaco="fim-bloco" formato="nativo" pausa="fim_de_rodada" />}
+          <EspacoDeAnuncio espaco="fim-bloco" formato="nativo" pausa="fim_de_rodada" />
           {intersticial}
         </div>
       </div>

@@ -1769,13 +1769,6 @@ html[data-px='on'] .q-trilho > .q-item > span.ct-rot-cel,
 .ct-rot-cel {
   display: none;
 }
-html[data-quest-novo='true'] .ct-cab-dentro > .q-ctl {
-  flex: 0 0 auto;
-  gap: 8px;
-}
-html[data-quest-novo='true'] .ct-cab-dentro > .q-voltar {
-  background: var(--surface);
-}
 
 /* ---- Dica no ícone ---- */
 .ct-dica {
@@ -2207,22 +2200,6 @@ html[data-quest-novo='true'] .ct .qv-filtros .qv-grupo .q-aba[aria-pressed='true
 html[data-quest-novo='true'] .ct-faixa-desfazer .q-ctl.ct-so-icone {
   min-width: 48px;
   min-height: 48px;
-}
-
-/* ---- Memória (tela de dentro) ---- */
-.ct-dentro .ct-seq {
-  align-content: start;
-  gap: 14px;
-}
-.ct-dentro .ct-seq .q-secao > header {
-  flex-wrap: nowrap;
-  align-items: flex-start;
-}
-.ct-dentro .ct-prev7 .q-secao > header {
-  flex-wrap: nowrap;
-}
-.ct-dentro .ct-prev7 .ct-dica {
-  margin: 0;
 }
 
 /* ---- Folhas ---- */
@@ -2707,19 +2684,6 @@ dialog.ct-gaveta:has(.ct-mais-da-palavra:not([hidden])) .ct-pe-da-palavra {
   }
   html[data-px='on'] .ct-cab > .ct-abas .q-aba > svg {
     display: none;
-  }
-  html[data-px='on'] .ct-cab-dentro > .q-ctl {
-    min-height: 44px;
-    padding: 0 14px;
-  }
-  html[data-px='on'] .ct-cab-dentro > .q-voltar span {
-    display: none;
-  }
-  html[data-px='on'] .ct-cab-dentro > .q-voltar {
-    flex: 0 0 44px;
-    min-width: 44px;
-    padding: 0;
-    justify-content: center;
   }
   .ct-dica {
     width: 44px;

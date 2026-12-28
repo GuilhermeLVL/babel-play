@@ -1099,29 +1099,6 @@ body:has(.q-casca[data-nav='simples'] .leitor[data-testid='leitor']) :is(.fab, .
   align-items: center;
   gap: 2px;
 }
-.leitor-narrador-sono {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--leitor-suave);
-}
-.leitor-narrador-sono svg {
-  width: 18px;
-  height: 18px;
-  flex: none;
-}
-.leitor .leitor-narrador-sono select {
-  min-height: 44px;
-  width: 8.5em;
-  max-width: 100%;
-  text-overflow: ellipsis;
-  padding: 0 6px;
-  border-radius: 10px;
-  border: 1px solid var(--leitor-borda);
-  background: var(--leitor-fundo);
-  color: var(--leitor-texto);
-  font: 600 13px var(--font-display, system-ui);
-}
 .leitor .leitor-narrador-velocidade select {
   min-height: 44px;
   padding: 0 8px;
@@ -1242,14 +1219,22 @@ body:has(.q-casca[data-nav='simples'] .leitor[data-testid='leitor']) :is(.fab, .
     padding: 4px 6px;
     gap: 4px;
   }
-  .leitor .leitor-narrador-sono select {
-    width: 7em;
-  }
   .leitor-narrador-onde {
     order: -1;
     flex-basis: 100%;
     text-align: center;
   }
+}
+
+/* No alto de "Voz e modo": trocar de capítulo e parar sozinho. */
+.leitor-narracao-topo {
+  display: grid;
+  gap: 10px;
+}
+.leitor-narracao-topo > [role='group'] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 /* Os ajustes finos da narração: o rótulo, o controle e o valor à vista. */
@@ -1395,6 +1380,23 @@ body:has(.q-casca[data-nav='simples'] .leitor[data-testid='leitor']) :is(.fab, .
 .cartao-palavra-cantos {
   display: flex;
   gap: 2px;
+}
+/* As partículas usam as cores da PÁGINA (o livro pode estar no escuro com o app no claro): quem pede a cena diz as cores. */
+.leitor-palco,
+.cartao-palavra-desenho {
+  --ink: var(--leitor-texto);
+  --canvas: var(--leitor-fundo);
+  background: var(--leitor-fundo);
+}
+/* A janela do cartão para elas. */
+.cartao-palavra-desenho {
+  flex: none;
+  width: 112px;
+  height: 112px;
+}
+.cartao-palavra-desenho > .s-cena {
+  width: 100%;
+  height: 100%;
 }
 .cartao-palavra-imagem {
   margin: 0;
@@ -1670,8 +1672,23 @@ body:has(.leitor-narrador) .fab {
     flex: 0 1 auto;
   }
 }
+/* celular deitado: a narração e a posição na mesma linha, porque a altura é da página */
+@media (max-height: 480px) and (min-width: 640px) {
+  .leitor-base[data-narrando] {
+    display: grid;
+    grid-template-columns: auto minmax(160px, 1fr);
+    align-items: center;
+  }
+  .leitor-base[data-narrando] .leitor-narrador {
+    flex-wrap: nowrap;
+  }
+  .leitor-base[data-narrando] .leitor-pe {
+    border-top: 0;
+    min-width: 0;
+  }
+}
 /* Na faixa única, o que tem nome por extenso no ícone encolhe antes de quebrar a linha. */
-@media (max-width: 1279px) {
+@media (max-width: 1099px) {
   .leitor-base[data-narrando] .leitor-narrador > .leitor-botao > span,
   .leitor-base[data-narrando] .cobertura-chip > summary .cobertura-rotulo {
     position: absolute;
@@ -1687,9 +1704,6 @@ body:has(.leitor-narrador) .fab {
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
-  }
-  .leitor .leitor-base[data-narrando] .leitor-narrador-sono select {
-    width: 7em;
   }
 }
 
@@ -1799,10 +1813,34 @@ body:has(.leitor-narrador) .fab {
   opacity: 0;
   pointer-events: none;
 }
+/* No toque, o botão recém-tocado continua em `:hover` até outro toque: ele não pode segurar a barra. */
+@media (hover: none) {
+  .leitor[data-imersivo][data-barras='ocultas'] :is(.leitor-topo, .leitor-base):not(:has(:focus-visible)) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
 /* Com um painel aberto (Sumário, Aparência, IA…), as barras voltam ao fluxo: a de cima não cobre o cabeçalho do painel. */
 .leitor[data-imersivo][data-painel] :is(.leitor-topo, .leitor-base) {
   position: static;
   box-shadow: none;
+}
+/* No desenho do Sinal a faixa de baixo é transparente: por cima do texto ela precisa do papel. */
+.leitor[data-imersivo] .leitor-base,
+html[data-visual='sinal'] .leitor[data-imersivo] .leitor-base {
+  background: var(--leitor-fundo) !important;
+}
+/* No telefone a barra é uma fileira só: voltar 10 s fica no teclado e no fone. */
+@media (max-width: 430px) {
+  .leitor-narrador-transporte > .leitor-botao:first-child {
+    display: none;
+  }
+}
+/* No celular a "Tela cheia" já faz o mesmo: o botão só aparece para desligar. */
+@media (max-width: 640px) {
+  .leitor-botao-limpo[aria-pressed='false'] {
+    display: none;
+  }
 }
 /* As bordas que trazem as barras de volta: as margens de cima e de baixo da página, onde não há texto. */
 .leitor-borda-viva {
@@ -1824,21 +1862,14 @@ body:has(.leitor-narrador) .fab {
   }
 }
 
-/* ── O PALCO DO AUDIOLIVRO (flag `visual_sinal`): uma janela para as partículas, que moram atrás do app ─────────
-   O leitor fica transparente e cada parte dele pinta o próprio fundo; só a janela deixa ver o palco. */
-.leitor:has(.leitor-palco) {
-  background: none;
-}
-.leitor:has(.leitor-palco) .leitor-pagina {
-  background: var(--leitor-fundo);
-}
+/* ── O PALCO DO AUDIOLIVRO (flag `visual_sinal`): o lugar das partículas ao lado da página ─────────
+   O palco do app mora atrás de tudo e sobe para a frente enquanto o leitor tem uma cena (`sinalApp.css`). */
 .leitor-palco {
   position: relative;
   flex: none;
   display: flex;
   flex-direction: column;
   width: clamp(260px, 31vw, 460px);
-  border-left: 1px solid var(--leitor-borda);
   color: var(--ink);
 }
 .leitor-palco-cena {
@@ -1854,12 +1885,6 @@ body:has(.leitor-narrador) .fab {
   text-align: center;
   overflow-wrap: anywhere;
 }
-.leitor-palco > .leitor-botao {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  color: var(--ink-muted);
-}
 @media (max-width: 900px) {
   .leitor-miolo:has(> .leitor-palco) {
     flex-direction: column;
@@ -1868,8 +1893,6 @@ body:has(.leitor-narrador) .fab {
     order: -1;
     width: 100%;
     height: clamp(120px, 24vh, 220px);
-    border-left: 0;
-    border-bottom: 1px solid var(--leitor-borda);
   }
   .leitor-palco-cena {
     margin: 6px 0 0;
@@ -1888,7 +1911,5 @@ body:has(.leitor-narrador) .fab {
     order: 0;
     width: 28vw;
     height: auto;
-    border-bottom: 0;
-    border-left: 1px solid var(--leitor-borda);
   }
 }

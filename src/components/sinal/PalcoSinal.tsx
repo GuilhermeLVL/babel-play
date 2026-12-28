@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { informarFaltaDePalco } from '../../lib/sinal/cenas';
 import { aoMudarOTema, coresDoTema } from '../../lib/sinal/coresDoTema';
 import { criarPalcoDoApp } from '../../lib/sinal/palcoDoApp';
+import CenarioDoTema from './CenarioDoTema';
 
 /** `parado`: as animações estão desligadas. `leve`: o Modo desempenho, que se mexe gastando menos. */
 export type MovimentoDoPalco = 'cheio' | 'leve' | 'parado';
@@ -24,7 +25,7 @@ export default function PalcoSinal({ movimento }: { movimento: MovimentoDoPalco 
     let palco: Awaited<ReturnType<typeof criarPalcoDoApp>> = null;
     let largar = () => {};
     void criarPalcoDoApp(c, {
-      cores: () => coresDoTema(pai),
+      cores: (lugar) => coresDoTema(lugar ?? pai),
       parado: movimento === 'parado',
       leve: movimento === 'leve',
     })
@@ -48,5 +49,10 @@ export default function PalcoSinal({ movimento }: { movimento: MovimentoDoPalco 
       c.remove();
     };
   }, [movimento]);
-  return <div ref={caixa} className="sinal-palco" aria-hidden="true" />;
+  return (
+    <>
+      <CenarioDoTema />
+      <div ref={caixa} className="sinal-palco" aria-hidden="true" />
+    </>
+  );
 }

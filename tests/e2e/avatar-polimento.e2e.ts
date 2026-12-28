@@ -93,15 +93,12 @@ test.describe('Polimento no celular, tablet e desktop', () => {
     })
     expect(coberto).toBe('ok')
   })
-  test('abas do Perfil com o avatar ligado: as quatro à vista, nenhuma cortada (inclusive "Progresso")', async ({
-    page,
-  }) => {
+  test('abas do Perfil com o avatar ligado: as três à vista, nenhuma cortada', async ({ page }) => {
     await comFlags(page, { avatar_3d: true })
     await page.goto('/perfil')
     await expect(page.getByTestId('perfil-do-quest')).toBeVisible()
     const abas = page.getByRole('tab')
-    await expect(abas).toHaveCount(4)
-    await expect(page.getByRole('tab', { name: 'Progresso' })).toBeVisible()
+    await expect(abas).toHaveCount(3)
     const medidas = await page.evaluate(() =>
       [...document.querySelectorAll('[role="tablist"][aria-label="Seções do perfil"] [role="tab"]')].map((e) => {
         const r = e.getBoundingClientRect()
@@ -117,7 +114,7 @@ test.describe('Polimento no celular, tablet e desktop', () => {
     }
     await foto(page, '2-perfil-abas')
     // a escolhida continua sendo a única na ordem de tabulação, e trocar de aba funciona
-    await page.getByRole('tab', { name: 'Progresso' }).click()
-    await expect(page.getByRole('tab', { name: 'Progresso' })).toHaveAttribute('aria-selected', 'true')
+    await page.getByRole('tab', { name: 'Seus dados' }).click()
+    await expect(page.getByRole('tab', { name: 'Seus dados' })).toHaveAttribute('aria-selected', 'true')
   })
 })

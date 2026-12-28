@@ -32,6 +32,7 @@ export default function TextoDoTrecho({
   idioma,
   ditaAte,
   comTraducao,
+  dublada = false,
   config,
   traducaoConhecida,
   aoTocar,
@@ -40,6 +41,8 @@ export default function TextoDoTrecho({
   idioma: string;
   ditaAte: number;
   comTraducao: boolean;
+  /** A voz conta a tradução: ela fica grande e acende; o original vai para baixo, ainda tocável. */
+  dublada?: boolean;
   config: LangConfig;
   traducaoConhecida: (palavra: string) => string | null;
   aoTocar: () => void;
@@ -74,22 +77,38 @@ export default function TextoDoTrecho({
     setGuardada(ok);
   };
 
+  /* O original: grande quando é ele que se ouve; embaixo, no lugar da tradução, quando se ouve a dublagem. */
+  const original = (!dublada || comTraducao) && (
+    <p className={dublada ? 'hq-original menor' : 'hq-original'} lang={idioma}>
+      {palavrasDoTrecho(trecho.en).map((p, i) => (
+        <React.Fragment key={i}>
+          <button
+            type="button"
+            className={
+              [(dublada || i <= ditaAte) && 'dita', fortes.has(i) && 'forte'].filter(Boolean).join(' ') || undefined
+            }
+            onClick={() => void examinar(p)}
+          >
+            {p}
+          </button>{' '}
+        </React.Fragment>
+      ))}
+    </p>
+  );
+
   return (
-    <div className={trecho.en.length > 112 ? 'hq-texto longo' : 'hq-texto'}>
-      <p className="hq-original" lang={idioma}>
-        {palavrasDoTrecho(trecho.en).map((p, i) => (
-          <React.Fragment key={i}>
-            <button
-              type="button"
-              className={[i <= ditaAte && 'dita', fortes.has(i) && 'forte'].filter(Boolean).join(' ') || undefined}
-              onClick={() => void examinar(p)}
-            >
-              {p}
-            </button>{' '}
-          </React.Fragment>
-        ))}
-      </p>
-      {comTraducao && <p className="hq-traducao">{trecho.pt}</p>}
+    <div className={(dublada ? trecho.pt : trecho.en).length > 112 ? 'hq-texto longo' : 'hq-texto'}>
+      {dublada && (
+        <p className="hq-original">
+          {palavrasDoTrecho(trecho.pt).map((p, i) => (
+            <React.Fragment key={i}>
+              <span className={i <= ditaAte ? 'dita' : undefined}>{p}</span>{' '}
+            </React.Fragment>
+          ))}
+        </p>
+      )}
+      {original}
+      {comTraducao && !dublada && <p className="hq-traducao">{trecho.pt}</p>}
       {palavra && (
         <p className="hq-palavra" role="status">
           <b lang={idioma}>{palavra.texto}</b>

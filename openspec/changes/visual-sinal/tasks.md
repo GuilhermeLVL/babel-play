@@ -19,4 +19,6 @@
       26/12/2026: era assim no protótipo e tinha ficado de fora)
 - [x] 3.11 Sem WebGL 2, a cena parada (`CenaParada`) no lugar do vazio
 - [x] 3.12 Os objetos do app em gravura detalhada (`public/sinal/objetos`), no lugar dos geométricos (pedido do dono, 26/12/2026)
+- [x] 3.13 Ao vivo com foco na legenda: painel das palavras recolhível, a frase tocada em figuras, a janela flutuante no desenho novo (26/12/2026)
+- [x] 3.14 Revisão das palavras de cada desenho nos dez idiomas; frase nova descarta os desenhos da anterior
 - [ ] 4.1 Medir num celular médio de verdade antes de ligar para alguém

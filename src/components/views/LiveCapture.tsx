@@ -193,7 +193,6 @@ import {
   useSnapshotDasEtiquetas,
 } from '../../lib/etiquetas/indiceDeEtiquetas';
 import type { FalhaNaTela } from '../../lib/falhas/falhaNaTela';
-import { marcarOcupacaoDaCaptura } from '../../lib/filaDeRecompensas';
 import { flagLigada } from '../../lib/flagsCache';
 import { t } from '../../lib/i18n';
 import { estaAnonimo } from '../../lib/identidade';
@@ -232,7 +231,7 @@ import { speak as ttsSpeak } from '../../lib/tts';
 import { aoUsoJustoDoDia } from '../../lib/usoJustoDoDia';
 import { type Intervalo } from '../../lib/vazamento';
 import { Recording, type VocabWord } from '../../types';
-import AvisoDeNuvemSemConsentimento from '../AvisoDeNuvemSemConsentimento';
+import AvisoDeNuvemSemConsentimento, { AvisoDeNuvemDoSinal } from '../AvisoDeNuvemSemConsentimento';
 // A conversa em balões (lados opostos, agrupamento por pessoa, estado vazio que ensina).
 // Um componente só serve a tela embutida E o Modo Foco — antes eram dois blocos que divergiam.
 import ChatTranscript from '../ChatTranscript';
@@ -1834,12 +1833,6 @@ export default function LiveCapture({
     setFeedbackMsg(t('O limite de gravações deste navegador foi atingido'));
     document.querySelector('[data-testid="captura-nao-salva"]')?.scrollIntoView({ block: 'center' });
   };
-  /* A COMEMORAÇÃO ESPERA (`filaDeRecompensas`): gravando ou com o Encerrar aberto, o modal de
-     resgate fica na fila. Sair da tela solta a marca (o salvamento tem a sua própria). */
-  useEffect(() => {
-    marcarOcupacaoDaCaptura('captura', isRecording || showSaveModal);
-  }, [isRecording, showSaveModal]);
-  useEffect(() => () => marcarOcupacaoDaCaptura('captura', false), []);
   /* A CAPTURA PAROU (ou a tela saiu): os ouvintes da nuvem da preparação (a reserva preguiçosa, o ciclo
      do Parakeet de reserva, a pausa da histerese) saem já — nada deles age depois da saída. */
   useEffect(() => {
@@ -3691,7 +3684,11 @@ export default function LiveCapture({
         }}
         avisos={
           <>
-            <AvisoDeNuvemSemConsentimento />
+            {comOndaDoSinal && !noQuest ? (
+              <AvisoDeNuvemDoSinal pronta={!isRecording && speechSegments.length === 0} />
+            ) : (
+              <AvisoDeNuvemSemConsentimento />
+            )}
             {estadoDaExtensao && !isRecording && <AvisoDaExtensao estado={estadoDaExtensao} />}
             {nuvemDoQuestExiste() && <NuvemDoQuest gravando={isRecording} aoVivo={noQuest} />}
             {faixaDaNuvemDeAlivio}

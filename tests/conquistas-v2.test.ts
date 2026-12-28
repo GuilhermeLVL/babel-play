@@ -7,7 +7,6 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { ICONE_DA_CONQUISTA } from '../src/components/iconesDaConquista'
 import {
   CONQUISTAS_CONFERIVEIS,
   contextoConferivelDeConquistas,
@@ -98,10 +97,10 @@ describe('catálogo v2', () => {
     }
   })
 
-  it('nenhuma conquista tem emoji; todo ícone é um nome lucide mapeado', () => {
+  it('nenhuma conquista tem emoji; todo ícone é um nome', () => {
     for (const c of CONQUISTAS) {
       expect(c, c.id).not.toHaveProperty('emoji')
-      expect(ICONE_DA_CONQUISTA[c.icone], `${c.id} → ${c.icone}`).toBeTruthy()
+      expect(c.icone, c.id).toMatch(/^[A-Z][A-Za-z0-9]*$/)
     }
   })
 

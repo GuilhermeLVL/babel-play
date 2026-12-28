@@ -23,7 +23,7 @@ export const PARTICULAS_OPTIONS: ParticulasOption[] = [
   { id: 'confete', name: 'Confete', desc: 'Papel picado girando.' },
   { id: 'coracoes', name: 'Coracoes', desc: 'Coracoes subindo a cada acerto.' },
   { id: 'estrelas', name: 'Lampejo', desc: 'Lampejos de luz em ziguezague.' },
-  { id: 'cometa', name: 'Cometa', desc: 'Exclusiva de conquista: bolas de luz com cauda.' },
+  { id: 'cometa', name: 'Cometa', desc: 'Bolas de luz com cauda.' },
 ];
 
 const CHAVE = 'app_particulas';
@@ -41,7 +41,9 @@ export function applyParticulas(p: ParticulasType): void {
   document.documentElement.setAttribute('data-particulas', p);
 }
 
-export function setParticulas(p: ParticulasType): ParticulasType {
+/** Veste e guarda. Só um id da lista chega ao armazenamento; o que não existe vira "Do tema". */
+export function setParticulas(pedida: ParticulasType): ParticulasType {
+  const p = PARTICULAS_OPTIONS.find((o) => o.id === pedida)?.id ?? 'tema';
   try {
     localStorage.setItem(CHAVE, p);
   } catch {

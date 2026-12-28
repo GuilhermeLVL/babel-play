@@ -40,9 +40,14 @@ export function tirarEntrarDaUrl(): ModoDeEntrada | null {
  * parâmetro da barra e só pede a porta a quem está sem conta num app que tem conta (`semContaComPorta`).
  * No self-host, na edição estática e com sessão, o parâmetro só sai da URL. Devolve o modo aplicado.
  */
-export function aplicarEntrarDaUrl(pedirPorta: (modo: ModoDeEntrada) => void): ModoDeEntrada | null {
+export function aplicarEntrarDaUrl(
+  pedirPorta: (modo: ModoDeEntrada) => void,
+  jaConectado?: () => void,
+): ModoDeEntrada | null {
   if (estadoDeIdentidade() === 'carregando') return null;
   const modo = tirarEntrarDaUrl();
+  /* Quem clicou em "Entrar" ou "Criar conta" já conectado caía no Início sem explicação, e o botão parecia quebrado. */
+  if (modo && estadoDeIdentidade() === 'conta') jaConectado?.();
   if (!modo || !semContaComPorta()) return null;
   pedirPorta(modo);
   return modo;

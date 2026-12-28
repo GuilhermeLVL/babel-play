@@ -1,45 +1,39 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+/** EQUIPAR NO ESTILO: tudo é livre (27/12/2026), e cada peça cai no módulo que manda nela. */
+import { beforeEach, describe, expect, it } from 'vitest'
 
-import { equiparItem, equipavel } from '../src/lib/galeria/equipar'
+import { efeitosGuardados } from '../src/lib/comemoracao/efeitos'
+import { equiparItem, estaEquipado } from '../src/lib/galeria/equipar'
 import { CATALOGO_DA_LOJA } from '../src/lib/loja'
 import { readParticulas } from '../src/lib/particulas'
 import { readRastro } from '../src/lib/rastroDoMouse'
 
 const item = (id: string) => CATALOGO_DA_LOJA.find((i) => i.id === id)!
 
-describe('equiparItem — o único caminho que equipa', () => {
+describe('equiparItem', () => {
   beforeEach(() => localStorage.clear())
-  const ctx = () => ({
-    setTheme: vi.fn(),
-    setFonte: vi.fn(),
-    setMenuPosition: vi.fn(),
-    onOpenStudio: vi.fn(),
-    nivel: 10,
-    saldo: 0,
-  })
 
-  it('cada tipo chama o setter certo', () => {
-    const c = ctx()
-    expect(equiparItem(item('tema-linear'), c)).toBe(true)
-    expect(c.setTheme).toHaveBeenCalledWith('linear')
-    expect(equiparItem(item('estudio'), c)).toBe(true)
-    expect(c.onOpenStudio).toHaveBeenCalled()
-    expect(equiparItem(item('part-pixel'), c)).toBe(true)
+  it('cada tipo cai no dono dele, sem nível, saldo nem compra', () => {
+    expect(equiparItem(item('part-pixel'))).toBe(true)
     expect(readParticulas()).toBe('pixel')
-    expect(equiparItem(item('ras-faisca'), c)).toBe(true)
+    expect(equiparItem(item('ras-faisca'))).toBe(true)
     expect(readRastro()).toBe('faisca')
+    expect(equiparItem(item('acerto-raio'))).toBe(true)
+    expect(efeitosGuardados().acerto).toBe('acerto-raio')
   })
 
-  it('trancado não equipa; exclusivo sem conquista não equipa', () => {
-    const c = { ...ctx(), nivel: 1, saldo: 0 }
-    expect(equiparItem(item('tema-premium'), c)).toBe(false)
-    expect(c.setTheme).not.toHaveBeenCalled()
-    expect(equiparItem(item('tema-aurora'), { ...ctx(), nivel: 99 })).toBe(false)
+  it('tudo o que a tela oferece se veste e aparece como em uso', () => {
+    const tipos = ['particulas', 'rastro', 'legenda', 'efeito-acerto', 'efeito-combo']
+    const oferecidos = CATALOGO_DA_LOJA.filter((i) => tipos.includes(i.tipo) && !i.origemMaestria)
+    expect(oferecidos.length).toBeGreaterThan(25)
+    for (const i of oferecidos) {
+      expect(equiparItem(i), i.id).toBe(true)
+      expect(estaEquipado(i), i.id).toBe(true)
+    }
   })
 
-  it('capacidades da galeria não são peças', () => {
-    expect(equipavel(item('gal-estilo-pastel'))).toBe(false)
-    expect(equiparItem(item('gal-estilo-pastel'), ctx())).toBe(false)
+  it('tema, letra e o que não é peça não passam por aqui', () => {
+    expect(equiparItem(item('tema-linear'))).toBe(false)
+    expect(equiparItem(item('gal-estilo-pastel'))).toBe(false)
   })
 })

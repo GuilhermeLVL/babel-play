@@ -298,11 +298,15 @@ describe('layout do site', () => {
     expect(capitulosDaHistoria(livro, 'pt-BR')).toHaveLength(12)
   })
 
-  it('home: um script só, do próprio domínio e com defer; as outras páginas seguem sem JavaScript', () => {
+  it('só o script da conta em toda página, e o das partículas na home; os dois do próprio domínio e com defer', () => {
     const html = site().get('inicio.html')!
-    expect(html.match(/<script src=/g)).toHaveLength(1)
+    expect(html.match(/<script src=/g)).toHaveLength(2)
     expect(html).toContain('<script src="/site/inicio.js" defer></script>')
-    expect(site().get('planos.html')!).not.toMatch(/<script src=/)
+    expect(
+      site()
+        .get('planos.html')!
+        .match(/<script src=[^>]*>/g),
+    ).toEqual(['<script src="/site/conta.js" defer>'])
   })
 
   it('home: sem o desenho, a página é texto corrido (só estica com `.vivo`, que o script põe)', () => {

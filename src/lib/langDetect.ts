@@ -103,8 +103,3 @@ export async function detectLanguage(text: string): Promise<LangDetection | null
   }
   return result;
 }
-
-/** O navegador tem o detector nativo (on-device) disponível? Só para exibir na UI. */
-export async function hasNativeDetector(): Promise<boolean> {
-  return (await getNativeDetector()) !== null;
-}

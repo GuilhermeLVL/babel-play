@@ -206,63 +206,6 @@ export async function perfil(): Promise<PerfilDeMetricas> {
   return (await r.json()) as PerfilDeMetricas
 }
 
-/**
- * O SALDO COMO A TELA O CALCULA. `deriveProgress` faz ganhas − gastas, e "ganhas" e a soma de
- * `seedsGanhasDeEventos` (`src/core/learning/xp.ts`): 1 por cartao, 2 por revisao certa, 1 por
- * item de jogo certo, 5 por rodada perfeita, 1 por palavra salva da captura (teto diario ja aplicado),
- * 25 por sequencia de 7, mais os creditos avulsos. Presenca e minutos de captura sairam nas
- * recompensas v2 (27/09). Reescrito aqui em vez de importado do core
- * para que a suite nao dependa de o core transpilar dentro do Playwright — e para que uma
- * mudanca de peso apareca como falha de teste, que e o que uma mudanca de economia merece.
- */
-export function saldoEsperado(p: PerfilDeMetricas): number {
-  const ganhas =
-    (p.deckSize ?? 0) * 1 +
-    (p.correctReviews ?? 0) * 2 +
-    (p.drillCorrect ?? 0) * 1 +
-    (p.rodadasPerfeitas ?? 0) * 5 +
-    (p.palavrasSalvasPremiadas ?? 0) * 1 +
-    (p.sequencias7 ?? 0) * 25 +
-    (p.seedsCreditadas ?? 0)
-  return Math.max(0, ganhas - (p.seedsGastas ?? 0))
-}
-
-/** Grava uma rodada 100% certa via API — o mesmo `POST /api/exercises/rodada` que os jogos usam. */
-export async function rodadaPerfeitaViaApi(cartoes: CartaoNoServidor[], jogo = 'memory'): Promise<void> {
-  const roundId = `e2e-${jogo}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-  const r = await fetch(`${BASE}/api/exercises/rodada`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      roundId,
-      exerciseKind: jogo,
-      origem: 'baralho',
-      score: 100,
-      itens: cartoes.map((c) => ({
-        cardId: c.id,
-        itemRef: c.word,
-        correct: 1,
-        attempts: 1,
-        ms: 900,
-        hinted: 0,
-        kind: 'drill',
-      })),
-    }),
-  })
-  if (!r.ok) throw new Error(`POST /api/exercises/rodada devolveu ${r.status}: ${(await r.text()).slice(0, 200)}`)
-}
-
-/** Tenta gastar Seeds; devolve status e corpo sem lancar — o teste decide o que e aceitavel. */
-export async function gastarSeedsViaApi(input: { spendId: string; amount: number; reason: string }) {
-  const r = await fetch(`${BASE}/api/metrics/seeds/gastar`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(input),
-  })
-  const corpo: unknown = await r.json().catch(() => null)
-  return { status: r.status, corpo }
-}
-
 /** Le `settings.ui` ja desserializado. */
 export async function uiDoServidor(): Promise<Record<string, unknown>> {
   const r = await fetch(`${BASE}/api/settings`)

@@ -2,6 +2,7 @@
 import '../../../../styles/capturaNoCelular.css';
 import '../../../../styles/polimentoCaptura.css';
 import '../../../../styles/etiquetas.css';
+import '../../../../styles/sinalFolha.css';
 
 import {
   ArrowLeft,
@@ -19,17 +20,20 @@ import {
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { MarcaNaLinha } from '../../../../core/assistente/telaDoAssistente';
+import { FLAG_VISUAL_SINAL } from '../../../../core/planos';
 import { etiquetaSilenciosa } from '../../../../core/vocabulario/etiquetas';
 import type { CorrecaoDaFala } from '../../../../data/apiDoAssistente';
 import { type DictionaryResult, lookup } from '../../../../lib/dictionary';
 import type { Etiquetador } from '../../../../lib/etiquetas/indiceDeEtiquetas';
 import { rotuloDaEtiqueta } from '../../../../lib/etiquetas/rotulos';
+import { useFlag } from '../../../../lib/flags';
 import { t } from '../../../../lib/i18n';
 import { direcaoDoTexto } from '../../../../lib/languages';
 import { usePlanoDeEntrada } from '../../../../lib/planoAVenda';
 import { comNomeDoPlano } from '../../../../lib/planoDeEntrada';
 import { comemorarGuardada, entrarConteudoDaFolha, entrarFolha } from '../../../../lib/polimento/captura';
 import { haVozPara } from '../../../../lib/voz/haVoz';
+import { FiguraDaPalavra, FigurasDaFrase } from '../../../sinal/FigurasDaFrase';
 import { toast } from '../../../Toast';
 import { CorrecaoNaPagina } from '../assistente/AssistenteNaPagina';
 import { rotuloDaMarca } from '../assistente/TextoComMarcas';
@@ -83,6 +87,7 @@ function CorpoDaFrase({
   /** As ETIQUETAS DE PALAVRAS nos botões de palavra (`data-etiqueta` e a `aria-description`). */
   etiquetador?: Etiquetador | null;
 }) {
+  const comFiguras = useFlag(FLAG_VISUAL_SINAL);
   /* Acompanha as flags: o nome do plano à venda (Plus com a v4) chega mesmo se elas vierem depois. */
   const planoDeEntrada = usePlanoDeEntrada();
   const [praticando, setPraticando] = useState(false);
@@ -106,6 +111,7 @@ function CorpoDaFrase({
 
   return (
     <>
+      {comFiguras && <FigurasDaFrase texto={fala.texto} lang={fala.lang} aoTocar={aoTocarPalavra} />}
       <p className="folha-frase" lang={fala.lang} dir={direcaoDoTexto(fala.lang)}>
         {fala.texto}
       </p>
@@ -324,6 +330,7 @@ function CorpoDaPalavra({
   /** Os links do histórico abrem em nova aba (a captura não pode sair da tela). */
   novaAba?: boolean;
 }) {
+  const comFiguras = useFlag(FLAG_VISUAL_SINAL);
   const [glosa, setGlosa] = useState<string | null>(null);
   const [verbete, setVerbete] = useState<DictionaryResult | null>(null);
   const [status, setStatus] = useState('');
@@ -398,6 +405,7 @@ function CorpoDaPalavra({
           <ArrowLeft aria-hidden /> {t('Voltar à frase')}
         </button>
       )}
+      {comFiguras && <FiguraDaPalavra palavra={palavra} lang={lang} />}
       <p className="folha-pal" lang={lang} dir={direcaoDoTexto(lang)}>
         {palavra}
       </p>

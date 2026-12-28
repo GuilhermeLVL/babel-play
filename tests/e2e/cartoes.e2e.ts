@@ -159,20 +159,16 @@ test.describe('Cartões: a porta', () => {
       await expect(marca, `a aba ${nome} deveria mostrar o conteúdo dela`).toBeVisible({ timeout: 15_000 })
     }
 
-    /* A MEMÓRIA é tela de dentro: abre pelo "…", tem endereço próprio, e o voltar devolve à aba de antes.
+    /* A MEMÓRIA mora no Progresso desde 27/12/2026: o "…" leva até lá, e ela é uma das seções.
        Antes da primeira revisão da conta (banco novo) ela mostra o estado de espera no lugar dos números. */
     await clicarRobusto(page, (await abrirMais(page)).getByRole('button', { name: /^Memória/ }))
-    await expect(page).toHaveURL(/\/cartoes\/memoria$/)
-    await expect(page.getByRole('heading', { level: 1, name: 'Memória' })).toBeVisible()
-    await expect(page.getByRole('tablist', { name: 'Seções de Cartões' })).toHaveCount(0)
+    await expect(page).toHaveURL(/\/estatisticas$/)
+    await clicarRobusto(page, page.getByRole('tab', { name: 'Memória em detalhe' }))
     await expect(
       page
         .getByTestId('memoria-dos-cartoes')
-        .or(tela.getByRole('heading', { name: 'Os números aparecem depois das primeiras revisões' })),
+        .or(page.getByRole('heading', { name: 'Os números aparecem depois das primeiras revisões' })),
     ).toBeVisible({ timeout: 15_000 })
-    await clicarRobusto(page, page.getByRole('button', { name: 'Voltar para Cartões' }))
-    await expect(page).toHaveURL(/\/cartoes$/)
-    await expect(abaDeCartoes(page, /^Hoje/)).toHaveAttribute('aria-selected', 'true')
 
     /* AS ABAS QUE SAÍRAM: os endereços antigos caem em /cartoes (o catálogo da ficha e a folha do "…"
        fazem o papel delas). */

@@ -129,8 +129,8 @@ describe('motor da voz no aparelho', () => {
     const s = sintetizadorFalso()
     const reserva = reservaFalsa()
     const m = criarMotorNoAparelho({ sintetizador: s, tocador: tocadorFalso(), reserva })
-    m.speak('Bonjour', { lang: 'fr-FR' })
-    expect(reserva.falas).toEqual(['Bonjour'])
+    m.speak('שלום', { lang: 'he-IL' })
+    expect(reserva.falas).toEqual(['שלום'])
     expect(s.pedidos).toEqual([])
   })
 

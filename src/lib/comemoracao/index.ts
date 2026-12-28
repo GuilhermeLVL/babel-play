@@ -50,7 +50,6 @@ import {
  * fica o som curto e o número, que são o retorno discreto e barato.
  */
 
-export { definirJogoEmCurso } from './efeitos';
 export type { EventoDeComemoracao } from './intensidade';
 export { intensidadeDe } from './intensidade';
 export { EFEITOS_PADRAO, type EfeitosEquipados, FINALIZACOES } from './pacotes';
@@ -300,8 +299,7 @@ export function celebrar(ev: EventoDeComemoracao): void {
     const plano = planoDeComemoracao(ev, {
       leve: reduzirEfeitos() || movimentoReduzido(),
       semSom: somMudo(),
-      // O fim de rodada diz o jogo; o acerto e o combo usam o jogo em curso (a casca avisa).
-      efeitos: efeitosEquipados(ev.tipo === 'rodada' ? ev.jogo : undefined),
+      efeitos: efeitosEquipados(),
       formaDoTema: formaDoTemaEquipado(),
     });
     registrar(ev, plano);
@@ -312,25 +310,8 @@ export function celebrar(ev: EventoDeComemoracao): void {
 }
 
 /**
- * A ESCOLHA DE UMA PEÇA (equipar, comprar, aplicar um perfil) — Task 5.4 das recompensas v2. Era o
- * `comemorar('acerto'|'subiuNivel')` de `lib/juice`; agora passa pelo motor, como tudo: o retorno
- * de um acerto (discreto, e só som e número no modo leve) com o nome subindo de onde a pessoa
- * clicou. Nunca lança.
- */
-export function celebrarEscolha(el: Element | null, texto?: string): void {
-  celebrar({ tipo: 'acerto', combo: 0, el });
-  if (!texto || typeof window === 'undefined') return;
-  try {
-    pontosDoElemento(texto, el, 'bom');
-  } catch {
-    /* sem DOM */
-  }
-}
-
-/**
- * A PRÉVIA DE UM EFEITO DE JOGO (Coleção, Loja e o modal de recompensa): a rajada da RECEITA, na
- * peça, sem equipar nada. Modo leve e movimento reduzido: só o som curto — a prévia fala a mesma
- * língua do jogo. Nunca lança.
+ * A PRÉVIA DE UM EFEITO DE JOGO, no botão que o escolheu (tela Estilo): a rajada da RECEITA. No modo leve e com movimento reduzido,
+ * só o som curto. Nunca lança.
  */
 export function tocarPreviaDoEfeito(tipo: TipoDeEfeito, id: string, el: Element | null): void {
   if (typeof window === 'undefined') return;

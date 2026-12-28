@@ -1,9 +1,6 @@
-import type { MinigameId } from '@core';
-
 import {
   efeitoQueVale,
   efeitosGuardados,
-  jogoDaComemoracao,
   RECEITAS_DE_ACERTO,
   RECEITAS_DE_COMBO,
   RECEITAS_DE_FINALIZACAO,
@@ -53,16 +50,12 @@ export function pacote(tabela: Record<string, PacoteDeEfeito>, id: string): Paco
   return tabela[id] ?? tabela.padrao;
 }
 
-/**
- * Os efeitos que valem AGORA: o que o usuário equipou, filtrado pela posse (maestria creditada) e
- * pelo jogo (`efeitoQueVale`). Sem jogo explícito, vale o jogo em curso (a casca da rodada avisa).
- * Nada equipado, item removido ou fora do jogo de origem: o padrão.
- */
-export function efeitosEquipados(jogo: MinigameId | null = jogoDaComemoracao()): EfeitosEquipados {
+/** Os efeitos que valem AGORA: o que a pessoa escolheu no Estilo. Nada escolhido ou item removido: o padrão. */
+export function efeitosEquipados(): EfeitosEquipados {
   const g = efeitosGuardados();
   return {
-    acerto: efeitoQueVale('efeito-acerto', g.acerto, jogo),
-    combo: efeitoQueVale('efeito-combo', g.combo, jogo),
-    finalizacao: efeitoQueVale('finalizacao', g.finalizacao, jogo),
+    acerto: efeitoQueVale('efeito-acerto', g.acerto),
+    combo: efeitoQueVale('efeito-combo', g.combo),
+    finalizacao: efeitoQueVale('finalizacao', g.finalizacao),
   };
 }

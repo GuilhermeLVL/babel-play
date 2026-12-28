@@ -55,7 +55,6 @@ vi.mock('../src/lib/flags', async (original) => ({
 }))
 
 import AbaAvatar from '../src/components/avatar/meuAvatar/AbaAvatar'
-import MolduraETitulo from '../src/components/perfil/MolduraETitulo'
 import { aplicarAparencia, suporteDoModelo } from '../src/lib/avatar/aparencia'
 
 const fix = gerarTodas()
@@ -356,40 +355,6 @@ describe('traga o seu: importador na tela', () => {
     expect(lerCreditoGuardado('u-1')?.autores).toEqual(['Autora Teste'])
     // O arquivo nunca foi a lugar nenhum.
     expect(buscar).not.toHaveBeenCalled()
-  })
-})
-
-describe('miniatura estática onde a foto aparece (MolduraETitulo)', () => {
-  const MINI = 'data:image/png;base64,iVBORw0KGgo='
-  beforeEach(() => {
-    flags.avatar_3d = true
-  })
-
-  it('com a flag e um avatar salvo, mostra a miniatura (sem WebGL, sem rede)', () => {
-    localStorage.setItem('frasy.avatar.miniatura.u-1', MINI)
-    const { container } = render(<MolduraETitulo nivel={1} tamanho={56} />)
-    const img = container.querySelector('img[data-avatar-do-usuario="avatar"]') as HTMLImageElement
-    expect(img.src).toBe(MINI)
-    expect(img.alt).toBe('Seu avatar')
-    expect(container.querySelector('canvas')).toBeNull()
-  })
-
-  it('sem a flag, nada muda: a moldura continua sem nada quando não há peça equipada', () => {
-    flags.avatar_3d = false
-    localStorage.setItem('frasy.avatar.miniatura.u-1', MINI)
-    const { container } = render(<MolduraETitulo nivel={1} tamanho={56} />)
-    expect(container.innerHTML).toBe('')
-  })
-
-  it('sem avatar salvo, também nada muda', () => {
-    const { container } = render(<MolduraETitulo nivel={1} tamanho={56} />)
-    expect(container.innerHTML).toBe('')
-  })
-
-  it('o título compacto (ranking) nunca ganha avatar', () => {
-    localStorage.setItem('frasy.avatar.miniatura.u-1', MINI)
-    const { container } = render(<MolduraETitulo compacto />)
-    expect(container.querySelector('img')).toBeNull()
   })
 })
 

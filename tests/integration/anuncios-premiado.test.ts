@@ -19,10 +19,9 @@
  *  - flag `anuncios` desligada → 404 `anuncios_desligados`, nas duas pontas;
  *  - `exibicaoId` desconhecido ou de outra conta → 404;
  *  - `nuvem-30` soma 30 min à franquia de nuvem do mês: aparece em `GET /api/me/uso` e vale na reserva;
- *  - só os espaços ATIVOS (`ESPACOS_PREMIADOS_ATIVOS`: `fim-premiado` e `loja-seeds`, os que a interface monta)
- *    abrem e concluem exibição; os outros → 400 `espaco_inativo`, nas duas pontas. Os casos dos espaços ainda
- *    inativos ligam a lista inteira com `definirEspacosAtivosParaTestes` (exportada pela rota, recusada em
- *    produção), e a lista volta ao padrão antes de cada caso;
+ *  - só os espaços ATIVOS (`ESPACOS_PREMIADOS_ATIVOS`: nenhum desde 27/12/2026) abrem e concluem exibição; os outros
+ *    → 400 `espaco_inativo`, nas duas pontas. Os casos ligam os que precisam com `definirEspacosAtivosParaTestes`
+ *    (exportada pela rota, recusada em produção); antes de cada caso ficam ligados os dois de Seeds;
  *  - `nuvem-30`: no máximo 10 por pessoa no mês UTC (5 h) → 429 `teto_do_mes`, nas duas pontas;
  *  - conta com menos de 3 dias (ou sem linha em `users`) → 403 `conta_nova` no `iniciar`. Por isso o
  *    `tokenAdulto` daqui provisiona a conta com 31 dias de idade (o `nuvem-30` exige 30; ver
@@ -70,6 +69,9 @@ async function tokenAdulto(sub: string): Promise<string> {
   await contaCriadaHa(sub, 31)
   return t
 }
+
+/** Os dois que davam Seeds: fora do ar desde 27/12/2026 (o app não mostra mais Seeds). Ligados aqui para exercitar o aperto de mão. */
+const ESPACOS_DE_SEEDS = ['fim-premiado', 'loja-seeds']
 
 /** Liga todos os espaços premiados (os casos de `tema-24h`, `ajuda-premiada` e `nuvem-30`). */
 const ativarTodosOsEspacos = () => rota.definirEspacosAtivosParaTestes(premiado.ESPACOS_PREMIADOS)
@@ -123,7 +125,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await ligarAnuncios(true)
   await ligarAlivio(true)
-  rota.definirEspacosAtivosParaTestes(null)
+  rota.definirEspacosAtivosParaTestes(ESPACOS_DE_SEEDS)
 })
 afterEach(async () => {
   /* O teto global é do app inteiro: cada caso começa do zero. E todos os casos chegam do mesmo IP (127.0.0.1):
@@ -518,13 +520,15 @@ describe('exibições pendentes', () => {
 })
 
 describe('só os espaços ativos (os que a interface monta)', () => {
-  it('a lista ativa é fim-premiado e loja-seeds', () => {
-    expect(premiado.ESPACOS_PREMIADOS_ATIVOS).toEqual(['fim-premiado', 'loja-seeds'])
+  beforeEach(() => rota.definirEspacosAtivosParaTestes(null))
+
+  it('nenhum está ativo: as Seeds saíram do app', () => {
+    expect(premiado.ESPACOS_PREMIADOS_ATIVOS).toEqual([])
   })
 
   it('iniciar um espaço premiado inativo é 400 espaco_inativo, e nenhuma linha nasce', async () => {
     const t = await tokenAdulto('ad-inativo')
-    for (const espaco of ['nuvem-30', 'tema-24h', 'ajuda-premiada']) {
+    for (const espaco of ['fim-premiado', 'loja-seeds', 'nuvem-30', 'tema-24h', 'ajuda-premiada']) {
       const r = await iniciar(t, espaco)
       expect(r.status).toBe(400)
       expect((await r.json()).code).toBe('espaco_inativo')
@@ -533,7 +537,6 @@ describe('só os espaços ativos (os que a interface monta)', () => {
       `SELECT count(*)::int AS n FROM anuncios_premiados WHERE user_id = 'ad-inativo'`,
     )
     expect(rows[0].n).toBe(0)
-    expect((await iniciar(t, 'loja-seeds')).status).toBe(200)
   })
 
   it('concluir uma exibição de espaço que deixou de ser ativo é 400 espaco_inativo, e não credita', async () => {

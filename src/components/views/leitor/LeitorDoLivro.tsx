@@ -4,6 +4,7 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
+  Focus,
   Headphones,
   Highlighter,
   ListTree,
@@ -90,6 +91,7 @@ import type { Localizacao } from '../../../lib/leitor/foliate/view.js';
 import { lerEmVozAlta } from '../../../lib/leitor/lerEmVoz';
 import { type InfoDoLivro, MotorDoLeitor } from '../../../lib/leitor/motor';
 import { type AudioGravadoDoLivro, Narrador, type VistaDoNarrador } from '../../../lib/leitor/narrador';
+import { atenderNarracao } from '../../../lib/leitor/pedidoDeNarracao';
 import { paragrafoDoTrecho, retanguloDoTrecho } from '../../../lib/leitor/retanguloDoTrecho';
 import {
   citacaoDoRange,
@@ -113,6 +115,8 @@ import { tetoDoLeitor } from '../../../lib/livros/quemLe';
 import { readAgeProfile } from '../../../lib/profile';
 import { perfilProtegido } from '../../../lib/protecaoDoMenor';
 import { navegarPara } from '../../../lib/rotas';
+import { reagirNoPalco } from '../../../lib/sinal/cenas';
+import { guia } from '../../../lib/sinal/guia';
 import { getVoicePref, speak } from '../../../lib/tts';
 import { buildVocabWord, mtNoteFor, resolveWord } from '../../../lib/vocabWord';
 import { haVozPara } from '../../../lib/voz/haVoz';
@@ -296,8 +300,8 @@ export default function LeitorDoLivro({
   /* A busca, o sino e o avatar da navegação simples moram na barra do leitor (o cabeçalho do app sai de cima). */
   const encaixeDaNavegacao = useOferecerEncaixe();
   const imersivo = useModoImersivo();
-  const mostrarBarrasRef = useRef(imersivo.mostrarBarras);
-  mostrarBarrasRef.current = imersivo.mostrarBarras;
+  const moverPonteiroRef = useRef(imersivo.aoMoverPonteiro);
+  moverPonteiroRef.current = imersivo.aoMoverPonteiro;
   const [estado, setEstado] = useState<'carregando' | 'pronto' | 'sem-livro' | 'erro'>('carregando');
   const [info, setInfo] = useState<InfoDoLivro | null>(null);
   const [guardado, setGuardado] = useState<LivroGuardado | null>(null);
@@ -460,6 +464,9 @@ export default function LeitorDoLivro({
   ponteRef.current ??= criarPonteDaVoz();
   const ponte = ponteRef.current;
   const avatarNaTela = narracaoAberta && avatar.ativo;
+  /* As partículas: ao lado da página enquanto há narração; fora dela, dentro do cartão da palavra tocada. */
+  const palcoAoLado = sinal && comDesenhos && narracaoAberta && !painel && !avatarNaTela;
+  const desenhos = sinal ? { ligados: comDesenhos, aoMudar: mudarDesenhos } : undefined;
   useEffect(() => {
     ponte.ativar(avatarNaTela);
   }, [ponte, avatarNaTela]);
@@ -766,6 +773,12 @@ export default function LeitorDoLivro({
     if (!avatar.ligado && !narracaoAberta) setNarracaoAberta(true);
     avatar.alternar();
   };
+  /* "Ouvir" na estante: o livro abre narrando. */
+  const abrirNarracaoRef = useRef(abrirNarracao);
+  abrirNarracaoRef.current = abrirNarracao;
+  useEffect(() => {
+    if (estado === 'pronto' && atenderNarracao(livroId) && !infoRef.current?.ehPdf) abrirNarracaoRef.current();
+  }, [estado, livroId]);
   const fecharNarracao = () => {
     narradorRef.current?.parar();
     setNarracaoAberta(false);
@@ -894,9 +907,10 @@ export default function LeitorDoLivro({
       return;
     }
     doc.addEventListener('keydown', aoTeclar);
-    /* O ponteiro em cima do texto (o iframe não deixa o evento subir): no modo imersivo, traz as barras de volta. */
+    /* O ponteiro em cima do texto (o iframe não deixa o evento subir): traz as barras de volta (`useModoImersivo`). */
     doc.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'mouse') mostrarBarrasRef.current();
+      if (e.pointerType !== 'mouse') return;
+      moverPonteiroRef.current((doc.defaultView?.frameElement?.getBoundingClientRect().top ?? 0) + e.clientY);
     });
     ouvirGestos(doc, gestos, () => idiomaRef.current);
     doc.addEventListener('keyup', (e) => {
@@ -1046,6 +1060,8 @@ export default function LeitorDoLivro({
     } else if (e.key === 'Escape') {
       /* Nada aberto e no modo imersivo: o Esc sai dele (sem a tela cheia do navegador, não haveria outro Esc). */
       if (!painel && !selecaoRef.current && imersivo.ligado) imersivo.alternar();
+      /* No modo limpo o Esc só traz os botões de volta: quem o desliga é o botão dele. */ else if (!painel)
+        imersivo.mostrarBarras();
       setPainel(null);
       setSelecao(null);
       return;
@@ -1126,6 +1142,7 @@ export default function LeitorDoLivro({
     });
     if (criados.length) {
       setNoDeck((s) => new Set([...s, w.word.toLowerCase()]));
+      reagirNoPalco('lembrou'); // o objeto da palavra salta: ela foi guardada
       toast.ok(t('"{palavra}" foi para o deck, com a frase do livro.', { palavra: w.word }));
       await criar('palavra', { palavra: w.word, nota: w.translation || '' }, palavra);
     }
@@ -1280,9 +1297,12 @@ export default function LeitorDoLivro({
       data-testid="leitor"
       data-estado={estado}
       data-painel={painel ?? undefined}
-      data-imersivo={imersivo.ligado ? '' : undefined}
+      data-imersivo={imersivo.ativo ? '' : undefined}
+      data-limpo={imersivo.limpo ? '' : undefined}
       data-barras={imersivo.barrasVisiveis || painel ? undefined : 'ocultas'}
-      onPointerMove={imersivo.ligado ? (e) => e.pointerType === 'mouse' && imersivo.mostrarBarras() : undefined}
+      onPointerMove={
+        imersivo.ativo ? (e) => e.pointerType === 'mouse' && imersivo.aoMoverPonteiro(e.clientY) : undefined
+      }
     >
       {destaqueNaFlag && destaqueLigado && estado === 'pronto' && !info?.ehPdf && (
         <Suspense fallback={null}>
@@ -1326,6 +1346,7 @@ export default function LeitorDoLivro({
               disabled={estado !== 'pronto'}
               data-testid="leitor-ouvir"
               onClick={abrirNarracao}
+              {...guia('leitor-ouvir', t('O Frasy lê para você, e o texto acompanha'), { passo: 1 })}
             >
               <Headphones aria-hidden />
               <span>{t('Ouvir')}</span>
@@ -1409,6 +1430,24 @@ export default function LeitorDoLivro({
           </button>
           <button
             type="button"
+            className="leitor-botao leitor-botao-limpo"
+            aria-pressed={imersivo.limpo}
+            data-testid="leitor-modo-limpo"
+            {...guia('leitor-limpo', t('Esconde os botões e deixa só o texto'), { passo: 2 })}
+            onClick={() => {
+              if (imersivo.alternarLimpo())
+                toast.info(
+                  window.matchMedia?.('(pointer: coarse)').matches
+                    ? t('Os botões somem sozinhos. Para vê-los, toque no alto ou no pé da página.')
+                    : t('Os botões somem sozinhos. Para vê-los, leve o mouse ao alto ou ao pé da tela.'),
+                );
+            }}
+          >
+            <Focus aria-hidden />
+            <span>{t('Modo limpo')}</span>
+          </button>
+          <button
+            type="button"
             className="leitor-botao"
             aria-pressed={imersivo.ligado}
             data-testid="leitor-imersivo"
@@ -1448,7 +1487,7 @@ export default function LeitorDoLivro({
       <div className="leitor-miolo">
         <section className="leitor-pagina" aria-label={t('Texto do livro')} aria-busy={estado === 'carregando'}>
           <div ref={hospedeiro} className="leitor-motor" />
-          {imersivo.ligado && !imersivo.barrasVisiveis && (
+          {!imersivo.barrasVisiveis && (
             <>
               <div className="leitor-borda-viva" data-borda="topo" aria-hidden onPointerDown={imersivo.mostrarBarras} />
               <div className="leitor-borda-viva" data-borda="pe" aria-hidden onPointerDown={imersivo.mostrarBarras} />
@@ -1477,13 +1516,9 @@ export default function LeitorDoLivro({
           )}
         </section>
 
-        {sinal && narracaoAberta && comDesenhos && !painel && !avatarNaTela && !imersivo.ligado && (
+        {palcoAoLado && (
           <Suspense fallback={null}>
-            <PalcoDoAudiolivro
-              vista={vistaNarrador}
-              idioma={idiomaRef.current}
-              aoEsconder={() => mudarDesenhos(false)}
-            />
+            <PalcoDoAudiolivro vista={vistaNarrador} idioma={idiomaRef.current} tocada={palavra?.vocab.word} />
           </Suspense>
         )}
 
@@ -1523,6 +1558,7 @@ export default function LeitorDoLivro({
                     setGlosaLigada(v);
                     gravarLocal(LS_GLOSA, v ? '1' : '0');
                   }}
+                  desenhos={desenhos}
                   destaque={
                     destaqueNaFlag && !info?.ehPdf
                       ? {
@@ -1556,7 +1592,8 @@ export default function LeitorDoLivro({
                   })()}
                   modo={modoNarracao}
                   seguir={seguirNarracao}
-                  desenhos={sinal ? { ligados: comDesenhos, aoMudar: mudarDesenhos } : undefined}
+                  sono={vistaNarrador.sono}
+                  podeTrocarDeCapitulo={vistaNarrador.fase === 'tocando' || vistaNarrador.fase === 'pausada'}
                   opcoes={vistaNarrador.opcoes}
                   narrador={narradorRef.current}
                   idiomaDoLivro={idiomaRef.current}
@@ -1786,6 +1823,7 @@ export default function LeitorDoLivro({
             vista={vistaNarrador}
             narrador={narradorRef.current}
             ajustesAbertos={painel === 'narracao'}
+            desenhos={desenhos}
             aoAlternar={() => {
               if (vozDaNuvemDisponivel()) destravarVozDaNuvem();
               narradorRef.current?.alternar();
@@ -1877,6 +1915,7 @@ export default function LeitorDoLivro({
         <CartaoDaPalavra
           vocab={palavra.vocab}
           mtNote={palavra.mtNote}
+          comDesenho={sinal && comDesenhos && !palcoAoLado}
           contexto={palavra.contexto}
           formaDeConsulta={palavra.forma}
           destino={toBcp47(langConfig.mine)}

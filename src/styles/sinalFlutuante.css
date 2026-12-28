@@ -1,0 +1,171 @@
+/*
+ * A LEGENDA FLUTUANTE NO SINAL: a fala de agora é o que se lê de longe; as anteriores recuam; os botões só pesam quando o
+ * ponteiro chega. Mesma marcação de `legendaEstudo.css`, outra roupa. Vale também na janela por cima de tudo (`data-visual`
+ * atravessa em `appearanceSync.ts`).
+ */
+html[data-visual='sinal'] .le-raiz {
+  --le-borda: var(--border-subtle);
+  --le-trad: var(--accent-ink);
+}
+html[data-visual='sinal'] .le-raiz[data-tema='claro'] {
+  --canvas: #f1efe9;
+  --surface: #faf9f5;
+  --surface-hover: #e9e6dd;
+  --ink: #161512;
+  --ink-muted: #56534b;
+  --ink-faint: #69655c;
+  --accent: #bf3a0d;
+  --accent-soft: #f6ddd2;
+  --accent-ink: #a8330b;
+  --border-subtle: #d6d2c6;
+}
+html[data-visual='sinal'] .le-raiz[data-tema='escuro'] {
+  --canvas: #0c0c0b;
+  --surface: #181715;
+  --surface-hover: #23221f;
+  --ink: #efece4;
+  --ink-muted: #a8a498;
+  --ink-faint: #928e82;
+  --accent: #ff6633;
+  --accent-soft: #3a1c10;
+  --accent-ink: #ff8558;
+  --border-subtle: #2f2d29;
+}
+
+/* o topo: sem faixa nem fio */
+html[data-visual='sinal'] .le-topo {
+  padding: 6px 6px 0 18px;
+  border: 0;
+  background: none;
+}
+html[data-visual='sinal'] .le-estado {
+  font: 500 13px var(--font-body);
+}
+html[data-visual='sinal'] .le-legenda {
+  display: none;
+}
+html[data-visual='sinal'] .le-ic {
+  border-radius: 8px;
+}
+/* A janela do navegador já tem o × dela. */
+html[data-visual='sinal'] .le-raiz[data-encaixe='janela'] .le-topo [data-controle='fechar'] {
+  display: none;
+}
+@media (hover: hover) {
+  html[data-visual='sinal'] .le-raiz:not(:hover, :focus-within, [data-estado='pausa']) .le-topo .le-ic {
+    opacity: 0.45;
+  }
+}
+html[data-visual='sinal'] .le-topo .le-ic {
+  transition: opacity 0.18s;
+}
+
+/* as falas: a de agora grande, as anteriores menores e mais claras, sem fio entre elas */
+html[data-visual='sinal'] .le-lista {
+  display: flex;
+  flex-direction: column;
+  padding: 0 18px 16px;
+  scrollbar-width: none;
+}
+html[data-visual='sinal'] .le-lista.tem-acima {
+  -webkit-mask-image: linear-gradient(#0000, #000 56px);
+  mask-image: linear-gradient(#0000, #000 56px);
+}
+html[data-visual='sinal'] .le-falas {
+  margin-top: auto;
+}
+html[data-visual='sinal'] .le-item {
+  padding: 5px 0;
+  border: 0;
+}
+html[data-visual='sinal'] .le-item:not(:last-child) :is(.le-o, .le-t.so-traducao) {
+  color: var(--ink-muted);
+  font-weight: 450;
+}
+html[data-visual='sinal'] .le-item:not(:last-child) .le-t:not(.so-traducao) {
+  color: color-mix(in srgb, var(--accent-ink) 82%, var(--ink-muted));
+}
+html[data-visual='sinal'] .le-item:last-child {
+  padding: 8px 0 0;
+}
+html[data-visual='sinal'] .le-item:last-child :is(.le-o, .le-t.so-traducao) {
+  font: 600 calc(var(--le-o) * 1.62) / 1.16 var(--font-display);
+  letter-spacing: -0.025em;
+}
+html[data-visual='sinal'] .le-item:last-child .le-t:not(.so-traducao) {
+  margin-top: 5px;
+  font-size: calc(var(--le-t) * 1.2);
+  line-height: 1.28;
+}
+html[data-visual='sinal'] .le-raiz[data-tam='P'] .le-item:last-child :is(.le-o, .le-t.so-traducao) {
+  font-size: calc(var(--le-o) * 1.3);
+}
+html[data-visual='sinal'] .le-meta {
+  font: 500 13px var(--font-body);
+  letter-spacing: 0;
+}
+/* A fala grande já diz que é a de agora; o leitor de tela segue ouvindo. */
+html[data-visual='sinal'] .le-falando {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-visual='sinal'] .le-meta:not(:has(:not(.le-falando))) {
+  margin: 0;
+}
+html[data-visual='sinal'] .le-o [data-marca] {
+  text-decoration-thickness: 1.5px;
+}
+
+/* a figura do que está sendo dito, ao lado da fala */
+.le-figura {
+  display: none;
+}
+html[data-visual='sinal'] .le-raiz[data-figura] .le-figura {
+  grid-column: 1;
+  grid-row: 2;
+  z-index: 1;
+  align-self: end;
+  justify-self: end;
+  display: block;
+  width: clamp(84px, 24%, 150px);
+  aspect-ratio: 1;
+  margin: 0 16px 14px 0;
+  pointer-events: none;
+}
+.le-figura canvas {
+  width: 100%;
+  height: 100%;
+}
+html[data-visual='sinal'] .le-raiz[data-figura] .le-lista {
+  padding-right: calc(clamp(84px, 24%, 150px) + 30px);
+}
+
+/* o que abre por cima */
+html[data-visual='sinal'] :is(.le-menu, .le-painel) {
+  border-radius: 12px;
+}
+html[data-visual='sinal'] .le-novas {
+  border-radius: 10px;
+  background: var(--ink);
+  font: 500 13px var(--font-body) !important;
+}
+html[data-visual='sinal'] .le-palavras h2 {
+  font: 500 14px var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-visual='sinal'] .le-palavras {
+  border: 0;
+}
+html[data-visual='sinal'] .le-hist-topo {
+  border: 0;
+  background: none;
+}
+html[data-visual='sinal'] .le-segmentos button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--canvas) !important;
+}

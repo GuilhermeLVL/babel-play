@@ -6,7 +6,7 @@
  * Ligada: sem trilho e sem "Mais"; o cabeçalho fino (‹ Início, nome, busca, sino, avatar), o sino abre os avisos direto, o
  * avatar abre a conta (interruptores `role=switch`), Esc devolve o foco, o Ao vivo troca de modo dentro da tela, e o Início
  * vira a grade de blocos (o Ao vivo abre no último modo; Planos é "Seja Premium" para quem não assina e "Seu plano" para
- * quem assina). O avatar abre "Configurações" (sem Progresso, Personalizar e Planos, que estão no Início).
+ * quem assina). O avatar abre "Configurações" (sem Progresso, Estilo e Planos, que estão no Início).
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import React from 'react'
@@ -167,7 +167,7 @@ describe('flag ligada: o cabeçalho', () => {
     expect(within(painel).getByRole('heading', { name: 'Configurações' })).toBeTruthy()
     for (const nome of ['Ajustes', 'Seu perfil', 'Ajuda e suporte', 'Sobre'])
       expect(within(painel).getByRole('button', { name: new RegExp(`^${nome}`) })).toBeTruthy()
-    for (const fora of [/^Progresso/, /^Personalizar/, /^Seu plano/, /Seja Premium/, /^Administração/])
+    for (const fora of [/^Progresso/, /^Estilo/, /^Seu plano/, /Seja Premium/, /^Administração/])
       expect(within(painel).queryByRole('button', { name: fora })).toBeNull()
     const chaves = within(painel).getAllByRole('switch')
     expect(chaves.map((c) => c.getAttribute('aria-label'))).toEqual([
@@ -230,7 +230,7 @@ describe('flag ligada: o Início é o menu', () => {
   it('a grade com os seis destinos, o número de hoje e o convite do Grátis; sem os caminhos antigos', async () => {
     inicio()
     const menu = await screen.findByTestId('inicio-menu')
-    for (const id of ['ao-vivo', 'cartoes', 'jogar', 'livros', 'biblioteca', 'progresso', 'personalizar', 'planos'])
+    for (const id of ['ao-vivo', 'cartoes', 'jogar', 'livros', 'biblioteca', 'progresso', 'estilo', 'planos'])
       expect(within(menu).getByTestId(`bloco-${id}`)).toBeTruthy()
     expect(within(menu).getByTestId('bloco-cartoes').getAttribute('aria-label')).toBe('Cartões, 42 cartões para hoje')
     expect(screen.queryByTestId('cartoes-no-inicio')).toBeNull()
@@ -273,9 +273,9 @@ describe('flag ligada: o Início é o menu', () => {
     expect((await screen.findByTestId('bloco-planos')).textContent).toContain('Seja Premium')
   })
 
-  it('Personalizar abre a tela de hoje (loja)', async () => {
+  it('Estilo abre a tela do visual (id loja)', async () => {
     const ir = inicio()
-    fireEvent.click(await screen.findByTestId('bloco-personalizar'))
+    fireEvent.click(await screen.findByTestId('bloco-estilo'))
     expect(ir).toHaveBeenCalledWith('loja')
   })
 

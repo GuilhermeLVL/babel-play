@@ -1,15 +1,9 @@
 /**
- * LOJA COM CRÉDITOS NO SERVIDOR DE VERDADE (recompensas v2, onda 6, Task 6.1) — modo público, JWT.
+ * OS CRÉDITOS NO SERVIDOR DE VERDADE — modo público, JWT. A Loja saiu em 27/12/2026 (`openspec/changes/estilo-unico`).
  *
  * Contratos de `POST /api/billing/gastar`:
- * 1. Só item da vitrine (`VITRINE_DE_CREDITOS`), pelo preço do CATÁLOGO: o `amount` do cliente só
- *    declara o que a tela mostrou; divergente é 400 com o preço certo, e o débito é sempre o do
- *    servidor.
- * 2. Maestria, conquista, temporada e item de Seeds não se compram com Créditos (400).
- * 3. PERFIL PROTEGIDO (menor de 18, ou idade não declarada) recebe 403 — mesmo com saldo (o
- *    responsável pode ter comprado um pacote para ele pela conta dele) e mesmo reenviando um
- *    `spendId` antigo. Nada é debitado.
- * 4. Idempotente por `spendId`: o reenvio devolve `jaExistia` e não cobra de novo.
+ * 1. Nada se compra mais: 400 para qualquer motivo, e o saldo de quem comprou fica como estava.
+ * 2. PERFIL PROTEGIDO (menor de 18, ou idade não declarada) recebe 403 antes de tudo, mesmo com saldo.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -61,8 +55,8 @@ afterAll(async () => {
   await s.encerrar()
 })
 
-describe('adulto compra um item da vitrine', () => {
-  it('debita o preço do catálogo e o item entra na posse', async () => {
+describe('adulto com saldo não compra mais nada', () => {
+  it('nem o item da vitrine, com saldo e pelo preço certo: 400, e nada é debitado', async () => {
     await declarar('lc-adulto', 30)
     await darCreditos('lc-adulto', 700)
     const r = await gastar('lc-adulto', {
@@ -70,30 +64,9 @@ describe('adulto compra um item da vitrine', () => {
       amount: ITEM.precoCreditos,
       reason: `premium:${ITEM.id}`,
     })
-    expect(r.status).toBe(200)
-    expect(r.body).toMatchObject({ jaExistia: false, gasto: ITEM.precoCreditos, saldo: 700 - ITEM.precoCreditos! })
-    expect(await creditsRepo.itensPremium(asUserId('lc-adulto'))).toContain(ITEM.id)
-  })
-
-  it('o reenvio do mesmo spendId é idempotente: não cobra de novo', async () => {
-    const r = await gastar('lc-adulto', {
-      spendId: 'lc-compra-0001',
-      amount: ITEM.precoCreditos,
-      reason: `premium:${ITEM.id}`,
-    })
-    expect(r.status).toBe(200)
-    expect(r.body.jaExistia).toBe(true)
-    expect(await saldo('lc-adulto')).toBe(700 - ITEM.precoCreditos!)
-  })
-
-  it('preço divergente é recusado com o preço do servidor, e nada é debitado', async () => {
-    const antes = await saldo('lc-adulto')
-    for (const amount of [1, ITEM.precoCreditos! + 1]) {
-      const r = await gastar('lc-adulto', { spendId: `lc-preco-${amount}`, amount, reason: `premium:${ITEM.id}` })
-      expect(r.status).toBe(400)
-      expect(r.body.preco).toBe(ITEM.precoCreditos)
-    }
-    expect(await saldo('lc-adulto')).toBe(antes)
+    expect(r.status).toBe(400)
+    expect(await saldo('lc-adulto')).toBe(700)
+    expect(await creditsRepo.itensPremium(asUserId('lc-adulto'))).toEqual([])
   })
 
   it('maestria, conquista, temporada, Seeds e item inexistente não se compram com Créditos', async () => {

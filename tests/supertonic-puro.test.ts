@@ -60,7 +60,11 @@ describe('Supertonic: texto', () => {
   it('idioma: só pt, en e es', () => {
     expect(idiomaDoSupertonic('pt-BR')).toBe('pt')
     expect(idiomaDoSupertonic('es')).toBe('es')
-    expect(idiomaDoSupertonic('fr')).toBeNull()
+    expect(idiomaDoSupertonic('fr-CA')).toBe('fr')
+    expect(idiomaDoSupertonic('ja')).toBe('ja')
+    /* O modelo não lê hebraico nem chinês: segue a voz do sistema. */
+    expect(idiomaDoSupertonic('he')).toBeNull()
+    expect(idiomaDoSupertonic('zh-CN')).toBeNull()
   })
 
   it('velocidade: 1,05 × a narração, entre 0,5 e 2', () => {

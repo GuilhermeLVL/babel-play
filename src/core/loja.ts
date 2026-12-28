@@ -24,7 +24,7 @@ import { CATALOGO_DAS_CONQUISTAS } from './catalogoConquistas';
 import { CATALOGO_DA_MAESTRIA } from './catalogoMaestria';
 import { CATALOGO_DA_TEMPORADA } from './catalogoTemporada';
 
-export type { ItemDaLoja, Raridade, TipoDesbloqueavel } from './tiposDaLoja';
+export type { ItemDaLoja, Raridade } from './tiposDaLoja';
 import type { ItemDaLoja } from './tiposDaLoja';
 
 /* PREÇOS (recompensas v2, 27/09) — calibrados por SIMULAÇÃO (`scripts/economia/simular-ritmo.ts`,
@@ -34,13 +34,15 @@ import type { ItemDaLoja } from './tiposDaLoja';
    2600-3000 · lendário 5200 (≈ 1 mês). A escala antiga (40-600) foi multiplicada por faixa,
    mantendo a ordem dentro de cada raridade. Os EXCLUSIVOS de conquista não têm preço nem nível. */
 export const CATALOGO_DA_LOJA: ItemDaLoja[] = [
-  // ── TEMAS (equipam via persistTheme) ──
+  /* ── TEMAS (equipam via persistTheme) ──
+   * TODOS DE GRAÇA (decisão do dono, 26/12/2026): sem nível, sem preço, sem conquista e sem temporada. Vale também para
+   * o Estúdio e as paletas prontas, que são o tema de cores próprias. Quem pagou recebe as Seeds de volta (`reembolso.ts`). */
   {
     id: 'tema-babel',
     tipo: 'tema',
     alvo: 'babel',
-    nome: 'Babel Atelier',
-    desc: 'O tema da casa: terracota quente. No escuro vira café.',
+    nome: 'Ateliê',
+    desc: 'Terracota quente e uma torre de arcos a meio desenho. No escuro vira café.',
     raridade: 'comum',
     nivel: 1,
     previa: ['#F4F1E8', '#FFFFFF', '#F04E23', '#26241F'],
@@ -49,76 +51,69 @@ export const CATALOGO_DA_LOJA: ItemDaLoja[] = [
     id: 'tema-linear',
     tipo: 'tema',
     alvo: 'linear',
-    nome: 'Linear Indigo',
-    desc: 'Índigo elegante e geométrico. No escuro vira meia-noite.',
+    nome: 'Índigo',
+    desc: 'A luz entra por uma fresta e se abre em lâminas. No escuro vira meia-noite.',
     raridade: 'comum',
-    nivel: 2,
-    precoSeeds: 440,
+    nivel: 1,
     previa: ['#F7F8FB', '#FFFFFF', '#5E6AD2', '#1F2023'],
   },
   {
     id: 'tema-vercel',
     tipo: 'tema',
     alvo: 'vercel',
-    nome: 'Vercel Geist',
-    desc: 'Monocromático, cantos retos, frio.',
+    nome: 'Monocromo',
+    desc: 'Só preto e branco: cantos retos sobre a malha do projetista.',
     raridade: 'raro',
-    nivel: 4,
-    precoSeeds: 1080,
+    nivel: 1,
     previa: ['#FAFAFA', '#FFFFFF', '#171717', '#171717'],
   },
   {
     id: 'tema-mochi',
     tipo: 'tema',
     alvo: 'mochi',
-    nome: 'Mochi Parchment',
-    desc: 'Everforest orgânico, arredondado.',
+    nome: 'Mochi',
+    desc: 'Colinas redondas, árvores de bolinha e tudo macio ao toque.',
     raridade: 'raro',
-    nivel: 6,
-    precoSeeds: 1180,
+    nivel: 1,
     previa: ['#F2EFDF', '#FDF6E3', '#8DA101', '#5C6A72'],
   },
   {
     id: 'tema-notion',
     tipo: 'tema',
     alvo: 'notion',
-    nome: 'Notion Charcoal',
-    desc: 'Carvão sóbrio, tipográfico.',
+    nome: 'Carvão',
+    desc: 'Caderno pontilhado com um estudo de luz e sombra a carvão.',
     raridade: 'raro',
-    nivel: 7,
-    precoSeeds: 1190, // 1300 → 1190 com as ondas 3 e 4 juntas: o baú entrega mais peça e a renda típica cai para 149,9/dia (docs/economia-v2.md)
+    nivel: 1,
     previa: ['#F7F6F3', '#FFFFFF', '#37352F', '#37352F'],
   },
   {
     id: 'tema-premium',
     tipo: 'tema',
     alvo: 'premium',
-    nome: 'Instrument Premium',
-    desc: 'Sofisticado, sereno, raro.',
+    nome: 'Instrumento',
+    desc: 'O mostrador de um relógio: ouro velho gravado linha a linha.',
     raridade: 'epico',
-    nivel: 8,
-    precoSeeds: 3000,
-    previa: ['#101418', '#161C22', '#C7A76C', '#E8E3D9'],
+    nivel: 1,
+    previa: ['#F3F0E8', '#FDFCF8', '#85631F', '#17150F'],
   },
   {
     id: 'tema-custom',
     tipo: 'tema',
     alvo: 'custom',
-    nome: 'Tema Customizado',
-    desc: 'Suas cores, suas regras.',
+    nome: 'Cores próprias',
+    desc: 'Você escolhe as cores, e o leque de amostras acompanha.',
     raridade: 'lendario',
-    nivel: 10,
-    precoSeeds: 5200,
+    nivel: 1,
   },
   {
     id: 'tema-aurora',
     tipo: 'tema',
     alvo: 'aurora',
-    nome: 'Tema Aurora',
-    desc: 'Noite polar com verde-aurora. Só para quem pratica 30 dias seguidos.',
+    nome: 'Aurora',
+    desc: 'Noite polar com verde-aurora: a luz passa devagar no alto da tela.',
     raridade: 'lendario',
     nivel: 1,
-    exclusivoDe: 'constante',
     previa: ['#070B14', '#0E1626', '#4ADE80', '#A78BFA'],
   },
   // ── RECOMPENSAS V2, ONDA 4: temas completos, estilos de legenda, peles de cartão (catalogoV2.ts) ──
@@ -131,8 +126,7 @@ export const CATALOGO_DA_LOJA: ItemDaLoja[] = [
     nome: 'Estúdio de Cores & Layout',
     desc: 'O editor completo: paleta, painéis, tudo na sua mão.',
     raridade: 'lendario',
-    nivel: 10,
-    precoSeeds: 5200,
+    nivel: 1,
   },
   /* ── FONTES E POSIÇÃO DO MENU SAÍRAM DO CATÁLOGO (recompensas v2, 27/09) ──
    *
@@ -262,8 +256,7 @@ export const CATALOGO_DA_LOJA: ItemDaLoja[] = [
     nome: 'Paletas Pastel',
     desc: '30 paletas suaves, uma por matiz.',
     raridade: 'comum',
-    nivel: 2,
-    precoSeeds: 380,
+    nivel: 1,
   },
   {
     id: 'gal-estilo-escuro',
@@ -272,8 +265,7 @@ export const CATALOGO_DA_LOJA: ItemDaLoja[] = [
     nome: 'Paletas Escuras',
     desc: '30 paletas escuras, uma por matiz.',
     raridade: 'comum',
-    nivel: 3,
-    precoSeeds: 440,
+    nivel: 1,
   },
   {
     id: 'gal-estilo-neon',
@@ -282,8 +274,7 @@ export const CATALOGO_DA_LOJA: ItemDaLoja[] = [
     nome: 'Paletas Néon',
     desc: '30 paletas de acento néon sobre preto.',
     raridade: 'raro',
-    nivel: 5,
-    precoSeeds: 1150,
+    nivel: 1,
   },
   {
     id: 'gal-estilo-meia-noite',
@@ -292,8 +283,7 @@ export const CATALOGO_DA_LOJA: ItemDaLoja[] = [
     nome: 'Paletas Meia-noite',
     desc: '30 paletas profundas, para estudar à noite.',
     raridade: 'epico',
-    nivel: 7,
-    precoSeeds: 2600,
+    nivel: 1,
   },
 
   /* ── TEMPORADA 1: O QUE ENCHE O PASSE (mudança economia-legivel-e-moedas) ──────────────
@@ -427,17 +417,4 @@ export function temPortaDeNivel(
   item: Pick<ItemDaLoja, 'nivel'>,
 ): item is Pick<ItemDaLoja, 'nivel'> & { nivel: number } {
   return item.nivel !== undefined && item.nivel < NIVEL_SO_SEEDS;
-}
-
-/** O nível `nivel` já abre o item? */
-export function abrePorNivel(item: Pick<ItemDaLoja, 'nivel'>, nivel: number): boolean {
-  return temPortaDeNivel(item) && nivel >= item.nivel!;
-}
-
-/**
- * O item só se abre com Seeds? Tem preço e nenhuma porta de nível: a vitrine de nível, a próxima
- * recompensa e o Passe não o prometem, e o cadeado fala só em Seeds.
- */
-export function soPorSeeds(item: Pick<ItemDaLoja, 'nivel' | 'precoSeeds'>): boolean {
-  return item.precoSeeds !== undefined && !temPortaDeNivel(item);
 }

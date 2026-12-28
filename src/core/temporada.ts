@@ -25,9 +25,6 @@ import type { ItemDaLoja } from './tiposDaLoja';
  * servidor (XP da janela ≥ nível × 150; na trilha de assinante, a assinatura ativa), e não existe
  * motivo de gasto que avance a trilha (`tests/temporada.test.ts`).
  *
- * MENOS FOMO: o item de uma temporada passada volta à Loja com Seeds 365 dias depois do fim
- * (`precoSeedsDoItem`).
- *
  * Regra deste arquivo: TS puro (o servidor e o espelho da edição estática importam daqui).
  */
 
@@ -52,8 +49,6 @@ export const TEMPORADAS: readonly Temporada[] = [
 
 export const NIVEIS_DA_TEMPORADA = 30;
 export const XP_POR_NIVEL_DA_TEMPORADA = 150;
-export const DIAS_ATE_VOLTAR_NA_LOJA = 365;
-
 const DIA = 86_400_000;
 /** O dia da temporada é o de Brasília. Fixo, e não o fuso de quem joga: a temporada é uma só. */
 const FUSO_DA_TEMPORADA = '-03:00';
@@ -251,14 +246,6 @@ export function creditosDaTemporadaDevidos(
   return devidos;
 }
 
-/** O item que um crédito de temporada entrega (ou `null` quando a casa paga Seeds). */
-export function itemDoCreditoDaTemporada(creditoId: string): ItemDaLoja | null {
-  const c = lerCreditoDaTemporada(creditoId);
-  if (!c) return null;
-  const r = recompensaDaTrilha(c.nivel, c.trilha, c.temporada.id);
-  return r && 'id' in r ? r : null;
-}
-
 /**
  * Assinante, para a temporada, é quem tem um plano PAGO concedido pelo servidor — a matriz diz qual
  * (`ehPlanoPago`; hoje, o Premium). `selfhost` não é assinatura (não há cobrança), e
@@ -269,16 +256,3 @@ export function ehAssinanteDaTemporada(plano: PlanoEfetivo): boolean {
 }
 
 /* ── A VOLTA À LOJA ────────────────────────────────────────────────────────────────────────── */
-
-/**
- * O preço em Seeds de um item AGORA. Item comum: o do catálogo. Item de temporada: nenhum até 365
- * dias depois do fim da temporada dele; daí em diante, `precoSeedsDepois`. A autoridade do gasto
- * (`autorizarGasto`) e a tela usam esta mesma função.
- */
-export function precoSeedsDoItem(item: ItemDaLoja, agora: number): number | undefined {
-  if (!item.origemTemporada) return item.precoSeeds;
-  const t = temporadaPorId(item.origemTemporada.temporada);
-  if (!t) return undefined;
-  const volta = limitesDaTemporada(t).fim + DIAS_ATE_VOLTAR_NA_LOJA * DIA;
-  return agora > volta ? item.origemTemporada.precoSeedsDepois : undefined;
-}

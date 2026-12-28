@@ -6,6 +6,8 @@
 // gateway/offlineTranscribe (Análise/Biblioteca), pesos que só importam quando você abre aquela tela.
 // Agora cada view puxa o seu chunk quando aberta → app leve e dinâmica.
 import { PaginaDoInterprete } from '../components/views/captura/interprete/paginaSobDemanda';
+import { FLAG_NAVEGACAO_SIMPLES, FLAG_VISUAL_SINAL } from '../core/planos';
+import { flagLigada } from '../lib/flagsCache';
 import { lazyComRecarga } from '../lib/lazyComRecarga';
 import { registrarTelas } from '../lib/polimento/precarga';
 
@@ -22,7 +24,7 @@ const carregarPlanos = () => import('../components/views/Planos');
 const carregarSobre = () => import('../components/views/Sobre');
 const carregarEstatisticas = () => import('../components/views/Estatisticas');
 const carregarAjuda = () => import('../components/views/Ajuda');
-const carregarLoja = () => import('../components/views/Loja');
+const carregarEstilo = () => import('../components/views/sinal/EstiloSinal');
 export const LiveCapture = lazyComRecarga(carregarCaptura);
 export const Library = lazyComRecarga(carregarBiblioteca);
 /* Livros: o catálogo de domínio público. Pedaço de rota; o JSON do catálogo só desce quando a tela abre. */
@@ -34,7 +36,6 @@ export const Settings = lazyComRecarga(carregarAjustes);
 export const Cartoes = lazyComRecarga(carregarCartoes);
 export const Play = lazyComRecarga(carregarJogar);
 export const IChat = lazyComRecarga(() => import('../components/IChat'));
-export const LayoutStudio = lazyComRecarga(() => import('../components/LayoutStudio'));
 export const Perfil = lazyComRecarga(carregarPerfil);
 export const Planos = lazyComRecarga(carregarPlanos);
 export const Sobre = lazyComRecarga(carregarSobre);
@@ -49,7 +50,7 @@ export const LeituraAtiva = lazyComRecarga(() => import('../components/views/lei
 export const Diario = lazyComRecarga(() => import('../components/views/diario/Diario'));
 export const NaoEncontrado = lazyComRecarga(() => import('../components/views/NaoEncontrado'));
 export const Admin = lazyComRecarga(() => import('../components/views/Admin'));
-export const Loja = lazyComRecarga(carregarLoja);
+export const Estilo = lazyComRecarga(carregarEstilo);
 /* A pré-carga passa pelo `carregar` de cada `lazyComRecarga`: o componente fica guardado e a primeira
    visita desenha a tela direto, sem o vazio do `Suspense` (auditoria de 23/10/2026, B3). O Intérprete
    pede também a página dele, que é um pedaço à parte dentro da captura. */
@@ -66,7 +67,7 @@ registrarTelas({
   sobre: Sobre.carregar,
   estatisticas: Estatisticas.carregar,
   ajuda: Ajuda.carregar,
-  loja: Loja.carregar,
+  loja: Estilo.carregar,
   leituraAtiva: LeituraAtiva.carregar,
   diario: Diario.carregar,
 });
@@ -75,23 +76,21 @@ export const TrilhoDoQuest = lazyComRecarga(() => import('../components/shell/Tr
 export const InicioDoQuest = lazyComRecarga(() => import('../components/views/quest/InicioDoQuest'));
 /* O desenho do Sinal (flag `visual_sinal`): o Início e o palco de partículas só descem com a flag ligada. */
 export const InicioSinal = lazyComRecarga(() => import('../components/views/sinal/InicioSinal'));
+export const GuiaDoSinal = lazyComRecarga(() => import('../components/sinal/GuiaDoSinal'));
 export const PalcoSinal = lazyComRecarga(() => import('../components/sinal/PalcoSinal'));
 /* PEDIDOS JÁ NA CARGA DESTE MÓDULO (carga-rapida-no-celular, 2.2): a casca e o Início são a primeira pintura de
    todo mundo (o elemento do LCP é o cartão "Legendar agora"). Antes eles só eram pedidos quando o React os
    montava, depois da sessão e das configurações: uma ida à rede a mais no 4G lento. Na rota do Início, saem
-   em paralelo com o resto do boot; nas outras telas, a casca. */
+   em paralelo com o resto do boot; nas outras telas, a casca. Só o desenho que a flag manda: até 27/12/2026 o Início antigo
+   descia para todo mundo, e o de hoje esperava por ele. */
 if (typeof window !== 'undefined') {
+  const sinal = flagLigada(FLAG_VISUAL_SINAL);
   void TrilhoDoQuest.carregar().catch(() => undefined);
-  if (/^\/(app\/?)?$/.test(window.location.pathname)) void InicioDoQuest.carregar().catch(() => undefined);
+  if (sinal || flagLigada(FLAG_NAVEGACAO_SIMPLES))
+    void import('../components/shell/CabecalhoSimples').catch(() => undefined);
+  if (/^\/(app\/?)?$/.test(window.location.pathname))
+    void (sinal ? InicioSinal : InicioDoQuest).carregar().catch(() => undefined);
 }
-/* O modal de resgate: só quando há recompensa na fila (a fila em si mora em `lib/filaDeRecompensas`).
-   O chunk é PEDIDO NO ARRANQUE (efeito abaixo), fora do JS inicial: sob demanda pura, o download só
-   começava quando a fila enchia, e o modal abria atrasado pelo tempo do chunk — já com a pessoa
-   mexendo na tela, roubando o foco do que ela fazia (e2e `fundacao`: as setas da alça do iChat caíam
-   no "Resgatar", o hover do menu esbarrava no diálogo). Pedido em paralelo com as métricas, ele chega
-   pronto quando a fila enche, como no import estático de antes. */
-export const carregarRecompensaDesbloqueada = () => import('../components/RecompensaDesbloqueada');
-export const RecompensaDesbloqueada = lazyComRecarga(carregarRecompensaDesbloqueada);
 export const Login = lazyComRecarga(() => import('../components/Login'));
 export const ResetPassword = lazyComRecarga(() => import('../components/auth/ResetPassword'));
 export const DesafioSegundoFator = lazyComRecarga(() => import('../components/auth/DesafioSegundoFator'));

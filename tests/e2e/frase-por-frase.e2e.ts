@@ -47,9 +47,6 @@ async function abrir(page: Page, id: string, flags: Record<string, boolean>) {
   await page.goto(`/sessao/${id}`)
   await expect(page.locator('.qs-fala').first()).toBeVisible({ timeout: 20_000 })
   await page.waitForTimeout(1500)
-  const resgatar = page.getByRole('button', { name: 'Resgatar e continuar' })
-  if (await resgatar.isVisible().catch(() => false)) await resgatar.click()
-  await page.waitForTimeout(600)
   await expect(page.locator('audio').first()).toBeAttached({ timeout: 20_000 })
   await expect
     .poll(() => page.evaluate(() => (document.querySelector('audio') as HTMLAudioElement).duration), {

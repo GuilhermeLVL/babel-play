@@ -1,4 +1,3 @@
-import '../../styles/cartoes.css';
 import '../../styles/questRevisao.css';
 
 import { countDue, ganhoDaNota, ganhoDaRevisao, type Grade, isDueNow, makeFsrs5, MINIGAMES } from '@core';
@@ -33,11 +32,9 @@ import { ActiveProductionExercise, similarityPercentage, stabilityThreshold } fr
 import { useFlag } from '../../lib/flags';
 import { data as dataPorExtenso, t, tp } from '../../lib/i18n';
 import { ganho } from '../../lib/juice';
-import { classesDaPalavra } from '../../lib/pelesDeCartao';
 import { sentir } from '../../lib/polimento/sentidos';
 import { type AgeProfileType, copyDoPerfil, showsPowerUserAffordances } from '../../lib/profile';
 import { perfilProtegido } from '../../lib/protecaoDoMenor';
-import { recompensasV2Ligadas } from '../../lib/recompensasV2';
 import {
   cenaJuntada,
   esquecerCenaDoCartao,
@@ -1420,9 +1417,8 @@ export default function Study({
     const acertos = notasDaRodada.filter((n) => n > 1).length;
     const seg = inicioDaRodada && fimDaRodada ? Math.round((fimDaRodada - inicioDaRodada) / 1000) : 0;
     /* O QUE FOI CREDITADO, pela mesma conta do perfil (`ganhoDaRevisao`, core): só as notas que o
-       servidor aceitou. XP e Seeds do resumo são os que entraram na conta (spec 10.2). */
+       servidor aceitou. O XP do resumo é o que entrou na conta (spec 10.2). */
     const creditado = ganhoDaRevisao(historico.filter((h) => h.aceita && !h.repeticao).map((h) => h.nota));
-    const v2 = recompensasV2Ligadas();
     /* Quando abre a próxima rodada: o vencimento mais próximo e quantas vencem naquele dia. */
     const proxima = (() => {
       const dues = activeVocabCards.filter((c) => c.inDeck && c.dueAtMs).map((c) => c.dueAtMs as number);
@@ -1494,7 +1490,6 @@ export default function Study({
         lembradas={feitas ? `${Math.round((acertos / feitas) * 100)}%` : '—'}
         tempo={seg ? relogio(seg) : '—'}
         xp={creditado.xp}
-        seeds={v2 ? creditado.seeds : null}
         grupos={grupos}
         missao={
           missaoDeRevisar
@@ -1711,7 +1706,6 @@ export default function Study({
         dificil: palavraDificil((currentCard as ComMemoria).lapses),
         seguidas,
       }}
-      pele={classesDaPalavra(currentCard)}
       onde={onde}
       /* A instrução só nos 3 primeiros cartões (`cxLinha`, `cartoes2.js:278`). */
       instrucao={currentReviewIndex < 3 && notasDaRodada.length < 3 ? instrucoes[format] : undefined}

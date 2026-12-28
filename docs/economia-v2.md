@@ -1,5 +1,10 @@
 # Economia — recompensas v2 (27/09/2026)
 
+> **Desde 27/12/2026 nada disto aparece para a pessoa.** A Loja, a Maestria, a Temporada, as Conquistas e o baú saíram do app, e todo o
+> visual é livre no Estilo (`openspec/changes/estilo-unico`). Ficam na tela o XP, o nível, as missões do dia e a sequência. As Seeds seguem
+> no razão do servidor, as compras da Loja voltam uma vez (`src/core/reembolso.ts`) e compra nova é recusada (`src/core/economiaAutoridade.ts`).
+> O texto abaixo descreve as regras que o servidor ainda guarda.
+
 Spec: `docs/superpowers/specs/2026-09-27-recompensas-v2-design.md` (7.1–7.3, 5.1). Plano: onda 2.
 Não é parecer jurídico; as restrições legais estão na seção 3 da spec.
 

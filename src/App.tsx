@@ -12,24 +12,23 @@ import {
   carregarGateDeConta,
   carregarHostDeOfertas,
   carregarParticulas,
-  carregarRecompensaDesbloqueada,
   CartaoDeConvite,
   Cartoes,
   DesafioSegundoFator,
   Diagnostico,
   Diario,
   Estatisticas,
+  Estilo,
+  GuiaDoSinal,
   IChat,
   InicioDoQuest,
   InicioSinal,
-  LayoutStudio,
   Leitor,
   LeituraAtiva,
   Library,
   LiveCapture,
   Livros,
   Login,
-  Loja,
   ModalDeMigracao,
   NaoEncontrado,
   Onboarding,
@@ -39,7 +38,6 @@ import {
   Planos,
   Play,
   PortaDeEntrada,
-  RecompensaDesbloqueada,
   ResetPassword,
   Settings,
   Sobre,
@@ -49,9 +47,8 @@ import { aceitarAnonimo, conviteNoLugarDaTela, porta } from './components/conta/
 import { usePedacoDoQuest } from './components/conta/quest/usePedacoDoQuest';
 import FloatingScoreLayer from './components/FloatingScoreLayer';
 import IndicadorDeSalvamento from './components/IndicadorDeSalvamento';
-import LayoutEditorToolbar from './components/LayoutEditorToolbar';
 import PracticeMenu from './components/PracticeMenu';
-import Toaster from './components/Toast';
+import Toaster, { toast } from './components/Toast';
 import Vazio from './components/ui/Vazio';
 import PortaoDoDiario from './components/views/diario/PortaoDoDiario';
 import PortaoDaLeituraAtiva from './components/views/leituraAtiva/PortaoDaLeituraAtiva';
@@ -69,20 +66,17 @@ import { useGateDeConta } from './lib/estado/useGateDeConta';
 import { useMetricas } from './lib/estado/useMetricas';
 import { useNavegacao } from './lib/estado/useNavegacao';
 import { notificarSessaoSalva, useNotificacoes } from './lib/estado/useNotificacoes';
-import { useRecompensas } from './lib/estado/useRecompensas';
 /* ESTADO POR DOMÍNIO — cada bloco que o App concentrava virou um hook em `lib/estado`. A ORDEM
    das chamadas abaixo é a ordem em que os efeitos rodavam antes da divisão, e é por isso que os
    hooks são chamados exatamente onde o bloco original estava. */
 import { useSessaoSupabase } from './lib/estado/useSessaoSupabase';
-import { tirarDaFila } from './lib/filaDeRecompensas';
 import { useFlag } from './lib/flags';
-import { equiparItem } from './lib/galeria/equipar';
 import { t } from './lib/i18n';
 import { estaAnonimo } from './lib/identidade';
 import { useIdiomaDaInterfaceEscolhido } from './lib/langConfig';
 import { useNavegacaoSimples } from './lib/navegacaoSimples';
 import { dispararOferta } from './lib/ofertas/eventos';
-import { quandoPassarOLcp, useDepoisDoLcp } from './lib/polimento/depoisDoLcp';
+import { useDepoisDoLcp } from './lib/polimento/depoisDoLcp';
 import {
   aoMudarProtecao,
   armarProtecao,
@@ -134,7 +128,9 @@ export default function App() {
   useEffect(() => {
     /* Sob demanda: só quem chega com `?entrar=` paga o módulo (orçamento do JS inicial). */
     if (!window.location.search.includes('entrar=')) return;
-    void import('./lib/entrarNaUrl').then((m) => m.aplicarEntrarDaUrl(setPedindoLogin)).catch(() => {});
+    void import('./lib/entrarNaUrl')
+      .then((m) => m.aplicarEntrarDaUrl(setPedindoLogin, () => toast.info(t('Você já está conectado à sua conta.'))))
+      .catch(() => {});
   }, [session, anonimo, setPedindoLogin]);
   /* O gate só desce quando o evento `babel_exige_conta` abre (gate !== null); o host das ofertas
      desce já no primeiro desenho, porque escuta eventos desde o começo. */
@@ -150,8 +146,6 @@ export default function App() {
     setFonte,
     darkMode,
     toggleDarkMode,
-    isStudioOpen,
-    setIsStudioOpen,
     buscaAberta,
     setBuscaAberta,
     ageProfile,
@@ -173,10 +167,6 @@ export default function App() {
   } = useAparencia();
   const { Componente: ParticleCanvas } = usePedacoDoQuest(carregarParticulas, !performanceMode && passouLcp);
   const { Componente: BuscaGlobal } = usePedacoDoQuest(carregarBuscaGlobal, buscaAberta);
-
-  useEffect(() => {
-    quandoPassarOLcp(() => void carregarRecompensaDesbloqueada().catch(() => undefined));
-  }, []);
 
   // Entitlements: o servidor decide o plano; o cliente só cacheia para pintar. Recarrega quando a
   // sessão muda (login/logout), que é quando a resposta pode mudar.
@@ -220,24 +210,10 @@ export default function App() {
       .finally(() => setGravacoesCarregadas(true));
   }, [restrita]);
 
-  const { metrics, recordes, progress, missoes, missoesPendentes, setVersaoDasMetricas } = useMetricas(
-    recordings.length,
-  );
-
-  const { ctxConquistas, filaDeRecompensas, setFilaDeRecompensas, lojaAba, setLojaAba, abrirEstudio, equiparCtx } =
-    useRecompensas({
-      metrics,
-      recordes,
-      progress,
-      setVersaoDasMetricas,
-      setTheme,
-      setFonte,
-      setMenuPosition,
-      setIsStudioOpen,
-    });
+  const { metrics, progress, missoes, missoesPendentes } = useMetricas(recordings.length);
 
   // O sino: os fatos que o app já produz viram notificação (ver lib/estado/useNotificacoes).
-  useNotificacoes({ metrics, progress, filaDeRecompensas, missoes });
+  useNotificacoes({ metrics, progress, missoes });
 
   useHidratacaoDeAjustes({ setThemeState, setDarkMode, setFonteState, setAgeProfileState, setOnboarded });
 
@@ -268,8 +244,6 @@ export default function App() {
     setSelectedRecordingId,
     setResumingRecordingId,
     recordings,
-    lojaAba,
-    setLojaAba,
     setPedindoLogin,
   });
   /* Acesso sem conta v2 (flag `acesso_restrito_sem_conta`): depois da 1ª sessão, a porta obrigatória; e a
@@ -351,14 +325,10 @@ export default function App() {
 
   // Map sub tabs like reading and study to distinct views for precise iChat context matching
   const mappedActiveViewForChat: ViewType =
-    activeView === 'analysis'
-      ? analysisSubTab === 'reading'
-        ? 'reading'
-        : 'analysis'
-      : activeView === 'cartoes' && estudo
-        ? /* A rodada aberta dentro de Cartões é, para o tutor, a revisão de sempre. */
-          'study'
-        : activeView;
+    activeView === 'cartoes' && estudo
+      ? /* A rodada aberta dentro de Cartões é, para o tutor, a revisão de sempre. */
+        'study'
+      : activeView;
 
   // Item aceso no menu (protótipo): a sessão vive na Biblioteca; a revisão, em Cartões.
   /* Livros tem item próprio no menu (27/10/2026): o catálogo, o detalhe e o leitor acendem "Livros"; só a
@@ -537,6 +507,11 @@ export default function App() {
           <PalcoSinal movimento={!animationsEnabled ? 'parado' : performanceMode ? 'leve' : 'cheio'} />
         </Suspense>
       )}
+      {sinal && passouLcp && (
+        <Suspense fallback={null}>
+          <GuiaDoSinal tela={`${activeView}:${livroAberto?.id ?? ''}:${livroAberto?.lendo ?? ''}`} />
+        </Suspense>
+      )}
       <div className="flex-1 flex min-h-0 w-full q-casca" data-nav={navSimples || sinal ? 'simples' : undefined}>
         {/* O trilho é um chunk à parte: sem reservar o lugar dele, o <main> nascia com a largura toda e
              saltava 108 px quando o trilho chegava (CLS 0,08 em toda tela do desktop). A reserva (`index.css`)
@@ -597,7 +572,6 @@ export default function App() {
             naCaptura={activeView === 'capture' || activeView === 'interprete'}
             aoVerCaptura={() => navigateTo('capture')}
           />
-          <LayoutEditorToolbar />
           {protecao?.restrita && activeView === 'hub' && (
             <Suspense fallback={null}>
               <AvisoDoResponsavel estado={protecao} />
@@ -727,12 +701,7 @@ export default function App() {
                   allRecordings={recordings}
                   subTab={analysisSubTab}
                   onSubTabChange={setAnalysisSubTab}
-                  practiceSeed={practiceSeed}
                   ageProfile={ageProfile}
-                  /* A aba "Jogos" da sessão monta o mesmo lobby do `<Play>` acima; os números têm de vir
-                 da MESMA fonte, senão nível/ofensiva apareceriam diferentes nas duas telas. */
-                  progress={progress}
-                  metrics={metrics}
                 />
               )}
               {/* CARTÕES abre também sem conta, no estado vazio (decisão do dono, 10/10/2026). A rodada de
@@ -755,7 +724,7 @@ export default function App() {
                 />
               )}
 
-              {activeView === 'profile' && !conviteNaTela && <Perfil progress={progress} ageProfile={ageProfile} />}
+              {activeView === 'profile' && !conviteNaTela && <Perfil />}
               {/* Plano e consumo. Diferente do Perfil, aparece TAMBÉM sem conta: é justamente
               quem não tem conta que precisa saber o que um plano daria. */}
               {/* Edição estática (sem servidor): não há plano a assinar. Quem chega por URL (/plano)
@@ -796,50 +765,21 @@ export default function App() {
               )}
               {activeView === 'sobre' && <Sobre onVerPlanos={(v) => navigateTo(v)} />}
               {activeView === 'loja' && (
-                <Loja
-                  ctxConquistas={ctxConquistas}
-                  progress={progress}
+                <Estilo
                   theme={theme}
                   setTheme={setTheme}
                   fonte={fonte}
                   setFonte={setFonte}
                   escuro={darkMode}
                   aoTrocarModo={toggleDarkMode}
-                  menuPosition={menuPosition}
-                  setMenuPosition={setMenuPosition}
-                  onOpenStudio={abrirEstudio}
                   ageProfile={ageProfile}
                   setAgeProfile={setAgeProfile}
-                  abaInicial={lojaAba}
-                  onEntrar={(modo) => setPedindoLogin(modo ?? true)}
-                  aoTrocarDeAba={setLojaAba}
-                  equiparCtx={equiparCtx}
                 />
-              )}
-              {/* v3: recompensa entregue na hora — em qualquer tela, esperando a rodada fechar. O modal
-                vem sob demanda (só existe com fila), num Suspense próprio: carregar o chunk dele não
-                pode trocar a tela inteira pelo fallback. */}
-              {filaDeRecompensas.length > 0 && (
-                <Suspense fallback={null}>
-                  <RecompensaDesbloqueada
-                    fila={filaDeRecompensas}
-                    onEquipar={(item) => equiparItem(item, equiparCtx)}
-                    onFechar={(r) => {
-                      setFilaDeRecompensas((f) => tirarDaFila(f, r));
-                      /* Conquista relevante (Fase 8): a oferta vem DEPOIS da celebração fechar, nunca sobre
-                       ela — e o host ainda espera se houver outra recompensa na fila (diálogo aberto). */
-                      if (r.tipo === 'conquista') dispararOferta('conquista', { id: r.id });
-                    }}
-                    onVerPersonalizar={() => navigateTo('loja', { aba: 'personalizar' })}
-                    onVerConquistas={() => navigateTo('loja', { aba: 'conquistas' })}
-                  />
-                </Suspense>
               )}
               {activeView === 'settings' && (
                 <Settings
                   theme={theme}
                   darkMode={darkMode}
-                  onOpenStudio={abrirEstudio}
                   onReplayTour={() => setOnboarded(false)}
                   onAbrirSobre={() => setActiveView('sobre')}
                   onChangeView={navigateTo}
@@ -927,19 +867,6 @@ export default function App() {
               recordings={recordings}
               metrics={metrics}
               ageProfile={ageProfile}
-            />
-          )}
-
-          {isStudioOpen && (
-            <LayoutStudio
-              isOpen={isStudioOpen}
-              onClose={() => setIsStudioOpen(false)}
-              theme={theme}
-              setTheme={setTheme}
-              darkMode={darkMode}
-              toggleDarkMode={toggleDarkMode}
-              nivel={progress.available ? progress.level : 1}
-              saldo={progress.available ? progress.seeds : 0}
             />
           )}
         </Suspense>

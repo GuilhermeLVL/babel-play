@@ -1,3 +1,5 @@
+import '../styles/sinalChat.css';
+
 import {
   BookOpen,
   Check,

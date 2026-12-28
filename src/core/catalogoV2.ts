@@ -8,7 +8,7 @@ import type { ItemDaLoja } from './tiposDaLoja';
  *
  * SÓ SEEDS, NUNCA NÍVEL. A simulação da onda 2 (`docs/economia-v2.md`) mostrou que o XP cresce
  * 1,5–3× mais rápido que as Seeds: com o nível abrindo o item, o preço nunca chegava a valer. Por
- * isso todo item daqui tem `nivel: NIVEL_SO_SEEDS` — um nível que ninguém alcança — e a régua
+ * isso todo item PAGO daqui tem `nivel: NIVEL_SO_SEEDS` — um nível que ninguém alcança — e a régua
  * (`soPorSeeds`) tira esses itens da vitrine de nível, da próxima recompensa e do Passe. Só os
  * padrões (legenda clássica, cartão padrão) são livres.
  *
@@ -20,17 +20,16 @@ import type { ItemDaLoja } from './tiposDaLoja';
 /** Nível que nenhuma conta alcança: o item só se abre com Seeds (ou, na onda 5, pela temporada). */
 export const NIVEL_SO_SEEDS = 999;
 
-/* ── TEMAS COMPLETOS (equipam via persistTheme; tokens em `src/styles/temas-v2.css`) ── */
+/* ── TEMAS COMPLETOS (equipam via persistTheme; tokens em `src/styles/temas-v2.css`): de graça desde 26/12/2026 ── */
 export const TEMAS_V2: ItemDaLoja[] = [
   {
     id: 'tema-radio',
     tipo: 'tema',
     alvo: 'radio',
     nome: 'Rádio',
-    desc: 'Madeira e mostrador âmbar, com a grade do alto-falante ao fundo. Som de válvula quente.',
+    desc: 'Baquelite e mostrador âmbar, com o ponteiro na estação e a tela do alto-falante. Som de válvula quente.',
     raridade: 'raro',
-    nivel: NIVEL_SO_SEEDS,
-    precoSeeds: 1100,
+    nivel: 1,
     previa: ['#EDE3D1', '#FBF6EC', '#B8501A', '#2A1F16'],
   },
   {
@@ -38,10 +37,9 @@ export const TEMAS_V2: ItemDaLoja[] = [
     tipo: 'tema',
     alvo: 'papel',
     nome: 'Papel e tinta',
-    desc: 'Folha pautada e tinta azul-escura, títulos em serifa. Som de lápis: curto e seco.',
+    desc: 'Folha pautada, margem vermelha e o arabesco da pena em tinta azul. Som de lápis: curto e seco.',
     raridade: 'raro',
-    nivel: NIVEL_SO_SEEDS,
-    precoSeeds: 1000,
+    nivel: 1,
     previa: ['#F1EDE3', '#FFFDF7', '#1F4F8C', '#1C2230'],
   },
   {
@@ -49,10 +47,9 @@ export const TEMAS_V2: ItemDaLoja[] = [
     tipo: 'tema',
     alvo: 'jardim',
     nome: 'Jardim',
-    desc: 'Verde de folha e lavanda, cantos macios, sementes no fundo. Acertos em forma de coração.',
+    desc: 'Ramos de herbário e lavanda subindo pelos cantos; botões cortados em folha. Acertos em forma de coração.',
     raridade: 'raro',
-    nivel: NIVEL_SO_SEEDS,
-    precoSeeds: 1180,
+    nivel: 1,
     previa: ['#E8F0E1', '#F9FCF4', '#2E7D4F', '#1C291D'],
   },
   {
@@ -60,10 +57,9 @@ export const TEMAS_V2: ItemDaLoja[] = [
     tipo: 'tema',
     alvo: 'agua',
     nome: 'Água',
-    desc: 'A tela vista de dentro d’água. A superfície balança quando você inclina o aparelho, e cada toque faz uma onda.',
+    desc: 'A tela vista de dentro d’água: raios de luz, bolhas e o fundo em ondas.',
     raridade: 'epico',
-    nivel: NIVEL_SO_SEEDS,
-    precoSeeds: 2800,
+    nivel: 1,
     previa: ['#D3EDF3', '#F2FBFD', '#0A7EA4', '#0B2A3B'],
   },
   {
@@ -71,10 +67,9 @@ export const TEMAS_V2: ItemDaLoja[] = [
     tipo: 'tema',
     alvo: 'neon',
     nome: 'Neon noturno',
-    desc: 'Magenta e verde elétrico sobre a noite, com a grade da cidade no fundo. Acertos em raio.',
+    desc: 'A avenida em perspectiva, os prédios acesos e o sol cortado no horizonte. Acertos em raio.',
     raridade: 'epico',
-    nivel: NIVEL_SO_SEEDS,
-    precoSeeds: 2600,
+    nivel: 1,
     previa: ['#0A0714', '#140F24', '#FF4FD8', '#F2EEFF'],
   },
   {
@@ -82,23 +77,19 @@ export const TEMAS_V2: ItemDaLoja[] = [
     tipo: 'tema',
     alvo: 'fliperama',
     nome: 'Fliperama',
-    desc: 'Linhas de varredura, títulos em pixel e som de onda quadrada. Acertos em quadradinhos.',
+    desc: 'Uma fase inteira em quadradinhos, títulos em pixel e som de onda quadrada. Acertos em quadradinhos.',
     raridade: 'epico',
-    nivel: NIVEL_SO_SEEDS,
-    precoSeeds: 2800,
+    nivel: 1,
     previa: ['#0A0D19', '#14192C', '#FFD23F', '#F5F7FF'],
   },
-  // Exclusivo da Temporada 1 (onda 5): o marco da trilha grátis. Volta à Loja por 3.000 Seeds
-  // 365 dias depois do fim da temporada (`precoSeedsDoItem`).
   {
     id: 'tema-observatorio',
     tipo: 'tema',
     alvo: 'observatorio',
     nome: 'Observatório',
-    desc: 'Céu de estrelas que passa devagar, azul profundo e títulos finos. Acertos em cometa.',
+    desc: 'A carta do céu com círculos graduados e constelações, em títulos finos. Acertos em cometa.',
     raridade: 'epico',
-    nivel: NIVEL_SO_SEEDS,
-    origemTemporada: { temporada: 't1', precoSeedsDepois: 3000 },
+    nivel: 1,
     previa: ['#070A16', '#0F1426', '#A3ACFF', '#E4E9F7'],
   },
 ];

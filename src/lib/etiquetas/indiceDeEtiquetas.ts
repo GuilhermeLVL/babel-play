@@ -19,6 +19,7 @@
  */
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 
+import { estadoDoCartao } from '../../core/learning/estadoDoCartao';
 import { type Forca, forcaDoCartao } from '../../core/learning/forcaDoCartao';
 import type { Layout } from '../../core/legendas/janelaFlutuante';
 import { FLAG_FORCA_NA_LEGENDA } from '../../core/planos';
@@ -61,7 +62,6 @@ import { lerAjustesDoAssistente, useAjustesDoAssistente } from '../assistente/aj
 import { useFlag } from '../flags';
 import { EVENTO_DAS_FLAGS } from '../flagsCache';
 import { aoMudarIdentidade } from '../identidade';
-import { estadoDoCartao } from '../pelesDeCartao';
 
 export interface SnapshotDasEtiquetas {
   /** `null` até o caderno chegar (nada é pintado). */

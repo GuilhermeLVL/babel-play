@@ -59,18 +59,10 @@ async function criarSessao(request: APIRequestContext) {
   return ((await criada.json()) as { id: string }).id
 }
 
-/** A conquista que abre sozinha no banco de dev atrapalha a medida: dispensa se aparecer. */
-async function dispensarConquista(page: Page) {
-  const resgatar = page.getByRole('button', { name: 'Resgatar e continuar' })
-  if (await resgatar.isVisible().catch(() => false)) await resgatar.click()
-  await page.waitForTimeout(600)
-}
-
 async function abrirSessao(page: Page, id: string) {
   await page.goto(`/sessao/${id}`)
   await expect(page.locator('.qs-fala').first()).toBeVisible({ timeout: 20_000 })
   await page.waitForTimeout(1500)
-  await dispensarConquista(page)
 }
 
 test.beforeEach(async ({ page }, info) => {
@@ -293,7 +285,6 @@ test('varredura: em Biblioteca e livros o iChat não deixa botão nem link por b
   for (const rota of ['/biblioteca', '/livros']) {
     await page.goto(rota)
     await page.waitForTimeout(1800)
-    await dispensarConquista(page)
     const fab = page.locator('#fab')
     if (!(await fab.isVisible())) continue
     const f = await caixa(fab)

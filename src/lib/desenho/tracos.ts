@@ -17,8 +17,6 @@
 
 export type Ferramenta = 'caneta' | 'tinteiro' | 'pincel' | 'marca-texto' | 'borracha';
 
-export const FERRAMENTAS: readonly Ferramenta[] = ['caneta', 'tinteiro', 'pincel', 'marca-texto', 'borracha'];
-
 /** [x, y, fator de largura]. O fator é 1 nos tipos de largura constante. */
 export type Ponto = [number, number, number];
 
@@ -33,62 +31,8 @@ export interface Traco {
   pts: Ponto[];
 }
 
-export const LARGURA_MIN = 1;
-export const LARGURA_MAX = 40;
-
-export const LARGURA_PADRAO: Record<Ferramenta, number> = {
-  caneta: 3,
-  tinteiro: 4,
-  pincel: 12,
-  'marca-texto': 16,
-  borracha: 22,
-};
-
-/** Só o pincel e o marca-texto têm opacidade ajustável; os outros são sempre opacos. */
-export const temOpacidade = (f: Ferramenta) => f === 'pincel' || f === 'marca-texto';
-
-export const OPACIDADE_PADRAO = { pincel: 0.85, 'marca-texto': 0.4 } as const;
-
-export const limitarLargura = (n: number) =>
-  Math.min(LARGURA_MAX, Math.max(LARGURA_MIN, Number.isFinite(n) ? Math.round(n) : LARGURA_PADRAO.caneta));
-
 const limitar = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
-const arred = (n: number) => Math.round(n * 10) / 10;
-
 /* ─────────────────────────── o fator de largura de cada ponto ─────────────────────────── */
-
-export interface EntradaDoPonteiro {
-  pressure?: number;
-  pointerType?: string;
-}
-
-/**
- * Quanto a largura nominal vale neste ponto.
- *  · tinteiro com caneta de tablet: segue a pressão (0,35×–1,35×);
- *  · tinteiro com mouse ou dedo: quanto mais rápido, mais fino (0,35×–1,25×);
- *  · pincel: variação pequena (0,8×–1,05×), também pela velocidade;
- *  · os demais: sempre 1.
- * `anterior` suaviza: a largura não pula de um ponto para o outro.
- */
-export function fatorDoPonto(
-  f: Ferramenta,
-  entrada: EntradaDoPonteiro,
-  velocidade: number,
-  anterior: number | undefined,
-): number {
-  let alvo: number;
-  if (f === 'tinteiro') {
-    const pressao = entrada.pressure;
-    const comPressao = entrada.pointerType === 'pen' && typeof pressao === 'number' && pressao > 0;
-    alvo = comPressao ? 0.35 + pressao : limitar(1.25 - velocidade * 0.55, 0.35, 1.25);
-  } else if (f === 'pincel') {
-    alvo = limitar(1.05 - velocidade * 0.12, 0.8, 1.05);
-  } else return 1;
-  const suave = anterior === undefined ? alvo : anterior * 0.6 + alvo * 0.4;
-  return Math.round(suave * 100) / 100;
-}
-
-export const novoPonto = (x: number, y: number, fator = 1): Ponto => [arred(x), arred(y), fator];
 
 /* ─────────────────────────────────── geometria ─────────────────────────────────── */
 
@@ -121,16 +65,6 @@ export function alturaQueCobre(tracos: readonly Traco[], alturaDaTela: number): 
     maior = Math.max(maior, limitesDoTraco(t).y1);
   }
   return Math.ceil(maior);
-}
-
-/** Refaz os traços num desenho de outra largura: tudo (posição e grossura) na mesma proporção. */
-export function reescalar(tracos: readonly Traco[], fator: number): Traco[] {
-  if (fator === 1 || !Number.isFinite(fator) || fator <= 0) return [...tracos];
-  return tracos.map((t) => ({
-    ...t,
-    w: Math.max(0.5, Math.round(t.w * fator * 10) / 10),
-    pts: t.pts.map(([x, y, p]) => [arred(x * fator), arred(y * fator), p] as Ponto),
-  }));
 }
 
 /* ─────────────────────────────────── pintura ─────────────────────────────────── */

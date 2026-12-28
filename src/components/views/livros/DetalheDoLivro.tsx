@@ -5,6 +5,7 @@ import {
   BookOpen,
   Clapperboard,
   ExternalLink,
+  Headphones,
   ImagePlus,
   ShieldCheck,
 } from 'lucide-react';
@@ -25,10 +26,12 @@ import { idDoCatalogo } from '../../../lib/livros/abrir';
 import { useCapaLocal } from '../../../lib/livros/capasLocais';
 import { guardarMeuLivro, removerMeuLivro, useMeusLivros } from '../../../lib/livros/meusLivros';
 import { desenhoDoAssunto } from '../../../lib/sinal/desenhos';
+import { guia } from '../../../lib/sinal/guia';
 import CenaSinal from '../../sinal/CenaSinal';
 import BaixarEpubDaFonte from './BaixarEpubDaFonte';
 import { autoresDe, CapaDoLivro, rotuloDoTempo } from './CartaoDoLivro';
 import OutrosIdiomasDaObra from './OutrosIdiomasDaObra';
+import OuvirResumo from './OuvirResumo';
 import { rotuloDaCategoria, rotuloDaClassificacao, rotuloDaFonte, rotuloDoIdioma, rotuloDoTamanho } from './rotulos';
 import TrocarCapa from './TrocarCapa';
 
@@ -49,6 +52,7 @@ export default function DetalheDoLivro({
   livro,
   aoVoltar,
   aoLer,
+  aoOuvir = aoLer,
   outrasEdicoes = [],
   aoAbrirEdicao = () => {},
   aoLerEdicao = () => {},
@@ -56,6 +60,8 @@ export default function DetalheDoLivro({
   livro: LivroDoCatalogo;
   aoVoltar: () => void;
   aoLer: () => void;
+  /** Abre o livro já narrando. */
+  aoOuvir?: () => void;
   /** As edições da mesma obra em OUTROS idiomas que este leitor pode ver (filtro legal e etário já aplicados). */
   outrasEdicoes?: readonly LivroDoCatalogo[];
   aoAbrirEdicao?: (l: LivroDoCatalogo) => void;
@@ -148,8 +154,17 @@ export default function DetalheDoLivro({
             <button type="button" className="q-ctl pri" onClick={aoLer} data-testid="ler-livro">
               <BookOpen aria-hidden /> {t('Ler')}
             </button>
+            <button type="button" className="q-ctl" onClick={aoOuvir} data-testid="ouvir-livro">
+              <Headphones aria-hidden /> {t('Ouvir')}
+            </button>
             {historia && (
-              <button type="button" className="q-ctl" onClick={() => setVendoHistoria(true)} data-testid="ver-historia">
+              <button
+                type="button"
+                className="q-ctl"
+                onClick={() => setVendoHistoria(true)}
+                data-testid="ver-historia"
+                {...guia('livro-historia', t('Assista à história narrada, em partículas'), { passo: 1 })}
+              >
                 <Clapperboard aria-hidden /> {t('Ver a história')}
               </button>
             )}
@@ -227,6 +242,7 @@ export default function DetalheDoLivro({
               {livro.resumo}
             </p>
           )}
+          {livro.resumo && <OuvirResumo key={livro.id} texto={livro.resumo} idioma={livro.idioma} />}
           <p className="lv-nota">
             {t(
               'O nível é uma estimativa feita a partir do texto: o vocabulário comparado com as listas de cada nível e o tamanho das frases. Folhear as primeiras páginas ainda é o melhor teste.',

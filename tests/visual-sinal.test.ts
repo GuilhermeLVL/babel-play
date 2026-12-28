@@ -18,14 +18,9 @@ vi.mock('../src/lib/flags', async (original) => ({
 const ler = (pasta: string, rel: string) => readFileSync(path.resolve('server/db', pasta, rel), 'utf8')
 
 describe('o tema Sinal', () => {
-  it('é de graça e só aparece nas listas com a flag', async () => {
-    const { CATALOGO_DA_LOJA, itemVisivel } = await import('../src/lib/loja')
+  it('é de graça', () => {
     expect(TEMA_SINAL).toMatchObject({ nivel: 1, alvo: 'sinal' })
     expect(TEMA_SINAL.precoSeeds).toBeUndefined()
-    const escondidos = () => CATALOGO_DA_LOJA.filter((i) => !itemVisivel(i)).map((i) => i.id)
-    expect(escondidos()).toEqual(['tema-sinal'])
-    ligada.valor = true
-    expect(escondidos()).toEqual([])
   })
 })
 

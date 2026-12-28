@@ -22,7 +22,7 @@
  *      protegido vê só o anúncio comum, que não passa por esta rota), e o servidor não confia no cliente para isso.
  *   3. PLANO SEM ANÚNCIOS (`semAnuncios` do plano EFETIVO do servidor: quem paga, quem está no teste de 3 dias
  *      do Premium, o self-host) → 403 `sem_anuncios`.
- *   4. ESPAÇO INATIVO (fora de `ESPACOS_PREMIADOS_ATIVOS`: a interface só monta `fim-premiado` e `loja-seeds`)
+ *   4. ESPAÇO INATIVO (fora de `ESPACOS_PREMIADOS_ATIVOS`: hoje nenhum)
  *      → 400 `espaco_inativo`. No `concluir`, pelo espaço gravado na linha. Os testes trocam a lista com
  *      `definirEspacosAtivosParaTestes` (recusada em produção).
  *   5. Só no `iniciar`: CONTA com menos de 3 dias (`IDADE_MINIMA_DA_CONTA_MS`, a mesma regra da política do
@@ -169,9 +169,7 @@ export function definirEspacosAtivosParaTestes(lista: readonly EspacoPremiado[] 
  * avaliada pela rota para o pedido). O `nuvem-30` nunca entra: a lista do core não o tem, e a flag não o alcança.
  */
 const espacoAtivo = (espaco: string, comMinutos = false): boolean =>
-  ativosDeTeste
-    ? ativosDeTeste.has(espaco) && (espaco !== ESPACO_DOS_MINUTOS || comMinutos)
-    : (ESPACOS_PREMIADOS_ATIVOS as readonly string[]).includes(espaco) || (espaco === ESPACO_DOS_MINUTOS && comMinutos)
+  espaco === ESPACO_DOS_MINUTOS ? comMinutos : (ativosDeTeste ?? new Set<string>(ESPACOS_PREMIADOS_ATIVOS)).has(espaco)
 
 /**
  * A conta tem a idade mínima do espaço? 3 dias (a da política), e 30 no `nuvem-30`. Sem linha em `users`, a idade

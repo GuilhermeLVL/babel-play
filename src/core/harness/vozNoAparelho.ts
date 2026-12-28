@@ -103,7 +103,7 @@ export function ofertaDaVozNoAparelho(e: EntradaDaVozNoAparelho): DecisaoDaVozNo
 export type EscolhaDaVoz = 'automatica' | 'no-aparelho' | 'nuvem' | 'sistema';
 
 export interface EntradaDaVozDaLeitura extends EntradaDaVozNoAparelho {
-  /** O motor fala o idioma (pt, en, es). */
+  /** O motor fala o idioma (`IDIOMAS_DO_SUPERTONIC`). */
   idiomaSuportado: boolean;
   /** O modelo está baixado e conferido NESTE aparelho. */
   modeloPronto: boolean;

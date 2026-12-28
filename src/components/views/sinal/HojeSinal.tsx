@@ -9,6 +9,7 @@ import {
 } from '../../../lib/cartoes/estadoDeHoje';
 import { numero, t, tp } from '../../../lib/i18n';
 import type { OpcoesDaRevisao } from '../../../lib/revisao/preferencias';
+import { guia } from '../../../lib/sinal/guia';
 import { diaCurto } from '../cartoes/pecas';
 import CenaDosCartoes from './CenaDosCartoes';
 import { Item, Numeros, Painel } from './pecas';
@@ -139,7 +140,13 @@ export default function HojeSinal({
             {t('Praticar mesmo assim')}
           </button>
         ) : (
-          <button type="button" className="st-b g" data-testid="comecar-revisao" onClick={() => aoEstudar()}>
+          <button
+            type="button"
+            className="st-b g"
+            data-testid="comecar-revisao"
+            onClick={() => aoEstudar()}
+            {...guia('cartoes-comecar', t('Toque para começar'), { espera: 11 })}
+          >
             {t('Começar')}
           </button>
         )}

@@ -33,7 +33,6 @@ import {
   MAPA_REVELA_ALVO,
   marcarPromovidas,
   mesmaCorrente,
-  mesmaFonte,
   type MinigameId,
   type MinigameItem,
   MINIGAMES,
@@ -52,12 +51,9 @@ import {
   type RodadaDitado,
   type RodadaEscuta,
   type RodadaFrase,
-  rodadaRendeBau,
   type RodadaTermo,
-  rotuloDaFonte,
   rotuloDeDuracao,
   type RoundReport,
-  SEEDS_DO_DROP,
   SESSAO_DA_TRILHA,
   type Triagem,
   xpFromRound,
@@ -98,6 +94,7 @@ import React, { Suspense, useCallback, useDeferredValue, useEffect, useMemo, use
 import { createPortal } from 'react-dom';
 
 import { escalaDe } from '../../core/learning/cefrWordlist';
+import { estadoDoCartao } from '../../core/learning/estadoDoCartao';
 import { rotuloDaEtapa } from '../../core/learning/trilha';
 import { type EstrategiaDaUI } from '../../core/minigames/composicao';
 import {
@@ -111,13 +108,7 @@ import {
   filtroParaComposicao,
   recortarPelaComposicao,
 } from '../../core/minigames/composicao';
-import {
-  filtroAplicavel,
-  filtroDaFonte,
-  type FiltroDaPratica,
-  fonteDominante,
-  passaNoFiltro,
-} from '../../core/minigames/filtro';
+import { filtroAplicavel, type FiltroDaPratica, fonteDominante, passaNoFiltro } from '../../core/minigames/filtro';
 import { previaDaFolha } from '../../core/minigames/previaDaFolha';
 import { type MaterialDaRodada, montarRodada as montarRodadaPura } from '../../core/minigames/rodada';
 import { itensSoRevisao } from '../../core/minigames/soRevisao';
@@ -126,7 +117,6 @@ import { FLAG_JOGOS_DO_ALUNO_V2, FLAG_VISUAL_SINAL } from '../../core/planos';
 import { ehDificil } from '../../core/selecao/dificil';
 import {
   bulkAddCards,
-  creditarSeeds,
   fetchDeck,
   fetchExerciseResults,
   fetchHistoricoDeItens,
@@ -150,7 +140,6 @@ import { recursosDoAparelho } from '../../lib/dispositivo/recursos';
 import { noHeadset } from '../../lib/dispositivo/telaNovaDoQuest';
 import { edicaoEstatica } from '../../lib/edicaoEstatica';
 import { eventosCondicionais } from '../../lib/eventosDeJogo';
-import { type DetalheDoDrop, EVENTO_DROP_GANHO } from '../../lib/filaDeRecompensas';
 import { filtroDaQuery, gravarFiltro, lerFiltroGuardado, queryDoFiltro } from '../../lib/filtroDaPratica';
 import { useFlag } from '../../lib/flags';
 import { numero, t, tp } from '../../lib/i18n';
@@ -170,7 +159,6 @@ import { executarEfeito } from '../../lib/juice';
 import { langConfigFrom, saveLangConfig } from '../../lib/langConfig';
 import { baseLang, langLabelNaUI } from '../../lib/languages';
 import { lazyComRecarga } from '../../lib/lazyComRecarga';
-import { pontosPorJogo, sincronizarMaestria } from '../../lib/maestria';
 import {
   lerPrecisoes,
   registrarPrecisao,
@@ -188,7 +176,6 @@ import {
   type OrdemDosJogos,
 } from '../../lib/ordemDosJogos';
 import { contarPassada } from '../../lib/passadasDoPipeline';
-import { estadoDoCartao } from '../../lib/pelesDeCartao';
 import { sairDaTelaDoJogar, type TelaDoJogar } from '../../lib/polimento/jogos';
 import { coreOnly } from '../../lib/profile';
 import type { RecorteDoJogar } from '../../lib/revisao/pratica';
@@ -256,7 +243,7 @@ import {
   TermoGame,
 } from './play/jogosSobDemanda';
 import { notaDoJogo as notaDoJogoPuro } from './play/notaDoJogo';
-import { jogosQueAbremNoQuest, rodadaParaOQuest, tilesDoQuest } from './play/quest/jogosNoQuest';
+import { jogosQueAbremNoQuest, rodadaParaOQuest } from './play/quest/jogosNoQuest';
 import LobbyDoQuest, { type AvisoDoEstado } from './play/quest/LobbyDoQuest';
 import { OpcoesDoQuest } from './play/quest/pecasDoQuest';
 import { TELA_DO_JOGO } from './play/telaDoJogo';
@@ -300,11 +287,8 @@ export default function Play({
   seed,
   recorte,
   aoUsarRecorte,
-  embutido,
   soundEnabled,
   toggleSound,
-  aoContarProntos,
-  ladrilhos,
 }: PlayProps) {
   /* Jogo x memória e dificuldade adaptativa (openspec `modelo-do-aluno-e-dados` 3.4 e 3.6). Desligada, tudo como antes. */
   const jogosV2 = useFlag(FLAG_JOGOS_DO_ALUNO_V2);
@@ -339,30 +323,13 @@ export default function Play({
    * português e 337 em inglês sorteadas juntas na mesma rodada.
    */
   /**
-   * A INVERSÃO DA VERDADE (onda facetada): o estado agora é o FILTRO; `fonte` e `setFonte` viram
-   * derivado e shim. Por quê assim, e não o contrário: as facetas (multi-fonte, recorte, mídia)
-   * não são expressáveis em `FonteDeItens`, então `fonte` não pode continuar sendo o estado — mas
-   * os DOZE escritores e as dezenas de leitores de `fonte` espalhados por este arquivo continuam
-   * corretos lendo o derivado e escrevendo pelo shim, que traduz via os adaptadores testados
-   * (`filtroDaFonte`/`fonteDominante`, round-trip provado no core). Trocar cada leitor num passe
-   * só seria a classe de refatoração que quebra em silêncio.
-   *
-   * Efeito colateral DESEJADO do shim: escrever uma fonte que não é 'baralho' DERRUBA o recorte de
-   * baralho — era o defeito "chip aceso e inerte" da auditoria (D2), que existia porque aba e chip
-   * eram estados que não se conheciam. Agora são o mesmo objeto; a incoerência ficou inexprimível.
-   */
-  /**
-   * UM ESTADO SÓ (seletor de conteúdo, 10/10/2026): fora de uma sessão, QUEM MANDA É O CONTEÚDO ESCOLHIDO
+   * UM ESTADO SÓ (seletor de conteúdo, 10/10/2026): QUEM MANDA É O CONTEÚDO ESCOLHIDO
    * do app inteiro (`lib/conteudo/loja.ts`), o mesmo da Biblioteca e dos Cartões. O filtro deixa de ser
    * estado: é a tradução dele (`filtroDoConteudo`), mais o que o seletor não escolhe e esta tela guarda
    * (`ajuste`: o nível da Trilha e o recorte das palavras). O idioma é o do conteúdo; enquanto ele não
    * decide, o idioma de estudo. Derivado num `useMemo`, e não copiado por efeito, para o baralho e o
    * filtro certo chegarem no MESMO render (uma passada do pipeline, não duas).
-   *
-   * Dentro de uma sessão (`embutido`) nada disto vale: a fonte É a gravação aberta, e o estado antigo
-   * (`filtroDaSessao`, escrito por `setFonte`) continua sendo o dela.
    */
-  const [filtroDaSessao, setFiltro] = useState<FiltroDaPratica>(() => filtroDaFonte({ id: 'baralho', lang: '' }, null));
   const conteudo = useConteudo();
   const [idiomaDeEstudo, setIdiomaDeEstudo] = useState('');
   const [ajuste, setAjuste] = useState<AjusteDoJogar>(SEM_AJUSTE);
@@ -382,7 +349,6 @@ export default function Play({
    */
   const idiomaDoJogar = baseLang(conteudo.idioma || idiomaDeEstudo);
   const soTrilha =
-    !embutido &&
     deck !== null &&
     (conteudo.fonte.tipo === 'tudo' || conteudo.fonte.tipo === 'trilha') &&
     !!idiomaDoJogar &&
@@ -390,7 +356,7 @@ export default function Play({
     !deck.some((c) => !c.daTrilha && (!c.srcLang || baseLang(c.srcLang) === idiomaDoJogar));
   const fonteDoConteudo: FonteDeConteudo = soTrilha ? TRILHA : conteudo.fonte;
   const chaveDoConteudo = chaveDaFonte(fonteDoConteudo);
-  const filtroDoSeletor = useMemo<FiltroDaPratica>(() => {
+  const filtro = useMemo<FiltroDaPratica>(() => {
     const base = filtroDoConteudo({ idioma: idiomaDoJogar, fonte: fonteDoConteudo });
     return {
       ...base,
@@ -402,23 +368,7 @@ export default function Play({
     // `fonteDoConteudo` entra pela chave: o objeto muda de referência a cada leitura da loja.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chaveDoConteudo, idiomaDoJogar, ajuste]);
-  const filtro = embutido ? filtroDaSessao : filtroDoSeletor;
   const fonte = useMemo<FonteDeItens>(() => ({ ...fonteDominante(filtro), lang: filtro.idiomas[0] ?? '' }), [filtro]);
-  const setFonte = useCallback((upd: FonteDeItens | ((f: FonteDeItens) => FonteDeItens)) => {
-    setFiltro((prev) => {
-      const atual: FonteDeItens = { ...fonteDominante(prev), lang: prev.idiomas[0] ?? '' };
-      const nova = typeof upd === 'function' ? upd(atual) : upd;
-      if (mesmaFonte(atual, nova)) {
-        if (baseLang(atual.lang) === baseLang(nova.lang)) return prev; // aborto barato preservado
-        // SÓ o idioma mudou (ex.: o carregador de settings entregando `praticaLang`): trocar
-        // idioma é ajustar UMA faceta, não recomeçar a escolha — reconstruir aqui apagava o
-        // recorte que a URL ou a persistência tinham acabado de restaurar.
-        return { ...prev, idiomas: nova.lang ? [nova.lang] : [] };
-      }
-      return filtroDaFonte(nova, nova.id === 'baralho' && prev.baralhos[0] ? { id: prev.baralhos[0] } : null);
-    });
-  }, []);
-
   /**
    * AS DIFÍCEIS, PELA RÉGUA ÚNICA: erradas `ERROS_DE_DIFICIL` vezes ou mais (`lapses`), a MESMA conta que a
    * linha "Difíceis" do catálogo mostra (`contarConteudo`) e que a tela Cartões usa. O Jogar tinha a régua
@@ -604,8 +554,7 @@ export default function Play({
    * saída de tela do protótipo antes de trocar (`prototipo.js:233-252`, em `lib/polimento/jogos.ts`).
    * Embutido na Análise o jogo abre por cima, num portal: lá não há tela a sair.
    */
-  const trocarTela = (de: TelaDoJogar, para: TelaDoJogar, trocar: () => void) =>
-    !embutido ? sairDaTelaDoJogar(de, para, trocar) : trocar();
+  const trocarTela = (de: TelaDoJogar, para: TelaDoJogar, trocar: () => void) => sairDaTelaDoJogar(de, para, trocar);
   /* v3 — RODADA EM CURSO marca o body (`data-jogo-ativo`): o modal de recompensa (App) espera
      `babel:rodada-fechou` em vez de cobrir a partida. Fechar a rodada dispara o evento. */
   const emRodada =
@@ -702,23 +651,8 @@ export default function Play({
    */
   const [recordes, setRecordes] = useState<Map<string, number>>(new Map());
   const recordeDoJogo = (jogo: MinigameId) => recordes.get(jogo) ?? null;
-  /**
-   * MAESTRIA POR JOGO (recompensas v2, onda 3): os pontos do SERVIDOR por jogo (`null` sem a flag
-   * ou sem resposta — a barra some) e, da rodada que acabou de fechar, os pontos de antes e o que
-   * ela somou. `sincronizarMaestria` também pede os créditos `maestria:` que faltam.
-   */
-  const [maestria, setMaestria] = useState<ReadonlyMap<MinigameId, number> | null>(null);
   /** A gravação da rodada que acabou de fechar: com `falhou`, o fim diz que nada foi creditado. */
   const [gravacaoDaRodada, setGravacaoDaRodada] = useState<'pendente' | 'ok' | 'falhou'>('pendente');
-  useEffect(() => {
-    let vivo = true;
-    void sincronizarMaestria().then((jogos) => {
-      if (vivo && jogos) setMaestria(pontosPorJogo(jogos));
-    });
-    return () => {
-      vivo = false;
-    };
-  }, []);
   /** Como cada item foi das outras vezes. Chave = `item_ref`. */
   const [historico, setHistorico] = useState<Map<string, HistoricoDeItem>>(new Map());
   /** Os itens da última rodada de cada jogo nesta fonte — é o que "repetir" remonta. */
@@ -1110,45 +1044,6 @@ export default function Play({
        conquista. O App recarrega as métricas ao ouvir isto — antes só recarregava quando a lista
        de sessões mudava, e o saldo ficava uma rodada atrás. */
     if (gravacao.ok) window.dispatchEvent(new CustomEvent('babel:metricas-mudaram'));
-    /* MAESTRIA: com a rodada gravada, relê os pontos do servidor e pede o crédito dos níveis novos. */
-    if (gravacao.ok) {
-      void sincronizarMaestria().then((jogos) => {
-        if (jogos) setMaestria(pontosPorJogo(jogos));
-      });
-    }
-
-    /* O BAU DA RODADA. Pedido so depois de a rodada existir no servidor: e a pre-condicao que a
-       rota confere (`rodada_inexistente`). Quem sorteia e o servidor; aqui so se anuncia. Falha
-       fica em silencio de proposito — perder o bau nao pode custar a rodada. */
-    /* O BAÚ EXIGE DUAS ESTRELAS (`rodadaRendeBau`, a mesma régua que o servidor confere nas linhas
-       gravadas): rodada abaixo disso nem pede — o servidor recusaria com `rodada_sem_bau`. */
-    if (gravacao.ok && rodadaRendeBau(itens).rende) {
-      void creditarSeeds({ creditoId: `drop:${roundId}` }).then((r) => {
-        if (!r || r.jaExistia) return;
-        /* `item: null` = coleção completa: nada a sortear. Antes isto sumia em silêncio; agora
-           vai com `itemId: null`, e o App avisa (uma vez por sessão) em vez de calar. */
-        /* `seedsCreditadas` e o TOTAL acumulado da conta, nao o que ESTE credito valeu — a tela
-           anunciava "+2049 Seeds" pelo bau. Quanto o bau paga e regra, e a regra mora no core. */
-        window.dispatchEvent(
-          new CustomEvent<DetalheDoDrop>(EVENTO_DROP_GANHO, {
-            /* BAÚ v2: o servidor diz quanto ESTE baú pagou (peça: SEEDS_DO_DROP; repetido: 15/40),
-               as chances e quantos faltam para o raro garantido; o teto do dia vem em `semBau`. */
-            detail: {
-              roundId,
-              itemId: r.item ?? null,
-              seeds: r.seeds ?? (r.item ? SEEDS_DO_DROP : 0),
-              repetido: r.repetido,
-              raridade: r.raridade,
-              chances: r.chances,
-              proximoRaroGarantidoEm: r.proximoRaroGarantidoEm,
-              semBau: r.semBau,
-              limite: r.limite,
-            },
-          }),
-        );
-      });
-    }
-
     if (falhas.length) {
       /* ANTES ISTO ERA SÓ UM console.warn: a rodada sumia e o usuário nunca sabia. Um erro que o
          usuário não vê é um erro que ninguém corrige. */
@@ -1312,14 +1207,12 @@ export default function Play({
       else setErro(baralho.erro);
       /* Fora de uma sessão o idioma é o do conteúdo escolhido; este é o de quem ainda não decidiu. */
       setIdiomaDeEstudo(lang);
-      setFonte((f) => (f.lang === lang ? f : { ...f, lang }));
       setIdiomaNativo(baseLang(cfg.mine));
     })();
     return () => {
       cancelado = true;
     };
-    // setFonte é useCallback estável; entra na lista só para o linter dizer a verdade.
-  }, [setFonte]);
+  }, []);
 
   /**
    * "Tentar de novo" (o aviso do lobby do headset quando o baralho não carregou): só o baralho, que é o
@@ -1349,7 +1242,7 @@ export default function Play({
   const fonteRestaurada = React.useRef(false);
   const [restaurado, setRestaurado] = useState(false);
   useEffect(() => {
-    if (embutido || fonteRestaurada.current || !sessoesCarregadas || !decksCarregados) return;
+    if (fonteRestaurada.current || !sessoesCarregadas || !decksCarregados) return;
     fonteRestaurada.current = true;
     setRestaurado(true);
     const idsDasSessoes = sessoes.map((x) => x.id);
@@ -1386,7 +1279,7 @@ export default function Play({
       const a = ajusteDoFiltro(guardado);
       if (a.nivelTrilha || Object.keys(a.recorte).length || Object.keys(a.midia).length) setAjuste(a);
     }
-  }, [embutido, sessoes, sessoesCarregadas, decksCarregados, decksAnki]);
+  }, [sessoes, sessoesCarregadas, decksCarregados, decksAnki]);
 
   /* Trocar de conteúdo é começar outro assunto: o recorte das palavras não acompanha (o nível da Trilha
      só vale na Trilha, e o filtro já o ignora fora dela). A primeira leitura não conta. */
@@ -1435,14 +1328,14 @@ export default function Play({
       const s = daLista(recording.id);
       return { id: recording.id, audio: s?.audioUrl ?? recording.audioUrl ?? '', titulo: s?.title };
     }
-    if (embutido || !sessoesCarregadas) return null;
+    if (!sessoesCarregadas) return null;
     const s = idDaSessaoDoConteudo
       ? daLista(idDaSessaoDoConteudo)
       : tudoDoConteudo
         ? (sessoes.find((x) => x.audioUrl) ?? sessoes[0])
         : undefined;
     return s ? { id: s.id, audio: s.audioUrl ?? '', titulo: s.title } : null;
-  }, [recording?.id, recording?.audioUrl, embutido, sessoes, sessoesCarregadas, idDaSessaoDoConteudo, tudoDoConteudo]);
+  }, [recording?.id, recording?.audioUrl, sessoes, sessoesCarregadas, idDaSessaoDoConteudo, tudoDoConteudo]);
   const idDasFalas = alvoDasFalas?.id ?? '';
   const audioDasFalas = alvoDasFalas?.audio ?? '';
   const tituloDasFalas = alvoDasFalas?.titulo;
@@ -1494,27 +1387,10 @@ export default function Play({
     setSessaoEmUso((s) => (s && s.id === recording.id && s.title !== t ? { ...s, title: t } : s));
   }, [recording?.id, recording?.title]);
 
-  // Dentro da sessão (a aba "Jogos" dela) a fonte É a gravação aberta.
-  // Já estando nessa sessão, o estado fica como está: um objeto novo com os mesmos valores custa
-  // uma passada inteira do pipeline (ver `mesmaFonte`).
-  useEffect(() => {
-    if (embutido && recording?.id) {
-      setFonte((f) =>
-        f.id === 'sessao' && f.sessionId === recording.id ? f : { ...f, id: 'sessao', sessionId: recording.id },
-      );
-    }
-  }, [embutido, recording?.id, setFonte]);
-
   /**
-   * A SESSÃO JOGA NO IDIOMA DELA (auditoria 2026-09-26, idioma da sessão).
-   *
-   * Dentro de uma gravação, o idioma da rodada era o que a pessoa ESTUDA (`cfg.studying`), e a
-   * triagem jogava para "outro idioma" tudo que não fosse ele: a sessão em português, com os cartões
-   * agora etiquetados em português, abriria sem jogo nenhum. O idioma vem dos CARTÕES que saíram da
-   * sessão (o que ela entregou) e, sem eles, do idioma gravado na sessão.
-   *
-   * FORA DA SESSÃO ("Jogar com esta sessão", vindo da Biblioteca ou da Análise): a gravação vira o
-   * CONTEÚDO ESCOLHIDO do app, no idioma dela, uma vez por chegada. Trocar na ficha depois vale.
+   * "JOGAR COM ESTA" (da Biblioteca, da gravação aberta ou do resumo da captura): a gravação vira o CONTEÚDO ESCOLHIDO do app,
+   * uma vez por chegada; trocar na ficha depois vale. O idioma é o dos CARTÕES que saíram dela e, sem eles, o gravado na
+   * sessão (auditoria 2026-09-26: antes valia o idioma estudado, e a gravação em outro idioma abria sem jogo nenhum).
    */
   const sessaoAdotada = useRef<string | null>(null);
   useEffect(() => {
@@ -1522,16 +1398,12 @@ export default function Play({
     const daSessao =
       idiomaDominanteDosCartoes(deck.filter((c) => c.sourceSessionId === recording.id)) ||
       baseLang(recording.idioma ?? '');
-    if (embutido) {
-      if (daSessao) setFonte((f) => (baseLang(f.lang) === daSessao ? f : { ...f, lang: daSessao }));
-      return;
-    }
     if (sessaoAdotada.current === recording.id) return;
     sessaoAdotada.current = recording.id;
     escolherConteudo({ tipo: 'sessao', id: recording.id, nome: recording.title ?? '' }, daSessao);
     // O título é só o nome lembrado na ficha: renomear a sessão não é chegar de novo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [embutido, recording?.id, recording?.idioma, deck, setFonte]);
+  }, [recording?.id, recording?.idioma, deck]);
 
   /** A `origem` como ela é gravada em `exercise_results` — precisa casar com o que o fim de
    *  rodada escreve, senão o histórico da fonte errada apareceria na antessala. */
@@ -1650,12 +1522,12 @@ export default function Play({
      outra tela ou outro aparelho): por isso são gravados também logo depois da restauração (`restaurado`),
      e não só quando a pessoa troca aqui. */
   useEffect(() => {
-    if (embutido || !restaurado) return;
+    if (!restaurado) return;
     gravarFiltro(filtro);
     // A barra de endereço é o TERCEIRO espelho da mesma escolha (estado → storage → URL): a tela
     // vira compartilhável por link, e o helper limpa a query quando o filtro volta ao padrão.
     publicarQueryDoJogar(queryDoFiltro(filtro));
-  }, [filtro, embutido, restaurado]);
+  }, [filtro, restaurado]);
 
   /**
    * A TRIAGEM — calculada uma vez e usada por todos: pelas cartas, pelo início da rodada e pela
@@ -2312,13 +2184,6 @@ export default function Play({
      onde a mesma carta pode divergir. */
   const listaDeJogos = useMemo(() => [...jogosProntos, ...jogosPresos.map((p) => p.ui)], [jogosProntos, jogosPresos]);
 
-  /* O número da aba "Jogos" da sessão só sai quando o baralho chegou: antes disso "0 prontos"
-     seria um número falso. */
-  useEffect(() => {
-    if (!embutido || deck === null || carregandoTrilha) return;
-    aoContarProntos?.(jogosProntos.length);
-  }, [embutido, deck, carregandoTrilha, jogosProntos.length, aoContarProntos]);
-
   /**
    * "JOGAR COM ESTE BARALHO" ABRE O JOGO (protótipo: `data-jogo="memory"`). O recorte pelo baralho
    * recém-trazido muda o filtro, e a rodada só pode ser montada DEPOIS que a composição do servidor
@@ -2442,11 +2307,9 @@ export default function Play({
         /* `aoMostrar.partida` de `fontes.js:289-294`: o conteúdo desta rodada, no cabeçalho. Dentro de uma
            sessão o cabeçalho já é o dela. No "Jogo rápido" das práticas, o recorte que veio dos Cartões. */
         conteudo={
-          embutido
-            ? undefined
-            : recorteAtivo.current
-              ? { icone: Layers, nome: rotuloDoRecorte.current || t('Recorte dos Cartões') }
-              : { icone: IconeDoConteudo, nome: nomeDoConteudo }
+          recorteAtivo.current
+            ? { icone: Layers, nome: rotuloDoRecorte.current || t('Recorte dos Cartões') }
+            : { icone: IconeDoConteudo, nome: nomeDoConteudo }
         }
         som={soundEnabled !== undefined && toggleSound ? { ligado: soundEnabled, alternar: toggleSound } : undefined}
       >
@@ -2482,13 +2345,12 @@ export default function Play({
    * confete), `FloatingScoreLayer` (`z-40`, o "+10"), e `ComoSeJoga` (`z-[90]`).
    */
   const telaCheia = (n: React.ReactNode, aoLado: React.ReactNode = null) => {
-    if (!embutido)
-      return (
-        <>
-          <Suspense fallback={null}>{n}</Suspense>
-          <Suspense fallback={null}>{aoLado}</Suspense>
-        </>
-      );
+    return (
+      <>
+        <Suspense fallback={null}>{n}</Suspense>
+        <Suspense fallback={null}>{aoLado}</Suspense>
+      </>
+    );
     return createPortal(
       <>
         <div className="fixed inset-0 z-[35] flex flex-col bg-canvas">
@@ -2531,7 +2393,7 @@ export default function Play({
    * aqui (`fxJogarCom`, `fontes.js:117-124`); "Revisar" leva à revisão com a fonte (`fxRevisar`).
    * Quem só tem a Trilha vê "Trilha", sem o "x": não há para onde voltar.
    */
-  const ficha = embutido ? null : (
+  const ficha = (
     <FichaDoJogar
       conteudo={soTrilha ? { idioma: conteudo.idioma, fonte: TRILHA } : conteudo}
       semVolta={soTrilha}
@@ -2564,8 +2426,6 @@ export default function Play({
       <AntessalaDaRodada
         gameId={antessala.jogo}
         titulo={jogoUI ? tituloDoJogo(jogoUI, ageProfile) : ''}
-        nivelGeral={progress.available ? progress.level : undefined}
-        maestria={maestria ? { pontos: maestria.get(antessala.jogo) ?? 0 } : null}
         /* Z1 — CHIPS DE DIFICULDADE. Só aparecem onde significam algo: os 5 jogos de frase jogam
            sobre falas, que não têm dificuldade por palavra. Chip inerte ensina que a tela mente. */
         filtroDificuldade={
@@ -2599,7 +2459,7 @@ export default function Play({
         /* O recorte que a pessoa escolheu no lobby seguia até aqui e sumia da tela. `rotuloDaFonte`
            já era calculado neste componente para o lobby, bastava repassar. */
         fonte={{
-          rotulo: embutido ? rotuloDaFonte(fonte, sessaoEmUso?.title) : nomeDoConteudo,
+          rotulo: nomeDoConteudo,
           idioma: langLabelNaUI(fonte.lang),
         }}
         duracao={rotuloDeDuracao(estimativaDeMinutos(antessala.previa.length, temposMedidos))}
@@ -2956,7 +2816,7 @@ export default function Play({
     return telaCheia(
       <>
         <MapaDoConteudo
-          titulo={embutido ? rotuloDaFonte(fonte, sessaoEmUso?.title) : nomeDoConteudo}
+          titulo={nomeDoConteudo}
           /* Na sessão o material É a fala; nas outras fontes é a palavra. Misturar os dois daria
            uma lista que não corresponde a rodada nenhuma. */
           itens={fonte.id === 'sessao' ? dasFalas : doBaralho}
@@ -2974,14 +2834,10 @@ export default function Play({
           onEscolherNivel={fonte.id === 'trilha' ? (n) => escolherNivelDaTrilha(n as CefrLevel) : undefined}
           historicoDesde={historicoDesde}
           /* Trocar o conteúdo é na ficha do Jogar: o mapa fecha e o catálogo abre. */
-          onTrocarFonte={
-            embutido
-              ? undefined
-              : () => {
-                  setVendoMapa(false);
-                  setAbrirCatalogo(true);
-                }
-          }
+          onTrocarFonte={() => {
+            setVendoMapa(false);
+            setAbrirCatalogo(true);
+          }}
         />
       </>,
     );
@@ -3012,32 +2868,27 @@ export default function Play({
    * contagens que ainda não chegaram aparecem como zero e se preenchem sozinhas; o `Segmentado`
    * já mostra o motivo quando uma opção está sem material.
    *
-   * NÃO MONTA quando `fontesDisponiveis` devolve uma fonte só — que é exatamente o caso do modo
-   * embutido (dentro de uma sessão, a fonte É aquela sessão). A garantia passa a ser DERIVADA da
-   * mesma função que o resto da tela consulta, em vez de repetida num `!embutido` solto.
    */
-  const sala =
-    salaAberta && !embutido ? (
-      <SalaDeEscolha
-        escolhaAtual={escolhaDaFonte(fonte)}
-        idiomas={idiomasDoBaralho}
-        gravacoes={sessoes}
-        trilhaDe={trilhaDe}
-        prefetchTrilha={prefetchTrilha}
-        dificeis={rankingDeDificeis.length}
-        ageProfile={ageProfile}
-        aoFechar={() => setSalaAberta(false)}
-        aoConfirmar={(escolha) => {
-          setSalaAberta(false);
-          aplicarEscolha(escolha);
-        }}
-      />
-    ) : null;
+  const sala = salaAberta ? (
+    <SalaDeEscolha
+      escolhaAtual={escolhaDaFonte(fonte)}
+      idiomas={idiomasDoBaralho}
+      gravacoes={sessoes}
+      trilhaDe={trilhaDe}
+      prefetchTrilha={prefetchTrilha}
+      dificeis={rankingDeDificeis.length}
+      ageProfile={ageProfile}
+      aoFechar={() => setSalaAberta(false)}
+      aoConfirmar={(escolha) => {
+        setSalaAberta(false);
+        aplicarEscolha(escolha);
+      }}
+    />
+  ) : null;
 
   if (deck === null && !erro) {
-    if (embutido && ladrilhos) return <>{ladrilhos(null, () => {})}</>;
     /* META QUEST: a espera tem a forma do que vai chegar (o cabeçalho, as abas e a grade de cartões). */
-    if (!embutido && !lobbyCompletoNoQuest) {
+    if (!lobbyCompletoNoQuest) {
       return (
         <>
           {sala}
@@ -3073,7 +2924,7 @@ export default function Play({
     /* Fora da sessão, a espera usa a MESMA moldura da tela pronta (`Tela`: `.rolagem` > `.tela.larga`).
        Com um `p-6` próprio ela nascia inset 24 px e, ao chegar o baralho, a tela saltava para a margem
        dela: CLS de 0,16 no celular. */
-    return embutido ? <div>{esqueleto}</div> : <MolduraDaTela largura="larga">{esqueleto}</MolduraDaTela>;
+    return <MolduraDaTela largura="larga">{esqueleto}</MolduraDaTela>;
   }
 
   /* Os dois grupos do protótipo, já filtrados por aba, habilidade e busca. */
@@ -3082,17 +2933,7 @@ export default function Play({
   const presosFiltrados = jogosClassicosFiltrados.filter((j) => !j.estado.ok);
   /* Na sessão, só os TRÊS mais perto de abrir (protótipo, `abaJogosSessao`: `.slice(0,3)`); a
      ordem já é "o que falta menos primeiro" (`agruparJogos`). */
-  const presosVisiveis = embutido ? presosFiltrados.slice(0, 3) : presosFiltrados;
-  /* "Com mais uma palavra desta sessão, estes abrem." — dito com o número REAL quando os três
-     esperam palavras; se algum espera outra coisa (falas, áudio), a frase não promete palavra. */
-  const descDosPresosDaSessao = (() => {
-    const soPalavras = presosVisiveis.every((j) => j.estado.fonte === 'baralho' && !j.estado.motivo);
-    const falta = Math.max(0, ...presosVisiveis.map((j) => j.estado.faltam));
-    if (!soPalavras || falta < 1) return t('Com mais material desta sessão, estes abrem. Cada um diz o que falta.');
-    return falta === 1
-      ? t('Com mais uma palavra desta sessão, estes abrem.')
-      : t('Com mais {n} palavras desta sessão, estes abrem.', { n: falta });
-  })();
+  const presosVisiveis = presosFiltrados;
 
   /* A CARTA DO JOGO — marcação do protótipo aprovado (`cardJogo`): arte em pixel na grade com o
      ponto da família, estrela (fixar no topo) e "como se joga"; título, descrição e o pé com
@@ -3116,7 +2957,7 @@ export default function Play({
     };
     const nota = notaDoJogo(j);
     /* A saída de um jogo que não abre é o catálogo, já com o que serve para ele (fora de uma sessão). */
-    const temSaida = !liberado && !embutido && (!j.estado.motivo || j.estado.motivo === 'trilha-sem-frase');
+    const temSaida = !liberado && (!j.estado.motivo || j.estado.motivo === 'trilha-sem-frase');
     return (
       <article
         key={j.chave}
@@ -3221,24 +3062,9 @@ export default function Play({
      no lugar do lobby, com TODAS as funções dele. O estado é o deste componente (a aba, a busca, a
      habilidade, a ordem, a prévia, a sugestão, o diagnóstico); `LobbyDoQuest` só apresenta. O chip da
      fonte abre a mesma gaveta de sempre, e "Tela de sempre" (em Opções) devolve o lobby do computador
-     nesta visita. Dentro de uma sessão (`embutido`) nada muda. */
-  if (embutido && ladrilhos)
-    return (
-      <>
-        {ladrilhos(
-          carregandoTrilha
-            ? null
-            : tilesDoQuest(listaDeJogos, recursosDoAparelho(perfilDoDispositivo()), notaDoJogo, {
-                idioma: fonte.lang || undefined,
-              }),
-          (id) => {
-            play('select');
-            pedirParaJogar({ id });
-          },
-        )}
-      </>
-    );
-  if (!embutido && !lobbyCompletoNoQuest) {
+     nesta visita. */
+
+  if (!lobbyCompletoNoQuest) {
     const semAcervo = tamanhoDoBaralho < menorMinimo && fonte.id !== 'trilha';
     /* OS AVISOS DO ESTADO (`fxAviso()`, `fontes.js:166-179`), na ordem do protótipo. */
     const palavrasDoConteudo = acervoDaFonte.length;
@@ -3565,12 +3391,9 @@ export default function Play({
 
   /* `pb-28`: o botão flutuante do tutor fica no canto inferior direito, fixo, e cobria a última
      carta da grade, medido. A folga devolve a carta ao alcance do clique.
-
-     Embutido, nada disso é nosso: o container da aba já rola e já tem padding, e repetir os dois
-     aqui daria scroller dentro de scroller (duas barras, roda do mouse presa na de dentro) e
-     padding somado nas bordas. Sobra só a transição de entrada. */
+ */
   return (
-    <div className={embutido ? 'animate-in fade-in duration-200' : 'rolagem flex-1'}>
+    <div className={'rolagem flex-1'}>
       {/* LARGURA MÁXIMA. Sem ela, num monitor de 1920 a faixa de revisão esticava por 1.829px e
           a arte de cada carta ia a 263px de altura, grande e grosseira, porque os desenhos são
           feitos de poucas formas. Limitar o conteúdo resolve os dois de uma vez, e de quebra o
@@ -3579,79 +3402,67 @@ export default function Play({
       {fichaDoComo}
       {/* Moldura do protótipo: `.tela.larga` (1152 px, respiro 40/40/120). Embutida numa sessão, a
           tela já tem moldura e fica só a largura. */}
-      <div className={embutido ? 'max-w-6xl mx-auto' : 'tela larga entra'}>
-        {/* Embutido não tem cabeçalho próprio: a tela da sessão já traz um `<h1>` logo acima, e um
-          segundo `<h1>` na mesma página quebra a navegação por cabeçalho do leitor de tela, a
-          pessoa passa a ter dois "títulos da página" e nenhum diz onde ela está. */}
-        {!embutido && (
-          /* Cabeçalho no molde do protótipo aprovado (23/09/2026): rótulo, título, apoio, a ação
-             primária à direita e as abas embaixo. O cartão de nível/XP/Seeds que ficava aqui saiu:
-             ele já está no Início, e aqui disputava a atenção com "Partida rápida". */
-          <CabecalhoDeTela
-            icone={Gamepad2}
-            sobrancelha={t('Rodadas curtas')}
-            titulo={
-              ageProfile === 'kids'
-                ? t('Jogar & Praticar')
-                : ageProfile === 'senior'
-                  ? t('Praticar jogando')
-                  : t('Jogar')
-            }
-            sub={
-              ageProfile === 'senior'
-                ? t('Jogos curtos com as palavras que você já salvou. Cada acerto conta para a sua memória.')
-                : t('Rodadas curtas e dinâmicas com as suas palavras. O que você acerta aqui conta na revisão.')
-            }
-            className="mb-5"
-            acoes={
-              <>
-                {/* META QUEST: quem pediu a "Tela de sempre" em Opções volta à tela do headset por aqui. */}
-                {lobbyCompletoNoQuest && (
-                  <button type="button" className="btn btn-outline" onClick={() => setLobbyCompletoNoQuest(false)}>
-                    <ChevronLeft aria-hidden /> {noHeadset() ? t('Tela do headset') : t('Tela nova')}
-                  </button>
-                )}
-                {/* O conteúdo: a mesma ficha do desenho novo (a gaveta da fonte saiu). */}
-                {ficha}
-                <button
-                  type="button"
-                  onClick={partidaRapida}
-                  className="btn btn-solid"
-                  title={t('Sorteia um jogo aleatório dentre os disponíveis e inicia imediatamente')}
-                >
-                  <Zap aria-hidden /> {t('Partida rápida')}
+      <div className={'tela larga entra'}>
+        <CabecalhoDeTela
+          icone={Gamepad2}
+          sobrancelha={t('Rodadas curtas')}
+          titulo={
+            ageProfile === 'kids' ? t('Jogar & Praticar') : ageProfile === 'senior' ? t('Praticar jogando') : t('Jogar')
+          }
+          sub={
+            ageProfile === 'senior'
+              ? t('Jogos curtos com as palavras que você já salvou. Cada acerto conta para a sua memória.')
+              : t('Rodadas curtas e dinâmicas com as suas palavras. O que você acerta aqui conta na revisão.')
+          }
+          className="mb-5"
+          acoes={
+            <>
+              {/* META QUEST: quem pediu a "Tela de sempre" em Opções volta à tela do headset por aqui. */}
+              {lobbyCompletoNoQuest && (
+                <button type="button" className="btn btn-outline" onClick={() => setLobbyCompletoNoQuest(false)}>
+                  <ChevronLeft aria-hidden /> {noHeadset() ? t('Tela do headset') : t('Tela nova')}
                 </button>
-              </>
-            }
-            abas={
-              tamanhoDoBaralho < menorMinimo && fonte.id !== 'trilha' ? undefined : (
-                <Abas
-                  rotuloDoGrupo={t('Categorias de jogos')}
-                  ativo={categoriaAtiva}
-                  aoTrocar={(id) => {
-                    setCategoriaAtiva(id as typeof categoriaAtiva);
-                    play('select');
-                  }}
-                  itens={[
-                    { id: 'todos', rotulo: t('Todos'), icone: <Sparkles aria-hidden />, contagem: listaDeJogos.length },
-                    {
-                      id: 'classicos',
-                      rotulo: t('Clássicos'),
-                      icone: <Zap aria-hidden />,
-                      contagem: listaDeJogos.filter((j) => CLASSICOS.has(j.id)).length,
-                    },
-                    {
-                      id: 'favoritos',
-                      rotulo: t('Favoritos'),
-                      icone: <Star aria-hidden />,
-                      contagem: ordem.fixados.length,
-                    },
-                  ]}
-                />
-              )
-            }
-          />
-        )}
+              )}
+              {/* O conteúdo: a mesma ficha do desenho novo (a gaveta da fonte saiu). */}
+              {ficha}
+              <button
+                type="button"
+                onClick={partidaRapida}
+                className="btn btn-solid"
+                title={t('Sorteia um jogo aleatório dentre os disponíveis e inicia imediatamente')}
+              >
+                <Zap aria-hidden /> {t('Partida rápida')}
+              </button>
+            </>
+          }
+          abas={
+            tamanhoDoBaralho < menorMinimo && fonte.id !== 'trilha' ? undefined : (
+              <Abas
+                rotuloDoGrupo={t('Categorias de jogos')}
+                ativo={categoriaAtiva}
+                aoTrocar={(id) => {
+                  setCategoriaAtiva(id as typeof categoriaAtiva);
+                  play('select');
+                }}
+                itens={[
+                  { id: 'todos', rotulo: t('Todos'), icone: <Sparkles aria-hidden />, contagem: listaDeJogos.length },
+                  {
+                    id: 'classicos',
+                    rotulo: t('Clássicos'),
+                    icone: <Zap aria-hidden />,
+                    contagem: listaDeJogos.filter((j) => CLASSICOS.has(j.id)).length,
+                  },
+                  {
+                    id: 'favoritos',
+                    rotulo: t('Favoritos'),
+                    icone: <Star aria-hidden />,
+                    contagem: ordem.fixados.length,
+                  },
+                ]}
+              />
+            )
+          }
+        />
 
         {/* A CORRENTE QUE ACABOU DE ENCERRAR.
           Sair no meio de uma rodada perde a rodada parcial (nenhum dos nove jogos expõe relatório
@@ -3770,87 +3581,79 @@ export default function Play({
           <>
             {/* ── BUSCA, HABILIDADES E OPÇÕES (marcação do protótipo) ──
                 Dentro de uma sessão não há filtro: o protótipo mostra só os jogos desta gravação. */}
-            {!embutido && (
-              <div className="entre" style={{ marginTop: 18 }}>
-                <div className="linha" style={{ gap: 8, flexWrap: 'wrap', flex: 1 }}>
-                  <label className="busca" style={{ maxWidth: 280 }}>
-                    <Search aria-hidden />
-                    <span className="sr">{t('Buscar jogo')}</span>
-                    <input
-                      className="campo"
-                      value={buscaJogos}
-                      onChange={(e) => setBuscaJogos(e.target.value)}
-                      placeholder={t('Buscar por nome ou mecânica')}
-                    />
-                  </label>
-                  <div className="chips" role="group" aria-label={t('Filtrar por habilidade')}>
-                    {[
-                      { id: 'todas' as const, label: t('Todas'), Icone: null },
-                      { id: 'vocab' as const, label: t('Vocabulário'), Icone: BookOpen },
-                      { id: 'escuta_fala' as const, label: t('Escuta & fala'), Icone: Headphones },
-                      { id: 'frase_gramatica' as const, label: t('Sintaxe & frases'), Icone: Puzzle },
-                    ].map(({ id, label, Icone }) => (
-                      <button
-                        key={id}
-                        type="button"
-                        className="pill"
-                        aria-pressed={filtroHabilidade === id}
-                        onClick={() => {
-                          setFiltroHabilidade(id);
-                          play('select');
-                        }}
-                      >
-                        {Icone && <Icone aria-hidden />}
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <label className="check">
-                  <input type="checkbox" checked={!pularSempre} onChange={(e) => mudarPularSempre(!e.target.checked)} />{' '}
-                  {ageProfile === 'kids' ? t('Ver antes de jogar') : t('Prévia antes de começar')}
+            <div className="entre" style={{ marginTop: 18 }}>
+              <div className="linha" style={{ gap: 8, flexWrap: 'wrap', flex: 1 }}>
+                <label className="busca" style={{ maxWidth: 280 }}>
+                  <Search aria-hidden />
+                  <span className="sr">{t('Buscar jogo')}</span>
+                  <input
+                    className="campo"
+                    value={buscaJogos}
+                    onChange={(e) => setBuscaJogos(e.target.value)}
+                    placeholder={t('Buscar por nome ou mecânica')}
+                  />
                 </label>
+                <div className="chips" role="group" aria-label={t('Filtrar por habilidade')}>
+                  {[
+                    { id: 'todas' as const, label: t('Todas'), Icone: null },
+                    { id: 'vocab' as const, label: t('Vocabulário'), Icone: BookOpen },
+                    { id: 'escuta_fala' as const, label: t('Escuta & fala'), Icone: Headphones },
+                    { id: 'frase_gramatica' as const, label: t('Sintaxe & frases'), Icone: Puzzle },
+                  ].map(({ id, label, Icone }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className="pill"
+                      aria-pressed={filtroHabilidade === id}
+                      onClick={() => {
+                        setFiltroHabilidade(id);
+                        play('select');
+                      }}
+                    >
+                      {Icone && <Icone aria-hidden />}
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            )}
+              <label className="check">
+                <input type="checkbox" checked={!pularSempre} onChange={(e) => mudarPularSempre(!e.target.checked)} />{' '}
+                {ageProfile === 'kids' ? t('Ver antes de jogar') : t('Prévia antes de começar')}
+              </label>
+            </div>
 
             {/* `#grade-de-jogos` envolve os dois grupos: é a âncora da grade para a trilha e os testes. */}
             <div id="grade-de-jogos">
               {/* ── PRONTOS PARA JOGAR ── */}
               <section className="secao" style={{ marginTop: 28 }}>
                 <TituloDeSecao
-                  icone={embutido ? Gamepad2 : CirclePlay}
-                  titulo={embutido ? t('Jogos com esta sessão') : t('Prontos para jogar')}
-                  desc={
-                    embutido
-                      ? t('Só as palavras e falas desta gravação. A tela Jogar usa o baralho inteiro.')
-                      : t('Estes rodam com as {n} palavras de {fonte}.', {
-                          n: numero(acervoDaFonte.length),
-                          fonte: nomeDoConteudo,
-                        })
-                  }
+                  icone={CirclePlay}
+                  titulo={t('Prontos para jogar')}
+                  desc={t('Estes rodam com as {n} palavras de {fonte}.', {
+                    n: numero(acervoDaFonte.length),
+                    fonte: nomeDoConteudo,
+                  })}
                   direita={
-                    embutido ? undefined : (
-                      <div className="linha" style={{ gap: 16 }}>
-                        {/* Reordenar e fixar cartas é do app (o protótipo não desenha): um link discreto. */}
-                        <button
-                          type="button"
-                          className="link"
-                          onClick={() => setModoOrganizar((v) => !v)}
-                          aria-pressed={modoOrganizar}
-                          title={t('Mudar a ordem das cartas e fixar as favoritas no topo')}
-                        >
-                          <Pin aria-hidden /> {modoOrganizar ? t('Pronto') : t('Organizar')}
-                        </button>
-                        <div className="legenda-cat" aria-label={t('A cor diz o que o jogo treina')}>
-                          {FAMILIAS.map((f) => (
-                            <span key={f.rotulo}>
-                              <i style={{ background: f.tom }} />
-                              {f.rotulo}
-                            </span>
-                          ))}
-                        </div>
+                    <div className="linha" style={{ gap: 16 }}>
+                      {/* Reordenar e fixar cartas é do app (o protótipo não desenha): um link discreto. */}
+                      <button
+                        type="button"
+                        className="link"
+                        onClick={() => setModoOrganizar((v) => !v)}
+                        aria-pressed={modoOrganizar}
+                        title={t('Mudar a ordem das cartas e fixar as favoritas no topo')}
+                      >
+                        <Pin aria-hidden /> {modoOrganizar ? t('Pronto') : t('Organizar')}
+                      </button>
+                      <div className="legenda-cat" aria-label={t('A cor diz o que o jogo treina')}>
+                        {FAMILIAS.map((f) => (
+                          <span key={f.rotulo}>
+                            <i style={{ background: f.tom }} />
+                            {f.rotulo}
+                          </span>
+                        ))}
                       </div>
-                    )
+                    </div>
                   }
                 />
                 <div role="tabpanel" id={`painel-${categoriaAtiva}`} aria-labelledby={`aba-${categoriaAtiva}`}>
@@ -3894,12 +3697,8 @@ export default function Play({
                 <section className="secao">
                   <TituloDeSecao
                     icone={PackageOpen}
-                    titulo={embutido ? t('Pedem mais material') : t('Precisam de outro material')}
-                    desc={
-                      embutido
-                        ? descDosPresosDaSessao
-                        : t('Não estão quebrados: pedem algo que este conteúdo não tem. Cada um diz o que falta.')
-                    }
+                    titulo={t('Precisam de outro material')}
+                    desc={t('Não estão quebrados: pedem algo que este conteúdo não tem. Cada um diz o que falta.')}
                   />
                   <div className="gauto">{presosVisiveis.map(cartaDoJogo)}</div>
                 </section>
@@ -3912,10 +3711,6 @@ export default function Play({
           <p className="mt-4 text-[12px] text-warn-ink">{t('Não consegui carregar o seu baralho: {erro}', { erro })}</p>
         )}
       </div>
-
-      {/* O progresso mora no CABEÇALHO (ver acima): uma linha, ao lado do título, onde o olho
-          passa antes de jogar, e não empurra a primeira carta. Fora quando embutido: nível,
-          streak e seeds são do PERFIL; a aba da sessão fala de UMA sessão. */}
     </div>
   );
 }

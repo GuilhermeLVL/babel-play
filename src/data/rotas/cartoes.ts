@@ -46,6 +46,8 @@ export async function lerResumoDosCartoes(
     if (res.status === 304 && memo) return memo.resumo;
     if (!res.ok) return null;
     const resumo = (await res.json()) as ResumoDosCartoes;
+    // Resposta sem o corpo esperado (servidor antigo, proxy no meio) vale como "sem resumo": a tela diz isso em vez de quebrar.
+    if (typeof resumo?.inicioDoDia !== 'number') return null;
     const etag = res.headers?.get?.('etag');
     ultimoResumo = etag ? { inicioDoDia, etag, resumo, v2 } : null;
     return resumo;

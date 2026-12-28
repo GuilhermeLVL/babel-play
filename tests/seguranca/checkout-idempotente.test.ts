@@ -258,139 +258,19 @@ const adulto = (u: string) => idades.declarar(asUserId(u), '1990-01-01')
 
 /* ------------------------------------------------------------------ os casos */
 
-describe('SEC-F4-4 — /assinar é idempotente por conta', () => {
-  it('30 chamadas em série da mesma conta = 1 cliente e 1 assinatura, sempre o mesmo link', async () => {
-    await adulto('f44-serie')
-    const links = new Set<string>()
-    for (let i = 0; i < 30; i++) {
-      const r = await chamar('/assinar', 'f44-serie', pedido)
-      expect(r.statusCode, JSON.stringify(r.body)).toBe(200)
-      links.add(r.body.linkDePagamento)
-    }
-    expect(asaas.criados.assinaturas).toBe(1)
-    expect(asaas.criados.clientes).toBe(1)
-    expect(asaas.removidas).toEqual([])
-    expect(links.size).toBe(1)
-  }, 60_000)
-
-  it('10 chamadas simultâneas de uma conta NOVA = 1 cliente e 1 assinatura', async () => {
-    await adulto('f44-paralelo')
-    const rs = await Promise.all(Array.from({ length: 10 }, () => chamar('/assinar', 'f44-paralelo', pedido)))
-    expect(rs.map((r) => r.statusCode)).toEqual(Array(10).fill(200))
-    expect(asaas.criados.clientes).toBe(1)
-    expect(asaas.criados.assinaturas).toBe(1)
-    expect(new Set(rs.map((r) => r.body.linkDePagamento)).size).toBe(1)
-    const sub = await subs.getActive(asUserId('f44-paralelo'))
-    expect(sub.status, 'iniciar continua não concedendo (GAP-001)').toBe('trialing')
-  }, 60_000)
-
-  it('trocar o ciclo antes de pagar CANCELA a tentativa pendente no Asaas antes de criar a nova', async () => {
-    await adulto('f44-troca')
-    const mensal = await chamar('/assinar', 'f44-troca', pedido)
-    expect(mensal.statusCode).toBe(200)
-    const anual = await chamar('/assinar', 'f44-troca', { ...pedido, ciclo: 'anual' })
-    expect(anual.statusCode).toBe(200)
-    expect(anual.body.assinatura).not.toBe(mensal.body.assinatura)
-    expect(asaas.removidas).toEqual([mensal.body.assinatura])
-    expect(asaas.assinaturas.get(mensal.body.assinatura)?.deleted).toBe(true)
-    expect(asaas.criados.assinaturas).toBe(2)
-    expect(asaas.criados.clientes, 'o cliente da primeira tentativa é reaproveitado').toBe(1)
-    const sub = await subs.getActive(asUserId('f44-troca'))
-    expect(sub).toMatchObject({ providerSubscriptionId: anual.body.assinatura, cicloDaCobranca: 'anual' })
-    // E o anual pedido de novo é o MESMO.
-    const deNovo = await chamar('/assinar', 'f44-troca', { ...pedido, ciclo: 'anual' })
-    expect(deNovo.body).toMatchObject({ assinatura: anual.body.assinatura, reaproveitada: true })
-    expect(asaas.criados.assinaturas).toBe(2)
-  })
-
-  it('tentativa já PAGA (webhook a caminho) não deixa abrir outra; o webhook dela concede e ela fica registrada', async () => {
-    await adulto('f44-paga')
-    const r1 = await chamar('/assinar', 'f44-paga', pedido)
-    const pagamento = pagamentosDa(r1.body.assinatura)[0]
-    pagamento.status = 'CONFIRMED'
-    const r2 = await chamar('/assinar', 'f44-paga', { ...pedido, ciclo: 'anual' })
-    expect(r2.statusCode).toBe(409)
-    expect(r2.body.code).toBe('pagamento_em_confirmacao')
-    expect(asaas.criados.assinaturas).toBe(1)
-    expect(asaas.removidas, 'a paga nunca é cancelada pelo checkout').toEqual([])
-
-    const ev = {
-      id: 'evt_f44_paga',
-      event: 'PAYMENT_CONFIRMED',
-      payment: { id: pagamento.id, subscription: r1.body.assinatura, value: 19.9, externalReference: 'f44-paga' },
-    }
-    const r = await aplicarEvento(ev, 'req-f44')
-    expect(r.estado).toBe('aplicado')
-    expect(await ent.getPlanForUser(asUserId('f44-paga'))).toBe('premium')
-    expect((await subs.getActive(asUserId('f44-paga'))).providerSubscriptionId).toBe(r1.body.assinatura)
-  })
-})
-
-describe('SEC-F4-4 — o webhook de uma tentativa antiga da mesma conta não vira "pagamento sem plano"', () => {
-  it('órfã paga: concede o plano, passa a ser a registrada e a tentativa não paga é cancelada', async () => {
-    const u = asUserId('f44-orfa')
-    await adulto('f44-orfa')
-    // O estado que o código antigo deixava: a linha aponta a ÚLTIMA tentativa (R), e uma anterior (S) ficou viva.
-    const orfa = novaAssinatura('f44-orfa', 19.9)
-    const registrada = novaAssinatura('f44-orfa', 19.9)
-    await subs.upsert(u, {
-      provider: 'asaas',
-      providerCustomerId: 'cus_orfa',
-      providerSubscriptionId: registrada.id,
-      meio: 'assinatura',
-      plan: 'premium',
-      status: 'trialing',
-      planoDaCobranca: 'premium',
-      cicloDaCobranca: 'mensal',
-      matrizDaCobranca: 'atual',
-    })
-    const pagamento = pagamentosDa(orfa.id)[0]
-    pagamento.status = 'RECEIVED'
-    const ev = {
-      id: 'evt_f44_orfa',
-      event: 'PAYMENT_RECEIVED',
-      payment: { id: pagamento.id, subscription: orfa.id, value: 19.9, externalReference: 'f44-orfa' },
-    }
-    const r = await aplicarEvento(ev, 'req-f44')
-    expect(r.estado).toBe('aplicado')
-    expect(r.motivo).toContain('tentativa-adotada')
-    expect(await ent.getPlanForUser(u)).toBe('premium')
-    const sub = await subs.getActive(u)
-    expect(sub.providerSubscriptionId, 'o "Cancelar" do app tem de alcançar a que cobra').toBe(orfa.id)
-    expect(asaas.removidas).toEqual([registrada.id])
-    expect(asaas.assinaturas.get(orfa.id)?.deleted).toBe(false)
-  })
-})
-
-describe('SEC-F4-4 — /comprar reaproveita a cobrança pendente e o cliente da conta', () => {
-  it('5 compras em série do mesmo pacote = 1 cobrança e 1 cliente; a assinatura depois usa o MESMO cliente', async () => {
+describe('SEC-F4-4 — /comprar não vende mais (a Loja saiu, 27/12/2026)', () => {
+  it('responde 410 e não cria cobrança nem cliente', async () => {
     await adulto('f44-compra')
-    const ids = new Set<string>()
-    for (let i = 0; i < 5; i++) {
-      const r = await chamar('/comprar', 'f44-compra', {
-        sku: 'c100',
-        nome: 'Pessoa Sintética',
-        cpfCnpj: '24971563792',
-      })
-      expect(r.statusCode, JSON.stringify(r.body)).toBe(200)
-      ids.add(r.body.cobranca)
-    }
-    expect(ids.size).toBe(1)
-    expect(asaas.criados.avulsas).toBe(1)
-    expect(asaas.criados.clientes).toBe(1)
-    const a = await chamar('/assinar', 'f44-compra', pedido)
-    expect(a.statusCode).toBe(200)
-    expect(asaas.criados.clientes, 'um cliente por conta, achado pelo externalReference').toBe(1)
+    const r = await chamar('/comprar', 'f44-compra', {
+      sku: 'c100',
+      nome: 'Pessoa Sintética',
+      cpfCnpj: '24971563792',
+    })
+    expect(r.statusCode).toBe(410)
+    expect(r.body.code).toBe('creditos_encerrados')
+    expect(asaas.criados.avulsas).toBe(0)
+    expect(asaas.criados.clientes).toBe(0)
   })
-
-  it('10 compras simultâneas de uma conta nova = 1 cobrança e 1 cliente', async () => {
-    await adulto('f44-compra-par')
-    const corpo = { sku: 'c100', nome: 'Pessoa Sintética', cpfCnpj: '24971563792' }
-    const rs = await Promise.all(Array.from({ length: 10 }, () => chamar('/comprar', 'f44-compra-par', corpo)))
-    expect(rs.map((r) => r.statusCode)).toEqual(Array(10).fill(200))
-    expect(asaas.criados.avulsas).toBe(1)
-    expect(asaas.criados.clientes).toBe(1)
-  }, 60_000)
 })
 
 /* ------------------------------------------------------------------ revisão do PR #274 */

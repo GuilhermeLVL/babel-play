@@ -1,0 +1,6 @@
+- [x] 1. Medir em produção e com um acervo grande
+- [x] 2. Tirar a espera de 4 s do carregamento com conta
+- [x] 3. Memória curta das leituras e adiantamento pelo menu
+- [x] 4. Entrada curta das telas e o cálculo do Jogar
+- [x] 5. "Entrar" e "Criar conta" para quem já está conectado
+- [ ] 6. Medir de novo em produção depois da publicação

@@ -223,19 +223,6 @@ async function prepararEntrada(page: Page) {
   }
 }
 
-/** Fecha as comemorações que a semente dispara (conquista, nível) — podem vir em sequência. */
-async function fecharComemoracoes(page: Page) {
-  for (let i = 0; i < 6; i++) {
-    const b = page.getByRole('button', { name: 'Resgatar e continuar' })
-    if (!(await b.isVisible().catch(() => false))) {
-      await page.waitForTimeout(500)
-      if (!(await b.isVisible().catch(() => false))) return
-    }
-    await b.click()
-    await page.waitForTimeout(400)
-  }
-}
-
 async function lerSessao(page: Page, id: string) {
   return page.evaluate(
     (id) =>
@@ -257,10 +244,8 @@ async function lerSessao(page: Page, id: string) {
 async function falasEmJogar(page: Page, sessao: string, idioma: string, nome: string) {
   // Uma gravação só, no idioma dela — o mesmo recorte que a sala monta, pela URL que ela publica.
   await abrir(page, `/jogar?fonte=sessao&sessao=${sessao}&idioma=${idioma}`)
-  await fecharComemoracoes(page)
   const sala = page.getByRole('dialog', { name: 'O que você vai praticar' })
   if (await sala.isVisible().catch(() => false)) await sala.getByRole('button', { name: /Usar estas palavras/ }).click()
-  await fecharComemoracoes(page)
   await page.evaluate(() => ((window as unknown as { __falas: unknown[] }).__falas = []))
   await expect(cartaoDoJogo(page, 'memory')).toBeEnabled({ timeout: 15_000 })
   await page.screenshot({ path: path.join(PASTA, `jogar-${nome}.png`) })

@@ -13,20 +13,20 @@ import { t } from '../../lib/i18n';
 import { useLangConfig } from '../../lib/langConfig';
 import { baseLang } from '../../lib/languages';
 import { lazyComRecarga } from '../../lib/lazyComRecarga';
+import { pedirNarracao } from '../../lib/leitor/pedidoDeNarracao';
 import { abrirDetalheDoLivro, abrirLivroNoLeitor, voltarAoCatalogo } from '../../lib/livros/abrir';
 import { carregarCatalogo } from '../../lib/livros/catalogo';
 import { prepararDoCatalogo, prepararMeuLivro } from '../../lib/livros/doCatalogo';
 import { filtrarMeusLivrosVisiveis, marcarAberto, useMeusLivros } from '../../lib/livros/meusLivros';
 import { leitorMenor, tetoDoLeitor } from '../../lib/livros/quemLe';
 import type { AgeProfileType } from '../../lib/profile';
-import { navegarPara } from '../../lib/rotas';
 import CenaSinal from '../sinal/CenaSinal';
 import DetalheDoLivro from './livros/DetalheDoLivro';
 import EstanteEBackup from './livros/EstanteEBackup';
 import MeusLivros from './livros/MeusLivros';
 import TrazerOSeu from './livros/TrazerOSeu';
 import Vitrine from './livros/Vitrine';
-import { BarraDaBiblioteca } from './sinal/GravacoesSinal';
+import { BarraDeTrazer } from './sinal/GravacoesSinal';
 import LivrosSinal from './sinal/LivrosSinal';
 import { TelaSinal, VoltarSinal } from './sinal/pecas';
 
@@ -90,6 +90,11 @@ export default function Livros({
       vivo = false;
     };
   }, []);
+
+  const ouvir = (id: string) => {
+    pedirNarracao(id);
+    void abrirLivroNoLeitor({ id });
+  };
 
   const teto = tetoDoLeitor(ageProfile);
   const menor = leitorMenor(teto);
@@ -197,6 +202,7 @@ export default function Livros({
         livro={livro}
         aoVoltar={voltarAoCatalogo}
         aoLer={() => abrirLivroNoLeitor(livro)}
+        aoOuvir={() => ouvir(livro.id)}
         /* Filtro legal e faixa etária valem edição por edição: irmã que este leitor não pode ver não entra. */
         outrasEdicoes={edicoesEmOutrosIdiomas(livro, catalogo.livros, teto, catalogo.anoLimite)}
         aoAbrirEdicao={abrirDetalheDoLivro}
@@ -225,12 +231,7 @@ export default function Livros({
         data-testid="livros"
         barra={
           aba === 'catalogo' ? (
-            <BarraDaBiblioteca
-              em="livros"
-              aoTrocar={() => navegarPara({ view: 'library' })}
-              aoTrazer={() => setAba('trazer')}
-              trazer={t('Trazer um livro seu')}
-            />
+            <BarraDeTrazer titulo={t('Livros')} aoTrazer={() => setAba('trazer')} trazer={t('Trazer um livro seu')} />
           ) : (
             <VoltarSinal rotulo={t('Livros')} aoClicar={() => setAba('catalogo')} />
           )
@@ -275,6 +276,7 @@ export default function Livros({
             aoAbrir={(l) => abrirDetalheDoLivro(l)}
             aoLer={(l) => void abrirLivroNoLeitor(l)}
             aoLerMeu={(l) => void abrirLivroNoLeitor(l)}
+            aoOuvir={ouvir}
             aoOrganizar={() => setAba('meus')}
             aoTrazer={() => setAba('trazer')}
           />

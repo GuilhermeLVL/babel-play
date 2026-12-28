@@ -123,7 +123,6 @@ const EXCECOES: Record<string, string> = {
   'styles/modoInterprete.css · int-anel · box-shadow': 'o anel de quem está falando, no Intérprete',
   'styles/polimento/jogos.css · pj-eq · height': 'as barras de som enquanto o jogo fala',
   'styles/polimento/jogos.css · pj-eq2 · height': 'as barras de som enquanto o jogo ouve',
-  'styles/questLeitura.css · ql-onda · height': 'as barras de som da leitura em voz alta',
   'styles/prototipo.css · onda · height': 'as barras de som da gravação (desenho de antes)',
   'styles/prototipo.css · onda-onb · height': 'as barras de som do tour e do "ouvir"',
   'styles/prototipo.css · esq · background-position': 'o esqueleto de carregamento (desenho de antes)',
@@ -133,8 +132,6 @@ const EXCECOES: Record<string, string> = {
   'styles/prototipo.css · tenso · box-shadow': 'o palco do jogo nos últimos segundos da rodada',
   'styles/prototipo.css · fever-brilho · box-shadow': 'o palco do jogo durante o combo máximo',
   'styles/prototipo.css · laco-luz · box-shadow': 'a lista de passos do tour de boas-vindas',
-  /* Fica na tela o tempo todo, mas só em quem tem um cartão com a pele lendária à vista: */
-  'styles/cartoes.css · pele-brilho · box-shadow': 'o brilho do cartão com pele lendária',
   /* Da revisão enxuta (CSS copiado do protótipo, `cartoes-enxuto-src`). Nenhuma fica na tela parada:
      a primeira só existe enquanto um som toca (fora disso as barras estão com `display: none`), a
      segunda só enquanto o microfone grava, e uma gravação não passa de 8 s. */

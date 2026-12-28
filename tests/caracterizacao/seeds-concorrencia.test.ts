@@ -1,8 +1,7 @@
 /**
  * CARACTERIZAÇÃO — N compras ao mesmo tempo, por HTTP, contra o app montado.
  *
- * O par em vitest do e2e `dois-dispositivos`: lá são dois navegadores e a prova é que as duas
- * telas convergem; aqui são N requisições simultâneas na mesma rota e a prova é aritmética — o
+ * São N requisições simultâneas na mesma rota, e a prova é aritmética — o
  * saldo nunca fica negativo e a soma dos débitos aceitos nunca passa do que havia.
  *
  * A corrida importa porque o caminho tem duas etapas (conferir saldo, depois gravar o gasto) e
@@ -13,7 +12,6 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { abrePorNivel, CATALOGO_DA_LOJA } from '../../src/core/loja'
 import { type AppDeTeste, semear, subirApp } from './_app'
 
 let s: AppDeTeste
@@ -66,27 +64,20 @@ afterAll(async () => {
 
 describe('compras simultâneas na mesma conta', () => {
   it('o saldo nunca fica negativo, e a soma aceita nunca passa do que havia', async () => {
+    /* "Pular rodada" (40) é o único gasto que sobrou depois que a Loja saiu (27/12/2026). Mais pedidos do que o saldo
+       paga: é essa a corrida. */
+    const PRECO = 40
+    await ganharAte(PRECO * 2)
     const antes = await saldo()
     const gastasAntes = await gastas()
-    /* Itens reais da prateleira de Seeds, com o preço do catálogo (o servidor recusa preço
-       divergente). Somados passam do saldo de uma conta recém-semeada — é essa a corrida. */
-    /* Os itens baratos de antes (categorias de emoji e cursores) saíram nas recompensas v2; a
-       lista agora sai do catálogo, os mais baratos primeiro, até passar do saldo. */
-    const itens = CATALOGO_DA_LOJA.filter((i) => i.precoSeeds !== undefined && !i.exclusivoDe && !abrePorNivel(i, 1))
-      .sort((a, b) => a.precoSeeds! - b.precoSeeds!)
-      .slice(0, 6)
-      .map((i) => ({ id: i.id, preco: i.precoSeeds! }))
-    expect(
-      itens.reduce((n, i) => n + i.preco, 0),
-      'a soma tem de passar do saldo, senão não há corrida',
-    ).toBeGreaterThan(antes)
+    const itens = Array.from({ length: Math.floor(antes / PRECO) + 3 }, (_, i) => ({ id: `pular-${i}`, preco: PRECO }))
 
     const respostas = await Promise.all(
       itens.map((i) =>
         s.post('/api/metrics/seeds/gastar', {
           spendId: `conc-${i.id}-${Date.now()}`,
           amount: i.preco,
-          reason: `loja:${i.id}`,
+          reason: 'pular-rodada',
         }),
       ),
     )
@@ -111,8 +102,6 @@ describe('compras simultâneas na mesma conta', () => {
   it('o mesmo spendId em paralelo cobra uma vez só', async () => {
     /* O caso anterior esvaziou a conta de proposito. Ganhar Seeds aqui e o mesmo caminho do jogo:
        `POST /api/exercises/rodada` com todos os itens certos (5 por rodada perfeita, 1 por item). */
-    /* "Pular rodada" (40): o motivo mais barato do formato fechado. Os itens da Loja passaram a
-       custar 350+ com os preços calibrados das recompensas v2, e o que se prova aqui é o spendId. */
     const item = { preco: 40 }
     await ganharAte(item.preco)
     const antes = await saldo()

@@ -1,14 +1,11 @@
-import { Crown, Frame, MousePointer2 } from 'lucide-react';
+import { MousePointer2 } from 'lucide-react';
 
 import { THEME_OPTIONS } from '../lib/appearance';
 import { RECEITAS } from '../lib/comemoracao/efeitos';
 import { corDoCromaEquipado } from '../lib/galeria/cromas';
-import { todasAsPaletas } from '../lib/galeria/paletas';
-import { iconeDoItem } from '../lib/galeria/progressao';
 import type { ItemDaLoja } from '../lib/loja';
 import { estiloDeRastro } from '../lib/rastroDoMouse';
 import PreviaDaLegenda from './PreviaDaLegenda';
-import PreviaDoCartao from './PreviaDoCartao';
 
 /**
  * A MINIATURA REAL DE UMA PEÇA (pedido do dono, 01/09: "adicione as miniaturas reais dos itens
@@ -113,9 +110,6 @@ const FORMA_DO_KIND: Record<string, 'circulo' | 'quadrado' | 'confete' | 'estrel
 
 export default function MiniaturaDoItem({ item, tam = 'grade' }: { item: ItemDaLoja; tam?: Tam }) {
   const m = MEDIDAS[tam];
-  const soloIcone = (Icone: typeof Frame, cor = 'var(--accent-ink)') => (
-    <Icone aria-hidden style={{ width: m.icone, height: m.icone, color: cor }} />
-  );
 
   /* ── TEMA: as quatro cores dele ──────────────────────────────────────────── */
   if (item.tipo === 'tema') {
@@ -196,37 +190,8 @@ export default function MiniaturaDoItem({ item, tam = 'grade' }: { item: ItemDaL
     return <Fileira tam={tam} forma={forma} cores={cores} />;
   }
 
-  /* ── LAYOUT: onde a barra fica, desenhado ────────────────────────────────── */
-  if (item.tipo === 'posicao') {
-    const lado = item.alvo; // top | left | right | bottom
-    const barra = 'bg-accent rounded-[1px]';
-    const w = tam === 'grade' ? 30 : 52;
-    const h = tam === 'grade' ? 22 : 38;
-    const esp = tam === 'grade' ? 6 : 10;
-    return (
-      <span
-        className="relative border border-border-subtle rounded-[3px] bg-canvas block"
-        style={{ width: w, height: h }}
-        aria-hidden
-      >
-        <span
-          className={`absolute ${barra}`}
-          style={
-            lado === 'top'
-              ? { top: 1, left: 1, right: 1, height: esp }
-              : lado === 'bottom'
-                ? { bottom: 1, left: 1, right: 1, height: esp }
-                : lado === 'right'
-                  ? { top: 1, bottom: 1, right: 1, width: esp }
-                  : { top: 1, bottom: 1, left: 1, width: esp }
-          }
-        />
-      </span>
-    );
-  }
-
   /* ── EFEITOS DE JOGO (onda 3): a forma e a cor da RECEITA, as mesmas que o motor desenha ── */
-  if (item.tipo === 'efeito-acerto' || item.tipo === 'efeito-combo' || item.tipo === 'finalizacao') {
+  if (item.tipo === 'efeito-acerto' || item.tipo === 'efeito-combo') {
     const r = RECEITAS[item.tipo][item.alvo];
     const forma =
       r?.forma === 'pixel' ? 'quadrado' : r?.forma === 'confete' || r?.forma === 'coracao' ? r.forma : 'circulo';
@@ -234,41 +199,8 @@ export default function MiniaturaDoItem({ item, tam = 'grade' }: { item: ItemDaL
     return <Fileira tam={tam} forma={forma} cores={[cor, cor, cor]} />;
   }
 
-  /* ── MOLDURA E TÍTULO DE PERFIL (onda 3): o ícone lucide, sem emoji ────────── */
-  if (item.tipo === 'moldura' || item.tipo === 'titulo') {
-    const Icone = item.tipo === 'moldura' ? Frame : Crown;
-    return soloIcone(Icone, 'var(--warn-ink)');
-  }
-
-  /* ── CAPACIDADES: cada uma mostra o que ela abre ─────────────────────────── */
-  if (item.tipo === 'galeria') {
-    if (item.alvo.startsWith('estilo:')) {
-      // Uma paleta REAL daquele estilo — a miniatura é uma amostra do produto, não um símbolo.
-      const estilo = item.alvo.slice(7);
-      const p = todasAsPaletas().find((x) => x.estilo === estilo);
-      if (p) {
-        return (
-          <span className={`flex ${m.gap}`} aria-hidden>
-            {[p.canvas, p.surface, p.accent, p.ink].map((c, i) => (
-              <span
-                key={i}
-                className="rounded-full border border-border-subtle"
-                style={{ width: m.ponto * 1.4, height: m.ponto * 1.4, background: c }}
-              />
-            ))}
-          </span>
-        );
-      }
-    }
-  }
-
   /* ── LEGENDA (onda 4): a fala de exemplo vestindo o estilo, não um símbolo ── */
   if (item.tipo === 'legenda') return <PreviaDaLegenda estilo={item.alvo} compacta={tam === 'grade'} />;
-  /* ── CARTÃO (onda 4): os três estados da pele lado a lado ── */
-  if (item.tipo === 'cartao') return <PreviaDoCartao pele={item.alvo} compacta={tam === 'grade'} />;
 
-  /* Fallback: o ícone lucide do tipo (`iconeDoItem`). Chega aqui só o que não tem forma própria
-     (o Estúdio, por exemplo) — e, quando um tipo novo chegar, é este ramo que denuncia que falta a
-     miniatura dele. */
-  return soloIcone(iconeDoItem(item));
+  return null;
 }

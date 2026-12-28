@@ -1,0 +1,346 @@
+/*
+ * O ACABAMENTO DE CADA TEMA no desenho do Sinal. A estrutura é uma só; o que muda é o corte dos botões, a letra dos títulos,
+ * a marca da tela em que se está e o jeito dos blocos. O fundo desenhado mora em `src/lib/sinal/cenario.ts`.
+ *
+ *   --s-r   cantos de botão e filtro      --s-r2  cantos do seletor e do campo      --s-rb  cantos de bloco e painel
+ *   --s-peso / --s-esp   peso e espaço dos títulos
+ *
+ * As variáveis valem em qualquer elemento com `data-theme`: é assim que o cartão do tema, na tela Estilo, veste o próprio tema.
+ */
+html[data-visual='sinal'] ::selection {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* O texto apagado fica um passo mais perto da tinta: agora há um desenho atrás dele. O `<body>` entra junto porque, no escuro,
+   ele redefine as cores do tema. */
+html[data-visual='sinal']:not([data-theme='sinal']),
+html[data-visual='sinal']:not([data-theme='sinal']) body {
+  --ink-muted: color-mix(in srgb, var(--ink) 86%, var(--canvas));
+}
+
+/* a textura de antes dá lugar ao cenário desenhado */
+html[data-visual='sinal'] body::after {
+  display: none;
+}
+
+/* ── as formas ──────────────────────────────────────────────────────────────── */
+[data-theme] {
+  --s-r: 6px;
+  --s-r2: 8px;
+  --s-rb: 10px;
+  --s-peso: 500;
+  --s-esp: -0.038em;
+}
+[data-theme='babel'] {
+  --s-r: 9px;
+  --s-r2: 10px;
+  --s-rb: 13px;
+  --s-peso: 650;
+}
+[data-theme='linear'] {
+  --s-r: 8px;
+  --s-r2: 10px;
+  --s-rb: 14px;
+  --s-peso: 550;
+}
+[data-theme='vercel'] {
+  --s-r: 0px;
+  --s-r2: 0px;
+  --s-rb: 0px;
+  --s-peso: 600;
+  --s-esp: -0.05em;
+}
+[data-theme='mochi'] {
+  --s-r: 24px;
+  --s-r2: 26px;
+  --s-rb: 28px;
+  --s-peso: 600;
+  --s-esp: -0.03em;
+}
+[data-theme='notion'] {
+  --s-r: 4px;
+  --s-r2: 5px;
+  --s-rb: 5px;
+  --s-peso: 700;
+  --s-esp: -0.03em;
+}
+[data-theme='premium'] {
+  --s-r: 2px;
+  --s-r2: 3px;
+  --s-rb: 3px;
+  --s-peso: 500;
+  --s-esp: -0.015em;
+}
+[data-theme='aurora'] {
+  --s-r: 12px;
+  --s-r2: 14px;
+  --s-rb: 18px;
+}
+[data-theme='custom'] {
+  --s-r: var(--custom-r-btn, 10px);
+  --s-r2: var(--custom-r-btn, 10px);
+  --s-rb: var(--custom-r-card, 14px);
+}
+[data-theme='radio'] {
+  --s-r: 9px;
+  --s-r2: 11px;
+  --s-rb: 13px;
+  --s-peso: 600;
+  --s-esp: -0.01em;
+}
+[data-theme='papel'] {
+  --s-r: 14px 5px 12px 6px / 6px 13px 5px 12px;
+  --s-r2: 10px 5px 9px 6px / 6px 9px 5px 10px;
+  --s-rb: 18px 6px 15px 7px / 7px 16px 6px 18px;
+  --s-peso: 700;
+  --s-esp: -0.025em;
+}
+[data-theme='jardim'] {
+  --s-r: 18px 5px;
+  --s-r2: 18px 6px;
+  --s-rb: 28px 8px;
+  --s-peso: 650;
+  --s-esp: -0.025em;
+}
+[data-theme='agua'] {
+  --s-r: 22px;
+  --s-r2: 24px;
+  --s-rb: 24px;
+  --s-peso: 550;
+}
+[data-theme='neon'] {
+  --s-r: 3px;
+  --s-r2: 4px;
+  --s-rb: 4px;
+  --s-peso: 600;
+  --s-esp: -0.02em;
+}
+[data-theme='fliperama'] {
+  --s-r: 0px;
+  --s-r2: 0px;
+  --s-rb: 0px;
+  --s-peso: 400;
+  --s-esp: -0.06em;
+}
+[data-theme='observatorio'] {
+  --s-r: 20px;
+  --s-r2: 22px;
+  --s-rb: 16px;
+  --s-peso: 300;
+  --s-esp: -0.045em;
+}
+
+/* ── a marca da tela em que se está ─────────────────────────────────────────── */
+html:is(
+    [data-theme='babel'],
+    [data-theme='mochi'],
+    [data-theme='premium'],
+    [data-theme='radio'],
+    [data-theme='papel'],
+    [data-theme='jardim'],
+    [data-theme='agua'],
+    [data-theme='fliperama'],
+    [data-theme='observatorio']
+  )
+  .s-nav
+  button[aria-current]::after {
+  inset: auto 0 3px;
+  width: var(--mw, 12px);
+  height: var(--mh, 7px);
+  margin: auto;
+}
+html[data-theme='babel'] .s-nav button[aria-current]::after {
+  --mw: 14px;
+  border-radius: 7px 7px 0 0;
+}
+html[data-theme='mochi'] .s-nav button[aria-current]::after {
+  --mw: 6px;
+  --mh: 6px;
+  border-radius: 50%;
+}
+html[data-theme='premium'] .s-nav button[aria-current]::after {
+  --mw: 6px;
+  --mh: 6px;
+  transform: rotate(45deg);
+}
+/* o ponteiro no meio da escala */
+html[data-theme='radio'] .s-nav button[aria-current]::after {
+  --mw: 31px;
+  --mh: 9px;
+  background:
+    linear-gradient(var(--accent) 0 0) 50% 0 / 3px 9px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink-muted) 0 1px, transparent 1px 6px) 0 100% / 31px 4px no-repeat;
+}
+/* o risco da caneta */
+html[data-theme='papel'] .s-nav button[aria-current]::after {
+  --mw: calc(100% - 22px);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 7' preserveAspectRatio='none'%3E%3Cpath d='M1 4.5C12 1.5 20 2 30 3.6S50 5.6 59 2.2' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+html[data-theme='jardim'] .s-nav button[aria-current]::after {
+  --mw: 15px;
+  --mh: 8px;
+  border-radius: 100% 0;
+}
+html[data-theme='agua'] .s-nav button[aria-current]::after {
+  --mw: 30px;
+  --mh: 6px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 6'%3E%3Cpath d='M0 3q3.75-4 7.5 0t7.5 0 7.5 0 7.5 0' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+html[data-theme='fliperama'] .s-nav button[aria-current]::after {
+  --mw: 20px;
+  --mh: 4px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 8px);
+}
+html[data-theme='observatorio'] .s-nav button[aria-current]::after {
+  --mw: 12px;
+  --mh: 12px;
+  bottom: 0;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+html[data-theme='linear'] .s-nav button[aria-current]::after {
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+html[data-theme='vercel'] .s-nav button[aria-current]::after {
+  inset: auto 0 0;
+  height: 3px;
+}
+/* a caneta marca-texto */
+html[data-theme='notion'] .s-nav button[aria-current]::after {
+  inset: 11px 6px 10px;
+  z-index: -1;
+  height: auto;
+  border-radius: 2px;
+  transform: skewX(-8deg);
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+html[data-theme='notion'] .s-nav button[aria-current] {
+  isolation: isolate;
+}
+html[data-theme='aurora'] .s-nav button[aria-current]::after {
+  background: linear-gradient(90deg, var(--accent), var(--rare));
+}
+html[data-theme='neon'] .s-nav button[aria-current]::after {
+  background: var(--accent);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--accent) 75%, transparent);
+}
+
+@media (max-width: 760px) {
+  html:not([data-theme='notion'], [data-theme='vercel']) .s-nav button[aria-current]::after {
+    bottom: 8px;
+  }
+}
+
+/* ── os botões e os blocos ──────────────────────────────────────────────────── */
+/* o vão de arco da torre */
+html[data-theme='babel'] .s-tela .s-bloco {
+  border-radius: 26px 26px 5px 5px;
+}
+/* baquelite: a tecla tem uma aresta clara em cima e uma escura embaixo */
+html[data-theme='radio'] :is(.st, .st-fo, .st-dlg) .st-b:not(.o, :disabled),
+html[data-theme='radio'] .s-tela .s-bloco.pri {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -3px 0 rgb(0 0 0 / 0.3);
+}
+html[data-theme='radio'] :is(.st, .st-fo, .st-dlg) .st-b:not(.o, :disabled):active {
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.42);
+}
+/* os cantos cortados do neon, só no botão cheio e sem foco: o contorno do foco não pode ser cortado */
+html[data-theme='neon'] :is(.st, .st-fo, .st-dlg) .st-b:not(.o, :disabled, :focus-visible) {
+  clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+html[data-theme='neon'] :is(.st, .st-fo, .st-dlg) .st-b:not(.o, :disabled):hover {
+  background: var(--ink);
+  color: var(--canvas);
+}
+html[data-theme='neon'] .s-tela .s-bloco:not(.pri),
+html[data-theme='neon'] :is(.st, .st-fo, .st-dlg) .st-b.o:not(:disabled) {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
+    inset 0 0 16px color-mix(in srgb, var(--accent) 13%, transparent);
+}
+html[data-theme='neon'].dark :is(.st, .s-tela) h1 {
+  text-shadow: 0 0 26px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+html[data-theme='fliperama'] .s-bloco b {
+  font-weight: 400;
+}
+/* os cantos em degrau do fliperama */
+html[data-theme='fliperama']
+  :is(.st .st-b:not(.o, :disabled), .st-dlg .st-b:not(.o, :disabled), .s-tela .s-bloco):not(:focus-visible) {
+  clip-path: polygon(
+    0 4px,
+    4px 4px,
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+}
+html[data-theme='fliperama'] :is(.st .st-b:not(.o, :disabled), .st-dlg .st-b:not(.o, :disabled)) {
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.26);
+}
+html[data-theme='fliperama'] :is(.st, .st-dlg) .st-b:not(.o, :disabled):active {
+  box-shadow: inset 0 5px 0 rgb(0 0 0 / 0.26);
+}
+/* a moldura gravada do instrumento */
+html[data-theme='premium'] .s-tela .s-bloco:not(.pri) {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 42%, transparent),
+    inset 0 0 0 4px var(--canvas),
+    inset 0 0 0 5px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+html[data-theme='premium'] :is(.st, .st-fo, .st-dlg) .st-b:not(.o, :disabled) {
+  box-shadow:
+    inset 0 0 0 3px var(--ink),
+    inset 0 0 0 4px color-mix(in srgb, var(--canvas) 45%, transparent);
+}
+html[data-theme='premium'] :is(.st, .st-fo, .st-dlg) .st-b:not(.o, :disabled):hover {
+  box-shadow:
+    inset 0 0 0 3px var(--accent),
+    inset 0 0 0 4px color-mix(in srgb, var(--accent-contrast) 45%, transparent);
+}
+/* a luz que bate na aresta de cima */
+html[data-theme='linear'] .s-tela .s-bloco:not(.pri) {
+  background: linear-gradient(180deg, var(--s-bloco-2), var(--s-bloco));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 45%, transparent);
+}
+html[data-theme='observatorio'] .s-tela .s-bloco:not(.pri) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+html[data-theme='aurora'] .s-tela .s-bloco:not(.pri) {
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--accent) 13%, var(--canvas)),
+    color-mix(in srgb, var(--rare) 13%, var(--canvas))
+  );
+}
+html[data-theme='agua'] .s-tela .s-bloco:not(.pri) {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+html[data-theme='agua'].dark .s-tela .s-bloco:not(.pri) {
+  box-shadow: inset 0 1px 0 rgb(120 225 245 / 0.3);
+}
+html[data-theme='vercel'] .s-tela .s-bloco:not(.pri) {
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--s-contorno);
+}
+/* o caderno: o bloco é uma folha pautada solta sobre a outra */
+html[data-theme='papel'] .s-tela .s-bloco:not(.pri) {
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--s-linha),
+    2px 3px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}

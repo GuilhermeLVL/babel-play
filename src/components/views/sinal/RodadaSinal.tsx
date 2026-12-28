@@ -4,6 +4,7 @@ import { useRevisaoEmCurso } from '../../../lib/anuncios/pausas';
 import { t, tp } from '../../../lib/i18n';
 import { sentir } from '../../../lib/polimento/sentidos';
 import { cabeNoPalco, reagirNoPalco } from '../../../lib/sinal/cenas';
+import { guia } from '../../../lib/sinal/guia';
 import FraseComLacuna from '../../FraseComLacuna';
 import CenaSinal from '../../sinal/CenaSinal';
 import OndaDoProgresso from '../../sinal/OndaDoProgresso';
@@ -240,7 +241,12 @@ export default function RodadaSinal({
               </div>
             ) : !mostrandoResposta ? (
               <div className="st-notas">
-                <button type="button" className="st-b g st-mostrar" onClick={aoMostrarResposta}>
+                <button
+                  type="button"
+                  className="st-b g st-mostrar"
+                  onClick={aoMostrarResposta}
+                  {...guia('cartoes-mostrar', t('Tente lembrar e toque aqui'), { espera: 16 })}
+                >
                   {t('Mostrar')}
                 </button>
               </div>
@@ -307,8 +313,6 @@ export function FimSinal({
   cartoes,
   lembradas,
   tempo,
-  xp,
-  seeds,
   grupos,
   missao,
   sequencia,
@@ -361,8 +365,6 @@ export function FimSinal({
             [cartoes, tp(cartoes, 'cartão', 'cartões')],
             [lembradas, t('lembradas')],
             [tempo, t('de estudo')],
-            xp > 0 && [`+${xp}`, 'XP'],
-            !!seeds && [`+${seeds}`, 'Seeds'],
             !!sequencia && [sequencia, t('de sequência')],
           ]}
         />

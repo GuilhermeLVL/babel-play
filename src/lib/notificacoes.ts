@@ -15,22 +15,21 @@
  *   · lida some depois de {@link DIAS_DA_LIDA} dias; qualquer uma, depois de {@link DIAS_DE_TUDO};
  *   · no máximo {@link MAXIMO} visíveis (a mais antiga sai);
  *   · "Limpar" tira todas do sino;
- *   · na exibição, as recompensas do mesmo dia viram UMA linha ({@link agruparParaExibir}).
  * O que sai do sino vira LÁPIDE (`apagada`): guarda a chave e o texto para o mesmo fato não voltar
  * (a temporada não reavisa, a revisão limpa não reaparece com o mesmo número). Lápides somem
  * depois de {@link DIAS_DA_LAPIDE} dias.
  */
 
-import { t, tp } from './i18n';
+import { t } from './i18n';
 
 export type TomDaNotificacao = '' | 'good' | 'warn' | 'rare';
 /**
  * O tipo do aviso nas preferências (Ajustes → Notificações, `lib/preferencias`): quem desliga
- * "revisão" ou "conquista" no app deixa de ver esses avisos no sino. `sessao` não tem chave lá:
+ * "revisão" no app deixa de ver esses avisos no sino. `sessao` não tem chave lá:
  * é o recibo de uma ação que a própria pessoa acabou de fazer.
  */
-export type TipoDaNotificacao = 'revisao' | 'conquista' | 'sessao';
-export type IconeDaNotificacao = 'target' | 'award' | 'trending-up' | 'gift' | 'library' | 'flame' | 'calendar';
+export type TipoDaNotificacao = 'revisao' | 'sessao';
+export type IconeDaNotificacao = 'target' | 'library' | 'flame';
 
 export interface Notificacao {
   id: string;
@@ -61,6 +60,9 @@ const DIA = 86_400_000;
 /** Os avisos que valem por um dia: a chave termina na data local do fato. */
 const DO_DIA = /^(?:revisao|ofensiva|missao):(\d{4}-\d{2}-\d{2})$/;
 
+/** Os avisos de prêmio de antes de 27/12/2026 levavam a telas que saíram: não voltam ao sino. */
+const DE_RECOMPENSA = /^(?:recompensa|temporada):/;
+
 /** Dia local "2026-09-24". */
 export function diaLocal(agora: Date = new Date()): string {
   return `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
@@ -73,7 +75,9 @@ function ler(): Notificacao[] {
   try {
     const bruto = localStorage.getItem(CHAVE);
     const lista = bruto ? (JSON.parse(bruto) as unknown) : [];
-    return Array.isArray(lista) ? (lista as Notificacao[]).filter((n) => n && typeof n.id === 'string') : [];
+    return Array.isArray(lista)
+      ? (lista as Notificacao[]).filter((n) => n && typeof n.id === 'string' && !DE_RECOMPENSA.test(n.chave))
+      : [];
   } catch {
     return [];
   }
@@ -194,11 +198,10 @@ export function retirar(chave: string): void {
   if (lista.some((x) => x.chave === chave)) gravar(lista.filter((x) => x.chave !== chave));
 }
 
-/** Marca uma (ou o grupo inteiro, com a lista de ids de {@link agruparParaExibir}) como lida. */
-export function marcarLida(id: string | string[]): void {
-  const ids = new Set(Array.isArray(id) ? id : [id]);
-  if (!visiveis.some((n) => ids.has(n.id) && !n.lida)) return;
-  gravar(lista.map((n) => (ids.has(n.id) ? { ...n, lida: true } : n)));
+/** Marca uma como lida. */
+export function marcarLida(id: string): void {
+  if (!visiveis.some((n) => n.id === id && !n.lida)) return;
+  gravar(lista.map((n) => (n.id === id ? { ...n, lida: true } : n)));
 }
 
 export function marcarTodasLidas(): void {
@@ -210,53 +213,6 @@ export function marcarTodasLidas(): void {
 export function limparNotificacoes(): void {
   if (!visiveis.length) return;
   gravar(lista.map((n) => (n.apagada ? n : { ...n, apagada: true, lida: true })));
-}
-
-/** Uma linha do sino: uma notificação, ou várias recompensas do mesmo dia juntas. */
-export interface LinhaDoSino extends Notificacao {
-  /** Os ids que a linha representa (marcar a linha como lida marca todos). */
-  ids: string[];
-}
-
-/**
- * AGRUPA para exibir: as recompensas (`recompensa:*`) do mesmo dia e no mesmo estado (lidas ou
- * não) viram UMA linha — "3 recompensas novas" com os nomes das duas primeiras. Sozinha, fica
- * como está. A ordem segue a da mais recente do grupo.
- */
-export function agruparParaExibir(l: Notificacao[]): LinhaDoSino[] {
-  const grupos = new Map<string, Notificacao[]>();
-  const ordem: (Notificacao | string)[] = [];
-  for (const n of l) {
-    if (!n.chave.startsWith('recompensa:')) {
-      ordem.push(n);
-      continue;
-    }
-    const g = `${diaLocal(new Date(n.em))}|${n.lida ? 1 : 0}`;
-    const grupo = grupos.get(g);
-    if (grupo) grupo.push(n);
-    else {
-      grupos.set(g, [n]);
-      ordem.push(g);
-    }
-  }
-  return ordem.map((item) => {
-    if (typeof item !== 'string') return { ...item, ids: [item.id] };
-    const g = grupos.get(item)!;
-    const [primeira] = g;
-    if (g.length === 1) return { ...primeira, ids: [primeira.id] };
-    const nomes = g.slice(0, 2).map((n) => n.titulo);
-    const resto = g.length - nomes.length;
-    return {
-      ...primeira,
-      icone: 'gift',
-      tom: 'good',
-      titulo: tp(g.length, '{n} recompensa nova', '{n} recompensas novas'),
-      detalhe: resto > 0 ? t('{lista} e mais {n}.', { lista: nomes.join(' · '), n: resto }) : `${nomes.join(' · ')}.`,
-      ir: 'loja',
-      dado: { aba: 'conquistas' },
-      ids: g.map((n) => n.id),
-    };
-  });
 }
 
 /** "agora", "há 5 min", "hoje", "ontem" ou a data — o `q` do protótipo. */

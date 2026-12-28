@@ -240,7 +240,6 @@ export function FimDaRodadaNoQuest({
   lembradas,
   tempo,
   xp,
-  seeds,
   grupos,
   missao,
   sequencia,
@@ -265,8 +264,6 @@ export function FimDaRodadaNoQuest({
   tempo: string;
   /** O XP que o servidor creditou; 0 não mostra a linha do ganho. */
   xp: number;
-  /** Só com as recompensas v2; `null` não mostra. */
-  seeds: number | null;
   grupos: GrupoQueMudou[];
   /** "Missão 12 de 20 palavras", quando o app tem missões. */
   missao?: string;
@@ -363,18 +360,10 @@ export function FimDaRodadaNoQuest({
         <p
           className="cx-ganho"
           data-testid="ganho-da-sessao"
-          data-seeds-da-revisao={seeds ?? undefined}
           title={t('O ganho é o que entrou na sua conta por esta sessão.')}
         >
           <Zap aria-hidden />
           <b>+{xp} XP</b>
-          {seeds !== null && seeds > 0 && (
-            <>
-              <i>·</i>
-              <Sprout aria-hidden />
-              <b>+{seeds} Seeds</b>
-            </>
-          )}
           <span>{t('por esta sessão')}</span>
         </p>
       )}
@@ -496,7 +485,6 @@ export function RodadaDoQuest({
   idioma,
   selo,
   selos,
-  pele,
   onde,
   instrucao,
   aviso,
@@ -553,8 +541,6 @@ export function RodadaDoQuest({
   /** "B1 · Sessão". */
   selo: string;
   selos: { nova: boolean; deNovo: boolean; dificil: boolean; seguidas: number };
-  /** As classes da pele de cartão equipada, no estado da palavra. */
-  pele: string;
   onde?: OndeDaFrase;
   /** A instrução do formato: só chega nos 3 primeiros cartões. */
   instrucao?: string;
@@ -949,7 +935,7 @@ export function RodadaDoQuest({
       {sinal && formato !== 'active-production' && (
         <CenaDaRodada cartao={cartao} verso={verso} escondida={lacuna || formato === 'mc'} />
       )}
-      <section className={`q-cartao qr-cartao flash ${pele}`} aria-label={t('Cartão')} data-ct-carta={cartao.id}>
+      <section className="q-cartao qr-cartao flash" aria-label={t('Cartão')} data-ct-carta={cartao.id}>
         <span className="ct-selos">
           <span className="q-tag off qr-selo">{selo}</span>
           {selos.nova && !selos.deNovo && <span className="q-tag ct-nv">{t('nova')}</span>}

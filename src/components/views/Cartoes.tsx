@@ -4,16 +4,7 @@ import '../../styles/questBiblioteca.css';
 import '../../styles/cartoesDoApp.css';
 
 import { FILTRO_PADRAO, isDueNow } from '@core';
-import {
-  ArrowLeft,
-  BookOpen,
-  CalendarCheck,
-  Ellipsis,
-  type LucideIcon,
-  RotateCcw,
-  SlidersHorizontal,
-  TriangleAlert,
-} from 'lucide-react';
+import { BookOpen, CalendarCheck, Ellipsis, type LucideIcon, RotateCcw, TriangleAlert } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { ResumoDosCartoes } from '../../core/learning/resumoDosCartoes';
@@ -57,7 +48,6 @@ import { type ControleDoSeletor, SeletorDeConteudo } from '../conteudo/SeletorDe
 import { toast } from '../Toast';
 import { AjustesDaMemoria, FolhaDoResto, MenuDaFonte, MenuDeCartoes } from './cartoes/Folhas';
 import Hoje, { type PedidoDeEstudo } from './cartoes/Hoje';
-import Memoria from './cartoes/Memoria';
 import TrazerELevar, { ARQUIVOS_DO_ANKI, ColarUmaLista, FluxoDoAnki } from './cartoes/TrazerELevar';
 import HojeSinal from './sinal/HojeSinal';
 import { Seg, TelaSinal } from './sinal/pecas';
@@ -77,7 +67,7 @@ const ExportarVocabulario = lazyComRecarga(() => import('./vocab/ExportarVocabul
  *
  * Porte de `ctTela`, `ctCab` e `ctAbas` (`cartoes.js:197-211, 566-580` de `cartoes-enxuto-src`): o
  * cabeçalho numa linha (o título, a FICHA DE CONTEÚDO no lugar fixo, as abas "Hoje" e "Palavras" e o
- * "…"); a Memória é tela de dentro, com voltar; "Trazer e levar", os Ajustes da memória e exportar são
+ * "…"); a Memória mora no Progresso; "Trazer e levar", os Ajustes da memória e exportar são
  * folhas do "…". A aparência é a do protótipo (`styles/polimento/cartoes.css`, copiado dele); o dado e o
  * comportamento são os do app.
  *
@@ -97,7 +87,7 @@ const ExportarVocabulario = lazyComRecarga(() => import('./vocab/ExportarVocabul
  * de sempre a cada toque (`pedirConta`). A aba Palavras mostra o convite do vocabulário.
  */
 
-const ABAS: Array<[Exclude<AbaDeCartoes, 'memoria'>, LucideIcon]> = [
+const ABAS: Array<[AbaDeCartoes, LucideIcon]> = [
   ['hoje', CalendarCheck],
   ['palavras', BookOpen],
 ];
@@ -286,12 +276,8 @@ export default function Cartoes({
     return () => window.removeEventListener('keydown', aoTeclar);
   }, [v2, estudando]);
 
-  /* A Memória é tela de dentro: o voltar devolve à aba de onde a pessoa veio (`CT.voltaDaMemoria`). */
-  const voltaDaMemoria = useRef<AbaDeCartoes>('hoje');
-  useEffect(() => {
-    if (aba !== 'memoria') voltaDaMemoria.current = aba;
-  }, [aba]);
-  const abrirMemoria = () => aoTrocarAba('memoria');
+  /* A Memória dos cartões mora no Progresso, em "Mais números". */
+  const abrirMemoria = () => onChangeView('estatisticas');
 
   /**
    * AS SAÍDAS DA PILHA que mudam a data (flag `estudo_revisao_v2`, cartões 5.2): só o `adiarAte` dos cartões
@@ -481,7 +467,6 @@ export default function Cartoes({
 
   const carregando = !semConta && leitura.fase === 'carregando';
   const comErro = !semConta && leitura.fase === 'erro';
-  const dentro = aba === 'memoria';
   /* No desenho do Sinal (flag `visual_sinal`) a palavra do dia abre a tela, em partículas. */
 
   const espera = (
@@ -555,21 +540,6 @@ export default function Cartoes({
     painel = espera;
   } else if (comErro) {
     painel = erro;
-  } else if (dentro) {
-    painel = (
-      <Memoria
-        resumo={resumo}
-        metaDeRetencao={opcoes.retencao}
-        sequencia={metrics?.streakDays ?? null}
-        maiorSequencia={metrics?.maiorSequenciaPresenca ?? null}
-        contagens={estudoV2 ? contagens : null}
-        aoHoje={() => aoTrocarAba('hoje')}
-        aoVerDificeis={() => {
-          escolherConteudo({ tipo: 'dificeis' });
-          aoTrocarAba('palavras');
-        }}
-      />
-    );
   } else {
     painel = (
       <Hoje
@@ -628,7 +598,7 @@ export default function Cartoes({
   );
   /* NO DESENHO DO SINAL (flag `visual_sinal`) a tela é outra: a barra com Hoje e Palavras, e mais nada. O que o cabeçalho de
      antes mostrava mora em "Próximos dias e gravações" (Hoje) e em "Mais opções" (Palavras); a memória, em Progresso. */
-  const telaDoSinal = sinal && !dentro && (
+  const telaDoSinal = sinal && (
     <>
       {aba === 'palavras' && !semConta ? (
         painel
@@ -683,7 +653,7 @@ export default function Cartoes({
       )}
     </>
   );
-  const abas = !dentro && (
+  const abas = (
     <div className="q-abas ct-abas" role="tablist" aria-label={t('Seções de Cartões')}>
       {ABAS.map(([id, Icone]) => (
         <button
@@ -733,36 +703,13 @@ export default function Cartoes({
 
   return (
     <div
-      className={telaDoSinal ? 'st-moldura' : `q-palco qv ct ${dentro ? 'ct-dentro' : ''}`.trim()}
+      className={telaDoSinal ? 'st-moldura' : `q-palco qv ct ${''}`.trim()}
       data-testid="cartoes"
       data-ct-aba-atual={aba}
       data-ct-hoje={dia.estado}
       data-ct-resumo="faixa"
     >
-      {telaDoSinal ? null : dentro ? (
-        <header className="q-cab ct-cab ct-cab-dentro">
-          <button
-            type="button"
-            className="q-ctl q-voltar"
-            aria-label={t('Voltar para Cartões')}
-            onClick={() => aoTrocarAba(voltaDaMemoria.current)}
-          >
-            <ArrowLeft aria-hidden />
-            <span>{t('Voltar')}</span>
-          </button>
-          <h1>{t('Memória')}</h1>
-          <span className="q-espaco" />
-          <button
-            type="button"
-            className="q-ctl"
-            aria-label={t('Ajustes da memória')}
-            onClick={() => setFolha('ajustes')}
-          >
-            <SlidersHorizontal aria-hidden />
-            <span>{t('Ajustes')}</span>
-          </button>
-        </header>
-      ) : (
+      {telaDoSinal ? null : (
         <CabecalhoComFicha
           titulo={t('Cartões')}
           classe="ct-cab"
@@ -793,8 +740,8 @@ export default function Cartoes({
           className="qv-painel ct-painel"
           role="tabpanel"
           id="ct-painel"
-          aria-labelledby={dentro ? undefined : `ct-aba-${aba}`}
-          aria-label={dentro ? t('Memória') : undefined}
+          aria-labelledby={`ct-aba-${aba}`}
+          aria-label={undefined}
         >
           {painel}
         </div>

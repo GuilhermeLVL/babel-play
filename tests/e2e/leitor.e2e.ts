@@ -6,6 +6,7 @@ import { expect, type Frame, type Page, test } from '@playwright/test'
 
 import { violacoesGraves } from './_acessibilidade'
 import { clicarRobusto, fecharSobreposicoes, verSemSobreposicao } from './_helpers'
+import { comFlags } from './_interprete'
 
 /**
  * O LEITOR (L2 de Livros & Leitura), de ponta a ponta, com o EPUB de domínio público dos testes
@@ -289,18 +290,20 @@ test.describe('Leitor — a Leitura de sempre', () => {
     })
     expect(r.ok()).toBe(true)
     const { id } = (await r.json()) as { id: string }
+    await comFlags(page, { visual_sinal: true })
+    /* `/leitura` era a tela de leitura de antes: o endereço guardado abre a gravação, que leva ao leitor. */
     await page.goto(`/sessao/${id}/leitura`)
-    await fecharSobreposicoes(page)
-    const abrir = page.getByTestId('abrir-no-leitor')
-    await verSemSobreposicao(page, abrir, 30_000)
-    await clicarRobusto(page, abrir)
+    const ajustes = page.getByRole('main').getByRole('button', { name: 'Ajustes', exact: true })
+    await verSemSobreposicao(page, ajustes, 30_000)
+    await clicarRobusto(page, ajustes)
+    await page.getByText('Abrir no leitor', { exact: true }).click()
     await expect(page).toHaveURL(new RegExp(`/leitor/sessao%3A${id}$`))
     await expect(leitorPronto(page)).toBeVisible({ timeout: 30_000 })
     await quadroCom(page, 'A traveller walked along the road')
     await expect(page.getByRole('heading', { level: 1, name: 'Documento para o leitor' })).toBeVisible()
-    // A Leitura de sempre não saiu do lugar.
+    // O voltar devolve à gravação.
     await page.goBack()
-    await expect(page.getByTestId('abrir-no-leitor')).toBeVisible({ timeout: 30_000 })
+    await expect(ajustes).toBeVisible({ timeout: 30_000 })
     await page.request.delete(`/api/sessions/${id}`)
   })
 })

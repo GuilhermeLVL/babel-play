@@ -41,15 +41,12 @@ async function economia(
 
 describe('seeds por HTTP (modo self-host)', () => {
   let s: AppDeTeste
-  const ITEM = CATALOGO_DA_LOJA.find((i) => i.id === 'tema-linear')!
-  const CARO = CATALOGO_DA_LOJA.find((i) => i.id === 'tema-custom')!
+  const ITEM = CATALOGO_DA_LOJA.find((i) => i.id === 'ras-arcoiris')!
   let saldoInicial = 0
 
   beforeAll(async () => {
     s = await subirApp({ modo: 'self-host' })
     await semear(s, DONO)
-    /* 500 Seeds por rodadas perfeitas: pagam o tema Linear (440, preço calibrado das recompensas
-       v2), não o Customizado (5200). */
     await ganhar(s, DONO, 20)
   })
   afterAll(async () => {
@@ -63,77 +60,26 @@ describe('seeds por HTTP (modo self-host)', () => {
     expect(corpo.seedsGastas).toBe(0)
     const eco = await economia(s, DONO)
     saldoInicial = eco.saldo
-    expect(saldoInicial).toBeGreaterThanOrEqual(ITEM.precoSeeds!)
-    expect(saldoInicial).toBeLessThan(CARO.precoSeeds!)
+    expect(saldoInicial).toBeGreaterThan(0)
     await expect(JSON.stringify({ status: r.status, forma: forma(corpo) }, null, 2)).toMatchFileSnapshot(
       '__snapshots__/get.metrics.profile.seeds.json',
     )
   })
 
-  it('POST /api/metrics/seeds/gastar com item real ao preco do catalogo: 200, e o saldo cai o preco', async () => {
-    const r = await s.post('/api/metrics/seeds/gastar', {
-      spendId: `compra-${ITEM.id}`,
-      amount: ITEM.precoSeeds,
-      reason: `loja:${ITEM.id}`,
-    })
-    expect(r.status).toBe(200)
-    const corpo = await r.clone().json()
-    expect(corpo).toMatchObject({ jaExistia: false, gasto: ITEM.precoSeeds, seedsGastas: ITEM.precoSeeds })
-    await expect(JSON.stringify(await resposta(r), null, 2)).toMatchFileSnapshot(
-      '__snapshots__/post.metrics.seeds.gastar.json',
-    )
-
+  /* A LOJA SAIU (27/12/2026, `openspec/changes/estilo-unico`): nenhum item se compra mais, com qualquer preço. */
+  it('POST /api/metrics/seeds/gastar com item da Loja: 400 e o saldo fica como estava', async () => {
+    for (const amount of [ITEM.precoSeeds ?? 1, 1]) {
+      const r = await s.post('/api/metrics/seeds/gastar', {
+        spendId: `compra-${ITEM.id}-${amount}`,
+        amount,
+        reason: `loja:${ITEM.id}`,
+      })
+      expect(r.status).toBe(400)
+      expect((await r.json()).error).toContain('a Loja saiu')
+    }
     const perfil = await (await s.get('/api/metrics/profile')).json()
-    expect(perfil.seedsGastas).toBe(ITEM.precoSeeds)
-    expect(perfil.itensComprados).toContain(ITEM.id)
-    expect((await economia(s, DONO)).saldo).toBe(saldoInicial - ITEM.precoSeeds!)
-  })
-
-  it('o MESMO spendId de novo e idempotente: 200 com jaExistia=true, sem cobrar de novo', async () => {
-    const r = await s.post('/api/metrics/seeds/gastar', {
-      spendId: `compra-${ITEM.id}`,
-      amount: ITEM.precoSeeds,
-      reason: `loja:${ITEM.id}`,
-    })
-    expect(r.status).toBe(200)
-    expect(await r.clone().json()).toMatchObject({
-      jaExistia: true,
-      gasto: ITEM.precoSeeds,
-      seedsGastas: ITEM.precoSeeds,
-    })
-    await expect(JSON.stringify(await resposta(r), null, 2)).toMatchFileSnapshot(
-      '__snapshots__/post.metrics.seeds.gastar.repetido.json',
-    )
-    expect((await economia(s, DONO)).gastas).toBe(ITEM.precoSeeds)
-  })
-
-  it('preco divergente do catalogo: 400 preco_divergente com o preco certo em detalhes', async () => {
-    const r = await s.post('/api/metrics/seeds/gastar', {
-      spendId: 'compra-barata-01',
-      amount: 1,
-      reason: `loja:${CARO.id}`,
-    })
-    expect(r.status).toBe(400)
-    expect(await r.clone().json()).toMatchObject({ code: 'preco_divergente', detalhes: { preco: CARO.precoSeeds } })
-    await expect(JSON.stringify(await resposta(r), null, 2)).toMatchFileSnapshot(
-      '__snapshots__/post.metrics.seeds.gastar.preco-divergente.json',
-    )
-  })
-
-  it('preco certo mas saldo que nao paga: 402 saldo_insuficiente dizendo quanto falta', async () => {
-    const r = await s.post('/api/metrics/seeds/gastar', {
-      spendId: `compra-${CARO.id}`,
-      amount: CARO.precoSeeds,
-      reason: `loja:${CARO.id}`,
-    })
-    expect(r.status).toBe(402)
-    const corpo = await r.clone().json()
-    expect(corpo).toMatchObject({ code: 'saldo_insuficiente', detalhes: { preco: CARO.precoSeeds } })
-    expect(corpo.detalhes.falta).toBe(CARO.precoSeeds! - corpo.detalhes.saldo)
-    await expect(JSON.stringify(await resposta(r), null, 2)).toMatchFileSnapshot(
-      '__snapshots__/post.metrics.seeds.gastar.saldo-insuficiente.json',
-    )
-    expect((await economia(s, DONO)).gastas).toBe(ITEM.precoSeeds)
+    expect(perfil.seedsGastas).toBe(0)
+    expect((await economia(s, DONO)).saldo).toBe(saldoInicial)
   })
 
   it('motivo desconhecido: 400 no envelope, com code', async () => {
@@ -152,16 +98,6 @@ describe('seeds por HTTP (modo self-host)', () => {
     await expect(JSON.stringify(await resposta(r), null, 2)).toMatchFileSnapshot(
       '__snapshots__/post.metrics.seeds.gastar.motivo-desconhecido.json',
     )
-  })
-
-  it('item exclusivo de conquista nunca entra pela compra: 400', async () => {
-    const r = await s.post('/api/metrics/seeds/gastar', {
-      spendId: 'compra-aurora-01',
-      amount: 10,
-      reason: 'loja:tema-aurora',
-    })
-    expect(r.status).toBe(400)
-    expect((await r.json()).error).toContain('exclusivo de conquista')
   })
 
   it('POST /api/metrics/seeds/creditar com conquista conferivel NAO cumprida: 400 conquista_nao_cumprida', async () => {

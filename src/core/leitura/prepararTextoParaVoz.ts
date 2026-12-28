@@ -2,7 +2,7 @@
  * PRÉ-PROCESSADOR DE TEXTO PARA VOZ — prepara o texto de um livro antes de ir ao sintetizador (pt-BR).
  * Puro: sem DOM, sem rede, sem `Intl`. Pipeline de regras na ordem: dicionário → ortografia → travessão →
  * reticências → moeda/data/% → ordinais → romanos → números → abreviações → siglas → espaços.
- * Idempotente: `f(f(x)) === f(x)`. Em `en`/`es` só valem as regras neutras (travessão, reticências, espaços)
+ * Idempotente: `f(f(x)) === f(x)`. Fora do português só valem as regras neutras (travessão, reticências, espaços)
  * e o dicionário do próprio livro. A versão vai ao manifesto: mudar uma regra exige subir `VERSAO_DO_PREPROCESSADOR`.
  */
 
@@ -267,8 +267,8 @@ function espacos(texto: string): string {
     .trim();
 }
 
-/** Texto do livro → texto que a voz lê. Idempotente; `en`/`es` só recebem as regras neutras. */
-export function prepararTextoParaVoz(texto: string, idioma: IdiomaDeVoz, opcoes: OpcoesDoPreparo = {}): string {
+/** Texto do livro → texto que a voz lê. Idempotente; fora do português só valem as regras neutras. */
+export function prepararTextoParaVoz(texto: string, idioma: string, opcoes: OpcoesDoPreparo = {}): string {
   let t = texto.replace(/\r\n?/g, '\n');
   if (opcoes.dicionario) t = trocarPalavras(t, opcoes.dicionario);
   if (idioma === 'pt' && opcoes.ortografia === 'modernizada') t = trocarPalavras(t, MODERNIZACAO);

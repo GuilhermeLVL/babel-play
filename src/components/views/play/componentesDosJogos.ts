@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 
+import type { EstadoDoCartao } from '../../../core/learning/estadoDoCartao';
 import type { MinigameItem, RoundReport } from '../../../core/minigames/types';
-import type { EstadoDoCartao } from '../../../lib/pelesDeCartao';
 import type { AgeProfileType } from '../../../lib/profile';
 
 export interface PropsDeJogo {

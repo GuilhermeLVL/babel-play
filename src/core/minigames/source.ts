@@ -2,7 +2,7 @@ import type { VocabCard } from '../../types';
 import type { CefrLevel } from '../learning/contract';
 import { baseLangDe, pistasDaTriagem, type Triagem, triarCartoes } from '../learning/quality';
 import { type CartaoFiltravel, type ExtrasDoFiltro, type FiltroDaPratica, passaNoFiltro } from './filtro';
-import type { FonteDeItens, FonteId } from './types';
+import type { FonteDeItens } from './types';
 
 /**
  * DE ONDE VÊM OS ITENS DESTA RODADA.
@@ -31,7 +31,7 @@ import type { FonteDeItens, FonteId } from './types';
  *
  * `types.ts` é o contrato dos minigames e não importa nenhum dos dois — é o lugar certo para um
  * tipo que os dois lados precisam. Reexportados abaixo para nenhum chamador mudar de import. */
-export type { FonteDeItens, FonteId } from './types';
+export type { FonteDeItens } from './types';
 
 /**
  * O id sintético com que a trilha ESCREVE — e só isso.
@@ -261,62 +261,6 @@ export function priorizar<T>(lista: T[], alvo: string | undefined, texto: (x: T)
   if (!chave) return lista;
   const i = (lista ?? []).findIndex((x) => (texto(x) ?? '').trim().toLowerCase().includes(chave));
   return i <= 0 ? lista : [lista[i], ...lista.slice(0, i), ...lista.slice(i + 1)];
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   QUAIS FONTES A TELA PODE OFERECER
-
-   O lobby de jogos é montado em dois lugares: a tela Jogar e a aba "Jogos" de uma sessão
-   (`embutido`). `Play.tsx` já escondia o cabeçalho e a barra de progresso no modo embutido,
-   mas NÃO a faixa "De onde vêm as palavras", que continuava oferecendo "Minhas palavras",
-   "Trilha" e um seletor de outra gravação.
-
-   Ou seja: dentro de uma tela que anuncia uma gravação específica, havia três controles para
-   sair silenciosamente dela. O usuário trocava o escopo sem perceber que trocou, e o cabeçalho
-   continuava dizendo o nome da sessão.
-
-   A decisão vira função pura por dois motivos: fica testável sem renderizar um componente de
-   105 KB, e passa a existir UM lugar onde a regra mora.
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-export interface ContextoDeFonte {
-  /** `true` quando o lobby está dentro da aba "Jogos" de uma sessão. */
-  embutido: boolean;
-  /** Há uma gravação em contexto? */
-  temSessao: boolean;
-  /** O idioma escolhido tem lista curada? */
-  temTrilha: boolean;
-  /** Quantas gravações existem para escolher. */
-  sessoesDisponiveis?: number;
-  /** O ranking de palavras difíceis tem material para uma rodada? */
-  temDificeis?: boolean;
-}
-
-/**
- * As fontes que a tela pode oferecer, na ordem em que aparecem.
- *
- * Embutido → SOMENTE `sessao`. Trocar de escopo passa a ser uma mudança de lugar (ir à tela
- * Jogar), não um controle escondido num contexto que promete outra coisa.
- */
-export function fontesDisponiveis(ctx: ContextoDeFonte): FonteId[] {
-  if (ctx.embutido) return ['sessao'];
-  const fontes: FonteId[] = ['baralho'];
-  // Botão que não faz nada é pior que ausente — as demais só entram quando existem de fato.
-  if (ctx.temSessao) fontes.push('sessao');
-  if (ctx.temTrilha) fontes.push('trilha');
-  if (ctx.temDificeis) fontes.push('dificeis');
-  return fontes;
-}
-
-/**
- * Se o seletor de "outra gravação" pode aparecer.
- *
- * Embutido nunca: trocar a gravação é trocar o escopo da tela inteira, e é exatamente a saída
- * silenciosa que esta regra fecha.
- */
-export function podeTrocarDeGravacao(ctx: { embutido: boolean; sessoesDisponiveis: number }): boolean {
-  if (ctx.embutido) return false;
-  return ctx.sessoesDisponiveis > 1;
 }
 
 /**

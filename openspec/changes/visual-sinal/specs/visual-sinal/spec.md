@@ -58,6 +58,45 @@ aparecer nas partículas, no claro e no escuro.
 - **WHEN** a imagem do objeto falha no site público
 - **THEN** a onda fica no lugar dela e a página segue inteira
 
+### Requirement: O Ao vivo dá a tela à legenda quando a pessoa quer
+
+O painel das palavras do Ao vivo SHALL poder ser recolhido e continuar assim nas próximas vezes, neste aparelho. Com o painel da frase aberto ao
+lado numa janela de menos de 1600 px, as palavras MUST dar lugar.
+
+#### Scenario: Recolher
+
+- **WHEN** a pessoa toca em "Esconder as palavras"
+- **THEN** a legenda ocupa a largura toda, o palco das partículas para e "Mostrar palavras" aparece na barra
+
+### Requirement: A figura diz o que a palavra diz
+
+O desenho mostrado com uma palavra SHALL ser do sentido que a tradução ao lado dá. Palavra sem desenho certo MUST aparecer escrita. O desenho da
+legenda ao vivo MUST ser da frase que está na tela.
+
+#### Scenario: Outra frase começa
+
+- **WHEN** a legenda passa para a frase seguinte com desenhos da anterior ainda na fila
+- **THEN** os da anterior não aparecem
+
+### Requirement: A frase tocada vem contada em figuras
+
+O painel da frase SHALL mostrar até quatro figuras das palavras dela, e o da palavra a figura dela; tocar numa figura abre a palavra.
+
+#### Scenario: Frase sem nenhuma palavra desenhada
+
+- **WHEN** nenhuma palavra da frase tem desenho
+- **THEN** o painel começa pela frase, sem espaço vazio
+
+### Requirement: A janela flutuante mostra primeiro a fala de agora
+
+No desenho do Sinal, a última fala da janela flutuante SHALL ser a maior, as anteriores menores e mais claras, e a figura do que está sendo dito
+MUST ficar ao lado da fala, nunca por cima.
+
+#### Scenario: Janela pequena
+
+- **WHEN** a janela tem menos de 400 px de largura ou 220 de altura
+- **THEN** a figura não aparece e o texto usa a largura toda
+
 ### Requirement: O gráfico da memória não mexe na agenda
 
 A curva da memória SHALL usar a mesma conta que agenda as revisões, e mover os pontos dela MUST NOT mudar a agenda.

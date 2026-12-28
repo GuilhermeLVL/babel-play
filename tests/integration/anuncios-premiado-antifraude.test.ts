@@ -104,7 +104,8 @@ afterAll(async () => {
 beforeEach(async () => {
   await flags.definirFlag('anuncios', { habilitada: true }, 'teste')
   await flags.definirFlag('nuvem_gratuita_alivio', { habilitada: true }, 'teste')
-  rota.definirEspacosAtivosParaTestes(null)
+  /* Os dois que davam Seeds saíram do ar em 27/12/2026; ligados aqui para exercitar os tetos. */
+  rota.definirEspacosAtivosParaTestes(['fim-premiado', 'loja-seeds'])
 })
 afterEach(async () => {
   await client.execute('DELETE FROM anuncios_premiados')

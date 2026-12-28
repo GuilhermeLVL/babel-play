@@ -60,7 +60,7 @@ export default function MissoesDoDia({
   style?: CSSProperties;
 }) {
   if (!estado || !estado.missoes.length) return null;
-  const { missoes, recompensa, congelamentos } = estado;
+  const { missoes, congelamentos } = estado;
   const feitas = missoes.filter((m) => m.atual >= m.alvo).length;
   const concluida = estado.metaConcluida;
   /* Congelamento é assunto de ofensiva: para o perfil protegido, nada que lembre sequência. */
@@ -72,11 +72,7 @@ export default function MissoesDoDia({
         nivel="h3"
         icone={ListChecks}
         titulo={concluida ? t('Meta do dia concluída') : t('Missões do dia')}
-        desc={
-          concluida
-            ? t('+{seeds} Seeds e +{xp} XP. Por hoje é isso: amanhã chegam missões novas.', recompensa)
-            : t('Feche as três para ganhar +{seeds} Seeds e +{xp} XP.', recompensa)
-        }
+        desc={concluida ? t('Por hoje é isso: amanhã chegam missões novas.') : t('Três coisas pequenas, no seu ritmo.')}
         direita={
           <span className="label-mono" data-testid="missoes-feitas">
             {feitas}/{missoes.length}

@@ -78,17 +78,11 @@ describe('os 18 jogos no motor único de comemoração', () => {
   }
 })
 
-describe('fim de rodada e recompensas', () => {
+describe('fim de rodada', () => {
   const ler = (p: string) => readFileSync(join(__dirname, '../src', p), 'utf8')
 
   it('o fim de rodada comum comemora a rodada pelas estrelas', () => {
     expect(ler('components/minigames/casca/FimDaRodada.tsx')).toMatch(/celebrar\(\{\s*tipo: 'rodada'/)
-  })
-
-  it('o modal de recompensa comemora pelo motor', () => {
-    const src = ler('components/RecompensaDesbloqueada.tsx')
-    expect(src).toMatch(/celebrar\(\{\s*tipo: '(conquista|bau|nivel)'/)
-    expect(src).not.toMatch(/\bcomemorar\(/)
   })
 
   it('gameFeel saiu: nada mais o importava depois do motor', () => {

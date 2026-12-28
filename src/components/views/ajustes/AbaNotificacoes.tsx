@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Award, Eye, Megaphone, Receipt, Target } from 'lucide-react';
+import { Eye, Megaphone, Receipt, Target } from 'lucide-react';
 import { useState } from 'react';
 
 import { t } from '../../../lib/i18n';
@@ -28,7 +28,6 @@ import RelatorioSemanal from './RelatorioSemanal';
 
 const TIPOS: Array<[TipoDeAviso, string, LucideIcon]> = [
   ['revisao', t('Revisão pendente'), Target],
-  ['conquista', t('Conquistas e níveis'), Award],
   ['fatura', t('Pagamentos e recibos'), Receipt],
   ['novidades', t('Novidades do app'), Megaphone],
 ];

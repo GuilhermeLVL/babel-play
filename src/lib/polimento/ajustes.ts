@@ -11,8 +11,8 @@ import { type RefObject, useEffect } from 'react';
 import { getEntitlements } from '../entitlements';
 import { t } from '../i18n';
 import { comNomeDoPlano, planoParaNome } from '../planoDeEntrada';
-import { abaAVista } from './personalizar';
 import { planoDeProva } from './planos';
+import { abaAVista } from './sentidos';
 
 /** O título do cartão: os dois de `telas2.js:142`, e "Premium" para quem já assina. */
 export function tituloDoPlanoNaConta(): string {

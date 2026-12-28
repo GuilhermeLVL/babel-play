@@ -40,8 +40,8 @@ export interface AchadoLocal {
 /* v2: as glosas foram REGENERADAS com o Wikcionário (28/09) sem a trilha mudar — e a chave abaixo
    só leva a versão e o total da TRILHA, então o cache v1 continuaria servindo o arquivo antigo (com
    as glosas em escrita trocada). Regenerar glosas sem regenerar a trilha exige subir este nome. */
-const NOME_DO_CACHE = 'babel-glosas-v2';
-const CACHES_ANTIGOS = ['babel-glosas-v1'];
+const NOME_DO_CACHE = 'babel-glosas-v3';
+const CACHES_ANTIGOS = ['babel-glosas-v1', 'babel-glosas-v2'];
 let antigosApagados = false;
 const pacotes = new Map<string, Promise<Pacote | null>>();
 

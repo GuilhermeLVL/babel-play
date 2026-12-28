@@ -18,7 +18,6 @@ function useCasca() {
   const [activeView, setActiveView] = useState<ViewType>('hub')
   const [selectedRecordingId, setSelectedRecordingId] = useState<string | null>(null)
   const [, setResumingRecordingId] = useState<string | null>(null)
-  const [lojaAba, setLojaAba] = useState<string | null>(null)
   const nav = useNavegacao({
     activeView,
     setActiveView,
@@ -26,8 +25,6 @@ function useCasca() {
     setSelectedRecordingId,
     setResumingRecordingId,
     recordings: [],
-    lojaAba,
-    setLojaAba,
     setPedindoLogin: () => {},
   })
   return { activeView, selectedRecordingId, ...nav }
@@ -70,9 +67,9 @@ describe('a navegação de Cartões', () => {
 
   it('o voltar da rodada (`cartoes`) fecha a rodada e cai em "Hoje"', () => {
     const { result } = abrirEm('/')
-    act(() => result.current.navigateTo('cartoes', { aba: 'memoria' }))
-    expect(result.current.cartoesAba).toBe('memoria')
-    expect(window.location.pathname).toBe('/cartoes/memoria')
+    act(() => result.current.navigateTo('cartoes', { aba: 'palavras' }))
+    expect(result.current.cartoesAba).toBe('palavras')
+    expect(window.location.pathname).toBe('/cartoes/palavras')
     act(() => result.current.navigateTo('study'))
     act(() => result.current.navigateTo('cartoes'))
     expect(result.current.estudo).toBeNull()
@@ -92,8 +89,8 @@ describe('a navegação de Cartões', () => {
     const { result } = abrirEm('/cartoes')
     act(() => result.current.setCartoesAba('palavras'))
     expect(window.location.pathname).toBe('/cartoes/palavras')
-    act(() => result.current.setCartoesAba('memoria'))
-    expect(window.location.pathname).toBe('/cartoes/memoria')
+    act(() => result.current.setCartoesAba('hoje'))
+    expect(window.location.pathname).toBe('/cartoes')
   })
 
   it.each([

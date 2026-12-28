@@ -180,11 +180,11 @@ describe('a barra de cinco destinos', () => {
     expect(botoes(container).map((b) => b.dataset.pxRota ?? null)).toEqual(['hub', 'capture', 'cartoes', 'play', null])
   })
 
-  it('o "Mais" começa com a Biblioteca e Livros, depois Progresso e Personalizar, sem Intérprete nem Planos; o toque leva à tela', () => {
+  it('o "Mais" começa com a Biblioteca e Livros, depois Progresso e Estilo, sem Intérprete nem Planos; o toque leva à tela', () => {
     const { ir } = montar()
     fireEvent.click(screen.getByRole('button', { name: 'Mais' }))
     const ladrilhos = [...screen.getByRole('dialog').querySelectorAll('.q-grade .q-tile b')].map((b) => b.textContent)
-    expect(ladrilhos.slice(0, 4)).toEqual(['Biblioteca', 'Livros', 'Progresso', 'Personalizar'])
+    expect(ladrilhos.slice(0, 4)).toEqual(['Biblioteca', 'Livros', 'Progresso', 'Estilo'])
     expect(ladrilhos).not.toContain('Intérprete')
     expect(ladrilhos.filter((r) => r === 'Biblioteca')).toHaveLength(1)
     expect(ladrilhos.filter((r) => r === 'Livros')).toHaveLength(1)
@@ -212,7 +212,7 @@ describe('a barra de cinco destinos', () => {
     const ladrilhos = [...screen.getByRole('dialog').querySelectorAll('.q-grade .q-tile b')].map((b) => b.textContent)
     for (const repetido of ['Biblioteca', 'Livros', 'Intérprete', 'Progresso', 'Planos'])
       expect(ladrilhos).not.toContain(repetido)
-    expect(ladrilhos.slice(0, 2)).toEqual(['Personalizar', 'Ajustes'])
+    expect(ladrilhos.slice(0, 2)).toEqual(['Estilo', 'Ajustes'])
   })
 
   it('na barra de cinco não há botão Ajustes (fica no "Mais") e, em Ajustes, o "Mais" é o marcado', () => {

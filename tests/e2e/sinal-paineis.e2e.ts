@@ -20,7 +20,7 @@ const TELAS = [
   '/biblioteca',
   '/livros',
   '/estatisticas',
-  '/loja',
+  '/estilo',
   '/perfil',
   '/ajustes',
   '/ajuda',

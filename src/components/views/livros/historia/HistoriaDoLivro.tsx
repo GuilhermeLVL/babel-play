@@ -1,11 +1,28 @@
 import '../../../../styles/historia.css';
 
-import { ChevronLeft, ChevronRight, Languages, ListVideo, Pause, Play, Volume2, VolumeX, Wind, X } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Languages,
+  ListVideo,
+  Mic,
+  Pause,
+  Play,
+  Volume2,
+  VolumeX,
+  Wind,
+  X,
+} from 'lucide-react';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { partirNaPalavra } from '../../../../core/historia/jogo';
-import type { EpisodioDaHistoria, PacoteDaHistoria, TrechoDaHistoria } from '../../../../core/historia/tipos';
+import {
+  type EpisodioDaHistoria,
+  type PacoteDaHistoria,
+  type TrechoDaHistoria,
+  vozDoEpisodio,
+} from '../../../../core/historia/tipos';
 import { empilharCamada } from '../../../../lib/camadasDeEscape';
 import { criarNarrador, type Narrador } from '../../../../lib/historia/narrador';
 import { carregarHistoria } from '../../../../lib/historia/pacotes';
@@ -281,6 +298,8 @@ function CapituloDaHistoria({
       palco: semPalco,
       narrador: narrador.current,
       comVoz: () => jeitoAtual.current.voz,
+      lingua: () => jeitoAtual.current.lingua,
+      traducao: pacote.traducao,
       interacao: () => interacao.current,
       aoMudar: (e) => {
         setEstado(e);
@@ -317,13 +336,14 @@ function CapituloDaHistoria({
     setJeito(novo);
     jeitoAtual.current = novo;
     gravarJeito(novo);
-    if ('voz' in p && estado.tocando) void tocador.current?.tocar();
+    if (('voz' in p || 'lingua' in p) && estado.tocando) void tocador.current?.tocar();
   };
 
   const responderNoJogo = async (acertou: boolean, seguidas: number, i?: number) => {
     palco.current?.reagir(acertou, seguidas);
     setParada((p) => p && { ...p, desenhos: p.desenhos?.map((d) => ({ ...d, palavra: -1 })) });
-    const voz = episodio && Object.values(episodio.vozes)[0];
+    /* O jogo é da língua que se aprende: a frase sai sempre no original. */
+    const voz = episodio && pacote ? vozDoEpisodio(episodio, 'original', pacote.traducao) : undefined;
     if (i == null || !voz || !jeito.voz || !episodio) return;
     await narrador.current?.falar({
       palavras: episodio.trechos[i].en.split(' '),
@@ -359,6 +379,8 @@ function CapituloDaHistoria({
   };
 
   const trecho = modo === 'ler' ? episodio?.trechos[estado.trecho] : undefined;
+  const temDublagem = !!pacote && !!episodio?.vozes[pacote.traducao];
+  const dublada = temDublagem && jeito.lingua === 'dublada';
   const traducaoConhecida = (palavra: string) =>
     episodio?.palavras.find((p) => partirNaPalavra(palavra, p.en))?.pt ?? null;
   const subtitulo =
@@ -430,6 +452,8 @@ function CapituloDaHistoria({
           progresso={progresso}
           capitulo={capitulo}
           quantos={quantos}
+          lingua={jeito.lingua}
+          aoTrocarDeLingua={(lingua) => trocarJeito({ lingua })}
           aoTrocarDeCapitulo={aoTrocarDeCapitulo}
           aoAbrir={(ep, de) => abrir(ep, de)}
           aoVerResumo={() => abrir('resumo')}
@@ -455,6 +479,7 @@ function CapituloDaHistoria({
             idioma={pacote?.idioma ?? 'en'}
             ditaAte={estado.palavra}
             comTraducao={jeito.traducao}
+            dublada={dublada}
             config={config}
             traducaoConhecida={traducaoConhecida}
             aoTocar={() => tocador.current?.pausar()}
@@ -489,12 +514,22 @@ function CapituloDaHistoria({
               <button type="button" aria-pressed={jeito.voz} onClick={() => trocarJeito({ voz: !jeito.voz })}>
                 {jeito.voz ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />} <span>{t('Voz')}</span>
               </button>
+              {temDublagem && (
+                <button
+                  type="button"
+                  aria-pressed={dublada}
+                  data-testid="historia-dublagem"
+                  onClick={() => trocarJeito({ lingua: dublada ? 'original' : 'dublada' })}
+                >
+                  <Mic aria-hidden /> <span>{t('Dublado')}</span>
+                </button>
+              )}
               <button
                 type="button"
                 aria-pressed={jeito.traducao}
                 onClick={() => trocarJeito({ traducao: !jeito.traducao })}
               >
-                <Languages aria-hidden /> <span>{t('Tradução')}</span>
+                <Languages aria-hidden /> <span>{dublada ? t('Original') : t('Tradução')}</span>
               </button>
               {!semDesenho && (
                 <button type="button" onClick={() => palco.current?.baguncar()}>

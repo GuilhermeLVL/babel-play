@@ -194,9 +194,8 @@ describe('a tela pronta (o Intérprete abre direto na conversa)', () => {
     const { aoComecar } = pagina({ automatico: 'disponivel' })
     expect(screen.getByTestId('escuta-automatica').textContent).toBe('Ouvir')
     expect(screen.queryByTestId('falar-meu')).toBeNull()
-    expect(screen.getByTestId('aviso-do-interprete').textContent).toBe(
-      'Automático ligado: é só conversar. O app reconhece quem fala qual idioma.',
-    )
+    /* A dica do meio da tela já explica o automático: o aviso de cima não repete. */
+    expect(screen.getByTestId('aviso-do-interprete').textContent).toBe('')
     fireEvent.click(screen.getByTestId('escuta-automatica'))
     expect(aoComecar).toHaveBeenCalledOnce()
     expect(tomarPedidoDaConversa()).toBe('ouvir')

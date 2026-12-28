@@ -1,7 +1,7 @@
 /**
  * AS ROTAS DA LEITURA ATIVA (spec `leitura-ativa-acesso`): `/leitura` (o catálogo) e `/leitura/<textoId>` (um
- * texto), com ida e volta; um id sem forma de id cai no catálogo; e nada colide com `/sessao/<id>/leitura`, a aba
- * Leitura da Sessão (view `reading`).
+ * texto), com ida e volta; um id sem forma de id cai no catálogo; e nada colide com `/sessao/<id>/leitura`, o
+ * endereço antigo da gravação (hoje abre a transcrição).
  */
 import { describe, expect, it } from 'vitest'
 
@@ -29,8 +29,7 @@ describe('rotas da Leitura ativa', () => {
   })
 
   it('não colide com a aba Leitura da Sessão', () => {
-    expect(urlParaEstado('/sessao/abc/leitura')).toEqual({ view: 'analysis', sessionId: 'abc', subTab: 'reading' })
-    expect(estadoParaUrl({ view: 'analysis', sessionId: 'abc', subTab: 'reading' })).toBe('/sessao/abc/leitura')
+    expect(urlParaEstado('/sessao/abc/leitura')).toEqual({ view: 'analysis', sessionId: 'abc' })
   })
 
   it('debaixo de /app é a mesma rota', () => {

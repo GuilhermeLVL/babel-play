@@ -82,12 +82,6 @@ vi.mock('../src/lib/langConfig', async (original) => ({
   fetchLangConfig: async () => ({ mine: 'pt-BR', studying: 'en-US', daInterface: 'pt' }),
 }))
 
-const xp = vi.hoisted(() => ({ historico: null as unknown }))
-vi.mock('../src/data/me', async (original) => ({
-  ...(await original<typeof import('../src/data/me')>()),
-  fetchHistoricoDeXp: async () => xp.historico,
-}))
-
 const nav = vi.hoisted(() => ({ irPara: vi.fn(), navegarPara: vi.fn() }))
 vi.mock('../src/lib/irPara', () => ({ irPara: nav.irPara }))
 vi.mock('../src/lib/rotas', async (original) => ({
@@ -124,7 +118,6 @@ import Cancelar from '../src/components/views/planos/Cancelar'
 import Checkout from '../src/components/views/planos/Checkout'
 import { definirEstadoDasFlags } from '../src/lib/flagsCache'
 import { _reiniciarIdentidade, definirIdentidade } from '../src/lib/identidade'
-import type { DerivedProgress } from '../src/lib/progress'
 
 const aguardar = () => act(async () => {})
 const aba = (nome: string) => screen.getByRole('tab', { name: nome })
@@ -136,18 +129,6 @@ const fecharDialogo = async (nomeDoBotao: string | RegExp) => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: nomeDoBotao }))
   })
 }
-
-const progresso = {
-  available: true,
-  level: 7,
-  xp: 1200,
-  seeds: 340,
-  streakDays: 5,
-  levelPct: 40,
-  xpIntoLevel: 80,
-  xpForLevel: 200,
-  palavrasNovas: 0,
-} as unknown as DerivedProgress
 
 const VALE_ATE = new Date(2026, 9, 22).getTime()
 const contaGratis = { estado: 'gratis', plano: null, valeAte: null } as const
@@ -199,7 +180,6 @@ beforeEach(() => {
   prefs.salvar.mockReset()
   api.fetchDeck.mockReset().mockResolvedValue([])
   api.exportarConta.mockReset().mockResolvedValue(null)
-  xp.historico = { xpTotal: 1200, pontos: [], marcos: [] }
   for (const f of [
     ...Object.values(nav),
     ...Object.values(idade),
@@ -220,22 +200,22 @@ afterEach(() => {
 
 /* ═════════════════════════════════════════ PERFIL ═════════════════════════════════════════ */
 describe('Perfil no Quest: a casca', () => {
-  it('monta no desenho do headset, com as três abas na ordem de sempre', async () => {
-    const { container } = render(<Perfil progress={progresso} ageProfile={'adult' as never} />)
+  it('monta no desenho do headset, com as duas abas', async () => {
+    const { container } = render(<Perfil />)
     await aguardar()
     expect(container.querySelector('.q-palco.qc')).not.toBeNull()
     expect(container.querySelector('.tela')).toBeNull()
     expect(screen.getByRole('heading', { level: 1, name: 'Seu perfil' })).toBeTruthy()
-    expect(screen.getAllByRole('tab').map((a) => a.textContent)).toEqual(['Você', 'Progresso', 'Seus dados'])
+    expect(screen.getAllByRole('tab').map((a) => a.textContent)).toEqual(['Você', 'Seus dados'])
     expect(aba('Você').getAttribute('aria-selected')).toBe('true')
     fireEvent.keyDown(aba('Você'), { key: 'ArrowRight' })
-    expect(aba('Progresso').getAttribute('aria-selected')).toBe('true')
+    expect(aba('Seus dados').getAttribute('aria-selected')).toBe('true')
   })
 })
 
 describe('Perfil no Quest: Você', () => {
   it('os três campos, a foto, a barra de salvar com Descartar e Salvar pelo mesmo caminho', async () => {
-    const { container } = render(<Perfil progress={progresso} ageProfile={'adult' as never} />)
+    const { container } = render(<Perfil />)
     await aguardar()
     expect(campo('Como você quer ser chamado').value).toBe('Ana Souza')
     expect(campo('O que você quer alcançar')).toBeTruthy()
@@ -263,7 +243,7 @@ describe('Perfil no Quest: Você', () => {
   })
 
   it('a meta diária, o nível por idioma e os interesses (salvos ao marcar)', async () => {
-    render(<Perfil progress={progresso} ageProfile={'adult' as never} />)
+    render(<Perfil />)
     await aguardar()
     const meta = within(screen.getByRole('group', { name: 'Meta diária' }))
     expect(meta.getAllByRole('button')).toHaveLength(5)
@@ -291,74 +271,14 @@ describe('Perfil no Quest: Você', () => {
   it('enquanto o perfil chega, diz que está carregando', async () => {
     perfil.atual = null
     perfil.carregando = true
-    render(<Perfil progress={progresso} ageProfile={'adult' as never} />)
+    render(<Perfil />)
     expect(screen.getByRole('status').textContent).toMatch(/Carregando o seu perfil/)
-  })
-})
-
-describe('Perfil no Quest: Progresso', () => {
-  it('os quatro números, as conquistas (vazio com a saída), a curva sem dias e a fluência', async () => {
-    render(<Perfil progress={progresso} ageProfile={'adult' as never} />)
-    fireEvent.click(aba('Progresso'))
-    await aguardar()
-    const numeros = screen.getByTestId('numeros-do-perfil')
-    expect(numeros.querySelectorAll('.q-num')).toHaveLength(4)
-    expect(numeros.textContent).toContain('1.200')
-    expect(numeros.textContent).toContain('Seeds')
-    expect(numeros.textContent).toContain('Ofensiva')
-
-    expect(screen.getByRole('heading', { name: 'Nenhuma conquista ainda' })).toBeTruthy()
-    fireEvent.click(botao(/Revisar agora/))
-    expect(nav.irPara).toHaveBeenCalledWith({ view: 'analysis', subTab: 'study' })
-    fireEvent.click(botao(/Ver todas/))
-    expect(nav.irPara).toHaveBeenCalledWith({ view: 'loja', lojaTab: 'conquistas' })
-
-    expect(screen.getByText(/Ainda não há dias suficientes para desenhar uma curva/)).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Onde você está no idioma' })).toBeTruthy()
-    expect(screen.getByTestId('fluencia-do-perfil')).toBeTruthy()
-  })
-
-  it('com dias suficientes, a curva e as subidas de nível', async () => {
-    xp.historico = {
-      xpTotal: 300,
-      pontos: [
-        { em: Date.UTC(2026, 8, 1, 12), xpNoPeriodo: 100, xpAcumulado: 100, nivel: 1 },
-        { em: Date.UTC(2026, 8, 2, 12), xpNoPeriodo: 200, xpAcumulado: 300, nivel: 2 },
-      ],
-      marcos: [{ em: Date.UTC(2026, 8, 2, 12), nivel: 2 }],
-    }
-    const { container } = render(<Perfil progress={progresso} ageProfile={'adult' as never} />)
-    fireEvent.click(aba('Progresso'))
-    await aguardar()
-    expect(container.querySelector('.qc-grafico')).not.toBeNull()
-    expect(within(screen.getByRole('list', { name: 'Subidas de nível' })).getAllByRole('listitem')).toHaveLength(1)
-    expect(screen.getByText(/Se a fórmula de pontos mudar, este gráfico muda junto/)).toBeTruthy()
-
-    // O XP de cada dia só existia na dica do gráfico (hover): no headset, a mesma curva como tabela.
-    fireEvent.click(botao(/Ver como tabela/))
-    expect(container.querySelector('.qc-grafico')).toBeNull()
-    const linhas = within(screen.getByRole('table', { name: 'XP por dia' })).getAllByRole('row')
-    expect(linhas).toHaveLength(3)
-    expect(linhas[0].textContent).toBe('DiaXP do diaTotal')
-    // O dia mais recente primeiro: o do dia e o total.
-    expect(linhas[1].textContent).toContain('+200 XP')
-    expect(linhas[1].textContent).toContain('300 XP')
-    expect(linhas[2].textContent).toContain('+100 XP')
-    fireEvent.click(botao(/Ver gráfico/))
-    expect(container.querySelector('.qc-grafico')).not.toBeNull()
-  })
-
-  it('sem dias suficientes para a curva, não oferece a tabela', async () => {
-    render(<Perfil progress={progresso} ageProfile={'adult' as never} />)
-    fireEvent.click(aba('Progresso'))
-    await aguardar()
-    expect(screen.queryByRole('button', { name: /Ver como tabela/ })).toBeNull()
   })
 })
 
 describe('Perfil no Quest: Seus dados', () => {
   it('onde ficam e "Baixar uma cópia"; quando o servidor não gera o arquivo, o erro aparece', async () => {
-    render(<Perfil progress={progresso} ageProfile={'adult' as never} />)
+    render(<Perfil />)
     fireEvent.click(aba('Seus dados'))
     expect(screen.getByText('Onde ficam')).toBeTruthy()
     await act(async () => {

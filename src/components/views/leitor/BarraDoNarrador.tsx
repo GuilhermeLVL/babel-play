@@ -1,17 +1,4 @@
-import {
-  ChevronsLeft,
-  ChevronsRight,
-  Minus,
-  Moon,
-  Pause,
-  Play,
-  Plus,
-  RotateCcw,
-  Settings2,
-  SkipBack,
-  SkipForward,
-  Square,
-} from 'lucide-react';
+import { Pause, Play, RotateCcw, Settings2, Shapes, SkipBack, SkipForward, Square } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 
 import {
@@ -126,9 +113,8 @@ function useMinutosDoSono(sono: Sono): number {
 }
 
 /**
- * A BARRA DO NARRADOR (L3): capítulo anterior, voltar 10 s, frase anterior, tocar/pausar, frase seguinte, capítulo
- * seguinte, velocidade em passos de 0,1, o temporizador de sono, os ajustes (estilo, tom, volume, pausas, modo,
- * voz) e parar. Fica no pé do leitor, como a barra do trecho: alcançável pelo teclado e sem cobrir o texto. O
+ * A BARRA DO NARRADOR (L3): voltar 10 s, frase anterior, tocar/pausar, frase seguinte, velocidade, os desenhos, os ajustes e
+ * parar. Só o que se usa a cada frase: o capítulo, o sono e o resto moram em "Voz e modo". Fica no pé do leitor, como a barra do trecho: alcançável pelo teclado e sem cobrir o texto. O
  * contador de frases NÃO é anunciado (aria-live desligado): o leitor de tela ouviria uma mensagem a cada frase,
  * por cima da própria narração.
  */
@@ -140,6 +126,7 @@ export default function BarraDoNarrador({
   aoAjustes,
   aoParar,
   convite,
+  desenhos,
   frasePorFrase = false,
 }: {
   vista: VistaDoNarrador;
@@ -148,6 +135,8 @@ export default function BarraDoNarrador({
   aoAlternar: () => void;
   aoAjustes: () => void;
   aoParar: () => void;
+  /** As partículas que viram o que é lido e tocado; ausente = sem elas nesta conta. */
+  desenhos?: { ligados: boolean; aoMudar: (v: boolean) => void };
   /** O convite da voz no aparelho (primeiro contato), desenhado no topo da barra, sem pausar a leitura. */
   convite?: ReactNode;
   /** `audiolivros` e `frase_por_frase` ligadas: o controle "Frase por frase" aparece com o áudio gravado tocando. */
@@ -158,7 +147,12 @@ export default function BarraDoNarrador({
   const viaja = vista.fase === 'virando';
   const minutosQueFaltam = useMinutosDoSono(vista.sono);
   const v = vista.opcoes.velocidade;
-  const valorDoSono = vista.sono?.tipo === 'capitulo' ? 'capitulo' : vista.sono ? 'ativo' : '';
+  const sono =
+    vista.sono?.tipo === 'capitulo'
+      ? t('para no fim do capítulo')
+      : vista.sono
+        ? t('para em {n} min', { n: Math.max(1, minutosQueFaltam) })
+        : '';
   return (
     <section
       className="leitor-narrador"
@@ -171,15 +165,6 @@ export default function BarraDoNarrador({
     >
       {convite}
       <div className="leitor-narrador-transporte">
-        <button
-          type="button"
-          className="leitor-botao"
-          aria-label={t('Capítulo anterior')}
-          disabled={!ativa || viaja}
-          onClick={() => narrador?.irParaCapitulo(-1)}
-        >
-          <ChevronsLeft aria-hidden />
-        </button>
         <button
           type="button"
           className="leitor-botao"
@@ -219,15 +204,6 @@ export default function BarraDoNarrador({
         >
           <SkipForward aria-hidden />
         </button>
-        <button
-          type="button"
-          className="leitor-botao"
-          aria-label={t('Próximo capítulo')}
-          disabled={!ativa || viaja}
-          onClick={() => narrador?.irParaCapitulo(1)}
-        >
-          <ChevronsRight aria-hidden />
-        </button>
       </div>
       <p className="leitor-narrador-onde" aria-live="off" data-testid="narrador-onde">
         {vista.fase === 'virando'
@@ -235,73 +211,38 @@ export default function BarraDoNarrador({
           : vista.total
             ? t('Frase {n} de {total}', { n: vista.indice + 1, total: vista.total })
             : t('Pronto para ouvir')}
+        {sono && <span data-testid="narrador-para"> · {sono}</span>}
       </p>
       {(vista.gravado || vista.vozLocal) && <ChipVozSintetizada />}
-      <div className="leitor-narrador-velocidade" role="group" aria-label={t('Velocidade da narração')}>
-        <button
-          type="button"
-          className="leitor-botao"
-          aria-label={t('Mais devagar')}
-          aria-keyshortcuts={ATALHOS_DO_NARRADOR.maisDevagar}
-          disabled={v <= LIMITES_DA_NARRACAO.velocidade.min}
-          onClick={() => narrador?.definirVelocidade(passoDeVelocidade(v, -1))}
-        >
-          <Minus aria-hidden />
-        </button>
-        <label>
-          <span className="sr">{t('Velocidade da narração')}</span>
-          <select
-            className="campo"
-            value={v}
-            data-testid="narrador-velocidade"
-            onChange={(e) => narrador?.definirVelocidade(Number(e.target.value))}
-          >
-            {VELOCIDADES.map((x) => (
-              <option key={x} value={x}>
-                {rotuloDaVelocidade(x)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          type="button"
-          className="leitor-botao"
-          aria-label={t('Mais rápido')}
-          aria-keyshortcuts={ATALHOS_DO_NARRADOR.maisRapido}
-          disabled={v >= LIMITES_DA_NARRACAO.velocidade.max}
-          onClick={() => narrador?.definirVelocidade(passoDeVelocidade(v, 1))}
-        >
-          <Plus aria-hidden />
-        </button>
-      </div>
-      <label className="leitor-narrador-sono">
-        <Moon aria-hidden />
-        <span className="sr">{t('Temporizador de sono')}</span>
+      <label className="leitor-narrador-velocidade">
+        <span className="sr">{t('Velocidade da narração')}</span>
         <select
           className="campo"
-          value={valorDoSono}
-          data-testid="narrador-sono"
-          onChange={(e) => {
-            const x = e.target.value;
-            if (x === 'ativo') return;
-            narrador?.definirSono(x === '' ? null : x === 'capitulo' ? 'capitulo' : Number(x));
-          }}
+          value={v}
+          aria-keyshortcuts={`${ATALHOS_DO_NARRADOR.maisDevagar} ${ATALHOS_DO_NARRADOR.maisRapido}`}
+          data-testid="narrador-velocidade"
+          onChange={(e) => narrador?.definirVelocidade(Number(e.target.value))}
         >
-          <option value="">{t('Sem sono')}</option>
-          {MINUTOS_DE_SONO.map((m) => (
-            <option key={m} value={m}>
-              {t('Parar em {n} min', { n: m })}
+          {VELOCIDADES.map((x) => (
+            <option key={x} value={x}>
+              {rotuloDaVelocidade(x)}
             </option>
           ))}
-          <option value="capitulo">{t('Parar no fim do capítulo')}</option>
-          {vista.sono?.tipo === 'minutos' && (
-            <option value="ativo" hidden>
-              {t('Para em {n} min', { n: Math.max(1, minutosQueFaltam) })}
-            </option>
-          )}
         </select>
       </label>
       {frasePorFrase && vista.gravado && <FraseNoAudiolivro narrador={narrador} />}
+      {desenhos && (
+        <button
+          type="button"
+          className="leitor-botao"
+          aria-pressed={desenhos.ligados}
+          data-testid="narrador-desenhos"
+          onClick={() => desenhos.aoMudar(!desenhos.ligados)}
+        >
+          <Shapes aria-hidden />
+          <span>{t('Desenhos')}</span>
+        </button>
+      )}
       <button
         type="button"
         className="leitor-botao"
@@ -360,6 +301,40 @@ function Deslizante({
 const segundos = (s: number) => t('{n} s', { n: String(Math.round(s * 10) / 10).replace('.', ',') });
 const porcento = (v: number) => `${Math.round(v * 100)}%`;
 
+/** O temporizador de sono: parar em alguns minutos ou no fim do capítulo. */
+function SeletorDeSono({ sono, narrador }: { sono: Sono; narrador: Narrador | null }) {
+  const faltam = useMinutosDoSono(sono);
+  return (
+    <div className="leitor-deslizante">
+      <label htmlFor="narr-sono">{t('Parar sozinho')}</label>
+      <select
+        id="narr-sono"
+        className="campo"
+        value={sono?.tipo === 'capitulo' ? 'capitulo' : sono ? 'ativo' : ''}
+        data-testid="narrador-sono"
+        onChange={(e) => {
+          const x = e.target.value;
+          if (x === 'ativo') return;
+          narrador?.definirSono(x === '' ? null : x === 'capitulo' ? 'capitulo' : Number(x));
+        }}
+      >
+        <option value="">{t('Não parar')}</option>
+        {MINUTOS_DE_SONO.map((m) => (
+          <option key={m} value={m}>
+            {t('Parar em {n} min', { n: m })}
+          </option>
+        ))}
+        <option value="capitulo">{t('Parar no fim do capítulo')}</option>
+        {sono?.tipo === 'minutos' && (
+          <option value="ativo" hidden>
+            {t('Para em {n} min', { n: Math.max(1, faltam) })}
+          </option>
+        )}
+      </select>
+    </div>
+  );
+}
+
 /**
  * O PAINEL "NARRAÇÃO": o estilo de leitura (e o "Meu estilo"), os ajustes finos (velocidade, tom, volume,
  * pausas, repetições), o modo (com o que cada um faz), "seguir a leitura", a voz de cada idioma que a narração
@@ -369,7 +344,8 @@ const porcento = (v: number) => `${Math.round(v * 100)}%`;
 export function PainelDaNarracao({
   modo,
   seguir,
-  desenhos,
+  sono,
+  podeTrocarDeCapitulo = false,
   opcoes,
   narrador,
   idiomaDoLivro,
@@ -385,8 +361,10 @@ export function PainelDaNarracao({
 }: {
   modo: ModoDaNarracao;
   seguir: boolean;
-  /** Os desenhos em partículas ao lado da página; ausente = sem eles nesta conta. */
-  desenhos?: { ligados: boolean; aoMudar: (v: boolean) => void };
+  /** Quando a narração para sozinha. */
+  sono?: Sono;
+  /** Há narração em curso, e ela não está no meio de uma troca de capítulo. */
+  podeTrocarDeCapitulo?: boolean;
   opcoes: OpcoesDaNarracao;
   narrador: Narrador | null;
   idiomaDoLivro: string;
@@ -417,6 +395,27 @@ export function PainelDaNarracao({
   const usar = (a: AjustesDoEstilo) => narrador?.definirOpcoes(a, { adiar: false });
   return (
     <div className="leitor-narracao" data-testid="painel-narracao">
+      <div className="leitor-narracao-topo">
+        <div role="group" aria-label={t('Capítulo')}>
+          <button
+            type="button"
+            className="btn btn-outline leitor-alvo"
+            disabled={!podeTrocarDeCapitulo}
+            onClick={() => narrador?.irParaCapitulo(-1)}
+          >
+            {t('Capítulo anterior')}
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline leitor-alvo"
+            disabled={!podeTrocarDeCapitulo}
+            onClick={() => narrador?.irParaCapitulo(1)}
+          >
+            {t('Próximo capítulo')}
+          </button>
+        </div>
+        <SeletorDeSono sono={sono ?? null} narrador={narrador} />
+      </div>
       {audioDoCapitulo && (
         <fieldset className="leitor-grupo">
           <legend>{t('Áudio deste capítulo')}</legend>
@@ -553,12 +552,6 @@ export function PainelDaNarracao({
         <input type="checkbox" checked={seguir} onChange={(e) => aoSeguir(e.target.checked)} />
         <span>{t('Seguir a leitura (a página vira com a frase lida)')}</span>
       </label>
-      {desenhos && (
-        <label className="leitor-alternar">
-          <input type="checkbox" checked={desenhos.ligados} onChange={(e) => desenhos.aoMudar(e.target.checked)} />
-          <span>{t('Desenhar o que está sendo lido')}</span>
-        </label>
-      )}
 
       {idiomas.map((idioma) => (
         <section key={idioma} className="leitor-grupo">

@@ -149,3 +149,30 @@ export async function pontilhar(cv: HTMLCanvasElement, nome: NomeDoDesenho, trac
       }
     }
 }
+
+/** Desenha a gravura inteira, com o traço nítido e nas cores do tema (a tinta na cor da letra, o laranja na do destaque). */
+export async function gravar(cv: HTMLCanvasElement, nome: NomeDoDesenho, traco: string, destaque: string) {
+  const f = await desenho(nome);
+  const w = cv.clientWidth;
+  const h = cv.clientHeight;
+  if (!w || !h) return;
+  /* Nunca maior que a gravura: ampliar só gastaria memória. */
+  const lado = Math.min(f.width, Math.round(Math.min(w, h) * Math.min(2, window.devicePixelRatio || 1)));
+  cv.width = cv.height = lado;
+  const x = cv.getContext('2d', { willReadFrequently: true });
+  if (!x) return;
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(f, 0, 0, lado, lado);
+  const p = x.getImageData(0, 0, lado, lado);
+  const canais = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const a = canais(traco);
+  const b = canais(destaque);
+  for (let i = 0; i < p.data.length; i += 4) {
+    if (!p.data[i + 3]) continue;
+    const c = p.data[i] > 140 ? b : a;
+    p.data[i] = c[0];
+    p.data[i + 1] = c[1];
+    p.data[i + 2] = c[2];
+  }
+  x.putImageData(p, 0, 0);
+}

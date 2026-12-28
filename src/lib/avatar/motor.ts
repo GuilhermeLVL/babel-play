@@ -1,6 +1,6 @@
 /**
  * A PORTA DO MOTOR: junta carregador + renderer. É o que o componente carrega por `import()`, e por isso é
- * aqui que `three` e `@pixiv/three-vrm` entram no chunk `vendor-avatar` (fora do arranque do app).
+ * aqui que `three` e `@pixiv/three-vrm` entram (chunks `vendor-three` e `vendor-avatar`, fora do arranque do app).
  */
 import type { CamerasDoModelo, ModoDeCamera } from '../../core/avatar/enquadramento';
 import type { EmocaoDoAvatar, EstadoDoAvatar } from '../../core/avatar/estados';

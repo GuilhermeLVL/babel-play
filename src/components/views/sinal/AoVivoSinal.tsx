@@ -6,9 +6,13 @@ import { glosaLocal } from '../../../lib/dicionarioLocal';
 import { perfilDoDispositivo } from '../../../lib/dispositivo/perfil';
 import { numero, t, tp } from '../../../lib/i18n';
 import { celular } from '../../../lib/polimento/captura';
+import { pedirAvisoDeNuvem } from '../../../lib/sinal/avisoDeNuvem';
 import { cabeNoPalco, nivelDoSom } from '../../../lib/sinal/cenas';
+import { guia } from '../../../lib/sinal/guia';
+import { gravarPalavrasAVista, lerPalavrasAVista } from '../../../lib/sinal/painelDoVivo';
 import { useDesenhoDaPalavra } from '../../../lib/sinal/palavras';
 import { FORMA_MS, useObjetoDaFala } from '../../../lib/sinal/useObjetoDaFala';
+import { useNuvemPorAutorizar } from '../../AvisoDeNuvemSemConsentimento';
 import CenaSinal from '../../sinal/CenaSinal';
 import { DialogoBase } from '../../ui/Dialogo';
 import type CapturaDoPrototipo from '../captura/celular/CapturaDoPrototipo';
@@ -120,6 +124,12 @@ export default function AoVivoSinal({
   retomando,
 }: Props) {
   const [letraGigante, setLetraGigante] = useState(false);
+  /* Recolhido, o painel das palavras sai da árvore (e o palco com ele): a legenda ganha a tela e o aparelho descansa. */
+  const [palavrasAVista, setPalavrasAVista] = useState(lerPalavrasAVista);
+  const alternarPalavras = (v: boolean) => {
+    setPalavrasAVista(v);
+    gravarPalavrasAVista(v);
+  };
   const pronta = !gravando && !temFalas;
   const pausada = gravando && !!pausa?.pausada;
   const nivel = useNiveisDaCaptura(niveis, {
@@ -140,6 +150,7 @@ export default function AoVivoSinal({
     onPointerLeave: intencao?.saiu,
   };
   const temSom = perfilDoDispositivo().capturaDoSistema;
+  const nuvemPorAutorizar = useNuvemPorAutorizar();
 
   const ajustes = (
     <Painel rotulo={t('Ajustes')} classe="st-lk" nome="ajustes-do-ao-vivo">
@@ -150,6 +161,11 @@ export default function AoVivoSinal({
         {t('Quem transcreve')}
       </Item>
       <Item aoClicar={aoAbrirAjustes}>{t('Som, microfone e legenda')}</Item>
+      {nuvemPorAutorizar && (
+        <Item aoClicar={pedirAvisoDeNuvem} detalhe={t('Desligada')}>
+          {t('IA de nuvem')}
+        </Item>
+      )}
       {!pronta && (
         <>
           <Item desligado={letra.noMaximo} aoClicar={letra.maior}>
@@ -188,6 +204,11 @@ export default function AoVivoSinal({
           <span className="e st-onde">{nivel.chipDeEstado}</span>
           {avatar?.botao}
           {ajustes}
+          {!pronta && !palavrasAVista && (
+            <button type="button" className="st-lk" onClick={() => alternarPalavras(true)}>
+              {t('Mostrar palavras')}
+            </button>
+          )}
           {!pronta && (
             <button
               type="button"
@@ -249,6 +270,7 @@ export default function AoVivoSinal({
               data-px="iniciar"
               disabled={!podeIniciar || abrindo}
               onClick={legendarAgora && !micLigado ? legendarAgora : aoIniciar}
+              {...guia('vivo-comecar', t('Dê play em algo e toque aqui'), { espera: 9 })}
               {...antecipa}
             >
               {abrindo ? t('Abrindo o som…') : temSom || celular() ? t('Começar') : t('Começar pelo microfone')}
@@ -268,17 +290,20 @@ export default function AoVivoSinal({
           </div>
         </>
       ) : (
-        <div className="st-vivo-corpo">
-          <PalavraDaVez
-            fala={gravando && !pausada ? falas.at(-1) : undefined}
-            idioma={idioma}
-            nativo={nativo}
-            palavras={palavras}
-            sabe={sabe}
-            guardada={guardada}
-            aoGuardar={aoGuardar}
-            aoOuvir={aoOuvirPalavra}
-          />
+        <div className="st-vivo-corpo" data-so-legenda={palavrasAVista ? undefined : ''}>
+          {palavrasAVista && (
+            <PalavraDaVez
+              fala={gravando && !pausada ? falas.at(-1) : undefined}
+              idioma={idioma}
+              nativo={nativo}
+              palavras={palavras}
+              sabe={sabe}
+              guardada={guardada}
+              aoGuardar={aoGuardar}
+              aoOuvir={aoOuvirPalavra}
+              aoRecolher={() => alternarPalavras(false)}
+            />
+          )}
           <div className="st-lad">{legenda}</div>
         </div>
       )}
@@ -333,14 +358,14 @@ export default function AoVivoSinal({
             </button>
           </div>
           {aoIdeias && (
-            <button type="button" className="st-b o" onClick={aoIdeias}>
+            <button type="button" className="st-lk" onClick={aoIdeias}>
               {t('Ideias de resposta')}
             </button>
           )}
           {aoFlutuante && (
             <button
               type="button"
-              className="st-b o"
+              className="st-lk"
               data-px="flutuante"
               aria-pressed={flutuante?.aberta}
               title={flutuante?.dica}
@@ -396,6 +421,7 @@ function PalavraDaVez({
   guardada,
   aoGuardar,
   aoOuvir,
+  aoRecolher,
 }: {
   /** A última fala da legenda, pronta ou ainda saindo. */
   fala: Acoes['falas'][number] | undefined;
@@ -406,6 +432,7 @@ function PalavraDaVez({
   guardada: Acoes['guardada'];
   aoGuardar: Acoes['aoGuardar'];
   aoOuvir: Acoes['aoOuvirPalavra'];
+  aoRecolher: () => void;
 }) {
   const [escolhida, setEscolhida] = useState<string | null>(null);
   /* a mais nova toma o palco; a que a pessoa tocou fica até sair da lista */
@@ -430,6 +457,8 @@ function PalavraDaVez({
   /* Quem está falando agora é a onda: o desenho da palavra que vale guardar fica para quando a fala para. */
   const desenho = !tocada && dito ? dito.nome : daLista;
   const ja = p && guardada(p.palavra, p.lang);
+  /* a que está em destaque não se repete na lista de baixo */
+  const outras = palavras.filter((x) => x.chave !== p?.chave && x.palavra !== p?.palavra);
   return (
     <aside
       className="st-pal1"
@@ -439,6 +468,17 @@ function PalavraDaVez({
       onFocus={() => setMao(true)}
       onBlur={() => setMao(false)}
     >
+      <button
+        type="button"
+        className="st-recolhe"
+        aria-label={t('Esconder as palavras')}
+        title={t('Esconder as palavras')}
+        onClick={aoRecolher}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+          <path d="M12.5 6.5 7 12l5.5 5.5M18 6.5 12.5 12l5.5 5.5" />
+        </svg>
+      </button>
       <CenaSinal
         className="st-vs"
         nivel={nivelDoSom}
@@ -459,17 +499,17 @@ function PalavraDaVez({
             <button type="button" className="st-b o p" disabled={ja || !p.traducao} onClick={() => aoGuardar(p)}>
               {ja ? t('Guardada') : t('Guardar')}
             </button>
-            <button type="button" className="st-b o p" onClick={() => aoOuvir(p)}>
+            <button type="button" className="st-lk" onClick={() => aoOuvir(p)}>
               {t('Ouvir')}
             </button>
           </div>
         </div>
       )}
-      {palavras.length > 1 && (
+      {outras.length > 0 && (
         <div className="st-pnv">
           <h3>{sabe ? t('Palavras novas') : t('Palavras que acabaram de sair')}</h3>
           <ListaDePalavras
-            palavras={palavras.slice(0, 3)}
+            palavras={outras.slice(0, 3)}
             guardada={guardada}
             aoGuardar={aoGuardar}
             aoEscolher={(x) => setEscolhida(x.chave)}

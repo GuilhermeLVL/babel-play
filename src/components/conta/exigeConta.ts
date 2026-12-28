@@ -14,7 +14,6 @@ export const EXIGE_CONTA: ReadonlySet<ViewType> = new Set<ViewType>([
   'library',
   'analysis',
   'study',
-  'reading',
   'metrics',
   'profile',
   'estatisticas',
@@ -32,13 +31,6 @@ export function exigeConta(view: string): boolean {
 export function conviteNoLugarDaTela(view: string, anonimo: boolean, estatica = edicaoEstatica()): boolean {
   return anonimo && exigeConta(view) && !(estatica && view === 'estatisticas');
 }
-
-/* AS ABAS DE PERSONALIZAR SEM CONTA. Maestria, Temporada (o Passe), Desafios e Loja mostram o convite
- * no lugar do conteúdo (`PersonalizarDoPrototipo`), cada uma com o texto dela (`CONVITE.maestria`,
- * `passe`, `conquistas`, `loja`): saldo, posse e passe só são confiáveis quando o servidor arbitra, e
- * uma economia que vive só no navegador é uma economia que se edita. A Coleção continua aberta. A
- * história da trava (as funções `abaExigeConta`, removidas em 08/09 por não terem chamador) está em
- * `openspec/changes/archive/2026-09-08-codigo-morto-removido/design.md`. */
 
 /** Lembra que a pessoa escolheu seguir sem conta — para não perguntar de novo a cada visita. */
 export const CHAVE_ANONIMO_ACEITO = 'babel.anonimo_aceito';
@@ -140,10 +132,6 @@ export const CONVITE: Record<string, { titulo: string; explicacao: string }> = {
     titulo: 'A revisão precisa de conta',
     explicacao: 'A repetição espaçada só faz sentido quando o progresso é lembrado de um dia para o outro.',
   },
-  reading: {
-    titulo: 'A leitura guiada precisa de conta',
-    explicacao: 'Anotações e progresso de leitura ficam na sua conta.',
-  },
   metrics: {
     titulo: 'Seu vocabulário fica na sua conta',
     explicacao:
@@ -152,28 +140,6 @@ export const CONVITE: Record<string, { titulo: string; explicacao: string }> = {
   profile: {
     titulo: 'O perfil é da conta',
     explicacao: 'Nome, objetivo, nível e histórico de XP existem a partir do momento em que você cria a conta.',
-  },
-  /* As três abas da economia. O texto diz o que a conta destrava ALI, e por que — saldo que vive
-     só no navegador é saldo que se edita. */
-  loja: {
-    titulo: 'A Loja precisa de conta',
-    explicacao:
-      'Seeds, compras e o que você já tem são guardados no servidor — é o que impede o saldo de ser inventado, e o que faz o que você comprou continuar seu em qualquer aparelho.',
-  },
-  passe: {
-    titulo: 'O Passe precisa de conta',
-    explicacao:
-      'A trilha de 100 casas acompanha o seu nível ao longo da temporada, e isso só existe quando o progresso é lembrado entre visitas.',
-  },
-  conquistas: {
-    titulo: 'Os Desafios precisam de conta',
-    explicacao:
-      'Conquista é um feito registrado: sem conta não há onde registrar, e as Seeds que ela paga não teriam de onde vir.',
-  },
-  maestria: {
-    titulo: 'A Maestria precisa de conta',
-    explicacao:
-      'O nível de cada jogo sobe com as suas rodadas ao longo das semanas, e isso só existe quando o progresso é lembrado entre visitas. Jogar continua livre.',
   },
   /* Ajustes → Conta, sem conta: o que existe é este navegador. */
   conta: {

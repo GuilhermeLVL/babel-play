@@ -119,10 +119,19 @@ describe('Estatísticas no Quest', () => {
     expect(screen.getByRole('heading', { name: 'Minutos por semana' })).toBeTruthy()
   })
 
-  it('seis gráficos e a meta, um por vez, cada gráfico com a tabela a um toque', async () => {
+  it('seis gráficos, a memória e a meta, um por vez, cada gráfico com a tabela a um toque', async () => {
     const { container, aba, painel } = await montar()
     const abas = screen.getAllByRole('tab').map((a) => a.textContent?.trim())
-    expect(abas).toEqual(['Minutos', 'Palavras', 'Calendário', 'Revisões', 'Jogos', 'Níveis', 'Meta'])
+    expect(abas).toEqual([
+      'Minutos',
+      'Palavras',
+      'Calendário',
+      'Revisões',
+      'Jogos',
+      'Níveis',
+      'Memória em detalhe',
+      'Meta',
+    ])
 
     const titulos: Record<string, string> = {
       Minutos: 'Minutos por dia',
@@ -150,7 +159,7 @@ describe('Estatísticas no Quest', () => {
     expect(container.querySelectorAll('.qe-grafico .g-cel')).toHaveLength(84)
   })
 
-  it('na tela aparece um painel; os outros seis ficam montados e escondidos, para a impressão trazer todos', async () => {
+  it('na tela aparece um painel; os outros ficam montados e escondidos, para a impressão trazer todos', async () => {
     const { container, aba } = await montar()
     const paineis = [...container.querySelectorAll<HTMLElement>('.qe-painel')]
     expect(paineis.map((p) => p.dataset.painel)).toEqual([
@@ -160,6 +169,7 @@ describe('Estatísticas no Quest', () => {
       'previsao',
       'jogos',
       'niveis',
+      'retencao',
       'meta',
     ])
     expect(paineis.filter((p) => !p.hidden).map((p) => p.dataset.painel)).toEqual(['minutos'])

@@ -192,7 +192,7 @@ export default function Cancelar({
             <ul className="qc-lista">
               {[
                 t('Todas as suas sessões e palavras'),
-                t('Seu progresso, XP e conquistas'),
+                t('Seu progresso e o seu XP'),
                 t('O {plano} até {data}', { plano: p, data: ate }),
                 t('O plano Grátis, para sempre'),
               ].map((x) => (

@@ -37,8 +37,8 @@
 }
 :is(.st, .st-fo, .st-dlg) :is(h1, h2) {
   font-family: var(--font-display, inherit);
-  font-weight: 500;
-  letter-spacing: -0.038em;
+  font-weight: var(--s-peso, 500);
+  letter-spacing: var(--s-esp, -0.038em);
   line-height: 1.04;
   text-wrap: balance;
   color: inherit;
@@ -58,7 +58,7 @@
   outline-offset: 3px;
 }
 .st > * {
-  animation: st-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation: st-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 @keyframes st-in {
   from {
@@ -82,7 +82,7 @@
   gap: 9px;
   min-height: 48px;
   padding: 0 20px;
-  border-radius: 6px;
+  border-radius: var(--s-r, 6px);
   background: var(--ink);
   color: var(--canvas);
   font-weight: 600;
@@ -157,6 +157,11 @@
   font-size: 15px;
   font-weight: 500;
 }
+.st-nome {
+  margin: 0;
+  font: 500 clamp(22px, 2vw, 28px) / 1.15 var(--font-display, inherit);
+  letter-spacing: var(--s-esp, -0.032em);
+}
 .st-bar .e {
   margin-left: auto;
 }
@@ -167,14 +172,14 @@
   width: max-content;
   max-width: 100%;
   padding: 3px;
-  border-radius: 8px;
+  border-radius: var(--s-r2, 8px);
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 :is(.st, .st-fo, .st-dlg) .st-seg button {
   flex: none;
   min-height: 42px;
   padding: 0 15px;
-  border-radius: 6px;
+  border-radius: var(--s-r, 6px);
   font-weight: 500;
   font-size: 15px;
   color: var(--dim);
@@ -201,7 +206,7 @@
 :is(.st, .st-fo, .st-dlg) .st-chs button {
   min-height: 44px;
   padding: 0 16px;
-  border-radius: 6px;
+  border-radius: var(--s-r, 6px);
   font-size: 15px;
   font-weight: 500;
   white-space: nowrap;
@@ -226,7 +231,7 @@
   min-height: 48px;
   padding: 0 14px;
   border: 1px solid color-mix(in srgb, var(--ink) 34%, transparent);
-  border-radius: 8px;
+  border-radius: var(--s-r2, 8px);
   background: var(--canvas);
   color: var(--ink);
   font: 400 16px/1.4 var(--font-body, inherit);
@@ -252,10 +257,10 @@
   z-index: 60;
   width: 330px;
   max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 24px);
+  max-height: calc(100dvh / var(--zoom-a, 1) - 24px);
   overflow: auto;
   padding: 10px 18px 18px;
-  border-radius: 12px;
+  border-radius: var(--s-rb, 12px);
   background: var(--canvas);
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent),
@@ -290,7 +295,7 @@
   min-height: 46px;
   margin: 0 -10px;
   padding: 5px 10px;
-  border-radius: 8px;
+  border-radius: var(--s-r2, 8px);
   text-align: left;
   font-size: 16px;
   line-height: 1.3;
@@ -339,7 +344,7 @@
 .st-nm dd {
   font-size: clamp(24px, 2.5vw, 34px);
   font-weight: 500;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--s-esp, -0.03em);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
@@ -377,7 +382,7 @@
 .st-vi h2 {
   font-size: clamp(26px, 2.7vw, 42px);
   line-height: 1.08;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--s-esp, -0.03em);
   font-weight: 600;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -487,7 +492,7 @@
   height: 44px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--s-r2, 8px);
   color: var(--ink);
   box-shadow: var(--fio);
 }
@@ -575,6 +580,66 @@
   }
   .st-nm {
     gap: 8px 26px;
+  }
+}
+
+/* ── TELA BAIXA: o que se toca vem antes do desenho ─────────────────────────── */
+@media (max-height: 700px) and (max-width: 760px) {
+  .st .st-cena-cheia {
+    min-height: 0;
+  }
+  .st .st-pe-centro h1 {
+    font-size: 28px;
+  }
+  .st .st-pe-centro > p {
+    margin: 8px 0 14px;
+  }
+  /* com um aviso no alto sobra um fiapo para o desenho: melhor nenhum */
+  .st-vivo:has(.st-avisos-do-vivo > *) .st-cena-cheia {
+    visibility: hidden;
+  }
+  .st-bar {
+    gap: 4px;
+  }
+}
+/* celular deitado: a vitrine volta a ter dois lados, cada um com a sua rolagem */
+@media (max-height: 480px) and (min-width: 560px) {
+  .st .st-cena-cheia:has(+ .st-pe-centro) {
+    display: none;
+  }
+  .st .st-pe-centro {
+    margin: auto;
+  }
+  .st .st-pe-centro h1 {
+    font-size: 28px;
+  }
+  .st .st-pe-centro > p {
+    margin: 6px 0 12px;
+    max-width: 70ch;
+  }
+  .st-vit {
+    display: grid;
+    grid-template-columns: minmax(240px, 2fr) 3fr;
+    gap: 0 20px;
+    overflow: hidden;
+  }
+  .st-vp,
+  .st-vl {
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .st-vs {
+    height: 84px;
+    min-height: 0;
+  }
+  .st-vi h2 {
+    font-size: 21px;
+  }
+  .st-vp .st-hj {
+    display: none;
+  }
+  .st .st-ac {
+    gap: 6px;
   }
 }
 
@@ -769,7 +834,7 @@
   height: 24px;
   display: grid;
   place-items: center;
-  border-radius: 6px;
+  border-radius: var(--s-r, 6px);
   box-shadow: inset 0 0 0 2px var(--dim);
   color: var(--accent-contrast);
 }
@@ -989,7 +1054,7 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
   min-height: 48px !important;
   max-width: 260px;
   padding: 0 14px !important;
-  border-radius: 8px !important;
+  border-radius: var(--s-r2, 8px) !important;
   background: var(--canvas) !important;
   color: var(--ink) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 34%, transparent) !important;
@@ -1278,7 +1343,7 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  border-radius: 10px;
+  border-radius: var(--s-rb, 10px);
   scrollbar-width: thin;
 }
 .st-fala {
@@ -1286,7 +1351,7 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr);
   padding: 11px 12px 11px 0;
-  border-radius: 8px;
+  border-radius: var(--s-r2, 8px);
 }
 .st-fala[hidden] {
   display: none;
@@ -1342,7 +1407,7 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
 }
 .st-txs.f-mono .st-or {
   font-family: 'Geist Mono', monospace;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--s-esp, -0.03em);
 }
 .st-txs.t-sepia {
   background: #efe2c8;
@@ -1375,7 +1440,7 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
   display: flex;
   gap: 4px;
   padding: 0 6px;
-  border-radius: 8px;
+  border-radius: var(--s-r2, 8px);
   background: color-mix(in srgb, var(--ink) 9%, var(--canvas));
   color: var(--ink);
   opacity: 0;
@@ -1460,7 +1525,7 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
   height: 44px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--s-r2, 8px);
   box-shadow: var(--fio);
 }
 .st .st-ad:hover {
@@ -1504,7 +1569,7 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
   height: 44px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--s-r2, 8px);
 }
 .st .st-ic:hover {
   background: color-mix(in srgb, var(--ink) 9%, transparent);
@@ -1750,6 +1815,19 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
 .st-outro > p {
   max-width: 64ch;
 }
+/* a memória dos cartões: os quadros com respiro entre eles */
+.st-outro > .ct-memoria {
+  display: grid;
+  gap: 16px;
+  padding: 14px 0 32px;
+}
+.st-outro .ct-memoria > * {
+  margin: 0;
+}
+.st-outro .qe-kpi b {
+  display: block;
+  margin: 6px 0 2px;
+}
 .st-outro .st-grafico {
   max-width: 1000px;
   margin: 26px 0;
@@ -1768,6 +1846,12 @@ html[data-palco] .st .st-escrita:not(.a-vista) {
 .st-outro th {
   color: var(--dim);
   font-size: 15px;
+}
+/* Tela em pé (tablet): o gráfico não estica até o pé, senão um dia de poucos minutos vira uma torre vazia. */
+@media (orientation: portrait) {
+  .st-grafico-e-pe > .s-grafico {
+    max-height: 46vh;
+  }
 }
 @media (max-width: 959px) {
   .st-grafico-e-pe > .s-grafico {
@@ -1845,9 +1929,9 @@ html[data-visual='sinal'] .st .pp-pop {
   right: 0;
   width: 360px;
   max-width: calc(100vw - 2 * var(--s-lado));
-  max-height: calc(100dvh - 160px);
+  max-height: calc(100dvh / var(--zoom-a, 1) - 160px);
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--s-rb, 12px);
   background: var(--canvas);
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent),
@@ -1864,14 +1948,14 @@ html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) :is(.pp-onde, .pp-nota, .p
 html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) .pp-seg {
   gap: 2px;
   padding: 3px;
-  border-radius: 8px;
+  border-radius: var(--s-r2, 8px);
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) .pp-seg-op {
   min-height: 44px;
   padding: 0 12px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--s-r, 6px);
   background: none;
   box-shadow: none;
   font: 500 15px/1.2 var(--font-body, inherit);
@@ -1888,7 +1972,7 @@ html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) .q-linha.pp-linha {
   background: none !important;
   min-height: 50px;
   padding: 5px 8px;
-  border-radius: 8px;
+  border-radius: var(--s-r2, 8px);
   color: var(--ink);
 }
 html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) button.q-linha.pp-linha:hover {
@@ -1914,9 +1998,9 @@ html[data-visual='sinal'] :is(.st .pp-pop, .pp-folha) .pp-cota .pp-barra {
 html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   min-height: 44px;
   padding: 0 16px;
-  border-radius: 6px;
+  border-radius: var(--s-r, 6px);
   background: var(--ink);
-  color: var(--canvas);
+  color: var(--canvas) !important;
   font: 600 15px/1.2 var(--font-body, inherit);
 }
 .st-avisos-do-vivo {
@@ -1947,11 +2031,55 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   grid-template-columns: minmax(270px, 31fr) minmax(0, 69fr);
   gap: 10px clamp(32px, 4.4vw, 72px);
 }
+.st-vivo .st-vivo-corpo.st-vivo-corpo[data-so-legenda] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.st-vivo .st-vivo-corpo[data-so-legenda] .st-lad {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+}
 .st-pal1 {
+  position: relative;
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+/* Com o painel da frase aberto ao lado, três colunas apertam a legenda: as palavras dão lugar. */
+@media (max-width: 1599px) {
+  html[data-painel-da-frase='lado'] .st-vivo-corpo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  html[data-painel-da-frase='lado'] .st-pal1 {
+    display: none;
+  }
+}
+/* recolher o painel das palavras: discreto até o ponteiro chegar perto */
+.st .st-recolhe {
+  position: absolute;
+  z-index: 2;
+  top: 4px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--s-rb, 10px);
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+.st .st-recolhe:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+}
+.st-recolhe svg {
+  width: 20px;
+  height: 20px;
 }
 .st-pcd {
   flex: none;
@@ -1962,7 +2090,7 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   display: block;
   font-size: clamp(28px, 2.7vw, 42px);
   line-height: 1.08;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--s-esp, -0.03em);
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -1985,9 +2113,7 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
 }
 .st-pnv {
   flex: none;
-  margin-top: 16px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
+  margin-top: 22px;
 }
 .st .st-pnv h3 {
   font-size: 15px;
@@ -2030,8 +2156,8 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   gap: 0;
   padding: 26px 0 10px;
   scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(#0000, #000 90px);
-  mask-image: linear-gradient(#0000, #000 90px);
+  -webkit-mask-image: linear-gradient(#0000, #000 48px);
+  mask-image: linear-gradient(#0000, #000 48px);
 }
 .st-lad .q-historico > :first-child {
   margin-top: auto;
@@ -2091,7 +2217,7 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   font-family: var(--font-display, inherit) !important;
   font-size: calc(clamp(32px, 3.9vw, 64px) * var(--q-escala, 1)) !important;
   line-height: 1.1;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--s-esp, -0.035em);
   font-weight: 500 !important;
   color: var(--ink) !important;
   max-width: 21em;
@@ -2108,6 +2234,13 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   color: inherit !important;
   border: 0 !important;
   box-shadow: inset 0 -2px 0 var(--hot) !important;
+}
+.st-lad [data-etiqueta='nova-para-voce']::after {
+  /* o fio embaixo já marca a palavra nova; o ponto caía no vão entre as palavras e parecia pontuação */
+  content: none;
+}
+.st-lad :is(.q-o, .q-t) [data-etiqueta]:is([data-etiqueta='salva'], [data-etiqueta='aprendendo']) {
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--ink) 34%, transparent) !important;
 }
 .st-lad .q-acoes-da-fala {
   position: absolute;
@@ -2152,19 +2285,20 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   color: var(--dim);
   font-size: 17px;
 }
-.st .st-lad .q-ir-para-o-fim {
+/* à direita, onde a fala quase nunca chega: à esquerda ele cobria a tradução */
+html[data-visual='sinal'] main .st .st-lad .q-leg .q-ir-para-o-fim {
   position: absolute;
-  left: 0;
-  right: auto;
-  bottom: 16px;
+  left: auto;
+  right: 0;
+  bottom: 6px;
   transform: none;
   min-height: 46px;
   padding: 0 18px;
-  border-radius: 6px;
+  border-radius: var(--s-r, 6px);
   background: var(--ink) !important;
   color: var(--canvas) !important;
   font-weight: 600;
-  box-shadow: 0 0 0 6px var(--canvas) !important;
+  box-shadow: none !important;
 }
 .st-cl {
   flex: none;
@@ -2178,9 +2312,6 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   display: flex;
   gap: 4px;
   margin: 0 auto;
-  padding: 4px;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--ink) 6%, var(--canvas));
 }
 .st .st-fon > * {
   display: flex;
@@ -2188,14 +2319,13 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   gap: 9px;
   min-height: 42px;
   padding: 0 13px;
-  border-radius: 6px;
+  border-radius: var(--s-r, 6px);
   font-weight: 500;
   font-size: 15px;
   color: var(--dim);
 }
 .st .st-fon > [data-ligado] {
   color: var(--ink);
-  background: var(--canvas);
 }
 .st-vu {
   display: flex;
@@ -2511,8 +2641,8 @@ html[data-visual='sinal'] main .st-conversa kbd {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 396px;
-  gap: 0 48px;
+  grid-template-columns: minmax(0, 1fr) 428px;
+  gap: 0 40px;
 }
 .st-gosto-palco {
   min-height: 0;
@@ -2539,16 +2669,13 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
   background: none !important;
   font-size: 17px;
 }
-.st-prova .st-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 18px 0 10px;
-}
 .st-gosto-painel {
+  --s-fundo-do-painel: var(--canvas);
+  --s-marca-do-painel: var(--accent);
   min-height: 0;
   overflow: auto;
-  padding: 2px 4px 30px;
+  padding: 14px 16px 30px;
+  border-radius: var(--s-rb, 10px);
   scrollbar-width: none;
 }
 .st .st-gosto-painel h2 {
@@ -2576,47 +2703,67 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
   overflow: visible;
   gap: 6px;
 }
+.st .st-tema-desc {
+  min-height: 44px;
+  margin-bottom: 12px;
+}
 .st-temas {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 12px;
 }
 .st .st-temas button {
   align-self: start;
   text-align: left;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 500;
   line-height: 1.3;
 }
-.st-temas i {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 58px;
-  padding: 0 14px;
-  margin-bottom: 6px;
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent);
-  font-style: normal;
-  font-size: 19px;
-  font-weight: 600;
-}
-.st-temas u {
-  width: 12px;
-  height: 26px;
-  border-radius: 2px;
-}
-.st-temas [aria-pressed='true'] i {
-  box-shadow:
-    0 0 0 2px var(--canvas),
-    0 0 0 4px var(--hot);
-}
-.st-temas [aria-pressed='true'] span {
-  font-weight: 600;
-}
-.st-temas small {
+/* O cartão veste o próprio tema (`data-theme` nele): letra, cores, cantos e o cenário em miniatura. */
+.st-tema {
+  position: relative;
   display: block;
-  font-size: 13px;
-  color: var(--dim);
+  height: 112px;
+  margin-bottom: 7px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--s-contorno);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.st-temas button:hover .st-tema {
+  transform: translateY(-3px);
+}
+.st-tema canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.st-tema b {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  font: var(--s-peso, 500) 25px/1.1 var(--font-display-val, inherit);
+  letter-spacing: var(--s-esp, -0.038em);
+}
+.st-tema u {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: 44px;
+  height: 18px;
+  border-radius: var(--s-r, 6px);
+  background: var(--accent);
+}
+.st-temas [aria-pressed='true'] .st-tema {
+  box-shadow:
+    0 0 0 2px var(--s-fundo-do-painel, #000),
+    0 0 0 4px var(--s-marca-do-painel, #f63);
+}
+.st-temas [aria-pressed='true'] > span:last-child {
+  font-weight: 700;
 }
 .st-regua {
   display: grid;
@@ -2631,7 +2778,7 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
   height: 32px;
   accent-color: var(--hot);
 }
-.st-lista button {
+.st-lista > li > button {
   display: grid !important;
   grid-template-columns: 128px minmax(0, 1fr);
   gap: 10px;
@@ -2643,13 +2790,134 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
   font-size: 15px !important;
   font-weight: 500 !important;
 }
-.st-lista span {
+.st-lista > li > button > span {
   font-weight: 400;
   font-size: 14px;
   color: var(--dim);
 }
-.st-lista button:hover {
+.st-lista > li > button:hover {
   color: var(--hot-t);
+}
+/* o que abre dentro da linha */
+.st-mais {
+  padding: 2px 0 22px;
+}
+.st .st-mais h3 {
+  margin: 16px 0 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+.st .st-mais h3:first-child {
+  margin-top: 4px;
+}
+.st-mais > .st-sm {
+  margin: 10px 0 0 !important;
+}
+.st-pecas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+}
+.st .st-pecas button {
+  align-self: start;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 500;
+}
+.st-peca {
+  display: grid;
+  place-items: center;
+  height: 92px;
+  margin-bottom: 6px;
+  padding: 10px;
+  overflow: hidden;
+  border-radius: var(--s-rb, 10px);
+  background: color-mix(in srgb, var(--ink) 6%, var(--canvas));
+  box-shadow: 0 0 0 1px var(--s-contorno, transparent);
+}
+.st-pecas [aria-pressed='true'] .st-peca {
+  box-shadow:
+    0 0 0 2px var(--s-fundo-do-painel, #000),
+    0 0 0 4px var(--s-marca-do-painel, #f63);
+}
+.st-pecas [aria-pressed='true'] > span:last-child {
+  font-weight: 700;
+}
+.st-cores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 12px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.st-cores input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin-bottom: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--s-r, 6px);
+  background: none;
+  cursor: pointer;
+}
+.st-cores input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.st-cores input::-webkit-color-swatch {
+  border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  border-radius: var(--s-r, 6px);
+}
+.st-paletas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.st .st-paletas button {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: var(--s-r, 8px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.st .st-paletas .do-tema {
+  width: auto;
+  align-items: center;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.st .st-paletas [aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--s-fundo-do-painel, #000),
+    0 0 0 4px var(--s-marca-do-painel, #f63);
+}
+.st-paletas i {
+  flex: 1;
+}
+.st-conjuntos {
+  margin: 12px 0;
+}
+.st-conjuntos li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  border-top: 1px solid var(--line);
+}
+.st .st-conjuntos li > button:first-child {
+  flex: 1;
+  min-height: 44px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 500;
 }
 .st-desenhar {
   display: flex;
@@ -2657,13 +2925,6 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
 }
 .st-desenhar input {
   flex: 1;
-}
-.st-rola {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  scrollbar-width: none;
-  padding-top: 8px;
 }
 @media (max-width: 959px) {
   .st-gosto {
@@ -2698,137 +2959,6 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
 }
 .st-vi .st-fio {
   max-width: 420px;
-}
-.st .st-premios.so-texto > li > button {
-  justify-content: flex-start;
-  padding: 16px 18px;
-}
-.st-premios.so-texto .st-fio {
-  margin-top: auto;
-}
-.st-premios small {
-  min-height: 0;
-}
-.st-premios [data-pronto] small {
-  color: var(--hot-t);
-}
-.st-premios.so-texto b {
-  margin: 0 0 4px;
-  font-size: 17px;
-  line-height: 1.25;
-}
-.st-regras {
-  width: min(460px, calc(100vw - 48px));
-  max-height: min(60vh, 520px);
-  overflow: auto;
-  padding: 4px 10px !important;
-}
-.st-regras li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 16px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-.st-regras li:first-child {
-  border: 0;
-}
-.st-regras b {
-  font-weight: 600;
-}
-.st-regras span {
-  grid-row: 2;
-  font-size: 14px;
-  color: var(--dim);
-}
-.st-regras em {
-  font-style: normal;
-  font-size: 14px;
-  color: var(--hot-t);
-}
-.st-nivel,
-.st-texto {
-  width: min(320px, calc(100vw - 48px));
-  padding: 8px 10px 10px !important;
-}
-.st-nivel p,
-.st-nivel li {
-  margin-top: 8px;
-  font-size: 15px;
-  color: var(--dim);
-}
-.st-trilha {
-  flex: 1;
-  min-height: 0;
-  margin-top: 6px;
-  display: flex;
-  flex-direction: column;
-  overflow: auto;
-  scrollbar-width: none;
-}
-.st-trilha > div {
-  flex: 1 0 44px;
-  max-height: 62px;
-  display: grid;
-  grid-template-columns: 56px 1fr 1fr;
-  gap: 12px;
-  align-items: center;
-  border-top: 1px solid var(--line);
-}
-.st-trilha .st-trilha-topo {
-  flex: none;
-  min-height: 36px;
-  border: 0;
-  font-size: 14px;
-  color: var(--dim);
-}
-.st-degrau b {
-  font-size: 19px;
-  font-weight: 500;
-  color: var(--dim);
-}
-.st-degrau[data-feito] b {
-  color: var(--hot-t);
-}
-.st .st-degrau button {
-  min-height: 44px;
-  text-align: left;
-  font-weight: 500;
-}
-.st-degrau small {
-  margin-left: 10px;
-  font-size: 14px;
-  color: var(--dim);
-}
-.st .st-degrau button[data-estado='resgatar'] small {
-  color: var(--hot-t);
-}
-.st .st-degrau button:is([data-estado='longe'], [data-estado='assinatura']) {
-  color: var(--dim);
-}
-/* a amostra da peça, no lugar das partículas */
-.st-amostra {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  background: none !important;
-  border: 0 !important;
-  padding: 0 !important;
-}
-.st-amostra .px-arte {
-  width: min(100%, 440px);
-  height: 220px;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  border: 0 !important;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--ink) 5%, var(--canvas)) !important;
-}
-.st .px-segurar {
-  position: relative;
-  overflow: hidden;
 }
 
 /* ── TRAZER UM LIVRO ────────────────────────────────────────────────────────── */
@@ -2888,14 +3018,14 @@ html[data-visual='sinal'] main .st-trazer .lv-soltar > svg {
 }
 html[data-visual='sinal'] main .st-trazer .lv-soltar b {
   font: 500 clamp(22px, 2vw, 30px) / 1.15 var(--font-display, inherit);
-  letter-spacing: -0.03em;
+  letter-spacing: var(--s-esp, -0.03em);
 }
 html[data-visual='sinal'] main .st-trazer .lv-soltar .q-ctl {
   flex: none;
   height: 48px;
   min-height: 48px;
   margin-top: 10px;
-  border-radius: 6px !important;
+  border-radius: var(--s-r, 6px) !important;
 }
 html[data-visual='sinal'] main .st-trazer .lv-formatos {
   margin-top: 18px;
@@ -2964,5 +3094,12 @@ html[data-visual='sinal'] main .st-trazer :is(.lv-nota, .lv-direitos, .q-ctl) sv
   }
   .st-avisos-do-vivo .btn {
     margin-left: 0 !important;
+  }
+}
+
+/* No celular as datas do eixo se encostavam: fica uma sim, uma não, contando de hoje para trás. */
+@media (max-width: 560px) {
+  .st-grafico-e-pe .s-eixo-x i:nth-last-child(even):not([data-dia]) {
+    display: none;
   }
 }

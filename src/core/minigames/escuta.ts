@@ -101,13 +101,19 @@ export function buildRodadasEscuta(
   const uteis = falasAudiveis(frases);
   if (uteis.length < nAlt) return [];
 
+  /* O tamanho e a chave de cada fala saem UMA vez. Contar as palavras a cada comparação da ordenação custava 0,6 s com 2.700
+     frases, na tela do Jogar, que monta esta rodada só para saber se há material (28/12/2026). */
+  const tamanhos = new Map(uteis.map((f) => [f, palavrasDaFrase(f.text, f.lang).length]));
+  const chaves = new Map(uteis.map((f) => [f, chaveDeTexto(f.text)]));
+  const tamanhoDe = (f: FalaComAudio) => tamanhos.get(f)!;
+
   return shuffle(uteis)
     .slice(0, quantidade)
     .map((correta) => {
-      const tamanhoDe = (f: FalaComAudio) => palavrasDaFrase(f.text, f.lang).length;
       const tamanho = tamanhoDe(correta);
+      const chave = chaves.get(correta);
       const outras = uteis
-        .filter((f) => f.id !== correta.id && chaveDeTexto(f.text) !== chaveDeTexto(correta.text))
+        .filter((f) => f.id !== correta.id && chaves.get(f) !== chave)
         .sort((a, b) => Math.abs(tamanhoDe(a) - tamanho) - Math.abs(tamanhoDe(b) - tamanho));
       return { correta, opcoes: shuffle([correta, ...outras.slice(0, nAlt - 1)]) };
     })

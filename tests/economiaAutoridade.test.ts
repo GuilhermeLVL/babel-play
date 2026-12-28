@@ -21,43 +21,16 @@ import {
   CONQUISTAS,
   CUSTO_PULAR_RODADA,
   ehRecusa,
-  PRECO_DO_CROMA,
 } from '../src/core'
 
 describe('autorizarGasto — o preço vem do catálogo, não do cliente', () => {
-  it('item da Loja cobra o preço do catálogo', () => {
-    const item = CATALOGO_DA_LOJA.find((i) => i.precoSeeds !== undefined && !i.exclusivoDe)!
-    const r = autorizarGasto(`loja:${item.id}`)
-    expect(ehRecusa(r)).toBe(false)
-    expect(r).toMatchObject({ tipo: 'loja', itemId: item.id, preco: item.precoSeeds })
-  })
-
-  it('item inexistente é recusado — era assim que se inventava posse', () => {
-    const r = autorizarGasto('loja:nao-existe-este-item')
-    expect(ehRecusa(r)).toBe(true)
-  })
-
-  it('EXCLUSIVO DE CONQUISTA nunca entra pela porta da compra', () => {
-    const exclusivo = CATALOGO_DA_LOJA.find((i) => i.exclusivoDe)!
-    const r = autorizarGasto(`loja:${exclusivo.id}`)
-    expect(ehRecusa(r), `${exclusivo.id} não pode ser comprável`).toBe(true)
-  })
-
-  it('item que só destrava por nível não tem preço para cobrar', () => {
-    const semPreco = CATALOGO_DA_LOJA.find((i) => i.precoSeeds === undefined && !i.exclusivoDe)
-    if (!semPreco) return // catálogo pode não ter nenhum; o ramo continua protegido pelo tipo
-    expect(ehRecusa(autorizarGasto(`loja:${semPreco.id}`))).toBe(true)
-  })
-
-  it('croma cobra pela raridade da PEÇA', () => {
-    const item = CATALOGO_DA_LOJA.find((i) => i.tipo === 'rastro')!
-    const r = autorizarGasto(`croma:${item.id}:ambar`)
-    expect(r).toMatchObject({ tipo: 'croma', matiz: 'ambar', preco: PRECO_DO_CROMA[item.raridade] })
-  })
-
-  it('croma malformado ou de item inexistente é recusado', () => {
-    expect(ehRecusa(autorizarGasto('croma:so-uma-parte'))).toBe(true)
-    expect(ehRecusa(autorizarGasto('croma:nao-existe:ambar'))).toBe(true)
+  /* A LOJA SAIU (27/12/2026): nenhum item do catálogo, nem recolorir um, se paga mais. */
+  it('nenhum item do catálogo se compra, nem o croma dele', () => {
+    for (const item of CATALOGO_DA_LOJA) {
+      expect(ehRecusa(autorizarGasto(`loja:${item.id}`)), item.id).toBe(true)
+      expect(ehRecusa(autorizarGasto(`croma:${item.id}:ambar`)), item.id).toBe(true)
+    }
+    expect(ehRecusa(autorizarGasto('loja:nao-existe-este-item'))).toBe(true)
   })
 
   /* Recompensas v2 (27/09): os aprimoramentos saíram; quem comprou recebe o reembolso. */
@@ -65,12 +38,6 @@ describe('autorizarGasto — o preço vem do catálogo, não do cliente', () => 
     for (const r of ['aprimoramento:particulas:1', 'aprimoramento:sorte:3', 'aprimoramento:particulas:4']) {
       expect(ehRecusa(autorizarGasto(r)), r).toBe(true)
     }
-  })
-
-  it('item removido do catálogo não se compra mais, nem o croma dele', () => {
-    expect(ehRecusa(autorizarGasto('loja:cur-pato'))).toBe(true)
-    expect(ehRecusa(autorizarGasto('loja:pack-animais'))).toBe(true)
-    expect(ehRecusa(autorizarGasto('croma:ras-emoji:ambar'))).toBe(true)
   })
 
   it('pular rodada tem preço fixo', () => {

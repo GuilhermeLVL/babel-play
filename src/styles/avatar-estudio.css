@@ -128,7 +128,6 @@
   outline-offset: 3px;
 }
 .es-marca,
-.es-trava,
 .es-livre {
   display: inline-flex;
   align-items: center;
@@ -138,13 +137,11 @@
 .es-marca {
   color: var(--accent-ink, var(--q-acento));
 }
-.es-trava,
 .es-livre {
   color: var(--ink-muted);
   font-weight: 700;
 }
-.es-marca svg,
-.es-trava svg {
+.es-marca svg {
   width: 16px;
   height: 16px;
 }

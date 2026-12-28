@@ -528,17 +528,10 @@
   html[data-px='on'] .px-carteira .q-d {
     display: none;
   }
-  html[data-px='on'] .px-saldo {
-    font-size: 32px;
-  }
   html[data-px='on'] .px-carteira > .q-ctl {
     flex: 0 0 auto;
     padding: 0 14px;
     font-size: 14px;
-  }
-  html[data-px='on'] .px-loja {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
   }
   html[data-px='on'] .px-item {
     padding: 12px;
@@ -565,23 +558,6 @@
     font-size: 14px;
     padding: 0 10px;
   }
-  html[data-px='on'] .px-arte-leg b {
-    font-size: 12px;
-  }
-  html[data-px='on'] .px-arte-leg i {
-    font-size: 11px;
-  }
-  /* Temporada: rótulos da trilha mais estreitos. */
-  html[data-px='on'] .px-trilha-rotulos {
-    width: 66px;
-    font-size: 12.5px;
-  }
-  html[data-px='on'] .px-trilha-rotulos small {
-    display: none;
-  }
-  html[data-px='on'] .px-temas-grade {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 /* Loja no celular: o conteúdo do cartão nunca passa da largura do cartão. */
 .px-item {
@@ -592,18 +568,4 @@
 .px-item-pe > * {
   min-width: 0;
   max-width: 100%;
-}
-@media (max-width: 720px) {
-  html[data-px='on'] .px-segurar > span:last-child {
-    white-space: normal;
-    text-align: center;
-    line-height: 1.15;
-    font-size: 13.5px;
-  }
-  html[data-px='on'] .px-arte-pixel {
-    scale: 0.8;
-  }
-  html[data-px='on'] .px-arte-cartao {
-    scale: 0.85;
-  }
 }

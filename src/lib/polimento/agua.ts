@@ -15,8 +15,11 @@
  */
 import { polido } from './base';
 
-/** `aguaLigada()` de `agua.js:25`. */
-const aguaLigada = (): boolean => document.documentElement.dataset.theme === 'agua' && polido();
+/** `aguaLigada()` de `agua.js:25`. No desenho do Sinal quem faz a água é o cenário parado do tema (`lib/sinal/cenario.ts`). */
+const aguaLigada = (): boolean => {
+  const { theme, visual } = document.documentElement.dataset;
+  return theme === 'agua' && visual !== 'sinal' && polido();
+};
 
 /** Liga a cena da Água enquanto a casca do desenho novo estiver montada. Devolve como desligar. */
 export function instalarAgua(): () => void {
@@ -46,7 +49,10 @@ export function instalarAgua(): () => void {
   };
 
   const observador = new MutationObserver(ligarAgua);
-  observador.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-px'] });
+  observador.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme', 'data-px', 'data-visual'],
+  });
   ligarAgua();
 
   return () => {

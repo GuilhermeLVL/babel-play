@@ -45,6 +45,8 @@ export const CATALOGO_DAS_CONQUISTAS: ItemDaLoja[] = [
   ),
   titulo('titulo-conquista-impecavel', 'impecavel', 'Impecável', 'De quem fechou 50 rodadas com 3 estrelas.'),
   moldura('moldura-conquista-arcade', 'arcade', 'Moldura Fliperama', 'De quem chegou ao Bronze em 12 jogos.'),
+  /* No lugar do tema Aurora, que ficou de graça para todo mundo (26/12/2026). */
+  titulo('titulo-conquista-constante', 'constante', 'Aurora', 'De quem praticou 30 dias seguidos.'),
   titulo('titulo-conquista-inabalavel', 'inabalavel', 'Inabalável', 'De quem praticou 100 dias seguidos.'),
   moldura('moldura-conquista-calendario', 'habito', 'Moldura Calendário', 'De quem completou 12 semanas de prática.'),
   titulo('titulo-conquista-veterano', 'nivel-25', 'Veterano', 'De quem chegou ao nível 25.'),

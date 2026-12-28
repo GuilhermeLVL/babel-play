@@ -87,14 +87,6 @@ vi.mock('../src/lib/audioDaSessao', async (orig) => ({
     refazer: () => false,
   }),
 }))
-/* O lobby dos jogos é de outra frente (e pesa 200 kB): aqui só importa que a aba o monte. */
-vi.mock('../src/components/views/Play', () => ({
-  default: ({ embutido }: { embutido?: boolean }) => <div data-testid="lobby-embutido">{String(embutido)}</div>,
-}))
-/* A Leitura tem o próprio teste (`questLeitura.test.tsx`). */
-vi.mock('../src/components/views/Reading', () => ({
-  default: () => <div data-testid="leitura" />,
-}))
 
 import TokensClicaveis from '../src/components/TokensClicaveis'
 import Analysis from '../src/components/views/Analysis'
@@ -175,8 +167,6 @@ function Tela({
         // 'study' abre a revisão (outra tela, de outra frente): o teste só confere o pedido.
         if (nova !== 'study') setAba(nova)
       }}
-      progress={{} as never}
-      metrics={null}
     />
   )
 }
@@ -229,12 +219,10 @@ afterEach(() => {
 })
 
 describe('A sessão no Quest: a casca', () => {
-  it('as abas trocam o painel: Leitura, Jogos e Visão geral', async () => {
+  it('as abas trocam o painel: Transcrição e Visão geral', async () => {
     const { trocar } = await montar()
-    fireEvent.click(screen.getByRole('tab', { name: 'Leitura' }))
-    expect(trocar).toHaveBeenLastCalledWith('reading')
-    expect(screen.getByTestId('leitura')).toBeTruthy()
     fireEvent.click(screen.getByRole('tab', { name: /Visão geral/ }))
+    expect(trocar).toHaveBeenLastCalledWith('overview')
     expect(screen.getByTestId('visao-geral-do-quest')).toBeTruthy()
     expect(screen.getByRole('tab', { name: /Visão geral/ }).getAttribute('aria-selected')).toBe('true')
   })
@@ -307,15 +295,6 @@ describe('A sessão no Quest: transcrição', () => {
   })
 })
 
-describe('A sessão no Quest: jogos e visão geral', () => {
-  it('Jogos sem palavras desta sessão no caderno: só o lobby, sem a faixa', async () => {
-    palco.cartoes = []
-    const { container } = await montar({ aba: 'practice' })
-    expect(container.querySelector('.qs-revisar')).toBeNull()
-    expect(await screen.findByTestId('lobby-embutido')).toBeTruthy()
-  })
-})
-
 /* O MESMO DESENHO NO COMPUTADOR (02/10/2026): o que era limite do headset (o raio que não acerta uma
    palavra, sem teclado físico, sem reconhecimento de fala, a voz do site) volta, dentro do desenho novo. */
 describe('A sessão no computador com o desenho novo', () => {
@@ -340,7 +319,7 @@ describe('A sessão no computador com o desenho novo', () => {
       container.querySelectorAll('.qs-fala-texto')[0],
     )
     expect(screen.queryByRole('dialog')).toBeNull()
-    fireEvent.click(screen.getByRole('tab', { name: /Jogos/ }))
+    fireEvent.click(screen.getByRole('tab', { name: /Visão geral/ }))
     expect(screen.queryByRole('complementary', { name: 'Frase escolhida' })).toBeNull()
   })
 })

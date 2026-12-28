@@ -11,7 +11,8 @@
  * com teto de 120 caracteres para o primeiro áudio sair cedo.
  */
 import { frasesDoTexto } from '../leitura/narracao';
-import { type IdiomaDeVoz, prepararTextoParaVoz } from '../leitura/prepararTextoParaVoz';
+import { numerosDoTexto, temExtenso } from '../leitura/numerosPorExtenso';
+import { prepararTextoParaVoz } from '../leitura/prepararTextoParaVoz';
 import type { CapacidadesDoMotor } from './portaDeVoz';
 
 export const REVISAO_DO_SUPERTONIC = '724fb5abbf5502583fb520898d45929e62f02c0b';
@@ -29,8 +30,45 @@ export const rotuloDaVozDoSupertonic = (v: VozDoSupertonic): { genero: 'feminina
 export const ehVozDoSupertonic = (v: unknown): v is VozDoSupertonic =>
   typeof v === 'string' && (VOZES_DO_SUPERTONIC as readonly string[]).includes(v);
 
-/** Os idiomas em que o app sabe preparar o texto (`prepararTextoParaVoz`). O modelo lê 31; o app só oferece estes. */
-export const IDIOMAS_DO_SUPERTONIC: readonly IdiomaDeVoz[] = ['pt', 'en', 'es'];
+/**
+ * Os 31 idiomas do modelo (a lista do pacote oficial, `SUPPORTED_LANGUAGES` da versão 1.3.1). Dos que o app ensina, só hebraico
+ * e chinês ficam de fora: neles segue a voz do sistema. O preparo completo (número, sigla e abreviação) é só do português;
+ * espanhol, francês e italiano recebem o número por extenso, e nos outros valem as regras neutras.
+ */
+export const IDIOMAS_DO_SUPERTONIC = [
+  'pt',
+  'en',
+  'es',
+  'fr',
+  'de',
+  'it',
+  'nl',
+  'sv',
+  'pl',
+  'ru',
+  'tr',
+  'ar',
+  'hi',
+  'ja',
+  'ko',
+  'bg',
+  'cs',
+  'da',
+  'el',
+  'et',
+  'fi',
+  'hr',
+  'hu',
+  'id',
+  'lt',
+  'lv',
+  'ro',
+  'sk',
+  'sl',
+  'uk',
+  'vi',
+] as const;
+export type IdiomaDoSupertonic = (typeof IDIOMAS_DO_SUPERTONIC)[number];
 
 export interface ArquivoDoSupertonic {
   /** Caminho relativo à raiz `VITE_VOZ_MODELO_URL`. */
@@ -157,15 +195,16 @@ export function velocidadeDoModelo(velocidadeDaNarracao = 1): number {
   return Math.min(2, Math.max(0.5, v));
 }
 
-/** `pt-BR` → `pt`; idioma fora dos três → `null` (o motor não serve). */
-export function idiomaDoSupertonic(idioma: string): IdiomaDeVoz | null {
+/** `pt-BR` → `pt`; idioma fora do modelo → `null` (o motor não serve). */
+export function idiomaDoSupertonic(idioma: string): IdiomaDoSupertonic | null {
   const b = (idioma || '').toLowerCase().split(/[-_]/)[0];
-  return (IDIOMAS_DO_SUPERTONIC as readonly string[]).includes(b) ? (b as IdiomaDeVoz) : null;
+  return (IDIOMAS_DO_SUPERTONIC as readonly string[]).includes(b) ? (b as IdiomaDoSupertonic) : null;
 }
 
 /** Texto do livro → trechos prontos para o modelo: preparo (números, siglas…) e o corte do leitor com teto 120. */
-export function trechosParaSintese(texto: string, idioma: IdiomaDeVoz): string[] {
-  const preparado = prepararTextoParaVoz(texto, idioma);
+export function trechosParaSintese(texto: string, idioma: IdiomaDoSupertonic): string[] {
+  const neutro = prepararTextoParaVoz(texto, idioma);
+  const preparado = temExtenso(idioma) ? numerosDoTexto(neutro, idioma) : neutro;
   return frasesDoTexto(preparado.replace(/\n+/g, ' '), idioma, TETO_DO_TRECHO).map((f) => f.texto);
 }
 
@@ -190,7 +229,7 @@ const TROCAS: ReadonlyArray<readonly [string, string]> = [
 ];
 
 /** O texto como o modelo espera (`helper.js` oficial): NFKD, trocas, espaço antes de pontuação, ponto final, `<pt>…</pt>`. */
-export function textoParaOModelo(trecho: string, idioma: IdiomaDeVoz): string {
+export function textoParaOModelo(trecho: string, idioma: IdiomaDoSupertonic): string {
   let t = trecho.normalize('NFKD');
   for (const [de, para] of TROCAS) t = t.split(de).join(para);
   t = t.replace(/[♥☆♡©\\]/g, '');

@@ -1,10 +1,21 @@
 import React, { useEffect, useRef } from 'react';
 
 import { aoMudarOTema, coresDoTema } from '../../lib/sinal/coresDoTema';
-import { type NomeDoDesenho, pontilhar } from '../../lib/sinal/desenhos';
+import { gravar, type NomeDoDesenho, pontilhar } from '../../lib/sinal/desenhos';
 
-/** A miniatura de um desenho do Sinal, em pontos. Parada: quem se mexe é o palco. Enfeite, `aria-hidden`. */
-export default function DesenhoSinal({ nome, className }: { nome: NomeDoDesenho; className?: string }) {
+/**
+ * A miniatura de um desenho do Sinal, em pontos ou, com `nitido`, a gravura inteira. Parada: quem se mexe é o palco. Enfeite,
+ * `aria-hidden`.
+ */
+export default function DesenhoSinal({
+  nome,
+  className,
+  nitido = false,
+}: {
+  nome: NomeDoDesenho;
+  className?: string;
+  nitido?: boolean;
+}) {
   const cv = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = cv.current;
@@ -13,7 +24,7 @@ export default function DesenhoSinal({ nome, className }: { nome: NomeDoDesenho;
     const pintar = () => {
       if (!vista) return;
       const { traco, destaque } = coresDoTema(c);
-      void pontilhar(c, nome, traco, destaque).catch(() => undefined);
+      void (nitido ? gravar : pontilhar)(c, nome, traco, destaque).catch(() => undefined);
     };
     /* Uma prateleira tem dezenas de livros: cada desenho só é baixado e pintado quando está para aparecer. */
     let largarVista = () => {};
@@ -39,6 +50,6 @@ export default function DesenhoSinal({ nome, className }: { nome: NomeDoDesenho;
       largarVista();
       ro?.disconnect();
     };
-  }, [nome]);
+  }, [nome, nitido]);
   return <canvas ref={cv} aria-hidden="true" className={className ? `s-desenho ${className}` : 's-desenho'} />;
 }

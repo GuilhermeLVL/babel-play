@@ -80,6 +80,7 @@ vi.mock('../src/lib/langConfig', async (orig) => {
 vi.mock('../src/lib/voz/haVoz', () => ({ haVozPara: () => true }))
 
 import Cartoes from '../src/components/views/Cartoes'
+import MemoriaNoProgresso from '../src/components/views/estatisticas/MemoriaNoProgresso'
 import type { ContagensDeConteudo } from '../src/core/learning/contagensDeConteudo'
 import { EVENTO_EXIGE_CONTA } from '../src/data/efemero/nucleo'
 import { conteudoAtual, escolherConteudo, zerarConteudoParaTeste } from '../src/lib/conteudo/loja'
@@ -204,6 +205,14 @@ const montar = (extra: Partial<React.ComponentProps<typeof Cartoes>> = {}) => {
   )
   return { ir, trocar, ...r }
 }
+/** A Memória dos cartões, que mora no Progresso (`Mais números`). */
+const montarMemoria = async () => {
+  const ir = vi.fn()
+  render(<MemoriaNoProgresso metrics={{ streakDays: 4, maiorSequenciaPresenca: 11 } as never} onChangeView={ir} />)
+  await waitFor(() => expect(screen.queryByText('Carregando…')).toBeNull())
+  return { ir }
+}
+
 const painel = () => screen.getByRole('tabpanel')
 /** A tela leu o resumo E as contagens do catálogo (o número de Palavras na aba é o da fonte). */
 const pronta = () =>
@@ -325,7 +334,7 @@ describe('a aba Hoje, no modo faixa, pelo dado real e pela fonte da ficha', () =
 
   it('a faixa de estado numa linha: sequência, anel de retenção e a barra de novas; cada lado é uma porta', async () => {
     localStorage.setItem('revisao.novasPorDia', '10')
-    const { trocar } = montar()
+    const { ir } = montar()
     await pronta()
     const faixa = screen.getByTestId('faixa-de-estado')
     expect(faixa.querySelector('.ct-chama b')?.textContent).toBe('4 dias')
@@ -335,7 +344,7 @@ describe('a aba Hoje, no modo faixa, pelo dado real e pela fonte da ficha', () =
     /* Os três cartões de antes não existem no modo faixa. */
     expect(painel().querySelector('.ct-tres-cartoes')).toBeNull()
     fireEvent.click(within(faixa).getByRole('button', { description: /Abrir a Memória/ }))
-    expect(trocar).toHaveBeenLastCalledWith('memoria')
+    expect(ir).toHaveBeenLastCalledWith('estatisticas')
     fireEvent.click(within(faixa).getByRole('button', { description: /Mudar o limite do dia/ }))
     const ajustes = await folha('Ajustes da memória')
     /* Os três principais à vista; o resto atrás de "Mais ajustes". */
@@ -624,7 +633,7 @@ describe('o "…" do cabeçalho e as folhas', () => {
   }
 
   it('Palavra nova, Trazer e levar, Ajustes da memória, Memória e Exportar', async () => {
-    const { trocar } = montar()
+    const { trocar, ir } = montar()
     await pronta()
     const menu = await abrirMenu()
     expect([...menu.querySelectorAll('.q-linha b')].map((b) => b.textContent)).toEqual([
@@ -638,7 +647,7 @@ describe('o "…" do cabeçalho e as folhas', () => {
       'Meta de 90%, 20 novas e 200 revisões por dia',
     )
     fireEvent.click(within(menu).getByRole('button', { name: /^Memória/ }))
-    await waitFor(() => expect(trocar).toHaveBeenLastCalledWith('memoria'))
+    await waitFor(() => expect(ir).toHaveBeenLastCalledWith('estatisticas'))
 
     fireEvent.click(within(await abrirMenu()).getByRole('button', { name: /Palavra nova/ }))
     await waitFor(() => expect(trocar).toHaveBeenLastCalledWith('palavras'))
@@ -761,24 +770,9 @@ describe('as ações que eram da aba Baralhos, no painel da fonte do catálogo',
   })
 })
 
-describe('a Memória, tela de dentro', () => {
-  it('abre com voltar e Ajustes no cabeçalho, sem as abas; o voltar devolve a "Hoje"', async () => {
-    const { trocar } = montar({ aba: 'memoria' })
-    await pronta()
-    const tela = screen.getByTestId('cartoes')
-    expect(tela.classList.contains('ct-dentro')).toBe(true)
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Memória')
-    expect(screen.queryByRole('tablist', { name: 'Seções de Cartões' })).toBeNull()
-    expect(tela.querySelector('.fs-ficha')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Ajustes da memória' }))
-    fireEvent.click(within(await folha('Ajustes da memória')).getByRole('button', { name: /Pronto/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Voltar para Cartões' }))
-    expect(trocar).toHaveBeenLastCalledWith('hoje')
-  })
-
+describe('a Memória, dentro do Progresso', () => {
   it('a semana da sequência e a previsão de 7 dias, que começa amanhã (domingo)', async () => {
-    montar({ aba: 'memoria' })
-    await pronta()
+    await montarMemoria()
     const seq = screen.getByTestId('sequencia-da-semana')
     expect(seq.querySelector('h2')?.textContent).toBe('4 dias seguidos')
     expect(seq.textContent).toContain('Recorde: 11 dias.')
@@ -796,9 +790,8 @@ describe('a Memória, tela de dentro', () => {
   })
 
   it('os números são os medidos: retenção de 30 dias, revisões, botões e fases', async () => {
-    const { trocar } = montar({ aba: 'memoria' })
-    await pronta()
-    const kpis = [...painel().querySelectorAll('.ct-kpis .q-num')].map(
+    const { ir } = await montarMemoria()
+    const kpis = [...screen.getByTestId('memoria-dos-cartoes').querySelectorAll('.ct-kpis .q-num')].map(
       (k) => `${k.querySelector('.q-rotulo')?.textContent?.trim()}=${k.querySelector('b')?.textContent}`,
     )
     expect(kpis).toEqual(['Retenção real=88%', 'Revisões=612', 'Sequência=4 dias', 'Difíceis=6'])
@@ -821,18 +814,18 @@ describe('a Memória, tela de dentro', () => {
     expect(screen.getByTestId('previsao-de-carga').querySelectorAll('.ct-prev30 i.pico')).toHaveLength(1)
     expect(screen.getByTestId('dias-estudados').textContent).toContain('56 dias com revisão')
     /* O tempo por cartão não é medido: o número do protótipo não aparece. */
-    expect(painel().textContent).not.toMatch(/por cartão|congelamento/)
+    expect(screen.getByTestId('memoria-dos-cartoes').textContent).not.toMatch(/por cartão|congelamento/)
     /* "Ver as difíceis": "Difíceis" vira o conteúdo e a lista de Palavras abre. */
     fireEvent.click(screen.getByRole('button', { name: 'Ver as 6 difíceis' }))
     expect(conteudoAtual().fonte).toEqual({ tipo: 'dificeis' })
-    expect(trocar).toHaveBeenLastCalledWith('palavras')
+    expect(ir).toHaveBeenLastCalledWith('cartoes', { aba: 'palavras' })
   })
 
   it('sem revisão nenhuma: os números aparecem depois das primeiras', async () => {
     api.resumo = resumoBase({ revisoesDeSempre: 0 })
-    const { trocar } = montar({ aba: 'memoria' })
+    const { ir } = await montarMemoria()
     await waitFor(() => expect(screen.getByText('Os números aparecem depois das primeiras revisões')).toBeTruthy())
     fireEvent.click(screen.getByRole('button', { name: /Ver como começar/ }))
-    expect(trocar).toHaveBeenLastCalledWith('hoje')
+    expect(ir).toHaveBeenLastCalledWith('cartoes')
   })
 })

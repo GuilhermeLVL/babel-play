@@ -38,6 +38,7 @@ export const SEGMENTOS_DO_APP = [
   'sessao',
   'revisar',
   'vocabulario',
+  'estilo',
   'personalizar',
   'creditos',
   'responsavel',

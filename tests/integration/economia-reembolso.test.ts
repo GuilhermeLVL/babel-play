@@ -64,24 +64,24 @@ afterAll(async () => {
 })
 
 describe('POST /api/metrics/seeds/reembolso', () => {
-  it('devolve o gasto em item removido, uma vez; o que continua no catálogo não volta', async () => {
+  it('devolve todo gasto na Loja, uma vez, do que saiu e do que ficou livre', async () => {
     const u = 'u-reembolso-1'
     await gastosAntigos(u)
     const a = await reembolsar(u)
     expect(a.statusCode).toBe(200)
-    expect(a.body).toMatchObject({ creditado: 200, reembolsado: 200, seedsCreditadas: 200 })
+    expect(a.body).toMatchObject({ creditado: 260, reembolsado: 260, seedsCreditadas: 260 })
     const b = await reembolsar(u)
-    expect(b.body).toMatchObject({ creditado: 0, reembolsado: 200, seedsCreditadas: 200 })
+    expect(b.body).toMatchObject({ creditado: 0, reembolsado: 260, seedsCreditadas: 260 })
   })
 
   it('dois pedidos simultâneos (duas abas) gravam um crédito por gasto', async () => {
     const u = 'u-reembolso-concorrente'
     await gastosAntigos(u)
     const [a, b] = await Promise.all([reembolsar(u), reembolsar(u)])
-    expect(a.body.creditado + b.body.creditado).toBe(200)
+    expect(a.body.creditado + b.body.creditado).toBe(260)
     const linhas = await economiaRepo.reembolsos(asUserId(u))
-    expect(linhas).toHaveLength(3)
-    expect(linhas.reduce((n: number, l: { amount: number }) => n + l.amount, 0)).toBe(200)
+    expect(linhas).toHaveLength(4)
+    expect(linhas.reduce((n: number, l: { amount: number }) => n + l.amount, 0)).toBe(260)
   })
 
   it('sem gasto de item removido, nada a devolver', async () => {
@@ -106,11 +106,10 @@ describe('POST /api/metrics/seeds/reembolso', () => {
     expect(await creditsRepo.itensPremium(asUserId(u))).toEqual(['dourada-8'])
   })
 
-  it('P0: Créditos nunca abrem exclusivo de conquista — nem por um gasto `premium:` gravado à mão', async () => {
+  it('P0: um gasto `premium:` de exclusivo de conquista, gravado à mão, não vira posse', async () => {
     const u = 'u-premium-aurora'
     const { db } = (await h.load('../../server/db/db')) as any
     const { creditSpends } = (await h.load('../../server/db/schema')) as any
-    const { recusaDePosse } = (await h.load('../../server/lib/posseDeCosmeticos')) as any
     const agora = Date.now()
     await db.insert(creditSpends).values({
       id: 'cs-aurora',
@@ -122,14 +121,6 @@ describe('POST /api/metrics/seeds/reembolso', () => {
       reason: 'premium:tema-aurora',
     })
     expect(await creditsRepo.itensPremium(asUserId(u))).toEqual([])
-    // Mesmo com a posse premium dizendo "tema-aurora", a conquista é conferida antes.
-    const recusa = await recusaDePosse(asUserId(u), 'tema', 'aurora', {
-      nivel: 99,
-      comprados: [],
-      conquistas: [],
-      premium: ['tema-aurora'],
-    })
-    expect(recusa?.motivo).toMatch(/conquista/)
   })
 
   it('removida sem equivalente livre: os Créditos voltam, uma vez', async () => {
@@ -173,7 +164,7 @@ describe('o aviso do reembolso é por CONTA (`avisoPendente`)', () => {
     const u = 'u-aviso-1'
     await gastosAntigos(u)
     const a = await reembolsar(u)
-    expect(a.body).toMatchObject({ creditado: 200, avisoPendente: true })
+    expect(a.body).toMatchObject({ creditado: 260, avisoPendente: true })
     const b = await reembolsar(u)
     expect(b.body).toMatchObject({ creditado: 0, avisoPendente: false })
   })
@@ -189,7 +180,7 @@ describe('o aviso do reembolso é por CONTA (`avisoPendente`)', () => {
     const u = 'u-aviso-tardio'
     expect((await reembolsar(u)).body).toMatchObject({ creditado: 0, avisoPendente: false })
     await gastosAntigos(u)
-    expect((await reembolsar(u)).body).toMatchObject({ creditado: 200, avisoPendente: true })
+    expect((await reembolsar(u)).body).toMatchObject({ creditado: 260, avisoPendente: true })
   })
 })
 

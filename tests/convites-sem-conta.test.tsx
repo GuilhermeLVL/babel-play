@@ -159,7 +159,7 @@ describe('Ajustes → Notificações sem conta', () => {
  * "não encontrado". O `Record` obriga a listar toda `ViewType` (uma nova quebra o typecheck aqui).
  */
 describe('inventário das telas sem conta', () => {
-  /* `study`, `reading` e `metrics` não chegam a ser `activeView`: a navegação as leva a Cartões e à Análise. */
+  /* `study` e `metrics` não chegam a ser `activeView`: a navegação as leva a Cartões. */
   const TELAS: Record<ViewType, 'tela' | 'remapeada'> = {
     hub: 'tela',
     capture: 'tela',
@@ -170,7 +170,6 @@ describe('inventário das telas sem conta', () => {
     livros: 'tela',
     analysis: 'tela',
     settings: 'tela',
-    reading: 'remapeada',
     metrics: 'remapeada',
     cartoes: 'tela',
     profile: 'tela',

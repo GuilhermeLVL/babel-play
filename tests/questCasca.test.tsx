@@ -130,7 +130,7 @@ describe('TrilhoDoQuest', () => {
     const painel = screen.getByRole('dialog')
     expect(painel.textContent).toContain('Ajustes')
     /* Progresso e Planos subiram para o trilho (R40): o "Mais" não os repete como ladrilho. */
-    expect(painel.textContent).toContain('Personalizar')
+    expect(painel.textContent).toContain('Estilo')
     const nomes = [...painel.querySelectorAll('.q-grade .q-tile b')].map((b) => b.textContent)
     expect(nomes).not.toContain('Progresso')
     expect(nomes).not.toContain('Planos')
@@ -140,7 +140,7 @@ describe('TrilhoDoQuest', () => {
     expect(painel.textContent).toContain('Diagnóstico do aparelho')
     /* A ordem do protótipo (`CT_NAV.a.mais`, cartoes3.js:14): Sobre vem depois do perfil e da ajuda. */
     const ladrilhos = [...painel.querySelectorAll('.q-grade .q-tile b')].map((b) => b.textContent)
-    expect(ladrilhos.slice(0, 4)).toEqual(['Personalizar', 'Ajustes', 'Seu perfil', 'Ajuda e suporte'])
+    expect(ladrilhos.slice(0, 4)).toEqual(['Estilo', 'Ajustes', 'Seu perfil', 'Ajuda e suporte'])
     expect(ladrilhos.indexOf('Sobre')).toBeGreaterThan(ladrilhos.indexOf('Ajuda e suporte'))
     /* Ajustes também mora no pé do trilho (23/10/2026): o do painel é o do `dialog`. */
     fireEvent.click(within(painel).getByRole('button', { name: 'Ajustes' }))
@@ -353,7 +353,7 @@ describe('o que a primeira versão da casca tinha deixado de fora (auditoria de 
   }
   const sessao = (id: string, title: string, type: Recording['type']): Recording => ({ ...gravacao(id, title), type })
 
-  it('Início: sem métricas, a forma da linha; com elas, nível, XP, Seeds e a frase da ofensiva, levando às Estatísticas', () => {
+  it('Início: sem métricas, a forma da linha; com elas, nível, XP e a frase da ofensiva, levando às Estatísticas', () => {
     const ir = vi.fn()
     const { container, rerender } = render(
       <InicioDoQuest onChangeView={ir} recordings={[]} progress={EMPTY_PROGRESS} metrics={null} />,
@@ -365,7 +365,6 @@ describe('o que a primeira versão da casca tinha deixado de fora (auditoria de 
     )
     const linha = screen.getByTestId('progresso-no-inicio')
     expect(linha.textContent).toContain('Nível 4')
-    expect(linha.textContent).toContain('45 Seeds')
     expect(linha.textContent).toContain('Uma revisão hoje começa a sua ofensiva.')
     expect(linha.textContent).toContain('Faltam 80 XP')
     fireEvent.click(linha)
@@ -683,7 +682,7 @@ describe('a casca no computador com o desenho novo', () => {
     expect(screen.queryByTestId('vibracao-do-quest')).toBeNull()
     expect(painel.textContent).not.toContain('Vibração')
     expect(painel.textContent).not.toContain('Diagnóstico do aparelho')
-    for (const destino of ['Personalizar', 'Sobre', 'Ajustes', 'Seu perfil', 'Ajuda e suporte'])
+    for (const destino of ['Estilo', 'Sobre', 'Ajustes', 'Seu perfil', 'Ajuda e suporte'])
       expect(painel.textContent).toContain(destino)
     expect(painel.textContent).toMatch(/Tema (claro|escuro)/)
     expect(painel.textContent).toContain('Som dos toques: ligado')

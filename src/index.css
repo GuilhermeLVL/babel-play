@@ -323,86 +323,59 @@
   /* ═══════════ Theme: Instrument Premium (F6) — ADITIVO, não altera nenhum tema acima ═══════════ */
   /* LIGHT (fallback — o premium brilha no DARK). Traz radius/fontes/shadow + paleta teal clara. */
   [data-theme="premium"] {
-    --canvas: #F2F9F7;
-    --surface: #ffffff;
-    --surface-hover: #E8F3F0;
-    --ink: #0B1A16;
-    --ink-muted: #46574F;
-    --ink-faint: #61716d;
-    --accent: #0D9488;
-    --accent-soft: rgba(13, 148, 136, 0.12);
-    --accent-ink: #0e716a;
-    --accent-contrast: #03211e;
-    --good: #16A34A;  --good-soft: rgba(22,163,74,0.12);
-    --warn: #CA8A04;  --warn-soft: rgba(202,138,4,0.12);
-    --rare: #2563EB;  --rare-soft: rgba(37,99,235,0.12);
-    --error: #DC2626; --error-soft: rgba(220,38,38,0.12);
-    --border-subtle: #D3E4DF;
+    --canvas: #F3F0E8;
+    --surface: #FDFCF8;
+    --surface-hover: #EAE5D9;
+    --ink: #17150F;
+    --ink-muted: #59544A;
+    --ink-faint: #69645A;
+    --accent: #85631F;
+    --accent-soft: rgba(133, 99, 31, 0.14);
+    --accent-ink: #755618;
+    --accent-contrast: #ffffff;
+    --good: #2F6B45;  --good-soft: rgba(47,107,69,0.12);
+    --warn: #B07A0C;  --warn-soft: rgba(176,122,12,0.14);
+    --rare: #2F5D7C;  --rare-soft: rgba(47,93,124,0.12);
+    --error: #B3302A; --error-soft: rgba(179,48,42,0.12);
+    --border-subtle: #D8D1C1;
     --ink-contrast: var(--canvas);
     --good-ink: color-mix(in srgb, var(--good) 65%, var(--ink));
-    --warn-ink: color-mix(in srgb, var(--warn) 63%, var(--ink));
+    --warn-ink: color-mix(in srgb, var(--warn) 55%, var(--ink));
     --rare-ink: color-mix(in srgb, var(--rare) 65%, var(--ink));
     --error-ink: color-mix(in srgb, var(--error) 65%, var(--ink));
-    --good-contrast: #062d14; --warn-contrast: #3d2b05; --error-contrast: #ffffff;
-    --radius-card: 16px; --radius-btn: 12px;
+    --good-contrast: #ffffff; --warn-contrast: #111111; --error-contrast: #ffffff;
+    --radius-card: 4px; --radius-btn: 4px;
     --font-display-val: 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
     --font-body-val: 'Inter', 'Inter Fallback', system-ui, sans-serif;
     --font-mono-val: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, monospace;
-    --shadow-card-val: inset 0 1px 0 rgba(255,255,255,0.6), 0 2px 6px rgba(11,26,22,0.08);
-    --shadow-btn-val: 0 1px 2px rgba(11,26,22,0.12);
-    --shadow-btn-hover-val: 0 2px 6px rgba(13,148,136,0.25);
+    --shadow-card-val: inset 0 0 0 1px rgba(133,99,31,0.16), 0 2px 6px rgba(23,21,15,0.08);
+    --shadow-btn-val: 0 1px 2px rgba(23,21,15,0.12);
+    --shadow-btn-hover-val: 0 2px 6px rgba(133,99,31,0.25);
   }
-  /* DARK — o premium de verdade: camadas profundas teal→navy, contraste rico. */
+  /* DARK: o mostrador preto com a gravação em ouro velho. */
   [data-theme="premium"].dark, .dark [data-theme="premium"], [data-theme="premium"] [class*="dark"] {
-    --canvas: #05090D;
-    --surface: #0D1720;
-    --surface-hover: #16232F;
-    --ink: #E9F2F0;
-    --ink-muted: #8FA6A0;
-    --ink-faint: #778d84;
-    --accent: #2DD4BF;
-    --accent-soft: rgba(45, 212, 191, 0.16);
-    --accent-ink: #5EEAD4;
-    --accent-contrast: #032420;
-    --good: #34D399; --good-soft: rgba(52,211,153,0.16);
-    --warn: #FBBF24; --warn-soft: rgba(251,191,36,0.16);
-    --rare: #60A5FA; --rare-soft: rgba(96,165,250,0.16);
-    --error: #F87171; --error-soft: rgba(248,113,113,0.16);
-    --border-subtle: #21323E;
+    --canvas: #0B0C0E;
+    --surface: #15171A;
+    --surface-hover: #212428;
+    --ink: #F2EDE1;
+    --ink-muted: #A9A394;
+    --ink-faint: #928C7E;
+    --accent: #D9B978;
+    --accent-soft: rgba(217, 185, 120, 0.16);
+    --accent-ink: #E3C78E;
+    --accent-contrast: #261C08;
+    --good: #7CC795; --good-soft: rgba(124,199,149,0.16);
+    --warn: #F0B95A; --warn-soft: rgba(240,185,90,0.16);
+    --rare: #8FB8D6; --rare-soft: rgba(143,184,214,0.16);
+    --error: #F28A84; --error-soft: rgba(242,138,132,0.16);
+    --border-subtle: #33322D;
     --ink-contrast: var(--canvas);
     --good-ink: color-mix(in srgb, var(--good) 50%, var(--ink));
     --warn-ink: color-mix(in srgb, var(--warn) 50%, var(--ink));
     --rare-ink: color-mix(in srgb, var(--rare) 55%, var(--ink));
     --error-ink: color-mix(in srgb, var(--error) 60%, var(--ink));
-    --good-contrast: #04140E; --warn-contrast: #171203; --error-contrast: #1a0606;
-    --shadow-card-val: inset 0 1px 0 rgba(255,255,255,0.04), 0 8px 30px rgba(0,0,0,0.55);
-  }
-
-  /* ── Premium EXTRAS (só premium+dark) — gradiente de camadas, glow, metal e partículas ── */
-  /* Fundo em gradiente com tons intermediários (teal → navy → deep). */
-  [data-theme="premium"].dark body {
-    background:
-      radial-gradient(1200px 620px at 12% -12%, rgba(45,212,191,0.10), transparent 60%),
-      radial-gradient(1000px 560px at 112% 8%, rgba(96,165,250,0.10), transparent 55%),
-      linear-gradient(160deg, #05090D 0%, #071219 45%, #0A1620 100%) fixed;
-  }
-  /* Glow/bloom sutil nos pontos focais: botão primário. */
-  [data-theme="premium"].dark .btn-ink,
-  [data-theme="premium"].dark .btn-solid {
-    box-shadow: 0 0 0 1px rgba(45,212,191,0.18), 0 10px 28px -10px rgba(45,212,191,0.5);
-  }
-  /* Efeito "metal" (gradiente anisotrópico) nos títulos display. */
-  [data-theme="premium"].dark h1.font-display,
-  [data-theme="premium"].dark h2.font-display {
-    background: linear-gradient(178deg, #FFFFFF 0%, #D6EEE9 38%, #86C7BD 100%);
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent; color: transparent;
-    text-shadow: 0 0 24px rgba(45,212,191,0.18);
-  }
-
-  @keyframes premium-drift {
-    from { transform: translate3d(0, 0, 0); }
-    to   { transform: translate3d(-14px, -20px, 0); }
+    --good-contrast: #0C1F14; --warn-contrast: #241A04; --error-contrast: #2A0B08;
+    --shadow-card-val: inset 0 0 0 1px rgba(217,185,120,0.1), 0 8px 30px rgba(0,0,0,0.55);
   }
 
   /* Theme: Linear (Indigo) — LIGHT mode */
@@ -569,10 +542,10 @@
     --shadow-card-val: 0 0 0 1px #333333, 0 8px 30px rgba(0,0,0,0.8);
   }
 
-  /* Theme: Aurora — EXCLUSIVO de conquista ("Constante", 30 dias seguidos). Sempre escuro:
+  /* Theme: Aurora — sempre escuro:
      noite polar, verde-aurora de acento, violeta de raro. As duas variantes são iguais de
      propósito — o tema é a noite; não existe "Aurora clara". */
-  [data-theme="aurora"], [data-theme="aurora"].dark, .dark [data-theme="aurora"] {
+  [data-theme="aurora"], [data-theme="aurora"].dark, .dark [data-theme="aurora"], [data-theme="aurora"] [class*="dark"] {
     color-scheme: dark;
     --canvas: #070B14;
     --surface: #0E1626;

@@ -125,7 +125,6 @@ svg.lucide{flex:none}
 .badge.warn{background:var(--warn-soft);color:var(--warn-ink)}
 .badge.rare{background:var(--rare-soft);color:var(--rare-ink)}
 .badge.neu{background:var(--surface-hover);color:var(--ink-muted)}
-.badge.epic{background:var(--epic-soft);color:var(--epic-ink)}
 .pill{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 13px;border:1px solid var(--border-subtle);border-radius:99px;background:var(--surface);color:var(--ink-muted);font:700 12px var(--font-body);transition:border-color .15s,color .15s,background-color .15s}
 .pill:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--border-subtle));color:var(--ink)}
 .pill:active{transform:scale(.97)}
@@ -298,13 +297,6 @@ select.campo{appearance:none;padding-right:38px;background-image:url("data:image
 .peca p{font-size:12.5px;color:var(--ink-muted);flex:1}
 .peca .editar{align-self:flex-start}
 .btn.equipado{background:var(--good-soft);color:var(--good-ink);border-color:color-mix(in srgb,var(--good) 40%,transparent);box-shadow:none}
-.conq{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
-.conq.lendario{border-color:var(--warn)}
-.conq.epico{border-color:var(--epic)}
-.conq.raro{border-color:var(--rare)}
-.conq h3{font-size:14.5px;font-weight:800}
-.conq p{font-size:12.5px;color:var(--ink-muted)}
-.conq .ib{width:40px;height:40px;border-radius:14px}
 .passe{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
 .casa{flex:0 0 118px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px}
 .casa .ib{width:40px;height:40px}
@@ -466,7 +458,7 @@ kbd{font:600 11px var(--font-mono);padding:2px 6px;border-radius:6px;border:1px 
 .link{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 30%,transparent);text-underline-offset:3px;text-decoration-thickness:1px;transition:text-decoration-color .2s,color .2s}
 .link:hover{text-decoration-color:currentColor}
 .peca{transition:border-color .25s var(--ease),box-shadow .3s var(--ease),transform .3s var(--ease)}
-.peca:hover,.conq:hover,.plano:hover{box-shadow:var(--shadow-lift)}
+.peca:hover,.plano:hover{box-shadow:var(--shadow-lift)}
 .plano.rec{box-shadow:var(--shadow-lift),0 0 0 4px color-mix(in srgb,var(--accent) 12%,transparent)}
 .casa{transition:transform .25s var(--ease)}
 .casa:hover{transform:translateY(-2px)}
@@ -1295,14 +1287,6 @@ dialog.gaveta{margin:auto 0 0;width:100%;max-width:100%;height:auto;max-height:8
 .memoria-g b{font:800 16px var(--font-display)}
 .rev-ferr{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
 .fim-rev .ladrilhos{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
-.g-cores{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.cor-campo{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border-subtle);border-radius:12px;cursor:pointer}
-.cor-campo input{width:36px;height:36px;border:0;padding:0;background:none}
-.cor-campo b{display:block;font-size:13px}
-.cor-campo code{font-size:11.5px;color:var(--ink-muted)}
-.previa-tema{padding:18px;border:1px solid var(--border-subtle)}
-.previa-tema>div{padding:16px;display:grid;gap:4px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.previa-tema span{justify-self:start;margin-top:8px;padding:8px 14px;font:700 13px var(--font-display)}
 .texto-legal h3{font-size:15px;font-weight:800;margin:16px 0 4px}
 .texto-legal h3:first-child{margin-top:0}
 .texto-legal p{font-size:14px;line-height:1.6;color:var(--ink-muted);margin-top:8px}
@@ -1689,8 +1673,6 @@ body:has(.palco-jogo) .fab{display:none}
 }
 .app.chat-fixo .toast{right:calc(var(--ch-doca,380px) + 22px)}
 .peca .paleta.duas{grid-template-columns:repeat(6,1fr);position:relative}
-.tag-par{position:absolute;right:6px;bottom:6px;display:flex;gap:2px;padding:3px 5px;border-radius:8px;background:rgba(0,0,0,.45);color:#fff}
-.tag-par svg{width:11px;height:11px}
 ::view-transition-old(conteudo){animation:vt-sai .18s var(--ease) both}
 ::view-transition-new(conteudo){animation:vt-entra .32s var(--ease) both}
 @keyframes vt-sai{to{opacity:0;transform:translateY(-6px)}}

@@ -2,8 +2,9 @@
  * O LAYOUT DO SITE PÚBLICO — o `<head>` (título, descrição, canonical, Open Graph, JSON-LD), o cabeçalho,
  * o rodapé e o CSS, iguais em todas as páginas estáticas (`scripts/site/gerar.ts`).
  *
- * Páginas LEVES: nada do bundle do app, nenhum JavaScript (exceto a home: as partículas de `src/site/inicio.js`,
- * empacotadas pelo build e servidas do próprio domínio; sem elas a home é o texto corrido), CSS em linha (a CSP do app já
+ * Páginas LEVES: nada do bundle do app, nenhum JavaScript além de `public/site/conta.js` (troca "Entrar" por "Abrir
+ * o Frasy" para quem já está conectado) e, na home, das partículas de `src/site/inicio.js`,
+ * empacotadas pelo build e servidas do próprio domínio (sem elas a home é o texto corrido). CSS em linha (a CSP do app já
  * permite `style-src 'unsafe-inline'`) e as duas fontes do Sinal (Geist, e Archivo só na marca), servidas do
  * próprio domínio e pré-carregadas. O JSON-LD é `application/ld+json`: bloco de dados, que o navegador não
  * executa (a CSP não se aplica a ele).
@@ -449,7 +450,7 @@ export function pagina(o: OpcoesDaPagina): string {
     '<meta name="twitter:card" content="summary_large_image">',
     `<style>${CSS.replace('%FONTE%', fonte).replace('%FONTE_TEXTO%', fonteDoTexto)}${o.estilo ?? ''}</style>`,
     ...(o.jsonLd ?? []).map((j) => `<script type="application/ld+json">${jsonSeguro(j)}</script>`),
-    ...(o.scripts ?? []).map((s) => `<script src="${escaparHtml(s)}" defer></script>`),
+    ...['/site/conta.js', ...(o.scripts ?? [])].map((s) => `<script src="${escaparHtml(s)}" defer></script>`),
   ].filter(Boolean);
   const main = o.inteira
     ? `<main id="conteudo" class="inteiro">\n${o.corpo}\n</main>`

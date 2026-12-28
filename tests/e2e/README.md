@@ -5,7 +5,7 @@
 ```bash
 npm run test:e2e        # a suíte inteira, nos três viewports (headless, Chromium)
 npm run test:e2e:ui     # modo UI do Playwright (útil para depurar)
-npx playwright test --project=mobile-375 tests/e2e/seeds.e2e.ts   # um arquivo, um viewport
+npx playwright test --project=mobile-375 tests/e2e/tema.e2e.ts   # um arquivo, um viewport
 bash scripts/testes/matriz-e2e.sh                                  # a matriz em lotes (ver abaixo)
 ```
 
@@ -54,33 +54,29 @@ Quando um rótulo muda na tela, o teste falha no mesmo commit e é atualizado ju
 
 ## O que a suíte cobre
 
-| Arquivo                                | Fluxo                                                                          |
-| -------------------------------------- | ------------------------------------------------------------------------------ |
-| `fumaca.e2e.ts`                        | a casca carrega e a navegação principal leva a `/jogar`                        |
-| `grade-so-com-jogos-do-sistema.e2e.ts` | a grade só anuncia jogo que registra progresso                                 |
-| `sessao-de-jogo.e2e.ts`                | Memória, Termo e Bao (cultural) do início ao fim da rodada                     |
-| `fsrs-revisao.e2e.ts`                  | avaliar um cartão move o `due` no servidor                                     |
-| `cartoes.e2e.ts`                       | a tela Cartões: a porta, Hoje e a rodada, trazer do Anki, endereços de antes   |
-| `seeds.e2e.ts`                         | o saldo da tela é o do servidor; o item mais barato diz o preço ou o que falta |
-| `dois-dispositivos.e2e.ts`             | a mesma conta em dois navegadores; compra simultânea não fura o saldo          |
-| `estatisticas.e2e.ts`                  | os contadores batem com `GET /api/vocab`                                       |
-| `tema.e2e.ts`                          | o tema escuro sobrevive ao F5 e a um navegador limpo                           |
-| `transcricao.e2e.ts`                   | a tela de captura e o painel de motor renderizam                               |
-| `baralhos.e2e.ts`                      | importação Anki e a tela de baralhos                                           |
-| `facetas.e2e.ts`                       | o recorte no painel da fonte, e o recorte por baralho que persiste no F5       |
-| `trilha-carregamento.e2e.ts`           | a contagem do curso nunca passa por zero                                       |
-| `idioma-da-interface.e2e.ts`           | o seletor só oferece idioma com tradução pronta                                |
-| `pseudo-localizacao.e2e.ts`            | nada corta com texto 40% mais longo                                            |
-| `duas-superficies-alcancaveis.e2e.ts`  | as cinco abas de Personalizar, e os endereços de antes                         |
-| `fundacao.e2e.ts`                      | acessibilidade (axe) de Início e Ajustes, o trilho e o "Mais", o iChat fixo    |
-| `acessibilidade.e2e.ts`                | axe das telas do lançamento e das páginas legais (a porta: e2e-publico)        |
-| `planos-pagamento.e2e.ts`              | Planos, checkout e confirmação no self-host: nada a cobrar                     |
-| `fim-da-captura.e2e.ts`                | 600 falas salvas em lotes; sair não trava nem duplica                          |
-| `legendas-flutuantes.e2e.ts`           | a janela flutuante dentro do app: espelho, pausar, fechar                      |
-| `captura-no-celular.e2e.ts`            | a captura num Pixel 7 sem captura de tela: Rápido e Privado                    |
-| `modo-interprete.e2e.ts`               | a conversa frente a frente: por toque, com voz natural, automático             |
-| `sessao-direta.e2e.ts`                 | `/sessao/<id>` aberta direto, com a lista atrasada                             |
-| `rota-de-aquisicao.e2e.ts`             | a peça trancada diz como se consegue                                           |
+| Arquivo                                | Fluxo                                                                        |
+| -------------------------------------- | ---------------------------------------------------------------------------- |
+| `fumaca.e2e.ts`                        | a casca carrega e a navegação principal leva a `/jogar`                      |
+| `grade-so-com-jogos-do-sistema.e2e.ts` | a grade só anuncia jogo que registra progresso                               |
+| `sessao-de-jogo.e2e.ts`                | Memória, Termo e Bao (cultural) do início ao fim da rodada                   |
+| `fsrs-revisao.e2e.ts`                  | avaliar um cartão move o `due` no servidor                                   |
+| `cartoes.e2e.ts`                       | a tela Cartões: a porta, Hoje e a rodada, trazer do Anki, endereços de antes |
+| `estatisticas.e2e.ts`                  | os contadores batem com `GET /api/vocab`                                     |
+| `tema.e2e.ts`                          | o tema escuro sobrevive ao F5 e a um navegador limpo                         |
+| `transcricao.e2e.ts`                   | a tela de captura e o painel de motor renderizam                             |
+| `baralhos.e2e.ts`                      | importação Anki e a tela de baralhos                                         |
+| `facetas.e2e.ts`                       | o recorte no painel da fonte, e o recorte por baralho que persiste no F5     |
+| `trilha-carregamento.e2e.ts`           | a contagem do curso nunca passa por zero                                     |
+| `idioma-da-interface.e2e.ts`           | o seletor só oferece idioma com tradução pronta                              |
+| `pseudo-localizacao.e2e.ts`            | nada corta com texto 40% mais longo                                          |
+| `fundacao.e2e.ts`                      | acessibilidade (axe) de Início e Ajustes, o trilho e o "Mais", o iChat fixo  |
+| `acessibilidade.e2e.ts`                | axe das telas do lançamento e das páginas legais (a porta: e2e-publico)      |
+| `planos-pagamento.e2e.ts`              | Planos, checkout e confirmação no self-host: nada a cobrar                   |
+| `fim-da-captura.e2e.ts`                | 600 falas salvas em lotes; sair não trava nem duplica                        |
+| `legendas-flutuantes.e2e.ts`           | a janela flutuante dentro do app: espelho, pausar, fechar                    |
+| `captura-no-celular.e2e.ts`            | a captura num Pixel 7 sem captura de tela: Rápido e Privado                  |
+| `modo-interprete.e2e.ts`               | a conversa frente a frente: por toque, com voz natural, automático           |
+| `sessao-direta.e2e.ts`                 | `/sessao/<id>` aberta direto, com a lista atrasada                           |
 
 ## O que ela NÃO cobre, e por quê
 

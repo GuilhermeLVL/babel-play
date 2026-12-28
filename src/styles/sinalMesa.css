@@ -166,7 +166,7 @@ html[data-visual='sinal'] main .st-mesa .btn {
   min-height: 48px;
   padding: 0 20px;
   border: 0 !important;
-  border-radius: 6px !important;
+  border-radius: var(--s-r, 6px) !important;
   background: none !important;
   color: var(--ink) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent) !important;
@@ -235,7 +235,7 @@ html[data-visual='sinal'] main .st-mesa .carta {
   aspect-ratio: auto;
   padding: 6px;
   border: 0 !important;
-  border-radius: 8px !important;
+  border-radius: var(--s-r2, 8px) !important;
   background: color-mix(in srgb, var(--ink) 10%, var(--canvas)) !important;
   box-shadow: none !important;
   color: var(--ink) !important;
@@ -282,7 +282,7 @@ html[data-visual='sinal'] main .st-mesa :is(.pj-lista, .pj-opcoes, .opcoes-blitz
   gap: 10px;
   text-align: center;
   border: 0 !important;
-  border-radius: 6px !important;
+  border-radius: var(--s-r, 6px) !important;
   background: none !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent) !important;
   color: var(--ink) !important;
@@ -331,7 +331,7 @@ html[data-visual='sinal'] main .st-mesa .pj-peca {
   min-height: 54px;
   padding: 0 18px;
   border: 0 !important;
-  border-radius: 6px !important;
+  border-radius: var(--s-r, 6px) !important;
   background: none !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent) !important;
   color: var(--ink) !important;
@@ -482,7 +482,7 @@ html[data-visual='sinal'] main .st-mesa .letra {
   height: auto;
   aspect-ratio: 1;
   border: 0 !important;
-  border-radius: 6px !important;
+  border-radius: var(--s-r, 6px) !important;
   background: none;
   box-shadow: inset 0 0 0 1px var(--line);
   font: 700 clamp(17px, 2.4vh, 22px) / 1 var(--font-body, inherit) !important;
@@ -494,7 +494,7 @@ html[data-visual='sinal'] main .st-mesa .linha-termo.atual .letra {
 html[data-visual='sinal'] main .st-mesa .teclado button {
   min-height: clamp(36px, 5.6vh, 46px);
   border: 0 !important;
-  border-radius: 6px !important;
+  border-radius: var(--s-r, 6px) !important;
   background: color-mix(in srgb, var(--ink) 10%, var(--canvas));
   box-shadow: none !important;
   color: var(--ink);
@@ -505,7 +505,7 @@ html[data-visual='sinal'] main .st-mesa .teclado button {
 html[data-visual='sinal'] main .st-mesa :is(.pj-frase, .pj-conect) {
   max-width: 26ch;
   font: 500 clamp(26px, 2.9vw, 46px) / 1.2 var(--font-display, inherit) !important;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--s-esp, -0.03em);
   text-wrap: balance;
 }
 html[data-visual='sinal'] main .st-mesa .pj-conect button {
@@ -581,7 +581,7 @@ html[data-visual='sinal'] main .st-mesa .pm-opcao {
   justify-content: center;
   gap: 12px;
   border: 0 !important;
-  border-radius: 8px !important;
+  border-radius: var(--s-r2, 8px) !important;
   background: none !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent) !important;
   color: var(--ink) !important;
@@ -618,7 +618,7 @@ html[data-visual='sinal'] main .st-mesa :is(.pj-carta, .pj-cartao) {
   gap: 2px;
   text-align: center;
   border: 0 !important;
-  border-radius: 8px !important;
+  border-radius: var(--s-r2, 8px) !important;
   background: color-mix(in srgb, var(--ink) 10%, var(--canvas)) !important;
   box-shadow: none !important;
   color: var(--ink) !important;
@@ -829,7 +829,7 @@ html[data-visual='sinal'] main .st-mesa .rl-pista b {
 }
 html[data-visual='sinal'] main .st-mesa .rl-letras span {
   border: 0 !important;
-  border-radius: 6px !important;
+  border-radius: var(--s-r, 6px) !important;
   background: none;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent) !important;
   font: 700 19px/1 var(--font-body, inherit) !important;
@@ -883,7 +883,7 @@ html[data-visual='sinal'] main .st-mesa .ml-slot {
   width: auto;
   min-height: 82px;
   border: 0 !important;
-  border-radius: 8px !important;
+  border-radius: var(--s-r2, 8px) !important;
   background: none !important;
   box-shadow: inset 0 0 0 1px var(--line) !important;
   color: var(--ink) !important;
@@ -905,7 +905,7 @@ html[data-visual='sinal'] main .st-mesa .ml-slot small {
 }
 html[data-visual='sinal'] main .st-mesa .ml-tag {
   border: 0 !important;
-  border-radius: 6px !important;
+  border-radius: var(--s-r, 6px) !important;
   background: color-mix(in srgb, var(--ink) 10%, var(--canvas)) !important;
   color: var(--ink) !important;
   box-shadow: none !important;

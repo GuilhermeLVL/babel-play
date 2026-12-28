@@ -1,4 +1,5 @@
 import '../../../styles/sinalApp.css';
+import '../../../styles/sinalTemas.css';
 
 import type { EstadoDasMissoes } from '@core';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -16,6 +17,7 @@ import { usePreferencias } from '../../../lib/preferencias';
 import type { AgeProfileType } from '../../../lib/profile';
 import type { DerivedProgress } from '../../../lib/progress';
 import type { CenaDoSinal } from '../../../lib/sinal/cenas';
+import { guia } from '../../../lib/sinal/guia';
 import type { Recording } from '../../../types';
 import EspacoDeAnuncio from '../../anuncios/EspacoDeAnuncio';
 import OfertaDeMinutosPremiados from '../../anuncios/OfertaDeMinutosPremiados';
@@ -222,9 +224,20 @@ export default function InicioSinal({
             className="s-bloco pri"
             onClick={() => onChangeView('capture')}
             {...apontar('som', 'capture')}
+            {...guia('inicio-legendar', t('Comece por aqui'), { espera: 14 })}
           >
             <b>{t('Legendar agora')}</b>
             <small>{t('vídeo, aula, reunião ou jogo')}</small>
+          </button>
+          <button
+            type="button"
+            className="s-bloco"
+            onClick={() => onChangeView('livros')}
+            data-testid="livros-no-inicio"
+            {...apontar('livro', 'livros')}
+          >
+            <b>{livro ? t('Continuar o livro') : t('Ler um livro')}</b>
+            <small>{t('leia, ouça ou veja a história')}</small>
           </button>
           <button
             type="button"
@@ -285,8 +298,8 @@ export default function InicioSinal({
             <h2>{missoes.metaConcluida ? t('Meta do dia concluída') : t('Missões do dia')}</h2>
             <p>
               {missoes.metaConcluida
-                ? t('+{seeds} Seeds e +{xp} XP. Por hoje é isso: amanhã chegam missões novas.', missoes.recompensa)
-                : t('Feche as três para ganhar +{seeds} Seeds e +{xp} XP.', missoes.recompensa)}
+                ? t('Por hoje é isso: amanhã chegam missões novas.')
+                : t('Três coisas pequenas, no seu ritmo.')}
             </p>
           </header>
           <ul className="s-missoes">
@@ -309,8 +322,6 @@ export default function InicioSinal({
               {progress.streakDays > 0
                 ? tp(progress.streakDays, '{n} dia seguido', '{n} dias seguidos', { n: numero(progress.streakDays) })
                 : t('Uma revisão hoje começa a sua ofensiva.')}
-              {' · '}
-              {numero(progress.seeds)} Seeds
             </button>
           )}
         </section>

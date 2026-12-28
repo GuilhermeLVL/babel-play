@@ -1,9 +1,16 @@
 import { Check } from 'lucide-react';
 import React, { useEffect, useRef } from 'react';
 
-import { minutosDoEpisodio, type PacoteDaHistoria } from '../../../../core/historia/tipos';
+import {
+  type EpisodioDaHistoria,
+  type LinguaDaVoz,
+  minutosDoEpisodio,
+  type PacoteDaHistoria,
+  vozDoEpisodio,
+} from '../../../../core/historia/tipos';
 import type { ProgressoDaHistoria } from '../../../../lib/historia/progresso';
 import { t } from '../../../../lib/i18n';
+import { langLabel } from '../../../../lib/languages';
 
 /** A ENTRADA DA HISTÓRIA: os episódios do capítulo, o que já foi visto e de onde continuar. */
 export default function MenuDeEpisodios({
@@ -11,6 +18,8 @@ export default function MenuDeEpisodios({
   progresso,
   capitulo,
   quantos,
+  lingua,
+  aoTrocarDeLingua,
   aoTrocarDeCapitulo,
   aoAbrir,
   aoVerResumo,
@@ -20,6 +29,8 @@ export default function MenuDeEpisodios({
   capitulo: number;
   /** Quantos capítulos do livro já têm história. */
   quantos: number;
+  lingua: LinguaDaVoz;
+  aoTrocarDeLingua: (l: LinguaDaVoz) => void;
   aoTrocarDeCapitulo: (capitulo: number) => void;
   aoAbrir: (ep: number, trecho: number) => void;
   aoVerResumo: () => void;
@@ -33,6 +44,8 @@ export default function MenuDeEpisodios({
     if (item?.parentElement) item.parentElement.scrollLeft = item.offsetLeft - 18;
   }, []);
 
+  const temDublagem = !!pacote.episodios[0].vozes[pacote.traducao];
+  const minutos = (e: EpisodioDaHistoria) => minutosDoEpisodio(e, vozDoEpisodio(e, lingua, pacote.traducao));
   const { ep, trecho, vistos } = progresso;
   const noMeio = trecho > 0 && vistos[ep] == null;
   const tudoVisto = pacote.episodios.every((_, i) => vistos[i] != null);
@@ -73,7 +86,7 @@ export default function MenuDeEpisodios({
                   {visto ? <Check /> : i + 1}
                 </span>
                 <b>{e.titulo}</b>
-                <small>{t('{n} min', { n: minutosDoEpisodio(e) })}</small>
+                <small>{t('{n} min', { n: minutos(e) })}</small>
                 <span className="s">
                   {continuar
                     ? t('Continuar do trecho {n}', { n: trecho + 1 })
@@ -86,9 +99,22 @@ export default function MenuDeEpisodios({
           );
         })}
       </ol>
-      <button type="button" className="hq-link" onClick={aoVerResumo}>
-        {t('Ver só o resumo animado, {n} min', { n: minutosDoEpisodio(pacote.resumo) })}
-      </button>
+      {/* Na mesma linha: uma a mais tirava espaço do desenho em cima da folha. */}
+      <div className="hq-pe-do-menu">
+        {temDublagem && (
+          <div className="hq-lingua" role="group" aria-label={t('Ouvir em')} data-testid="historia-lingua">
+            <span aria-hidden>{t('Ouvir em')}</span>
+            {(['original', 'dublada'] as const).map((l) => (
+              <button key={l} type="button" aria-pressed={lingua === l} onClick={() => aoTrocarDeLingua(l)}>
+                {langLabel(l === 'original' ? pacote.idioma : pacote.traducao)}
+              </button>
+            ))}
+          </div>
+        )}
+        <button type="button" className="hq-link" onClick={aoVerResumo}>
+          {t('Ver só o resumo animado, {n} min', { n: minutos(pacote.resumo) })}
+        </button>
+      </div>
     </div>
   );
 }

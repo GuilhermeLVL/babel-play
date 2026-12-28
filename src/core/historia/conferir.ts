@@ -2,7 +2,7 @@ import { type EpisodioDaHistoria, type PacoteDaHistoria, palavrasDoTrecho } from
 
 const CENA = /^([c-n][0-8]|porta|desenhos)$/;
 
-function errosDoEpisodio(e: EpisodioDaHistoria, nome: string, desenhos: number): string[] {
+function errosDoEpisodio(e: EpisodioDaHistoria, nome: string, desenhos: number, traducao: string): string[] {
   const erros: string[] = [];
   const desenho = (d: number) => Number.isInteger(d) && d >= 0 && d < desenhos;
   e.trechos.forEach((t, i) => {
@@ -21,7 +21,8 @@ function errosDoEpisodio(e: EpisodioDaHistoria, nome: string, desenhos: number):
     if (q?.tipo === 'pescar' && q.opcoes.length < 2) erros.push(`${onde}: faltam opções para pescar`);
     for (const [voz, v] of Object.entries(e.vozes)) {
       if (!v.audio[i]) erros.push(`${onde}: sem áudio (${voz})`);
-      if (v.tempos[i]?.palavras.length !== n) erros.push(`${onde}: os tempos não batem com o texto (${voz})`);
+      const ditas = voz === traducao ? palavrasDoTrecho(t.pt).length : n;
+      if (v.tempos[i]?.palavras.length !== ditas) erros.push(`${onde}: os tempos não batem com o texto (${voz})`);
       if (!v.volume[i]) erros.push(`${onde}: sem o volume da voz (${voz})`);
     }
   });
@@ -33,7 +34,7 @@ function errosDoEpisodio(e: EpisodioDaHistoria, nome: string, desenhos: number):
 export function errosDoPacote(p: PacoteDaHistoria): string[] {
   if (p?.versao !== 1 || !p.episodios?.length || !p.resumo) return ['o pacote não tem a forma esperada'];
   return [
-    ...p.episodios.flatMap((e, i) => errosDoEpisodio(e, `episódio ${i + 1}`, p.desenhos)),
-    ...errosDoEpisodio(p.resumo, 'resumo', p.desenhos),
+    ...p.episodios.flatMap((e, i) => errosDoEpisodio(e, `episódio ${i + 1}`, p.desenhos, p.traducao)),
+    ...errosDoEpisodio(p.resumo, 'resumo', p.desenhos, p.traducao),
   ];
 }

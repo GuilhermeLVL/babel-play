@@ -11,15 +11,6 @@
 
 export type TipoDeNota = 'vocab' | 'gram' | 'expr' | 'duvida' | 'audio';
 
-/** Rótulo e tom do selo (`badge <tom>`) de cada tipo, como no protótipo. */
-export const TIPOS_DE_NOTA: Record<TipoDeNota, { rotulo: string; tom: string }> = {
-  vocab: { rotulo: 'Vocabulário', tom: 'acc' },
-  gram: { rotulo: 'Gramática', tom: 'rare' },
-  expr: { rotulo: 'Expressão', tom: 'good' },
-  duvida: { rotulo: 'Dúvida', tom: 'warn' },
-  audio: { rotulo: 'Áudio', tom: 'neu' },
-};
-
 /** Uma anotação da Leitura: por FRASE (`type: 'frase'`) ou, nas antigas, por palavra. */
 export interface Anotacao {
   id: string;
@@ -34,37 +25,6 @@ export interface Anotacao {
   color?: string;
   audioUrl?: string;
   createdAt: number;
-}
-
-/** A anotação da frase `i`, se houver. */
-export function notaDaFrase(lista: Anotacao[], i: number): Anotacao | undefined {
-  return lista.find((a) => a.type === 'frase' && a.textIndex === i);
-}
-
-/**
- * Anota a frase `i` com `tipo` (troca a anotação que ela tinha) ou, com `'apagar'`, tira a dela.
- * As anotações por palavra da mesma frase NÃO são tocadas: são outra coisa, de antes.
- */
-export function anotarFrase(
-  lista: Anotacao[],
-  i: number,
-  tipo: TipoDeNota | 'apagar',
-  extra: { audioUrl?: string; agora?: number } = {},
-): Anotacao[] {
-  const sem = lista.filter((a) => !(a.type === 'frase' && a.textIndex === i));
-  if (tipo === 'apagar') return sem;
-  const agora = extra.agora ?? Date.now();
-  return [
-    ...sem,
-    {
-      id: `frase-${i}-${agora}`,
-      type: 'frase',
-      textIndex: i,
-      tipo,
-      ...(extra.audioUrl ? { audioUrl: extra.audioUrl } : {}),
-      createdAt: agora,
-    },
-  ];
 }
 
 /** Lê a lista guardada, aceitando só o que tem forma de anotação (o disco pode ter qualquer coisa). */

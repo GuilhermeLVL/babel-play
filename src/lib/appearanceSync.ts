@@ -30,6 +30,8 @@ export interface AppearanceSnapshot {
   inlineVars: Record<string, string>;
   /** `style.fontSize` da raiz — a escala de fonte do app. */
   fontSize: string;
+  /** `data-visual` da raiz: o desenho do Sinal veste também a janela flutuante. */
+  visual: string | null;
 }
 
 /** Interface mínima que `readAppearance`/`applyAppearance` precisam — facilita o teste. */
@@ -79,6 +81,7 @@ export function readAppearance(root: StyledElement, body: StyledElement): Appear
     bodyClass: body.className,
     inlineVars,
     fontSize: root.style.fontSize || '',
+    visual: root.getAttribute('data-visual'),
   };
 }
 
@@ -91,7 +94,15 @@ export function applyAppearance(root: StyledElement, body: StyledElement, snap: 
     root.style.setProperty(prop, value);
   }
   if (snap.fontSize) root.style.fontSize = snap.fontSize;
+  if (snap.visual) root.setAttribute('data-visual', snap.visual);
 }
 
 /** Atributos que o observador precisa vigiar para não perder nenhuma das mudanças acima. */
-export const APPEARANCE_ATTRS = ['class', 'data-theme', 'data-fonte', 'data-particulas', 'style'] as const;
+export const APPEARANCE_ATTRS = [
+  'class',
+  'data-theme',
+  'data-visual',
+  'data-fonte',
+  'data-particulas',
+  'style',
+] as const;

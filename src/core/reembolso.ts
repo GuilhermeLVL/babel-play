@@ -141,12 +141,11 @@ export const ITENS_REMOVIDOS: ReadonlySet<string> = new Set(ITENS_REMOVIDOS_DO_C
 /** Prefixo dos créditos de reembolso. O `reason` do crédito é `reembolso:<reason do gasto>`. */
 export const PREFIXO_DO_REEMBOLSO = 'reembolso:';
 
-/** O item que um gasto comprou, se ele for de um item removido (ou de aprimoramento). */
+/** O gasto comprou algo que saiu, que ficou de graça, ou um aprimoramento? */
 function gastoReembolsavel(reason: string): boolean {
   if (reason.startsWith('aprimoramento:')) return true;
-  if (reason.startsWith('loja:')) return ITENS_REMOVIDOS.has(reason.slice('loja:'.length));
-  if (reason.startsWith('croma:')) return ITENS_REMOVIDOS.has(reason.split(':')[1] ?? '');
-  return false;
+  /* A Loja saiu e tudo ficou de graça (27/12/2026): toda compra dela, de qualquer peça, volta uma vez. */
+  return reason.startsWith('loja:') || reason.startsWith('croma:');
 }
 
 /**

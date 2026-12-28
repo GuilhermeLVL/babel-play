@@ -1,5 +1,6 @@
 import '../../styles/navegacaoSimples.css';
 import '../../styles/sinalApp.css';
+import '../../styles/sinalTemas.css';
 import '../../styles/sinalPaginas.css';
 import '../../styles/sinalDialogos.css';
 
@@ -12,6 +13,7 @@ import {
   Gauge,
   Languages,
   LifeBuoy,
+  Lightbulb,
   Lock,
   LogIn,
   LogOut,
@@ -25,11 +27,12 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
 import { FLAG_DIARIO, FLAG_LEITURA_ATIVA } from '../../core/planos';
 import { tetoAnonimoDa } from '../../core/tetoAnonimo';
+import { adiantarDados } from '../../data/api';
 import { ehAdmin } from '../../lib/admin';
 import * as auth from '../../lib/auth';
 import { perfilDoDispositivo } from '../../lib/dispositivo/perfil';
@@ -41,7 +44,8 @@ import { t, tp } from '../../lib/i18n';
 import { aoMudarIdentidade, estaAnonimo } from '../../lib/identidade';
 import { limparNotificacoes, marcarLida, marcarTodasLidas, naoLidas, quando } from '../../lib/notificacoes';
 import { useJanelaEstreita } from '../../lib/polimento/celular';
-import { pedirTela } from '../../lib/polimento/precarga';
+import { pedirTela, precarregarNoOcioso } from '../../lib/polimento/precarga';
+import { assinarGuia, guia, guiaLigado, ligarGuia } from '../../lib/sinal/guia';
 import { authRequired } from '../../lib/supabase';
 import { usePerfil } from '../../lib/usePerfil';
 import type { ViewType } from '../../types';
@@ -82,14 +86,19 @@ const teclaDosAjustes = (): string =>
 
 const AO_VIVO: ViewType[] = ['capture', 'interprete'];
 
-/** AS SEIS TELAS DO SINAL, na ordem do protótipo. O que não tem nome aqui mora no menu da conta ou dentro de uma delas. */
-const NOMES: { id: ViewType; dentro: ViewType[] }[] = [
+/**
+ * AS TELAS DO SINAL, cada uma a um toque (openspec `caminhos-a-vista`): Livros e Gravações eram duas abas dentro de
+ * "Biblioteca". No celular a barra de baixo leva seis; o Progresso (`soLargo`) fica no Início e no menu da conta. O que não
+ * tem nome aqui mora no menu da conta ou dentro de uma delas.
+ */
+const NOMES: { id: ViewType; dentro: ViewType[]; soLargo?: boolean }[] = [
   { id: 'hub', dentro: ['hub'] },
   { id: 'capture', dentro: AO_VIVO },
-  { id: 'cartoes', dentro: ['cartoes'] },
+  { id: 'livros', dentro: ['livros', 'leitor', 'leituraAtiva'] },
   { id: 'play', dentro: ['play'] },
-  { id: 'library', dentro: ['library', 'livros', 'leitor', 'analysis', 'leituraAtiva'] },
-  { id: 'estatisticas', dentro: ['estatisticas'] },
+  { id: 'cartoes', dentro: ['cartoes'] },
+  { id: 'library', dentro: ['library', 'analysis'] },
+  { id: 'estatisticas', dentro: ['estatisticas'], soLargo: true },
 ];
 const DialogoDaVoz = lazy(() => import('../voz/DialogoDaVoz'));
 
@@ -284,6 +293,7 @@ export default function CabecalhoSimples({
   const [headset] = useState(noHeadset);
   const [temTeclado] = useState(() => recursosDoAparelho(perfilDoDispositivo()).tecladoFisico);
   const avisos = useListaDeNotificacoes();
+  const dicas = useSyncExternalStore(assinarGuia, guiaLigado);
   const novos = naoLidas(avisos);
   const { perfil } = usePerfil();
   const [anonimo, setAnonimo] = useState(estaAnonimo);
@@ -379,6 +389,21 @@ export default function CabecalhoSimples({
 
   /* O SELETOR DO AO VIVO (dentro da tela, no lugar do submenu): troca entre a mesma captura aberta para legendar e para
      conversar, e lembra a escolha para o bloco do Início. */
+  /* O ponteiro sobre um nome do menu já adianta o código e os dados daquela tela: quando o clique vem, ela está pronta. */
+  const abreDeVerdade = (id: ViewType) => !(id === 'library' && estaAnonimo());
+  const chegarPerto = (id: ViewType, palpite = false) => {
+    if (id === activeView || !abreDeVerdade(id)) return;
+    void pedirTela(id, palpite);
+    adiantarDados(id);
+  };
+  /* No computador, com o navegador ocioso, o código das telas do menu desce uma por vez; no celular, só as duas mais visitadas
+     (a mesma conta do `TrilhoDoQuest`). */
+  const noOcioso = comNomes
+    ? NOMES.map(({ id }) => id)
+        .filter((id) => id !== 'hub' && abreDeVerdade(id) && (!estreita || id === 'capture' || id === 'play'))
+        .join(' ')
+    : '';
+  useEffect(() => precarregarNoOcioso(noOcioso.split(' ').filter(Boolean)), [noOcioso]);
   const trocarModo = (d: DestinoAoVivo) => {
     if (d === activeView) return;
     guardarUltimaAoVivo(d);
@@ -496,7 +521,7 @@ export default function CabecalhoSimples({
         <div className="ns-vazio">
           <BellOff aria-hidden style={{ width: 28, height: 28 }} />
           <b>{t('Nada por aqui')}</b>
-          {t('Avisos de revisão, conquistas e sessões salvas aparecem aqui.')}
+          {t('Avisos de revisão e sessões salvas aparecem aqui.')}
         </div>
       ) : (
         avisos.map((a, i) => (
@@ -507,7 +532,7 @@ export default function CabecalhoSimples({
             data-primeiro={i === 0 ? '' : undefined}
             data-ultima={a.lida ? undefined : 'true'}
             onClick={() => {
-              marcarLida(a.ids);
+              marcarLida(a.id);
               ir(a.ir as ViewType, a.dado);
             }}
           >
@@ -559,7 +584,7 @@ export default function CabecalhoSimples({
           {convidado && (
             <small>
               {t(
-                'Fica só neste aparelho, até {sessoes} gravações e {palavras} palavras. Loja, ranking, importação e sincronização pedem conta.',
+                'Fica só neste aparelho, até {sessoes} gravações e {palavras} palavras. Ranking, importação e sincronização pedem conta.',
                 tetoAnonimoDa({ edicaoEstatica: semServidor }),
               )}
             </small>
@@ -585,6 +610,7 @@ export default function CabecalhoSimples({
         ) : undefined,
       )}
       {linhaDeDestino('profile', UserRound, t('Seu perfil'))}
+      {comNomes && estreita && doMenu('estatisticas')}
       {comNomes && (
         <button type="button" className="q-vivo-opcao" onClick={() => setAberto('avisos')} data-testid="abrir-avisos">
           <span className="q-ic">
@@ -596,7 +622,6 @@ export default function CabecalhoSimples({
           {novos > 0 && <span className="q-fim">{novos > 99 ? '99+' : novos}</span>}
         </button>
       )}
-      {comNomes && doMenu('loja')}
       {comNomes && !semServidor && doMenu('planos')}
       {comNomes && diario && linhaDeDestino('diario', PenLine, t('Diário'))}
       {comNomes && (
@@ -642,6 +667,7 @@ export default function CabecalhoSimples({
       <div className="ns-sep" role="separator" />
       {interruptor(t('Tema escuro'), Moon, darkMode, toggleDarkMode, 'interruptor-tema')}
       {interruptor(t('Som dos toques'), Volume2, soundEnabled, toggleSound, 'interruptor-som')}
+      {comNomes && interruptor(t('Dicas na tela'), Lightbulb, dicas, () => ligarGuia(!dicas), 'interruptor-dicas')}
       {togglePerformanceMode &&
         interruptor(t('Modo desempenho'), Gauge, performanceMode, togglePerformanceMode, 'interruptor-desempenho')}
       <div className="ns-sep" role="separator" />
@@ -707,19 +733,21 @@ export default function CabecalhoSimples({
             Frasy
           </button>
           <nav className="s-nav" aria-label={t('Navegação principal')}>
-            {NOMES.map(({ id, dentro }) => {
+            {NOMES.map(({ id, dentro, soLargo }) => {
               const i = id === 'capture' ? ITEM_AO_VIVO : item(id)!;
               const destino = id === 'capture' ? lerUltimaAoVivo() : id;
               const n = id === 'cartoes' && cartoesHoje ? cartoesHoje : 0;
-              const nomeDoItem = navLabel(i, ageProfile, true);
+              const nomeDoItem = id === 'library' ? t('Gravações') : navLabel(i, ageProfile, true);
               return (
                 <button
                   key={id}
                   type="button"
+                  className={soLargo ? 's-so-menu-largo' : undefined}
                   aria-current={dentro.includes(activeView) ? 'page' : undefined}
                   onClick={() => ir(destino)}
-                  onPointerDown={() => void pedirTela(destino)}
-                  onFocus={() => void pedirTela(destino, true)}
+                  onPointerEnter={() => chegarPerto(destino, true)}
+                  onPointerDown={() => chegarPerto(destino)}
+                  onFocus={() => chegarPerto(destino, true)}
                   data-px-rota={id}
                 >
                   {nomeDoItem}
@@ -742,6 +770,7 @@ export default function CabecalhoSimples({
                 aria-label={t('Buscar')}
                 title={t('Buscar gravação, palavra ou tela (Ctrl+K)')}
                 data-testid="busca-no-cabecalho"
+                {...guia('busca', t('Procurando algo? Escreva aqui'))}
               >
                 <Search aria-hidden />
                 <span>{t('Buscar')}</span>
@@ -750,18 +779,24 @@ export default function CabecalhoSimples({
             <button type="button" className="s-so-largo" onClick={() => ir('ajuda')} data-testid="ajuda-no-cabecalho">
               {t('Ajuda')}
             </button>
-            <button
-              type="button"
-              onClick={() => ir('loja', { aba: 'meu-visual' })}
-              aria-label={t('Estilo')}
-              data-testid="estilo"
-            >
+            <button type="button" onClick={() => ir('loja')} aria-label={t('Estilo')} data-testid="estilo">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
                 <circle cx="12" cy="12" r="8.5" />
                 <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none" />
               </svg>
               <span>{t('Estilo')}</span>
             </button>
+            {/* Sem conta, a porta fica à vista: antes ela só existia dentro do menu do avatar. */}
+            {!semServidor && anonimo && aoEntrar && (
+              <button
+                type="button"
+                className="s-entrar s-so-largo"
+                onClick={aoEntrar}
+                data-testid="entrar-no-cabecalho"
+              >
+                {t('Entrar')}
+              </button>
+            )}
             {avatar}
           </div>
         </header>

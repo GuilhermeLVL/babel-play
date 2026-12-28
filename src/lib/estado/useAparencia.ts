@@ -3,11 +3,13 @@ import { flushSync } from 'react-dom';
 
 import { useCommandPalette } from '../../components/CommandPalette';
 import type { AgeProfileType, FontScale, MenuPositionType } from '../../components/shell/navItems';
+import { FLAG_VISUAL_SINAL } from '../../core/planos';
 import { fetchSettings, patchUiSettings } from '../../data/api';
 import { CREDENTIAL_KEY, MODE_KEY, PROFILE_KEY } from '../../gateway/activeProfile';
 import type { FonteType, ThemeType } from '../appearance';
-import { ativarLiberacaoTotal, liberadoTudo } from '../desbloqueios';
+import { crescimentoDaTela } from '../dispositivo/crescimentoDaTela';
 import { definirReduzirEfeitos, reduzirEfeitos, reduzirEfeitosMedido } from '../dispositivo/perfil';
+import { useFlag } from '../flags';
 import { estaAnonimo } from '../identidade';
 import { animacoesLigadasPorPadrao } from '../movimento/padraoDeAnimacoes';
 import { revelarEmCirculo } from '../movimento/revelar';
@@ -27,8 +29,6 @@ export interface EstadoDaAparencia {
   setFonte: (next: FonteType) => void;
   darkMode: boolean;
   toggleDarkMode: () => void;
-  isStudioOpen: boolean;
-  setIsStudioOpen: (v: boolean) => void;
   buscaAberta: boolean;
   setBuscaAberta: (v: boolean) => void;
   ageProfile: AgeProfileType;
@@ -58,7 +58,6 @@ export function useAparencia(): EstadoDaAparencia {
   const [theme, setThemeState] = useState<ThemeType>(readTheme);
   const [fonte, setFonteState] = useState<FonteType>(readFonte);
   const [darkMode, setDarkMode] = useState<boolean>(readDarkMode);
-  const [isStudioOpen, setIsStudioOpen] = useState(false);
   /* O atalho vem do hook; o botão do shell escreve no mesmo estado. Enquanto o Study estiver
      montado ele assume o Ctrl+K (pilha LIFO em `useCommandPalette`) e este fica quieto. */
   const [buscaAberta, setBuscaAberta] = useCommandPalette();
@@ -107,6 +106,17 @@ export function useAparencia(): EstadoDaAparencia {
     };
   }, []);
 
+  /* A TELA GRANDE: num monitor de 27" ou numa TV a letra de 15 px fica miúda e a tela, vazia. O desenho do Sinal cresce com a
+     janela (`crescimentoDaTela`), por cima do A± de quem escolheu um. */
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  const [naJanela, setNaJanela] = useState(() => crescimentoDaTela(window.innerWidth, window.innerHeight));
+  useEffect(() => {
+    const f = () => setNaJanela(crescimentoDaTela(window.innerWidth, window.innerHeight));
+    window.addEventListener('resize', f);
+    return () => window.removeEventListener('resize', f);
+  }, []);
+  const cresce = sinal ? naJanela : 1;
+
   const FONT_SCALE_ORDER: FontScale[] = ['sm', 'md', 'lg', 'xl'];
   const [fontScale, setFontScaleState] = useState<FontScale>(
     /* Acompanha o perfil padrão (redesign-v4: 'pro', não mais 'senior' — ver profile.ts). O boot
@@ -134,8 +144,9 @@ export function useAparencia(): EstadoDaAparencia {
       lg: '1.15',
       xl: '1.3',
     };
+    const escala = String(Math.round(Number(scaleMap[fontScale]) * cresce * 100) / 100);
     document.documentElement.style.fontSize = '100%';
-    (document.body.style as unknown as { zoom: string }).zoom = scaleMap[fontScale];
+    (document.body.style as unknown as { zoom: string }).zoom = escala;
     /**
      * O ZOOM PRECISA SER LEGÍVEL PELO CSS — e sem isto o A± estourava a altura do app inteiro.
      *
@@ -148,12 +159,12 @@ export function useAparencia(): EstadoDaAparencia {
      * Fica no `documentElement`, que está FORA do subarvore com zoom: assim o valor lido é o
      * número puro, e não um número já escalado.
      */
-    document.documentElement.style.setProperty('--zoom-a', scaleMap[fontScale]);
+    document.documentElement.style.setProperty('--zoom-a', escala);
     /* O INVERSO, para quem precisa sair do zoom: o leitor de livros (`leitor.css`, `.leitor-pagina`). O paginador mede o
        contêiner com `getBoundingClientRect` (pixel já escalado) e rola em pixel CSS: com o A± fora de 100% as colunas e a
        rolagem discordavam e aparecia um pedaço da coluna seguinte na borda. */
-    document.documentElement.style.setProperty('--zoom-inv', String(1 / Number(scaleMap[fontScale])));
-  }, [fontScale]);
+    document.documentElement.style.setProperty('--zoom-inv', String(1 / Number(escala)));
+  }, [fontScale, cresce]);
 
   const setFontScale = (next: FontScale) => {
     setFontScaleState(next);
@@ -241,30 +252,9 @@ export function useAparencia(): EstadoDaAparencia {
   // Rastro do mouse (item de loja): listeners globais uma vez; o estilo é lido a cada evento.
   useEffect(() => instalarRastroDoMouse(), []);
 
-  /* LIBERACAO TOTAL para demonstracao: `window.babel.liberarTudo()` (ou `.travarTudo()`) no
-     console, ou abrir com `?liberar=1`. So destrava cosmeticos (temas/posicoes/estudio). */
-  useEffect(() => {
-    /* SÓ EM DESENVOLVIMENTO (2026-08-28): na versão publicada este atalho era um jeito de burlar
-       níveis, Seeds e conquistas. Em produção o objeto e o parâmetro `?liberar` não existem. */
-    const env = (import.meta as unknown as { env?: { DEV?: boolean } }).env;
-    if (!env?.DEV) return;
-    (window as unknown as { babel?: unknown }).babel = {
-      liberarTudo: () => {
-        ativarLiberacaoTotal(true);
-        location.reload();
-      },
-      travarTudo: () => {
-        ativarLiberacaoTotal(false);
-        location.reload();
-      },
-      liberado: () => liberadoTudo(),
-    };
-    if (new URLSearchParams(location.search).get('liberar') === '1') ativarLiberacaoTotal(true);
-  }, []);
-
-  /* A PELE NOVA SE ABRE EM CÍRCULO a partir do toque, em 800 ms (`telas2.js:27-37`). Quem chama pode
-     estar no meio de um render, onde `flushSync` não cabe: a transição espera dois quadros, o tempo de
-     o React levar a pele nova ao documento. */
+  /* A PELE NOVA SE ABRE EM CÍRCULO a partir do toque. A troca chega ao documento DENTRO da chamada (`flushSync`): enquanto a
+     transição não recebe a tela nova o navegador não desenha nada, então esperar um quadro aqui era esperar por ele mesmo, e a
+     tela ficava 4 s parada, até o limite do navegador (medido em 28/12/2026, em todo tema). */
   const setTheme = (next: ThemeType, o: { semCirculo?: boolean } = {}) => {
     if (next === theme) return;
     /* Equipar o tema que já está pintado na tela pela prévia não repete o círculo (`telas2.js:409-428`). */
@@ -273,11 +263,10 @@ export function useAparencia(): EstadoDaAparencia {
       persistTheme({ theme: next });
       return;
     }
-    revelarEmCirculo(async () => {
-      setThemeState(next);
+    revelarEmCirculo(() => {
+      flushSync(() => setThemeState(next));
       persistTheme({ theme: next });
-      await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
-    }, 800);
+    }, 450);
   };
   const setFonte = (next: FonteType) => {
     setFonteState(next);
@@ -296,8 +285,7 @@ export function useAparencia(): EstadoDaAparencia {
             return next;
           }),
         ),
-      /* 850 ms: a troca de claro e escuro do protótipo (`prototipo.js:770`). */
-      850,
+      450,
     );
   };
 
@@ -308,8 +296,6 @@ export function useAparencia(): EstadoDaAparencia {
     setFonte,
     darkMode,
     toggleDarkMode,
-    isStudioOpen,
-    setIsStudioOpen,
     buscaAberta,
     setBuscaAberta,
     ageProfile,

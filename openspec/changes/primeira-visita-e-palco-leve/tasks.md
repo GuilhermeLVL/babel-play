@@ -1,0 +1,5 @@
+- [x] 1. Flags de fábrica no cache do cliente e no deploy
+- [x] 2. Pré-carga só do desenho em uso
+- [x] 3. `three` por nome e em pedaço próprio
+- [x] 4. Nitidez inicial, partículas do Modo desempenho e descanso sem gente
+- [ ] 5. Conferir em celular, tablet e computador de verdade

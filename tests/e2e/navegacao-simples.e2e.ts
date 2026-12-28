@@ -33,8 +33,8 @@ test('sem trilho, sem "Mais" e sem barra; o Início é a grade', async ({ page }
   await expect(page.locator('.q-trilho')).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^Mais/ })).toHaveCount(0)
   const menu = page.getByTestId('inicio-menu')
-  for (const id of ['progresso', 'personalizar', 'planos']) await expect(menu.getByTestId(`bloco-${id}`)).toBeVisible()
-  /* Planos fecha a última fileira, na mesma linha de Progresso e Personalizar (no computador). */
+  for (const id of ['progresso', 'estilo', 'planos']) await expect(menu.getByTestId(`bloco-${id}`)).toBeVisible()
+  /* Planos fecha a última fileira, na mesma linha de Progresso e Estilo (no computador). */
   const caixa = async (id: string) => (await menu.getByTestId(`bloco-${id}`).boundingBox())!
   const [progresso, planos] = [await caixa('progresso'), await caixa('planos')]
   if ((page.viewportSize()?.width ?? 0) > 1023) expect(Math.abs(planos.y - progresso.y)).toBeLessThan(2)
@@ -94,7 +94,7 @@ test('o avatar abre "Configurações" (interruptores role=switch), e Esc devolve
   await expect(painel.getByRole('heading', { name: 'Configurações' })).toBeVisible()
   for (const nome of ['Ajustes', 'Seu perfil', 'Ajuda e suporte', 'Sobre'])
     await expect(painel.getByRole('button', { name: new RegExp(`^${nome}`) })).toBeVisible()
-  await expect(painel.getByRole('button', { name: /^(Progresso|Personalizar|Seu plano)/ })).toHaveCount(0)
+  await expect(painel.getByRole('button', { name: /^(Progresso|Estilo|Seu plano)/ })).toHaveCount(0)
   await expect(painel.getByRole('switch')).toHaveCount(3)
   await page.keyboard.press('Escape')
   await expect(painel).toBeHidden()

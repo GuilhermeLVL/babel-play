@@ -16,7 +16,6 @@
  */
 import { chaveAtiva } from '../core/texto/chaveAtiva';
 import { movimentoReduzido } from './juice';
-import { CATALOGO_DA_LOJA, estadoDoItem } from './loja';
 import { DEFAULT_TRANSCRIPT_SETTINGS } from './transcriptUtils';
 
 export interface EstiloDeLegenda {
@@ -43,29 +42,19 @@ export const ESTILOS_DE_LEGENDA: readonly EstiloDeLegenda[] = [
 
 const PADRAO = ESTILOS_DE_LEGENDA[0];
 
-/** A pessoa pode usar este estilo? A régua da Loja, com o nível 1 de todo mundo (os estilos pagos
- *  são só de Seeds, então o nível não muda a resposta). Estilo fora do catálogo = livre. */
-export function possuiEstiloDeLegenda(id: string): boolean {
-  const item = CATALOGO_DA_LOJA.find((i) => i.tipo === 'legenda' && i.alvo === id);
-  return !item || estadoDoItem(item, 1, 0).estado === 'equipavel';
-}
-
 export interface ContextoDoEstilo {
-  possui: (id: string) => boolean;
   movimentoReduzido: boolean;
   /** A cor de alto contraste da legenda está ligada (`textColor: 'highContrast'`). */
   altoContraste: boolean;
 }
 
 /**
- * O estilo que vale AGORA: o escolhido, se for seu e existir; senão a clássica. Depois, a
+ * O estilo que vale AGORA: o escolhido, se existir; senão a clássica. Depois, a
  * acessibilidade por cima: movimento reduzido tira a entrada; alto contraste tira caixa, contorno
  * e a cor do destaque (o sublinhado não mexe na cor que a pessoa pediu).
  */
 export function resolverEstiloDeLegenda(id: string | undefined, ctx: Partial<ContextoDoEstilo> = {}): EstiloDeLegenda {
-  const possui = ctx.possui ?? possuiEstiloDeLegenda;
-  const escolhido = ESTILOS_DE_LEGENDA.find((e) => e.id === id);
-  let e: EstiloDeLegenda = escolhido && possui(escolhido.id) ? escolhido : PADRAO;
+  let e: EstiloDeLegenda = ESTILOS_DE_LEGENDA.find((x) => x.id === id) ?? PADRAO;
   if (ctx.movimentoReduzido ?? movimentoReduzido()) e = { ...e, entrada: 'nenhuma' };
   if (ctx.altoContraste) {
     e = {
@@ -99,7 +88,8 @@ export function lerEstiloDeLegenda(): string {
 }
 
 /** Equipa: grava junto dos outros ajustes da legenda (sem apagar nenhum) e avisa quem está aberto. */
-export function equiparEstiloDeLegenda(id: string): void {
+export function equiparEstiloDeLegenda(pedido: string): void {
+  const id = (ESTILOS_DE_LEGENDA.find((e) => e.id === pedido) ?? PADRAO).id;
   try {
     const salvo = JSON.parse(localStorage.getItem(CHAVE) || '{}') as Record<string, unknown>;
     // Os padrões por baixo: equipar antes de abrir a captura não pode gravar ajustes pela metade.

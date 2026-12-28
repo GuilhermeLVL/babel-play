@@ -230,8 +230,10 @@ export default defineConfig(({ mode }) => {
             if (!id.includes('node_modules')) return
             if (/[\\/]node_modules[\\/](react-dom|react|scheduler)[\\/]/.test(id)) return 'vendor-react'
             if (/[\\/]node_modules[\\/](@supabase[\\/][^\\/]+|iceberg-js)[\\/]/.test(id)) return 'vendor-supabase'
-            /* O AVATAR 3D (`three` + `@pixiv/three-vrm`): só o `import()` de `src/lib/avatar/motor.ts` os alcança.
-               Em chunk próprio, fora do arranque; `tests/avatar-bundle.test.ts` reprova se voltarem a ele. */
+            /* O 3D EM DOIS PEDAÇOS, os dois fora do arranque (`tests/avatar-bundle.test.ts` reprova se voltarem a ele): o
+               `three` é do palco de partículas, que toda visita baixa; o leitor de VRM/GLTF é só do avatar. Juntos, quem
+               nunca abriu um avatar baixava o leitor dele no Início. */
+            if (/[\\/]node_modules[\\/]three[\\/](build|src)[\\/]/.test(id)) return 'vendor-three'
             if (/[\\/]node_modules[\\/](three|@pixiv[\\/][^\\/]+)[\\/]/.test(id)) return 'vendor-avatar'
           },
         },
@@ -269,6 +271,15 @@ export default defineConfig(({ mode }) => {
       /* WORKTREE COM `node_modules` EM JUNÇÃO: o Vite resolve a junção para a pasta de verdade, que
          fica fora da raiz, e recusava (403) as fontes do @fontsource. A pasta real entra na lista. */
       fs: { allow: [__dirname, fs.realpathSync(path.join(__dirname, 'node_modules'))] },
+      /* Os modelos de voz ficam em `modelos.frasy.com.br`, que só responde às páginas do Frasy. Na versão local o próprio servidor
+         de desenvolvimento busca por elas (`scripts/subir-dev.mjs` aponta `VITE_VOZ_MODELO_URL` para cá). */
+      proxy: {
+        '/modelos-em-dev': {
+          target: 'https://modelos.frasy.com.br',
+          changeOrigin: true,
+          rewrite: (caminho) => caminho.replace(/^\/modelos-em-dev/, ''),
+        },
+      },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       /* `VITE_HMR_PORT`: em modo middleware o canal do Vite (recarga e HMR) abre na porta fixa 24678. Um
          segundo servidor de dev na mesma máquina (outra worktree) perde a porta, e a página dele fica

@@ -20,7 +20,6 @@
  * O HISTÓRICO diz o que `GET /api/vocab/:id/memoria` dá: quantas revisões e quantas foram acerto. A rota
  * não devolve a lista (data, nota, intervalo), então a linha não abre tabela nenhuma.
  */
-import '../../../styles/cartoes.css';
 import '../../../styles/questVocabulario.css';
 
 import {
@@ -61,7 +60,6 @@ import { useFlag } from '../../../lib/flags';
 import { numero, t, tp } from '../../../lib/i18n';
 import { baseLang, langLabelNaUI } from '../../../lib/languages';
 import { perguntarAoTutorSobre, tutorDisponivelParaAPalavra } from '../../../lib/palavras/tutorDaPalavra';
-import { classesDaPalavra } from '../../../lib/pelesDeCartao';
 import { anima, polido, reduz } from '../../../lib/polimento/base';
 import { sentir } from '../../../lib/polimento/sentidos';
 import { lerOrigemDoCartao, type OrigemDoCartao } from '../../../lib/revisao/cena';
@@ -593,9 +591,7 @@ export default function GavetaDaPalavra({
           </div>
         )}
 
-        {/* A PELE DE CARTÃO (spec 5.2.4): o bloco que diz o estado da palavra na memória veste a
-            pele equipada nesse estado (nova · aprendida · dominada), como o cartão do Estudar. */}
-        <section className={`cartao p5 sutil ${classesDaPalavra(cartao)}`}>
+        <section className="cartao p5 sutil">
           <span className="label-mono">
             {t('Na sua memória')} · {estado}
           </span>

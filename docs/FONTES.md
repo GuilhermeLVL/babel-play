@@ -154,7 +154,10 @@ em 26/12/2026 (Higgsfield, Nano Banana 3, conta do dono), sem marca nem produto 
 - **Desenhos (1207):** o mesmo conjunto próprio em linóleo, feito para o Frasy com IA (Higgsfield, conta do dono). Um arquivo por desenho,
   carregado só quando a palavra aparece.
 - **Listas (dez idiomas):** qual palavra usa qual desenho. Os nomes saem das anotações do **Unicode CLDR** (Unicode License v3,
-  <https://www.unicode.org/license.txt>), com acertos e acréscimos feitos à mão. Palavra sem desenho aparece escrita.
+  <https://www.unicode.org/license.txt>), que servem a busca de emoji e não o ensino. Em 26/12/2026 as listas foram revistas: inglês e português
+  à mão, desenho por desenho; espanhol, francês, italiano e alemão cruzados com os dicionários do app (só ficou a palavra confirmada); nos outros
+  quatro saiu o que contradizia essa revisão. Cor não se desenha (a arte tem duas). Palavra sem desenho aparece escrita.
+- **Traduções do inglês** (`public/trilha/en.json`): na mesma revisão, 280 glosas trocadas à mão (o sentido errado: "wake = esteira").
 
 ## Letra das capas dos livros: Newsreader
 

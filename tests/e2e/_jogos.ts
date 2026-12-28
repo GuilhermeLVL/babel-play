@@ -13,7 +13,7 @@ import { fecharSobreposicoes, irParaPraticar } from './_helpers'
  *    andar. `semExplicacao` a dispensa pelo `localStorage['babel_tour_<jogo>']`, como quem já jogou.
  *  - PAUSA: não há botão; é a tecla Esc (ou P). O "voltar" do cabeçalho pergunta antes de sair.
  *  - FIM: `casca/FimDaRodada` mora dentro do palco (`[data-fim-da-rodada=<id>]`), com "Jogar de novo"
- *    e "Voltar aos jogos". As recompensas (baú, conquista, nível) são diálogos por cima: um por vez.
+ *    e "Voltar aos jogos".
  */
 
 /** Quem já jogou não vê a explicação em três telas: marca os jogos como já explicados. */
@@ -57,23 +57,15 @@ export async function entrarNoJogo(page: Page, jogo: string) {
 /** A tela de fim de rodada (comum a todos os jogos), dentro do palco. */
 export const fimDaRodada = (page: Page) => page.locator('#palco [data-fim-da-rodada]')
 
-/** A rodada acabou: a tela de fim está no palco, ou uma recompensa abriu por cima dela. */
+/** A rodada acabou: a tela de fim está no palco. */
 export async function terminou(page: Page) {
-  return (
-    (await fimDaRodada(page)
-      .isVisible()
-      .catch(() => false)) ||
-    (await page
-      .getByRole('dialog')
-      .getByRole('button', { name: 'Resgatar e continuar' })
-      .first()
-      .isVisible()
-      .catch(() => false))
-  )
+  return fimDaRodada(page)
+    .isVisible()
+    .catch(() => false)
 }
 
 /**
- * O fim de rodada comum: espera a tela de fim, dispensa as recompensas que abrirem e confere as duas
+ * O fim de rodada comum: espera a tela de fim e confere as duas
  * saídas ("Jogar de novo" e "Voltar aos jogos"). Devolve a tela de fim.
  */
 export async function chegarAoFim(page: Page, jogo: string, espera = 30_000): Promise<Locator> {

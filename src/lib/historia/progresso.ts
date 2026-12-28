@@ -1,3 +1,5 @@
+import type { LinguaDaVoz } from '../../core/historia/tipos';
+
 /**
  * ONDE A PESSOA PAROU NA HISTÓRIA, neste aparelho. É da CONTA: a chave está no conjunto "meus-livros" de
  * `armazensDoAparelhoDaConta.ts`, que a guarda apaga na troca de conta e adota junto com os livros do visitante.
@@ -47,17 +49,22 @@ export function capituloAtual(livroId: string, quantos: number): number {
   return 0;
 }
 
-/** Voz e tradução ligadas ou não: preferência do APARELHO, não da conta. */
+/** Voz e tradução ligadas ou não, e em que língua ouvir: preferência do APARELHO, não da conta. */
 export interface JeitoDeVer {
   voz: boolean;
   traducao: boolean;
+  lingua: LinguaDaVoz;
 }
 export function lerJeito(): JeitoDeVer {
   try {
     const j = JSON.parse(localStorage.getItem(CHAVE_DO_JEITO) ?? 'null') as Partial<JeitoDeVer> | null;
-    return { voz: j?.voz !== false, traducao: j?.traducao !== false };
+    return {
+      voz: j?.voz !== false,
+      traducao: j?.traducao !== false,
+      lingua: j?.lingua === 'dublada' ? 'dublada' : 'original',
+    };
   } catch {
-    return { voz: true, traducao: true };
+    return { voz: true, traducao: true, lingua: 'original' };
   }
 }
 export function gravarJeito(j: JeitoDeVer): void {

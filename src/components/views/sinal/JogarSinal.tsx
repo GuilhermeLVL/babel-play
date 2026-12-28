@@ -3,6 +3,7 @@ import React, { type ReactNode, useEffect, useState } from 'react';
 import type { MinigameId } from '../../../core/minigames/types';
 import { t } from '../../../lib/i18n';
 import type { AgeProfileType } from '../../../lib/profile';
+import { guia } from '../../../lib/sinal/guia';
 import DesenhoSinal from '../../sinal/DesenhoSinal';
 import { toast } from '../../Toast';
 import { descricaoDoJogo, type JogoUI, tituloDoJogo } from '../play/jogos';
@@ -175,6 +176,7 @@ export default function JogarSinal<J extends JogoDoLobby>({
                   data-testid="jogar-este"
                   disabled={x.apagado && !presa(x)}
                   onClick={() => abrir(x)}
+                  {...guia('jogar-este', t('Este já está pronto para jogar'), { espera: 12 })}
                 >
                   {presa(x) ? t('Ver o que serve') : t('Jogar')}
                 </button>

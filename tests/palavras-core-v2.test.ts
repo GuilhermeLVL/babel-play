@@ -129,8 +129,7 @@ describe('busca ampliada (cartoes 9.2)', () => {
       fonte: { tipo: 'sessao', id: 's1' },
     })
     expect(buscarItens(itens, 'trilha')[0].alvo).toEqual({ tipo: 'baralho', fonte: { tipo: 'trilha' } })
-    expect(buscarItens(itens, 'memoria')[0].alvo).toEqual({ tipo: 'tela', aba: 'memoria' })
-    expect(buscarItens(itens, 'retencao')[0].alvo).toEqual({ tipo: 'tela', aba: 'memoria' })
+    expect(buscarItens(itens, 'catalogo')[0].alvo).toEqual({ tipo: 'tela', aba: 'palavras' })
   })
   it('consulta vazia não devolve nada e o rótulo que começa com ela vem primeiro', () => {
     expect(buscarItens(itens, '   ')).toEqual([])

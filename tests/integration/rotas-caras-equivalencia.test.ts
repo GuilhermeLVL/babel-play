@@ -90,29 +90,14 @@ describe.skipIf(SO_PGLITE)('rotas caras: equivalência, invalidação e custo', 
       )
     })
 
-    it('PUT /api/settings: item possuído passa, item trancado é 403 com o mesmo motivo', async () => {
+    it('PUT /api/settings: o visual é livre, qualquer item do catálogo grava', async () => {
       const ok = await s.put('/api/settings', {
-        ui: {
-          theme: 'linear',
-          fonte: 'padrao',
-          menuPosition: 'right',
-          pack: 'classico',
-          cursor: 'padrao',
-          rastro: 'off',
-        },
+        ui: { theme: 'linear', fonte: 'padrao', menuPosition: 'right', rastro: 'arcoiris' },
       })
-      /* Era `cursor: 'coroa'` (Perfeccionista); cursores saíram nas recompensas v2, e o rastro do
-         Duelista saiu na revisão de 27/09 (um rastro por forma): o exclusivo é o do Colecionador. */
-      const recusa = await s.put('/api/settings', {
-        ui: { theme: 'linear', fonte: 'padrao', rastro: 'arcoiris' },
-      })
-      const corpoOk = (await ok.json()) as Record<string, unknown>
-      await expect(
-        json({
-          ok: { status: ok.status, ui: corpoOk.ui },
-          recusa: { status: recusa.status, corpo: await recusa.json() },
-        }),
-      ).toMatchFileSnapshot('../__snapshots__/rotas-caras/settings-put.json')
+      const corpo = (await ok.json()) as Record<string, unknown>
+      await expect(json({ status: ok.status, ui: corpo.ui })).toMatchFileSnapshot(
+        '../__snapshots__/rotas-caras/settings-put.json',
+      )
     })
   })
   describe('GET /api/vocab: ETag pela versão, 304 sem materializar, invalidação nas escritas', () => {

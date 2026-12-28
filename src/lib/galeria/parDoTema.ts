@@ -12,7 +12,7 @@ export const PAR_DO_TEMA: Record<string, { claro: [string, string, string]; escu
   vercel: { claro: ['#fafafa', '#ffffff', '#000000'], escuro: ['#111111', '#000000', '#ffffff'] },
   mochi: { claro: ['#fdf6e3', '#f3efdf', '#87c095'], escuro: ['#343f44', '#2d353b', '#a7c080'] },
   notion: { claro: ['#f7f7f5', '#ffffff', '#2383e2'], escuro: ['#202020', '#191919', '#2eaadc'] },
-  premium: { claro: ['#ffffff', '#F2F9F7', '#0D9488'], escuro: ['#0D1720', '#05090D', '#2DD4BF'] },
+  premium: { claro: ['#FDFCF8', '#F3F0E8', '#85631F'], escuro: ['#15171A', '#0B0C0E', '#D9B978'] },
   aurora: { claro: ['#0E1626', '#070B14', '#4ADE80'], escuro: ['#0E1626', '#070B14', '#4ADE80'] },
   /* Recompensas v2, onda 4: os valores são os de `src/styles/temas-v2.css`. */
   radio: { claro: ['#FBF6EC', '#EDE3D1', '#B8501A'], escuro: ['#241A12', '#19120C', '#FFA451'] },

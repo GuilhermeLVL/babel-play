@@ -479,11 +479,13 @@ export function criarFontesDeAudio(deps: DepsDasFontesDeAudio) {
       }
       if (systemCaptureRef.current) anchorSessionClock(systemCaptureRef.current.startedAtMs, 'system');
       deps.aoAbrirFonte?.('system');
-      setFeedbackMsg(
-        micEnabled
-          ? 'Captura DUPLA ativa: microfone (você) + sistema/aba (outros). A transcrição do sistema aparece e refina em tempo real.'
-          : 'Capturando áudio do sistema/aba. A transcrição aparece e refina em tempo real.',
-      );
+      /* No desenho do Sinal a barra já diz "Ouvindo" e o pé mostra as fontes: o aviso só cobria a primeira legenda. */
+      if (document.documentElement.dataset.visual !== 'sinal')
+        setFeedbackMsg(
+          micEnabled
+            ? 'Captura DUPLA ativa: microfone (você) + sistema/aba (outros). A transcrição do sistema aparece e refina em tempo real.'
+            : 'Capturando áudio do sistema/aba. A transcrição aparece e refina em tempo real.',
+        );
       setTimeout(() => setFeedbackMsg(''), 5000);
     } catch (err) {
       clog('getDisplayMedia FALHOU:', (err as Error).message);

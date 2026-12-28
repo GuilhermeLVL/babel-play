@@ -131,16 +131,16 @@ test('edição estática: telas principais sem /api, sem erro, sem login nem pla
   await expect(page.getByTestId('cartao-de-convite')).toHaveCount(0)
   await semProibidos(page, '/cartoes')
   await page.screenshot({ path: path.join(PASTA, `cartoes-${sufixo}.png`) })
-  /* As abas que saíram (Baralhos, Trazer e levar) caem em /cartoes; a Memória é tela de dentro, com voltar. */
+  /* As abas que saíram (Baralhos, Trazer e levar) caem em /cartoes. */
   for (const rota of ['/cartoes/baralhos', '/cartoes/trazer']) {
     await abrir(page, rota)
     await expect(page, rota).toHaveURL(/\/cartoes$/)
     await expect(cartoes.getByRole('tab', { name: /^Hoje/ }), rota).toHaveAttribute('aria-selected', 'true')
     await semProibidos(page, rota)
   }
+  // A Memória dos cartões mora no Progresso: o endereço de antes leva até lá.
   await abrir(page, '/cartoes/memoria')
-  await expect(cartoes.getByRole('heading', { level: 1, name: 'Memória' })).toBeVisible()
-  await expect(cartoes.getByRole('button', { name: 'Voltar para Cartões' })).toBeVisible()
+  await expect(page).toHaveURL(/\/estatisticas$/)
   await semProibidos(page, '/cartoes/memoria')
   // O endereço de antes do Vocabulário abre a aba "Palavras", com o caderno vazio.
   await abrir(page, '/vocabulario')
@@ -154,7 +154,7 @@ test('edição estática: telas principais sem /api, sem erro, sem login nem pla
   await expect(page.getByTestId('cartao-de-convite')).toHaveCount(0)
   await semProibidos(page, 'estatísticas')
 
-  for (const rota of ['/ajustes', '/personalizar', '/sobre', '/ajuda']) {
+  for (const rota of ['/ajustes', '/estilo', '/sobre', '/ajuda']) {
     await abrir(page, rota)
     await semProibidos(page, rota)
   }

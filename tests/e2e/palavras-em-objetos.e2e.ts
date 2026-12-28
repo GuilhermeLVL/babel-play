@@ -51,6 +51,26 @@ async function abrirFabulas(page: Page) {
   await fecharSobreposicoes(page)
 }
 
+/** Toca no meio da primeira ocorrência da palavra no capítulo aberto (o capítulo é outro documento). */
+async function tocarNaPalavra(page: Page, palavra: string) {
+  const f = page.frames().find((x) => x.url().startsWith('blob:'))!
+  const c = await f.evaluate((alvo) => {
+    const andar = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    for (let n = andar.nextNode(); n; n = andar.nextNode()) {
+      const i = n.textContent!.indexOf(alvo)
+      if (i < 0) continue
+      const r = document.createRange()
+      r.setStart(n, i)
+      r.setEnd(n, i + alvo.length)
+      const b = r.getBoundingClientRect()
+      const q = window.frameElement!.getBoundingClientRect()
+      return { x: q.left + b.left + b.width / 2, y: q.top + b.top + b.height / 2 }
+    }
+    return null
+  }, palavra)
+  await page.mouse.click(c!.x, c!.y)
+}
+
 test('audiolivro: a narração desenha a palavra lida, e dá para esconder', async ({ page }) => {
   test.slow()
   await abrirFabulas(page)
@@ -64,12 +84,71 @@ test('audiolivro: a narração desenha a palavra lida, e dá para esconder', asy
   await expect(palco.locator('[data-cena-sinal]')).toHaveAttribute('data-desenho', desenho)
   await expect(palco.getByTestId('palavra-do-palco')).toHaveText('grapes', { timeout: 15_000 })
 
-  await palco.getByRole('button', { name: 'Esconder os desenhos' }).click()
+  /* A palavra tocada no livro passa na frente do que a voz diz. */
+  await tocarNaPalavra(page, 'Fox')
+  await expect(page.getByTestId('folha-da-palavra')).toBeVisible()
+  await expect(palco.getByTestId('palavra-do-palco')).toHaveText('fox')
+  await expect(page.getByTestId('desenho-da-palavra')).toHaveCount(0)
+  await foto(page, 'leitor-tocada')
+  await page.getByTestId('folha-da-palavra').getByRole('button', { name: 'Fechar' }).click()
+
+  await page.getByTestId('narrador-desenhos').click()
   await expect(palco).toHaveCount(0)
-  await page.getByRole('button', { name: /Voz e modo/ }).click()
-  await page.getByLabel('Desenhar o que está sendo lido').check()
-  await page.getByRole('button', { name: 'Fechar o painel' }).click()
+  await page.getByTestId('narrador-desenhos').click()
   await expect(palco).toBeVisible()
+})
+
+test('leitor sem narração: a palavra tocada vira o objeto dela dentro do cartão, e é opcional', async ({ page }) => {
+  test.slow()
+  await abrirFabulas(page)
+  await tocarNaPalavra(page, 'Fox')
+  await expect(page.getByTestId('desenho-da-palavra').locator('[data-cena-sinal]')).toHaveAttribute(
+    'data-desenho',
+    desenho,
+  )
+  /* O palco sobe para a frente do livro só enquanto o cartão está aberto, e não rouba o toque de ninguém. */
+  const palco = page.locator('.sinal-palco')
+  await expect(palco).toHaveCSS('z-index', '2')
+  await expect(palco).toHaveCSS('pointer-events', 'none')
+  await foto(page, 'leitor-cartao')
+  await page.getByTestId('folha-da-palavra').getByRole('button', { name: 'Fechar' }).click()
+  await expect(palco).toHaveCSS('z-index', '0')
+
+  await page.getByRole('button', { name: 'Aparência' }).click()
+  await page.getByLabel('Desenhar em partículas as palavras lidas e tocadas').uncheck()
+  await page.getByRole('button', { name: 'Fechar o painel' }).click()
+  await tocarNaPalavra(page, 'Fox')
+  await expect(page.getByTestId('folha-da-palavra')).toBeVisible()
+  await expect(page.getByTestId('desenho-da-palavra')).toHaveCount(0)
+})
+
+test('modo limpo: os botões somem, voltam só perto das bordas, e a escolha fica', async ({ page }) => {
+  test.slow()
+  await abrirFabulas(page)
+  const leitor = page.locator('.leitor')
+  await page.getByTestId('leitor-ouvir').click()
+  await foto(page, 'leitor-barra')
+  await page.getByTestId('leitor-modo-limpo').click()
+  await page.mouse.move(500, 360)
+  await expect(leitor).toHaveAttribute('data-barras', 'ocultas', { timeout: 8000 })
+  await expect(page.locator('.leitor-topo')).toHaveCSS('opacity', '0')
+  await expect(page.locator('.leitor-base')).toHaveCSS('opacity', '0')
+  await expect(page.getByTestId('palco-do-audiolivro')).toBeVisible()
+  await foto(page, 'leitor-limpo')
+  /* Mexer sobre o texto não traz nada; perto do alto, traz. */
+  await page.mouse.move(420, 300, { steps: 6 })
+  await page.waitForTimeout(300)
+  await expect(leitor).toHaveAttribute('data-barras', 'ocultas')
+  await page.mouse.move(420, 40, { steps: 6 })
+  await expect(leitor).not.toHaveAttribute('data-barras', 'ocultas')
+  await foto(page, 'leitor-limpo-com-barras')
+
+  await page.reload()
+  await expect(page.locator('[data-testid=leitor][data-estado=pronto]')).toBeVisible({ timeout: 30_000 })
+  await expect(leitor).toHaveAttribute('data-limpo', '')
+  await page.mouse.move(420, 20, { steps: 3 })
+  await page.getByTestId('leitor-modo-limpo').click()
+  await expect(leitor).not.toHaveAttribute('data-imersivo', '')
 })
 
 test('ao vivo: a palavra que acabou de ser dita toma o palco e o cartão', async ({ page }) => {

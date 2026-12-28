@@ -12,7 +12,6 @@ import { estrelasDaRodada } from './minigames/fases';
 import type { MinigameId } from './minigames/types';
 import {
   lerCreditoDaTemporada,
-  precoSeedsDoItem,
   recompensaDaTrilha,
   type Temporada,
   type Trilha,
@@ -77,35 +76,11 @@ const itemPorId = (id: string): ItemDaLoja | undefined => CATALOGO_DA_LOJA.find(
  * O formato é FECHADO de propósito. Enquanto `reason` era `z.string().max(40)`, ele era ao mesmo
  * tempo o campo de diagnóstico e o título de propriedade: qualquer string virava posse.
  */
-export function autorizarGasto(reason: string, agora: number = Date.now()): GastoAutorizado | RecusaDeGasto {
+export function autorizarGasto(reason: string): GastoAutorizado | RecusaDeGasto {
   if (reason === 'pular-rodada') return { tipo: 'pular-rodada', preco: CUSTO_PULAR_RODADA };
 
-  if (reason.startsWith('loja:')) {
-    const itemId = reason.slice(5);
-    const item = itemPorId(itemId);
-    if (!item) return { erro: `item inexistente: ${itemId}` };
-    /* O que só sai de conquista NUNCA entra pela porta da compra. Sem esta linha, um `reason`
-       forjado entregava o tema Aurora — que a Loja não vende em lugar nenhum. */
-    if (item.exclusivoDe) return { erro: `${itemId} é exclusivo de conquista e não está à venda` };
-    /* Item de temporada só tem preço 365 dias depois do fim da temporada (`precoSeedsDoItem`). */
-    const preco = precoSeedsDoItem(item, agora);
-    if (preco === undefined) {
-      return {
-        erro: item.origemTemporada
-          ? `${itemId} é da temporada: volta à Loja um ano depois do fim`
-          : `${itemId} não tem preço: só destrava por nível`,
-      };
-    }
-    return { tipo: 'loja', itemId, preco };
-  }
-
-  if (reason.startsWith('croma:')) {
-    const [, itemId, matiz] = reason.split(':');
-    if (!itemId || !matiz) return { erro: 'croma malformado' };
-    const item = itemPorId(itemId);
-    if (!item) return { erro: `item inexistente: ${itemId}` };
-    return { tipo: 'croma', itemId, matiz, preco: PRECO_DO_CROMA[item.raridade] };
-  }
+  /* A LOJA SAIU (27/12/2026): tudo o que ela vendia é livre. Recusa explícita, para uma aba antiga não gastar à toa. */
+  if (reason.startsWith('loja:') || reason.startsWith('croma:')) return { erro: 'a Loja saiu: tudo já é seu' };
 
   /* APRIMORAMENTOS SAÍRAM (recompensas v2, 27/09): `aprimoramento:*` não se vende mais. Quem
      comprou recebe o reembolso (`core/reembolso.ts`); a recusa é explícita para o motivo ficar
@@ -126,14 +101,8 @@ export type GastoDeCredito = { tipo: 'premium'; itemId: string; preco: number };
  * `premium:<id>` é o único formato porque, por enquanto, o único destino do Crédito é a prateleira
  * paga. Quando houver um segundo, ele entra aqui e não em cada rota.
  */
-export function autorizarGastoDeCredito(reason: string): GastoDeCredito | RecusaDeGasto {
-  if (!reason.startsWith('premium:')) return { erro: `motivo desconhecido: ${reason.slice(0, 24)}` };
-  const itemId = reason.slice('premium:'.length);
-  const item = itemPorId(itemId);
-  if (!item) return { erro: `item inexistente: ${itemId}` };
-  if (item.precoCreditos === undefined || !vendavelEmCreditos(item))
-    return { erro: `${itemId} não é vendido em Créditos` };
-  return { tipo: 'premium', itemId, preco: item.precoCreditos };
+export function autorizarGastoDeCredito(_reason: string): GastoDeCredito | RecusaDeGasto {
+  return { erro: 'a Loja saiu: tudo já é seu' };
 }
 
 /**

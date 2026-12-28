@@ -1,0 +1,6 @@
+- [x] 1. Achar por que a narração usa a voz do sistema
+- [x] 2. Abrir a voz no aparelho aos idiomas do modelo
+- [x] 3. Dublagem em português dos doze capítulos da Alice e a escolha na tela
+- [x] 4. "Ouvir o resumo" no detalhe do livro
+- [ ] 5. O dono ouve na versão local e decide ligar `voz_no_aparelho`
+- [ ] 6. Voz boa no celular: publicar os pesos do Kitten e ouvir em aparelho de verdade

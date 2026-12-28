@@ -1,7 +1,7 @@
 /**
  * QUEM PAGA É ADULTO, E AS CHAVES DE EMERGÊNCIA (Fase 3 do plano de lançamento).
  *
- * 1. `/api/billing/assinar` e `/comprar` exigem titular com 18+ declarado: menor não compra nada
+ * 1. `/api/billing/assinar` exige titular com 18+ declarado: menor não compra nada
  *    com dinheiro (ECA Digital art. 18, II); sem data declarada, também não.
  * 2. O responsável VINCULADO assina pelo menor (`paraUsuario`) — a assinatura nasce na conta do
  *    menor (externalReference = id do menor). Sem vínculo, recusado.
@@ -29,7 +29,6 @@ async function declarar(sub: string, anos: number) {
   expect((await s.put('/api/me/idade', { nascimento: nascidoHa(anos) }, await tk(sub))).status).toBe(200)
 }
 const pedido = { plano: 'premium', nome: 'Ana Souza', cpfCnpj: '12345678901', email: 'ana@exemplo.com' }
-const creditos = { sku: 'c100', nome: 'Ana Souza', cpfCnpj: '12345678901' }
 
 /** Asaas simulado: só o que o checkout usa. O `fetch` real segue para o servidor de teste. */
 function asaasSimulado() {
@@ -77,14 +76,12 @@ describe('quem paga é adulto', () => {
     expect((await r.json()).code).toBe('idade_nao_informada')
   })
 
-  it('menor não assina nem compra créditos', async () => {
+  it('menor não assina', async () => {
     const corpos = asaasSimulado()
     await declarar('p-menor', 17)
     const a = await s.post('/api/billing/assinar', pedido, await tk('p-menor'))
     expect(a.status).toBe(403)
     expect((await a.json()).code).toBe('menor_nao_compra')
-    const c = await s.post('/api/billing/comprar', creditos, await tk('p-menor'))
-    expect(c.status).toBe(403)
     expect(corpos, 'nada chegou ao Asaas').toHaveLength(0)
   })
 
@@ -124,7 +121,7 @@ describe('quem paga é adulto', () => {
 })
 
 describe('CHECKOUT_ENABLED', () => {
-  it('desligado: assinar e comprar respondem 503 com mensagem clara; quem já paga segue com o plano', async () => {
+  it('desligado: assinar responde 503 com mensagem clara; quem já paga segue com o plano', async () => {
     const { subscriptionsRepo } = await s.load('../../server/db/repositories/subscriptions')
     await subscriptionsRepo.upsert('p-ja-paga', { plan: 'pro', status: 'active' })
     process.env.CHECKOUT_ENABLED = '0'
@@ -134,7 +131,6 @@ describe('CHECKOUT_ENABLED', () => {
     const corpo = await a.json()
     expect(corpo.code).toBe('checkout_desligado')
     expect(corpo.error).toMatch(/pausad|temporariamente/i)
-    expect((await s.post('/api/billing/comprar', creditos, await tk('p-adulto'))).status).toBe(503)
     expect(corpos).toHaveLength(0)
     const ent = await (await s.get('/api/me/entitlements', await tk('p-ja-paga'))).json()
     // A linha é de antes da matriz v2 (`pro`): lida como Premium, e quem já paga segue pagando.

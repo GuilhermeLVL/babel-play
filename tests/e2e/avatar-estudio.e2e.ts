@@ -99,7 +99,7 @@ test.describe('estúdio do avatar (harness)', () => {
   })
 
   test('lenço e capa (peças do pescoço) aparecem num modelo com pescoço visível', async ({ page }) => {
-    await abrir(page, 'fonte=/avatares/dev/bullidan.vrm&posse=capa')
+    await abrir(page, 'fonte=/avatares/dev/bullidan.vrm')
     const base = await quadro(page)
     await alternar(page, 'lenco')
     await expect.poll(async () => (await relatorio(page))?.montadas).toEqual(['lenco'])
@@ -156,18 +156,11 @@ test.describe('estúdio do avatar (harness)', () => {
     expect((await receita(page)).pecas).toEqual(['oculos-quadrado', 'chapeu-simples'])
   })
 
-  test('peça da loja sem posse fica trancada; com posse, entra', async ({ page }) => {
-    await abrir(page, 'posse=capa')
-    await page.locator('[data-peca="cartola"]').click({ force: true })
-    expect((await receita(page)).pecas).toEqual([])
-    await expect(page.getByTestId('estudio-mensagem')).toContainText('item da loja que você ainda não tem')
-    await expect(page.locator('[data-peca="cartola"]')).toContainText('Na loja: 400 Seeds')
-    // Acessibilidade nunca é trancada.
-    for (const id of ['oculos-redondo', 'aparelho-auditivo-esq', 'implante-coclear-dir']) {
-      await expect(page.locator(`[data-peca="${id}"]`)).not.toHaveAttribute('aria-disabled', 'true')
-    }
-    await alternar(page, 'capa')
-    expect((await receita(page)).pecas).toEqual(['capa'])
+  test('toda peça é livre: nenhuma aparece trancada', async ({ page }) => {
+    await abrir(page, '')
+    await expect(page.locator('[data-peca][aria-disabled="true"]')).toHaveCount(0)
+    await alternar(page, 'cartola')
+    expect((await receita(page)).pecas).toEqual(['cartola'])
   })
 
   test('exportar e importar: ida e volta idempotente, miniatura de 192 px', async ({ page }) => {
@@ -298,10 +291,7 @@ test.describe('estúdio do avatar (harness)', () => {
         ['bone-lenco', 'bone,lenco'],
         ['cartola-explorador', 'cartola'],
       ] as const) {
-        await abrir(
-          page,
-          `fonte=/avatares/dev/${modelo}.vrm&pecas=${ids}&posse=capa,cartola,chapeu-de-explorador&tamanho=320`,
-        )
+        await abrir(page, `fonte=/avatares/dev/${modelo}.vrm&pecas=${ids}&tamanho=320`)
         await page.waitForTimeout(500)
         await page
           .locator('[data-avatar-pronto="true"]')

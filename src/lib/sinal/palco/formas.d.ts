@@ -1,20 +1,11 @@
-import type { Caixa, Camera, Cena, Motor, TemaDoMotor } from '../../historia/motor/motor';
+import type { Caixa, TemaDoMotor } from '../../historia/motor/motor';
+import type { Estado, MotorDoSinal } from './motor';
 
-/** Um estado das partículas que o motor sabe alcançar. */
-export type Estado = Cena & { py?: number; lim?: number; vai?: number; auto?: number; obj?: string };
+export type { Estado } from './motor';
 type Lugar = Partial<Caixa> & { s?: number; r?: number };
 
-/** O motor das histórias com as formas do app. As medidas são as do mundo das partículas (`VW` × `VH`). */
-export interface MotorDoApp extends Omit<Motor, 'go'> {
-  N: number;
-  dorme: boolean;
-  maos: boolean;
-  agita: boolean;
-  fundo: string;
-  B: unknown;
-  A: unknown;
-  go(cena: Estado, ms?: number, camera?: Camera): void;
-  push(x: number, y: number, z?: number): void;
+/** O motor do Sinal com as formas do app. As medidas são as do mundo das partículas (`VW` × `VH`). */
+export interface MotorDoApp extends MotorDoSinal {
   wave(o?: Record<string, number>): Estado;
   line(o?: { y?: number; amp?: number; th?: number; hot?: number; x0?: number; x1?: number }): Estado;
   text(
@@ -38,12 +29,11 @@ export interface MotorDoApp extends Omit<Motor, 'go'> {
     curva: { linha: [number, number][]; com: number[]; sem: number[]; salto: number },
     o?: { x0?: number; x1?: number; y?: number; h?: number },
   ): Estado;
-  troca(e: Estado): void;
   borra(e: Estado, quanto: number): Estado;
   com(e: Estado, ...movimento: number[]): Estado;
 }
 export function acrescentarFormas(
-  motor: Motor,
+  motor: MotorDoSinal,
   three: typeof import('three'),
   tema: TemaDoMotor & { fonte: string },
 ): MotorDoApp;

@@ -1,5 +1,5 @@
 import { Pause, Play, RotateCcw, Settings2, Shapes, SkipBack, SkipForward, Square } from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import {
   type AjustesDoEstilo,
@@ -16,6 +16,7 @@ import {
 import { type ModoDaNarracao, MODOS_DA_NARRACAO, modoTraduz } from '../../../core/leitura/narracao';
 import { t } from '../../../lib/i18n';
 import { langLabelNaUI } from '../../../lib/languages';
+import { sairDeCena } from '../../../lib/leitor/movimentoDoLeitor';
 import type { Narrador, VistaDoNarrador } from '../../../lib/leitor/narrador';
 import { gravarMeuEstilo, lerMeuEstilo } from '../../../lib/leitor/preferenciasDaNarracao';
 import SeletorDeVoz from '../../voz/SeletorDeVoz';
@@ -153,8 +154,15 @@ export default function BarraDoNarrador({
       : vista.sono
         ? t('para em {n} min', { n: Math.max(1, minutosQueFaltam) })
         : '';
+  const raiz = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = raiz.current;
+    return () => sairDeCena(el, 'desce', 'leitor-base leitor-base-saindo');
+  }, []);
+
   return (
     <section
+      ref={raiz}
       className="leitor-narrador"
       aria-label={t('Narração')}
       data-testid="barra-do-narrador"

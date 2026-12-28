@@ -11,7 +11,16 @@ import { criarRitmo, nitidezInicial } from './ritmo.js';
    fluido do ponteiro e no máximo 60 quadros por segundo. */
 export function criarMotor(THREE, cv, Tema, { parado: still = false, leve = false } = {}) {
   const corta = new AbortController();
-  const ouvir = (tipo, f) => window.addEventListener(tipo, f, { signal: corta.signal });
+  /* mexer o ponteiro acorda o palco parado */
+  const ouvir = (tipo, f) =>
+    window.addEventListener(
+      tipo,
+      (e) => {
+        S.acorda();
+        f(e);
+      },
+      { signal: corta.signal },
+    );
   let vivo = true,
     relogio = 0,
     quadro = 0;
@@ -387,7 +396,10 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
     maos: true,
     agita: true,
     zoom: 1,
+    fluxo: 1,
+    mexeu: 0,
     fundo: 'a,button,input,label,#tudo,footer,[data-painel]',
+    acorda() {},
   };
   S.size = () => {
     R.setSize(innerWidth, innerHeight, false);
@@ -491,6 +503,8 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
       S.pair(st, st);
       C.K.value = 1;
       snap.value = 3;
+      /* a primeira cena não vem de lugar nenhum: a tinta aparece aos poucos, em vez de estalar pronta */
+      U.dim.value = 0;
       if (cm) Object.assign(S.cam, cm);
       return;
     }
@@ -560,6 +574,19 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
     C.au.value = on ? 1 : 0;
     if (sp) C.spec.value.set(sp);
   };
+  /* o que o laço reusa a cada quadro, para não deixar lixo para trás */
+  const rodada = new THREE.Matrix4(),
+    aoContrario = new THREE.Matrix4(),
+    tinta = new V3(),
+    marca = new V3(),
+    cur = [99, 99],
+    prev = [99, 99];
+  let corTinta = '',
+    corMarca = '';
+  const cor = (v, c) => {
+    const h = Tema.hex(c);
+    v.set(h[0], h[1], h[2]);
+  };
   let atr = null;
   S.atrai = (x, y, f) => (atr = f ? [x, y, f] : null);
   /* ponteiro: mexer agita, tocar solta uma onda, segurar junta e soltar explode */
@@ -569,15 +596,15 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
     my = 0.5,
     lx = null,
     ly = 0,
-    cur = [99, 99],
-    prev = [99, 99],
     vx = 0,
     vy = 0,
     press = 0;
   ouvir('pointermove', (e) => {
     mx = e.clientX / innerWidth;
     my = e.clientY / innerHeight;
-    cur = [wx(e.clientX), wy(e.clientY)];
+    cur[0] = wx(e.clientX);
+    cur[1] = wy(e.clientY);
+    S.mexeu = performance.now();
     if (pega) {
       const dx = (e.clientX - pega[0]) * 0.0085,
         dy = (e.clientY - pega[1]) * 0.006;
@@ -592,10 +619,10 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
       arr = S.solta1;
     }
   });
-  ouvir('pointerleave', () => (cur = [99, 99]));
+  ouvir('pointerleave', () => (cur[0] = cur[1] = 99));
   ouvir('pointerdown', (e) => {
-    cur = [wx(e.clientX), wy(e.clientY)];
-    prev = cur.slice();
+    prev[0] = cur[0] = wx(e.clientX);
+    prev[1] = cur[1] = wy(e.clientY);
     if (e.button || e.target.closest?.(S.fundo)) return;
     if (S.solta1) {
       S.solto = 1;
@@ -651,14 +678,13 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
       }
       const b = C.bc.value;
       b.w += ((S.falaOn ? 1 : 0) - b.w) * (1 - Math.exp(-dt * 7));
-      const a = S.viva
-        ? S.firme && RG.rg.value.y
-          ? [0.05 + 0.06 * S.clima, 0.7 + 1.7 * S.clima]
-          : [0.07, 1.5]
-        : [0.3, 1.5];
-      C.am.value.x += (a[0] - C.am.value.x) * 0.08;
-      C.am.value.y += (a[1] - C.am.value.y) * 0.08;
-      C.V.value += S.viva ? (C.voz.value - C.V.value) * 0.6 : (S.level - C.V.value) * 0.16;
+      const cena = S.viva && S.firme && RG.rg.value.y,
+        e5 = 1 - Math.exp(-dt * 5);
+      C.am.value.x += ((cena ? 0.05 + 0.06 * S.clima : S.viva ? 0.07 : 0.3) - C.am.value.x) * e5;
+      C.am.value.y += ((cena ? 0.7 + 1.7 * S.clima : 1.5) - C.am.value.y) * e5;
+      C.V.value += S.viva
+        ? (C.voz.value - C.V.value) * (1 - Math.exp(-dt * 55))
+        : (S.level - C.V.value) * (1 - Math.exp(-dt * 10.5));
     }
     rp.value.z += dt;
     U.dim.value += (S.dimT - U.dim.value) * E(S.dimT < U.dim.value ? 11 : 5);
@@ -691,11 +717,11 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
       U.es.value = lin(U.es.value, (rg && th.mat > 2 ? 1 : th.esc) * (mt < 2 ? S.zoom : 1), E(6));
     }
     U.luz.value = lin(U.luz.value, th.claro ? 1 : 0, E(6));
-    const i = th.hex(th.c[1]),
-      o = th.hex(th.c[2]),
-      e6 = E(7);
-    U.ink.value.lerp(new V3(...i), e6);
-    U.own.value.lerp(new V3(...o), e6);
+    if (corTinta !== th.c[1]) cor(tinta, (corTinta = th.c[1]));
+    if (corMarca !== th.c[2]) cor(marca, (corMarca = th.c[2]));
+    const e6 = E(7);
+    U.ink.value.lerp(tinta, e6);
+    U.own.value.lerp(marca, e6);
     if (S.tw) {
       const w = S.tw;
       w.t += dt;
@@ -760,12 +786,12 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
       if (a) {
         o.set(a.o, 0);
         o.set(a.q, L * 2);
-        U.qa.value.set(...a.mq);
+        U.qa.value.fromArray(a.mq);
       }
       if (b) {
         o.set(b.o, L);
         o.set(b.q, L * 3);
-        U.qb.value.set(...b.mq);
+        U.qb.value.fromArray(b.mq);
       }
       tBN.needsUpdate = true;
     }
@@ -784,7 +810,8 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
         vy * l * (arr ? 1.05 : 0.62) * S.forca,
         (arr ? 0.13 : 0.09) + Math.min(0.12, q * 0.008),
       );
-      prev = cur.slice();
+      prev[0] = cur[0];
+      prev[1] = cur[1];
       uF.value = F0.texture;
       pass(mAdv, F1);
       [F0, F1] = [F1, F0];
@@ -805,12 +832,12 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
     dots.position.set(S.px, S.cam.py, 0);
     dots.rotation.set(S.cam.rx, S.cam.ry, 0);
     C.pv.value.set(S.px, S.cam.py, 0);
-    C.Mr.value.setFromMatrix4(new THREE.Matrix4().makeRotationFromEuler(dots.rotation));
+    C.Mr.value.setFromMatrix4(rodada.makeRotationFromEuler(dots.rotation));
     uF.value = F0.texture;
     const h = press ? Math.min(1, (performance.now() - press - 140) / 700) : 0;
     if (h > 0) hd.value.set(cur[0], cur[1], h * S.forca, 0);
-    else if (atr) hd.value.set(atr[0], atr[1], lin(hd.value.z, atr[2], 0.1), 0);
-    else hd.value.z *= 0.86;
+    else if (atr) hd.value.set(atr[0], atr[1], lin(hd.value.z, atr[2], E(6.3)), 0);
+    else hd.value.z *= Math.exp(-dt * 9);
     if (still) snap.value = 1;
     uPos.value = P0.texture;
     uVel.value = W0.texture;
@@ -836,8 +863,18 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
     cam.lookAt(0, S.cam.y * 0.35, 0);
     if (RG.rg.value.x + RG.rg.value.y) {
       dots.updateMatrixWorld();
-      U.nev.value += ((S.B?.rig ? S.B.rig.nev : 1) - U.nev.value) * 0.08;
-      U.olho.value.copy(cam.position).applyMatrix4(dots.matrixWorld.clone().invert()).add(C.pv.value).sub(C.off.value);
+      /* a névoa (o longe mais claro) troca JUNTO com as partículas: antes o morro de trás escurecia de estalo, com a cena
+         velha ainda inteira na tela */
+      {
+        const nA = S.A?.rig ? S.A.rig.nev : 1,
+          nB = S.B?.rig ? S.B.rig.nev : 1;
+        U.nev.value += (lin(nA, nB, ss(0.25, 0.9, C.K.value)) - U.nev.value) * E(9);
+      }
+      U.olho.value
+        .copy(cam.position)
+        .applyMatrix4(aoContrario.copy(dots.matrixWorld).invert())
+        .add(C.pv.value)
+        .sub(C.off.value);
     }
     R.setRenderTarget(null);
     R.clear();
@@ -851,32 +888,43 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
     return [(v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight, d];
   };
   S.run = (fn) => {
-    let l = 0;
+    /* `t` é o tempo do MUNDO (as ondas de luz e de poeira), não o do relógio: ele desacelera na pausa e retoma dali. */
+    let l = 0,
+      t = 2;
     const f = (ms) => {
-      const t = ms / 1000,
-        dt = still ? 0.016 : Math.min(0.05, Math.max(0.001, t - l));
-      l = t;
+      const dt = still ? 0.016 : Math.min(0.05, Math.max(0.001, ms / 1000 - l));
+      l = ms / 1000;
+      if (!still) t += dt * S.fluxo;
       try {
-        fn?.(still ? 2 : t, dt);
+        fn?.(t, dt);
       } catch (e) {
         if (!S.erro) {
           S.erro = e;
           console.error(e);
         }
       }
-      S.tick(still ? 2 : t, dt);
+      S.tick(t, dt);
     };
     if (still) {
-      relogio = setInterval(() => S.dorme || f(performance.now()), 120);
+      const liga = () => (relogio ||= setInterval(() => (S.dorme ? dorme() : f(performance.now())), 120)),
+        dorme = () => {
+          clearInterval(relogio);
+          relogio = 0;
+        };
+      S.acorda = () => {
+        S.dorme = false;
+        if (vivo) liga();
+      };
+      liga();
       return;
     }
     const ritmo = criarRitmo({ q: dpr, minimo: Math.min(dpr, 0.75) });
     let pv = 0,
       pula = false;
     const r = (ms) => {
-      if (!vivo) return;
+      quadro = 0;
+      if (!vivo || S.dorme) return;
       quadro = requestAnimationFrame(r);
-      if (S.dorme) return;
       if (leve && ms - pv < 14) return;
       /* ninguém mexe há um tempo: 30 quadros por segundo bastam, e a bateria agradece */
       const calma = S.calma && ms - pv < 250;
@@ -897,7 +945,12 @@ vec3 alvo(vec2 u,vec4 g,out float arc){vec4 a=texture2D(A,u),b=texture2D(B,u);if
         }
       }
     };
-    quadro = requestAnimationFrame(r);
+    /* dormir é parar de pedir quadros: a última imagem fica na tela e a máquina descansa de verdade */
+    S.acorda = () => {
+      S.dorme = false;
+      if (vivo && !quadro) quadro = requestAnimationFrame(r);
+    };
+    S.acorda();
   };
 
   /* ---------- estados: p=[x,y,z,amplitude], c = 0 original a 1 seu ---------- */

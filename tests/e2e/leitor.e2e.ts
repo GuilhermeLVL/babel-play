@@ -148,6 +148,8 @@ test.describe('Leitor', () => {
     await page.getByRole('button', { name: /Aparência/ }).click()
     const tipografia = page.getByTestId('painel-tipografia')
     await expect(tipografia).toBeVisible()
+    /* O painel entra deslizando, e o clique forçado não espera por ele: sem isto o toque caía onde o botão já não estava. */
+    await page.locator('#leitor-painel').evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
     await tipografia.getByRole('radio', { name: 'Escuro', exact: true }).check({ force: true })
     await expect(page.getByTestId('leitor')).toHaveAttribute('data-tema', 'escuro')
     await tipografia.getByRole('radio', { name: /Atkinson/ }).check({ force: true })

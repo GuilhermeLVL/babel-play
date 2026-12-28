@@ -15,6 +15,7 @@ import { criarTraducaoAutomatica, type EstadoDaTraducao } from '../../../core/le
 import { t } from '../../../lib/i18n';
 import type { AcaoDoAtalho } from '../../../lib/leitor/atalhos';
 import { lerEmVozAlta, pararLeitura } from '../../../lib/leitor/lerEmVoz';
+import { sairDeCena } from '../../../lib/leitor/movimentoDoLeitor';
 import { fraseDoMotivo } from './ferramentasDeIaTextos';
 
 const DitadoDaFrase = lazy(() => import('./DitadoDaFrase'));
@@ -178,6 +179,12 @@ export default function BalaoDaTraducao({
     };
   }, []);
 
+  /* Vai embora por onde veio. Refeito para outro trecho (a alça andou), não há saída: o novo já está no lugar. */
+  useLayoutEffect(() => {
+    const el = ref.current;
+    return () => sairDeCena(el, 'balao');
+  }, []);
+
   const pos = posicionarBalao(rect, tamanho, area, colunaDoTrecho(rect, area, colunas));
   const temFrase = !!trecho.frase && trecho.frase !== trecho.texto;
   const temParagrafo = !!trecho.paragrafo && trecho.paragrafo !== trecho.texto && trecho.paragrafo !== trecho.frase;
@@ -190,7 +197,13 @@ export default function BalaoDaTraducao({
       data-testid="balao-da-traducao"
       role="region"
       aria-label={t('Tradução do trecho')}
-      style={{ left: pos.x, top: pos.y, width: pos.largura, maxHeight: Math.max(pos.alturaMax, 96) }}
+      style={{
+        left: pos.x,
+        top: pos.y,
+        width: pos.largura,
+        maxHeight: Math.max(pos.alturaMax, 96),
+        transformOrigin: `${Math.round(rect.x + rect.w / 2 - pos.x)}px ${pos.lado === 'acima' ? '100%' : '0'}`,
+      }}
     >
       <div className="leitor-balao-topo">
         {(temFrase || temParagrafo) && (

@@ -5,6 +5,7 @@ import { type CorDeAnotacao, CORES_DE_ANOTACAO } from '../../../core/leitura/ano
 import { type Area, type Caixa, posicionarPopup } from '../../../core/leitura/balaoDaTraducao';
 import type { EstadoDaFerramenta } from '../../../core/leitura/ferramentasDeIa';
 import { t } from '../../../lib/i18n';
+import { sairDeCena } from '../../../lib/leitor/movimentoDoLeitor';
 import ExplicacaoDaFrase from '../captura/estudo/ExplicacaoDaFrase';
 import { fraseDoMotivo } from './ferramentasDeIaTextos';
 
@@ -115,6 +116,10 @@ export default function BarraDaSelecao({
       o.disconnect();
     };
   }, []);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    return () => sairDeCena(el, 'balao');
+  }, []);
   /* Esc e clique fora fecham (o clique dentro do livro chega pelo motor: soltar a seleção já a limpa). */
   const fecharRef = useRef(aoFechar);
   fecharRef.current = aoFechar;
@@ -163,7 +168,13 @@ export default function BarraDaSelecao({
       aria-label={t('Trecho selecionado')}
       data-testid="barra-da-selecao"
       data-lado={pos.lado}
-      style={{ left: pos.x, top: pos.y, width: pos.largura, maxHeight: pos.alturaMax }}
+      style={{
+        left: pos.x,
+        top: pos.y,
+        width: pos.largura,
+        maxHeight: pos.alturaMax,
+        transformOrigin: `${rect && rectVisivel ? `${Math.round(rect.x + rect.w / 2 - pos.x)}px` : '50%'} ${pos.lado === 'acima' ? '100%' : '0'}`,
+      }}
     >
       <p className="leitor-selecao-trecho" lang={trecho.idioma || undefined}>
         “{trecho.texto.length > 160 ? `${trecho.texto.slice(0, 160)}…` : trecho.texto}”

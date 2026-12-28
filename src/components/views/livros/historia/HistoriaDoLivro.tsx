@@ -70,6 +70,24 @@ function espacoAcimaDaFolha(caixa: HTMLElement | null): EspacoLivre | null {
 }
 
 /**
+ * A SAÍDA: o canvas não se copia, então fica só o papel da história, que se apaga e devolve o livro. Se a tela não fechou
+ * de verdade (o `StrictMode` monta duas vezes), ela ainda está na página e nada acontece.
+ */
+function descerOPano() {
+  const tela = document.querySelector<HTMLElement>('.hq');
+  if (!tela || movimentoReduzido()) return;
+  const pano = document.createElement('div');
+  pano.className = 'hq-pano';
+  pano.style.background = getComputedStyle(tela).backgroundColor;
+  queueMicrotask(() => {
+    if (tela.isConnected) return;
+    document.body.append(pano);
+    pano.addEventListener('animationend', () => pano.remove());
+    setTimeout(() => pano.remove(), 600);
+  });
+}
+
+/**
  * O LIVRO EM HISTÓRIA ANIMADA (openspec `livro-em-historia`; flag `livro_em_historia`): o capítulo inteiro, palavra por
  * palavra, contado em episódios de poucos minutos, com partículas que formam cada cena no ritmo da voz e um jogo curto no
  * fim. Tela cheia por cima do app. O desenho é apoio: sem WebGL 2 a cena vira imagem parada, e sem imagem o texto, a voz e
@@ -88,6 +106,9 @@ export default function HistoriaDoLivro({
   aoLer: () => void;
 }) {
   const [capitulo, setCapitulo] = useState(() => capituloAtual(livroId, capitulos.length));
+  /* Trocar de capítulo refaz a tela inteira: só a primeira chega esmaecendo, senão o livro piscaria por trás. */
+  const [chegando, setChegando] = useState(true);
+  useLayoutEffect(() => () => descerOPano(), []);
   return (
     <CapituloDaHistoria
       key={capitulo}
@@ -95,7 +116,11 @@ export default function HistoriaDoLivro({
       pasta={capitulos[capitulo]}
       capitulo={capitulo}
       quantos={capitulos.length}
-      aoTrocarDeCapitulo={setCapitulo}
+      chegando={chegando}
+      aoTrocarDeCapitulo={(c) => {
+        setChegando(false);
+        setCapitulo(c);
+      }}
       aoFechar={aoFechar}
       aoLer={aoLer}
     />
@@ -107,6 +132,7 @@ function CapituloDaHistoria({
   pasta,
   capitulo,
   quantos,
+  chegando,
   aoTrocarDeCapitulo,
   aoFechar,
   aoLer,
@@ -115,6 +141,8 @@ function CapituloDaHistoria({
   pasta: string;
   capitulo: number;
   quantos: number;
+  /** A tela acabou de abrir por cima do app. */
+  chegando: boolean;
   aoTrocarDeCapitulo: (capitulo: number) => void;
   aoFechar: () => void;
   aoLer: () => void;
@@ -401,6 +429,7 @@ function CapituloDaHistoria({
       aria-label={pacote?.titulo ?? t('História animada')}
       tabIndex={-1}
       data-modo={modo}
+      data-chegando={chegando ? '' : undefined}
       data-testid="historia"
       onKeyDown={teclas}
     >
@@ -486,7 +515,7 @@ function CapituloDaHistoria({
           />
           <div className="hq-controles">
             <div className="hq-linha" aria-hidden>
-              <i style={{ width: `${((estado.trecho + 1) / episodio.trechos.length) * 100}%` }} />
+              <i style={{ scale: `${(estado.trecho + 1) / episodio.trechos.length} 1` }} />
             </div>
             <div className="hq-botoes">
               <button

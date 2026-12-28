@@ -76,8 +76,33 @@
   width: 20px;
   height: 20px;
 }
-.leitor-botao:hover {
-  background: var(--leitor-sutil);
+/* Aperta na hora, solta com calma; e a seta de virar aponta para onde a página vai. */
+.leitor-botao,
+.cartao-palavra-chip,
+.leitor-cor {
+  transition:
+    background-color var(--mv-toque) ease,
+    border-color var(--mv-toque) ease,
+    transform var(--mv-toque) var(--mv-entra);
+}
+:is(.leitor-botao, .cartao-palavra-chip, .leitor-cor):not([disabled], [aria-disabled='true']):active {
+  transform: scale(0.97);
+  transition-duration: 0s;
+}
+.leitor-virar svg {
+  transition: transform var(--mv-curto) var(--mv-entra);
+}
+.leitor-virar:not([disabled]):active svg {
+  transform: translateX(var(--para-la, 3px));
+  transition-duration: 0s;
+}
+.leitor-virar:first-child {
+  --para-la: -3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .leitor-botao:hover {
+    background: var(--leitor-sutil);
+  }
 }
 .leitor-botao[aria-pressed='true'],
 .leitor-botao[aria-expanded='true'] {
@@ -103,6 +128,8 @@
 
 .leitor-miolo {
   position: relative;
+  /* o painel que entra (de lado ou de baixo) sai de trás da borda, sem passar por cima da barra nem criar rolagem */
+  overflow: clip;
   display: flex;
   flex: 1;
   min-height: 0;
@@ -144,6 +171,56 @@
   border-left: 1px solid var(--leitor-borda);
   background: var(--leitor-sutil);
   min-height: 0;
+  animation: leitor-gaveta var(--mv-medio) var(--mv-gaveta);
+}
+@keyframes leitor-gaveta {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes leitor-folha {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes leitor-folha-de-cima {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes leitor-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes leitor-esmaece {
+  from {
+    opacity: 0;
+  }
+}
+/* O que abre sobre a página nasce do trecho tocado: o `transform-origin` vem do componente, que sabe onde ele está. */
+@keyframes leitor-nasce {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+/* A cópia do que acabou de sair (`sairDeCena`, em `src/lib/leitor/movimentoDoLeitor.ts`): vive um terço de segundo. */
+.leitor-fantasma {
+  position: fixed;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.leitor-fantasma.leitor-base-saindo {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.leitor-fantasma.leitor-base-saindo > .leitor-narrador {
+  flex-wrap: nowrap;
 }
 .leitor-painel-cab {
   display: flex;
@@ -537,6 +614,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   max-width: calc(100vw - 16px);
+  animation: leitor-nasce var(--mv-curto) var(--mv-entra);
 }
 .leitor-selecao .leitor-acoes {
   gap: 4px;
@@ -867,6 +945,7 @@ body:has(.q-casca[data-nav='simples'] .leitor[data-testid='leitor']) :is(.fab, .
     border-radius: 16px 16px 0 0;
     box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.18);
     z-index: 5;
+    animation: leitor-folha var(--mv-longo) var(--mv-gaveta);
   }
 }
 @media (max-width: 640px) {
@@ -1067,6 +1146,7 @@ body:has(.q-casca[data-nav='simples'] .leitor[data-testid='leitor']) :is(.fab, .
   padding: 6px 10px;
   border-top: 1px solid var(--leitor-borda);
   background: var(--leitor-sutil);
+  animation: leitor-sobe var(--mv-medio) var(--mv-entra);
 }
 .leitor-narrador-transporte {
   display: flex;
@@ -1300,7 +1380,7 @@ body:has(.q-casca[data-nav='simples'] .leitor[data-testid='leitor']) :is(.fab, .
   background: var(--leitor-fundo);
   color: var(--leitor-texto);
   box-shadow: 0 6px 24px color-mix(in srgb, var(--leitor-texto) 18%, transparent);
-  animation: cartao-palavra-entra 120ms ease-out;
+  animation: leitor-nasce var(--mv-curto) var(--mv-entra);
 }
 .cartao-palavra:focus {
   outline: none;
@@ -1316,20 +1396,12 @@ body:has(.q-casca[data-nav='simples'] .leitor[data-testid='leitor']) :is(.fab, .
 }
 .cartao-palavra[data-modo='folha'][data-lado='baixo'] {
   bottom: 0;
+  animation: leitor-folha var(--mv-medio) var(--mv-gaveta);
 }
 .cartao-palavra[data-modo='folha'][data-lado='topo'] {
   top: 0;
   border-radius: 0 0 14px 14px;
-}
-@keyframes cartao-palavra-entra {
-  from {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cartao-palavra {
-    animation: none;
-  }
+  animation: leitor-folha-de-cima var(--mv-medio) var(--mv-gaveta);
 }
 .cartao-palavra-topo {
   display: flex;
@@ -1490,6 +1562,9 @@ body:has(.cartao-palavra[data-modo='folha']) .fab {
   border-color: var(--leitor-acento);
   background: color-mix(in srgb, var(--leitor-acento) 14%, var(--leitor-sutil));
   font-weight: 700;
+}
+.cartao-palavra-seta {
+  transition: transform var(--mv-curto) var(--mv-entra);
 }
 .cartao-palavra-chip[aria-expanded='true'] .cartao-palavra-seta {
   transform: rotate(180deg);
@@ -1785,15 +1860,20 @@ body:has(.leitor-narrador) .fab {
 }
 
 /* ── O MODO IMERSIVO (tela cheia): a página com a janela inteira; as barras flutuam por cima e somem paradas ── */
+.leitor[data-imersivo] {
+  /* sumir: dois terços do tempo, e a opacidade só no fim, para a barra sair andando e não se apagar parada */
+  --leitor-barra-sai: transform 173ms var(--mv-sai), opacity 73ms linear 100ms;
+}
 .leitor[data-imersivo] .leitor-topo,
 .leitor[data-imersivo] .leitor-base {
   position: absolute;
   left: 0;
   right: 0;
   z-index: 6;
+  /* aparecer: desliza e chega macio */
   transition:
-    transform 0.22s ease,
-    opacity 0.22s ease;
+    transform var(--mv-medio) var(--mv-gaveta),
+    opacity var(--mv-toque) ease;
 }
 .leitor[data-imersivo] .leitor-topo {
   top: 0;
@@ -1807,11 +1887,13 @@ body:has(.leitor-narrador) .fab {
   transform: translateY(-100%);
   opacity: 0;
   pointer-events: none;
+  transition: var(--leitor-barra-sai);
 }
 .leitor[data-imersivo][data-barras='ocultas'] .leitor-base:not(:hover, :has(:focus-visible)) {
   transform: translateY(100%);
   opacity: 0;
   pointer-events: none;
+  transition: var(--leitor-barra-sai);
 }
 /* No toque, o botão recém-tocado continua em `:hover` até outro toque: ele não pode segurar a barra. */
 @media (hover: none) {
@@ -1871,6 +1953,11 @@ html[data-visual='sinal'] .leitor[data-imersivo] .leitor-base {
   flex-direction: column;
   width: clamp(260px, 31vw, 460px);
   color: var(--ink);
+  animation: leitor-esmaece var(--mv-longo) ease-out;
+}
+.leitor-palco p span {
+  display: inline-block;
+  animation: leitor-esmaece var(--mv-curto) ease-out;
 }
 .leitor-palco-cena {
   flex: 1;

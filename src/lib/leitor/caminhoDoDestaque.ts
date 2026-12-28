@@ -11,7 +11,7 @@ export interface Linha {
   h: number;
 }
 
-export type PassoDaLinha =
+type PassoDaLinha =
   /** Vem de outro lugar: o deslocamento (px) e a escala com que a linha começa. */
   | { tipo: 'desliza'; dx: number; dy: number; sx: number; sy: number }
   /** Abre-se a partir de um lado, depois de `atraso` ms. */

@@ -375,7 +375,8 @@ export async function criarPalco(
   function descansar(dt: number) {
     S.fluxo += ((andando ? 1 : 0) - S.fluxo) * (1 - Math.exp(-dt * FREIO_DA_PAUSA));
     const agora = performance.now();
-    if (andando || S.tw || S.sl || S.solto > 0.03 || agora - S.mexeu < DORME_DEPOIS_DE) parouEm = agora;
+    /* com menos movimento pedido não há o que manter andando: desenha o pedido e dorme */
+    if ((andando && !o.parado) || S.tw || S.sl || S.solto > 0.03 || agora - S.mexeu < DORME_DEPOIS_DE) parouEm = agora;
     const parado = agora - parouEm;
     S.calma = parado > 600;
     if (parado > DORME_DEPOIS_DE) S.dorme = true;

@@ -6,8 +6,8 @@
 import { movimentoReduzido } from '../movimento/reduzido';
 import { caminhoDoDestaque, type Linha } from './caminhoDoDestaque';
 
-export const TEMPO = { toque: 120, curto: 180, medio: 260, longo: 360 } as const;
-export const CURVA = {
+const TEMPO = { toque: 120, curto: 180, medio: 260, longo: 360 } as const;
+const CURVA = {
   entra: 'cubic-bezier(.22, 1, .36, 1)',
   move: 'cubic-bezier(.25, 1, .5, 1)',
   gaveta: 'cubic-bezier(.32, .72, 0, 1)',

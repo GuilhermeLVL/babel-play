@@ -465,7 +465,7 @@ test.describe('Modo intérprete: automático', () => {
     await expect(modo).toHaveAttribute('aria-pressed', 'true')
     await expect(pronta(page).getByRole('button', { name: 'Ouvir a conversa' }).first()).toBeVisible()
     await expect(pronta(page).getByRole('button', { name: /Falar em/ })).toHaveCount(0)
-    await expect(pronta(page).getByTestId('aviso-do-interprete')).toContainText('Automático ligado')
+    await expect(pronta(page).getByTestId('aviso-do-interprete')).toHaveText('')
     await foto(page, 'automatico-1-pronto')
 
     await clicarRobusto(page, modo)

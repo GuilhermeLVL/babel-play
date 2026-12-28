@@ -237,9 +237,9 @@ export function useAparencia(): EstadoDaAparencia {
   // Rastro do mouse (item de loja): listeners globais uma vez; o estilo é lido a cada evento.
   useEffect(() => instalarRastroDoMouse(), []);
 
-  /* A PELE NOVA SE ABRE EM CÍRCULO a partir do toque, em 800 ms (`telas2.js:27-37`). Quem chama pode
-     estar no meio de um render, onde `flushSync` não cabe: a transição espera dois quadros, o tempo de
-     o React levar a pele nova ao documento. */
+  /* A PELE NOVA SE ABRE EM CÍRCULO a partir do toque. A troca chega ao documento DENTRO da chamada (`flushSync`): enquanto a
+     transição não recebe a tela nova o navegador não desenha nada, então esperar um quadro aqui era esperar por ele mesmo, e a
+     tela ficava 4 s parada, até o limite do navegador (medido em 28/12/2026, em todo tema). */
   const setTheme = (next: ThemeType, o: { semCirculo?: boolean } = {}) => {
     if (next === theme) return;
     /* Equipar o tema que já está pintado na tela pela prévia não repete o círculo (`telas2.js:409-428`). */
@@ -248,11 +248,10 @@ export function useAparencia(): EstadoDaAparencia {
       persistTheme({ theme: next });
       return;
     }
-    revelarEmCirculo(async () => {
-      setThemeState(next);
+    revelarEmCirculo(() => {
+      flushSync(() => setThemeState(next));
       persistTheme({ theme: next });
-      await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
-    }, 800);
+    }, 450);
   };
   const setFonte = (next: FonteType) => {
     setFonteState(next);
@@ -271,8 +270,7 @@ export function useAparencia(): EstadoDaAparencia {
             return next;
           }),
         ),
-      /* 850 ms: a troca de claro e escuro do protótipo (`prototipo.js:770`). */
-      850,
+      450,
     );
   };
 

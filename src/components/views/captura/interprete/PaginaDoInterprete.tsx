@@ -235,14 +235,14 @@ export default function PaginaDoInterprete({
             ? dicaDaPratica(pratica.idioma)
             : detectar
               ? dono === 'meu'
-                ? t('Toque em Ouvir. Deixe a outra pessoa falar primeiro: o app descobre o idioma dela.')
+                ? t('Deixe a outra pessoa falar primeiro: o app descobre o idioma dela.')
                 : t('Fale no seu idioma: o app descobre qual é e traduz.')
               : semVozParaOOutro
                 ? noAutomatico
-                  ? t('Toque em Ouvir e conversem. O app reconhece quem fala qual idioma e mostra a tradução.')
+                  ? t('É só conversar: o app reconhece quem fala qual idioma e mostra a tradução.')
                   : t('Toque em Falar e fale. A tradução aparece do outro lado, em texto.')
                 : noAutomatico
-                  ? t('Toque em Ouvir e conversem. O app reconhece quem fala qual idioma e lê a tradução em voz alta.')
+                  ? t('É só conversar: o app reconhece quem fala qual idioma e lê a tradução em voz alta.')
                   : t('Toque em Falar e fale. A tradução aparece do outro lado e é lida em voz alta.'),
       },
       status: '',
@@ -341,11 +341,8 @@ export default function PaginaDoInterprete({
                     ? textoDoAutomaticoNoPlano()
                     : idiomaSemVoz
                       ? comoInstalarVoz(idiomaSemVoz)
-                      : detectar
-                        ? t('O app descobre o idioma da outra pessoa quando ela falar.')
-                        : noAutomatico
-                          ? t('Automático ligado: é só conversar. O app reconhece quem fala qual idioma.')
-                          : ''))
+                      : /* o texto do meio da tela já diz como o automático e o "detectar" funcionam: aqui só o que falta resolver */
+                        ''))
           }
           aoConhecerOPremium={avisoDoCadeado && !praticando && possivel && !aviso ? aoConhecerOPremium : undefined}
           acaoDoAviso={

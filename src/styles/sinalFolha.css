@@ -84,6 +84,19 @@ html[data-visual='sinal'] .painel-da-frase .pf-topo {
   min-height: 56px;
   margin-bottom: 0;
 }
+/* o que rola por baixo do × some aos poucos, na cor do próprio painel */
+html[data-visual='sinal'] .painel-da-frase .pf-topo::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 14px;
+  background: linear-gradient(var(--surface), transparent);
+  pointer-events: none;
+}
+/* o degradê do topo das páginas é da cor da página: por cima do painel virava uma faixa escura */
+html[data-visual='sinal'][data-painel-da-frase] .px-borda {
+  display: none;
+}
 html[data-visual='sinal'] .painel-da-frase .pf-topo .pf-fechar {
   width: 44px;
   height: 44px;

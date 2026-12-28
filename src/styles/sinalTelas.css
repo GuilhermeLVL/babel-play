@@ -1935,7 +1935,7 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   padding: 0 16px;
   border-radius: var(--s-r, 6px);
   background: var(--ink);
-  color: var(--canvas);
+  color: var(--canvas) !important;
   font: 600 15px/1.2 var(--font-body, inherit);
 }
 .st-avisos-do-vivo {
@@ -2048,9 +2048,7 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
 }
 .st-pnv {
   flex: none;
-  margin-top: 16px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
+  margin-top: 22px;
 }
 .st .st-pnv h3 {
   font-size: 15px;
@@ -2093,8 +2091,8 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   gap: 0;
   padding: 26px 0 10px;
   scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(#0000, #000 90px);
-  mask-image: linear-gradient(#0000, #000 90px);
+  -webkit-mask-image: linear-gradient(#0000, #000 48px);
+  mask-image: linear-gradient(#0000, #000 48px);
 }
 .st-lad .q-historico > :first-child {
   margin-top: auto;
@@ -2172,6 +2170,13 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   border: 0 !important;
   box-shadow: inset 0 -2px 0 var(--hot) !important;
 }
+.st-lad [data-etiqueta='nova-para-voce']::after {
+  /* o fio embaixo já marca a palavra nova; o ponto caía no vão entre as palavras e parecia pontuação */
+  content: none;
+}
+.st-lad :is(.q-o, .q-t) [data-etiqueta]:is([data-etiqueta='salva'], [data-etiqueta='aprendendo']) {
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--ink) 34%, transparent) !important;
+}
 .st-lad .q-acoes-da-fala {
   position: absolute;
   top: 10px;
@@ -2215,11 +2220,12 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   color: var(--dim);
   font-size: 17px;
 }
-.st .st-lad .q-ir-para-o-fim {
+/* à direita, onde a fala quase nunca chega: à esquerda ele cobria a tradução */
+html[data-visual='sinal'] main .st .st-lad .q-leg .q-ir-para-o-fim {
   position: absolute;
-  left: 0;
-  right: auto;
-  bottom: 16px;
+  left: auto;
+  right: 0;
+  bottom: 6px;
   transform: none;
   min-height: 46px;
   padding: 0 18px;
@@ -2227,7 +2233,7 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   background: var(--ink) !important;
   color: var(--canvas) !important;
   font-weight: 600;
-  box-shadow: 0 0 0 6px var(--canvas) !important;
+  box-shadow: none !important;
 }
 .st-cl {
   flex: none;
@@ -2241,9 +2247,6 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   display: flex;
   gap: 4px;
   margin: 0 auto;
-  padding: 4px;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--ink) 6%, var(--canvas));
 }
 .st .st-fon > * {
   display: flex;
@@ -2258,7 +2261,6 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
 }
 .st .st-fon > [data-ligado] {
   color: var(--ink);
-  background: var(--canvas);
 }
 .st-vu {
   display: flex;
@@ -2609,8 +2611,6 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
   overflow: auto;
   padding: 14px 16px 30px;
   border-radius: var(--s-rb, 10px);
-  /* o cenário do tema não disputa com os cartões */
-  background: color-mix(in srgb, var(--canvas) 84%, transparent);
   scrollbar-width: none;
 }
 .st .st-gosto-painel h2 {

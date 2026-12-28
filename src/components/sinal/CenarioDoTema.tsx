@@ -40,8 +40,9 @@ export default function CenarioDoTema() {
       if (!x) return;
       const fonte = getComputedStyle(raiz).getPropertyValue('--font-display-val').trim() || 'sans-serif';
       desenharCenario(tema, { x, w, h, c, claro, forca: 1, fonte });
-      if (trocou && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-        cv.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease-out' });
+      /* No círculo da troca o cenário já chega com a tela nova: um segundo efeito por cima só atrasava. */
+      if (trocou && !raiz.classList.contains('q-vt') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        cv.animate?.({ opacity: [0, Number(getComputedStyle(cv).opacity)] }, { duration: 260, easing: 'ease-out' });
     };
     const pedir = () => {
       quadro ||= requestAnimationFrame(desenhar);

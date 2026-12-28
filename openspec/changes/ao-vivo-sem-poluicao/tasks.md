@@ -1,0 +1,5 @@
+- [x] 1. Medir a troca de tema por etapa e tirar a espera
+- [x] 2. Recuar o cenário no Ao vivo e aliviar botões, listas e avisos
+- [x] 3. Corrigir os defeitos do painel da frase, da legenda e da janela flutuante
+- [x] 4. Testes e traduções
+- [ ] 5. O dono confere na versão local

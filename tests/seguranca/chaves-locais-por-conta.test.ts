@@ -92,6 +92,7 @@ const EXCECOES: Array<{ motivo: string; chaves: string[] }> = [
       'leitor:narracao:velocidade',
       'leitor:perfil',
       'sinal:vivo:palavras',
+      'sinal:vivo:aviso-de-nuvem',
       'practice.activeProduction.stabilityThreshold',
       'revisao.formatoLacuna',
       'revisao.palpiteDoAparelho',

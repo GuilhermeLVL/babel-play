@@ -375,6 +375,19 @@ export default function LegendaEstudo({
     const temAcima = el.scrollTop > 2;
     setAcima((a) => (a === temAcima ? a : temAcima));
   });
+  /* A altura também muda sem desenho novo do React: a janela que a pessoa estica, a letra que termina de carregar, a figura
+     que entra ao lado. Sem isto a última linha ficava cortada embaixo. */
+  useEffect(() => {
+    const el = lista.current;
+    const RO = el?.ownerDocument.defaultView?.ResizeObserver;
+    if (!el || !RO || !seguir) return;
+    const obs = new RO(() => {
+      el.scrollTop = el.scrollHeight;
+    });
+    obs.observe(el);
+    for (const filho of el.children) obs.observe(filho);
+    return () => obs.disconnect();
+  }, [seguir]);
   /* Só a PESSOA tira a lista do fim (roda, dedo, barra, teclado): uma rolagem que vem do layout (a janela encolheu, a lista
      trocou de tamanho) não pode parar de seguir; nesse caso a lista volta ao fim. */
   const intencao = useRef(0);

@@ -4,6 +4,7 @@ import { useConsentimentoDeNuvem } from '../lib/consentimentoDeNuvem';
 import { edicaoEstatica } from '../lib/edicaoEstatica';
 import { getEntitlements } from '../lib/entitlements';
 import { t } from '../lib/i18n';
+import { dispensarAvisoDeNuvem, useAvisoDeNuvemAVista } from '../lib/sinal/avisoDeNuvem';
 import { toast } from './Toast';
 
 /**
@@ -15,10 +16,8 @@ import { toast } from './Toast';
  * tem nuvem no plano, não aparece: rodar no aparelho é o produto, não um aviso.
  */
 export default function AvisoDeNuvemSemConsentimento() {
-  const { consentiu, autorizar } = useConsentimentoDeNuvem();
-  const e = getEntitlements();
-  // Edição estática: não há nuvem nenhuma a autorizar (os direitos já dizem isso; esta é a trava extra).
-  if (edicaoEstatica() || consentiu || !(e.managedCloudLlm || e.managedCloudStt)) return null;
+  const { autorizar } = useConsentimentoDeNuvem();
+  if (!useNuvemPorAutorizar()) return null;
   return (
     <div className="aviso-info" role="status" style={{ marginBottom: 12 }}>
       <Cloud aria-hidden />
@@ -27,17 +26,41 @@ export default function AvisoDeNuvemSemConsentimento() {
           'Seu plano inclui IA de nuvem, mas ela está desligada porque você ainda não autorizou. Enquanto isso, tudo roda no seu aparelho.',
         )}
       </span>
-      <button
-        type="button"
-        className="btn btn-outline peq"
-        onClick={() => {
-          void autorizar().then((ok) =>
-            ok ? toast.ok(t('Autorização registrada')) : toast.warn(t('Não consegui registrar a autorização agora.')),
-          );
-        }}
-      >
+      <button type="button" className="btn btn-outline peq" onClick={() => void registrar(autorizar)}>
         {t('Autorizar IA de nuvem')}
       </button>
     </div>
+  );
+}
+
+/** O plano tem nuvem e falta só o "sim" da pessoa. */
+export function useNuvemPorAutorizar(): boolean {
+  const { consentiu } = useConsentimentoDeNuvem();
+  const e = getEntitlements();
+  // Edição estática: não há nuvem nenhuma a autorizar (os direitos já dizem isso; esta é a trava extra).
+  return !edicaoEstatica() && !consentiu && (e.managedCloudLlm || e.managedCloudStt);
+}
+
+const registrar = (autorizar: () => Promise<boolean>) =>
+  autorizar().then((ok) =>
+    ok ? toast.ok(t('Autorização registrada')) : toast.warn(t('Não consegui registrar a autorização agora.')),
+  );
+
+/** O mesmo aviso no Ao vivo do Sinal: uma linha curta, que a pessoa dispensa, e que não aparece sozinha sobre a legenda. */
+export function AvisoDeNuvemDoSinal({ pronta }: { pronta: boolean }) {
+  const { autorizar } = useConsentimentoDeNuvem();
+  const falta = useNuvemPorAutorizar();
+  const aVista = useAvisoDeNuvemAVista(pronta);
+  if (!falta || !aVista) return null;
+  return (
+    <p role="status" data-testid="aviso-de-nuvem">
+      {t('A IA de nuvem do seu plano está desligada: tudo roda no seu aparelho.')}{' '}
+      <button type="button" className="st-lk" onClick={() => void registrar(autorizar)}>
+        {t('Autorizar IA de nuvem')}
+      </button>{' '}
+      <button type="button" className="st-lk" onClick={dispensarAvisoDeNuvem}>
+        {t('Agora não')}
+      </button>
+    </p>
   );
 }

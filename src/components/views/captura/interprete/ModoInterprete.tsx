@@ -597,10 +597,10 @@ export default function ModoInterprete({
           : t('Fale no seu idioma: o app descobre qual é e traduz.')
         : d.semVozParaOOutro
           ? noAutomatico
-            ? t('Toque em Ouvir e conversem. O app reconhece quem fala qual idioma e mostra a tradução.')
+            ? t('É só conversar: o app reconhece quem fala qual idioma e mostra a tradução.')
             : t('Toque em Falar e fale. A tradução aparece do outro lado, em texto.')
           : noAutomatico
-            ? t('Toque em Ouvir e conversem. O app reconhece quem fala qual idioma e lê a tradução em voz alta.')
+            ? t('É só conversar: o app reconhece quem fala qual idioma e lê a tradução em voz alta.')
             : t('Toque em Falar e fale. A tradução aparece do outro lado e é lida em voz alta.');
 
   /** A linha de estado de um lado (Ouvindo, Traduzindo, Lendo a tradução). */
@@ -934,9 +934,7 @@ export default function ModoInterprete({
                 ? atual.detectado
                   ? ''
                   : t('O app descobre o idioma da outra pessoa quando ela falar.')
-                : noAutomatico
-                  ? t('Automático ligado: é só conversar. O app reconhece quem fala qual idioma.')
-                  : '')
+                : '')
       }
       acaoDoAviso={
         !aviso && praticando && pratica?.correcao === 'sem_consentimento'

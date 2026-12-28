@@ -231,7 +231,7 @@ import { speak as ttsSpeak } from '../../lib/tts';
 import { aoUsoJustoDoDia } from '../../lib/usoJustoDoDia';
 import { type Intervalo } from '../../lib/vazamento';
 import { Recording, type VocabWord } from '../../types';
-import AvisoDeNuvemSemConsentimento from '../AvisoDeNuvemSemConsentimento';
+import AvisoDeNuvemSemConsentimento, { AvisoDeNuvemDoSinal } from '../AvisoDeNuvemSemConsentimento';
 // A conversa em balões (lados opostos, agrupamento por pessoa, estado vazio que ensina).
 // Um componente só serve a tela embutida E o Modo Foco — antes eram dois blocos que divergiam.
 import ChatTranscript from '../ChatTranscript';
@@ -3684,7 +3684,11 @@ export default function LiveCapture({
         }}
         avisos={
           <>
-            <AvisoDeNuvemSemConsentimento />
+            {comOndaDoSinal && !noQuest ? (
+              <AvisoDeNuvemDoSinal pronta={!isRecording && speechSegments.length === 0} />
+            ) : (
+              <AvisoDeNuvemSemConsentimento />
+            )}
             {estadoDaExtensao && !isRecording && <AvisoDaExtensao estado={estadoDaExtensao} />}
             {nuvemDoQuestExiste() && <NuvemDoQuest gravando={isRecording} aoVivo={noQuest} />}
             {faixaDaNuvemDeAlivio}

@@ -75,6 +75,14 @@ test('a frase tocada vem em figuras, e a palavra traz a dela', async ({ page }) 
   await expect(figuras).toHaveCount(4)
   /* Com três colunas a legenda apertava: as palavras dão lugar ao painel da frase. */
   await expect(page.locator('.st-pal1')).toBeHidden()
+  /* O degradê do topo das páginas é da cor da página: por cima do painel virava uma faixa escura. */
+  await expect(page.locator('.px-borda')).toBeHidden()
+  /* "Ir para a fala atual" não cobre a fala. */
+  const irPara = page.locator('.q-ir-para-o-fim')
+  if (await irPara.count()) {
+    const [b, f] = [(await irPara.boundingBox())!, (await page.locator('.st-lad .atual .q-t').last().boundingBox())!]
+    expect(b.x).toBeGreaterThan(f.x + 200)
+  }
   await foto(page, 'foco-3-frase')
   await figuras.filter({ hasText: 'bread' }).click()
   await expect(painel.locator('canvas.s-figura')).toBeVisible()

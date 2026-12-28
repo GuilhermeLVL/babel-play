@@ -83,3 +83,23 @@ test('todo tema se veste com um toque, e o texto passa em cima do cenário', asy
   await page.waitForTimeout(800)
   expect(ruins).toEqual([])
 })
+
+/* O teste de cima pede movimento reduzido, e por isso não via: com o movimento normal, toda troca de tema deixava a tela parada
+   por 4 s, até o limite da transição do navegador (28/12/2026). */
+test('com o movimento normal, o tema novo entra na hora', async ({ page }) => {
+  test.slow()
+  await comFlags(page, { visual_sinal: true })
+  await page.goto('/estilo')
+  await expect(page.locator('.st-temas button')).toHaveCount(16, { timeout: 60_000 })
+  for (const id of ['aurora', 'mochi']) {
+    const ms = await page.evaluate(async (tema) => {
+      const t0 = performance.now()
+      document.querySelector<HTMLElement>(`.st-temas button[data-px-tema="${tema}"]`)!.click()
+      while (document.documentElement.dataset.theme !== tema && performance.now() - t0 < 8000)
+        await new Promise((r) => setTimeout(r, 10))
+      return performance.now() - t0
+    }, id)
+    expect(ms, id).toBeLessThan(2500)
+    await page.waitForTimeout(900)
+  }
+})

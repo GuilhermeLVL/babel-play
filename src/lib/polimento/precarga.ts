@@ -17,7 +17,6 @@
  */
 import { quandoPassarOLcp } from './depoisDoLcp';
 
-
 type Carregador = () => Promise<unknown>;
 
 const carregadores = new Map<string, Carregador>();

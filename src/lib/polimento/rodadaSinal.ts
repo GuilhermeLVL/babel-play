@@ -216,8 +216,8 @@ export function chegarCarta(c: Carta, volta: boolean): void {
 
 /** O quanto o gesto precisa alcançar para valer uma nota. */
 export const DESLIZE = 80;
-/** Menos que isto é tremor de mão, por mais rápido que tenha sido. */
-const MINIMO = 24;
+/** Menos que isto é tremor de mão, ou um toque que escorregou: não vira nota, por mais rápido que tenha sido. */
+const MINIMO = 40;
 
 /**
  * A nota de um deslize: direita é "lembrei", esquerda é "errei". Vale para onde o gesto IA (com a desaceleração curta de uma

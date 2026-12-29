@@ -42,6 +42,7 @@ describe.each(CAPITULOS)('%s em bolinhas', (c) => {
   it.each(cenas)('a cena %s tem direção e os dois tamanhos, com todas as camadas', (nome) => {
     const d = DIRECAO[nome]
     expect(d).toBeDefined()
+    if (!/^c\d|porta/.test(nome)) expect(d.chega?.[0], `${nome} chega do seu jeito`).toBeOneOf([0, 1, 3, 4, 5, 6, 7])
     const camadas = d.camadas({ t: 3, tCena: 3, esq: null, pulo: 2.5, zoom: 1 })
     for (const bola of TAMANHOS) {
       const p = abrir(c, `${nome}-${bola}`)
@@ -51,6 +52,18 @@ describe.each(CAPITULOS)('%s em bolinhas', (c) => {
       const f = lugares(p)
       for (let i = 0; i < p.n; i++)
         if (!(Math.abs(f[i * 9]) < 2000 && Math.abs(f[i * 9 + 1]) < 1000)) throw new Error(`bolinha ${i} perdida`)
+    }
+  })
+
+  it('a luz não pisca: cada uma fica ao menos seis segundos de voz', () => {
+    for (const [n, e] of pacote.episodios.entries()) {
+      const { tempos } = Object.values(e.vozes)[0]
+      const faixas: { luz?: string; dura: number }[] = []
+      e.trechos.forEach((t, i) => {
+        if (faixas.at(-1)?.luz !== t.luz) faixas.push({ luz: t.luz, dura: 0 })
+        faixas.at(-1)!.dura += tempos[i].dura + 0.9
+      })
+      if (faixas.length > 1) expect(Math.min(...faixas.map((x) => x.dura)), `episódio ${n + 1}`).toBeGreaterThan(6)
     }
   })
 

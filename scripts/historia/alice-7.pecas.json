@@ -1,30 +1,12 @@
 {
   "i0": {
-    "pecas": [
-      "chapeleiro",
-      "lebre",
-      "orelhas",
-      "leirao",
-      "folhas"
-    ]
+    "pecas": ["chapeleiro", "lebre", "orelhas", "leirao", "folhas"]
   },
   "i1": {
-    "pecas": [
-      "alice",
-      "lebre",
-      "orelhas",
-      "chapeleiro",
-      "leirao"
-    ]
+    "pecas": ["alice", "lebre", "orelhas", "chapeleiro", "leirao"]
   },
   "i2": {
-    "pecas": [
-      "relogio",
-      "chapeleiro",
-      "pao",
-      "lebre",
-      "orelhas"
-    ]
+    "pecas": ["relogio", "chapeleiro", "pao", "lebre", "orelhas"]
   },
   "i3": {
     "pecas": [
@@ -40,57 +22,18 @@
     ]
   },
   "i4": {
-    "pecas": [
-      "leirao",
-      "chapeleiro",
-      "lebre",
-      "orelhas",
-      "riscos"
-    ]
+    "pecas": ["leirao", "chapeleiro", "lebre", "orelhas", "riscos"]
   },
   "i5": {
-    "pecas": [
-      "lampiao",
-      "melado1",
-      "melado2",
-      "irma1",
-      "irma2",
-      "irma3",
-      "poca"
-    ]
+    "pecas": ["lampiao", "melado1", "melado2", "irma1", "irma2", "irma3", "poca"]
   },
   "i6": {
-    "pecas": [
-      "jarra",
-      "leite",
-      "bule",
-      "chapeleiro",
-      "lebre",
-      "orelhas",
-      "alice",
-      "xicaras"
-    ]
+    "pecas": ["jarra", "leite", "bule", "chapeleiro", "lebre", "orelhas", "alice", "xicaras"]
   },
   "i7": {
-    "pecas": [
-      "leirao",
-      "rabo",
-      "chapeleiro",
-      "lebre",
-      "orelhas",
-      "bule"
-    ]
+    "pecas": ["leirao", "rabo", "chapeleiro", "lebre", "orelhas", "bule"]
   },
   "i8": {
-    "pecas": [
-      "alice",
-      "cabeca",
-      "fonte",
-      "flores1",
-      "flores2",
-      "flores3",
-      "hera",
-      "folhas"
-    ]
+    "pecas": ["alice", "cabeca", "fonte", "flores1", "flores2", "flores3", "hera", "folhas"]
   }
 }

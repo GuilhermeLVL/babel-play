@@ -106,7 +106,7 @@ const NADA: Quatro = [0, 0, 0, 0];
 const MOLA_DA_CAMERA = 0.62;
 /** Onde a cena fica quando nada pede a câmera. */
 const ZOOM = 1.06;
-/** [modo, segundos]: 0 vento, 1 tragada, 3 chuva, 4 mergulho. */
+/** As chegadas do capítulo 1, [viagem, segundos]; as dos outros estão na ficha de cada cena. */
 const CHEGADAS: Record<string, [number, number]> = {
   c0: [0, 1.6],
   c1: [0, 1.6],
@@ -901,7 +901,7 @@ export async function criarPalcoEmBolinhas(tela: HTMLCanvasElement, o: OpcoesDoP
         : soltos
           ? ENTRE_DESENHOS[trocas++ % 3]
           : primeira
-            ? (CHEGADAS[tr.cena] ?? [trocas++ % 2 ? 3 : 0, 1.6])
+            ? (nova.d.chega ?? CHEGADAS[tr.cena] ?? [trocas++ % 2 ? 3 : 0, 1.6])
             : [0, 1.35];
     /* a queda e a portinha engolem a cena por um ponto dela: o buraco da toca, a fechadura */
     const alvo: [number, number] =

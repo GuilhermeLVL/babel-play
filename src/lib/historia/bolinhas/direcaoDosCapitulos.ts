@@ -10,6 +10,8 @@ import type { Quatro } from './direcao';
  * o poço ficariam claros como de dia. Eles são escuros porque `luzes` os conta sempre à noite, com o lampião em `luzDaNoite`.
  */
 export interface Ficha {
+  /** Como a cena chega na primeira vez do episódio: [viagem, segundos]. As viagens estão em `sombras.ts` (`VIAGEM`). */
+  chega: [number, number];
   cy: number;
   cabe: [number, number];
   largo?: [number, number];
@@ -26,6 +28,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   /* ── capítulo 2 ── */
   /* Alice comprida demais, de cabeça no teto do salão */
   d0: {
+    chega: [4, 1.7],
     cy: 274,
     cabe: [480, 555],
     largo: [-50, 840],
@@ -40,6 +43,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice deitada, espiando o jardim pela portinha */
   d1: {
+    chega: [3, 1.8],
     cy: 271,
     cabe: [780, 500],
     largo: [-50, 850],
@@ -54,6 +58,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Coelho Branco de volta, com o leque */
   d2: {
+    chega: [0, 1.5],
     cy: 278,
     cabe: [490, 535],
     largo: [50, 730],
@@ -65,6 +70,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice se abanando: quem sou eu? */
   d3: {
+    chega: [5, 1.7],
     cy: 273,
     cabe: [600, 540],
     largo: [0, 780],
@@ -79,6 +85,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o pequeno crocodilo do Nilo */
   d4: {
+    chega: [7, 1.8],
     cy: 277,
     cabe: [710, 550],
     largo: [-50, 880],
@@ -90,6 +97,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* tchibum no lago de lágrimas, ao pé da mesa */
   d5: {
+    chega: [3, 1.5],
     cy: 278,
     cabe: [710, 535],
     largo: [-80, 870],
@@ -104,6 +112,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice e o Rato nadando */
   d6: {
+    chega: [7, 1.8],
     cy: 256,
     cabe: [740, 430],
     largo: [-50, 850],
@@ -115,6 +124,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Rato salta de medo dos gatos */
   d7: {
+    chega: [4, 1.4],
     cy: 264,
     cabe: [750, 515],
     largo: [-70, 850],
@@ -129,6 +139,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* todos nadam para a margem */
   d8: {
+    chega: [7, 1.8],
     cy: 282,
     cabe: [780, 535],
     largo: [-50, 850],
@@ -145,6 +156,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   /* ── capítulo 3 ── */
   /* o grupo pingando na margem */
   e0: {
+    chega: [7, 1.8],
     cy: 276,
     cabe: [780, 575],
     largo: [-50, 850],
@@ -159,6 +171,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Rato no toco e a roda em volta */
   e1: {
+    chega: [0, 1.6],
     cy: 276,
     cabe: [780, 560],
     largo: [-50, 850],
@@ -173,6 +186,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Dodô pensando, de dedo no bico */
   e2: {
+    chega: [0, 1.5],
     cy: 276,
     cabe: [480, 590],
     largo: [60, 740],
@@ -184,6 +198,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a corrida maluca */
   e3: {
+    chega: [6, 1.9],
     cy: 276,
     cabe: [780, 550],
     largo: [-50, 850],
@@ -197,6 +212,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice distribui os prêmios */
   e4: {
+    chega: [3, 1.6],
     cy: 276,
     cabe: [780, 565],
     largo: [-50, 850],
@@ -211,6 +227,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Dodô entrega o dedal */
   e5: {
+    chega: [0, 1.6],
     cy: 276,
     cabe: [780, 525],
     largo: [-50, 850],
@@ -222,6 +239,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Rato conta, e o rabo dá voltas */
   e6: {
+    chega: [1, 1.9],
     cy: 276,
     cabe: [780, 545],
     largo: [-50, 850],
@@ -236,6 +254,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Fúria, o cachorro juiz */
   e7: {
+    chega: [4, 1.5],
     cy: 276,
     cabe: [700, 590],
     largo: [-60, 860],
@@ -250,6 +269,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice sozinha na beira do lago */
   e8: {
+    chega: [0, 1.8],
     cy: 276,
     cabe: [710, 575],
     largo: [-50, 850],
@@ -266,6 +286,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   /* ── capítulo 4 ── */
   /* o Coelho Branco procura o leque */
   f0: {
+    chega: [0, 1.4],
     cy: 276,
     cabe: [480, 590],
     largo: [-10, 800],
@@ -277,6 +298,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice corre para a casinha do Coelho */
   f1: {
+    chega: [0, 1.5],
     cy: 276,
     cabe: [710, 590],
     largo: [-50, 850],
@@ -289,6 +311,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice bebe da garrafinha, junto à janela */
   f2: {
+    chega: [4, 1.6],
     cy: 276,
     cabe: [570, 590],
     largo: [10, 790],
@@ -303,6 +326,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice grande demais para o quarto */
   f3: {
+    chega: [4, 1.7],
     cy: 276,
     cabe: [690, 590],
     largo: [-50, 850],
@@ -317,6 +341,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o braço na janela e o Coelho na estufa */
   f4: {
+    chega: [4, 1.4],
     cy: 276,
     cabe: [630, 590],
     largo: [-70, 870],
@@ -328,6 +353,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Bill na escada, o Coelho manda */
   f5: {
+    chega: [3, 1.6],
     cy: 276,
     cabe: [640, 590],
     largo: [-20, 820],
@@ -339,6 +365,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* lá vai o Bill pela chaminé */
   f6: {
+    chega: [5, 1.7],
     cy: 276,
     cabe: [680, 590],
     largo: [-40, 840],
@@ -353,6 +380,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o filhote gigante e o graveto */
   f7: {
+    chega: [0, 1.4],
     cy: 276,
     cabe: [780, 590],
     largo: [-50, 850],
@@ -367,6 +395,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice espia a Lagarta em cima do cogumelo */
   f8: {
+    chega: [5, 1.8],
     cy: 276,
     cabe: [610, 590],
     largo: [-10, 810],
@@ -380,6 +409,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   /* ── capítulo 5 ── */
   /* a Lagarta no cogumelo e Alice lá embaixo */
   g0: {
+    chega: [5, 2],
     cy: 276,
     cabe: [570, 590],
     largo: [10, 780],
@@ -394,6 +424,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a Lagarta zangada, de pé */
   g1: {
+    chega: [5, 1.7],
     cy: 276,
     cabe: [500, 590],
     largo: [50, 750],
@@ -404,6 +435,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Pai William plantando bananeira */
   g2: {
+    chega: [6, 1.7],
     cy: 276,
     cabe: [660, 590],
     largo: [-30, 830],
@@ -418,6 +450,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a enguia na ponta do nariz */
   g3: {
+    chega: [0, 1.5],
     cy: 277,
     cabe: [540, 590],
     largo: [30, 770],
@@ -432,6 +465,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice encolhida, de queixo no pé */
   g4: {
+    chega: [3, 1.6],
     cy: 274,
     cabe: [560, 590],
     largo: [20, 780],
@@ -446,6 +480,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o pescoço de serpente por cima das árvores */
   g5: {
+    chega: [5, 1.8],
     cy: 270,
     cabe: [600, 555],
     largo: [0, 800],
@@ -460,6 +495,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a Pomba briga com Alice */
   g6: {
+    chega: [0, 1.5],
     cy: 276,
     cabe: [630, 590],
     largo: [-10, 810],
@@ -474,6 +510,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice mordisca o cogumelo no bosque */
   g7: {
+    chega: [3, 1.7],
     cy: 270,
     cabe: [590, 555],
     largo: [-20, 820],
@@ -489,6 +526,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a casinha na clareira */
   g8: {
+    chega: [1, 1.8],
     cy: 270,
     cabe: [610, 555],
     largo: [-10, 810],
@@ -505,6 +543,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   /* ── capítulo 6 ── */
   /* o Lacaio-Peixe entrega o convite ao Lacaio-Sapo */
   h0: {
+    chega: [0, 1.6],
     cy: 270,
     cabe: [710, 555],
     largo: [-50, 850],
@@ -518,6 +557,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice bate, o Lacaio-Sapo não liga */
   h1: {
+    chega: [3, 1.7],
     cy: 270,
     cabe: [570, 555],
     largo: [-50, 850],
@@ -532,6 +572,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a cozinha da Duquesa: o fogo do caldeirão */
   h2: {
+    chega: [5, 1.9],
     cy: 270,
     cabe: [740, 555],
     largo: [-50, 850],
@@ -546,6 +587,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a cozinheira joga tudo para o ar */
   h3: {
+    chega: [4, 1.4],
     cy: 270,
     cabe: [720, 555],
     largo: [-50, 850],
@@ -560,6 +602,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a Duquesa joga o bebê para cima */
   h4: {
+    chega: [5, 1.6],
     cy: 270,
     cabe: [610, 555],
     largo: [-50, 850],
@@ -574,6 +617,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice com o bebê que vira porco */
   h5: {
+    chega: [0, 1.6],
     cy: 270,
     cabe: [620, 555],
     largo: [-20, 810],
@@ -588,6 +632,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o porquinho some no bosque */
   h6: {
+    chega: [5, 1.9],
     cy: 270,
     cabe: [590, 555],
     largo: [-50, 850],
@@ -603,6 +648,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Gato de Cheshire no galho */
   h7: {
+    chega: [5, 2.1],
     cy: 270,
     cabe: [710, 555],
     largo: [-50, 850],
@@ -617,6 +663,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o sorriso sem gato */
   h8: {
+    chega: [0, 1.6],
     cy: 270,
     cabe: [630, 555],
     largo: [-50, 850],
@@ -632,6 +679,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   /* ── capítulo 7 ── */
   /* a mesa do chá debaixo da árvore */
   i0: {
+    chega: [0, 1.6],
     cy: 270,
     cabe: [770, 555],
     largo: [-50, 850],
@@ -643,6 +691,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice zangada, a Lebre e o Chapeleiro */
   i1: {
+    chega: [0, 1.5],
     cy: 276,
     cabe: [780, 540],
     largo: [-50, 850],
@@ -657,6 +706,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o relógio que diz o dia */
   i2: {
+    chega: [1, 1.9],
     cy: 270,
     cabe: [750, 555],
     largo: [-50, 850],
@@ -671,6 +721,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Chapeleiro canta para a Rainha */
   i3: {
+    chega: [3, 1.8],
     cy: 270,
     cabe: [780, 555],
     largo: [-50, 850],
@@ -682,6 +733,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Leirão acorda gritando */
   i4: {
+    chega: [4, 1.5],
     cy: 270,
     cabe: [760, 555],
     largo: [-50, 850],
@@ -696,6 +748,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* as três irmãs no fundo do poço: o lampião */
   i5: {
+    chega: [1, 2.1],
     cy: 270,
     cabe: [550, 555],
     largo: [-50, 850],
@@ -705,6 +758,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* todo mundo muda de lugar */
   i6: {
+    chega: [6, 1.8],
     cy: 276,
     cabe: [780, 580],
     largo: [-50, 850],
@@ -719,6 +773,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Leirão enfiado no bule */
   i7: {
+    chega: [4, 1.5],
     cy: 270,
     cabe: [750, 555],
     largo: [-50, 850],
@@ -732,6 +787,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* enfim, o jardim maravilhoso */
   i8: {
+    chega: [1, 1.9],
     cy: 270,
     cabe: [770, 555],
     largo: [-50, 850],
@@ -744,6 +800,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   /* ── capítulo 8 ── */
   /* os jardineiros pintam as rosas */
   j0: {
+    chega: [3, 1.7],
     cy: 275,
     cabe: [680, 585],
     largo: [-40, 840],
@@ -758,6 +815,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o desfile da Rainha de Copas */
   j1: {
+    chega: [0, 1.6],
     cy: 276,
     cabe: [780, 470],
     largo: [-50, 850],
@@ -769,6 +827,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* cortem a cabeça dela! */
   j2: {
+    chega: [4, 1.5],
     cy: 276,
     cabe: [780, 590],
     largo: [-50, 850],
@@ -783,6 +842,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* os jardineiros escondidos no vaso */
   j3: {
+    chega: [3, 1.6],
     cy: 276,
     cabe: [700, 590],
     largo: [-60, 860],
@@ -797,6 +857,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o croqué de ouriços e flamingos */
   j4: {
+    chega: [6, 1.8],
     cy: 276,
     cabe: [780, 565],
     largo: [-50, 850],
@@ -811,6 +872,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice e o flamingo que olha para trás */
   j5: {
+    chega: [0, 1.6],
     cy: 276,
     cabe: [490, 590],
     largo: [50, 750],
@@ -825,6 +887,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a cabeça do Gato aparece no ar */
   j6: {
+    chega: [5, 1.9],
     cy: 276,
     cabe: [600, 590],
     largo: [0, 800],
@@ -839,6 +902,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o carrasco, o Rei e a Rainha discutem o Gato */
   j7: {
+    chega: [5, 1.8],
     cy: 276,
     cabe: [760, 560],
     largo: [-50, 850],
@@ -853,6 +917,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Coelho cochicha no ouvido de Alice */
   j8: {
+    chega: [0, 1.6],
     cy: 276,
     cabe: [570, 590],
     largo: [10, 790],
@@ -865,6 +930,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   /* ── capítulo 9 ── */
   /* a Duquesa enfia o braço no de Alice */
   k0: {
+    chega: [0, 1.6],
     cy: 276,
     cabe: [530, 590],
     largo: [30, 760],
@@ -879,6 +945,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a Duquesa e a moral de tudo */
   k1: {
+    chega: [0, 1.5],
     cy: 276,
     cabe: [600, 590],
     largo: [0, 800],
@@ -893,6 +960,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a Rainha manda a Duquesa sumir */
   k2: {
+    chega: [4, 1.4],
     cy: 276,
     cabe: [750, 590],
     largo: [-70, 870],
@@ -907,6 +975,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Rei, a Rainha e Alice: não sobrou ninguém no jogo */
   k3: {
+    chega: [0, 1.6],
     cy: 276,
     cabe: [710, 535],
     largo: [-50, 850],
@@ -921,6 +990,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Grifo dorme ao sol */
   k4: {
+    chega: [5, 1.9],
     cy: 280,
     cabe: [780, 585],
     largo: [-50, 850],
@@ -930,6 +1000,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Grifo leva Alice pela mão */
   k5: {
+    chega: [0, 1.5],
     cy: 276,
     cabe: [780, 590],
     largo: [-50, 850],
@@ -941,6 +1012,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a Falsa Tartaruga chora ao pôr do sol */
   k6: {
+    chega: [7, 1.9],
     cy: 276,
     cabe: [690, 565],
     largo: [-50, 850],
@@ -955,6 +1027,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a escola no fundo do mar */
   k7: {
+    chega: [4, 1.9],
     cy: 270,
     cabe: [780, 555],
     largo: [-50, 850],
@@ -967,6 +1040,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Grifo consola a Falsa Tartaruga e Alice escuta */
   k8: {
+    chega: [3, 1.7],
     cy: 276,
     cabe: [770, 575],
     largo: [-50, 850],
@@ -982,6 +1056,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   /* ── capítulo 10 ── */
   /* Alice no meio da dança */
   l0: {
+    chega: [7, 1.8],
     cy: 282,
     cabe: [780, 555],
     largo: [-50, 850],
@@ -996,6 +1071,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a Quadrilha das Lagostas */
   l1: {
+    chega: [4, 1.6],
     cy: 284,
     cabe: [780, 390],
     largo: [-50, 850],
@@ -1010,6 +1086,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* as lagostas voam para o mar */
   l2: {
+    chega: [7, 1.8],
     cy: 284,
     cabe: [780, 550],
     largo: [-50, 850],
@@ -1023,6 +1100,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o peixe chama a dona Lesma para dançar */
   l3: {
+    chega: [7, 1.7],
     cy: 278,
     cabe: [720, 505],
     largo: [-50, 850],
@@ -1037,6 +1115,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a Lagosta se penteia no espelho */
   l4: {
+    chega: [1, 1.9],
     cy: 280,
     cabe: [630, 590],
     largo: [-10, 810],
@@ -1051,6 +1130,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a Coruja e a Pantera dividem a torta */
   l5: {
+    chega: [0, 1.6],
     cy: 280,
     cabe: [770, 580],
     largo: [-50, 850],
@@ -1064,6 +1144,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice conta suas aventuras */
   l6: {
+    chega: [7, 1.7],
     cy: 292,
     cabe: [780, 545],
     largo: [-50, 850],
@@ -1078,6 +1159,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a sopa da noite: a Falsa Tartaruga canta */
   l7: {
+    chega: [5, 1.8],
     cy: 280,
     cabe: [710, 575],
     largo: [-50, 850],
@@ -1092,6 +1174,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Grifo puxa Alice para o julgamento */
   l8: {
+    chega: [0, 1.3],
     cy: 276,
     cabe: [780, 590],
     largo: [-50, 850],
@@ -1107,6 +1190,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   /* ── capítulo 11 ── */
   /* o tribunal: o Rei, a Rainha e o Valete */
   m0: {
+    chega: [3, 1.8],
     cy: 276,
     cabe: [780, 590],
     largo: [-50, 850],
@@ -1121,6 +1205,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* os jurados e suas lousas */
   m1: {
+    chega: [0, 1.6],
     cy: 282,
     cabe: [780, 530],
     largo: [-50, 850],
@@ -1134,6 +1219,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Coelho toca a trombeta */
   m2: {
+    chega: [0, 1.5],
     cy: 276,
     cabe: [560, 590],
     largo: [20, 780],
@@ -1144,6 +1230,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Chapeleiro, primeira testemunha */
   m3: {
+    chega: [0, 1.5],
     cy: 276,
     cabe: [480, 590],
     largo: [110, 680],
@@ -1158,6 +1245,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Chapeleiro morde a xícara */
   m4: {
+    chega: [4, 1.5],
     cy: 276,
     cabe: [480, 590],
     largo: [70, 730],
@@ -1172,6 +1260,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o porquinho-da-índia vai para o saco */
   m5: {
+    chega: [1, 1.8],
     cy: 276,
     cabe: [740, 590],
     largo: [-70, 870],
@@ -1182,6 +1271,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Chapeleiro foge sem os sapatos */
   m6: {
+    chega: [0, 1.3],
     cy: 276,
     cabe: [560, 590],
     largo: [20, 780],
@@ -1196,6 +1286,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a cozinheira e a pimenta no tribunal */
   m7: {
+    chega: [4, 1.4],
     cy: 276,
     cabe: [780, 570],
     largo: [-50, 850],
@@ -1210,6 +1301,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice começa a crescer ao lado do Leirão */
   m8: {
+    chega: [3, 1.7],
     cy: 277,
     cabe: [610, 590],
     largo: [-50, 850],
@@ -1225,6 +1317,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   /* ── capítulo 12 ── */
   /* Alice derruba o banco dos jurados */
   n0: {
+    chega: [4, 1.4],
     cy: 280,
     cabe: [680, 590],
     largo: [-40, 840],
@@ -1239,6 +1332,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a Regra Quarenta e Dois: o Rei aponta para Alice */
   n1: {
+    chega: [0, 1.5],
     cy: 276,
     cabe: [660, 590],
     largo: [-30, 830],
@@ -1253,6 +1347,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Coelho lê os versos */
   n2: {
+    chega: [3, 1.6],
     cy: 276,
     cabe: [480, 590],
     largo: [110, 690],
@@ -1263,6 +1358,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o Valete acorrentado e as tortinhas */
   n3: {
+    chega: [0, 1.6],
     cy: 276,
     cabe: [700, 590],
     largo: [-50, 850],
@@ -1277,6 +1373,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a Rainha atira o tinteiro no Lagarto */
   n4: {
+    chega: [4, 1.5],
     cy: 276,
     cabe: [780, 585],
     largo: [-50, 850],
@@ -1291,6 +1388,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice enfrenta o Rei e a Rainha */
   n5: {
+    chega: [4, 1.6],
     cy: 276,
     cabe: [670, 590],
     largo: [-40, 840],
@@ -1305,6 +1403,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* o baralho voa para cima dela */
   n6: {
+    chega: [6, 2.1],
     cy: 270,
     cabe: [660, 555],
     largo: [-30, 830],
@@ -1319,6 +1418,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* Alice acorda no colo da irmã */
   n7: {
+    chega: [3, 2],
     cy: 276,
     cabe: [780, 565],
     largo: [-50, 850],
@@ -1330,6 +1430,7 @@ export const DIRECAO_DOS_CAPITULOS: Record<string, Ficha> = {
   },
   /* a irmã sonha ao pôr do sol */
   n8: {
+    chega: [5, 2.3],
     cy: 270,
     cabe: [780, 555],
     largo: [-50, 850],

@@ -21,3 +21,5 @@
 
 - [x] 4.1 Capítulos 2 a 12: 99 cenas e 695 desenhos soltos (302 novos), com luz, olhos, boca e ar de cada cena
 - [x] 4.2 A câmera não corta cabeças quando chega perto
+- [x] 4.3 Ritmo: a luz e a bolinha não trocam depressa demais (medido pela voz), 31 trechos parados ganharam gesto e câmera
+- [x] 4.4 Cada cena chega do seu jeito, com três viagens novas: fumaça, redemoinho e onda do mar

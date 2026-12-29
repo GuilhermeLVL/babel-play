@@ -1,0 +1,93 @@
+{
+  "m0": {
+    "pecas": [
+      "rainha",
+      "rei",
+      "cetro",
+      "valete"
+    ]
+  },
+  "m1": {
+    "pecas": [
+      "texugo",
+      "rato1",
+      "ourico",
+      "coruja",
+      "rabo",
+      "lagarto",
+      "rato2",
+      "ave1",
+      "ave2",
+      "esquilo"
+    ]
+  },
+  "m2": {
+    "pecas": [
+      "trombeta",
+      "flamula",
+      "orelhas",
+      "rolo",
+      "corpo"
+    ]
+  },
+  "m3": {
+    "pecas": [
+      "chapeleiro",
+      "pao",
+      "xicara",
+      "perna",
+      "casaca"
+    ]
+  },
+  "m4": {
+    "pecas": [
+      "corpo",
+      "cabeca",
+      "xicara",
+      "pao",
+      "sapato",
+      "gotas1",
+      "gotas2"
+    ]
+  },
+  "m5": {
+    "pecas": [
+      "porquinho",
+      "guarda1",
+      "guarda2",
+      "saco",
+      "laco"
+    ]
+  },
+  "m6": {
+    "pecas": [
+      "corpo",
+      "cabeca",
+      "braco",
+      "perna1",
+      "perna2",
+      "riscos",
+      "riscos2"
+    ]
+  },
+  "m7": {
+    "pecas": [
+      "pimenta",
+      "cozinheira",
+      "nuvem",
+      "juiz",
+      "senhora",
+      "senhor",
+      "laco"
+    ]
+  },
+  "m8": {
+    "pecas": [
+      "alice",
+      "cabeca",
+      "leirao",
+      "rabo",
+      "publico"
+    ]
+  }
+}

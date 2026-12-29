@@ -1,0 +1,41 @@
+{
+  "e0": {
+    "pecas": ["alice", "dodo", "pato", "lory", "aguia", "junco1", "junco2", "lago"]
+  },
+  "e1": {
+    "pecas": ["rato", "pata", "rabo", "alice", "pato", "lory", "aguia", "dodo"]
+  },
+  "e2": {
+    "pecas": ["cabeca", "mao", "penas", "corpo"]
+  },
+  "e3": {
+    "pecas": [
+      "alice",
+      "dodo",
+      "pato",
+      "lory",
+      "asa",
+      "aguia",
+      "rato",
+      "bandeira1",
+      "bandeira2",
+      "bandeira3",
+      "bandeira4"
+    ]
+  },
+  "e4": {
+    "pecas": ["braco", "alice", "corvo", "dodo", "pato", "rato", "asa1", "asa2", "aguia"]
+  },
+  "e5": {
+    "pecas": ["mao", "dodo", "alice", "pato", "dodo2"]
+  },
+  "e6": {
+    "pecas": ["rato", "mao", "rabo", "alice"]
+  },
+  "e7": {
+    "pecas": ["cao", "dedo", "rato", "rabo"]
+  },
+  "e8": {
+    "pecas": ["alice", "passaro", "asa", "bando", "junco", "mato", "rio"]
+  }
+}

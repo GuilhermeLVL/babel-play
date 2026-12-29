@@ -1,0 +1,108 @@
+{
+  "n0": {
+    "pecas": [
+      "alice",
+      "cabeca",
+      "lagarto",
+      "ave",
+      "asa",
+      "rato",
+      "ratazana",
+      "caixa"
+    ]
+  },
+  "n1": {
+    "pecas": [
+      "dedo",
+      "rei",
+      "bloco",
+      "alice",
+      "saia",
+      "riscos"
+    ]
+  },
+  "n2": {
+    "pecas": [
+      "cabeca",
+      "orelhas",
+      "papel",
+      "selo",
+      "rabo"
+    ]
+  },
+  "n3": {
+    "pecas": [
+      "valete",
+      "corrente",
+      "riscos",
+      "corpo"
+    ]
+  },
+  "n4": {
+    "pecas": [
+      "tinteiro",
+      "tinta",
+      "rainha",
+      "braco",
+      "lagarto",
+      "riscos"
+    ]
+  },
+  "n5": {
+    "pecas": [
+      "dedo",
+      "alice",
+      "laco",
+      "rei",
+      "rainha",
+      "riscos"
+    ]
+  },
+  "n6": {
+    "pecas": [
+      "braco1",
+      "braco2",
+      "alice",
+      "c1",
+      "c2",
+      "c3",
+      "c4",
+      "c5",
+      "c6",
+      "c7",
+      "c8",
+      "c9",
+      "c10",
+      "c11",
+      "c12",
+      "c13",
+      "c14"
+    ]
+  },
+  "n7": {
+    "pecas": [
+      "folha1",
+      "folha2",
+      "folha3",
+      "irma",
+      "mao",
+      "alice",
+      "junco",
+      "planta",
+      "rio"
+    ]
+  },
+  "n8": {
+    "pecas": [
+      "coelho",
+      "chapeleiro",
+      "gato",
+      "grifo",
+      "irma",
+      "galhos",
+      "rio",
+      "junco",
+      "mato"
+    ]
+  }
+}

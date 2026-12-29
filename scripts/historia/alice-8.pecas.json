@@ -1,0 +1,89 @@
+{
+  "j0": {
+    "pecas": [
+      "pincel1",
+      "pincel2",
+      "pincel3",
+      "carta1",
+      "carta2",
+      "carta3",
+      "roseira",
+      "pingo1",
+      "pingo2"
+    ]
+  },
+  "j1": {
+    "pecas": [
+      "soldados",
+      "coelho",
+      "orelhas",
+      "rei",
+      "rainha"
+    ]
+  },
+  "j2": {
+    "pecas": [
+      "dedo",
+      "rainha",
+      "rei",
+      "alice",
+      "riscos"
+    ]
+  },
+  "j3": {
+    "pecas": [
+      "alice",
+      "jardineiros",
+      "soldados",
+      "laco",
+      "mato"
+    ]
+  },
+  "j4": {
+    "pecas": [
+      "rainha",
+      "fumaca",
+      "flamingo1",
+      "ourico1",
+      "ourico2",
+      "martelo",
+      "flamingo2",
+      "taco"
+    ]
+  },
+  "j5": {
+    "pecas": [
+      "pescoco",
+      "cabeca",
+      "alice",
+      "pernas",
+      "ourico"
+    ]
+  },
+  "j6": {
+    "pecas": [
+      "gato",
+      "alice",
+      "pescoco"
+    ]
+  },
+  "j7": {
+    "pecas": [
+      "gato",
+      "machado",
+      "carrasco",
+      "dedo",
+      "rainha",
+      "rei"
+    ]
+  },
+  "j8": {
+    "pecas": [
+      "coelho",
+      "orelhas",
+      "alice",
+      "rabo",
+      "laco"
+    ]
+  }
+}

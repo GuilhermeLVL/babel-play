@@ -1,0 +1,29 @@
+{
+  "g0": {
+    "pecas": ["lagarta", "antenas", "corpo", "alice", "saia", "mato1", "mato2", "mato3"]
+  },
+  "g1": {
+    "pecas": ["tronco", "cabeca", "antenas", "corpo", "riscos"]
+  },
+  "g2": {
+    "pecas": ["perna1", "perna2", "moco", "ancinho", "mato1", "mato2"]
+  },
+  "g3": {
+    "pecas": ["enguia", "velho", "mao", "moco", "mao2"]
+  },
+  "g4": {
+    "pecas": ["alice", "mao1", "mao2", "laco"]
+  },
+  "g5": {
+    "pecas": ["alice", "pescoco", "nuvem1", "nuvem2", "bando", "ave", "arvores1", "arvores2"]
+  },
+  "g6": {
+    "pecas": ["pomba", "asa1", "asa2", "alice", "folhas1", "folhas2"]
+  },
+  "g7": {
+    "pecas": ["mao1", "mao2", "alice", "laco", "mato1", "mato2"]
+  },
+  "g8": {
+    "pecas": ["alice", "flores1", "flores2", "folhas1", "folhas2"]
+  }
+}

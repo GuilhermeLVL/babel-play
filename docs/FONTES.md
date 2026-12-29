@@ -117,6 +117,8 @@ de cada uma).
 
 ## História animada — `public/historias/alice-1/`
 
+- **Cor dos capítulos 2 a 12:** as gravuras do próprio Frasy, coloridas com IA em 29/12/2026 (Higgsfield, Nano Banana Pro, conta do dono);
+  as folhas pintadas estão em `scripts/historia/arte/pintadas/` e viram bolinhas pelos scripts de lá.
 - **Texto:** _Alice's Adventures in Wonderland_, Lewis Carroll (†1898), capítulo 1, em domínio público. A divisão em
   episódios e a tradução para o português são do Frasy.
 - **Imagens** (`cenas.webp`, `porta.webp`, `desenhos.webp`): feitas para o Frasy com IA (Higgsfield, conta do dono).

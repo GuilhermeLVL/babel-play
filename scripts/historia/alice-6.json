@@ -1,0 +1,116 @@
+{
+  "cenas": {
+    "h0": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "h1": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "h2": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "h3": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "h4": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "h5": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "h6": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "h7": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "h8": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "desenhos": {}
+  },
+  "luzes": {
+    "cenas": {
+      "h0": ["dia", "fina"],
+      "h1": ["dia", "fina"],
+      "h2": ["noite", "fina"],
+      "h3": ["noite", "grande"],
+      "h4": ["noite", "grande"],
+      "h5": ["dia", "grande"],
+      "h6": ["dia", "fina"],
+      "h7": ["noite", "fina"],
+      "h8": ["noite", "grande"]
+    },
+    "episodios": [
+      {
+        "4": "dia grande",
+        "8": "noite fina",
+        "11": "dia grande"
+      },
+      {
+        "4": "noite fina",
+        "8": "dia grande",
+        "12": "noite grande",
+        "13": "dia grande",
+        "19": "noite fina"
+      },
+      {
+        "5": "noite grande",
+        "8": "noite grande",
+        "11": "noite grande",
+        "14": "noite grande"
+      },
+      {
+        "0": "noite grande",
+        "8": "dia grande",
+        "10": "noite grande",
+        "12": "dia grande",
+        "21": "noite grande"
+      },
+      {
+        "9": "dia fina",
+        "14": "noite grande",
+        "15": "noite grande",
+        "16": "dia fina"
+      },
+      {
+        "2": "noite grande",
+        "3": "noite grande",
+        "6": "dia grande",
+        "9": "noite grande"
+      },
+      {
+        "4": "noite grande",
+        "6": "noite grande",
+        "8": "dia grande",
+        "10": "dia fina",
+        "11": "noite grande"
+      },
+      {
+        "3": "dia grande",
+        "5": "noite fina",
+        "7": "dia fina",
+        "10": "noite grande",
+        "15": "dia fina"
+      }
+    ]
+  }
+}

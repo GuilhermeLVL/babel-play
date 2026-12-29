@@ -1,0 +1,42 @@
+{
+  "d0": {
+    "pecas": ["alice", "cabeca", "chave", "saia"]
+  },
+  "d1": {
+    "pecas": ["corpo", "cabeca", "cabelo", "laco", "lago", "flores"]
+  },
+  "d2": {
+    "pecas": ["corpo", "cabeca", "orelhaE", "orelhaD", "leque", "luvas", "frente", "tras"]
+  },
+  "d3": {
+    "pecas": ["leque", "cabeca", "cabelo", "fita", "pe"]
+  },
+  "d4": {
+    "pecas": [
+      "rio",
+      "croco",
+      "maxila",
+      "rabo",
+      "peixe0",
+      "peixe1",
+      "peixe2",
+      "peixe3",
+      "peixe4",
+      "junco",
+      "capim",
+      "palmas"
+    ]
+  },
+  "d5": {
+    "pecas": ["alice", "bracoE", "bracoD", "gotas", "mar"]
+  },
+  "d6": {
+    "pecas": ["lago", "alice", "cabelo", "rato", "cauda", "lenco"]
+  },
+  "d7": {
+    "pecas": ["rato", "cabeca", "cauda", "lenco", "patas", "alice", "espirro", "lago"]
+  },
+  "d8": {
+    "pecas": ["lago", "junco", "alice", "braco", "pato", "dodo", "dodoC", "aguia", "papagaio"]
+  }
+}

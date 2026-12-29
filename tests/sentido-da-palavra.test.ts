@@ -156,7 +156,8 @@ describe('as palavras mais usadas do inglês (openspec `desenhos-que-se-entendem
   it('nenhum desenho apontado falta, e o mesmo número vale para a mesma ideia', () => {
     const [en, pt, es, de_, zh] = ['en', 'pt', 'es', 'de', 'zh'].map(lista)
     for (const m of [en, pt, es, de_, zh])
-      for (const n of new Set(m.values())) expect(existsSync(path.resolve(`public/sinal/desenhos/${n}.webp`)), `${n}`).toBe(true)
+      for (const n of new Set(m.values()))
+        expect(existsSync(path.resolve(`public/sinal/desenhos/${n}.webp`)), `${n}`).toBe(true)
     for (const [a, b, c, d, e] of [
       ['same', 'mesmo', 'mismo', 'gleich', '一样'],
       ['cheap', 'barato', 'barato', 'billig', '便宜'],

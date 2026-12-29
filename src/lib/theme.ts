@@ -67,7 +67,7 @@ export function applyFonte(fonte: FonteType): void {
 }
 
 /**
- * TEM DE ESPELHAR `THEME_OPTIONS` (appearance.ts). `tests/temasOferecidos.test.ts` trava essa
+ * TEM DE ESPELHAR os temas do catálogo (`core/loja.ts`). `tests/temasOferecidos.test.ts` trava essa
  * invariante — `premium` estava OFERECIDO no seletor, tipado em `ThemeType` e com paleta
  * completa no CSS (inclusive modo escuro), mas ausente daqui: `coerceTheme()` caía no
  * `?? DEFAULT_THEME` e quem escolhesse "premium" recebia "babel", sem erro e sem aviso.
@@ -89,6 +89,14 @@ const VALID_THEMES: readonly ThemeType[] = [
   'observatorio',
   'agua',
   'sinal',
+  'cordel',
+  'giz',
+  'neve',
+  'areia',
+  'vinil',
+  'vagalume',
+  'origami',
+  'cinema',
 ];
 
 /**

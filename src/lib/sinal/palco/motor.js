@@ -364,6 +364,7 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
       depthWrite: false,
       depthTest: false,
       vertexShader: `uniform vec3 pv;uniform sampler2D X,Y,C,G;uniform float T,px,m,es,luz,cell,fino,ralo;varying float al,hot,ang,st;varying vec2 ch;
+ mat2 ro(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
  void main(){ivec2 u=ivec2(position.xy);vec4 g=texelFetch(G,u,0),pele=texelFetch(C,u,0);vec3 p=texelFetch(X,u,0).xyz;
  if(m>1.5&&m<2.5)p.xy=(floor(p.xy/cell)+.5)*cell;
  /* o tique de cada grão: a bolha boia, a folha balança, o risco falha, a hachura treme como traço à mão, a listra ondula */
@@ -371,7 +372,18 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
  else if(m>5.5&&m<6.5)p.x+=sin(T*1.1+p.y*3.)*.02;
  else if(m>7.5&&m<8.5){float b=floor(p.y*13.),q=floor(T*7.);float n=fract(sin(b*12.9+q*78.2)*43758.5);p.x+=step(.82,fract(T*.19))*step(.94,n)*(fract(n*91.)-.5)*.3;}
  else if(m>8.5&&m<9.5){float q=floor(T*6.);p.xy+=(vec2(fract(sin(q+g.y*91.)*43.),fract(sin(q*1.7+g.w*77.)*71.))-.5)*.022;}
- else if(m>9.5)p.x+=sin(p.y*7.+T*2.2)*.035*(.6+.4*sin(T*.6));
+ else if(m>9.5&&m<10.5)p.x+=sin(p.y*7.+T*2.2)*.035*(.6+.4*sin(T*.6));
+ /* os dos temas em bolinhas. cai: 0 a 1 na queda de quem se solta da forma (migalha, floco, areia); some: o quanto ele ainda aparece */
+ float cai=0.,some=1.;
+ if(m>10.5){
+  if(m<11.5){float q=floor(T*4.);p.xy+=(vec2(fract(sin(q+g.y*91.)*43.),fract(sin(q*1.7+g.w*77.)*71.))-.5)*.016;}
+  else if(m<12.5){if(g.y>.95){cai=fract(T*.22+g.z*9.);p.y-=cai*.6;p.x+=sin(cai*6.+g.z*9.)*.04;some=1.-cai;}}
+  else if(m<13.5){p.x+=sin(T*.8+g.y*30.)*.03;if(g.y>.95){cai=fract(T*.12+g.z*7.);p.y+=.4-cai*1.1;p.x+=sin(cai*9.+g.z*20.)*.12;some=sin(cai*3.14159);}}
+  else if(m<14.5){float r=pow(.5+.5*sin(T*.9-p.y*1.4),3.);if(g.y>.9){cai=fract(T*.4+g.z*5.);p.x+=cai*.9*(.25+r);p.y+=sin(cai*3.1)*.09*g.z;some=1.-cai;}}
+  else if(m<15.5)p.xy=ro(sin(T*1.1+length(p.xy-pv.xy)*3.)*.012)*(p.xy-pv.xy)+pv.xy;
+  else if(m<16.5)p.xy+=vec2(sin(T*.7+g.y*50.),cos(T*.6+g.z*50.))*.02;
+  else if(m<17.5)p.y+=sin(T*1.1+g.y*20.)*.014;
+  else{float q=floor(T*11.);p.y+=step(.93,fract(sin(q*7.7)*437.))*.05;p.x+=(fract(sin(q*3.1)*91.)-.5)*.01;some=.78+.22*fract(sin(q*1.3)*57.);}}
  vec4 mv=modelViewMatrix*vec4(p-pv,1.);gl_Position=projectionMatrix*mv;float z=max(.62,min(5.,10./max(.3,-mv.z))),b=px*es*z*(.78+.6*g.z);
  al=clamp(1.+p.z*.065,.3,1.)*(.55+.45*g.z);if(m>6.5&&m<7.5){al*=.55+.6*sin(T*(1.+g.y*4.)+g.w*40.)*step(.4,g.y);}
  al*=smoothstep(.7,2.6,-mv.z);ang=0.;st=0.;
@@ -379,13 +391,19 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
  float nl=min(1.,length(pele.xyz));if(nl>.05){vec3 w=normalize(normalMatrix*pele.xyz);float li=max(dot(w,normalize(vec3(-.5,.62,.6))),0.),f=smoothstep(-.05,.2,w.z),q=mix(.36+1.*li*li+.12*li,1.1-.82*li,luz);al=mix(al,f*q+.018,nl*nl);b*=mix(1.,.86+.25*q,nl);}
  if(m<.5){}else if(m<1.5){vec2 v=texelFetch(Y,u,0).xy;float sp=length(v);ang=atan(v.y,v.x);st=clamp(sp*1.3,1.4,9.);b*=1.5+min(sp*.75,5.);al*=.9;}else if(m<2.5){b=cell*px*z*98.;al=min(1.,al*1.35)*mix(1.,step(.86,g.w),ralo);}else if(m<3.5){float k=step(g.w,${phone ? '.04' : '.016'});b*=7.*k;al*=k;}else if(m<4.5){float k=step(.93,g.w);b*=mix(.9,(4.2+5.*g.y*g.y)*fino,k);al*=mix(1.5-fino,1.2,k);st=k;}else if(m<5.5){b*=4.3;al*=.2+luz*.07;}
  /* os grãos com desenho: uns poucos grandes, que se leem, sobre um fundo fino que segura a forma */
- else{float k=step(m<6.5?.95:m<7.5?.955:m<8.5?.86:m<9.5?.82:.84,g.w);st=k;ang=0.;
+ else if(m<10.5){float k=step(m<6.5?.95:m<7.5?.955:m<8.5?.86:m<9.5?.82:.84,g.w);st=k;ang=0.;
   if(m<6.5){b*=mix(.9,(5.4+4.2*g.y)*fino,k);ang=g.x*628.+sin(T*1.2+g.y*9.+p.x*2.)*.9;}
   else if(m<7.5)b*=mix(.85,(4.6+6.*g.y*g.y)*fino,k);
   else if(m<8.5)b*=mix(.9,(3.6+2.*g.y)*fino,k);
   else b*=mix(.9,(3.8+1.8*g.y)*fino,k);
   al*=mix(m<7.5?1.42-fino:.62,1.35,k);}
- ch=floor(vec2(fract(g.w*511.),g.y)*8.);gl_PointSize=b*(1.+luz*.1);hot=clamp(pele.w,0.,1.);}`,
+ ch=floor(vec2(fract(g.w*511.),g.y)*8.);
+ if(m>10.5){float k=max(step(m<11.5?.85:m<12.5?.88:m<13.5?.945:m<14.5?.7:m<15.5?.85:m<16.5?.93:m<17.5?.92:.9,g.w),step(.0001,cai));st=k;
+  float t=m<11.5?4.6+3.*g.y:m<12.5?3.4+2.4*g.z:m<13.5?6.+5.*g.z:m<14.5?1.5+g.z:m<15.5?4.4+2.*g.y:m<16.5?6.+6.*g.y*g.y:m<17.5?5.4+4.*g.y:4.4+2.*g.y;
+  b*=mix(m<14.5&&m>13.5?.78:.9,t*fino,k);
+  if(m<11.5)ang=(g.y-.5)*.9+.5;else if(m<12.5)ang=g.z*50.;else if(m<13.5)ang=T*(g.y-.5)*1.4+g.z*6.;else if(m<15.5&&m>14.5)ang=-atan(p.y-pv.y,p.x-pv.x)+1.5708;
+  else if(m<17.5&&m>16.5){ang=g.y*6.28+T*.25*(g.z-.5);ch.x=cos(T*(.6+g.y)+g.z*30.);}
+  al*=mix(m<14.5&&m>13.5?.9:.62,m<16.5&&m>15.5?1.5*pow(.5+.5*sin(T*(.9+g.y*1.5)+g.z*60.),2.):1.35,k)*some;}gl_PointSize=b*(1.+luz*.1);hot=clamp(pele.w,0.,1.);}`,
       fragmentShader: `uniform sampler2D L;uniform vec3 ink,own;uniform float dim,m,luz;varying float al,hot,ang,st;varying vec2 ch;
  void main(){vec2 c=gl_PointCoord-.5;float d,a;if(m<.5)a=1.-smoothstep(.28,.5,length(c));else if(m<1.5){c.y=-c.y;c=vec2(c.x*cos(ang)+c.y*sin(ang),-c.x*sin(ang)+c.y*cos(ang));d=length(vec2(c.x,c.y*st));a=1.-smoothstep(.3,.5,d);}
  else if(m<2.5){a=step(max(abs(c.x),abs(c.y)),.44);}else if(m<3.5)a=texture2D(L,(ch+gl_PointCoord)/8.).a;else if(m<4.5){d=length(c);a=st>.5?smoothstep(.5,.44,d)*(smoothstep(.3,.45,d)*.9+.12):1.-smoothstep(.28,.5,d);}else if(m<5.5){d=length(c);a=exp(-d*d*13.)-.04;}
@@ -395,7 +413,16 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
   else if(m<7.5)a=smoothstep(.66,.5,sqrt(abs(c.x))+sqrt(abs(c.y))-.42);
   else if(m<8.5)a=smoothstep(.26,.12,abs(c.x))*smoothstep(1.,.8,abs(c.y));
   else if(m<9.5)a=smoothstep(.24,.1,abs(c.x+c.y)*.707)*smoothstep(1.,.85,d);
-  else a=smoothstep(.26,.12,abs(c.y))*smoothstep(1.,.85,abs(c.x));}
+  else if(m<10.5)a=smoothstep(.26,.12,abs(c.y))*smoothstep(1.,.85,abs(c.x));
+  else if(m<11.5||m>12.5&&m<13.5||m>14.5&&m<15.5||m>16.5&&m<17.5){vec2 e=vec2(c.x*cos(ang)-c.y*sin(ang),c.x*sin(ang)+c.y*cos(ang));
+   if(m<11.5)a=smoothstep(.02,.12,mix(.5,.05,(e.x+1.)*.5)-abs(e.y))*step(abs(e.x),.92);
+   else if(m<13.5)a=max(smoothstep(.32,.16,d),pow(abs(cos(atan(e.y,e.x)*3.)),14.)*smoothstep(1.,.88,d));
+   else if(m<15.5)a=smoothstep(.22,.1,abs(e.y+e.x*e.x*.16))*smoothstep(1.,.86,abs(e.x));
+   else a=smoothstep(-.6,-.5,e.y)*smoothstep(.97,.87,e.y+abs(e.x)/max(.16,abs(ch.x))*1.75)*(ch.x>0.?1.:.5);}
+  else if(m<12.5)a=step(d,.95)*step(.3,fract(sin(dot(floor((c+ang)*3.2),vec2(12.99,78.2)))*43758.));
+  else if(m<14.5)a=smoothstep(1.,.75,d);
+  else if(m<16.5)a=smoothstep(.34,.16,d)+.4*pow(max(0.,1.-d),1.6);
+  else{vec2 e=abs(c);a=step(e.x,.92)*step(e.y,.7)*(1.-.62*step(e.x,.5)*step(e.y,.32));}}
  if(a<.01)discard;gl_FragColor=vec4(mix(ink,own,hot),clamp(a*al*(1.+luz*.25),0.,1.)*dim);}`,
     }),
   );

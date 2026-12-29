@@ -59,6 +59,8 @@ describe('as fontes de base e as de tema existem no próprio site', () => {
 
   it('cada pacote de tema/skin tem o seu CSS, e as famílias de base não se repetem neles', () => {
     const usados = new Set([...Object.values(FONTES_POR_TEMA), ...Object.values(FONTES_POR_FONTE)].flat())
+    /* a folha dos temas em bolinhas usa o mesmo carregador e não é fonte */
+    usados.delete('bolinhas')
     for (const p of usados) expect(existsSync(`src/styles/fontes/${p}.css`), p).toBe(true)
     for (const p of usados)
       expect(readFileSync(`src/styles/fontes/${p}.css`, 'utf8')).not.toContain("font-family: 'Inter'")

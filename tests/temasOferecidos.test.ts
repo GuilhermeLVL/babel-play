@@ -23,18 +23,21 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { THEME_OPTIONS } from '../src/lib/appearance'
+import { CATALOGO_DA_LOJA } from '../src/core/loja'
 import { coerceTheme, DEFAULT_THEME } from '../src/lib/theme'
 
+/* Até 29/12/2026 a lista oferecida era `THEME_OPTIONS`; hoje a tela Estilo desenha o catálogo. */
+const OFERECIDOS = CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema').map((i) => ({ id: i.alvo, name: i.nome }))
+
 describe('todo tema oferecido no seletor sobrevive à normalização', () => {
-  for (const opt of THEME_OPTIONS) {
+  for (const opt of OFERECIDOS) {
     it(`"${opt.id}" (${opt.name}) não é rebaixado`, () => {
       expect(coerceTheme(opt.id)).toBe(opt.id)
     })
   }
 
   it('o seletor e a lista de temas válidos não divergem', () => {
-    const rebaixados = THEME_OPTIONS.filter((o) => coerceTheme(o.id) !== o.id).map((o) => o.id)
+    const rebaixados = OFERECIDOS.filter((o) => coerceTheme(o.id) !== o.id).map((o) => o.id)
     expect(rebaixados).toEqual([])
   })
 })

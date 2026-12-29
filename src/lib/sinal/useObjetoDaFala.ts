@@ -107,20 +107,22 @@ export function useObjetoDaFala(
     if (!novas.length) return;
     const comeco = performance.now();
     let vivo = true;
-    void Promise.all(novas.map(async (p) => ({ p, nome: await desenhoDaPalavra(p.palavra, lang, texto) }))).then((l) => {
-      if (!vivo && narrada) return;
-      const t = performance.now();
-      const entram = l.flatMap(({ p, nome }) => {
-        if (!nome || t - (ditas.current.get(nome) ?? -REPOUSO_MS) < REPOUSO_MS) return [];
-        ditas.current.set(nome, t);
-        const em = comeco + (narrada ? (p.inicio / LETRAS_POR_S / velocidade) * 1000 : 0);
-        return [{ nome, palavra: p.palavra, lang, em }];
-      });
-      if (!entram.length) return;
-      s.fila.push(...entram);
-      if (!narrada) s.fila = s.fila.slice(0, NA_FILA);
-      andar.current();
-    });
+    void Promise.all(novas.map(async (p) => ({ p, nome: await desenhoDaPalavra(p.palavra, lang, texto) }))).then(
+      (l) => {
+        if (!vivo && narrada) return;
+        const t = performance.now();
+        const entram = l.flatMap(({ p, nome }) => {
+          if (!nome || t - (ditas.current.get(nome) ?? -REPOUSO_MS) < REPOUSO_MS) return [];
+          ditas.current.set(nome, t);
+          const em = comeco + (narrada ? (p.inicio / LETRAS_POR_S / velocidade) * 1000 : 0);
+          return [{ nome, palavra: p.palavra, lang, em }];
+        });
+        if (!entram.length) return;
+        s.fila.push(...entram);
+        if (!narrada) s.fila = s.fila.slice(0, NA_FILA);
+        andar.current();
+      },
+    );
     return () => {
       vivo = false;
     };

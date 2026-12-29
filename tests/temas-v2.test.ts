@@ -5,7 +5,7 @@
  * "Pele sobre a mesma estrutura": o tema troca paleta (claro e escuro), fonte de título, textura,
  * fundo animado leve, pacote de sons, forma de partícula e a pele do HUD — e nada além disso.
  * Layout, ícones e componentes continuam os mesmos. Este arquivo trava as pontas que um tema novo
- * precisa amarrar em lugares diferentes do código (catálogo, seletor, partículas, som, CSS) e as
+ * precisa amarrar em lugares diferentes do código (catálogo, partículas, som, CSS) e as
  * regras de economia e de aparelho que valem para todos eles.
  */
 import { readFileSync } from 'node:fs'
@@ -13,19 +13,23 @@ import path from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { THEME_OPTIONS } from '../src/lib/appearance'
 import { EFEITOS_PADRAO, planoDeComemoracao } from '../src/lib/comemoracao'
 import { FORMA_DO_TEMA, PARTICLE_PRESETS } from '../src/lib/effects'
 import { PAR_DO_TEMA } from '../src/lib/galeria/parDoTema'
 import { CATALOGO_DA_LOJA } from '../src/lib/loja'
+import { TEMAS_COM_CENARIO } from '../src/lib/sinal/cenario'
 import { vozDoTema } from '../src/lib/soundFx'
 import { coerceTheme } from '../src/lib/theme'
 
 const TEMAS_NOVOS = ['radio', 'papel', 'neon', 'fliperama', 'jardim', 'observatorio', 'agua'] as const
+/** Os temas em bolinhas (openspec `temas-em-bolinhas`): sem textura nem fundo em CSS; o cenário e o grão são de bolinhas. */
+const TEMAS_EM_BOLINHAS = ['cordel', 'giz', 'neve', 'areia', 'vinil', 'vagalume', 'origami', 'cinema'] as const
 const TEMAS_ANTIGOS = ['babel', 'linear', 'vercel', 'mochi', 'notion', 'premium', 'aurora', 'custom'] as const
 
 const raiz = process.cwd()
 const cssTemas = readFileSync(path.join(raiz, 'src/styles/temas-v2.css'), 'utf8')
+/* o prettier escreve esta folha com aspas simples */
+const cssBolinhas = readFileSync(path.join(raiz, 'src/styles/temas-v3.css'), 'utf8').replaceAll("'", '"')
 const cssBase = readFileSync(path.join(raiz, 'src/index.css'), 'utf8')
 const cssPrototipo = readFileSync(path.join(raiz, 'src/styles/prototipo.css'), 'utf8')
 
@@ -37,18 +41,18 @@ function bloco(css: string, seletor: string): string | null {
   return css.slice(a + 1, css.indexOf('}', a))
 }
 
-describe('os seis temas novos existem em todas as pontas', () => {
-  for (const id of TEMAS_NOVOS) {
-    it(`${id}: catálogo, seletor, partículas, forma e som`, () => {
+describe('os temas completos existem em todas as pontas', () => {
+  for (const id of [...TEMAS_NOVOS, ...TEMAS_EM_BOLINHAS]) {
+    it(`${id}: catálogo, partículas, forma e som`, () => {
       const item = CATALOGO_DA_LOJA.find((i) => i.tipo === 'tema' && i.alvo === id)
       expect(item, `tema ${id} fora do catálogo`).toBeDefined()
-      expect(THEME_OPTIONS.some((o) => o.id === id)).toBe(true)
       expect(coerceTheme(id)).toBe(id)
       expect(PARTICLE_PRESETS[id]).toBeDefined()
       expect(FORMA_DO_TEMA[id]).toBeDefined()
       // Pacote de sons próprio: não pode cair no timbre neutro do Customizado.
       expect(vozDoTema(id)).not.toBe(vozDoTema('custom'))
       expect(PAR_DO_TEMA[id]).toBeDefined()
+      expect(TEMAS_COM_CENARIO).toContain(id)
     })
   }
 })
@@ -56,7 +60,7 @@ describe('os seis temas novos existem em todas as pontas', () => {
 describe('todo tema é de todo mundo (26/12/2026)', () => {
   it('nível 1, sem preço, sem conquista e sem temporada', () => {
     const temas = CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema')
-    expect(temas).toHaveLength(16)
+    expect(temas).toHaveLength(24)
     for (const i of temas) {
       expect(i.nivel, i.id).toBe(1)
       expect(i.precoSeeds ?? i.precoCreditos ?? i.exclusivoDe ?? i.origemTemporada, i.id).toBeUndefined()
@@ -102,6 +106,24 @@ describe('CSS do tema completo', () => {
         expect(escuro, `${id} escuro sem ${token}`).toContain(`${token}:`)
     })
   }
+
+  it('os temas em bolinhas: claro e escuro completos, sem textura, imagem nem fundo animado', () => {
+    expect(cssBolinhas).not.toMatch(/url\((?!"data)|@keyframes/)
+    for (const id of TEMAS_EM_BOLINHAS)
+      for (const sel of [`[data-theme="${id}"] {`, `[data-theme="${id}"].dark,`]) {
+        const b = bloco(cssBolinhas, sel)
+        for (const token of [
+          '--canvas',
+          '--surface',
+          '--ink',
+          '--ink-muted',
+          '--accent',
+          '--accent-contrast',
+          '--epic',
+        ])
+          expect(b, `${sel} sem ${token}`).toContain(`${token}:`)
+      }
+  })
 
   it('a fonte de título do tema cede à letra escolhida em Acessibilidade (fica numa camada)', () => {
     // As regras [data-fonte] de index.css ficam fora de camada; o tema, dentro de @layer base.

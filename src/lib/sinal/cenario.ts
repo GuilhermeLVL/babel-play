@@ -8,6 +8,8 @@
  * REGRA DE LEITURA: há texto por cima. Traço fino até 16% de força; mancha cheia até 8%. O que for mais forte fica no pé da
  * tela e nos cantos. `tests/cenario-dos-temas.test.ts` mede o que sobra de contraste.
  */
+import { ALTURA_DA_FOLHA, CENARIOS_EM_BOLINHAS } from './cenarioEmBolinhas';
+
 export interface CoresDoCenario {
   fundo: string;
   traco: string;
@@ -831,6 +833,25 @@ function sinal(p: Pincel) {
   }
 }
 
+/** Os cenários só de bolinhas foram feitos numa folha de altura fixa (e 460 de largura no mínimo): aqui ela cresce até a tela. */
+function emBolinhas(cena: (typeof CENARIOS_EM_BOLINHAS)[string]) {
+  return ({ x, w, h, c, forcaDe }: Pincel) => {
+    const e = Math.min(h / ALTURA_DA_FOLHA, w / 460);
+    const cores = [c.traco, c.destaque, c.raro];
+    cena({
+      w: w / e,
+      h: h / e,
+      p: (px, py, r, cor = 0, f = 1) => {
+        x.globalAlpha = forcaDe(f * (cor ? 0.26 : 0.19));
+        x.fillStyle = cores[cor];
+        x.beginPath();
+        x.arc(px * e, py * e, r * e, 0, TAU);
+        x.fill();
+      },
+    });
+  };
+}
+
 const CENARIOS: Readonly<Record<string, (p: Pincel) => void>> = {
   babel: atelie,
   linear: indigo,
@@ -848,6 +869,7 @@ const CENARIOS: Readonly<Record<string, (p: Pincel) => void>> = {
   fliperama,
   observatorio,
   sinal,
+  ...Object.fromEntries(Object.entries(CENARIOS_EM_BOLINHAS).map(([id, cena]) => [id, emBolinhas(cena)])),
 };
 export const TEMAS_COM_CENARIO: readonly string[] = Object.keys(CENARIOS);
 

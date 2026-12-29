@@ -16,7 +16,7 @@ test('todo tema se veste com um toque, e o texto passa em cima do cenário', asy
   await comFlags(page, { visual_sinal: true })
   await page.goto('/estilo')
   const cartoes = page.locator('.st-temas button')
-  await expect(cartoes).toHaveCount(16, { timeout: 60_000 })
+  await expect(cartoes).toHaveCount(24, { timeout: 60_000 })
   await expect(page.locator('.st-temas small')).toHaveCount(0)
 
   /* Os que mais custavam (Seeds, conquista e temporada): um toque e pronto, e a escolha fica. */
@@ -33,7 +33,7 @@ test('todo tema se veste com um toque, e o texto passa em cima do cenário', asy
   for (const modo of ['Claro', 'Escuro']) {
     await page.locator('.st-gosto-painel').getByRole('button', { name: modo, exact: true }).click()
     for (const id of await cartoes.evaluateAll((l) => l.map((b) => (b as HTMLElement).dataset.pxTema!))) {
-      /* Só a pintura: trocar pelo botão 32 vezes gastaria minutos no WebGL por software da CI. */
+      /* Só a pintura: trocar pelo botão 48 vezes gastaria minutos no WebGL por software da CI. */
       await page.evaluate((t) => (document.documentElement.dataset.theme = t), id)
       await page.waitForTimeout(250)
       const r = await page.evaluate(() => {
@@ -90,7 +90,7 @@ test('com o movimento normal, o tema novo entra na hora', async ({ page }) => {
   test.slow()
   await comFlags(page, { visual_sinal: true })
   await page.goto('/estilo')
-  await expect(page.locator('.st-temas button')).toHaveCount(16, { timeout: 60_000 })
+  await expect(page.locator('.st-temas button')).toHaveCount(24, { timeout: 60_000 })
   for (const id of ['aurora', 'mochi']) {
     const ms = await page.evaluate(async (tema) => {
       const t0 = performance.now()

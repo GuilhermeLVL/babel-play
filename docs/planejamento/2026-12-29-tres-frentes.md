@@ -16,8 +16,8 @@ antigo disputam a mesma palavra. Depois entram as palavras nos dez idiomas e as 
 | 3.000                                      | 52%   | 59%   |
 
 - [x] As que confundiam e as mais usadas que faltavam: 181 novos
-- [ ] Cores: a gravura tem duas tintas e segue o tema, então "red" e "blue" pedem um caso próprio (a mancha na cor de verdade)
-- [ ] Meses e dias da semana: a folhinha com o nome, por script
+- [x] Cores: a mancha na cor de verdade, em qualquer tema
+- [x] Meses: a folhinha com o número e o lugar no ano (os dias da semana seguem no calendário, porque a semana começa em dias diferentes conforme o país)
 - [ ] Regras de sentido pela frase nos outros idiomas (hoje só no inglês)
 - [ ] Mais uma rodada pelas palavras de 1.000 a 3.000
 
@@ -34,8 +34,8 @@ O que não ganha desenho de propósito: palavra gramatical (other, thing, use), 
 
 - [x] Capítulo 1
 - [x] Capítulos 2 a 12: 99 cenas e 695 desenhos soltos, dia e noite, fina e grande
-- [ ] Assistir a cada capítulo inteiro com a voz e afinar o tempo das trocas
-- [ ] Transições próprias (hoje o vento, o mergulho e a chuva são do capítulo 1; os outros usam a comum)
+- [x] Ritmo medido pela voz nos 12 capítulos: a luz não troca em menos de seis segundos
+- [x] Uma chegada para cada cena, com três viagens novas
 - [ ] Safari e um celular de verdade
 
 ## Antes de publicar

@@ -128,6 +128,69 @@ const EN: [formas: string, regra: Regra][] = [
         /\blight(?:er|est)?[- ](?:blue|green|brown|red|pink|gr[ae]y|weight|rain|snow|snack|meal|lunch|as)\b|\b(?:as|very|so|too|quite) light\b/iu,
     },
   ],
+  /* Bill é gente (e o lagarto de Alice); a conta vem em minúscula. */
+  ['bill bills', { outro: /(?<!^)\bBill\b|\bBill['’]s\b/u }],
+  [
+    'cross',
+    {
+      outro:
+        /\bcross[- ]examin|\b(?:so|very|rather|quite|be|is|was|were|are|look\p{L}*|get|got) cross\b(?! the)|, cross,/iu,
+    },
+  ],
+  /* "poor Alice", "poor little thing": é pena, não é falta de dinheiro. */
+  [
+    'poor',
+    {
+      outro:
+        /\b[Pp]oor (?:\p{Lu}\p{Ll}+|(?:\p{L}+ )*(?:little|old|thing|things|child|children|animals?|creatures?|fellow|dear|soul|feet))\b/u,
+    },
+  ],
+  /* O desenho é da torcida; o leque e o ventilador são outra coisa. */
+  [
+    'fan fans',
+    {
+      outro:
+        /\bgloves?\b|\b(?:electric|ceiling|paper|hand|large|cooling|exhaust) fans?\b|\bfans? (?:herself|himself|and)\b|\bthe fan\b|\bhis fan\b/iu,
+    },
+  ],
+  ['spot spots', { outro: /\bon the spot\b|\b(?:parking|good|nice|perfect|same) spots?\b/iu }],
+  [
+    'fit fits',
+    { outro: /\b(?:had|have|has|having|throw\p{L}*|threw) (?:\p{L}+ )?fits?\b|\b(?:keep|get|stay) fit\b/iu },
+  ],
+  [
+    'down',
+    {
+      outro:
+        /\b(?:calm|slow|write|wrote|written|break|breaks|broke|broken|shut|turn|turned|settle|let|cut|tear|back|track|note)(?:ed|ing|s)? (?:\p{L}+ )?down\b/iu,
+    },
+  ],
+  ['around', { outro: /\b(?:turn|hang|fool|mess|play|look|walk|sit|stick)(?:ed|ing|s)? around\b/iu }],
+  ['top', { outro: /\bat the top of (?:\p{L}+ )*voice\b/iu }],
+  ['lost', { outro: /\b(?:time|moment|minute)s? to be lost\b/iu }],
+  ['filled fill', { outro: /\b(?:eyes?|air|room) (?:was |were )?fill/iu }],
+  [
+    'short',
+    {
+      outro: /\bshort (?:time|while|speech|remarks?|story|stories|answer|notice|break|of|charges|cut)\b|\bin short\b/iu,
+    },
+  ],
+  ['board', { outro: /\bon board\b|\bboard (?:of|the|a|an|member|meeting)\b|\b(?:surf|skate|snow)board/iu }],
+  [
+    'release released',
+    {
+      outro:
+        /\breleased? (?:a |an |the |their |her |his )?(?:new |first |latest )?(?:film|movie|album|song|single|version|book|game|statement)\b/iu,
+    },
+  ],
+  [
+    'shoot shooting shot',
+    {
+      outro:
+        /\bsho(?:o)?t(?:ing)? (?:a |an |the )?(?:film|movie|video|scene|photos?|pictures?)\b|\b(?:flu|vaccine|big|long|give it a) shot\b/iu,
+    },
+  ],
+  ['cell cells', { outro: /\bcell ?phones?\b|\b(?:prison|jail|police|locked) (?:\p{L}+ )*cells?\b/iu }],
 ];
 const REGRAS: Record<string, Map<string, Regra>> = {
   en: new Map(EN.flatMap(([formas, regra]) => formas.split(' ').map((f) => [f, regra] as const))),

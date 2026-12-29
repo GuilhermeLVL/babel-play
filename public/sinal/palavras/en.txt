@@ -25,7 +25,7 @@
 24 envelope letter letters incoming delivering outgoing
 26 think thinking consider suppose thought decisions thinks
 27 hear listen heard listening hearing aid
-28 talk speak talking speaking conversation chat discuss mention comment reply topic spoke say saying says said
+28 talk speak talking speaking conversation chat mention comment reply topic spoke say saying says said
 29 remember reminder remembered
 31 wait waiting waited
 32 gift give gave gives offer reward wrapped given giving
@@ -168,13 +168,11 @@
 170 lonely alone lone
 171 bored boring yawning tedious tiresome yawn
 172 tired exhausted weary
-173 crazy insane
 174 confused confusion frustrated frustration doubtful unsure confuse
 176 excited exciting
 177 thanks thank grateful mercy beg folded thankful implore
 178 sorry apology muse apologize apologizing apologized
 179 trust faith
-180 hope
 181 luck lucky opportunity
 182 brave courage
 183 smile pleasure satisfied blush smiling relaxed smiles
@@ -401,7 +399,6 @@
 405 country nation
 406 map plans abroad overseas
 407 sign
-408 queue
 409 place somewhere
 410 automobile car cars limo convertible sedan limousine
 411 bus van
@@ -420,9 +417,7 @@
 424 ticket tickets
 425 passport
 426 travel trip traveling
-427 journey
 428 tour tourists tourist tours touring
-429 fly flight flying flew
 430 arrive arrived landing arrival arriving
 431 leave left leaving
 432 return back
@@ -494,7 +489,7 @@
 500 button
 501 uniform
 502 wear wearing dressed wore
-503 money cost dollars cash budget million billion
+503 money cost dollars cash budget billion
 504 coin quarter token dime
 505 dollar
 506 price
@@ -509,26 +504,22 @@
 517 receipt accounting invoice
 518 see look watching seen view looks looked observe detect gaze seeing sees
 519 show demonstrate showing
-521 lost lose
 522 open opened unlocked
 523 shut closed
 524 read reading
 525 learn learned learning
 526 study studying studies
-527 understand understood
 529 believe belief beliefs
 530 play playing played
-531 job work working worked worker career employee
 532 trying tried try tries
 533 make made makes making
-535 need needs needed needing
 536 ask asked asking
 537 answer
 538 tell told telling tells
 539 announce
 540 explain
 541 invited invite invitation inviting invitations invites
-542 meet meeting met client
+542 meet meeting met
 543 sit sitting
 545 lying
 546 jump gymnastics leap jumping
@@ -543,9 +534,7 @@
 559 send sent sending
 560 bring brought
 561 receive
-562 share sharing
 563 pick
-564 drop dropped
 565 touch touched touching touches
 566 smell snout smells noses odor aroma
 567 taste delicious tasty yummy yum
@@ -556,10 +545,7 @@
 572 born birth birthday
 573 kill hangman skeleton
 574 fight fighting battle beat boxing vanquish fought
-575 trophy win won winner champion victory deserve winning prize champ merit
 576 loser losers boxer
-577 attack
-578 shot shoot shooting shoots
 579 rescue save saved float buoy salvage
 580 escape escaped
 581 arrest arrested
@@ -574,19 +560,13 @@
 591 day
 592 night midnight crescent nighttime
 593 sunrise dawn daybreak morning
-594 sunset afternoon
+594 sunset
 595 tonight evening
 596 today
-597 tomorrow
-598 yesterday
-599 week weeks
-600 month months
 601 year years
 602 stopwatch minute moment second seconds ticking
 603 early
-604 late
 608 past history
-609 future
 610 first
 611 finish finished end last
 612 bulb idea ideas invent bright smart clever suggest realize advice propose invention
@@ -599,7 +579,7 @@
 621 plan
 623 chance bet random
 624 option options
-625 wrong cancel impossible mistake cannot canceled fault
+625 cancel impossible cannot canceled
 626 correct sure true truth done complete completed right certain definitely clearly yup
 627 medal wonderful fantastic award marvelous
 628 terrible awful bad worse worst nope dislike incorrect
@@ -613,8 +593,6 @@
 638 heavy weight
 640 hard
 641 soft
-642 easy simple
-643 difficult
 644 full
 645 empty container
 646 shine sunshine shining sparkling
@@ -625,15 +603,14 @@
 651 ugly
 652 young
 653 free freedom liberty
-654 busy
 655 ready
-656 safe security safety private
+656 private
 657 important careful urgent serious danger dangerous risk
 658 sick ill fever flu disease poorly
 659 health healthy
 660 dizzy
 661 perfect goal target exactly purpose aim precisely focusing
-662 power energy electricity zap voltage velocity
+662 power energy velocity
 663 wand magic spell wizard magician
 664 music
 665 art
@@ -659,13 +636,11 @@
 688 war warfare
 689 bomb explode explosion exploding detonate
 690 weapon weapons
-691 enemy
 692 god holy gods
 693 heaven
 694 hell
 695 soul spirit
 696 monster
-697 government president politics
 698 pill medicine drug drugs pills tranquilizer
 699 bandage wound injured ache injury scar hurting
 700 operation surgery operations surgeries
@@ -683,7 +658,7 @@
 713 bouquet romantic
 714 memory
 716 success
-717 fail disappointed failure failures
+717 disappointed
 718 business company
 719 project projects projected projecting
 720 clipboard report document
@@ -691,7 +666,6 @@
 722 interview host
 723 speech
 724 language english
-725 translation translate translated translating translates
 726 words word
 727 education
 728 lesson lessons class classes
@@ -701,15 +675,11 @@
 732 experiment chemical tube potion chemist
 733 explore guide south east west navigation steer compass
 734 patience
-735 stay
 736 link join relationship links
 737 belong belongs belonged belonging
-738 split divorce separate divorced separated splitting separating separates splits divorcing divorces
-739 connect connection
-740 cover covered
+738 split divorce divorced splitting splits divorcing divorces
 742 hang
 743 dig bury scoop
-744 shake
 745 knock
 747 bite
 748 blow
@@ -771,38 +741,29 @@
 806 recipe recipes
 807 order menu
 808 serve service services
-809 hired hire hiring hires
 810 quit
 811 salary earn earned earning earns wages wage
 812 spend spent
 813 borrow lend borrowed borrowing lending
-814 owe debt debts owes owed owing
-815 bother annoying bothering bothered bothers annoy annoys mosquito
 816 funny joke
-817 trick
 818 warning warn warned
 819 argument debate wrestle ruckus disagreement brawl argue arguing argued
-820 forgive forgiven
 821 allowed allow permission allows allowing
 822 forbidden ban prohibited taboo forbid forbids
 823 accept
 824 refuse deny denied denying denies
-825 reach
 826 measure size
 827 compared compare comparing compares
-828 mix mixing mixed stir stirring
 829 haircut
 830 famous
 831 vote
 832 guess
-833 notice
 834 imagine imagination imaginations
 835 attention focus concentrate concentration
 836 repeat practice practicing practiced practices again refresh
 837 increase rise raise up increasing
 838 creative create created creating creates
 839 destroy ruined ruin ruining ruins
-840 survive survived surviving survives
 842 bakery
 843 pharmacy
 844 yoga
@@ -819,8 +780,6 @@
 856 path trail
 857 boundary border bounds
 858 direction north
-859 top
-860 bottom
 861 middle center
 862 inside
 863 outside
@@ -829,8 +788,6 @@
 866 between
 868 front ahead
 870 together
-871 against
-872 different
 874 enough
 875 add more
 877 nothing zero
@@ -873,7 +830,6 @@
 916 cradle
 917 stroller
 919 childhood kindergarten
-920 teenager teenagers
 921 graduate degree academy graduation scholar
 922 retired retire retirement retiring
 923 funeral funerals
@@ -906,7 +862,6 @@
 954 sorting
 955 pass passed passing passes
 956 courts
-957 missing misses
 958 appointment appointments
 959 fairest fairer
 960 charges charged charging
@@ -1146,7 +1101,6 @@
 1197 snack snacks snacking
 1198 passenger passengers
 1199 column columns
-1200 hallway hallways passage passages
 1201 brass
 1202 ink
 1203 lawn lawns
@@ -1195,3 +1149,184 @@
 1311 curious curiosity
 1312 interesting interested
 1313 know knowledge knew knows knowing
+1314 week weeks
+1315 bottom
+1316 reach reached
+1317 tomorrow
+1318 future
+1319 owe debt debts owes owed owing
+1320 month months
+1321 notice noticed
+1322 different
+1323 shake shaking shook
+1324 yesterday
+1325 queue line
+1326 busy
+1327 difficult
+1328 understand understood
+1329 against
+1330 bother annoying bothering bothered bothers annoy annoys annoyed
+1331 share sharing
+1332 translation translate translated translating translates translator
+1333 journey
+1334 late
+1335 survive survived surviving survives survival
+1336 hired hire hiring hires
+1337 trick
+1338 crazy insane
+1339 teenager teenagers youth teens
+1340 connect connection connected connecting
+1341 top
+1342 cover covered
+1343 hallway hallways passage passages
+1344 mix mixing mixed stir stirring combined combine combination
+1345 lost lose losing
+1346 job work working worked worker career employee
+1347 drop dropped
+1348 forgive forgiven
+1349 government president politics
+1350 trophy win won winner champion victory deserve winning prize champ merit champions championship championships
+1351 attack attacked attacks
+1352 enemy
+1353 missing misses
+1354 need needs needed needing
+1355 hope
+1356 fly flight flying flew flies
+1357 shot shoot shooting shoots archer
+1358 easy simple
+1359 stay stayed
+1360 electricity zap voltage electric electrical electronic
+1361 safe security safety
+1362 discuss discussion discussed
+1363 wrong mistake fault error errors mistakes
+1364 separate separated separating separates
+1365 afternoon
+1366 fail failure failures failed
+1367 storage
+1368 source sources
+1369 prevent prevention
+1370 season seasons
+1371 tight
+1372 stuck
+1373 population
+1374 staff
+1375 same equal equals
+1376 respect respected
+1377 achieve achieved achievement
+1378 replace replaced replacement
+1379 trade exchange exchanged swap
+1380 smaller
+1381 release released
+1382 around
+1383 copy copied copies
+1384 pattern
+1385 generation
+1386 climate
+1387 committee council
+1388 female
+1389 shape shapes
+1390 professional professionals
+1391 solo
+1392 profile
+1393 competition compete competitive
+1394 article articles
+1395 score scores scored
+1396 square
+1397 structure constructed
+1398 kingdom
+1399 audience
+1400 material materials
+1401 flat
+1402 fat
+1403 medium
+1404 property estate
+1405 prepare prepared preparation
+1406 wide
+1407 board whiteboard
+1408 edge edges
+1409 transport transportation
+1410 collection
+1411 weak
+1412 ground
+1413 bill bills
+1414 opposite opposed
+1415 upper
+1416 remove removed erase
+1417 volume
+1418 blame blamed accuse accused
+1419 owner owners
+1420 bunch
+1421 spot spots
+1422 poor poverty
+1423 length
+1424 temperature
+1425 industry industrial manufacturing
+1426 popular celebrity
+1427 bigger larger
+1428 file files folder documents
+1429 adult adults grownup
+1430 advertising advertisement ad billboard
+1431 customer customers client
+1432 union teamwork
+1433 fan fans
+1434 device devices
+1435 cheap
+1436 cross crossed crosswalk
+1437 rent rental rented
+1438 short shorter
+1439 load loading loaded
+1440 switch
+1441 counter
+1442 literature literary
+1443 thin
+1444 thick
+1445 plus positive
+1446 minus negative
+1447 port
+1448 reduce reduced reduction loss losses
+1449 data
+1450 approve approved approval
+1451 deliver delivered courier
+1452 loose
+1453 insurance insure
+1454 download downloaded
+1455 fit fits
+1456 rural agriculture agricultural
+1457 region regional zone
+1458 gap
+1459 ignore ignored
+1460 attach attached
+1461 fill filled pour
+1462 surface
+1463 housing apartments
+1464 coach coaches
+1465 cell cells
+1466 nuclear
+1467 protest protests
+1468 down downwards
+1469 parking
+1470 mining miner
+1471 identity identified identify identification
+1472 community communities neighbors
+1473 expand expansion extended extend
+1474 environment environmental
+1475 fake disguised
+1476 side sides
+1477 solar
+1478 barrier
+1479 two
+1480 three
+1481 four
+1482 five
+1483 six
+1484 seven
+1485 eight
+1486 nine
+1487 ten
+1488 twelve
+1489 twenty
+1490 fifty
+1491 hundred hundreds
+1492 thousand thousands
+1493 million millions
+1494 percent percentage

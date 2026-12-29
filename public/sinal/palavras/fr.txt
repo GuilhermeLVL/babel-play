@@ -24,7 +24,7 @@
 24 envoyé lettre lettres enveloppe enveloppes envoi carte
 26 pense idée pensais penses pensé penser pensez idées pensait pensent pensées pensée pensons pensiez considère considéré considérer pensaient penserai pensera considérez penserait penserais considérant penseront considérée considérés considèrent considères penseras considérons considérait penserez penseraient réfléchir réfléchissez réfléchit réfléchissais réfléchissons réfléchisse réfléchirai
 27 entendu entendre entends écoutez écouter entendez entend écouté entendue entende entendent entendus écoutais entendait entendais écoutent entendra écoutera écoutait écoutons entendrez écoutée écoutiez écouterai entendues entendiez entendras entendons entendaient écouteront entendes entendront entendrai écouterais entendrait écouterait écoutaient entendit ouïe
-28 dit dire dis parlé dirait dites disais disent disait dirai dirais conversation disons dise disant dira disiez diras dises direz disaient conversations thème commentaire diront observation commentaires dîtes dite cite citer bavarder diriez débattre dialogue diraient dirons observations papoter dialogues commenter thèmes parlés dits bavardé disions parlée citez parler parle parles parlez discuter parlait parlais parlons parlant parlent parlera parlerai discute parliez parlaient parlerons parlions parlerais parlerait discutons parleras discutera parlerez discutait discutez parleront discutent discuterons discutions parla discutant discutais remarque remarques
+28 dit dire dis parlé dirait dites disais disent disait dirai dirais conversation disons dise disant dira disiez diras dises direz disaient conversations thème commentaire diront observation commentaires dîtes dite cite citer bavarder diriez débattre dialogue diraient dirons observations papoter dialogues commenter thèmes parlés dits bavardé disions parlée citez parler parle parles parlez parlait parlais parlons parlant parlent parlera parlerai discute parliez parlaient parlerons parlions parlerais parlerait discutons parleras discutera parlerez discutait discutez parleront discutent discuterons discutions parla discutant discutais remarque remarques
 31 attendre attends attendez attend attendais attendant attendu attendent attendait attendons attendrai attendra attendiez attendaient attende
 32 donner donné donne cadeau offrir donnez offert donnes cadeaux donnerai donna donnera donnent donnait donnerais donnant donnerait donnés donnais donnons offerte donniez donneras donneront donnerez donnaient donnerons offerts donneraient offertes donneriez donation donations
 34 aider aidé aidera assister aiderait aiderai aidée assisté aident aidés aidait aidais aiderais assiste aidiez aideront aideras aiderez aidons aida aiderons aideriez secourir secouru aidez
@@ -154,13 +154,11 @@
 170 isolé isolée isolés
 171 ennuyeux ennuyeuse ennuyeuses
 172 fatigué fatiguée fatigués épuisé épuisée épuisés
-173 dément démente fou dingue dingues
 174 frustration confusion
 176 passionnant passionnante
 177 merci miséricorde
 178 désolé désolée désolés désolées
 179 foi
-180 espoir espoirs espérance espérances
 181 chance chances opportunité opportunités destin destinée destinées destins
 182 courage courageux brave courageuse braves bravoure vaillant
 183 satisfait satisfaits sourire sourires relax sourit souriez souri souriait sourient
@@ -372,7 +370,6 @@
 423 gaz diesel kérosène combustible essence carburant
 424 ticket tickets
 428 touristes touriste
-429 volé voler vole volent volait voles volez volais volera volaient volons volerai volerait
 430 arrive arrivé arriver arrivée arrivera arrivent arrivés arrives arrivait arriverai arriverait arrivez arrivais arriveras arrivées arrivons arriverez arriveront arriverais arriva arriverons arrivaient arriviez arrivions arrivèrent
 432 reviens revenir retourner retourne revient revenez reviendra reviendrai retournez retourné revienne reviennent retournons revenons retournée revenait reviendras reviendrais reviendront reviendrait retournerai reviennes reviendrez reviendrons retournera revenais retournent reveniez retourneras revint retournait retournerais revenaient retournais retourna retournant retourniez retournerez retournerait retournerons
 434 commence commencé commencer commençons commencez commencent commences commençait commençais commencera commença commencerai commencerons commencerais commencée commenceront commenciez commençaient commencions commencèrent débuté débute débuter
@@ -440,15 +437,12 @@
 517 réception réceptions compta facture factures facturer
 518 voir vois regarde regardez regarder voyez voit voyons verra regardé regardes verras verrai verrez voient voyais voyait regardais regardait regardent verrons verrais regardons verront regardée verrait voyiez regarderai regardiez regardera voyaient regardaient regardés regarderais verriez regarderas regarda regarderait verraient regarderont vus déterminer détecté détecte détecter détermine détectée
 519 montrer présenter montré présenté montrent montrez montrerai montrera présentée montrant présentés présentent montrait présentez montrée présenterai montrais présentera montrons présentait montrerais montrés présentant présentons présentées montrerait montreras
-521 perdre perds perd perdue perdez perdent perdons perdues perde perdra perdrai perdrais perdras perdrez perdait perdais perdrait perdes perdrons perdiez perdit perdront perdant
 522 ouvert ouverte ouverts ouvertes déverrouiller
 523 fermé fermée fermés fermées
 524 lire lecture lisez lires lisais lise lisait lisant lisent lirai lira lectures lisiez liras
 525 apprentissage
 526 étudier étudie étudies étudiez étudiait étudiais étudient étudions études étude
-527 compris comprise
 529 conviction croyances convictions croyance crois croire croyais croyez croit croient croyait croirait croira croyons croie croirais croyaient croiront croyiez croiras croies croirez croirai croiriez
-531 travail job métier profession jobs métiers travailler travaille travaillé travaillait employés travailles travaillez travaillent employé travaillais ouvriers travaillant travaillons travailleurs employée ouvrier travailleur travaillaient travailliez travaillerai travaillera travaillerez travaillerais employées travailleras travaillions travaillerait boulot boulots
 532 essaie essayé essayer essaye essayez essayais tenté tenter essayons essayait essaies essayant essaient essayes essaierai essayent tentez tentes tentent essayaient essaiera tentait essayerai essaierais essayiez tentons essaierait tentera essayera tentais essayerais essaieront efforce
 537 réponse répondre réponses réponds répondu répond répondez répondent répondrai réponde répondra répondait répondais répondit répondrais répondes répondiez répondrez
 539 annoncer annoncé annoncent annoncez annonçant annonçait
@@ -472,7 +466,6 @@
 572 anniversaire naissance anniversaires naissances
 573 assassin assassins
 574 combat bataille combattre lutte combats conflit lutter combattu batailles conflits lutté combattez combattons combattent luttant luttes luttent luttez boxe
-575 mérite champion mérites trophée champions trophées championne victoire vainqueur victoires vainqueurs victorieux triomphe
 579 sauver sauvé sauve sauvée sauvés sauvera sauves sauvant sauverai sauvées sauvons sauvent sauverait sauvez
 581 appréhender appréhendé
 583 vérifier vérifié vérifie vérifiez vérifions vérifiais vérifies vérifierai vérifient vérifiera
@@ -485,14 +478,9 @@
 592 minuit nuit nuits
 593 matin aube matinée matins aurore aurores
 595 soirée soirées soir soirs
-597 demain
-598 hier
-599 semaine semaines
-600 mois
 601 ans années année
 602 minutes minute chronomètre
 608 passé
-609 avenir futur future futurs futures
 611 fini fin finie finis fins finies finir terminé finit terminée terminer termine finira finisse finissent finiras finirai finissez finirait finirez finiront terminées finissons finissait terminés finirais terminera terminent finirons terminez finisses finissais achever achevé
 612 conseiller inventé suggère conseille inventer conseillé invente lumineux conseillère conseillers inventée suggérez suggèrent suggères lumineuse inventes inventez suggérant inventent inventés ampoule ampoules astucieux inventions
 613 interrogation question questions
@@ -502,7 +490,7 @@
 619 mystère mystères énigme énigmes
 620 histoire récit récits histoires
 623 parie parier parié paries parierais
-625 faute erreur erreurs fautes impossible annuler annule annulez impossibles
+625 impossible annuler annule annulez impossibles
 626 vrai vraie vrais vraies vérité vérités sûr certain certaine sûrs sûres
 627 merveilleux fantastique merveilleuse merveilleuses fantastiques médaille médailles
 628 mauvais mauvaise terrible mauvaises terribles abominable pire pires
@@ -514,8 +502,6 @@
 637 plonger plongée plongé plongez profond profonde profondes profonds
 638 poids lourd lourde lourds lourdes pesant
 640 dur durs
-642 aisé aisée facile faciles
-643 difficile difficiles
 645 conteneur container conteneurs containers
 647 sale
 648 mouillé mouillée mouillés mouillées
@@ -523,14 +509,13 @@
 650 beau beaux belles belle jolie
 651 laid laide laids
 653 liberté libertés libre libres
-654 occupé occupée occupés occupées
 655 prêt prêts prête prêtes
 656 privé privée privés privées
 657 important sérieux importante sérieuse urgent importantes importants sérieuses urgente urgentes danger dangereux dangereuse dangereuses dangers périlleux soin soins
 658 malade maladie malades maladies fièvre grippe
 659 santé sain saine sains saines
 661 parfait parfaite parfaits objectif précisément objectifs
-662 énergie énergies électricité choc chocs
+662 énergie énergies
 663 magie magique sorcières sorcier magiques sorciers magicien magiciens magicienne
 664 musique musiques
 666 sport
@@ -552,12 +537,10 @@
 688 guerre guerres
 689 exploser explosion explosé explose explosions explosera explosent détonation
 690 armement
-691 ennemi ennemis ennemie ennemies
 692 dieu dieux
 693 paradis
 695 âme âmes
 696 monstre monstres
-697 président gouvernement présidente gouvernements présidents politiciens politicien
 698 drogue drogues médecine pilules pilule
 699 blessure blessures plaie traumatisme pansement plaies lésions lésion bandage pansements bandages traumatismes cicatrice cicatrices
 702 urgence alarme urgences alarmes alerte alertes
@@ -570,12 +553,10 @@
 713 romantique romantiques bouquet
 714 mémoire mémoires
 716 succès
-717 échec échecs
 718 compagnie entreprise entreprises compagnies
 719 projet projets
 722 interview entrevue interviews
 724 langage anglais anglaise anglaises
-725 traduction
 726 mot mots
 727 enseignement enseignements éducation
 729 liste documents tester document testé résumé teste listes mémo testée testez testés preuve preuves investigation investigations
@@ -586,7 +567,6 @@
 734 patience
 736 relation relations relier relie reliés reliant
 738 divorce divorcer divorces divorcent déchire déchirer déchirent déchires
-739 connexion connexions
 747 mordu mordre mord mords mordue mordent
 749 cloche cloches
 750 salut bonjour
@@ -621,21 +601,16 @@
 804 tracteur
 805 télescope
 807 menu menus
-809 contracté
 811 salaire salaires
 813 emprunter emprunte prêter prêtez prêterai prêtent
-814 devoirs
-815 dérange déranger dérangerait dérangez dérangeait dérangera déranges dérangent dérangerai mouche mouches moustiques moustique
 816 drôle amusant drôles comique amusante comiques amusantes amusants
 818 avertir alerter alertez
 819 discussion débat discussions débats argument arguments controverse argumenter
-820 excuser excusez pardonner pardonne pardonné pardonnez excusé pardonnera pardonnerai pardonnes excusée pardonnée excuserez excuserai pardonnerais pardonnons pardonneras pardonnerez
 821 permettre permission permet permettez permets permettra permettent permettant permettrait permettrai permettait permette permettront permettrais
 822 tabou
 824 refuse refusé refuser refusez refuses refusent refusait refusais refusera refusant refuserait refusons refuserais
 826 dimension grandeur dimensions
 827 comparé comparer compare comparez
-828 mêle mêler mêlez mêles mêlent
 829 barbier
 830 fameux illustre
 831 voter votes voté votez votent votons
@@ -645,7 +620,6 @@
 837 augmenter augmente augmenté augmentent augmentez augmentera
 838 créer créé crée créée créatif créés créent créant créative crées créa créatifs créez créons créées créera créateur créateurs
 839 détruire détruit détruite détruits détruis détruira détruisez détruisent détruites détruisant détruirai détruise détruirait détruiront détruisons
-840 survivre soutenir survivra survit survivent survivrai survive survis survivront survivras survivrait survivrez
 842 boulangerie
 843 pharmacien
 844 yoga
@@ -678,7 +652,6 @@
 913 pêche pêches
 915 gémeaux
 919 enfance
-920 adolescent adolescents adolescente adolescentes
 921 degrés degré diplômé diplômée diplômés
 923 funérailles obsèques
 925 dentiste dentistes
@@ -699,7 +672,7 @@
 950 couple couples
 954 séparer sépare séparent séparez séparera
 955 passer passez passera passait passent passés passons passant passerai passées passais passerait passerez passerais passeras
-960 charger chargé chargée chargez chargera chargerai chargent chargeons chargeait chargeront
+960 chargé chargée chargez chargera chargerai chargent chargeons chargeait chargeront
 961 gauche gauches
 962 désordre désordres pagaille
 966 profiter profite profitez profité profites profitent profitons profitera profitant profitait profiterai profiterait profitais profiterais
@@ -900,7 +873,6 @@
 1197 collation goûter goûte goûtez goûtes
 1198 passager passagers passagère
 1199 colonne colonnes
-1200 couloir couloirs
 1201 laiton
 1202 encre
 1203 pelouse pelouses
@@ -942,3 +914,171 @@
 1311 curiosité
 1312 intéressant intéressé intéressante intéressée intéressantes intéressés intéressants intéressées
 1313 sais savoir savez sait connais savais connaissez savait connaître connaît savent sache savons saura connaissance saviez connaissais connaissait saches connaissent sachant savaient connaissiez sachez connaisse sachiez connaissons connaissances sauront sachent savions connaissaient connaissant connaîtra connaisses connaissions connaîtras sachions connaîtrez connaîtrais connaîtrai notion
+1314 semaine semaines
+1315 fond
+1317 demain
+1318 avenir futur future futurs futures
+1319 dette dettes
+1320 mois
+1321 remarquer remarqué
+1322 différent différente différents
+1323 secouer agiter
+1324 hier
+1325 file
+1326 occupé occupée occupés occupées affairé
+1327 difficile difficiles
+1328 compris comprise comprendre comprends comprend
+1329 contre
+1330 dérange déranger dérangerait dérangez dérangeait dérangera déranges dérangent dérangerai
+1331 partage partagé
+1332 traduction traduire
+1333 randonnée
+1334 retard
+1335 survivre soutenir survivra survit survivent survivrai survive survis survivront survivras survivrait survivrez
+1336 contracté
+1337 astuce
+1338 dément démente fou dingue dingues
+1339 adolescent adolescents adolescente adolescentes
+1340 connexion connexions connecter
+1341 sommet
+1342 couvrir couvert
+1343 couloir couloirs
+1344 mêle mêler mêlez mêles mêlent
+1345 perdre perds perd perdue perdez perdent perdons perdues perde perdra perdrai perdrais perdras perdrez perdait perdais perdrait perdes perdrons perdiez perdit perdront perdant
+1346 travail job métier profession jobs métiers travailler travaille travaillé travaillait employés travailles travaillez travaillent employé travaillais ouvriers travaillant travaillons travailleurs employée ouvrier travailleur travaillaient travailliez travaillerai travaillera travaillerez travaillerais employées travailleras travaillions travaillerait boulot boulots
+1348 excuser excusez pardonner pardonne pardonné pardonnez excusé pardonnera pardonnerai pardonnes excusée pardonnée excuserez excuserai pardonnerais pardonnons pardonneras pardonnerez
+1349 président gouvernement présidente gouvernements présidents politiciens politicien
+1350 mérite champion mérites trophée champions trophées championne victoire vainqueur victoires vainqueurs victorieux triomphe
+1351 attaque attaquer attaques
+1352 ennemi ennemis ennemie ennemies
+1353 manquant manque
+1354 besoin
+1355 espoir espoirs espérance espérances
+1356 volé voler vole volent volait voles volez volais volera volaient volons volerai volerait
+1357 viser tir
+1358 aisé aisée facile faciles
+1359 rester reste
+1360 électricité choc chocs
+1362 discuter
+1363 faute erreur erreurs fautes
+1364 séparé
+1366 échec échecs échouer
+1367 stockage stocker
+1368 source
+1369 empêcher éviter prévenir prévention empêche
+1370 saison saisons
+1371 serré serrée étroit
+1372 coincé coincée bloqué bloquée
+1373 population habitants
+1374 personnel
+1375 même mêmes pareil égal identique identiques
+1376 respect respecter
+1377 atteindre réussir accomplir
+1378 remplacer remplacé remplacement
+1379 échange échanger commerce
+1381 libérer relâcher libération
+1382 autour
+1383 copie copier copié
+1384 motif motifs
+1385 génération générations
+1386 climat
+1387 comité conseil commission
+1388 féminin féminine femelle
+1389 forme formes
+1390 professionnel professionnelle professionnels
+1391 solo
+1392 profil
+1393 compétition concours
+1394 article articles
+1395 score résultat
+1396 carré carrée
+1397 structure construction chantier
+1398 royaume
+1399 public audience spectateurs
+1400 matériel matériau matériaux
+1401 crevé
+1402 gros grosse graisse
+1403 moyen moyenne
+1404 propriété immobilier
+1405 préparer préparé préparation
+1407 tableau
+1408 bord
+1409 transport transports
+1410 collection
+1411 faible faibles
+1412 sol
+1413 addition
+1414 opposé contraire
+1415 supérieur étage
+1416 effacer enlever supprimer
+1417 volume
+1418 accuser blâmer
+1419 propriétaire
+1421 tache taches
+1422 pauvre pauvres pauvreté
+1423 longueur
+1424 température
+1425 industrie industriel
+1426 populaire célèbre célèbres
+1428 fichier dossier
+1429 adulte adultes
+1430 publicité annonce
+1431 client clients cliente
+1432 union
+1433 supporter fans
+1434 appareil appareils dispositif
+1436 traverser traversé
+1437 louer loyer
+1438 court courte
+1439 charger chargement
+1440 interrupteur allumer
+1441 comptoir
+1442 littérature
+1443 mince
+1444 épais épaisse
+1445 positif positive
+1446 négatif négative
+1448 réduire réduction perte pertes
+1449 données
+1450 approuver approuvé approbation
+1451 livrer livraison livreur
+1452 ample lâche
+1453 assurance assurances
+1454 télécharger téléchargement
+1456 rural agriculture
+1457 région régions zone
+1458 écart
+1459 ignorer ignore
+1460 joindre attacher
+1461 remplir rempli
+1462 surface
+1463 logement immeubles
+1464 entraîneur
+1465 cellule cellules
+1466 nucléaire
+1467 manifestation protester
+1469 parking stationnement
+1470 mineur
+1471 identité identification identifier
+1472 communauté
+1473 étendre agrandir expansion
+1474 environnement
+1475 faux fausse
+1476 côté côtés
+1477 solaire
+1478 barrière
+1479 deux
+1480 trois
+1481 quatre
+1482 cinq
+1483 six
+1484 sept
+1485 huit
+1487 dix
+1488 douze
+1489 vingt
+1490 cinquante
+1491 cent cents
+1492 mille milliers
+1493 million millions
+1494 pourcentage pourcent

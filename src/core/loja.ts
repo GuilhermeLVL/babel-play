@@ -105,6 +105,7 @@ export const CATALOGO_DA_LOJA: ItemDaLoja[] = [
     desc: 'Você escolhe as cores, e o leque de amostras acompanha.',
     raridade: 'lendario',
     nivel: 1,
+    previa: ['#E6E2D6', '#F5F2EA', '#F04E23', '#26241F'],
   },
   {
     id: 'tema-aurora',

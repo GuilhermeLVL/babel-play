@@ -11,7 +11,28 @@ export const OPCOES_DO_JEITO = {
   /** Como um desenho de partículas vira outro. */
   transformacao: ['fluxo', 'redemoinho', 'desmorona', 'varredura', 'explosao', 'onda'],
   /** Do que as partículas são feitas. */
-  grao: ['ponto', 'traco', 'pixel', 'letra', 'bolha', 'tinta', 'folha', 'estrela', 'risco', 'hachura', 'listra'],
+  grao: [
+    'ponto',
+    'traco',
+    'pixel',
+    'letra',
+    'bolha',
+    'tinta',
+    'folha',
+    'estrela',
+    'risco',
+    'hachura',
+    'listra',
+    /* os dos temas em bolinhas */
+    'lasca',
+    'migalha',
+    'floco',
+    'areia',
+    'sulco',
+    'luz',
+    'dobra',
+    'quadro',
+  ],
   /** Como uma tela dá lugar à outra. */
   tela: ['sobe', 'lado', 'abre', 'circulo', 'faixa'],
   /** Como a marca do menu vai de um nome ao outro. */
@@ -231,6 +252,102 @@ export const JEITO_DOS_TEMAS: Readonly<Record<string, JeitoDoTema>> = {
     pagina: 'linhas',
     passo: 'macio',
     fisica: { k: 16, c: 4, w: 0.26 },
+  }),
+  /* ── os temas em bolinhas (openspec `temas-em-bolinhas`) ── */
+  /* a goiva: corte seco, impressão e varal */
+  cordel: jeito({
+    transformacao: 'varredura',
+    grao: 'lasca',
+    tela: 'faixa',
+    carta: 'guarda',
+    resposta: 'carimbo',
+    marca: 'salta',
+    narracao: 'palavra',
+    pagina: 'pilha',
+    passo: 'seco',
+    fisica: { k: 58, c: 10, w: 0.06 },
+  }),
+  /* o apagador passa e a aula recomeça */
+  giz: jeito({
+    transformacao: 'desmorona',
+    grao: 'migalha',
+    tela: 'lado',
+    carta: 'conta',
+    resposta: 'anel',
+    narracao: 'risco',
+    pagina: 'linhas',
+    fisica: { k: 40, c: 8, w: 0.1 },
+  }),
+  /* cai devagar e assenta */
+  neve: jeito({
+    transformacao: 'desmorona',
+    grao: 'floco',
+    tela: 'circulo',
+    carta: 'ladrilho',
+    marca: 'onda',
+    narracao: 'foco',
+    pagina: 'folha',
+    passo: 'macio',
+    fisica: { k: 15, c: 4.4, w: 0.42 },
+  }),
+  /* o vento leva de um lado ao outro */
+  areia: jeito({
+    transformacao: 'varredura',
+    grao: 'areia',
+    tela: 'lado',
+    resposta: 'tinta',
+    marca: 'onda',
+    pagina: 'linhas',
+    passo: 'macio',
+    fisica: { k: 20, c: 5, w: 0.34 },
+  }),
+  /* tudo gira em volta do eixo */
+  vinil: jeito({
+    transformacao: 'redemoinho',
+    grao: 'sulco',
+    tela: 'abre',
+    carta: 'guarda',
+    resposta: 'anel',
+    marca: 'elastica',
+    pagina: 'pilha',
+    fisica: { k: 36, c: 7, w: 0.14 },
+  }),
+  /* apaga aqui, acende ali */
+  vagalume: jeito({
+    transformacao: 'explosao',
+    grao: 'luz',
+    tela: 'circulo',
+    carta: 'conta',
+    marca: 'salta',
+    narracao: 'bolinha',
+    pagina: 'linhas',
+    passo: 'macio',
+    fisica: { k: 13, c: 3.6, w: 0.5 },
+  }),
+  /* dobra, vinca e desdobra */
+  origami: jeito({
+    grao: 'dobra',
+    tela: 'abre',
+    carta: 'ladrilho',
+    resposta: 'carimbo',
+    marca: 'elastica',
+    narracao: 'foco',
+    pagina: 'folha',
+    passo: 'seco',
+    fisica: { k: 44, c: 8, w: 0.12 },
+  }),
+  /* o rolo que corre, quadro a quadro */
+  cinema: jeito({
+    transformacao: 'onda',
+    grao: 'quadro',
+    tela: 'faixa',
+    carta: 'direcao',
+    resposta: 'tinta',
+    marca: 'desliza',
+    narracao: 'palavra',
+    pagina: 'linhas',
+    passo: 'saltos',
+    fisica: { k: 60, c: 10, w: 0.05 },
   }),
 };
 

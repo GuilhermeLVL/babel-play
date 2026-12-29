@@ -29,10 +29,11 @@ import { ligarAvisoDeNovaVersao } from './lib/avisoDeNovaVersao';
 import { capturarTokenDoConvite } from './lib/conviteNaUrl';
 import { marcarDispositivoNoDocumento } from './lib/dispositivo/perfil';
 import { marcarQuestNovoNoDocumento } from './lib/dispositivo/telaNovaDoQuest';
+import { folhaDoTema } from './lib/fontesDosTemas';
 import { quandoPassarOLcp } from './lib/polimento/depoisDoLcp';
 import { instalarRelatorioDeErros } from './lib/relatorioDeErros';
 import { urlParaEstado } from './lib/rotas';
-import { bootTheme } from './lib/theme';
+import { bootTheme, readTheme } from './lib/theme';
 import { ligarAVersaoDaChave } from './lib/versaoDaChave';
 
 // Fase 4: o link do convite ao responsável sai da barra antes que o login ou o roteador o apaguem.
@@ -85,12 +86,17 @@ ligarAvisoDeNovaVersao(({ mensagem, rotuloDaAcao, aoAtualizar }) =>
   toast.info(mensagem, { icone: RefreshCw, duration: 0, action: { label: rotuloDaAcao, onClick: aoAtualizar } }),
 );
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ErroDaTela>
-      <App />
-    </ErroDaTela>
-  </StrictMode>,
-);
+const montar = () =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <ErroDaTela>
+        <App />
+      </ErroDaTela>
+    </StrictMode>,
+  );
+/* Tema com folha à parte: a primeira pintura espera as cores dele (ou 1,5 s), em vez de piscar as da casa. */
+const cores = folhaDoTema(readTheme());
+if (cores) void Promise.race([cores, new Promise((r) => setTimeout(r, 1500))]).then(montar);
+else montar();
 
 quandoPassarOLcp(() => void import('./styles/fontes/base-ext.css'));

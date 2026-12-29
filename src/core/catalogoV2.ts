@@ -94,6 +94,29 @@ export const TEMAS_V2: ItemDaLoja[] = [
   },
 ];
 
+/* ── OS TEMAS EM BOLINHAS (openspec `temas-em-bolinhas`; tokens em `src/styles/temas-v3.css`): grão e cenário feitos só de bolinhas ── */
+export const TEMAS_V3: ItemDaLoja[] = (
+  [
+    ['cordel', 'Cordel', 'Sol talhado, mandacaru e papel de feira.', ['#F3E6CF', '#FAF6ED', '#B3261E', '#1B130C']],
+    ['giz', 'Giz', 'Lousa verde, traço falhado e pó de giz.', ['#E2EAE2', '#F4F7F4', '#1E6B4E', '#18261F']],
+    ['neve', 'Neve', 'Pinheiros, neve funda e silêncio azul.', ['#E9F0F7', '#F7F9FC', '#1F6FA8', '#13212F']],
+    ['areia', 'Areia', 'Dunas penteadas pelo vento ao fim da tarde.', ['#F2E3CC', '#FAF4EC', '#A8501C', '#2B1D10']],
+    ['vinil', 'Vinil', 'O disco, o selo vermelho e a agulha no sulco.', ['#ECEAE6', '#F8F7F6', '#A3221C', '#151313']],
+    ['vagalume', 'Vaga-lume', 'Mato alto no escuro e luzes que piscam.', ['#E6ECDD', '#F6F8F2', '#5F6600', '#16201A']],
+    ['origami', 'Origami', 'Tsurus de papel e cantos dobrados.', ['#F6EEEF', '#FCF9F9', '#B82350', '#23161B']],
+    ['cinema', 'Cinema', 'A contagem do rolo e a luz do projetor.', ['#EBE7E1', '#F7F6F4', '#8A5A00', '#16130F']],
+  ] as const
+).map(([alvo, nome, desc, previa]) => ({
+  id: `tema-${alvo}`,
+  tipo: 'tema',
+  alvo,
+  nome,
+  desc,
+  raridade: 'raro',
+  nivel: 1,
+  previa: [...previa],
+}));
+
 /* ── ESTILOS DE LEGENDA (equipam em `transcriptSettings.estilo`; desenho em `src/lib/estilosDeLegenda.ts`
    e `src/styles/legendas.css`). A clássica é o padrão livre; o resto, só Seeds. ── */
 const legenda = (
@@ -248,4 +271,11 @@ export const TEMA_SINAL: ItemDaLoja = {
   previa: ['#F1EFE9', '#FAF9F5', '#BF3A0D', '#161512'],
 };
 
-export const CATALOGO_V2: ItemDaLoja[] = [TEMA_SINAL, ...TEMAS_V2, ...LEGENDAS_V2, ...CARTOES_V2, ...AVATAR_V2];
+export const CATALOGO_V2: ItemDaLoja[] = [
+  TEMA_SINAL,
+  ...TEMAS_V2,
+  ...TEMAS_V3,
+  ...LEGENDAS_V2,
+  ...CARTOES_V2,
+  ...AVATAR_V2,
+];

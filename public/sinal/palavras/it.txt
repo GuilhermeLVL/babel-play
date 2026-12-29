@@ -22,12 +22,10 @@
 22 montagna monte monti
 23 porta porte uscita cancello cancelli apertura
 24 mandato lettera lettere busta buste bustina bustine
-25 desidera desidero desiderato desiderare desideravo desiderano desiderava desideriamo desideravi desiderate desiderata
 26 penso idea pensi pensavo pensato pensare pensa pensando pensate idee pensano pensarci pensiero pensiamo pensava pensavi pensieri pensaci pensavamo pensassi pensavano pensai penseranno penserai penserò penserà pensasse pensarlo penseremo pensateci pensavate penserebbe pensino pensata penserei pensiate pensarla penseresti pensassimo pensò penserete pensassero pensiamoci pensandoci penserebbero pensammo pensarono pensarti considerato considerando considerare considera consideri considero considerata considerati consideralo considerate considerano consideriamo considerarlo considerava considerala considerarla considerarsi opinione opinioni
 27 sento ascolta sentire senta sentite ascoltare ascoltate sentivo sentiamo ascoltando ascoltato sentirai sentono sentiva sentii sentendo sentissi sentivi ascoltiamo ascoltano odo sentiranno sentiresti sentirete sentiremo sentirò udite sentano sentirebbe sentivamo ascoltava ascoltavo ascolterà sentivano ascolterò ascolterai ascolteremo ascolteranno udire sentiate sentito sente ascoltami ascolti ascolto ascoltatemi ascoltarmi ascoltarlo ascoltarti ascoltarla ascoltata ascoltati ascoltarli sentitevi ascoltalo udito
 28 dire dice dici dico dicendo dica dicono direi disse diceva diciamo dite dirò conversazione discutere dirai risposte dicevo dicessi dissi direbbe dirà dicevi tema dicevano osservazione diresti diremo discusso diranno commenti dissero dicesse commento discuterne conversazioni chiacchierare menzionato discutendo temi dicesti direte citato dicevamo direbbero citare cito discutiamo discuteremo menzionare osservazioni discute commentare replica citando diciate direste dicevate discutono chiacchierando dicessero conversare cita repliche dicessimo discuto chiacchierato parlare parlando parla parli parliamo parlo parlano parlava parleremo parlavo parlerò parlavi parlavamo parlavano parlerà parlerai parlassi parlasse parlavate parleranno parlò parlino parlerei parlassimo parlerebbe parlammo parlai parliate parlerete parlato colloquio chiacchierata colloqui diciamolo chiacchierate parlarne parlarti parlarle parlarmi parlargli parlate parlami parlarci parliamone parlarvi parlaci parlagli parlane parlar parlale parliamoci parlatemi
 29 ricorda ricordare ricordate ricordati ricordato ricordarti ricordarmi ricordavo ricordano ricordata ricordatevi ricorderai ricordami ricordava ricordatelo ricorderò ricordiamo ricordarlo ricorderà ricordarsi ricordarvi ricordassi ricordarle ricorderete ricordando ricorderanno ricorderei ricordarci ricordalo ricorderemo ricordasse
-30 dimenticato dimenticare dimentichi dimenticavo dimenticate dimenticherò dimentichiamo dimenticando dimenticherai dimenticano dimenticheremo dimenticherà dimenticheranno scordato scordatelo dimenticarti dimenticarlo scordare scordata dimenticarmi scordati scordi dimentichiamoci scordarti dimenticarla dimenticatelo dimenticatevi dimenticarsi scorda dimenticarci
 31 aspetta aspettare aspettando aspettate aspettavo aspettiamo aspettato aspettano aspettava aspettavi attendere aspetterò attende aspettavamo aspetteremo aspettassi aspettavano aspetterà attendono aspetterai aspetterei aspettavate aspetteranno aspettasse aspetterebbe attendete attesa aspettami aspettarti aspettarmi atteso aspettatemi aspettarci aspettarlo aspettata aspettarla aspettarvi aspettati spero speravo speriamo sperare sperando spera speravamo speri sperato sperava speravi sperano sperate
 32 dare presente dia dando diamo darò presenti darà ricompensa daremo dar dava daranno diede darai darei darebbe dante dette dessi davano daresti davo desse diano diedero darete diedi davi darebbero diate dessero davamo regalino regalo dono doni
 33 tira tirato tirare tirate tirando tiriamo tirano tireremo tirerò tirava tirerà tirerai
@@ -38,7 +36,6 @@
 38 prometto prometti promettimi promettere promette promettermi prometta promise prometterti promettete promettiamo
 39 clessidra
 40 correre corri corre correte correndo corro corrono corriamo correva corra correrò correvo correvano maratona inseguendo inseguire inseguito inseguimento insegue inseguono inseguita inseguiva inseguo inseguiti insegui inseguiamo
-41 abbattuto discendente discendenti calo
 42 crescita germogli semi seme pianta
 43 rotto rotti
 44 costruire costruito costruita costruendo costruisce costruite costruiamo costruiremo costruiscono costruiti costruisci costruirci costruisco costruì
@@ -96,7 +93,7 @@
 99 fritto chef cuoco cuochi cucinare cucinato cucino cucinando cucini cucinava
 100 cameriere camerieri
 101 artista artisti
-102 bugiardo personaggio fingere bugiarda personaggi fingendo maschere performance fingi bugiardi finge fingiamo fingo simulare fingono fingeva finga simulato fingevo attore attrice attori interprete attrici interpreti maschera zero zeri
+102 personaggio fingere personaggi fingendo maschere performance fingi finge fingiamo fingo simulare fingono fingeva finga simulato fingevo attore attrice attori interprete attrici interpreti maschera
 103 canzone cantare canzoni canta cantante cantando cantano cantato cantava cantiamo cantate cantanti canterò cantavo cantarla canterà canterai canteremo
 104 ballo danza balli ballerino danze ballerini tango ballare balliamo ballando ballato danzare ballano ballate
 105 scritto scrittore autore scritti scrittori autori scrivere scrive scrivi scrivendo scrivo poeta scriva scrisse scrittrice scriverò scriveva scrivono scrivete scriviamo poeti scriverai scrivevo scrissi scriveremo scriverà scriverlo scrivimi scrivermi scrivilo scriverti scriverci scriverle scriverla scrivergli scrittura scritture
@@ -104,13 +101,13 @@
 107 ingegnere ingegneri
 108 riparare riparato ripara riparando aggiustare aggiustato aggiustarlo ripararlo aggiusta ripararla aggiusto aggiustarla aggiusti riparazione
 110 proteggere protezione proteggerti difendere protetto proteggendo proteggerla proteggermi protegge proteggerlo proteggerci protegga proteggi difendendo proteggono difende proteggerli proteggervi difendi proteggo proteggersi proteggerò proteggerà protezioni proteggete proteggiamo proteggeremo difendo proteggeva difeso difendersi difendermi difenderti difenderci difenderlo difenderla guerriero guerrieri
-111 rubato rubare ladro ladri rubando rubate ladra rubi rubo rubano rubava rubiamo ruberemo ninja ruba bandito banditi rapina rapinato rapine rapinare
+111 rubato rubare ladro ladri rubando rubate ladra rubi rubo rubano rubava rubiamo ruberemo ruba bandito banditi rapina rapinato rapine rapinare
 112 spia spie
 113 prete preti sacerdote sacerdoti
 114 assistente segretario segretaria assistenti segretarie receptionist
 115 eroe eroismo
 116 strega streghe
-117 stupida idioti stupide clown idiote pagliaccio pagliacci buffone buffoni
+117 clown pagliaccio pagliacci buffone buffoni
 118 fantasma fantasmi spettro spettri
 119 innocente innocenti benedica benedici benedire angelo angeli angel sacro sacra sacre sacri
 120 diavolo satana lucifero diavoli inferno demone demoni malvagio malvagia malvagi malvagità malvagie demonio
@@ -161,7 +158,6 @@
 172 stanco stanca stanchi stanche
 173 matto matti pazzo pazzi folle folli
 174 confuso confusa confusi confuse frustrazione perplesso
-175 curioso curiosa curiosità curiosi interessante interessato interessata interessanti interessati
 176 eccitante eccitanti emozionante entusiasmante
 177 grazie ringrazio ringraziamento ringraziare ringraziarti ringrazia ringraziarmi ringraziarla ringraziarvi ringraziamo ringraziato ringrazi ringraziamenti ringraziarlo ringrazierai ringraziate ringraziando ringraziano
 178 dispiace scusa scusi scusami scusate scuse scusatemi scusarmi dispiaciuto spiacente scuso scusarti dispiaciuta scusare scusarsi scusarci scusato scusateci scusaci dispiaciuti scusati spiacenti scusata scusiamo scusando
@@ -174,7 +170,6 @@
 187 vittima vittime emorragia emorragie dolore dolori
 189 ferie vacanza vacanze rilassarsi
 190 timida
-191 carino carini
 192 urli gridare gridando gridato gridano gridava
 194 casa abitazione abitazioni ranch
 196 cucina cucine
@@ -187,7 +182,7 @@
 205 finestra finestre
 206 muro parete muri pareti blocco mattoni blocchi mattone mura
 210 giardino giardini
-212 specchio riflesso riflessi riflessione
+212 specchio riflesso riflessi
 214 vasca vasche bagno bagni
 215 water toilette
 216 sapone lavata
@@ -254,7 +249,7 @@
 287 noce
 288 fagioli
 289 farina
-290 olio oli petrolio
+290 olio oli
 291 albero alberi
 292 fiore fior margherita orchidea margherite tulipani
 293 foglie foglia acero
@@ -262,7 +257,7 @@
 298 edera erba erbe
 302 sol sole soli
 303 luna
-304 speciale speciali stelle stella astro
+304 stelle stella astro
 305 cielo cieli ciel
 306 nuvole nuvola nube nubi
 307 pioggia piogge piove piovere piovendo pioveva piovuto pioverà
@@ -281,7 +276,7 @@
 322 collina colline
 323 pietra roccia pietre sasso sassi masso
 324 sabbia arena sabbie
-325 mondo pianeta mondi pianeti globo america europa africa russia continente europea europeo europei continenti europee asia
+325 mondo pianeta mondi pianeti globo
 326 universo cosmo universi spazio spazi
 327 estate estati
 329 autunno
@@ -346,7 +341,7 @@
 391 fabbrica fabbriche
 392 museo musei
 393 biblioteca biblioteche
-395 film cinema pellicola pellicole direttore azione azioni direttrice direttori
+395 film cinema pellicola pellicole direttore direttrice direttori
 396 aeroporto aeroporti
 397 stazione stazioni
 398 parco parchi habitat
@@ -438,17 +433,14 @@
 517 fattura fatture contabilità ricevimento ricezione ricevuta ricevute
 518 visto visione visioni vedere vediamo vedo vedi vede vedrai vedete vedremo vedono veda vedevo vedrà vidi vedrò vedendo vedrete vedeva vide vedranno vedesse vedessi vedano veder vedevamo vedevi vedevano vedessero vedrebbe videro vedemmo vedresti vedrei vedessimo vediate
 519 mostrato mostrare mostrarti mostrano mostrarmi mostrando mostrerò mostrarle mostrarvi mostrargli mostrate mostriamo mostrarci mostrerà mostreremo mostrarlo mostrava mostrata mostrati mostratemi mostrarsi
-520 trovare trova trovo trovi troveremo troviamo troverai trovano troverò trovava troveranno troverete troverà trovavo trovasse trovassi trovai trovino trovarono trovò trovassimo trovando trovavano trovavi troviate troverebbe trovammo troverei trovassero troveresti troveremmo trovavamo
 521 perdere perdendo perde perdi perdiamo perdo perderai perderemo perderti perda perderlo perderla perderò perdermi perderà perderei perdete perdessi perderete perderci perdeva perderanno perderebbe perderli perdesse perder perderemmo perderesti persero perdente
 522 aperto aperti aperta
 524 leggere leggendo leggo lettura legga leggete letture leggono leggeva leggevo leggerò leggiamo leggerai leggerà leggessi
 525 imparato imparare impara imparando imparerai imparo imparano imparate apprendimento impariamo imparerà imparerete imparerò
 526 studio studi studiare studiato studiando studia studiava studiavo studiamo studiano studiate
-528 sapere sapevo sappiamo conosco sapete conosci sapeva sanno sappia conosce conosciuto sapevi conoscere saprei conoscenza conosciamo conoscete sapessi conosceva sapesse conoscevo sapevamo conosciuta conoscono sapevano conosca sapendo sapremo saprai saprà sappi conoscevi sappiate sapranno sappiano conoscenze sapevate saper conoscessi saprebbe saprò sapessero sapresti conoscevano conoscesse saprete conoscevamo conoscendo conoscerai conobbi sapessimo sapeste conoscevate conosciate seppi conoscano sapremmo seppe conoscessimo conobbe conoscerà saprebbero conosceremo conosceste conoscessero conoscerete sapreste
 529 convinzione convinzioni credi credere credevo crede creduto credete creda credono crediamo credeva credevi crederai credevano credevamo crederà credessi crederanno crederesti crederebbe crederete crediate credendo credesse credano credevate crederei crederò
 531 lavoro occupazione lavorare lavora lavorando lavorava lavorano lavoriamo lavoravo lavoratori lavoreremo lavoratore lavoravano lavoravi vocazione lavorerò lavorerai lavoravamo lavorassi lavorasse lavorerà lavoratrice lavorerete lavorino
 532 tentato tentare tentando tenta tenti tentata tento tentano tentava tentiamo
-534 usare usato usando usata usano usiamo usate usarlo usarla usati usava useremo utilizzare userò utilizzato usarli usavano utilizzando userai utilizzate usarle useranno userei utilizza userà utilizzata usavo usarmi usavamo impiega usino userebbe usasse impiegare usassi utilizzati usarti usò utilizzano
 537 rispondere risposto rispondi risponde risponda rispondo rispondete rispondono rispose rispondendo rispondeva risponderò risponderà risponderai rispondiamo rispondevi risposta
 540 spiegare spiega spieghi spiegato spiego spiegherebbe spiegherò spiegando spiegate spiegherà spiegano
 541 invito inviti
@@ -456,7 +448,6 @@
 546 saltare salta saltato saltata saltiamo saltate saltano saltando saltati salterà saltar saltava salto ginnastica
 548 nuotare nuoto nuota nuotando nuotato
 555 muovere muove muova muovi muovendo muovono muovo muoviamo muovete muoveva muoveremo
-556 girata girare gira girato girando girano giriamo girava giravano gireremo
 559 mandare manda mando mandi mandata mandando mandate mandarmi mandano mandiamo manderò mandarlo mandami mandarti manderanno manderemo mandarla mandalo manderà mandarci mandava mandarli mandarle mandala manderai mandar mandargli mandò manderebbe mandali mandatemi mandarono mandarvi mandino manderei
 560 portare portando portiamo portano porterò portava porterà porteremo porterai porteranno portò portavo portassi portarono porterebbe portasse portavano portino porteresti porterei portai portavi porterete portiate portassero
 566 odore odori odora
@@ -473,8 +464,9 @@
 581 imprigionato incarcerato
 584 numero numeri calcolatrice
 586 quadro dipinto dipinti dipingere dipinge dipinta dipingi dipingo dipingendo
-587 congratulazioni applauso applausi partito festeggiare partiti celebrare festeggiato festeggia celebrazione festeggiata celebrato celebriamo celebra celebrale festeggiamo
+587 congratulazioni applauso applausi festeggiare celebrare festeggiato festeggia celebrazione festeggiata celebrato celebriamo celebra celebrale festeggiamo
 588 pregare preghiera prega preghiere pregato preghiamo pregando pregate pregano pregherò pregavo rosario
+589 desidera desidero desiderato desiderare desideravo desiderano desiderava desideriamo desideravi desiderate desiderata
 590 tempo ore tempi
 591 giorno giornata giornate giorni
 592 mezzanotte sera sere lune notte
@@ -499,14 +491,13 @@
 619 mistero misteri
 625 colpa errore fallo sbaglio errori sbagli falli colpe impossibile impossibili sbagliato sbagliata sbagliati
 626 correggere correggo verità chiaramente
-627 fantastico fantastica meraviglioso meravigliosa fantastici tremendo fantastiche meravigliosi meravigliose tremendi medaglia medaglie legale legali
+627 fantastico fantastica meraviglioso meravigliosa fantastici fantastiche meravigliosi meravigliose medaglia medaglie
 628 peggio peggiore peggiori peggior terribile terribili disgrazia disgrazie
 629 migliore migliori
 630 nuovo nuovi nuove giovane giovani nuova
 631 grande grandi enorme enormi vasta vasto
 632 piccolo piccoli minuscolo minuscoli
 635 alto alti alte
-636 basso bassa bassi basse
 638 peso pesante pesanti pesi
 642 facile semplice semplici facili
 643 difficile difficili arduo
@@ -578,7 +569,7 @@
 730 matematica
 731 geografia
 732 chimico chimiche chimici test
-733 scoperta scoperte scoprire scopri scopre scopriremo scopriamo scopra scopro scoprirai scoprisse scoprono scopriranno scoprirà scoprirò scoprite scoprii scoprì scoprissi scoprissero scoprendo scoprano scoprirete scoprirono scoprimmo bussola cerchi
+733 bussola
 734 pazienza solitario solitari
 736 link
 738 divorzio divorzi
@@ -633,7 +624,7 @@
 831 votare vota votate votato
 834 immaginazione
 835 concentrazione
-837 economia aumentare aumenta aumentato aumentando aumentano aumentata aumentate migliorare progressi progresso migliorando migliora migliorano miglioreranno migliorerà
+837 aumentare aumenta aumentato aumentando aumentano aumentata aumentate
 838 creare crea creando creata creatore creativo creati creano creativa crei creo creiamo create creativi creò creeremo crearti creative crearmi crearsi
 839 distruggere distruggendo distrugge distruggi distruggerà distrugga distruggono distruggeremo distruggo distruggerò distruggiamo distruggeranno distruggerebbe distruggete distruggerai distrusse
 840 sopravvivere resistere resisti sopravvive resiste resisto sopravvivono sopravviva resista resistete sopravvivi resistono
@@ -928,3 +919,11 @@
 1233 vassoio vassoi
 1234 persona persone
 1235 ghigno
+1300 trovare trova trovo trovi troveremo troviamo troverai trovano troverò trovava troveranno troverete troverà trovavo trovasse trovassi trovai trovino trovarono trovò trovassimo trovando trovavano trovavi troviate troverebbe trovammo troverei trovassero troveresti troveremmo trovavamo
+1301 girata girare gira girato girando girano giriamo girava giravano gireremo
+1306 basso bassa bassi basse
+1309 migliorare progressi progresso migliorando migliora migliorano miglioreranno migliorerà
+1310 dimenticato dimenticare dimentichi dimenticavo dimenticate dimenticherò dimentichiamo dimenticando dimenticherai dimenticano dimenticheremo dimenticherà dimenticheranno scordato scordatelo dimenticarti dimenticarlo scordare scordata dimenticarmi scordati scordi dimentichiamoci scordarti dimenticarla dimenticatelo dimenticatevi dimenticarsi scorda dimenticarci
+1311 curioso curiosa curiosità curiosi
+1312 interessante interessato interessata interessanti interessati
+1313 sapere sapevo sappiamo conosco sapete conosci sapeva sanno sappia conosce conosciuto sapevi conoscere saprei conoscenza conosciamo conoscete sapessi conosceva sapesse conoscevo sapevamo conosciuta conoscono sapevano conosca sapendo sapremo saprai saprà sappi conoscevi sappiate sapranno sappiano conoscenze sapevate saper conoscessi saprebbe saprò sapessero sapresti conoscevano conoscesse saprete conoscevamo conoscendo conoscerai conobbi sapessimo sapeste conoscevate conosciate seppi conoscano sapremmo seppe conoscessimo conobbe conoscerà saprebbero conosceremo conosceste conoscessero conoscerete sapreste

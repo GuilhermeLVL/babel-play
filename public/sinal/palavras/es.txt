@@ -21,12 +21,10 @@
 22 montaña montañas monte montes
 23 puerta salir entrar entrada entra salió sale salido saliendo puertas entró salí salimos salen entrado entrando entré entren salieron salía entramos saliste entro entras entran entraron entraste saliera entremos entres entrará entraré entraba entrara salían salías entraría entrarán abertura salieran salida salidas
 24 sobre carta
-25 desea deseas quería queremos querías querer querían desearía deseando deseaba desean desee queriendo desear deseado queramos deseamos desees quererte queres deseé quererlo quererme deseen deseabas desearte
 26 pensar idea ideas pensamientos pensamiento pensé pensando pensaba pensado pensó pensamos pensaste pensarlo pensabas pense pensaría pensaré pensaron pensará pensaban pensara pensarán pensemos pensaran pensarían considerado considerando considerar considera considero consideran considere considerada consideras consideraba considerarlo consideramos consideraría considerados consideré consideró consideraré considerarse consideren pienso piensa piensas
 27 oír escuchar oye escucha escuché escuche escuchado escuchando escuchen escucho oigo escuchas escuchaste escuchó escucharme escuches escucharlo escuchan escuchamos escucharon escucharte escuchaba escucharla escuchará escucharé escuchemos escuchara escucharán escucharía
 28 hablar conversación decir hablando palabras cita hablo hablado hablamos hable hablé habló hables hablemos hablan hablaba hablaré charla citas hablaste comentarios comentario observación hablará hablen hablaron hablabas hablara hablaban menta diálogo charlas hablaría cito citado citar hablarán citando diálogos habla hablas hablarte hablarme hablarlo respuestas
 29 recordar recordarlo recordaba recordaré recordé recordarte recordado recordó recordará recordando recordarme recordamos recordaría recordarán recordara recordemos recordaste
-30 olvidar olvidado olvidé olvides olvida olvide olvidó olvidaste olvidaré olvidas olviden olvidemos olvidaba olvidamos olvidando olvidan olvidará olvidaron olvidaría olvidada olvidados olvidara olvidarán olvidarlo olvidarte olvidarme olvidarse olvidarla
 31 espera esperar espero esperando espere esperaba esperen esperamos esperas esperan esperemos esperado esperaré esperabas esperé esperes esperaría esperaban esperó esperará esperara esperaste esperarte esperarme esperarlo esperarán
 32 dar presente presentes brindemos brindar brindo brinda regalo ofrecer regalos ofrece ofreció ofrecido ofreciendo ofrecerte ofrecí ofrecen ofrecieron ofrecemos obsequio ofreces ofrecerme regalito ofreciste regala
 34 ayuda ayudar ayude ayudará ayudando ayudó ayudaré ayudado ayudo ayudas ayudaría ayudé ayudes ayudan ayudaste ayudara ayuden ayudaron ayudaba ayudamos ayudarán ayudemos ayudante ayudantes ayudarás ayudaremos ayudarías ayudaras ayudarte ayudarme ayudarlo ayudarla ayudarse ayudarle ayudarnos ayudarlos ayudarles ayudame ayudaros ayudadme ayudándome apoya apoyas
@@ -34,9 +32,8 @@
 36 elección elegir decidir decisión decidido elegido votos decidí voto decidió elecciones decide decidimos elegí decides decida decidiste decidieron elegiste escoge decido elegida deciden elegimos escogí elegidos decidida decidas decidirá decidan decidirlo seleccionado decidiré elegiría seleccionar decidiendo decisiones escoger selección escogido escogió escogiste escoges escogieron
 37 acuerdo acuerdos
 38 prometo prometí prometiste prometió prometes promete prometer prometieron prometerme prometas promesa promesas
-39 luego después mientras antes fin fines
 40 correr carrera acelera acelerar acelerado acelerando corre corriendo corran persecución corrió corrí corren corra corres corría corro corras corrido corremos correré corriste correrá corrida corrieron corramos
-41 caer caída bajar cayó baje bajando bajen bajó bajado bajé bajamos bajaré bajes bajan bajemos bajaron bajará bajaba caídas bajara bajaste
+41 caer caída cayó caídas
 42 crecer planta semilla plantas crecido creciendo crece crecí creció semillas crecimiento crecen creciste crecieron crecerá crecía creces
 43 roto rotos
 44 construir construido construida construimos construí
@@ -95,7 +92,7 @@
 99 cocinar cocinero cocinando cocinado cocino freír cocinera cocineros
 100 camarero camareros camareras
 101 artista artistas
-102 fingir mentira mentir personaje mentiras actor actriz actores mentiste mentido mentí personajes fingiendo pretende pretendía pretendo pretendes pretender finge mentiría mentirme comediante mentirte intérprete mentía actrices simular pretendiendo fingió pretenden finges fingía fingí fingido mentimos
+102 fingir personaje actor actriz actores personajes fingiendo pretende pretendía pretendo pretendes pretender finge comediante intérprete actrices simular pretendiendo fingió pretenden finges fingía fingí fingido
 103 canción cantar canta cantando canto cantan cantaba cante cantas cantó cantamos cantaré cantado canten cantemos cantará canté cantos cantes cantante cantantes
 104 baile bailar bailando baila danza bailarín bailes bailamos bailas bailo bailemos bailan bailaba bailado bailen bailarina bailarinas
 105 escribir escritor escrito escribió escribe escribí escribiendo autor escribo poeta escribiste escritura escrita escribes escriba escribiré escritores escribía escritos escrituras escriben escribirlo poetas escritas escribimos escribieron escribas autores escribiera escriban escribirá firmar firma firme firmado firmes firmó firmas firmé firmo firmada firmaré firmaste firmando firmen firmamos firmarlo firmaron
@@ -103,12 +100,12 @@
 107 ingeniero ingenieros
 108 arreglar arreglado arreglaré reparar arregla arregló arreglando arreglé arregle arreglamos arreglará reparación arreglaste arreglas arreglada reparado arreglen repararlo arreglan arreglaron arregles arreglarlo arreglo arreglos arreglarme arreglarse arreglarla arreglarte
 110 proteger protegerte protege protegiendo protegerme protegerla protegerlo protegeré protegerá protegen proteges protegió protegía protección guerrero guerreros guerrera
-111 ninja robo robar robado ladrón robó robaron robando robaste roba robada robados roban robamos robadas robas robaba ninjas roben robaría robara robarme robarte robarlo
+111 robo robar robado ladrón robó robaron robando robaste roba robada robados roban robamos robadas robas robaba roben robaría robara robarme robarte robarlo
 113 sacerdote sacerdotes
 114 secretaria secretario encargado encargada
 115 superhéroe superhéroes
 116 bruja
-117 estúpido payaso estúpidos payasos bufón
+117 payaso payasos bufón
 118 fantasma espíritu fantasmas espíritus espectro espectros aparición
 119 ángel santo inocente santa ángeles inocentes santos hala halo
 120 diablo infierno demonios diablos demonio malvado malvada malvados cuernos
@@ -159,7 +156,6 @@
 172 cansancio agotamiento
 173 loco loca locos locas locuras locura
 174 confuso confusión frustración dudoso confusa
-175 interesante interesado interesada interesantes interesados curioso curiosa curiosos curiosidad
 176 excitante
 177 misericordia gracias agradecerte agradecerme
 178 disculpe disculpa disculpas disculpen disculparme disculpo disculpan disculparte disculparse disculpes disculpar
@@ -231,7 +227,7 @@
 262 sándwich sandwich sándwiches bocadillos bocadillo sandwiches emparedado
 263 pizza pizzas
 265 caramelo chocolate chocolates caramelos golosinas dulce dulces malvaviscos
-266 manzana manzanas fruta frutas
+266 manzana manzanas
 267 plátano banana bananas plátanos
 269 uvas uva
 270 limón
@@ -257,7 +253,7 @@
 295 madera bosque bosques tablero leña
 302 sol soleado soles
 303 luna
-304 estrella favorito especial especiales favorita favoritos favoritas estrellas
+304 estrella estrellas
 305 clima cielo aire aires
 306 nube cielos nubes
 307 lluvia llover llueve lloviendo lluvias llovía
@@ -277,7 +273,7 @@
 322 colina colinas
 323 piedra roca piedras peña
 324 arena arenas
-325 mundo tierra planeta mundial tierras mundos planetas continente universal europea europeo europeos mundiales continental continentes américa
+325 mundo tierra planeta mundial mundos planetas universal mundiales
 326 universo universos espacio espacios
 327 verano veranos
 329 otoño
@@ -341,7 +337,7 @@
 392 museo museos
 393 biblioteca
 394 teatro teatros
-395 película escena director películas acto actos escenas film directores filmes films acción
+395 película escena director películas escenas film directores filmes films
 396 aeropuerto aeropuertos
 397 estación
 398 parque parques reserva reservas
@@ -442,19 +438,16 @@
 517 recibo recepción factura facturas reciba recibos recibas
 518 ver visto veo vio detecto detecta observando observa observar observado observen observe observo observan observaba observé observamos mira mirada miras miro miraba miró miran mirado miranda mirarme miramos mirarte mirarlo miradas miraré miraste mirarla miraban mirabas mirara miraron mirará
 519 mostrar mostraré mostrarte mostró mostrado mostrando mostrarme mostrará mostré mostraron mostraba mostraste mostramos señalar señala señaló señalado señalando
-520 creías creerá creería creían creerán creeré
 521 perdido perder perdí perdió perdiendo perdida perdiste perdidos perdieron perdemos perderte perdería perderé perderá perdidas perderlo perderme perdamos perderla perderse perdiera perdía perderán perderás perderemos
 523 cerrar cierra cerró cerrando cerramos cerraron cerré cerraré cerraste cerrará cerrados cerrarlo cerrado cerrada cerradas
 524 leer lectura leyó lecturas
 525 aprender aprendido aprendí aprende aprendiendo aprendiste aprendió aprendes aprenda aprenden aprendas aprenderá aprendo aprendan aprenderé aprendemos aprendieron aprenderán aprendizaje
 526 estudiar estudiando estudiado estudia estudié estudió estudiaba estudias estudiaste estudiamos estudio estudios
 527 entender entendí entenderlo entendiste entendemos entendió entenderá entendía entendería entendiendo entendieron entenderé entenderán entenderme entenderte
-528 conocimiento conocimientos conoces conoce conocido conocer conocí conocía conocemos conocen conoció conociste conocida conocías conocidos conocieron conociera conocían conociendo conocidas conocerá conoceré conocería conocerte conocerlo conocerla conocerme conocerse
 529 crees cree creer creí creía creen creencias creencia creo
 531 trabajo trabajar empleo trabajando trabaja trabajaba trabajas trabajado trabajos empleados trabajan trabajamos trabajadores empleado trabajó trabajé profesión trabajador trabaje ocupación trabajaré empleada trabajaste trabajaban trabajes vocación trabajaron trabajen trabajabas trabajará trabajemos trabajara trabajaría trabajito
 532 intenta intentas intentando intentar intentado intentarlo intenté intentó intentaré intentaba intentamos intente intentan intentes intentaste intentaron intentemos intenten intentará intentara intentaría intentabas intentaban intentarán
 533 fabricación hecho hechos hecha hechas
-534 usado utilizar utiliza utilizando utilizado usada utilizó utilizan usados utilizamos usadas utilizarlo utilizada utilizo emplear utilizaron utilizaba utilizas
 535 necesita necesitas
 536 preguntar pregunto preguntaba pregunté preguntó preguntando preguntado pregunte preguntes preguntaste preguntan preguntaré preguntamos preguntaron pregunten preguntará preguntaría preguntara preguntarán preguntarte preguntarme preguntarlo
 537 responder responde contesta contestar responda respondió contestó respondido contestado respondiendo respondes responden contestas respondo respondas respondí contesto respondan respondiste responderé responderá contesté contestaste contestaré respondía respondieron contestan contestando conteste contestes respuesta
@@ -466,7 +459,6 @@
 547 escalar desafío escala desafíos escalada trepar desafía escalas escalando
 551 empuja empujar empujó empuje empujando empujado empujen empujé empujes
 552 tiro tirar tira tiró tire tiré tiras tiren arrastrado tires tiran arrastrar arrastró arrastra arrastrando estirar arrastre estira arrastrarme
-556 giro volver vuelve volveré volvió vuelvo volverá volviendo volvamos volvemos volviste volvería volvieron volverán volviera volvía volvían volvieran girar girando gire giran giró volverían
 557 cambio cambios cambiar cambiado cambia cambió cambiando cambie cambian cambiará cambié cambiaron cambiarme cambiaste cambiarlo cambias cambiaría cambiamos cambies cambiaré cambiarte cambien cambiemos cambiara cambiarse cambiarla cambiarán cambiaba cambiada
 559 enviar mandar envió envié enviaré mandó enviaron enviando enviaste mandé enviamos mandaré mande mandaron mandan enviará enviarme enviarlo mandaste enviarte mandando enviarán manden mandamos mandarme enviaría enviarla enviara enviaba mandarte mandarlo envio mandaba mandará
 560 lleva llevar llevo trae llevó llevas traer llevaré llevaba trajo lleve llevan llevado llevará llevamos llevaron llevando traigo traeré traes llevé lleven llevaría lleves llevara traen llevaste traerá llevaban llevarán traía traemos llevemos llevabas traería llevaran llevados traerán llevarían llevarte llevarlo llevarme llevarla traerme traerlo traerte traerla llevada
@@ -489,6 +481,7 @@
 586 pintura pinturas
 587 aplauso fiesta celebrar fiestas celebración celebrando celebrarlo celebramos celebra celebran celebremos aplausos hurra felicitaciones felicidades
 588 rezar reza rezando rezaré rezamos rosario suplicar suplicando oración
+589 desea deseas desearía deseando deseaba desean desee desear deseado deseamos desees deseé deseen deseabas desearte
 590 tiempo horas minuto minutos temprano temprana
 591 día días jornada
 592 noche medianoche noches lunas
@@ -512,7 +505,6 @@
 619 misterio misterios
 620 historia historias
 621 plan planes
-622 porqué
 625 cancelar imposible error errores falla fallo cancelado cancela canceló imposibles cancelada cancelarlo cancelaron cancele fallas
 626 verdad verdades correcto correcta correctas correctos
 627 maravilloso fantástico maravillosa fantástica maravillosos maravillosas fantásticos fantásticas medalla medallas
@@ -595,7 +587,7 @@
 730 matemáticas mates
 731 geografía
 732 química químicos químico químicas
-733 explorar explorando descubrimiento descubrimientos descubrir descubrió descubrí descubre descubrimos descubrieron descubra descubriste descubren descubran descubro descubrirá descubres descubriendo descubriera descubrirán descubramos descubriré brújula
+733 explorar explorando brújula
 734 paciencia
 736 relación unir relaciones relacionado conectado conectar conectados relacionados conecta conectada relacionada relacionadas relaciona conectadas conectando conecte conectamos relacionarse unión
 738 divorcio separación divorcios
@@ -650,7 +642,7 @@
 834 imaginar supone imagino suponía imagina imaginé imaginas imaginaba imaginado suponer suponiendo imaginarme imagine imaginarlo imaginando imaginarte supones imaginen imaginarse imaginan imaginamos imaginó suponemos imaginación
 835 concentración concentrarme concentrado concentrarse concentrarte concentrada concentrar
 836 repetir repetirlo repetiré
-837 aumentar subir economía sube suba aumento subiendo subió subido suban aumenta subo subí subimos subiré subes aumentando suben aumentado subieron subas subida subamos subirse subirme subirá subía incremento subiste incrementar aumentó subirte aumentan subirlo mejorar progreso mejorando mejorado progresos mejore progresando mejorará mejoró progresar progresado
+837 aumentar subir sube suba aumento subiendo subió subido suban aumenta subo subí subimos subiré subes aumentando suben aumentado subieron subas subida subamos subirse subirme subirá subía incremento subiste incrementar aumentó subirte aumentan subirlo
 838 creativo creativa creativos crear crea creas creado creó crean creando creamos crearon creé creada creados creaste
 839 destruir destruido destrozado destruida destrozar destruirlo destrozada destruirá destruidos destrozó destruiré destrozando destruirla destruiste destruidas destrozados destruimos destroza destruiría destruí destruirán destruirte destruirme arruinar arruinado arruinó arruinaste arruinando arruiné arruines arruina arruinada arruine arruinarlo arruinará arruinas arruinaron arruinaría arruinados arruino
 840 sobrevivir sobrevivió sobrevivido sobrevive sobrevivirá sobrevivieron sobreviva sobreviven sobrevivimos sobreviví sobreviviré sobreviviste
@@ -944,3 +936,10 @@
 1232 látigo látigos
 1233 bandeja bandejas
 1234 persona
+1301 giro girar girando gire giran giró
+1302 quería queremos querías querer querían queramos quererte queres quererlo quererme
+1309 mejorar progreso mejorando mejorado progresos mejore progresando mejorará mejoró progresar progresado
+1310 olvidar olvidado olvidé olvides olvida olvide olvidó olvidaste olvidaré olvidas olviden olvidemos olvidaba olvidamos olvidando olvidan olvidará olvidaron olvidaría olvidada olvidados olvidara olvidarán olvidarlo olvidarte olvidarme olvidarse olvidarla
+1311 curioso curiosa curiosos curiosidad
+1312 interesante interesado interesada interesantes interesados
+1313 conocimiento conocimientos conoces conoce conocido conocer conocí conocía conocemos conocen conoció conociste conocida conocías conocidos conocieron conociera conocían conociendo conocidas conocerá conoceré conocería conocerte conocerlo conocerla conocerme conocerse

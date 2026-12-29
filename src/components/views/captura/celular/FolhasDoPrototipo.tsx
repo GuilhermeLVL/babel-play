@@ -405,7 +405,7 @@ function CorpoDaPalavra({
           <ArrowLeft aria-hidden /> {t('Voltar à frase')}
         </button>
       )}
-      {comFiguras && <FiguraDaPalavra palavra={palavra} lang={lang} />}
+      {comFiguras && <FiguraDaPalavra palavra={palavra} lang={lang} frase={frase} />}
       <p className="folha-pal" lang={lang} dir={direcaoDoTexto(lang)}>
         {palavra}
       </p>

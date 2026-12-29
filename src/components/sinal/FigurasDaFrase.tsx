@@ -34,7 +34,7 @@ export function FigurasDaFrase({
     void Promise.all(
       palavrasDaFala(texto, lang).map(async ({ palavra }) => ({
         palavra,
-        nome: await desenhoDaPalavra(palavra, lang),
+        nome: await desenhoDaPalavra(palavra, lang, texto),
       })),
     ).then((l) => {
       if (!vivo) return;
@@ -66,8 +66,8 @@ export function FigurasDaFrase({
 }
 
 /** A figura de uma palavra, grande. Sem desenho, nada. */
-export function FiguraDaPalavra({ palavra, lang }: { palavra: string; lang: string }) {
-  const nome = useDesenhoDaPalavra(palavra, lang);
+export function FiguraDaPalavra({ palavra, lang, frase }: { palavra: string; lang: string; frase?: string }) {
+  const nome = useDesenhoDaPalavra(palavra, lang, frase);
   return nome ? <DesenhoSinal nome={nome} nitido className="s-figura" /> : null;
 }
 

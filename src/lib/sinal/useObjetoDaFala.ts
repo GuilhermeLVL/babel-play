@@ -107,7 +107,7 @@ export function useObjetoDaFala(
     if (!novas.length) return;
     const comeco = performance.now();
     let vivo = true;
-    void Promise.all(novas.map(async (p) => ({ p, nome: await desenhoDaPalavra(p.palavra, lang) }))).then((l) => {
+    void Promise.all(novas.map(async (p) => ({ p, nome: await desenhoDaPalavra(p.palavra, lang, texto) }))).then((l) => {
       if (!vivo && narrada) return;
       const t = performance.now();
       const entram = l.flatMap(({ p, nome }) => {

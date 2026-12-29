@@ -151,8 +151,9 @@ em 26/12/2026 (Higgsfield, Nano Banana 3, conta do dono), sem marca nem produto 
 
 ## Desenhos das palavras: `public/sinal/desenhos/*.webp` e `public/sinal/palavras/*.txt`
 
-- **Desenhos (1207):** o mesmo conjunto próprio em linóleo, feito para o Frasy com IA (Higgsfield, conta do dono). Um arquivo por desenho,
-  carregado só quando a palavra aparece.
+- **Desenhos (1206):** o mesmo conjunto próprio em linóleo, feito para o Frasy com IA (Higgsfield, conta do dono). Um arquivo por desenho,
+  carregado só quando a palavra aparece. Os de número 1300 em diante são de 29/12/2026 (Higgsfield, Nano Banana Pro), refeitos depois do
+  teste cego; o 1306 ("low") foi desenhado por script.
 - **Listas (dez idiomas):** qual palavra usa qual desenho. Os nomes saem das anotações do **Unicode CLDR** (Unicode License v3,
   <https://www.unicode.org/license.txt>), que servem a busca de emoji e não o ensino. Em 26/12/2026 as listas foram revistas: inglês e português
   à mão, desenho por desenho; espanhol, francês, italiano e alemão cruzados com os dicionários do app (só ficou a palavra confirmada); nos outros

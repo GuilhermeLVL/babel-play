@@ -90,7 +90,7 @@
 107 ingenieur ingenieure
 109 feuerwehrmann feuerwehrmänner feuerwehrleute
 110 sichere
-111 ninja ninjas raub
+111 raub
 114 assistent assistenten
 115 superheld superhelden
 116 hexe zauberin
@@ -135,7 +135,6 @@
 172 todmüde
 173 crazy
 174 verwirrung zweifelhaft
-175 neugierig neugierige neugierigen
 177 danke dank danken dankeschön dankt
 183 zufrieden
 184 lacht lachen lachst lachte lachten gelacht lache lach lachend gelächter
@@ -153,7 +152,7 @@
 206 wand mauer ziegel
 209 treppe treppen
 210 garten
-212 spiegel spiegelbild nachgedacht nachzudenken
+212 spiegel spiegelbild
 214 badewanne
 215 toilette toiletten
 216 seife
@@ -216,7 +215,6 @@
 286 vegetarier vegetarierin gemüse
 287 walnüsse
 288 bohnen bohne
-290 erdöl petroleum
 291 baum baumes tannenbaum
 292 blume blüte blüten orchideen orchidee tulpen blüht blühen blumen
 293 blättern blatt
@@ -225,7 +223,7 @@
 298 kräuter kraut kräutern krauts
 302 sonnig sonne sol sonnenschein sonnigen
 303 mond
-304 favorit favoriten sternschnuppe stern
+304 sternschnuppe stern
 305 himmel himmels klima luft
 306 wolken wolke
 307 regen regt regst
@@ -240,7 +238,7 @@
 320 insel inseln
 321 wüste
 323 stein steinen steine felsen
-325 welt welten planeten planet afrika weltweit global europäischen globale europäische globalen afrikas südamerika globus nordamerika
+325 welt welten planeten planet weltweit global globale globalen globus
 326 universum universums universen saturn
 327 sommer
 328 frühling frühjahr
@@ -381,19 +379,17 @@
 516 diamant edelsteine edelstein juwel klunker luxus
 517 rechnung rechnungen quittung quittungen empfang
 518 sehen gesehen sieht siehst sehe sieh sah seht seh sahen sahst siehe gesehene saht blick
-520 gefunden fand findest fanden fände fandest fänden fändest
 522 geöffnet
 523 schließen schließt schließ schlossen schloß geschlossen
 524 lesen
 526 lernen gelernt lernt lernte lerne lernst lernten lern studie studien
-528 kenne kenntnis kenntnisse wissen wusste wisst wussten wüsste gewusst wusstest wüssten wüsstest wusstet wissens wisse wüsstet verstehe verstehen verstanden verstehst versteht versteh
+527 verstehe verstehen verstanden verstehst versteht versteh
 531 arbeit job beruf beschäftigung tätigkeit arbeiten arbeitet arbeite gearbeitet arbeitest arbeitete arbeiter arbeiteten arbeitern arbeitskräfte
 536 fragen gefragt frag fragt fragte fragst fragten fragtest
 537 antwort
 540 erklären erkläre erklär erklärte erklärst erklärten
 542 kennen kennst kennt kannte kenn kannten gekannt kanntest kanntet
 546 springen spring springt gesprungen sprang springe springst sprangen hüpfen hüpft hüpf
-556 drehen dreht drehte drehst drehten
 557 austausch verändert verändern veränderte veränderten verändere
 559 schicken schickt schicke schickte senden schickten schickst sendet sende sandte
 565 anfassen anzufassen
@@ -409,7 +405,7 @@
 580 entkommen entgehen entkommt entkam entgangen entgeht entfliehen entwischen entkommst entkamen entrinnen
 581 verhaften festgenommen festnehmen verhafte festzunehmen verhafteten verhaftete
 586 gemälde
-587 feier partei parteien
+587 feier
 588 beten betet betete betest gebet
 590 zeit zeiten wetter
 591 tag tages
@@ -496,7 +492,7 @@
 729 liste testen getestet teste testet test tests zusammenfassung aufgabe beweis
 730 rechnen gerechnet mathe mathematik rechne rechnet rechnete
 732 chemie chemikalien chemiker chemikalie untersuchung untersuchungen
-733 entdeckt entdecken entdeckte entdeckten entdecke kompass
+733 kompass
 738 scheidung scheidungen
 749 glocke
 750 hallo
@@ -537,7 +533,6 @@
 823 annehmen anzunehmen angenommen
 827 vergleich vergleichen verglichen vergleiche vergleicht
 835 fokus konzentration
-837 verbessern verbessert verbesserte wirtschaft
 839 ruinieren ruinierst ruiniere ruinierte
 842 bäckerei
 844 yoga
@@ -841,3 +836,8 @@
 1233 tablett tablette
 1234 person personen
 1235 grinsen grinst
+1300 gefunden fand findest fanden fände fandest fänden fändest
+1301 drehen dreht drehte drehst drehten
+1309 verbessern verbessert verbesserte
+1311 neugierig neugierige neugierigen
+1313 kenne kenntnis kenntnisse wissen wusste wisst wussten wüsste gewusst wusstest wüssten wüsstest wusstet wissens wisse wüsstet

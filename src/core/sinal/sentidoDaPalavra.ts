@@ -1,0 +1,143 @@
+/**
+ * A PALAVRA NA FRASE É A QUE O DESENHO MOSTRA? (openspec `desenhos-que-se-entendem`)
+ *
+ * Cada palavra tem um desenho só, mas muita palavra comum do inglês tem mais de um sentido: "bank" desenha o banco de dinheiro, e
+ * em Alice é a beira do rio; "used to" não é "usar"; "went on" é continuar. Desenho errado ensina errado, então, quando a frase
+ * mostra que o sentido é outro, a palavra fica sem desenho. São pistas ao redor da palavra, sem IA: na dúvida, o desenho fica.
+ */
+import { baseLang } from '../texto/idioma';
+
+interface Regra {
+  /** A frase diz que é outro sentido. */
+  outro?: RegExp;
+  /** O desenho só vale com uma destas pistas (o sentido dele é o menos comum). */
+  so?: RegExp;
+}
+
+const DONO = '(?:my|your|his|her|its|our|their)';
+
+const EN: [formas: string, regra: Regra][] = [
+  [
+    'bank banks',
+    {
+      outro:
+        /\b(?:on|along|up|down) the (?:\p{L}+ )?banks?\b|\b(?:river|grassy|muddy|mossy|steep|far|opposite) banks?\b|\bbanks? of the (?:river|stream|lake|canal)/iu,
+    },
+  ],
+  [
+    'go goes going went gone',
+    {
+      outro:
+        /\b(?:go|goes|going|went|gone) on\b(?! an? )|\bgoing to (?!the\b|an?\b|my\b|your\b|his\b|her\b|our\b|their\b|school|work\b|bed\b|church|town|sleep|see\b)\p{L}+/iu,
+    },
+  ],
+  ['know', { outro: /[,.;!?—“"] ?you know\b ?[,.;!?—”"]/iu }],
+  [
+    'find found',
+    { outro: /\b(?:find|found) (?:out\b|\p{L}+sel(?:f|ves)\b|it (?:very|so|rather|quite|hard|difficult|easy)\b)/iu },
+  ],
+  [
+    'turn turned turning turns',
+    {
+      outro: new RegExp(
+        `\\b(?:${DONO}|whose|\\p{L}+['’]s) turn\\b|\\bturn(?:ed|ing|s)? (?:in|on|off|up|down|out|them out|over)\\b|\\bturn(?:ed|ing|s)? into\\b|\\bin turn\\b`,
+        'iu',
+      ),
+    },
+  ],
+  ['put', { outro: /\bput(?:ting)? (?:\p{L}+ )?(?:on|off|out|up with)\b(?! the (?:table|shelf|floor|bed|desk))/iu }],
+  ['hold holding held', { outro: /\b(?:hold|holding|held) (?:on|your tongue|a (?:meeting|party|trial))\b/iu }],
+  [
+    'low',
+    {
+      outro: /\blow(?:,? [\p{L}-]+){0,2},? (?:voice|tone|whisper|murmur|sound|note|growl)s?\b|\bfeel(?:ing|s)? low\b/iu,
+    },
+  ],
+  ['stand', { outro: /\b(?:can|could)(?:['’]t|not| not|n['’]t) stand\b/iu }],
+  ['kind', { outro: /\bkinds? of\b(?! (?:you|him|her|them)\b)/iu }],
+  ['best', { outro: new RegExp(`\\b${DONO} best\\b(?! friend)`, 'iu') }],
+  [
+    'past',
+    {
+      outro:
+        /\b(?:half|quarter|five|ten|twenty)[- ]past\b|\b(?:go|goes|going|went|fall|fell|run|ran|running|walk\p{L}*|drove|flew|came) (?:\p{L}+ )?past\b/iu,
+    },
+  ],
+  ['wonder', { outro: /\bno wonder\b/iu }],
+  ['first', { outro: /\bat first\b/iu }],
+  [
+    'palm palms',
+    { outro: new RegExp(`\\bpalms? of ${DONO}\\b|\\b${DONO} (?:\\p{L}+ )?palms?\\b|\\bpalm of the hand\\b`, 'iu') },
+  ],
+  [
+    'trunk trunks',
+    {
+      outro:
+        /\b(?:tree|elephant|car)(?:['’]s)? trunks?\b|\btrunks? of (?:the|an?|that) (?:\p{L}+ )?(?:tree|car|elephant|oak|pine)\b|\bswim(?:ming)? trunks\b/iu,
+    },
+  ],
+  ['poker', { so: /\b(?:fire|fireplace|hearth|coals?|hot|burn\p{L}*)\b/iu }],
+  [
+    'cricket crickets',
+    { outro: /\bplay\p{L}* cricket\b|\bcricket (?:match|team|bat|ball|player|pitch|club|ground|season|world)\b/iu },
+  ],
+  ['tank tanks', { outro: /\b(?:army|battle|war|soldiers?|enemy|fish|gas|fuel|oxygen|petrol)\b/iu }],
+  ['organ organs', { outro: /\b(?:donors?|transplants?|internal|vital|body|human|heart|liver|kidneys?)\b/iu }],
+  [
+    'date dates',
+    {
+      outro:
+        /\b(?:what|due|birth|release|expir\p{L}+|start|end|exact|later|earlier|to|of) dates?\b|\bdates? (?:of|back|from)\b/iu,
+    },
+  ],
+  ['spring', { outro: /\bspring (?:to|up|back|into|out|forward|from)\b|\bhot spring\b/iu }],
+  [
+    'match matches matching',
+    { so: /\b(?:light|lit|strike|struck|burn\p{L}*|fire|flame|candles?|matchbox|box of)\b/iu },
+  ],
+  ['seal seals sealed', { outro: /\bseal(?:ed|ing|s)? (?:the|it|an?|off|up|with|of)\b|\bsealed\b/iu }],
+  ['mole moles', { outro: /\b(?:skin|cheek|face|neck|back|arm|spy|undercover)\b/iu }],
+  [
+    'order orders ordered ordering',
+    {
+      so: /\b(?:food|menu|waiter|waitress|restaurant|pizza|eat|drinks?|dinner|lunch|breakfast|coffee|meals?|table|dessert)\b/iu,
+    },
+  ],
+  [
+    'right',
+    {
+      outro: new RegExp(
+        `\\b(?:turn|on the|to the|on|to|${DONO}) right\\b(?! (?:answer|thing|way|one|time|place|word))|\\bright (?:hand|side|arm|leg|foot|eye|ear|now|here|there|away|after|before|in|behind|up|down|into|through|at|on)\\b|\\bleft (?:and|or) right\\b`,
+        'iu',
+      ),
+    },
+  ],
+  [
+    'left',
+    {
+      outro: new RegExp(
+        `\\b(?:turn|on the|to the|on|to|${DONO}) left\\b|\\bleft (?:hand|side|arm|leg|foot|eye|ear)\\b|\\b(?:nothing|something|anything|no|not|is|are|was|were|be|any|some|much|many) (?:\\p{L}+ )?left\\b|\\bright (?:and|or) left\\b`,
+        'iu',
+      ),
+    },
+  ],
+  [
+    'light',
+    {
+      outro:
+        /\blight(?:er|est)?[- ](?:blue|green|brown|red|pink|gr[ae]y|weight|rain|snow|snack|meal|lunch|as)\b|\b(?:as|very|so|too|quite) light\b/iu,
+    },
+  ],
+];
+const REGRAS: Record<string, Map<string, Regra>> = {
+  en: new Map(EN.flatMap(([formas, regra]) => formas.split(' ').map((f) => [f, regra] as const))),
+};
+
+/** `true` quando a frase mostra que a palavra não é a do desenho. Sem frase, ou só a palavra, vale o desenho. */
+export function emOutroSentido(palavra: string, frase: string | undefined, lang: string): boolean {
+  if (!frase) return false;
+  const p = palavra.toLocaleLowerCase().trim();
+  const regra = REGRAS[baseLang(lang)]?.get(p);
+  if (!regra || frase.trim().length <= p.length) return false;
+  return regra.outro?.test(frase) === true || (regra.so !== undefined && !regra.so.test(frase));
+}

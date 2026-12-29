@@ -23,12 +23,10 @@
 22 mountain mountains
 23 door enter exit entrance opening
 24 envelope letter letters incoming delivering outgoing
-25 wish wanted want wants wanting
 26 think thinking consider suppose thought decisions thinks
 27 hear listen heard listening hearing aid
 28 talk speak talking speaking conversation chat discuss mention comment reply topic spoke say saying says said
 29 remember reminder remembered
-30 forget forgot forgotten
 31 wait waiting waited
 32 gift give gave gives offer reward wrapped given giving
 33 taking fetching take took taken takes
@@ -37,9 +35,9 @@
 36 ballot election choose choice decide decision chose chosen
 37 deal agree agreed agreement
 38 promise promised
-39 deadline soon later while before ago longer delayed afterwards presently afterward subsequently
+39 deadline delayed
 40 hurry run running ran chase rush runner marathon pursuit jogging
-41 fall decrease lower fell down downward falling
+41 fall fell falling
 42 grow growing fresh alive sprout grew growth
 43 broken broke break breaking
 44 build built construct
@@ -82,7 +80,7 @@
 81 princess
 82 disguise moustache stranger strangers villain
 83 visit guest guests visitors visitor
-84 name named names tag discount
+84 name named names tag
 85 old age elderly
 86 doctor patient medical dr surgeon psychiatrist physician pathologist gynecologist pediatrician midwife
 87 nurse
@@ -100,7 +98,7 @@
 99 cook cooking fry chef frying
 100 waiter waitress
 101 artist painter
-102 pretend fake lie character liar actor actress performing acting bogus
+102 pretend actor actress performing acting
 103 song sing singing singer sang singers sings vocalizing karaoke
 104 dance dancing dancer tango groove salsa ballerina
 105 write writing written wrote author poet writer
@@ -109,13 +107,13 @@
 108 wrench fix repair mechanic fixed fixing mend
 109 firefighter firefighters
 110 protect guard protection knights samurai warrior
-111 ninja steal stole thief bandit burglar stolen rob robbery robbed robbing robberies criminal
+111 steal stole thief bandit burglar stolen rob robbery robbed robbing robberies criminal
 112 spy agent agents
 113 priest priests
 114 secretary assistant attendant receptionist helper
 115 hero superhero superpower
 116 witch
-117 stupid fool idiot imbecile clown
+117 clown
 118 ghost boo haunting wraith
 119 angel innocent bless blessed angels peaceful halo paradise
 120 devil evil demon horns satan lucifer
@@ -160,7 +158,7 @@
 160 angry mad anger furious rage enraged hatred fierce ferocious detest
 161 afraid scared fear scary horrible panic frightened fearful terror dreadful frightening fright horrifying fearsome dreaded frightful horrendous scare scares scaring
 162 love loved loves dear darling beloved dearest dearie cute crush adore sweetheart loving sweetie pink adorable
-163 heartbroken hate crushed
+163 heartbroken crushed
 164 surprise surprised wow amazing incredible sudden suddenly strange weird unreal astonishing
 165 nervous worry worried pressure stress stressed
 166 quiet calm peace relief relieved zen meditation meditate
@@ -172,7 +170,6 @@
 172 tired exhausted weary
 173 crazy insane
 174 confused confusion frustrated frustration doubtful unsure confuse
-175 interesting interested curious curiosity
 176 excited exciting
 177 thanks thank grateful mercy beg folded thankful implore
 178 sorry apology muse apologize apologizing apologized
@@ -188,7 +185,6 @@
 188 shocked shock unbelievable blown
 189 rest relax vacation holiday chilling
 190 shy
-191 nice gentle kind
 192 shout scream yell shouting screaming shrieking
 193 comfort comfortable
 194 house home lives houses ranch suburban rooms manor penthouse chateau farmhouse
@@ -209,7 +205,7 @@
 209 step upstairs downstairs stairs
 210 garden backyard orchard
 211 gate
-212 mirror myself yourself reflection
+212 mirror reflection
 213 shower
 214 bathtub tub bath
 215 toilet lavatory loo washroom privy
@@ -263,8 +259,8 @@
 263 pizza slice pepperoni
 264 cake cupcake
 265 candy chocolate sweet marshmallow treat
-266 apple ripe
-267 banana potassium
+266 apple
+267 banana
 268 orange
 269 grapes grape
 270 lemon sour
@@ -287,7 +283,7 @@
 287 walnut nuts nut
 288 beans bean
 289 flour
-290 grease petroleum oil
+290 oil
 291 tree pine pines trees
 292 sunflower blossom tulip flower flowers springtime daisy orchid
 293 leaf maple leaves
@@ -301,7 +297,7 @@
 301 field
 302 sun sunny sunlight daylight rays daytime morn summertime
 303 moon lunar
-304 star stars favorite special astronomy renowned illustrious
+304 star stars astronomy renowned illustrious
 305 weather sky air
 306 cloud clouds
 307 rain rainy raining
@@ -322,7 +318,7 @@
 322 hill
 323 rock stone rocks boulder pebble
 324 sand
-325 planet world earth everywhere global europe africa russia european continent mainland cosmos asia worldwide saturn americas
+325 planet world earth global cosmos worldwide
 326 space universe
 327 summer
 328 spring
@@ -380,7 +376,7 @@
 380 apartment
 381 school students campus classroom pupil
 382 university
-383 hospital infirmary morgue
+383 hospital infirmary
 384 church religion altar
 385 bank deposit
 386 store shop market bookstore drugstore deli boutique barbershop
@@ -392,7 +388,7 @@
 392 museum
 393 library
 394 theater stage theatre
-395 cinema movie film scene act director movies action
+395 cinema movie film scene director movies
 396 airport
 397 station
 398 park grove willow
@@ -513,7 +509,6 @@
 517 receipt accounting invoice
 518 see look watching seen view looks looked observe detect gaze seeing sees
 519 show demonstrate showing
-520 find found
 521 lost lose
 522 open opened unlocked
 523 shut closed
@@ -521,13 +516,11 @@
 525 learn learned learning
 526 study studying studies
 527 understand understood
-528 know knowledge knew knows knowing
 529 believe belief beliefs
 530 play playing played
-531 briefcase job work working worked worker career employee
+531 job work working worked worker career employee
 532 trying tried try tries
 533 make made makes making
-534 used use using uses
 535 need needs needed needing
 536 ask asked asking
 537 answer
@@ -537,7 +530,6 @@
 541 invited invite invitation inviting invitations invites
 542 meet meeting met client
 543 sit sitting
-544 stand standing stood
 545 lying
 546 jump gymnastics leap jumping
 547 climb challenge climbing
@@ -546,12 +538,8 @@
 550 catch caught
 551 push
 552 pull
-553 hold holding held holdings
-554 put
 555 move moving moved
-556 turn turned turning
 557 change changed
-558 keep kept keeping
 559 send sent sending
 560 bring brought
 561 receive
@@ -560,7 +548,7 @@
 564 drop dropped
 565 touch touched touching touches
 566 smell snout smells noses odor aroma
-567 taste delicious tasty yummy yum delightful vanilla
+567 taste delicious tasty yummy yum
 568 sleep sleeping nap sleepy goodnight bedtime slumber slept
 569 wake awake woke
 570 live life living lived
@@ -579,9 +567,9 @@
 584 number count calculate numbers accountant calculation calculator mathematics maths
 585 draw drawing
 586 paint painting
-587 congratulations bravo applause cheers party celebrate celebration praise prayed congrats blessing clapping hooray partying
+587 congratulations bravo applause cheers party celebrate celebration congrats clapping hooray partying
 588 pray prayer beads rosary
-589 wonder
+589 wish
 590 time hours minutes
 591 day
 592 night midnight crescent nighttime
@@ -597,7 +585,6 @@
 602 stopwatch minute moment second seconds ticking
 603 early
 604 late
-606 never
 608 past history
 609 future
 610 first
@@ -610,12 +597,11 @@
 619 mystery
 620 story
 621 plan
-622 why
 623 chance bet random
 624 option options
 625 wrong cancel impossible mistake cannot canceled fault
 626 correct sure true truth done complete completed right certain definitely clearly yup
-627 medal great fine wonderful fantastic award marvelous goods
+627 medal wonderful fantastic award marvelous
 628 terrible awful bad worse worst nope dislike incorrect
 629 excellent best
 630 new
@@ -623,7 +609,6 @@
 632 small tiny little bit
 633 long
 635 high tall
-636 low
 637 deep diving scuba
 638 heavy weight
 640 hard
@@ -680,7 +665,7 @@
 694 hell
 695 soul spirit
 696 monster
-697 government president politics clubhouse slaughterhouse
+697 government president politics
 698 pill medicine drug drugs pills tranquilizer
 699 bandage wound injured ache injury scar hurting
 700 operation surgery operations surgeries
@@ -714,7 +699,7 @@
 730 math
 731 geography
 732 experiment chemical tube potion chemist
-733 explore discover discovery discoveries lead guide south east west navigation steer compass
+733 explore guide south east west navigation steer compass
 734 patience
 735 stay
 736 link join relationship links
@@ -743,7 +728,7 @@
 761 chess pawn
 762 cards
 763 christmas noel
-764 santa merry claus jolly
+764 santa claus
 765 halloween pumpkin
 766 easter
 767 fireworks
@@ -814,7 +799,7 @@
 834 imagine imagination imaginations
 835 attention focus concentrate concentration
 836 repeat practice practicing practiced practices again refresh
-837 increase rise raise economy up increasing progress improve improved improving progressing progressed improves
+837 increase rise raise up increasing
 838 creative create created creating creates
 839 destroy ruined ruin ruining ruins
 840 survive survived surviving survives
@@ -1196,3 +1181,17 @@
 1233 tray trays
 1234 person persons
 1235 grin grins grinning grinned
+1300 find found
+1301 turn turned turning
+1302 wanted want wants wanting
+1303 put
+1304 wonder
+1305 hold holding held
+1306 low
+1307 stand standing stood
+1308 nice gentle kind
+1309 progress improve improved improving progressing progressed improves
+1310 forget forgot forgotten
+1311 curious curiosity
+1312 interesting interested
+1313 know knowledge knew knows knowing

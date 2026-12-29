@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { emOutroSentido } from '../../core/sinal/sentidoDaPalavra';
 import { baseLang } from '../languages';
 import type { NomeDoDesenho } from './desenhos';
 
@@ -65,14 +66,19 @@ const naLista = (m: Map<string, number>, palavra: string, idioma: string): NomeD
   return null;
 };
 
-export async function desenhoDaPalavra(palavra: string, idioma: string): Promise<NomeDoDesenho | null> {
+/** `frase` é onde a palavra foi dita: se ali ela tem outro sentido ("bank" do rio), não há desenho. */
+export async function desenhoDaPalavra(palavra: string, idioma: string, frase?: string): Promise<NomeDoDesenho | null> {
   const l = baseLang(idioma);
-  if (!palavra || !COM_LISTA.has(l)) return null;
+  if (!palavra || !COM_LISTA.has(l) || emOutroSentido(palavra, frase, l)) return null;
   return naLista(await lista(l), palavra, l);
 }
 
 /** O mesmo, para uma peça de tela: `undefined` enquanto a lista não chegou. */
-export function useDesenhoDaPalavra(palavra: string | undefined, idioma: string): NomeDoDesenho | null | undefined {
+export function useDesenhoDaPalavra(
+  palavra: string | undefined,
+  idioma: string,
+  frase?: string,
+): NomeDoDesenho | null | undefined {
   const l = baseLang(idioma);
   const jaTem = prontas.get(l);
   const [veio, setVeio] = useState(0);
@@ -85,7 +91,7 @@ export function useDesenhoDaPalavra(palavra: string | undefined, idioma: string)
       vivo = false;
     };
   }, [falta, l]);
-  if (!palavra || !COM_LISTA.has(l)) return null;
+  if (!palavra || !COM_LISTA.has(l) || emOutroSentido(palavra, frase, l)) return null;
   if (!jaTem) return veio ? null : undefined;
   return naLista(jaTem, palavra, l);
 }

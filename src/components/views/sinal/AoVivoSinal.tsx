@@ -453,7 +453,7 @@ function PalavraDaVez({
           lang: dito.lang,
         }
       : palavras[0]);
-  const daLista = useDesenhoDaPalavra(p?.palavra, p?.lang ?? 'en');
+  const daLista = useDesenhoDaPalavra(p?.palavra, p?.lang ?? 'en', p?.frase);
   /* Quem está falando agora é a onda: o desenho da palavra que vale guardar fica para quando a fala para. */
   const desenho = !tocada && dito ? dito.nome : daLista;
   const ja = p && guardada(p.palavra, p.lang);

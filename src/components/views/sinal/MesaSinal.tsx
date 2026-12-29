@@ -67,7 +67,7 @@ function useDesenhoDaFrase(frase: string | undefined, lang: string | undefined):
     void (async () => {
       let nome = await desenhoDaPalavra(frase, idioma);
       for (const palavra of nome ? [] : frase.split(/[\s,.;:!?…—]+/).filter((x) => x.length > 2))
-        if ((nome = await desenhoDaPalavra(palavra, idioma))) break;
+        if ((nome = await desenhoDaPalavra(palavra, idioma, frase))) break;
       if (vivo) setAchado({ frase, nome });
     })().catch(() => undefined);
     return () => {

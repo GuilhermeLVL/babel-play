@@ -189,7 +189,7 @@ export default function CartaoDaPalavra(props: CartaoDaPalavraProps) {
   const traducao = glosaNoContexto || vocab.translation;
   const deDicionario = !!glosaNoContexto || DE_DICIONARIO.has(vocab.mtEngine ?? '');
   const ipa = achado?.ipa ?? vocab.phonetics;
-  const desenho = useDesenhoDaPalavra(props.comDesenho ? vocab.word : undefined, idioma);
+  const desenho = useDesenhoDaPalavra(props.comDesenho ? vocab.word : undefined, idioma, contexto.frase);
   const imagem = desenho ? undefined : props.imagens?.lista[0];
 
   const pedirFrase = async () => {

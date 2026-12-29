@@ -63,7 +63,8 @@ describe.each(CAPITULOS)('%s em bolinhas', (c) => {
         if (faixas.at(-1)?.luz !== t.luz) faixas.push({ luz: t.luz, dura: 0 })
         faixas.at(-1)!.dura += tempos[i].dura + 0.9
       })
-      if (faixas.length > 1) expect(Math.min(...faixas.map((x) => x.dura)), `episódio ${n + 1}`).toBeGreaterThan(6)
+      /* a última pode ser um fecho curto: depois dela não há troca que canse */
+      for (const x of faixas.slice(0, -1)) expect(x.dura, `episódio ${n + 1}`).toBeGreaterThan(6)
     }
   })
 

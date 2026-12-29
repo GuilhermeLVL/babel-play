@@ -23,4 +23,13 @@ export const PAR_DO_TEMA: Record<string, { claro: [string, string, string]; escu
   observatorio: { claro: ['#F8FAFD', '#E7EBF3', '#3543A8'], escuro: ['#0F1426', '#070A16', '#A3ACFF'] },
   agua: { claro: ['#F2FBFD', '#D3EDF3', '#0A7EA4'], escuro: ['#0E2634', '#06141D', '#4FD3EA'] },
   sinal: { claro: ['#FAF9F5', '#F1EFE9', '#BF3A0D'], escuro: ['#181715', '#0C0C0B', '#FF6633'] },
+  /* Os temas em bolinhas: `src/styles/temas-v3.css`. */
+  cordel: { claro: ['#faf6ed', '#f3e6cf', '#b3261e'], escuro: ['#251e17', '#17100a', '#f2a33a'] },
+  giz: { claro: ['#f4f7f4', '#e2eae2', '#1e6b4e'], escuro: ['#223129', '#14231c', '#f5d76e'] },
+  neve: { claro: ['#f7f9fc', '#e9f0f7', '#1f6fa8'], escuro: ['#19222b', '#0b141d', '#8ccbf2'] },
+  areia: { claro: ['#faf4ec', '#f2e3cc', '#a8501c'], escuro: ['#292117', '#1b130b', '#f0a35b'] },
+  vinil: { claro: ['#f8f7f6', '#eceae6', '#a3221c'], escuro: ['#1c1b1b', '#0e0d0d', '#ff7a5c'] },
+  vagalume: { claro: ['#f6f8f2', '#e6ecdd', '#5f6600'], escuro: ['#151b19', '#070d0b', '#d9f24f'] },
+  origami: { claro: ['#fcf9f9', '#f6eeef', '#b82350'], escuro: ['#261d21', '#170f13', '#ff8fa8'] },
+  cinema: { claro: ['#f7f6f4', '#ebe7e1', '#8a5a00'], escuro: ['#1a1917', '#0b0a09', '#f2c14e'] },
 };

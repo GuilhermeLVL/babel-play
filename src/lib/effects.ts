@@ -83,6 +83,19 @@ export interface ParticlePreset {
   colorToken: '--accent' | '--good' | '--warn' | '--ink-muted';
 }
 
+/** Os temas em bolinhas (`temas-em-bolinhas`): o cenário já é de bolinhas, então o ar leva só umas poucas soltas. */
+const DE_BOLINHAS: ParticlePreset = {
+  ambientCount: 10,
+  size: [1, 2.2],
+  driftX: 0.04,
+  driftY: -0.05,
+  wobble: 0.6,
+  wobbleSpeed: 0.012,
+  alpha: [0.1, 0.3],
+  glow: false,
+  colorToken: '--accent',
+};
+
 /**
  * Uma leitura de cada tema, e o efeito que decorre dela.
  * A regra que me guiou: o efeito tem de parecer consequência do tema, não decoração colada nele.
@@ -281,6 +294,14 @@ export const PARTICLE_PRESETS: Record<ThemeType, ParticlePreset> = {
     glow: true,
     colorToken: '--accent',
   },
+  cordel: DE_BOLINHAS,
+  giz: DE_BOLINHAS,
+  neve: DE_BOLINHAS,
+  areia: DE_BOLINHAS,
+  vinil: DE_BOLINHAS,
+  vagalume: DE_BOLINHAS,
+  origami: DE_BOLINHAS,
+  cinema: DE_BOLINHAS,
 };
 
 /**
@@ -298,6 +319,14 @@ export const FORMA_DO_TEMA: Partial<Record<ThemeType, FormaParticula>> = {
   observatorio: 'cometa',
   agua: 'circulo',
   sinal: 'circulo',
+  cordel: 'circulo',
+  giz: 'circulo',
+  neve: 'circulo',
+  areia: 'circulo',
+  vinil: 'circulo',
+  vagalume: 'circulo',
+  origami: 'circulo',
+  cinema: 'circulo',
 };
 
 /** A forma do tema em vigor no documento, ou `undefined` (sem tema com forma, ou skin escolhida). */

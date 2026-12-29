@@ -1,0 +1,799 @@
+/*
+ * OS TEMAS EM BOLINHAS (openspec `temas-em-bolinhas`), escolhidos no Laboratório de movimento. A cor de cada um está aqui, em hexadecimal
+ * para os testes de contraste; o cenário é `src/lib/sinal/cenarioEmBolinhas.ts` e o acabamento (cantos, marca do menu, blocos) vem no fim.
+ * CHEGA SOB DEMANDA (`src/lib/fontesDosTemas.ts`): antes ou depois de `sinalTemas.css`. Por isso todo seletor de acabamento repete
+ * `[data-theme]`: ganha da regra geral em qualquer ordem.
+ * GERADO UMA VEZ a partir de quatro cores por modo; daqui em diante, edite à mão.
+ */
+@layer base {
+  :is(
+    [data-theme="cordel"],
+    [data-theme="giz"],
+    [data-theme="neve"],
+    [data-theme="areia"],
+    [data-theme="vinil"],
+    [data-theme="vagalume"],
+    [data-theme="origami"],
+    [data-theme="cinema"]
+  ) {
+    --font-display-val: 'Geist', 'Inter Fallback', sans-serif;
+    --anel: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+    --radius-card: 14px;
+    --radius-btn: 12px;
+    --r-card: 14px;
+    --r-btn: 12px;
+    --textura: none;
+    --fundo-animado: none;
+    --hud-trilho: color-mix(in srgb, var(--ink) 12%, var(--surface));
+    --hud-barra: var(--accent);
+    --hud-combo: color-mix(in srgb, var(--ink) 8%, var(--surface));
+    --hud-combo-quente: var(--accent);
+    --hud-combo-tinta: var(--accent-contrast);
+    --hud-raio: 10px;
+  }
+  [data-theme="cordel"] {
+    color-scheme: light;
+    --canvas: #f3e6cf;
+    --surface: #faf6ed;
+    --surface-hover: #efebe2;
+    --surface-sunken: #e7dac4;
+    --ink: #1b130c;
+    --ink-muted: #554c41;
+    --ink-faint: #675d51;
+    --ink-contrast: #f3e6cf;
+    --border-subtle: #d3c6b2;
+    --border-strong: #aea291;
+    --accent: #b3261e;
+    --accent-soft: #f0d9d0;
+    --accent-ink: #b3261e;
+    --accent-contrast: #ffffff;
+    --good: #23633f;
+    --good-soft: #dce1d5;
+    --good-ink: #23633f;
+    --good-contrast: #ffffff;
+    --warn: #8a5200;
+    --warn-soft: #eadfcc;
+    --warn-ink: #8a5200;
+    --warn-contrast: #ffffff;
+    --rare: #1f5c7a;
+    --rare-soft: #dbe0dd;
+    --rare-ink: #1f5c7a;
+    --error: #a5202f;
+    --error-soft: #eed8d2;
+    --error-ink: #a5202f;
+    --error-contrast: #ffffff;
+    --epic: #6e3796;
+    --epic-soft: #e6dbe1;
+    --epic-ink: #6e3796;
+  }
+  [data-theme="cordel"].dark,
+  .dark [data-theme="cordel"],
+  [data-theme="cordel"] [class*='dark'] {
+    color-scheme: dark;
+    --canvas: #17100a;
+    --surface: #251e17;
+    --surface-hover: #2f2820;
+    --surface-sunken: #0f0a06;
+    --ink: #f6e7cc;
+    --ink-muted: #baad98;
+    --ink-faint: #a69a86;
+    --ink-contrast: #17100a;
+    --border-subtle: #383027;
+    --border-strong: #5e5548;
+    --accent: #f2a33a;
+    --accent-soft: #48351d;
+    --accent-ink: #f2a33a;
+    --accent-contrast: #111111;
+    --good: #7fdca8;
+    --good-soft: #343e30;
+    --good-ink: #7fdca8;
+    --good-contrast: #111111;
+    --warn: #ffd27d;
+    --warn-soft: #4a3d28;
+    --warn-ink: #ffd27d;
+    --warn-contrast: #111111;
+    --rare: #7fc4e0;
+    --rare-soft: #343a39;
+    --rare-ink: #7fc4e0;
+    --error: #ff98a2;
+    --error-soft: #4a332f;
+    --error-ink: #ff98a2;
+    --error-contrast: #111111;
+    --epic: #e0a8f5;
+    --epic-soft: #45353d;
+    --epic-ink: #e0a8f5;
+  }
+  [data-theme="giz"] {
+    color-scheme: light;
+    --canvas: #e2eae2;
+    --surface: #f4f7f4;
+    --surface-hover: #e9ede9;
+    --surface-sunken: #d7dfd7;
+    --ink: #18261f;
+    --ink-muted: #4f5b54;
+    --ink-faint: #57635b;
+    --ink-contrast: #e2eae2;
+    --border-subtle: #c4cdc5;
+    --border-strong: #a1aba4;
+    --accent: #1e6b4e;
+    --accent-soft: #d6e3dd;
+    --accent-ink: #1e6b4e;
+    --accent-contrast: #ffffff;
+    --good: #23633f;
+    --good-soft: #d7e2db;
+    --good-ink: #23633f;
+    --good-contrast: #ffffff;
+    --warn: #8a5200;
+    --warn-soft: #e5e0d2;
+    --warn-ink: #8a5200;
+    --warn-contrast: #ffffff;
+    --rare: #9a3b5a;
+    --rare-soft: #e7ddde;
+    --rare-ink: #9a3b5a;
+    --error: #a5202f;
+    --error-soft: #e9d9d8;
+    --error-ink: #a5202f;
+    --error-contrast: #ffffff;
+    --epic: #6e3796;
+    --epic-soft: #e1dce7;
+    --epic-ink: #6e3796;
+  }
+  [data-theme="giz"].dark,
+  .dark [data-theme="giz"],
+  [data-theme="giz"] [class*='dark'] {
+    color-scheme: dark;
+    --canvas: #14231c;
+    --surface: #223129;
+    --surface-hover: #2c3b33;
+    --surface-sunken: #0d1712;
+    --ink: #eef3ea;
+    --ink-muted: #b3bbb2;
+    --ink-faint: #a0a8a0;
+    --ink-contrast: #14231c;
+    --border-subtle: #35423b;
+    --border-strong: #5a665e;
+    --accent: #f5d76e;
+    --accent-soft: #464d35;
+    --accent-ink: #f5d76e;
+    --accent-contrast: #111111;
+    --good: #7fdca8;
+    --good-soft: #324e3f;
+    --good-ink: #7fdca8;
+    --good-contrast: #111111;
+    --warn: #ffd27d;
+    --warn-soft: #484c37;
+    --warn-ink: #ffd27d;
+    --warn-contrast: #111111;
+    --rare: #f2a0b5;
+    --rare-soft: #454441;
+    --rare-ink: #f2a0b5;
+    --error: #ff98a2;
+    --error-soft: #48433e;
+    --error-ink: #ff98a2;
+    --error-contrast: #111111;
+    --epic: #e0a8f5;
+    --epic-soft: #42454c;
+    --epic-ink: #e0a8f5;
+  }
+  [data-theme="neve"] {
+    color-scheme: light;
+    --canvas: #e9f0f7;
+    --surface: #f7f9fc;
+    --surface-hover: #eceef2;
+    --surface-sunken: #dde5ec;
+    --ink: #13212f;
+    --ink-muted: #4d5965;
+    --ink-faint: #5a6671;
+    --ink-contrast: #e9f0f7;
+    --border-subtle: #c9d1d9;
+    --border-strong: #a5aeb7;
+    --accent: #1f6fa8;
+    --accent-soft: #d9e6f0;
+    --accent-ink: #1e699e;
+    --accent-contrast: #ffffff;
+    --good: #23633f;
+    --good-soft: #d9e4e2;
+    --good-ink: #23633f;
+    --good-contrast: #ffffff;
+    --warn: #8a5200;
+    --warn-soft: #e8e2d9;
+    --warn-ink: #8a5200;
+    --warn-contrast: #ffffff;
+    --rare: #5b4b9a;
+    --rare-soft: #e1e1ee;
+    --rare-ink: #5b4b9a;
+    --error: #a5202f;
+    --error-soft: #ecdbdf;
+    --error-ink: #a5202f;
+    --error-contrast: #ffffff;
+    --epic: #6e3796;
+    --epic-soft: #e4deee;
+    --epic-ink: #6e3796;
+  }
+  [data-theme="neve"].dark,
+  .dark [data-theme="neve"],
+  [data-theme="neve"] [class*='dark'] {
+    color-scheme: dark;
+    --canvas: #0b141d;
+    --surface: #19222b;
+    --surface-hover: #232c35;
+    --surface-sunken: #070d13;
+    --ink: #eaf3fb;
+    --ink-muted: #aeb7bf;
+    --ink-faint: #9aa3ab;
+    --ink-contrast: #0b141d;
+    --border-subtle: #2c353e;
+    --border-strong: #525b64;
+    --accent: #8ccbf2;
+    --accent-soft: #2d3f4d;
+    --accent-ink: #8ccbf2;
+    --accent-contrast: #111111;
+    --good: #7fdca8;
+    --good-soft: #2a4240;
+    --good-ink: #7fdca8;
+    --good-contrast: #111111;
+    --warn: #ffd27d;
+    --warn-soft: #404039;
+    --warn-ink: #ffd27d;
+    --warn-contrast: #111111;
+    --rare: #c0b4ff;
+    --rare-soft: #353b4f;
+    --rare-ink: #c0b4ff;
+    --error: #ff98a2;
+    --error-soft: #40363f;
+    --error-ink: #ff98a2;
+    --error-contrast: #111111;
+    --epic: #e0a8f5;
+    --epic-soft: #3b394d;
+    --epic-ink: #e0a8f5;
+  }
+  [data-theme="areia"] {
+    color-scheme: light;
+    --canvas: #f2e3cc;
+    --surface: #faf4ec;
+    --surface-hover: #f0e9e1;
+    --surface-sunken: #e7d8c2;
+    --ink: #2b1d10;
+    --ink-muted: #615243;
+    --ink-faint: #6a5b4c;
+    --ink-contrast: #f2e3cc;
+    --border-subtle: #d4c5b0;
+    --border-strong: #b2a490;
+    --accent: #a8501c;
+    --accent-soft: #efddcf;
+    --accent-ink: #94481a;
+    --accent-contrast: #ffffff;
+    --good: #23633f;
+    --good-soft: #dce0d4;
+    --good-ink: #23633f;
+    --good-contrast: #ffffff;
+    --warn: #8a5200;
+    --warn-soft: #eaddcb;
+    --warn-ink: #885100;
+    --warn-contrast: #ffffff;
+    --rare: #2f6b70;
+    --rare-soft: #dee1db;
+    --rare-ink: #2f666a;
+    --error: #a5202f;
+    --error-soft: #eed6d2;
+    --error-ink: #a5202f;
+    --error-contrast: #ffffff;
+    --epic: #6e3796;
+    --epic-soft: #e6dae0;
+    --epic-ink: #6e3796;
+  }
+  [data-theme="areia"].dark,
+  .dark [data-theme="areia"],
+  [data-theme="areia"] [class*='dark'] {
+    color-scheme: dark;
+    --canvas: #1b130b;
+    --surface: #292117;
+    --surface-hover: #332b20;
+    --surface-sunken: #120c07;
+    --ink: #f5e4c8;
+    --ink-muted: #baac95;
+    --ink-faint: #a79984;
+    --ink-contrast: #1b130b;
+    --border-subtle: #3c3227;
+    --border-strong: #615647;
+    --accent: #f0a35b;
+    --accent-soft: #4b3723;
+    --accent-ink: #f0a35b;
+    --accent-contrast: #111111;
+    --good: #7fdca8;
+    --good-soft: #384130;
+    --good-ink: #7fdca8;
+    --good-contrast: #111111;
+    --warn: #ffd27d;
+    --warn-soft: #4d3f28;
+    --warn-ink: #ffd27d;
+    --warn-contrast: #111111;
+    --rare: #8fd0cf;
+    --rare-soft: #3a3f36;
+    --rare-ink: #8fd0cf;
+    --error: #ff98a2;
+    --error-soft: #4d352f;
+    --error-ink: #ff98a2;
+    --error-contrast: #111111;
+    --epic: #e0a8f5;
+    --epic-soft: #48383d;
+    --epic-ink: #e0a8f5;
+  }
+  [data-theme="vinil"] {
+    color-scheme: light;
+    --canvas: #eceae6;
+    --surface: #f8f7f6;
+    --surface-hover: #edeceb;
+    --surface-sunken: #e0deda;
+    --ink: #151313;
+    --ink-muted: #4f4d4c;
+    --ink-faint: #62605f;
+    --ink-contrast: #eceae6;
+    --border-subtle: #cccac6;
+    --border-strong: #a7a5a2;
+    --accent: #a3221c;
+    --accent-soft: #ecd9d7;
+    --accent-ink: #a3221c;
+    --accent-contrast: #ffffff;
+    --good: #23633f;
+    --good-soft: #dae2dc;
+    --good-ink: #23633f;
+    --good-contrast: #ffffff;
+    --warn: #8a5200;
+    --warn-soft: #e9e0d4;
+    --warn-ink: #8a5200;
+    --warn-contrast: #ffffff;
+    --rare: #2c5a8a;
+    --rare-soft: #dbe1e7;
+    --rare-ink: #2c5a8a;
+    --error: #a5202f;
+    --error-soft: #ecd9da;
+    --error-ink: #a5202f;
+    --error-contrast: #ffffff;
+    --epic: #6e3796;
+    --epic-soft: #e5dce9;
+    --epic-ink: #6e3796;
+  }
+  [data-theme="vinil"].dark,
+  .dark [data-theme="vinil"],
+  [data-theme="vinil"] [class*='dark'] {
+    color-scheme: dark;
+    --canvas: #0e0d0d;
+    --surface: #1c1b1b;
+    --surface-hover: #262525;
+    --surface-sunken: #090808;
+    --ink: #ede9e3;
+    --ink-muted: #b1aea9;
+    --ink-faint: #9d9a96;
+    --ink-contrast: #0e0d0d;
+    --border-subtle: #2f2e2d;
+    --border-strong: #555351;
+    --accent: #ff7a5c;
+    --accent-soft: #432b26;
+    --accent-ink: #ff7a5c;
+    --accent-contrast: #111111;
+    --good: #7fdca8;
+    --good-soft: #2d3c33;
+    --good-ink: #7fdca8;
+    --good-contrast: #111111;
+    --warn: #ffd27d;
+    --warn-soft: #433a2c;
+    --warn-ink: #ffd27d;
+    --warn-contrast: #111111;
+    --rare: #8db9ea;
+    --rare-soft: #2f363e;
+    --rare-ink: #8db9ea;
+    --error: #ff98a2;
+    --error-soft: #433032;
+    --error-ink: #ff98a2;
+    --error-contrast: #111111;
+    --epic: #e0a8f5;
+    --epic-soft: #3d3340;
+    --epic-ink: #e0a8f5;
+  }
+  [data-theme="vagalume"] {
+    color-scheme: light;
+    --canvas: #e6ecdd;
+    --surface: #f6f8f2;
+    --surface-hover: #ebede7;
+    --surface-sunken: #dbe1d2;
+    --ink: #16201a;
+    --ink-muted: #4e574f;
+    --ink-faint: #5b635a;
+    --ink-contrast: #e6ecdd;
+    --border-subtle: #c7cdc0;
+    --border-strong: #a3ab9f;
+    --accent: #5f6600;
+    --accent-soft: #e1e4d0;
+    --accent-ink: #5f6600;
+    --accent-contrast: #ffffff;
+    --good: #23633f;
+    --good-soft: #d8e3d9;
+    --good-ink: #23633f;
+    --good-contrast: #ffffff;
+    --warn: #8a5200;
+    --warn-soft: #e7e1d0;
+    --warn-ink: #8a5200;
+    --warn-contrast: #ffffff;
+    --rare: #1f6b5a;
+    --rare-soft: #d8e4dd;
+    --rare-ink: #1f6b5a;
+    --error: #a5202f;
+    --error-soft: #ebdad7;
+    --error-ink: #a5202f;
+    --error-contrast: #ffffff;
+    --epic: #6e3796;
+    --epic-soft: #e3dde5;
+    --epic-ink: #6e3796;
+  }
+  [data-theme="vagalume"].dark,
+  .dark [data-theme="vagalume"],
+  [data-theme="vagalume"] [class*='dark'] {
+    color-scheme: dark;
+    --canvas: #070d0b;
+    --surface: #151b19;
+    --surface-hover: #1f2523;
+    --surface-sunken: #050807;
+    --ink: #dde8dc;
+    --ink-muted: #a3ada4;
+    --ink-faint: #909991;
+    --ink-contrast: #070d0b;
+    --border-subtle: #272e2a;
+    --border-strong: #4b534e;
+    --accent: #d9f24f;
+    --accent-soft: #364022;
+    --accent-ink: #d9f24f;
+    --accent-contrast: #111111;
+    --good: #7fdca8;
+    --good-soft: #273c31;
+    --good-ink: #7fdca8;
+    --good-contrast: #111111;
+    --warn: #ffd27d;
+    --warn-soft: #3d3a2a;
+    --warn-ink: #ffd27d;
+    --warn-contrast: #111111;
+    --rare: #6fe0c0;
+    --rare-soft: #243c35;
+    --rare-ink: #6fe0c0;
+    --error: #ff98a2;
+    --error-soft: #3d3030;
+    --error-ink: #ff98a2;
+    --error-contrast: #111111;
+    --epic: #e0a8f5;
+    --epic-soft: #38333e;
+    --epic-ink: #e0a8f5;
+  }
+  [data-theme="origami"] {
+    color-scheme: light;
+    --canvas: #f6eeef;
+    --surface: #fcf9f9;
+    --surface-hover: #f1eeee;
+    --surface-sunken: #eae2e3;
+    --ink: #23161b;
+    --ink-muted: #5c5054;
+    --ink-faint: #6c6164;
+    --ink-contrast: #f6eeef;
+    --border-subtle: #d6cecf;
+    --border-strong: #b2a9ab;
+    --accent: #b82350;
+    --accent-soft: #f2dbe1;
+    --accent-ink: #b82350;
+    --accent-contrast: #ffffff;
+    --good: #23633f;
+    --good-soft: #dee4df;
+    --good-ink: #23633f;
+    --good-contrast: #ffffff;
+    --warn: #8a5200;
+    --warn-soft: #ece2d6;
+    --warn-ink: #8a5200;
+    --warn-contrast: #ffffff;
+    --rare: #2b6c8c;
+    --rare-soft: #dfe5ea;
+    --rare-ink: #2b6a8a;
+    --error: #a5202f;
+    --error-soft: #f0dbdd;
+    --error-ink: #a5202f;
+    --error-contrast: #ffffff;
+    --epic: #6e3796;
+    --epic-soft: #e8deeb;
+    --epic-ink: #6e3796;
+  }
+  [data-theme="origami"].dark,
+  .dark [data-theme="origami"],
+  [data-theme="origami"] [class*='dark'] {
+    color-scheme: dark;
+    --canvas: #170f13;
+    --surface: #261d21;
+    --surface-hover: #30272b;
+    --surface-sunken: #0f0a0c;
+    --ink: #f8e9ed;
+    --ink-muted: #bbaeb2;
+    --ink-faint: #a79b9f;
+    --ink-contrast: #170f13;
+    --border-subtle: #393034;
+    --border-strong: #5f5559;
+    --accent: #ff8fa8;
+    --accent-soft: #4b3038;
+    --accent-ink: #ff8fa8;
+    --accent-contrast: #111111;
+    --good: #7fdca8;
+    --good-soft: #353d38;
+    --good-ink: #7fdca8;
+    --good-contrast: #111111;
+    --warn: #ffd27d;
+    --warn-soft: #4b3c31;
+    --warn-ink: #ffd27d;
+    --warn-contrast: #111111;
+    --rare: #8fd3ee;
+    --rare-soft: #383c44;
+    --rare-ink: #8fd3ee;
+    --error: #ff98a2;
+    --error-soft: #4b3237;
+    --error-ink: #ff98a2;
+    --error-contrast: #111111;
+    --epic: #e0a8f5;
+    --epic-soft: #463545;
+    --epic-ink: #e0a8f5;
+  }
+  [data-theme="cinema"] {
+    color-scheme: light;
+    --canvas: #ebe7e1;
+    --surface: #f7f6f4;
+    --surface-hover: #ecebe9;
+    --surface-sunken: #dfdbd5;
+    --ink: #16130f;
+    --ink-muted: #504c48;
+    --ink-faint: #615d59;
+    --ink-contrast: #ebe7e1;
+    --border-subtle: #cbc7c2;
+    --border-strong: #a7a39e;
+    --accent: #8a5a00;
+    --accent-soft: #e8e0d2;
+    --accent-ink: #835601;
+    --accent-contrast: #ffffff;
+    --good: #23633f;
+    --good-soft: #d9e1db;
+    --good-ink: #23633f;
+    --good-contrast: #ffffff;
+    --warn: #8a5200;
+    --warn-soft: #e8dfd2;
+    --warn-ink: #8a5200;
+    --warn-contrast: #ffffff;
+    --rare: #9a2b2b;
+    --rare-soft: #eadad8;
+    --rare-ink: #9a2b2b;
+    --error: #a5202f;
+    --error-soft: #ecd8d8;
+    --error-ink: #a5202f;
+    --error-contrast: #ffffff;
+    --epic: #6e3796;
+    --epic-soft: #e4dbe7;
+    --epic-ink: #6e3796;
+  }
+  [data-theme="cinema"].dark,
+  .dark [data-theme="cinema"],
+  [data-theme="cinema"] [class*='dark'] {
+    color-scheme: dark;
+    --canvas: #0b0a09;
+    --surface: #1a1917;
+    --surface-hover: #252321;
+    --surface-sunken: #070606;
+    --ink: #f0eae0;
+    --ink-muted: #b2aea6;
+    --ink-faint: #9e9993;
+    --ink-contrast: #0b0a09;
+    --border-subtle: #2d2c29;
+    --border-strong: #54524e;
+    --accent: #f2c14e;
+    --accent-soft: #3f3620;
+    --accent-ink: #f2c14e;
+    --accent-contrast: #111111;
+    --good: #7fdca8;
+    --good-soft: #2b3a30;
+    --good-ink: #7fdca8;
+    --good-contrast: #111111;
+    --warn: #ffd27d;
+    --warn-soft: #413828;
+    --warn-ink: #ffd27d;
+    --warn-contrast: #111111;
+    --rare: #ff9a8a;
+    --rare-soft: #412f2b;
+    --rare-ink: #ff9a8a;
+    --error: #ff98a2;
+    --error-soft: #412f2f;
+    --error-ink: #ff98a2;
+    --error-contrast: #111111;
+    --epic: #e0a8f5;
+    --epic-soft: #3c313d;
+    --epic-ink: #e0a8f5;
+  }
+}
+
+/* ── as formas ── */
+[data-theme='cordel'][data-theme] {
+  --s-r: 2px;
+  --s-r2: 3px;
+  --s-rb: 3px;
+  --s-peso: 700;
+  --s-esp: -0.04em;
+}
+[data-theme='giz'][data-theme] {
+  --s-r: 4px;
+  --s-r2: 6px;
+  --s-rb: 8px;
+  --s-peso: 600;
+  --s-esp: -0.03em;
+}
+[data-theme='neve'][data-theme] {
+  --s-r: 16px;
+  --s-r2: 18px;
+  --s-rb: 18px;
+  --s-peso: 500;
+  --s-esp: -0.035em;
+}
+[data-theme='areia'][data-theme] {
+  --s-r: 22px 6px;
+  --s-r2: 22px 7px;
+  --s-rb: 28px 8px;
+  --s-peso: 500;
+  --s-esp: -0.035em;
+}
+[data-theme='vinil'][data-theme] {
+  --s-r: 24px;
+  --s-r2: 26px;
+  --s-rb: 24px;
+  --s-peso: 600;
+  --s-esp: -0.045em;
+}
+[data-theme='vagalume'][data-theme] {
+  --s-r: 12px;
+  --s-r2: 14px;
+  --s-rb: 16px;
+  --s-peso: 500;
+  --s-esp: -0.038em;
+}
+[data-theme='origami'][data-theme] {
+  --s-r: 0 13px;
+  --s-r2: 0 14px;
+  --s-rb: 0 24px;
+  --s-peso: 600;
+  --s-esp: -0.04em;
+}
+[data-theme='cinema'][data-theme] {
+  --s-r: 1px;
+  --s-r2: 2px;
+  --s-rb: 2px;
+  --s-peso: 600;
+  --s-esp: -0.045em;
+}
+
+/* ── a marca da tela em que se está ── */
+html:is(
+    [data-theme='cordel'],
+    [data-theme='neve'],
+    [data-theme='areia'],
+    [data-theme='vinil'],
+    [data-theme='vagalume'],
+    [data-theme='origami'],
+    [data-theme='cinema']
+  )[data-theme]
+  .s-nav
+  button[aria-current]::after {
+  inset: auto 0 3px;
+  width: var(--mw, 12px);
+  height: var(--mh, 7px);
+  margin: auto;
+}
+@media (max-width: 760px) {
+  html:is(
+      [data-theme='cordel'],
+      [data-theme='neve'],
+      [data-theme='areia'],
+      [data-theme='vinil'],
+      [data-theme='vagalume'],
+      [data-theme='origami'],
+      [data-theme='cinema']
+    )[data-theme]
+    .s-nav
+    button[aria-current]::after {
+    bottom: 8px;
+  }
+}
+
+/* bandeirinhas do varal */
+html[data-theme='cordel'][data-theme] .s-nav button[aria-current]::after {
+  --mw: 26px;
+  --mh: 7px;
+  mask: conic-gradient(from 135deg at 50% 0, #000 0 90deg, transparent 0) 0 0 / 9px 7px;
+}
+/* a risca de giz, falhada */
+html[data-theme='giz'][data-theme] .s-nav button[aria-current]::after {
+  height: 3px;
+  mask: repeating-linear-gradient(97deg, #000 0 5px, transparent 5px 6px, #000 6px 13px, transparent 13px 15px);
+}
+html[data-theme='neve'][data-theme] .s-nav button[aria-current]::after {
+  --mw: 24px;
+  --mh: 6px;
+  mask: radial-gradient(circle, #000 2.4px, transparent 3px) 50% 50% / 8px 6px;
+}
+/* a duna */
+html[data-theme='areia'][data-theme] .s-nav button[aria-current]::after {
+  --mw: 34px;
+  --mh: 7px;
+  border-radius: 100% 100% 0 0 / 100% 60% 0 0;
+}
+html[data-theme='vinil'][data-theme] .s-nav button[aria-current]::after {
+  --mw: 10px;
+  --mh: 10px;
+  bottom: 1px;
+  border-radius: 50%;
+  mask: radial-gradient(circle, transparent 1.6px, #000 2.2px);
+}
+html[data-theme='vagalume'][data-theme] .s-nav button[aria-current]::after {
+  --mw: 5px;
+  --mh: 5px;
+  border-radius: 50%;
+  box-shadow: 0 0 9px 3px color-mix(in srgb, var(--accent) 48%, transparent);
+}
+html[data-theme='origami'][data-theme] .s-nav button[aria-current]::after {
+  --mw: 14px;
+  --mh: 8px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+/* os furos da película */
+html[data-theme='cinema'][data-theme] .s-nav button[aria-current]::after {
+  --mw: 34px;
+  --mh: 5px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 9.3px);
+}
+
+/* ── os botões e os blocos dos temas em bolinhas ── */
+/* a borda grossa da matriz de madeira */
+html[data-theme='cordel'][data-theme] .s-tela .s-bloco:not(.pri) {
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    3px 3px 0 color-mix(in srgb, var(--ink) 24%, transparent);
+}
+/* a moldura riscada na lousa */
+html[data-theme='giz'][data-theme] .s-tela .s-bloco:not(.pri) {
+  outline: 1.5px dashed color-mix(in srgb, var(--ink) 34%, transparent);
+  outline-offset: -6px;
+}
+/* neve acumulada na aresta de cima */
+html[data-theme='neve'][data-theme] .s-tela .s-bloco:not(.pri) {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  box-shadow: inset 0 3px 0 color-mix(in srgb, var(--ink) 16%, var(--surface));
+}
+html[data-theme='areia'][data-theme] .s-tela .s-bloco:not(.pri) {
+  background: linear-gradient(176deg, var(--surface) 55%, color-mix(in srgb, var(--accent) 13%, var(--surface)));
+}
+/* os sulcos em volta do canto */
+html[data-theme='vinil'][data-theme] .s-tela .s-bloco:not(.pri) {
+  background: repeating-radial-gradient(
+      circle at 100% 100%,
+      transparent 0 5px,
+      color-mix(in srgb, var(--ink) 6%, transparent) 5px 6px
+    ),
+    var(--surface);
+}
+html[data-theme='vagalume'][data-theme].dark .s-tela .s-bloco:not(.pri) {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent),
+    0 0 24px -8px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+/* o canto que dobra e mostra o verso */
+html[data-theme='origami'][data-theme] .s-tela .s-bloco:not(.pri) {
+  background: linear-gradient(
+    225deg,
+    color-mix(in srgb, var(--accent) 34%, var(--surface)) 0 14px,
+    var(--surface) 14.6px
+  );
+}
+/* a tira do filme */
+html[data-theme='cinema'][data-theme] .s-tela .s-bloco:not(.pri) {
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 22%, transparent) 0 7px, transparent 7px 15px) 0
+      4px / 100% 4px no-repeat,
+    var(--surface);
+}

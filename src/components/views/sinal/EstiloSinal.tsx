@@ -1,5 +1,9 @@
+/* os cartões mostram todos os temas, inclusive os de folha à parte */
+import '../../../styles/temas-v3.css';
+
 import React, { useEffect, useState } from 'react';
 
+import { TEMAS_V3 } from '../../../core/catalogoV2';
 import { FONTE_OPTIONS, type FonteType, type ThemeType } from '../../../lib/appearance';
 import { carregarFontesDoTema } from '../../../lib/fontesDosTemas';
 import { lerPaletaAtiva, paletaPorId } from '../../../lib/galeria/paletas';
@@ -61,9 +65,9 @@ const AMOSTRAS: readonly (CenaDoSinal | null)[] = [
 ];
 
 /** Todos de graça (26/12/2026). O Sinal vem primeiro: é o da casa. */
-const TEMAS = CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema').sort(
-  (a, b) => Number(b.alvo === 'sinal') - Number(a.alvo === 'sinal'),
-);
+/** O Sinal primeiro, os mais novos em seguida, e o resto na ordem do catálogo. */
+const vez = (i: { alvo: string }) => (i.alvo === 'sinal' ? 0 : TEMAS_V3.some((n) => n.alvo === i.alvo) ? 1 : 2);
+const TEMAS = CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema').sort((a, b) => vez(a) - vez(b));
 
 /**
  * ESTILO (protótipo "Frasy Sinal"): à esquerda, as letras em partículas no seu tema; à direita, o tema, a letra e a matéria do som,

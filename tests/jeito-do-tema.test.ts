@@ -19,7 +19,7 @@ import {
 import { contarPalavras, desenharVoz, duracaoDaFala, VEU_DO_FOCO } from '../src/lib/leitor/destaqueDaVoz'
 import { quadrosDaVirada } from '../src/lib/leitor/viradaDaPagina'
 import { duracaoDaTela, quadrosDaTela } from '../src/lib/movimento/entradaDaTela'
-import { quadrosDaMarca } from '../src/lib/movimento/marcaDoMenu'
+import { quadrosDaMarca } from '../src/lib/movimento/viagemDaMarca'
 
 const temas = CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema').map((i) => i.alvo)
 

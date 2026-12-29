@@ -142,6 +142,8 @@ const SO_DESENHOS: DirecaoDeCena = {
  * `null` = sem WebGL 2 ou sem os arquivos: quem chama usa o palco de antes.
  */
 export async function criarPalcoEmBolinhas(tela: HTMLCanvasElement, o: OpcoesDoPalcoEmBolinhas): Promise<Palco | null> {
+  /* navegador sem descompressão (Safari antes do 16.4): quem chama usa o palco de antes */
+  if (typeof DecompressionStream === 'undefined') return null;
   const contexto = tela.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
   if (!contexto) return null;
   const gl = contexto;
@@ -574,14 +576,20 @@ export async function criarPalcoEmBolinhas(tela: HTMLCanvasElement, o: OpcoesDoP
     gl.bindVertexArray(G.soltas);
     gl.drawArrays(gl.POINTS, 0, n);
   }
-  /** Desenha a cena, camada por camada. `sombra` abaixo de 1 é só a sombra de papel, para a viagem começar e acabar macia. */
-  function pintarCena(c: CenaPronta, q: Quadro, sombra?: number) {
+  /** Desenha a cena, camada por camada. `sombra` abaixo de 1 é só a sombra de papel, para a viagem começar e acabar macia.
+   * `copias` desenha só as repetições do cenário (o chão que segue para os lados), que não viajam: elas se acendem no lugar. */
+  function pintarCena(c: CenaPronta, q: Quadro, sombra?: number, copias?: number) {
     const P = PAPEL_DA_CENA[c.luz];
     const papelC = mistura(rgb(P.alto), rgb(P.baixo), 0.5).map((v) => v * apagada);
     const geral = comum(c, q, q);
     subirOssos(c, 6);
-    if (c.nome === 'c1' && sombra === undefined) espalhar(efeitos.sombra(400, 453, 178, 17, c.noite), q);
+    if (c.nome === 'c1' && sombra === undefined && copias === undefined)
+      espalhar(efeitos.sombra(400, 453, 178, 17, c.noite), q);
     for (const l of camadasDe(c)) {
+      if (copias !== undefined) {
+        if (!l.copia || l.outra) continue;
+        l.org[3] *= copias;
+      }
       let dona = c;
       if (l.outra) {
         if (!coelho || sombra !== undefined) continue;
@@ -644,6 +652,8 @@ export async function criarPalcoEmBolinhas(tela: HTMLCanvasElement, o: OpcoesDoP
       base,
       modo === 1 ? [...centro, 0.02 + 4.6 * suave(0.12, 0.78, k) ** 1.7] : undefined,
     );
+    if (de && k < 0.4) pintarCena(de, qa, undefined, 1 - suave(0, 0.36, k));
+    if (k > 0.45) pintarCena(para, qb, undefined, suave(0.45, 0.95, k));
     if (de && k < 0.22) pintarCena(de, qa, 1 - suave(0, 0.2, k));
     if (k > 0.8) pintarCena(para, qb, suave(0.8, 1, k));
     if (de) for (const l of camadasDe(de)) if (!l.copia) anotar(l, 0);

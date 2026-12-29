@@ -1,28 +1,40 @@
 import { useSyncExternalStore } from 'react';
 
+import {
+  JEITO_DA_CASA,
+  jeitoDe,
+  type JeitoDoTema,
+  lerPecas,
+  OPCOES_DO_JEITO,
+  type PecaDoJeito,
+  type Pecas,
+} from '../../core/sinal/jeitoDoTema';
+
 /**
- * DO QUE AS PARTÍCULAS SÃO FEITAS (tela Estilo do protótipo "Frasy Sinal"): a matéria, a fluidez e o tamanho. Cada tema traz a
- * matéria e a física dele; o que a pessoa escolhe vale por cima. Fica neste aparelho: é gosto de tela, não dado de estudo.
+ * O GOSTO DA PESSOA: as peças do movimento que ela trocou em "Monte o seu" (tela Estilo), a fluidez e o tamanho das partículas.
+ * Cada tema traz o jeito dele (`core/sinal/jeitoDoTema.ts`); o que a pessoa escolhe vale por cima, em qualquer tema. Fica neste
+ * aparelho: é gosto de tela, não dado de estudo.
  */
-export const MATERIAS = ['Ponto', 'Traço', 'Pixel', 'Letra', 'Bolha', 'Tinta'] as const;
 export interface Gosto {
-  /** Índice em `MATERIAS`; -1 = a do tema. */
-  materia: number;
+  /** Só o que ela trocou; o resto é do tema. */
+  pecas: Partial<Pecas>;
   /** 0,2 (seco) a 2,4 (bem fluido). */
   fluidez: number;
   /** 0,7 a 1,8. */
   tamanho: number;
 }
-const PADRAO: Gosto = { materia: -1, fluidez: 1, tamanho: 1 };
+const PADRAO: Gosto = { pecas: {}, fluidez: 1, tamanho: 1 };
 const CHAVE = 'frasy.particulas';
 
 const entre = (v: unknown, min: number, max: number, reserva: number) =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : reserva;
 export function lerGosto(bruto: string | null): Gosto {
   try {
-    const g = JSON.parse(bruto ?? '{}') as Partial<Gosto>;
+    const g = JSON.parse(bruto ?? '{}') as Partial<Gosto> & { materia?: number };
+    /* Até 29/12/2026 a matéria era um número guardado sozinho: os seis primeiros grãos, na mesma ordem. */
+    const antigo = g.pecas ? undefined : OPCOES_DO_JEITO.grao[g.materia ?? -1];
     return {
-      materia: Math.round(entre(g.materia, -1, MATERIAS.length - 1, PADRAO.materia)),
+      pecas: lerPecas(antigo ? { grao: antigo } : g.pecas),
       fluidez: entre(g.fluidez, 0.2, 2.4, PADRAO.fluidez),
       tamanho: entre(g.tamanho, 0.7, 1.8, PADRAO.tamanho),
     };
@@ -52,34 +64,32 @@ export function mudarGosto(parte: Partial<Gosto>): void {
   }
   ouvintes.forEach((f) => f());
 }
+/** Troca uma peça; escolher a que o tema já usa é voltar a seguir o tema. */
+export function escolherPeca<P extends PecaDoJeito>(tema: string | undefined, peca: P, valor: Pecas[P]): void {
+  const { [peca]: _antes, ...resto } = gosto().pecas;
+  mudarGosto({ pecas: jeitoDe(tema)[peca] === valor ? (resto as Partial<Pecas>) : { ...resto, [peca]: valor } });
+}
+export const voltarAoJeitoDoTema = (): void => mudarGosto(PADRAO);
+
 export function assinarGosto(f: () => void): () => void {
   ouvintes.add(f);
   return () => ouvintes.delete(f);
 }
 export const useGosto = (): Gosto => useSyncExternalStore(assinarGosto, gosto, () => PADRAO);
 
-/** A matéria, a escala e a física de cada tema: [matéria, escala, física]. Quem não está aqui é ponto, como o Sinal. */
-const DO_TEMA: Partial<Record<string, readonly [number, number, Record<string, number>]>> = {
-  babel: [0, 1, { k: 46 }],
-  linear: [1, 1, { k: 30, c: 6 }],
-  vercel: [0, 0.86, { k: 64, c: 11, w: 0.08 }],
-  mochi: [4, 1, { k: 22, c: 5 }],
-  radio: [0, 1, { k: 52, g: 1 }],
-  papel: [5, 1, { k: 15, c: 5, w: 0.3 }],
-  jardim: [4, 1, { k: 22, c: 4.8, w: 0.5, u: 0.3 }],
-  agua: [4, 1, { k: 14, c: 3, w: 0.4, f: 6 }],
-  neon: [1, 1, { k: 26, c: 4, w: 0.55, f: 4.5 }],
-  fliperama: [2, 1, { k: 80, c: 13, w: 0.02 }],
-  observatorio: [0, 1, { k: 16, c: 4, w: 0.26, t: 1 }],
-};
-const FISICA = { k: 38, c: 7.2, w: 0.22, f: 3.2, g: 0, t: 0, u: 0 };
-/** O que o motor recebe, com o tema em vigor e a escolha da pessoa. */
+/** O jeito de se mexer que vale AGORA. Fora do desenho do Sinal, o de sempre. */
+export function jeitoAgora(): JeitoDoTema {
+  const { theme, visual } = document.documentElement.dataset;
+  return visual === 'sinal' ? jeitoDe(theme, gosto().pecas) : JEITO_DA_CASA;
+}
+
+/** O que o motor das partículas recebe: o jeito em vigor, com a fluidez e o tamanho da pessoa. */
 export function materiaPara(tema: string | undefined, g: Gosto) {
-  const [mat, escala, fisica] = DO_TEMA[tema ?? ''] ?? [0, 1, {}];
+  const { grao, escala, fisica } = jeitoDe(tema, g.pecas);
   return {
-    mat: g.materia < 0 ? mat : g.materia,
+    mat: OPCOES_DO_JEITO.grao.indexOf(grao),
     esc: escala * g.tamanho,
     st: { flu: g.fluidez },
-    fis: { ...FISICA, ...fisica },
+    fis: fisica,
   };
 }

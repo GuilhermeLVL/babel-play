@@ -91,6 +91,8 @@ export function apagarDestaque(camada: SVGElement, g: SVGElement) {
   if (movimentoReduzido()) return;
   const resto = g.cloneNode(true) as SVGElement;
   resto.removeAttribute('data-narracao'); /* quem procura a frase lida acha só a de agora */
+  /* a bolinha é uma só, e já está na frase nova */
+  for (const bola of resto.querySelectorAll('circle')) bola.remove();
   camada.prepend(resto);
   sumirCom(
     resto,

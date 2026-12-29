@@ -14,13 +14,22 @@ import { PREFIXO_DA_GLOSA } from '../../core/leitura/glosaDoCapitulo';
 import { CORES_DOS_TEMAS, cssDoLivro, type PerfilDeLeitura } from '../../core/leitura/perfilDeLeitura';
 import { ErroDoLivro } from '../../core/livros/trazer';
 import { movimentoReduzido } from '../movimento/reduzido';
-import type { Linha } from './caminhoDoDestaque';
+import { jeitoAgora } from '../sinal/gosto';
+import {
+  contarPalavras,
+  desenharFraseNarrada,
+  desenharVoz,
+  type FraseDesenhada,
+  type OpcoesDaFrase,
+  palavrasDoTrecho,
+} from './destaqueDaVoz';
 import type { ItemDoSumario, LivroDoFoliate, Localizacao, View } from './foliate/view.js';
 import { facesDaFonte } from './fontes';
 import { limparCapitulo, limparCss, limparSvgDeImagem, tipoDeMarcacao } from './limparHtml';
-import { andarDestaque, apagarDestaque, assentarPagina, entrarPagina } from './movimentoDoLeitor';
+import { apagarDestaque, assentarPagina, entrarPagina } from './movimentoDoLeitor';
 import { indiceDoParagrafoNoRange, paragrafosDoDocumento } from './paragrafos';
 import { linkExternoSeguro, normalizarTipo, tipoPermitido } from './politicaDeRecursos';
+import { blocosAVista, entrarLinhaALinha, viraComFoto, virarComFoto } from './viradaDaPagina';
 
 /**
  * A cor de cada token no livro. Sólida: a transparência é do overlayer (`--overlayer-highlight-opacity`,
@@ -41,59 +50,12 @@ export const CHAVE_DA_NARRACAO = 'frasy:narracao';
 export const ehAnotacaoTocavel = (valor: string): boolean =>
   valor !== CHAVE_DA_NARRACAO && !valor.startsWith(PREFIXO_DA_GLOSA);
 
-const SVG = 'http://www.w3.org/2000/svg';
-
-/**
- * O DESENHO DA FRASE NARRADA: um fundo suave na cor de destaque do tema e um traço embaixo (não depende só da
- * cor). Sai de onde estava a frase anterior (`andarDestaque`), uma vez só: quando a página se refaz (outra largura, outra
- * letra), o foliate manda desenhar de novo no lugar novo, e aí o destaque já nasce pronto.
- */
-function desenharFraseNarrada(rects: DOMRectList | DOMRect[], o: OpcoesDaFrase) {
-  const g = document.createElementNS(SVG, 'g');
-  g.setAttribute('data-narracao', '');
-  const linhas: Linha[] = [];
-  const grupos: SVGElement[] = [];
-  for (const { left, top, height, width } of Array.from(rects)) {
-    if (!width || !height) continue;
-    const fundo = document.createElementNS(SVG, 'rect');
-    fundo.setAttribute('x', String(left - 1));
-    fundo.setAttribute('y', String(top));
-    fundo.setAttribute('width', String(width + 2));
-    fundo.setAttribute('height', String(height));
-    fundo.setAttribute('rx', '3');
-    fundo.setAttribute('fill', o.cor);
-    fundo.setAttribute('fill-opacity', String(o.opacidade));
-    const traco = document.createElementNS(SVG, 'rect');
-    traco.setAttribute('x', String(left));
-    traco.setAttribute('y', String(top + height - 2));
-    traco.setAttribute('width', String(width));
-    traco.setAttribute('height', '2');
-    traco.setAttribute('fill', o.cor);
-    const linha = document.createElementNS(SVG, 'g');
-    linha.append(fundo, traco);
-    g.append(linha);
-    linhas.push({ x: left, y: top, w: width, h: height });
-    grupos.push(linha);
-  }
-  const antes = o.antes;
-  o.antes = undefined;
-  o.aoDesenhar({ g, linhas });
-  /* O foliate põe o grupo na página logo depois desta função: a animação começa na mesma tarefa, antes de pintar. */
-  if (antes) queueMicrotask(() => andarDestaque(g, grupos, antes, linhas));
-  return g;
-}
-
-/** O que está desenhado agora. */
-interface FraseDesenhada {
-  g: SVGElement;
-  linhas: Linha[];
-}
-interface OpcoesDaFrase {
-  cor: string;
-  opacidade: number;
-  /** As linhas da frase anterior (vazio = nenhuma): só na primeira vez que esta é desenhada. */
-  antes?: Linha[];
-  aoDesenhar: (f: FraseDesenhada) => void;
+/** Quem lê conta por aqui onde a voz está. Só ajuda a seguir: sem isto, a frase inteira continua marcada. */
+export interface AcompanhaVoz {
+  /** A voz começou a frase, que deve durar `ms`. */
+  comecou: (ms: number) => void;
+  /** A voz avisou que está nesta letra da frase. */
+  naLetra: (letra: number) => void;
 }
 
 interface Overlayer {
@@ -346,7 +308,7 @@ export class MotorDoLeitor {
      e o toque rápido duas vezes virava uma página só — ou, voltando logo depois de avançar, nenhuma. */
   private fila: Promise<unknown> = Promise.resolve();
   private naFila = 0;
-  private virar(f: () => Promise<unknown>) {
+  private virar(f: () => Promise<unknown>, sentido?: 1 | -1) {
     /* Com `animated` a página desliza (e, no toque, assenta depois de o dedo soltar, em vez de saltar). Quem folheia
        depressa, com outra virada ainda andando, não espera a animação: vai na hora. */
     const comPressa = this.naFila > 0;
@@ -355,17 +317,35 @@ export class MotorDoLeitor {
       .then(() => {
         const r = this.view.renderer;
         const desliza = !this.view.isFixedLayout && !movimentoReduzido();
-        r?.toggleAttribute?.('animated', desliza && !comPressa);
-        return f().finally(() => r?.toggleAttribute?.('animated', desliza));
+        const jeito =
+          sentido && desliza && !comPressa && this.dentroDoCapitulo(sentido) ? jeitoAgora().pagina : 'desliza';
+        const comFoto = (jeito === 'folha' || jeito === 'pilha') && viraComFoto();
+        r?.toggleAttribute?.('animated', desliza && !comPressa && !comFoto && jeito !== 'linhas');
+        const virou =
+          comFoto && sentido
+            ? virarComFoto(this.view, jeito, sentido, f)
+            : f().then(() => {
+                if (jeito === 'linhas' && sentido) entrarLinhaALinha(blocosAVista(this.posicao?.range), sentido);
+              });
+        return virou.finally(() => r?.toggleAttribute?.('animated', desliza));
       })
       .catch(() => {})
       .finally(() => this.naFila--);
     return this.fila;
   }
-  proxima = () => this.virar(() => this.view.next());
-  anterior = () => this.virar(() => this.view.prev());
-  esquerda = () => this.virar(() => this.view.goLeft());
-  direita = () => this.virar(() => this.view.goRight());
+  /** A virada fica no capítulo que já está na tela? No fim dele a página seguinte ainda vai carregar, e não há foto a tirar. */
+  private dentroDoCapitulo(sentido: 1 | -1): boolean {
+    const { scrolled, page, pages } = this.view.renderer;
+    if (scrolled || page === undefined || pages === undefined) return false;
+    return sentido > 0 ? page < pages - 2 : page > 1;
+  }
+  private get rtl() {
+    return this.view.book?.dir === 'rtl';
+  }
+  proxima = () => this.virar(() => this.view.next(), 1);
+  anterior = () => this.virar(() => this.view.prev(), -1);
+  esquerda = () => this.virar(() => this.view.goLeft(), this.rtl ? 1 : -1);
+  direita = () => this.virar(() => this.view.goRight(), this.rtl ? -1 : 1);
   ir = (alvo: string | number) => this.view.goTo(alvo);
   irParaFracao = (f: number) => this.view.goToFraction(f);
   get posicao(): Localizacao | null {
@@ -488,9 +468,15 @@ export class MotorDoLeitor {
    * documento do APP, sobre o iframe: o capítulo não tem script, quem desenha é o pai.
    */
   private fraseDesenhada: (FraseDesenhada & { doc: Document }) | null = null;
-  destacarFrase(range: Range | null) {
+  private pararDeContar: (() => void) | null = null;
+  destacarFrase(range: Range | null): AcompanhaVoz | null {
     const antes = this.fraseDesenhada;
     this.fraseDesenhada = null;
+    this.pararDeContar?.();
+    this.pararDeContar = null;
+    /* Como o texto acompanha a voz é do jeito do tema; com menos movimento, o marca-texto de sempre, parado. */
+    const jeito = movimentoReduzido() ? 'desenrola' : jeitoAgora().narracao;
+    let acompanha: AcompanhaVoz | null = null;
     for (const { doc, overlayer } of this.documentos() as Array<{ doc: Document; overlayer?: Overlayer }>) {
       if (!overlayer) continue;
       overlayer.remove(CHAVE_DA_NARRACAO);
@@ -500,6 +486,28 @@ export class MotorDoLeitor {
       const tema = this.perfil ? CORES_DOS_TEMAS[this.perfil.tema] : null;
       const escuro = tema?.esquema === 'dark';
       try {
+        if (jeito !== 'desenrola') {
+          const cores = { cor: tema?.link ?? '#4a8dff', fundo: tema?.fundo ?? '#ffffff' };
+          /* A página que se refaz (outra letra, outra largura) manda desenhar de novo: as palavras são medidas outra vez. */
+          const desenhar = (rects: DOMRectList) => {
+            const linhas = [...rects].filter((r) => r.width && r.height);
+            const daVez = linhas.map((r) => ({ x: r.left, y: r.top, w: r.width, h: r.height }));
+            const voz = desenharVoz(daVez, { jeito, ...cores, palavras: palavrasDoTrecho(range) });
+            this.fraseDesenhada = { g: voz.g, linhas: daVez, voz, doc };
+            return voz.g;
+          };
+          overlayer.add(CHAVE_DA_NARRACAO, range, desenhar, undefined);
+          const conta = contarPalavras(palavrasDoTrecho(range), (i, ms) => this.fraseDesenhada?.voz?.palavra(i, ms));
+          this.pararDeContar = conta.parar;
+          acompanha = {
+            comecou: (ms) => {
+              this.fraseDesenhada?.voz?.comecou(ms);
+              conta.comecou(ms);
+            },
+            naLetra: conta.naLetra,
+          };
+          continue;
+        }
         overlayer.add(CHAVE_DA_NARRACAO, range, desenharFraseNarrada as never, {
           cor: tema?.link ?? '#4a8dff',
           opacidade: escuro ? 0.3 : 0.2,
@@ -510,6 +518,7 @@ export class MotorDoLeitor {
         /* o range saiu do documento (o capítulo mudou): sem destaque */
       }
     }
+    return acompanha;
   }
 
   /** O trecho começa na página (ou na janela de rolagem) visível agora? */

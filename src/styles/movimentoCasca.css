@@ -18,6 +18,13 @@ html[data-visual='sinal'] .st > * {
     opacity: 0;
   }
 }
+/* A faixa de tinta do jeito `faixa` (`entradaDaTela.ts`): fina, na cor do tema. */
+.mv-faixa {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  background: var(--accent);
+}
 /* A espera só aparece se demorar: um esqueleto que pisca por 150 ms parece defeito. */
 html[data-visual='sinal'] .px-tela :is(.carregando-da-tela, .q-palco[aria-busy='true'] > .q-cab) {
   animation: mv-esmaece var(--mv-curto) 180ms ease-out backwards;
@@ -66,6 +73,24 @@ html[data-visual='sinal'][data-px='on'] dialog[open][aria-hidden='true']::backdr
   to {
     opacity: 0;
   }
+}
+
+/* ── A MARCA DO MENU que viaja como onda (`marcaDoMenu.ts`): a senoide corre por trás de uma janela esfumada ── */
+.mv-marca-onda {
+  position: absolute;
+  inset-inline-start: 50%;
+  height: 14px;
+  overflow: hidden;
+  pointer-events: none;
+  mask: linear-gradient(90deg, transparent, #000 28% 72%, transparent);
+}
+.mv-marca-onda > i {
+  position: absolute;
+  inset: 0 -60px;
+  margin: 0 !important;
+  background: var(--accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14'%3E%3Cpath d='M0 7Q6-4 12 7T24 7' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E")
+    0 0 / 24px 14px repeat-x;
 }
 
 /* ── O SELETOR: a tinta desliza de uma opção à outra (`porPilula`, em `telas.ts`) ── */

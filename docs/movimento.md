@@ -40,6 +40,10 @@ Uma interação nunca passa de 500 ms. A saída existe sempre que a entrada exis
 - Tempo e curva em código: `src/lib/movimento/tempos.ts`, os mesmos do CSS (um teste compara).
 - Numa troca de tela só a tela anda; as partes dela esmaecem, também as que chegam depois com os dados. Espera só aparece depois de 180 ms.
 
+## O jeito de cada tema
+
+A troca de tela, a marca do menu, o acerto e o erro, a carta da revisão, a narração, a página do livro e as partículas mudam com o tema. Quem diz como é a tabela `src/core/sinal/jeitoDoTema.ts`, com o que a pessoa escolheu em Estilo > Monte o seu por cima; em código, `jeitoAgora()` (`src/lib/sinal/gosto.ts`). Opção nova entra em `OPCOES_DO_JEITO`; nunca um `if` com nome de tema.
+
 ## Partículas e personagens
 
 Pensamento, antecipação, ação, acomodação, pausa. O corpo é por poses; cauda, orelha e pelo atrasam 1 a 3 quadros. O caminho é em arco. As partes não chegam juntas. Uma pose fica 0,3 a 0,5 s antes da próxima.

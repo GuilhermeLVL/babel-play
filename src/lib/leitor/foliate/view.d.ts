@@ -63,6 +63,9 @@ export interface Renderizador extends HTMLElement {
   nextSection?(): Promise<void>;
   /** Paginador: rolagem contínua em vez de páginas. */
   scrolled?: boolean;
+  /** Paginador: a página à vista e quantas há no capítulo carregado (contando a de antes e a de depois dele). */
+  page?: number;
+  pages?: number;
   destroy?(): void;
 }
 

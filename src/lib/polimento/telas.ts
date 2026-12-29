@@ -7,8 +7,10 @@
  *
  * Itens da lista `fidelidade/casca-e-telas.md`: B5–B19.
  */
+import { type Chegada, chegarTela } from '../movimento/entradaDaTela';
 import { levarMarca } from '../movimento/marcaDoMenu';
 import { CURVA, TEMPO } from '../movimento/tempos';
+import { jeitoAgora } from '../sinal/gosto';
 import { anima, EVENTO_DOS_ESTILOS, limpar, MOLA, noSinal, polido, reduz, semMovimentoDeTela } from './base';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
@@ -378,7 +380,7 @@ function pecas(tela: HTMLElement): HTMLElement[] {
 }
 
 /** A tela entra: título, depois os blocos, 60 ms um do outro (`prototipo.js:328-344`). */
-function entrar(tela: HTMLElement, dir: number, passo: string): void {
+function entrar(tela: HTMLElement, dir: number, passo: string, chegada?: Omit<Chegada, 'passo'>): void {
   /* Menos movimento: a tela aparece de uma vez (antes havia um esmaecer de 160 ms). */
   if (semMovimentoDeTela()) return;
   /* Uma entrada só: a conversa do Intérprete entra pelas metades; animar a raiz junto eram duas
@@ -387,6 +389,9 @@ function entrar(tela: HTMLElement, dir: number, passo: string): void {
   /* No Sinal a tela chega inteira e de uma vez: a cascata do desenho antigo (700 ms por bloco, 60 ms entre um e outro) fazia
      toda troca levar perto de 1 s, mesmo com os dados já na mão (28/12/2026). */
   if (noSinal()) {
+    const { tela: jeito, passo: ritmo } = jeitoAgora();
+    if (chegada && (jeito !== 'sobe' || ritmo !== 'firme'))
+      return chegarTela(tela, jeito, ritmo, { passo, ...chegada });
     /* Nas telas de `.st` cada parte já esmaece ao montar (`mv-esmaece`, em `movimentoCasca.css`), inclusive a que chega depois com os dados: aqui só o
        passo. Com a opacidade nas duas camadas a tela entrava duas vezes. */
     const some = $('.st', tela) ? {} : { opacity: 0 };
@@ -419,7 +424,15 @@ function entrar(tela: HTMLElement, dir: number, passo: string): void {
 
 let vezDaTela = 0;
 /** Uma navegação está no ar: a próxima tela que montar é a dela. */
-let chegando: { dir: number; tipo: 'clique' | 'teclado'; solta: number; passo?: string } | null = null;
+let chegando: {
+  dir: number;
+  tipo: 'clique' | 'teclado';
+  solta: number;
+  passo?: string;
+  lado?: Chegada['lado'];
+} | null = null;
+/** O último toque: é dele que a tela nova nasce nos temas em que ela se abre. */
+let toque: Chegada['toque'];
 let ultimaTecla = 0;
 let ultimoPonteiro = 0;
 
@@ -457,7 +470,11 @@ export function trocarDeTela(proxima: string, atual: string, trocar: () => void)
   }, 4000);
   chegando = { dir, tipo, solta };
   const [i, j] = [ordem(atual), ordem(proxima)];
-  if (noSinal()) chegando.passo = passoDaTroca(i, j, 10);
+  if (noSinal()) {
+    chegando.passo = passoDaTroca(i, j, 10);
+    const rtl = document.documentElement.dir === 'rtl';
+    chegando.lado = i < 0 || j < 0 || i === j ? 0 : j < i !== rtl ? -1 : 1;
+  }
   const sair = !semMovimentoDeTela() && tipo === 'clique' && !!tela.firstElementChild;
   if (!sair) return trocar();
   /* `livros:lendo`: a leitura é outra tela, com o mesmo item do menu. */
@@ -538,7 +555,8 @@ function chegou(tela: HTMLElement): void {
   limpar(tela);
   if (!polido() || de?.tipo === 'teclado') return;
   /* Só a tela `jogo` antiga do protótipo ficava no título (`prototipo.js:273`); a partida entra inteira. */
-  entrar(tela, de?.dir ?? 1, de?.passo ?? passoDaTroca(-1, -1, 8 * (de?.dir ?? 1)));
+  const passo = de?.passo ?? passoDaTroca(-1, -1, 8 * (de?.dir ?? 1));
+  entrar(tela, de?.dir ?? 1, passo, de ? { lado: de.lado ?? 0, toque } : undefined);
 }
 
 /**
@@ -725,7 +743,11 @@ export function instalarTelas(): () => void {
   };
   const aoRedimensionar = () => requestAnimationFrame(reposicionar);
   const aoTeclar = () => (ultimaTecla = performance.now());
-  const aoApontar = () => (ultimoPonteiro = performance.now());
+  const aoApontar = (e: PointerEvent) => {
+    ultimoPonteiro = performance.now();
+    const peca = (e.target as Element | null)?.closest?.('button, a, li, [role="button"]');
+    toque = { x: e.clientX, y: e.clientY, caixa: peca?.getBoundingClientRect() ?? null };
+  };
 
   document.addEventListener('scroll', aoRolar, { capture: true, passive: true });
   window.addEventListener('resize', aoRedimensionar);

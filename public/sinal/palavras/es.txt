@@ -634,7 +634,7 @@
 858 dirección sur
 864 arriba
 865 abajo
-877 cero ceros
+877 ceros
 881 mochila mochilas
 882 escritorio
 890 bañador
@@ -1072,41 +1072,155 @@
 1476 lado lados
 1477 solar
 1478 barrera
-1479 dos
-1480 tres
-1481 cuatro
-1482 cinco
-1483 seis
-1484 siete
-1485 ocho
-1486 nueve
-1487 diez
-1488 doce
-1489 veinte
-1490 cincuenta
-1491 cien ciento
-1492 mil miles
-1493 millón millones
 1494 porcentaje
-1495 rojo roja rojos rojas
-1496 azul azules
-1497 verde verdes
-1498 amarillo amarilla amarillos amarillas
-1499 negro negra
-1500 blanco blanca
-1501 marrón marrones
-1502 rosado rosada
-1503 morado morada púrpura
-1504 gris grises
-1505 enero
-1506 febrero
-1507 marzo
-1508 abril
-1509 mayo
-1510 junio
-1511 julio
-1512 agosto
-1513 septiembre setiembre
-1514 octubre
-1515 noviembre
-1516 diciembre
+cor:d9292b rojo roja rojos rojas
+cor:2463d8 azul azules
+cor:2f9e44 verde verdes
+cor:f5c71e amarillo amarilla amarillos amarillas
+cor:0c0c0e negro negra
+cor:ffffff blanco blanca
+cor:7a4a28 marrón marrones
+cor:f17fb2 rosado rosada ~rosa
+cor:7f3da9 morado morada púrpura
+cor:8c9096 gris grises
+cor:28b5ae turquesa
+cor:eadcc0 beige beis
+cor:7b1f2e granate
+cor:d6288f magenta
+cor:1fb8d6 cian
+cor:bfa0dd ~lila
+cor:4336a3 índigo
+cor:1b2a5c azul-marino
+cor:6db9ec azul-celeste
+cor:f08c1d ~naranja anaranjado anaranjada
+mes:1 enero
+mes:2 febrero
+mes:3 marzo
+mes:4 abril
+mes:5 mayo
+mes:6 junio
+mes:7 julio
+mes:8 agosto
+mes:9 septiembre setiembre
+mes:10 octubre
+mes:11 noviembre
+mes:12 diciembre
+numero:0 cero
+numero:2 dos
+numero:3 tres
+numero:4 cuatro
+numero:5 cinco
+numero:6 seis
+numero:7 siete
+numero:8 ocho
+numero:9 nueve
+numero:10 diez
+numero:11 once
+numero:12 doce
+numero:13 trece
+numero:14 catorce
+numero:15 quince
+numero:16 dieciséis
+numero:17 diecisiete
+numero:18 dieciocho
+numero:19 diecinueve
+numero:20 veinte
+numero:21 veintiuno
+numero:22 veintidós
+numero:23 veintitrés
+numero:24 veinticuatro
+numero:25 veinticinco
+numero:26 veintiséis
+numero:27 veintisiete
+numero:28 veintiocho
+numero:29 veintinueve
+numero:30 treinta
+numero:31 treinta-y-uno
+numero:32 treinta-y-dos
+numero:33 treinta-y-tres
+numero:34 treinta-y-cuatro
+numero:35 treinta-y-cinco
+numero:36 treinta-y-seis
+numero:37 treinta-y-siete
+numero:38 treinta-y-ocho
+numero:39 treinta-y-nueve
+numero:40 cuarenta
+numero:41 cuarenta-y-uno
+numero:42 cuarenta-y-dos
+numero:43 cuarenta-y-tres
+numero:44 cuarenta-y-cuatro
+numero:45 cuarenta-y-cinco
+numero:46 cuarenta-y-seis
+numero:47 cuarenta-y-siete
+numero:48 cuarenta-y-ocho
+numero:49 cuarenta-y-nueve
+numero:50 cincuenta
+numero:51 cincuenta-y-uno
+numero:52 cincuenta-y-dos
+numero:53 cincuenta-y-tres
+numero:54 cincuenta-y-cuatro
+numero:55 cincuenta-y-cinco
+numero:56 cincuenta-y-seis
+numero:57 cincuenta-y-siete
+numero:58 cincuenta-y-ocho
+numero:59 cincuenta-y-nueve
+numero:60 sesenta
+numero:61 sesenta-y-uno
+numero:62 sesenta-y-dos
+numero:63 sesenta-y-tres
+numero:64 sesenta-y-cuatro
+numero:65 sesenta-y-cinco
+numero:66 sesenta-y-seis
+numero:67 sesenta-y-siete
+numero:68 sesenta-y-ocho
+numero:69 sesenta-y-nueve
+numero:70 setenta
+numero:71 setenta-y-uno
+numero:72 setenta-y-dos
+numero:73 setenta-y-tres
+numero:74 setenta-y-cuatro
+numero:75 setenta-y-cinco
+numero:76 setenta-y-seis
+numero:77 setenta-y-siete
+numero:78 setenta-y-ocho
+numero:79 setenta-y-nueve
+numero:80 ochenta
+numero:81 ochenta-y-uno
+numero:82 ochenta-y-dos
+numero:83 ochenta-y-tres
+numero:84 ochenta-y-cuatro
+numero:85 ochenta-y-cinco
+numero:86 ochenta-y-seis
+numero:87 ochenta-y-siete
+numero:88 ochenta-y-ocho
+numero:89 ochenta-y-nueve
+numero:90 noventa
+numero:91 noventa-y-uno
+numero:92 noventa-y-dos
+numero:93 noventa-y-tres
+numero:94 noventa-y-cuatro
+numero:95 noventa-y-cinco
+numero:96 noventa-y-seis
+numero:97 noventa-y-siete
+numero:98 noventa-y-ocho
+numero:99 noventa-y-nueve
+numero:100 cien ciento
+numero:200 doscientos doscientas
+numero:300 trescientos trescientas
+numero:400 cuatrocientos cuatrocientas
+numero:500 quinientos quinientas
+numero:600 seiscientos seiscientas
+numero:700 setecientos setecientas
+numero:800 ochocientos ochocientas
+numero:900 novecientos novecientas
+numero:1000 mil miles
+numero:2000 dos-mil
+numero:3000 tres-mil
+numero:4000 cuatro-mil
+numero:5000 cinco-mil
+numero:6000 seis-mil
+numero:7000 siete-mil
+numero:8000 ocho-mil
+numero:9000 nueve-mil
+numero:10000 diez-mil
+numero:1000000 millón millones

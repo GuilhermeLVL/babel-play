@@ -1067,39 +1067,153 @@
 1476 côté côtés
 1477 solaire
 1478 barrière
-1479 deux
-1480 trois
-1481 quatre
-1482 cinq
-1483 six
-1484 sept
-1485 huit
-1487 dix
-1488 douze
-1489 vingt
-1490 cinquante
-1491 cent cents
-1492 mille milliers
-1493 million millions
 1494 pourcentage pourcent
-1495 rouge rouges
-1496 bleu bleue bleus bleues
-1497 vert verte verts vertes
-1498 jaune jaunes
-1499 noir noire
-1500 blanc blanche
-1501 marron brun brune
-1503 violet violette violets
-1504 gris grise
-1505 janvier
-1506 février
-1507 mars
-1508 avril
-1509 mai
-1510 juin
-1511 juillet
-1512 août
-1513 septembre
-1514 octobre
-1515 novembre
-1516 décembre
+cor:d9292b rouge rouges
+cor:2463d8 bleu bleue bleus bleues
+cor:2f9e44 vert verte verts vertes
+cor:f5c71e jaune jaunes
+cor:0c0c0e noir noire
+cor:ffffff blanc blanche
+cor:7a4a28 marron brun brune
+cor:7f3da9 violet violette violets
+cor:8c9096 gris grise
+cor:28b5ae turquoise
+cor:eadcc0 beige beiges
+cor:7b1f2e ~bordeaux
+cor:d6288f ~magenta
+cor:1fb8d6 ~cyan
+cor:bfa0dd mauve
+cor:4336a3 indigo
+cor:1b2a5c bleu-marine
+cor:f08c1d ~orange
+cor:f17fb2 ~rose
+mes:1 janvier
+mes:2 février
+mes:3 mars
+mes:4 avril
+mes:5 mai
+mes:6 juin
+mes:7 juillet
+mes:8 août
+mes:9 septembre
+mes:10 octobre
+mes:11 novembre
+mes:12 décembre
+numero:0 zéro
+numero:2 deux
+numero:3 trois
+numero:4 quatre
+numero:5 cinq
+numero:6 six
+numero:7 sept
+numero:8 huit
+numero:10 dix
+numero:11 onze
+numero:12 douze
+numero:13 treize
+numero:14 quatorze
+numero:15 quinze
+numero:16 seize
+numero:17 dix-sept
+numero:18 dix-huit
+numero:19 dix-neuf
+numero:20 vingt
+numero:21 vingt-et-un
+numero:22 vingt-deux
+numero:23 vingt-trois
+numero:24 vingt-quatre
+numero:25 vingt-cinq
+numero:26 vingt-six
+numero:27 vingt-sept
+numero:28 vingt-huit
+numero:29 vingt-neuf
+numero:30 trente
+numero:31 trente-et-un
+numero:32 trente-deux
+numero:33 trente-trois
+numero:34 trente-quatre
+numero:35 trente-cinq
+numero:36 trente-six
+numero:37 trente-sept
+numero:38 trente-huit
+numero:39 trente-neuf
+numero:40 quarante
+numero:41 quarante-et-un
+numero:42 quarante-deux
+numero:43 quarante-trois
+numero:44 quarante-quatre
+numero:45 quarante-cinq
+numero:46 quarante-six
+numero:47 quarante-sept
+numero:48 quarante-huit
+numero:49 quarante-neuf
+numero:50 cinquante
+numero:51 cinquante-et-un
+numero:52 cinquante-deux
+numero:53 cinquante-trois
+numero:54 cinquante-quatre
+numero:55 cinquante-cinq
+numero:56 cinquante-six
+numero:57 cinquante-sept
+numero:58 cinquante-huit
+numero:59 cinquante-neuf
+numero:60 soixante
+numero:61 soixante-et-un
+numero:62 soixante-deux
+numero:63 soixante-trois
+numero:64 soixante-quatre
+numero:65 soixante-cinq
+numero:66 soixante-six
+numero:67 soixante-sept
+numero:68 soixante-huit
+numero:69 soixante-neuf
+numero:70 soixante-dix
+numero:71 soixante-et-onze
+numero:72 soixante-douze
+numero:73 soixante-treize
+numero:74 soixante-quatorze
+numero:75 soixante-quinze
+numero:76 soixante-seize
+numero:77 soixante-dix-sept
+numero:78 soixante-dix-huit
+numero:79 soixante-dix-neuf
+numero:80 quatre-vingts
+numero:81 quatre-vingt-un
+numero:82 quatre-vingt-deux
+numero:83 quatre-vingt-trois
+numero:84 quatre-vingt-quatre
+numero:85 quatre-vingt-cinq
+numero:86 quatre-vingt-six
+numero:87 quatre-vingt-sept
+numero:88 quatre-vingt-huit
+numero:89 quatre-vingt-neuf
+numero:90 quatre-vingt-dix
+numero:91 quatre-vingt-onze
+numero:92 quatre-vingt-douze
+numero:93 quatre-vingt-treize
+numero:94 quatre-vingt-quatorze
+numero:95 quatre-vingt-quinze
+numero:96 quatre-vingt-seize
+numero:97 quatre-vingt-dix-sept
+numero:98 quatre-vingt-dix-huit
+numero:99 quatre-vingt-dix-neuf
+numero:100 cent cents
+numero:200 deux-cents deux-cent
+numero:300 trois-cents trois-cent
+numero:400 quatre-cents quatre-cent
+numero:500 cinq-cents cinq-cent
+numero:600 six-cents six-cent
+numero:700 sept-cents sept-cent
+numero:800 huit-cents huit-cent
+numero:900 neuf-cents neuf-cent
+numero:1000 mille milliers
+numero:2000 deux-mille
+numero:3000 trois-mille
+numero:4000 quatre-mille
+numero:5000 cinq-mille
+numero:6000 six-mille
+numero:7000 sept-mille
+numero:8000 huit-mille
+numero:9000 neuf-mille
+numero:10000 dix-mille
+numero:1000000 million millions

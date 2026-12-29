@@ -4,12 +4,14 @@ import path from 'node:path'
 
 import { describe, expect, it, vi } from 'vitest'
 
-import { COR_DO_DESENHO, corDeVerdade } from '../src/core/sinal/coresDasPalavras'
+import { corDeVerdade, numeroEscrito } from '../src/core/sinal/desenhosNaHora'
+import { palavrasDaFala } from '../src/core/sinal/palavrasDaFala'
 import { emOutroSentido } from '../src/core/sinal/sentidoDaPalavra'
-import { desenhoDaPalavra, formasDaPalavra, lerLista } from '../src/lib/sinal/palavras'
+import { type Achado, desenhoDaPalavra, desenhosDaFala, formasDaPalavra, lerLista } from '../src/lib/sinal/palavras'
+import { fileirasDeBolinhas } from '../src/lib/sinal/pintarNaHora'
 
 const lista = (l: string) => lerLista(readFileSync(path.resolve('public/sinal/palavras', `${l}.txt`), 'utf8'))
-const de = (m: Map<string, number>, w: string, l: string) =>
+const de = (m: Map<string, Achado>, w: string, l: string) =>
   formasDaPalavra(w, l)
     .map((f) => m.get(f))
     .find((n) => n !== undefined)
@@ -150,7 +152,7 @@ describe('as palavras mais usadas do inglês (openspec `desenhos-que-se-entendem
     const en = lista('en')
     const usadas =
       'week yesterday tomorrow same different against around down side near:0 work staff population customer season source shape pattern score square competition bill rent cheap poor weak thin thick loose tight wide short flat edge ground surface community region environment industry insurance port data download file identity approve reject:0 prevent replace remove reduce expand ignore fail fill attach deliver protest stay two three four five six seven eight nine ten twenty hundred thousand million percent'
-    const numeros = new Map<number, string>()
+    const numeros = new Map<Achado, string>()
     for (const item of usadas.split(' ')) {
       const [w, tem] = item.split(':')
       const n = de(en, w, 'en')
@@ -159,7 +161,7 @@ describe('as palavras mais usadas do inglês (openspec `desenhos-que-se-entendem
         continue
       }
       expect(n, w).toBeDefined()
-      expect(existsSync(path.resolve(`public/sinal/desenhos/${n}.webp`)), w).toBe(true)
+      if (typeof n === 'number') expect(existsSync(path.resolve(`public/sinal/desenhos/${n}.webp`)), w).toBe(true)
       expect(numeros.get(n!), `${w} divide o desenho com ${numeros.get(n!)}`).toBeUndefined()
       numeros.set(n!, w)
     }
@@ -169,7 +171,8 @@ describe('as palavras mais usadas do inglês (openspec `desenhos-que-se-entendem
     const [en, pt, es, de_, zh] = ['en', 'pt', 'es', 'de', 'zh'].map(lista)
     for (const m of [en, pt, es, de_, zh])
       for (const n of new Set(m.values()))
-        expect(existsSync(path.resolve(`public/sinal/desenhos/${n}.webp`)), `${n}`).toBe(true)
+        if (typeof n === 'number')
+          expect(existsSync(path.resolve(`public/sinal/desenhos/${n}.webp`)), `${n}`).toBe(true)
     for (const [a, b, c, d, e] of [
       ['same', 'mesmo', 'mismo', 'gleich', '一样'],
       ['cheap', 'barato', 'barato', 'billig', '便宜'],
@@ -181,17 +184,19 @@ describe('as palavras mais usadas do inglês (openspec `desenhos-que-se-entendem
   })
 })
 
-describe('cores e meses', () => {
-  const CORES = 'red blue green yellow black white brown pink purple gray'.split(' ')
+describe('números, meses e cores feitos na hora', () => {
+  const comLista = async (l: string, faz: () => Promise<void>) => {
+    const texto = readFileSync(path.resolve('public/sinal/palavras', `${l}.txt`), 'utf8')
+    vi.stubGlobal('fetch', async () => new Response(texto))
+    await faz()
+    vi.unstubAllGlobals()
+  }
+  const daFala = async (texto: string, l: string) =>
+    (await desenhosDaFala(palavrasDaFala(texto, l), l, texto)).filter((p) => p.nome).map((p) => [p.palavra, p.nome])
 
-  it('cada cor tem o seu desenho, com a cor de verdade, e o mesmo nos outros idiomas', () => {
-    const en = lista('en')
-    const n = CORES.map((c) => en.get(c))
-    expect(new Set(n).size).toBe(CORES.length)
-    expect(n).toEqual(Object.keys(COR_DO_DESENHO).map(Number))
-    expect(corDeVerdade(`palavra:${en.get('red')}`)).toMatch(/^#d/)
-    expect(corDeVerdade(`palavra:${en.get('dog')}`)).toBeUndefined()
+  it('a mesma cor em cada idioma, e a cor é a de verdade', () => {
     for (const [l, w] of [
+      ['en', 'red'],
       ['pt', 'vermelho'],
       ['es', 'rojo'],
       ['fr', 'rouge'],
@@ -202,27 +207,75 @@ describe('cores e meses', () => {
       ['zh', '红色'],
       ['ru', 'красный'],
     ])
-      expect(lista(l).get(w), l).toBe(en.get('red'))
+      expect(lista(l).get(w), l).toBe('cor:d9292b')
+    expect(corDeVerdade('cor:d9292b')).toBe('#d9292b')
+    expect(corDeVerdade('palavra:12')).toBeUndefined()
   })
 
-  it('os doze meses em ordem; "March" e "May" só com a maiúscula', () => {
+  it('os doze meses em ordem, em cada idioma que os escreve; "March" e "May" só com a maiúscula', () => {
+    for (const l of ['en', 'pt', 'es', 'fr', 'it', 'de', 'ja', 'ko', 'zh', 'ru'])
+      expect(new Set([...lista(l).values()].filter((n) => `${n}`.startsWith('mes:'))).size, l).toBe(12)
     const en = lista('en')
-    const meses = 'january february March april May june july august september october november december'
-      .split(' ')
-      .map((m) => en.get(m)!)
-    expect(meses).toEqual(Array.from({ length: 12 }, (_, i) => meses[0] + i))
+    expect(en.get('March')).toBe('mes:3')
+    expect(en.get('march')).not.toBe('mes:3')
     expect(en.get('may')).toBeUndefined()
-    expect(en.get('march')).not.toBe(meses[2])
   })
 
-  it('a escrita exata vem antes da forma simples', async () => {
-    const texto = readFileSync(path.resolve('public/sinal/palavras/en.txt'), 'utf8')
-    vi.stubGlobal('fetch', async () => new Response(texto))
-    const en = lista('en')
-    expect(await desenhoDaPalavra('March,', 'en')).toBe(`palavra:${en.get('March')}`)
-    expect(await desenhoDaPalavra('march', 'en')).toBe(`palavra:${en.get('march')}`)
-    expect(await desenhoDaPalavra('Red', 'en')).toBe(`palavra:${en.get('red')}`)
-    expect(await desenhoDaPalavra('may', 'en')).toBeNull()
-    vi.unstubAllGlobals()
+  it('todo número de 2 a 99 tem palavra em cada idioma, menos o que também é outra coisa', () => {
+    const faltam = { fr: [9], it: [6], ko: [10] } as Record<string, number[]>
+    for (const l of ['en', 'pt', 'es', 'fr', 'it', 'de', 'ja', 'ko', 'zh', 'ru']) {
+      const tem = new Set(lista(l).values())
+      const sem = Array.from({ length: 98 }, (_, i) => i + 2).filter((n) => !tem.has(`numero:${n}`))
+      expect(sem, l).toEqual(faltam[l] ?? [])
+    }
+  })
+
+  it('o que está em algarismos vale em qualquer idioma', async () => {
+    for (const w of ['7', '37', '1995', '1,000', '10:30', '50%', '21st', '2.5'])
+      expect(numeroEscrito(w), w).toBe(`numero:${w}`)
+    for (const w of ['mp3', 'a1', '1234567890', '', '--']) expect(numeroEscrito(w), w).toBeNull()
+    expect(await desenhoDaPalavra('(37),', 'ar')).toBe('numero:37')
+  })
+
+  it('no inglês: a escrita exata, o número por extenso inteiro e o tom da cor', () =>
+    comLista('en', async () => {
+      expect(await desenhoDaPalavra('March,', 'en')).toBe('mes:3')
+      expect(await desenhoDaPalavra('march', 'en')).toBe(`palavra:${lista('en').get('march')}`)
+      expect(await desenhoDaPalavra('Red', 'en')).toBe('cor:d9292b')
+      expect(await desenhoDaPalavra('may', 'en')).toBeNull()
+      expect(await desenhoDaPalavra('thirty seven', 'en')).toBe('numero:37')
+      expect(await daFala('She is thirty-seven.', 'en')).toEqual([['thirty-seven', 'numero:37']])
+      const [[palavra, azul]] = await daFala('A light blue one', 'en')
+      expect(palavra).toBe('light blue')
+      expect(azul).toBe('cor:92b1ec')
+      expect(await desenhoDaPalavra('dark green', 'en')).toBe('cor:1a5725')
+      /* luz vermelha não é vermelho claro, e a laranja sozinha é a fruta */
+      expect((await daFala('a red light', 'en'))[0]).toEqual(['red', 'cor:d9292b'])
+      expect(await desenhoDaPalavra('orange', 'en')).toMatch(/^palavra:/)
+      expect(await desenhoDaPalavra('light orange', 'en')).toMatch(/^cor:/)
+      expect(await daFala('In 1995 I had 1,000 books', 'en')).toContainEqual(['1995', 'numero:1995'])
+      expect(await daFala('In 1995 I had 1,000 books', 'en')).toContainEqual(['1,000', 'numero:1,000'])
+    }))
+
+  it('nos outros idiomas: o "e" do meio, o tom depois da cor e o tom grudado', async () => {
+    await comLista('pt', async () => {
+      expect(await daFala('trinta e sete', 'pt')).toEqual([['trinta e sete', 'numero:37']])
+      expect(await daFala('vinte e um', 'pt')).toEqual([['vinte e um', 'numero:21']])
+      expect(await desenhoDaPalavra('azul-claro', 'pt')).toBe('cor:92b1ec')
+      expect((await daFala('uma saia azul escura', 'pt')).at(-1)?.[0]).toBe('azul escura')
+    })
+    await comLista('fr', async () =>
+      expect(await daFala('quatre-vingt-dix-neuf', 'fr')).toEqual([['quatre-vingt-dix-neuf', 'numero:99']]),
+    )
+    await comLista('de', async () => {
+      expect(await desenhoDaPalavra('hellgrün', 'de')).toMatch(/^cor:/)
+      expect(await desenhoDaPalavra('siebenunddreißig', 'de')).toBe('numero:37')
+    })
+    await comLista('zh', async () => expect(await desenhoDaPalavra('浅蓝', 'zh')).toBe('cor:92b1ec'))
+  })
+
+  it('até 20 há bolinhas para contar', () => {
+    expect([1, 5, 7, 10, 13, 20, 21].map(fileirasDeBolinhas)).toEqual([[1], [5], [4, 3], [5, 5], [10, 3], [10, 10], []])
+    for (let n = 1; n <= 20; n++) expect(fileirasDeBolinhas(n).reduce((a, b) => a + b)).toBe(n)
   })
 })

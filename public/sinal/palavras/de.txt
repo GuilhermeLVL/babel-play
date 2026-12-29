@@ -983,41 +983,152 @@
 1476 seite seiten
 1477 solar solaranlage
 1478 barriere
-1479 zwei
-1480 drei
-1481 vier
-1482 fünf
-1483 sechs
-1484 sieben
-1485 acht
-1486 neun
-1487 zehn
-1488 zwölf
-1489 zwanzig
-1490 fünfzig
-1491 hundert
-1492 tausend
-1493 million millionen
 1494 prozent
-1495 rot rote roten roter rotes
-1496 blau blaue blauen blauer blaues
-1497 grün grüne grünen grüner grünes
-1498 gelb gelbe gelben gelber gelbes
-1499 schwarz schwarze schwarzen schwarzer schwarzes
-1500 weiß weiße weißen weißer weißes
-1501 braun braune braunen brauner
-1502 rosafarben pink
-1503 lila violett
-1504 grau graue grauen grauer
-1505 januar
-1506 februar
-1507 märz
-1508 april
-1509 mai
-1510 juni
-1511 juli
-1512 august
-1513 september
-1514 oktober
-1515 november
-1516 dezember
+cor:d9292b rot rote roten roter rotes
+cor:2463d8 blau blaue blauen blauer blaues
+cor:2f9e44 grün grüne grünen grüner grünes
+cor:f5c71e gelb gelbe gelben gelber gelbes
+cor:0c0c0e schwarz schwarze schwarzen schwarzer schwarzes
+cor:ffffff weiß weiße weißen weißer weißes
+cor:7a4a28 braun braune braunen brauner
+cor:f17fb2 rosafarben pink ~rosa
+cor:7f3da9 lila violett
+cor:8c9096 grau graue grauen grauer
+cor:28b5ae türkis
+cor:eadcc0 beige
+cor:7b1f2e weinrot bordeauxrot
+cor:d6288f magenta
+cor:1fb8d6 cyan
+cor:1b2a5c marineblau dunkelblau
+cor:f08c1d ~orange orangefarben
+mes:1 januar
+mes:2 februar
+mes:3 märz
+mes:4 april
+mes:5 mai
+mes:6 juni
+mes:7 juli
+mes:8 august
+mes:9 september
+mes:10 oktober
+mes:11 november
+mes:12 dezember
+numero:0 null
+numero:2 zwei
+numero:3 drei
+numero:4 vier
+numero:5 fünf
+numero:6 sechs
+numero:7 sieben
+numero:8 acht
+numero:9 neun
+numero:10 zehn
+numero:11 elf
+numero:12 zwölf
+numero:13 dreizehn
+numero:14 vierzehn
+numero:15 fünfzehn
+numero:16 sechzehn
+numero:17 siebzehn
+numero:18 achtzehn
+numero:19 neunzehn
+numero:20 zwanzig
+numero:21 einundzwanzig
+numero:22 zweiundzwanzig
+numero:23 dreiundzwanzig
+numero:24 vierundzwanzig
+numero:25 fünfundzwanzig
+numero:26 sechsundzwanzig
+numero:27 siebenundzwanzig
+numero:28 achtundzwanzig
+numero:29 neunundzwanzig
+numero:30 dreißig
+numero:31 einunddreißig
+numero:32 zweiunddreißig
+numero:33 dreiunddreißig
+numero:34 vierunddreißig
+numero:35 fünfunddreißig
+numero:36 sechsunddreißig
+numero:37 siebenunddreißig
+numero:38 achtunddreißig
+numero:39 neununddreißig
+numero:40 vierzig
+numero:41 einundvierzig
+numero:42 zweiundvierzig
+numero:43 dreiundvierzig
+numero:44 vierundvierzig
+numero:45 fünfundvierzig
+numero:46 sechsundvierzig
+numero:47 siebenundvierzig
+numero:48 achtundvierzig
+numero:49 neunundvierzig
+numero:50 fünfzig
+numero:51 einundfünfzig
+numero:52 zweiundfünfzig
+numero:53 dreiundfünfzig
+numero:54 vierundfünfzig
+numero:55 fünfundfünfzig
+numero:56 sechsundfünfzig
+numero:57 siebenundfünfzig
+numero:58 achtundfünfzig
+numero:59 neunundfünfzig
+numero:60 sechzig
+numero:61 einundsechzig
+numero:62 zweiundsechzig
+numero:63 dreiundsechzig
+numero:64 vierundsechzig
+numero:65 fünfundsechzig
+numero:66 sechsundsechzig
+numero:67 siebenundsechzig
+numero:68 achtundsechzig
+numero:69 neunundsechzig
+numero:70 siebzig
+numero:71 einundsiebzig
+numero:72 zweiundsiebzig
+numero:73 dreiundsiebzig
+numero:74 vierundsiebzig
+numero:75 fünfundsiebzig
+numero:76 sechsundsiebzig
+numero:77 siebenundsiebzig
+numero:78 achtundsiebzig
+numero:79 neunundsiebzig
+numero:80 achtzig
+numero:81 einundachtzig
+numero:82 zweiundachtzig
+numero:83 dreiundachtzig
+numero:84 vierundachtzig
+numero:85 fünfundachtzig
+numero:86 sechsundachtzig
+numero:87 siebenundachtzig
+numero:88 achtundachtzig
+numero:89 neunundachtzig
+numero:90 neunzig
+numero:91 einundneunzig
+numero:92 zweiundneunzig
+numero:93 dreiundneunzig
+numero:94 vierundneunzig
+numero:95 fünfundneunzig
+numero:96 sechsundneunzig
+numero:97 siebenundneunzig
+numero:98 achtundneunzig
+numero:99 neunundneunzig
+numero:100 hundert
+numero:200 zweihundert
+numero:300 dreihundert
+numero:400 vierhundert
+numero:500 fünfhundert
+numero:600 sechshundert
+numero:700 siebenhundert
+numero:800 achthundert
+numero:900 neunhundert
+numero:1000 tausend
+numero:2000 zweitausend
+numero:3000 dreitausend
+numero:4000 viertausend
+numero:5000 fünftausend
+numero:6000 sechstausend
+numero:7000 siebentausend
+numero:8000 achttausend
+numero:9000 neuntausend
+numero:10000 zehntausend
+numero:1000000 million millionen

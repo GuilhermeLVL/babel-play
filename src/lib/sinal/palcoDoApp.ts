@@ -1,4 +1,4 @@
-import { corDeVerdade } from '../../core/sinal/coresDasPalavras';
+import { corDeVerdade } from '../../core/sinal/desenhosNaHora';
 import type { TemaDoMotor } from '../historia/motor/motor';
 import { assinarCenas, assinarReacoes, type CenaDoSinal, cenaPedida, type ObjetoDoSinal, type Pedido } from './cenas';
 import type { CoresDoSinal } from './coresDoTema';

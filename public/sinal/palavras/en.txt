@@ -790,7 +790,7 @@
 870 together
 874 enough
 875 add more
-877 nothing zero
+877 nothing
 879 seat
 880 seatbelt
 881 backpack
@@ -1314,41 +1314,155 @@
 1476 side sides
 1477 solar
 1478 barrier
-1479 two
-1480 three
-1481 four
-1482 five
-1483 six
-1484 seven
-1485 eight
-1486 nine
-1487 ten
-1488 twelve
-1489 twenty
-1490 fifty
-1491 hundred hundreds
-1492 thousand thousands
-1493 million millions
 1494 percent percentage
-1495 red
-1496 blue
-1497 green
-1498 yellow
-1499 black
-1500 white
-1501 brown
-1502 pink
-1503 purple violet
-1504 gray grey
-1505 january
-1506 february
-1507 March
-1508 april
-1509 May
-1510 june
-1511 july
-1512 august
-1513 september
-1514 october
-1515 november
-1516 december
+cor:d9292b red
+cor:2463d8 blue
+cor:2f9e44 green
+cor:f5c71e yellow
+cor:0c0c0e black
+cor:ffffff white
+cor:7a4a28 brown
+cor:f17fb2 pink
+cor:7f3da9 purple violet
+cor:8c9096 gray grey
+cor:28b5ae turquoise teal aqua
+cor:eadcc0 beige
+cor:c4122f crimson scarlet
+cor:d6288f magenta
+cor:1fb8d6 cyan
+cor:7b1f2e maroon burgundy
+cor:bfa0dd lilac
+cor:4336a3 indigo
+cor:1b2a5c ~navy navy-blue
+cor:f08c1d ~orange
+mes:1 january
+mes:2 february
+mes:3 March
+mes:4 april
+mes:5 May
+mes:6 june
+mes:7 july
+mes:8 august
+mes:9 september
+mes:10 october
+mes:11 november
+mes:12 december
+numero:0 zero
+numero:2 two
+numero:3 three
+numero:4 four
+numero:5 five
+numero:6 six
+numero:7 seven
+numero:8 eight
+numero:9 nine
+numero:10 ten
+numero:11 eleven
+numero:12 twelve
+numero:13 thirteen
+numero:14 fourteen
+numero:15 fifteen
+numero:16 sixteen
+numero:17 seventeen
+numero:18 eighteen
+numero:19 nineteen
+numero:20 twenty
+numero:21 twenty-one
+numero:22 twenty-two
+numero:23 twenty-three
+numero:24 twenty-four
+numero:25 twenty-five
+numero:26 twenty-six
+numero:27 twenty-seven
+numero:28 twenty-eight
+numero:29 twenty-nine
+numero:30 thirty
+numero:31 thirty-one
+numero:32 thirty-two
+numero:33 thirty-three
+numero:34 thirty-four
+numero:35 thirty-five
+numero:36 thirty-six
+numero:37 thirty-seven
+numero:38 thirty-eight
+numero:39 thirty-nine
+numero:40 forty
+numero:41 forty-one
+numero:42 forty-two
+numero:43 forty-three
+numero:44 forty-four
+numero:45 forty-five
+numero:46 forty-six
+numero:47 forty-seven
+numero:48 forty-eight
+numero:49 forty-nine
+numero:50 fifty
+numero:51 fifty-one
+numero:52 fifty-two
+numero:53 fifty-three
+numero:54 fifty-four
+numero:55 fifty-five
+numero:56 fifty-six
+numero:57 fifty-seven
+numero:58 fifty-eight
+numero:59 fifty-nine
+numero:60 sixty
+numero:61 sixty-one
+numero:62 sixty-two
+numero:63 sixty-three
+numero:64 sixty-four
+numero:65 sixty-five
+numero:66 sixty-six
+numero:67 sixty-seven
+numero:68 sixty-eight
+numero:69 sixty-nine
+numero:70 seventy
+numero:71 seventy-one
+numero:72 seventy-two
+numero:73 seventy-three
+numero:74 seventy-four
+numero:75 seventy-five
+numero:76 seventy-six
+numero:77 seventy-seven
+numero:78 seventy-eight
+numero:79 seventy-nine
+numero:80 eighty
+numero:81 eighty-one
+numero:82 eighty-two
+numero:83 eighty-three
+numero:84 eighty-four
+numero:85 eighty-five
+numero:86 eighty-six
+numero:87 eighty-seven
+numero:88 eighty-eight
+numero:89 eighty-nine
+numero:90 ninety
+numero:91 ninety-one
+numero:92 ninety-two
+numero:93 ninety-three
+numero:94 ninety-four
+numero:95 ninety-five
+numero:96 ninety-six
+numero:97 ninety-seven
+numero:98 ninety-eight
+numero:99 ninety-nine
+numero:100 hundred hundreds one-hundred
+numero:200 two-hundred
+numero:300 three-hundred
+numero:400 four-hundred
+numero:500 five-hundred
+numero:600 six-hundred
+numero:700 seven-hundred
+numero:800 eight-hundred
+numero:900 nine-hundred
+numero:1000 thousand thousands one-thousand
+numero:2000 two-thousand
+numero:3000 three-thousand
+numero:4000 four-thousand
+numero:5000 five-thousand
+numero:6000 six-thousand
+numero:7000 seven-thousand
+numero:8000 eight-thousand
+numero:9000 nine-thousand
+numero:10000 ten-thousand
+numero:1000000 million millions

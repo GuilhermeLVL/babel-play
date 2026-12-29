@@ -23,11 +23,11 @@ antigo disputam a mesma palavra. Depois entram as palavras nos dez idiomas e as 
 
 O que não ganha desenho de propósito: palavra gramatical (other, thing, use), nome próprio e palavrão. Desenho que não ensina atrapalha.
 
-## 2. Animações e efeitos do app (#299 e `feat/movimento-por-tema`)
+## 2. Animações e efeitos do app (#299, #304)
 
 - [x] Movimento da casca, das telas e dos jogos (#299)
-- [ ] Jeito próprio de cada tema: partícula, grão, troca de tela, virar página, acerto e erro
-- [ ] "Monte o seu" no Estilo: a pessoa mistura as peças e vê na hora
+- [x] Jeito próprio de cada tema: partícula, grão, troca de tela, virar página, acerto e erro
+- [x] "Monte o seu" no Estilo: a pessoa mistura as peças e vê na hora
 - [ ] Conferir em celular fraco e com "menos movimento" ligado
 
 ## 3. Alice em bolinhas (#300, #303)
@@ -42,4 +42,4 @@ O que não ganha desenho de propósito: palavra gramatical (other, thing, use), 
 
 1. O dono olha na cópia local e diz sim.
 2. Safari (`playwright.webkit.config.ts`) e um celular de verdade.
-3. CI verde nos ramos, juntar na ordem #299, #300, #301, #302, #303, homologação e produção.
+3. CI verde nos ramos, juntar na ordem #299, #300, #301, #302, #303, #304, homologação e produção.

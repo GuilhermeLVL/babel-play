@@ -1,7 +1,6 @@
 import type { Assunto } from '../../core/sinal/assuntos';
 import { corDeVerdade, type DesenhoNaHora, ehNaHora } from '../../core/sinal/desenhosNaHora';
 import type { ObjetoDoSinal } from './cenas';
-import { pintarNaHora } from './pintarNaHora';
 
 /**
  * OS DESENHOS DO SINAL (openspec `visual-sinal`): linóleo preto e laranja, do conjunto próprio do Frasy (ver `docs/FONTES.md`).
@@ -76,7 +75,8 @@ export async function desenho(nome: NomeDoDesenho): Promise<HTMLCanvasElement> {
   const pronta = celulas.get(nome);
   if (pronta) return pronta;
   const naHora = ehNaHora(nome);
-  const feito = naHora && (await pintarNaHora(nome));
+  /* quem pinta só desce quando um número ou um mês aparece: o Início não paga por ele */
+  const feito = naHora && !nome.startsWith('cor:') && (await (await import('./pintarNaHora')).pintarNaHora(nome));
   if (feito) {
     celulas.set(nome, feito);
     return feito;

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 
-import { type DesenhoNaHora, noTom, numeroEscrito, separarTom, tomDoPar } from '../../core/sinal/desenhosNaHora';
+import type { DesenhoNaHora } from '../../core/sinal/desenhosNaHora';
 import type { PalavraDaFala } from '../../core/sinal/palavrasDaFala';
+import { noTom, numeroEscrito, separarTom, tomDoPar } from '../../core/sinal/palavrasNaHora';
 import { emOutroSentido } from '../../core/sinal/sentidoDaPalavra';
 import { baseLang } from '../languages';
 import type { NomeDoDesenho } from './desenhos';

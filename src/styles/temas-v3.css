@@ -7,14 +7,14 @@
  */
 @layer base {
   :is(
-    [data-theme="cordel"],
-    [data-theme="giz"],
-    [data-theme="neve"],
-    [data-theme="areia"],
-    [data-theme="vinil"],
-    [data-theme="vagalume"],
-    [data-theme="origami"],
-    [data-theme="cinema"]
+    [data-theme='cordel'],
+    [data-theme='giz'],
+    [data-theme='neve'],
+    [data-theme='areia'],
+    [data-theme='vinil'],
+    [data-theme='vagalume'],
+    [data-theme='origami'],
+    [data-theme='cinema']
   ) {
     --font-display-val: 'Geist', 'Inter Fallback', sans-serif;
     --anel: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
@@ -31,7 +31,7 @@
     --hud-combo-tinta: var(--accent-contrast);
     --hud-raio: 10px;
   }
-  [data-theme="cordel"] {
+  [data-theme='cordel'] {
     color-scheme: light;
     --canvas: #f3e6cf;
     --surface: #faf6ed;
@@ -66,9 +66,9 @@
     --epic-soft: #e6dbe1;
     --epic-ink: #6e3796;
   }
-  [data-theme="cordel"].dark,
-  .dark [data-theme="cordel"],
-  [data-theme="cordel"] [class*='dark'] {
+  [data-theme='cordel'].dark,
+  .dark [data-theme='cordel'],
+  [data-theme='cordel'] [class*='dark'] {
     color-scheme: dark;
     --canvas: #17100a;
     --surface: #251e17;
@@ -103,7 +103,7 @@
     --epic-soft: #45353d;
     --epic-ink: #e0a8f5;
   }
-  [data-theme="giz"] {
+  [data-theme='giz'] {
     color-scheme: light;
     --canvas: #e2eae2;
     --surface: #f4f7f4;
@@ -138,9 +138,9 @@
     --epic-soft: #e1dce7;
     --epic-ink: #6e3796;
   }
-  [data-theme="giz"].dark,
-  .dark [data-theme="giz"],
-  [data-theme="giz"] [class*='dark'] {
+  [data-theme='giz'].dark,
+  .dark [data-theme='giz'],
+  [data-theme='giz'] [class*='dark'] {
     color-scheme: dark;
     --canvas: #14231c;
     --surface: #223129;
@@ -175,7 +175,7 @@
     --epic-soft: #42454c;
     --epic-ink: #e0a8f5;
   }
-  [data-theme="neve"] {
+  [data-theme='neve'] {
     color-scheme: light;
     --canvas: #e9f0f7;
     --surface: #f7f9fc;
@@ -210,9 +210,9 @@
     --epic-soft: #e4deee;
     --epic-ink: #6e3796;
   }
-  [data-theme="neve"].dark,
-  .dark [data-theme="neve"],
-  [data-theme="neve"] [class*='dark'] {
+  [data-theme='neve'].dark,
+  .dark [data-theme='neve'],
+  [data-theme='neve'] [class*='dark'] {
     color-scheme: dark;
     --canvas: #0b141d;
     --surface: #19222b;
@@ -247,7 +247,7 @@
     --epic-soft: #3b394d;
     --epic-ink: #e0a8f5;
   }
-  [data-theme="areia"] {
+  [data-theme='areia'] {
     color-scheme: light;
     --canvas: #f2e3cc;
     --surface: #faf4ec;
@@ -282,9 +282,9 @@
     --epic-soft: #e6dae0;
     --epic-ink: #6e3796;
   }
-  [data-theme="areia"].dark,
-  .dark [data-theme="areia"],
-  [data-theme="areia"] [class*='dark'] {
+  [data-theme='areia'].dark,
+  .dark [data-theme='areia'],
+  [data-theme='areia'] [class*='dark'] {
     color-scheme: dark;
     --canvas: #1b130b;
     --surface: #292117;
@@ -319,7 +319,7 @@
     --epic-soft: #48383d;
     --epic-ink: #e0a8f5;
   }
-  [data-theme="vinil"] {
+  [data-theme='vinil'] {
     color-scheme: light;
     --canvas: #eceae6;
     --surface: #f8f7f6;
@@ -354,9 +354,9 @@
     --epic-soft: #e5dce9;
     --epic-ink: #6e3796;
   }
-  [data-theme="vinil"].dark,
-  .dark [data-theme="vinil"],
-  [data-theme="vinil"] [class*='dark'] {
+  [data-theme='vinil'].dark,
+  .dark [data-theme='vinil'],
+  [data-theme='vinil'] [class*='dark'] {
     color-scheme: dark;
     --canvas: #0e0d0d;
     --surface: #1c1b1b;
@@ -391,7 +391,7 @@
     --epic-soft: #3d3340;
     --epic-ink: #e0a8f5;
   }
-  [data-theme="vagalume"] {
+  [data-theme='vagalume'] {
     color-scheme: light;
     --canvas: #e6ecdd;
     --surface: #f6f8f2;
@@ -426,9 +426,9 @@
     --epic-soft: #e3dde5;
     --epic-ink: #6e3796;
   }
-  [data-theme="vagalume"].dark,
-  .dark [data-theme="vagalume"],
-  [data-theme="vagalume"] [class*='dark'] {
+  [data-theme='vagalume'].dark,
+  .dark [data-theme='vagalume'],
+  [data-theme='vagalume'] [class*='dark'] {
     color-scheme: dark;
     --canvas: #070d0b;
     --surface: #151b19;
@@ -463,7 +463,7 @@
     --epic-soft: #38333e;
     --epic-ink: #e0a8f5;
   }
-  [data-theme="origami"] {
+  [data-theme='origami'] {
     color-scheme: light;
     --canvas: #f6eeef;
     --surface: #fcf9f9;
@@ -498,9 +498,9 @@
     --epic-soft: #e8deeb;
     --epic-ink: #6e3796;
   }
-  [data-theme="origami"].dark,
-  .dark [data-theme="origami"],
-  [data-theme="origami"] [class*='dark'] {
+  [data-theme='origami'].dark,
+  .dark [data-theme='origami'],
+  [data-theme='origami'] [class*='dark'] {
     color-scheme: dark;
     --canvas: #170f13;
     --surface: #261d21;
@@ -535,7 +535,7 @@
     --epic-soft: #463545;
     --epic-ink: #e0a8f5;
   }
-  [data-theme="cinema"] {
+  [data-theme='cinema'] {
     color-scheme: light;
     --canvas: #ebe7e1;
     --surface: #f7f6f4;
@@ -570,9 +570,9 @@
     --epic-soft: #e4dbe7;
     --epic-ink: #6e3796;
   }
-  [data-theme="cinema"].dark,
-  .dark [data-theme="cinema"],
-  [data-theme="cinema"] [class*='dark'] {
+  [data-theme='cinema'].dark,
+  .dark [data-theme='cinema'],
+  [data-theme='cinema'] [class*='dark'] {
     color-scheme: dark;
     --canvas: #0b0a09;
     --surface: #1a1917;

@@ -28,7 +28,8 @@ const TEMAS_ANTIGOS = ['babel', 'linear', 'vercel', 'mochi', 'notion', 'premium'
 
 const raiz = process.cwd()
 const cssTemas = readFileSync(path.join(raiz, 'src/styles/temas-v2.css'), 'utf8')
-const cssBolinhas = readFileSync(path.join(raiz, 'src/styles/temas-v3.css'), 'utf8')
+/* o prettier escreve esta folha com aspas simples */
+const cssBolinhas = readFileSync(path.join(raiz, 'src/styles/temas-v3.css'), 'utf8').replaceAll("'", '"')
 const cssBase = readFileSync(path.join(raiz, 'src/index.css'), 'utf8')
 const cssPrototipo = readFileSync(path.join(raiz, 'src/styles/prototipo.css'), 'utf8')
 

@@ -60,6 +60,8 @@ export interface DirecaoDeCena {
   luzEm?(v: Vida): [number, number];
   /** A câmera não passa da borda de cima nem da de baixo quando chega perto. */
   presa?: boolean;
+  /** Como chega na primeira vez do episódio: [viagem, segundos]. */
+  chega?: [number, number];
 }
 
 const camada = (l: number, o: Partial<Camada> = {}): Camada => ({
@@ -326,7 +328,10 @@ const CAPITULO_1: Record<string, DirecaoDeCena> = {
 export const DIRECAO: Record<string, DirecaoDeCena> = {
   ...CAPITULO_1,
   ...Object.fromEntries(
-    Object.entries(DIRECAO_DOS_CAPITULOS).map(([nome, d]) => [nome, { ...d, presa: true, camadas: FUNDO_E_GRAVURA(-2.4) }]),
+    Object.entries(DIRECAO_DOS_CAPITULOS).map(([nome, d]) => [
+      nome,
+      { ...d, presa: true, camadas: FUNDO_E_GRAVURA(-2.4) },
+    ]),
   ),
 };
 

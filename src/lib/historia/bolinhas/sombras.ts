@@ -106,7 +106,7 @@ void main(){vec4 a=lugar(0,float(gl_VertexID),p,c,q,n,r,z,vc);vc.a=a.w;vr=a.z;vm
 
 /**
  * A viagem: cada bolinha da cena que sai vira uma da cena que chega. `modo`: 0 vento, 1 tragada por um ponto, 2 a onda da
- * voz (um dos lados é a fila de som), 3 chuva, 4 mergulho.
+ * voz (um dos lados é a fila de som), 3 chuva, 4 mergulho, 5 fumaça que sobe, 6 redemoinho de cartas, 7 onda do mar.
  */
 export const VIAGEM = {
   atributos: ['p', 'c', 'q', 'n', 'r', 'z', 'p2', 'c2', 'q2', 'n2', 'r2', 'z2'],
@@ -120,13 +120,16 @@ void main(){float id=float(gl_VertexID),g=hs(id+1.3),g2=hs(id+5.9),asp=ecra[1].x
  vec4 ca=vec4(0),cb=vec4(0),a,b;
  b=lugar(1,id,p2,c2,q2,n2,r2,z2,cb);
  if(modo>1.5&&modo<2.5){a=fio(id);ca=vec4(mix(corOnda,destaque,step(.88,g2)),1.);}else a=lugar(0,id,p,c,q,n,r,z,ca);
- vec2 A=a.xy*vec2(asp,1.),B=b.xy*vec2(asp,1.),P;float e,m;
+ vec2 A=a.xy*vec2(asp,1.),B=b.xy*vec2(asp,1.),P=B;float e,m;
  if(modo<.5){float at=(a.x*.5+.5)*.34+g*.22;e=ez((k-at)/.44);m=sin(e*3.14159);vec2 M=mix(A,B,e),q=M*1.5;
   P=M+m*(vec2(.20+.35*g,.10*sin(q.x*3.+g2*4.)+.24*(g2-.45))+.13*vec2(sin(q.y*4.+tp),cos(q.x*4.-tp)));}
  else if(modo<1.5){vec2 T=alvo*vec2(asp,1.);float at=clamp(length(A-T)*.16,0.,.3)+g*.05;float u=ez((k-at)/.34),v=ez((k-.50-g*.16)/.34);
   vec2 I=T*(1.-smoothstep(.35,.6,k))+gira(A-T,u*u*(4.2+1.5*g))*(1.-u),w=gira(B,(1.-v)*(1.6+g2))*v;P=k<.5+g*.16?I:w;e=v;m=max(u*(1.-v),0.)*.6;}
  else if(modo<2.5){float at=g*.28+abs(b.x)*.16;e=ez((k-at)/.52);m=sin(e*3.14159);P=mix(A,B,e)+m*vec2(.16*sin(B.y*5.+g*6.),.20*(g2-.5));}
  else if(modo<3.5){float at=g*.42+(.5-.5*a.y)*.10;e=ez((k-at)/.46);m=sin(e*3.14159);P=mix(A,B,e)+m*vec2(.10*sin(g2*20.+tp),-.55-.35*g);}
+ else if(modo>4.5&&modo<5.5){float at=(.5+.5*b.y)*.26+g*.20;e=ez((k-at)/.52);m=sin(e*3.14159);P=mix(A,B,e)+m*vec2(.16*sin(P.y*5.+tp*1.2+g*4.)+.22*(g2-.5),.34+.42*g);}
+ else if(modo>5.5&&modo<6.5){float at=g*.20;e=ez((k-at)/.78);m=sin(e*3.14159);vec2 T=alvo*vec2(asp,1.),M=mix(A,B,e)-T;float r=length(M);P=T+gira(M/max(r,.001),m*(2.6+1.4*g2))*mix(r,.34+.62*g,m*.85);}
+ else if(modo>6.5){float at=(.5-.5*b.x)*.36+g*.12;e=ez((k-at)/.50);m=sin(e*3.14159);P=mix(A,B,e)+m*vec2(-.30-.18*g,.26*sin(b.x*4.5-tp*2.)+.12*(g2-.5));}
  else{vec2 T=alvo*vec2(asp,1.);float at=g*.24+.10*smoothstep(1.2,0.,length(A-T));e=ez((k-at)/.60);m=sin(e*3.14159);vec2 M=mix(A,B,e);P=M+(M-T)*m*(.55+.9*g2)+gira(M-T,1.5)*m*.18;}
  vc=mix(ca,cb,e);vc.a=mix(a.w,b.w,e);vr=mix(a.z,b.z,e)*(1.-.25*m);vr=max(vr,m*.4*jeito[1].z);vm=0.;
  gl_Position=vec4(P/vec2(asp,1.),0,1);if(vc.a<=.01)gl_Position=vec4(9);gl_PointSize=2.*vr+2.;}`,

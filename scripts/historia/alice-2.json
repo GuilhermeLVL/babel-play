@@ -94,6 +94,7 @@
         "16": "noite grande",
         "18": "noite grande"
       }
-    ]
+    ],
+    "escuras": ["d0", "d1"]
   }
 }

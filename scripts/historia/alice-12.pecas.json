@@ -1,62 +1,21 @@
 {
   "n0": {
-    "pecas": [
-      "alice",
-      "cabeca",
-      "lagarto",
-      "ave",
-      "asa",
-      "rato",
-      "ratazana",
-      "caixa"
-    ]
+    "pecas": ["alice", "cabeca", "lagarto", "ave", "asa", "rato", "ratazana", "caixa"]
   },
   "n1": {
-    "pecas": [
-      "dedo",
-      "rei",
-      "bloco",
-      "alice",
-      "saia",
-      "riscos"
-    ]
+    "pecas": ["dedo", "rei", "bloco", "alice", "saia", "riscos"]
   },
   "n2": {
-    "pecas": [
-      "cabeca",
-      "orelhas",
-      "papel",
-      "selo",
-      "rabo"
-    ]
+    "pecas": ["cabeca", "orelhas", "papel", "selo", "rabo"]
   },
   "n3": {
-    "pecas": [
-      "valete",
-      "corrente",
-      "riscos",
-      "corpo"
-    ]
+    "pecas": ["valete", "corrente", "riscos", "corpo"]
   },
   "n4": {
-    "pecas": [
-      "tinteiro",
-      "tinta",
-      "rainha",
-      "braco",
-      "lagarto",
-      "riscos"
-    ]
+    "pecas": ["tinteiro", "tinta", "rainha", "braco", "lagarto", "riscos"]
   },
   "n5": {
-    "pecas": [
-      "dedo",
-      "alice",
-      "laco",
-      "rei",
-      "rainha",
-      "riscos"
-    ]
+    "pecas": ["dedo", "alice", "laco", "rei", "rainha", "riscos"]
   },
   "n6": {
     "pecas": [
@@ -80,29 +39,9 @@
     ]
   },
   "n7": {
-    "pecas": [
-      "folha1",
-      "folha2",
-      "folha3",
-      "irma",
-      "mao",
-      "alice",
-      "junco",
-      "planta",
-      "rio"
-    ]
+    "pecas": ["folha1", "folha2", "folha3", "irma", "mao", "alice", "junco", "planta", "rio"]
   },
   "n8": {
-    "pecas": [
-      "coelho",
-      "chapeleiro",
-      "gato",
-      "grifo",
-      "irma",
-      "galhos",
-      "rio",
-      "junco",
-      "mato"
-    ]
+    "pecas": ["coelho", "chapeleiro", "gato", "grifo", "irma", "galhos", "rio", "junco", "mato"]
   }
 }

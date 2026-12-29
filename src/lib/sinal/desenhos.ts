@@ -1,4 +1,5 @@
 import type { Assunto } from '../../core/sinal/assuntos';
+import { corDeVerdade } from '../../core/sinal/coresDasPalavras';
 import type { ObjetoDoSinal } from './cenas';
 
 /**
@@ -141,7 +142,7 @@ export async function pontilhar(cv: HTMLCanvasElement, nome: NomeDoDesenho, trac
   const n = Math.min(QUANTOS, Math.round((lado * lado) / 3.1));
   for (const forte of [0, 1])
     for (const cor of [0, 1]) {
-      x.fillStyle = cor ? destaque : traco;
+      x.fillStyle = cor ? (corDeVerdade(nome) ?? destaque) : traco;
       x.globalAlpha = forte ? 0.95 : cor ? 0.85 : 0.5;
       for (let i = 0; i < n; i++) {
         if (o[i * 4 + 2] !== forte || o[i * 4 + 3] !== cor) continue;
@@ -166,7 +167,7 @@ export async function gravar(cv: HTMLCanvasElement, nome: NomeDoDesenho, traco: 
   const p = x.getImageData(0, 0, lado, lado);
   const canais = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
   const a = canais(traco);
-  const b = canais(destaque);
+  const b = canais(corDeVerdade(nome) ?? destaque);
   for (let i = 0; i < p.data.length; i += 4) {
     if (!p.data[i + 3]) continue;
     const c = p.data[i] > 140 ? b : a;

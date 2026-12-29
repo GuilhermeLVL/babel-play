@@ -952,7 +952,6 @@
 1148 carroça carroças carrocinha
 1149 bacon
 1150 lençol lençóis
-1151 cinza cinzas
 1152 couro
 1153 desfile desfiles
 1154 vapor
@@ -1205,3 +1204,25 @@
 1492 mil milhares
 1493 milhão milhões
 1494 porcento porcentagem
+1495 vermelho vermelha vermelhos vermelhas
+1496 azul azuis
+1497 verde verdes
+1498 amarelo amarela amarelos amarelas
+1499 preto preta pretos pretas
+1500 branco branca brancos brancas
+1501 marrom marrons castanho castanha
+1502 cor-de-rosa
+1503 roxo roxa roxos roxas
+1504 cinza cinzas cinzento cinzenta
+1505 janeiro
+1506 fevereiro
+1507 março
+1508 abril
+1509 maio
+1510 junho
+1511 julho
+1512 agosto
+1513 setembro
+1514 outubro
+1515 novembro
+1516 dezembro

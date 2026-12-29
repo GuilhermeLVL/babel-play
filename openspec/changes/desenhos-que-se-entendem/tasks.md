@@ -5,7 +5,7 @@
 - [x] 1.3 Palavras erradas fora das listas dos dez idiomas
 - [x] 1.4 As mais usadas do inglês: 8 folhas (192 desenhos), teste cego de cada um, novo contra antigo quando havia antigo; 164 ficaram
 - [x] 1.5 Números de 2 a 12, 20, 50, 100, 1.000, 1.000.000 e %, por script, com as bolinhas para contar
-- [ ] 1.6 Cores (red, blue…): a gravura tem duas tintas e segue o tema, então a cor não aparece. Precisa de um caso próprio
+- [x] 1.6 Cores: a mancha de tinta na cor de verdade, em qualquer tema; meses: a folhinha com o número e o lugar no ano
 
 ## 2. Sentido pela frase
 

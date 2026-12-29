@@ -227,7 +227,7 @@
 265 cioccolato caramelle cioccolata caramella
 266 mela mele
 267 banana banane
-268 arancia arance
+268 arancia arance arancione
 269 uva
 270 limone limoni
 271 fragole fragola
@@ -1076,3 +1076,24 @@
 1492 mille mila
 1493 milione milioni
 1494 percentuale percento
+1495 rosso rossa rossi rosse
+1496 blu azzurro azzurra
+1497 verde verdi
+1498 giallo gialla gialli
+1499 nero nera
+1500 bianco bianca
+1501 marrone marroni
+1503 viola
+1504 grigio grigia grigi
+1505 gennaio
+1506 febbraio
+1507 marzo
+1508 aprile
+1509 maggio
+1510 giugno
+1511 luglio
+1512 agosto
+1513 settembre
+1514 ottobre
+1515 novembre
+1516 dicembre

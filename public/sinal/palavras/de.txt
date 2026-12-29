@@ -197,6 +197,7 @@
 265 bonbons bonbon marshmallows
 266 apfel äpfel
 267 banane bananen
+268 orange orangen
 269 trauben weintrauben
 270 sauer zitrone zitronen
 271 erdbeeren erdbeere
@@ -998,3 +999,25 @@
 1492 tausend
 1493 million millionen
 1494 prozent
+1495 rot rote roten roter rotes
+1496 blau blaue blauen blauer blaues
+1497 grün grüne grünen grüner grünes
+1498 gelb gelbe gelben gelber gelbes
+1499 schwarz schwarze schwarzen schwarzer schwarzes
+1500 weiß weiße weißen weißer weißes
+1501 braun braune braunen brauner
+1502 rosafarben pink
+1503 lila violett
+1504 grau graue grauen grauer
+1505 januar
+1506 februar
+1507 märz
+1508 april
+1509 mai
+1510 juni
+1511 juli
+1512 august
+1513 september
+1514 oktober
+1515 november
+1516 dezember

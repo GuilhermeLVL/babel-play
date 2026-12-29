@@ -157,7 +157,7 @@
 159 sad sadness depressed sorrow
 160 angry mad anger furious rage enraged hatred fierce ferocious detest
 161 afraid scared fear scary horrible panic frightened fearful terror dreadful frightening fright horrifying fearsome dreaded frightful horrendous scare scares scaring
-162 love loved loves dear darling beloved dearest dearie cute crush adore sweetheart loving sweetie pink adorable
+162 love loved loves dear darling beloved dearest dearie cute crush adore sweetheart loving sweetie adorable
 163 heartbroken crushed
 164 surprise surprised wow amazing incredible sudden suddenly strange weird unreal astonishing
 165 nervous worry worried pressure stress stressed
@@ -498,7 +498,7 @@
 509 pay paid paying
 511 expensive
 512 rich
-514 gold
+514 gold golden
 515 treasure
 516 value precious diamond valuable jewel gem worth
 517 receipt accounting invoice
@@ -962,7 +962,7 @@
 1056 grave gravest tomb tombs
 1057 horn horned
 1058 hook hooked hooks hooking
-1059 metal metals
+1059 metal metals silver
 1060 vehicle vehicles
 1061 penny pennies pence shilling shillings sixpence
 1062 dust dusting dusted
@@ -1330,3 +1330,25 @@
 1492 thousand thousands
 1493 million millions
 1494 percent percentage
+1495 red
+1496 blue
+1497 green
+1498 yellow
+1499 black
+1500 white
+1501 brown
+1502 pink
+1503 purple violet
+1504 gray grey
+1505 january
+1506 february
+1507 March
+1508 april
+1509 May
+1510 june
+1511 july
+1512 august
+1513 september
+1514 october
+1515 november
+1516 december

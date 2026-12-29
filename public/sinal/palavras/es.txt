@@ -17,7 +17,7 @@
 17 bicicleta ciclo bici bicicletas ciclos
 19 hora reloj
 20 setas champiñón
-21 rosa belleza rosas bellezas rosado
+21 rosa belleza rosas bellezas
 22 montaña montañas monte montes
 23 puerta salir entrar entrada entra salió sale salido saliendo puertas entró salí salimos salen entrado entrando entré entren salieron salía entramos saliste entro entras entran entraron entraste saliera entremos entres entrará entraré entraba entrara salían salías entraría entrarán abertura salieran salida salidas
 24 sobre carta
@@ -227,6 +227,7 @@
 265 caramelo chocolate chocolates caramelos golosinas dulce dulces malvaviscos
 266 manzana manzanas
 267 plátano banana bananas plátanos
+268 naranja
 269 uvas uva
 270 limón
 271 fresa fresas
@@ -518,7 +519,7 @@
 657 importante cuidado urgente peligro serio importantes seria serios cuidados serias peligros urgentes raya rayas
 658 enfermo fiebre gripe enfermedad enferma enfermedades enfermos enfermas
 659 salud sano sana sanos
-661 perfecto meta blanco objetivo perfecta perfectos perfectas misión propósito blancos objeto metas objetos objetivos propósitos
+661 perfecto meta objetivo perfecta perfectos perfectas misión propósito blancos objeto metas objetos objetivos propósitos
 662 energía veloz energías
 663 magia mágico mágica mágicos mágicas varita
 664 música sonido sonidos
@@ -1087,3 +1088,25 @@
 1492 mil miles
 1493 millón millones
 1494 porcentaje
+1495 rojo roja rojos rojas
+1496 azul azules
+1497 verde verdes
+1498 amarillo amarilla amarillos amarillas
+1499 negro negra
+1500 blanco blanca
+1501 marrón marrones
+1502 rosado rosada
+1503 morado morada púrpura
+1504 gris grises
+1505 enero
+1506 febrero
+1507 marzo
+1508 abril
+1509 mayo
+1510 junio
+1511 julio
+1512 agosto
+1513 septiembre setiembre
+1514 octubre
+1515 noviembre
+1516 diciembre

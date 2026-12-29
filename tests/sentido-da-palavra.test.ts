@@ -2,10 +2,11 @@
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
+import { COR_DO_DESENHO, corDeVerdade } from '../src/core/sinal/coresDasPalavras'
 import { emOutroSentido } from '../src/core/sinal/sentidoDaPalavra'
-import { formasDaPalavra, lerLista } from '../src/lib/sinal/palavras'
+import { desenhoDaPalavra, formasDaPalavra, lerLista } from '../src/lib/sinal/palavras'
 
 const lista = (l: string) => lerLista(readFileSync(path.resolve('public/sinal/palavras', `${l}.txt`), 'utf8'))
 const de = (m: Map<string, number>, w: string, l: string) =>
@@ -47,6 +48,12 @@ describe('o sentido pela frase', () => {
     ['lost', 'There was not a moment to be lost'],
     ['short', 'the Queen was in a furious passion in a very short time'],
     ['cell', 'Where is my cell phone?'],
+    ['May', 'May I come in?'],
+    ['march', 'said the March Hare'],
+    ['black', 'Many black people live here'],
+    ['white', 'He works at the White House'],
+    ['Brown', 'Good morning, Mrs. Brown'],
+    ['blue', 'She was feeling blue'],
   ])('"%s" não é a do desenho em: %s', (palavra, frase) => {
     expect(emOutroSentido(palavra, frase, 'en')).toBe(true)
   })
@@ -69,6 +76,11 @@ describe('o sentido pela frase', () => {
     ['right', 'That is the right answer'],
     ['left', 'He left the house early'],
     ['bill', 'Can I have the bill, please?'],
+    ['May', 'My birthday is in May'],
+    ['march', 'We quarrelled last March'],
+    ['black', 'a black cat'],
+    ['white', 'the White Rabbit'],
+    ['white', 'White is my favourite colour'],
     ['cross', 'Look both ways before you cross the street'],
     ['poor', 'The family was very poor'],
     ['fan', 'I am a big fan of this team'],
@@ -166,5 +178,51 @@ describe('as palavras mais usadas do inglês (openspec `desenhos-que-se-entendem
       ['weak', 'fraco', 'débil', 'schwach', '弱'],
     ])
       expect([pt.get(b), es.get(c), de_.get(d), zh.get(e)], a).toEqual(Array(4).fill(en.get(a)))
+  })
+})
+
+describe('cores e meses', () => {
+  const CORES = 'red blue green yellow black white brown pink purple gray'.split(' ')
+
+  it('cada cor tem o seu desenho, com a cor de verdade, e o mesmo nos outros idiomas', () => {
+    const en = lista('en')
+    const n = CORES.map((c) => en.get(c))
+    expect(new Set(n).size).toBe(CORES.length)
+    expect(n).toEqual(Object.keys(COR_DO_DESENHO).map(Number))
+    expect(corDeVerdade(`palavra:${en.get('red')}`)).toMatch(/^#d/)
+    expect(corDeVerdade(`palavra:${en.get('dog')}`)).toBeUndefined()
+    for (const [l, w] of [
+      ['pt', 'vermelho'],
+      ['es', 'rojo'],
+      ['fr', 'rouge'],
+      ['it', 'rosso'],
+      ['de', 'rot'],
+      ['ja', '赤い'],
+      ['ko', '빨간'],
+      ['zh', '红色'],
+      ['ru', 'красный'],
+    ])
+      expect(lista(l).get(w), l).toBe(en.get('red'))
+  })
+
+  it('os doze meses em ordem; "March" e "May" só com a maiúscula', () => {
+    const en = lista('en')
+    const meses = 'january february March april May june july august september october november december'
+      .split(' ')
+      .map((m) => en.get(m)!)
+    expect(meses).toEqual(Array.from({ length: 12 }, (_, i) => meses[0] + i))
+    expect(en.get('may')).toBeUndefined()
+    expect(en.get('march')).not.toBe(meses[2])
+  })
+
+  it('a escrita exata vem antes da forma simples', async () => {
+    const texto = readFileSync(path.resolve('public/sinal/palavras/en.txt'), 'utf8')
+    vi.stubGlobal('fetch', async () => new Response(texto))
+    const en = lista('en')
+    expect(await desenhoDaPalavra('March,', 'en')).toBe(`palavra:${en.get('March')}`)
+    expect(await desenhoDaPalavra('march', 'en')).toBe(`palavra:${en.get('march')}`)
+    expect(await desenhoDaPalavra('Red', 'en')).toBe(`palavra:${en.get('red')}`)
+    expect(await desenhoDaPalavra('may', 'en')).toBeNull()
+    vi.unstubAllGlobals()
   })
 })

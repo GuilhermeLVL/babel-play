@@ -23,6 +23,8 @@ const SEM_DECISAO = { tipo: 'desligada' } as const;
 
 /** Largura da janela a partir da qual o avatar fica AO LADO da legenda; abaixo, em cima dela. */
 const LARGURA_PARA_FICAR_AO_LADO = 520;
+/** Com menos altura que isto (a faixa, e ainda os avisos da soletração), em cima ele tomaria o lugar da legenda inteira: vai ao lado. */
+const ALTURA_PARA_FICAR_EM_CIMA = 170;
 
 /** O lado do círculo, pela regra pura de `core/legendas/janelaFlutuante` (testada sem DOM). */
 export function ladoDoAvatarNoPip(largura: number, altura: number, aoLado: boolean): number {
@@ -71,9 +73,10 @@ export default function ComAvatarNoPip({ janela, children }: { janela: Window | 
   }, [sol, largura, altura]);
 
   if (!ligada || !janela) return <>{children}</>;
-  const aoLado = largura >= LARGURA_PARA_FICAR_AO_LADO;
+  const sobra = Math.max(0, altura - alturaDosAvisos);
+  const aoLado = largura >= LARGURA_PARA_FICAR_AO_LADO || (altura > 0 && sobra < ALTURA_PARA_FICAR_EM_CIMA);
   const { dono, estado } = avatarDoPip(av.estados);
-  const lado = ladoDoAvatarNoPip(largura, Math.max(0, altura - alturaDosAvisos), aoLado);
+  const lado = ladoDoAvatarNoPip(largura, sobra, aoLado);
   const janelaComAvatar = (
     <div
       data-pip-com-avatar={av.ativo ? '' : undefined}
@@ -81,7 +84,7 @@ export default function ComAvatarNoPip({ janela, children }: { janela: Window | 
         display: 'flex',
         flexDirection: aoLado ? 'row' : 'column',
         width: '100%',
-        ...(sol ? { flex: 1, minHeight: 0 } : { height: '100%' }),
+        ...(sol ? { flex: 1, minHeight: 0, overflow: 'hidden' } : { height: '100%' }),
       }}
     >
       {av.ativo && (

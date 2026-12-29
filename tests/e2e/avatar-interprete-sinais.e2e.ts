@@ -303,6 +303,11 @@ test.describe('Soletração no Intérprete', () => {
     await page.keyboard.press('Alt+KeyL')
     const pip = page.frameLocator('#pip-simulada')
     await expect(pip.getByRole('region', { name: 'Legendas flutuantes' })).toBeVisible()
+    /* a legenda continua lá depois que o avatar chega: na faixa ele fica ao lado (em cima, tomava a janela toda) */
+    await expect(pip.getByTestId('avatar-no-pip').locator('canvas').first()).toBeVisible({ timeout: 20_000 })
+    await expect
+      .poll(async () => (await pip.getByRole('region', { name: 'Legendas flutuantes' }).boundingBox())?.height ?? 0)
+      .toBeGreaterThan(30)
     // os avisos fixos estão na janela mesmo sem soletrar nada ainda, e o avatar do PiP é o círculo de sempre
     const avisos = pip.getByTestId('avisos-da-soletracao-no-pip')
     await expect(avisos.getByText(AVISO_1)).toBeVisible()

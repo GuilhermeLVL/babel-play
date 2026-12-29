@@ -20,7 +20,7 @@ import {
 import { CENAS } from '../src/lib/historia/motor/todasAsCenas'
 
 /** Os capítulos que já têm as cenas em bolinhas. */
-const CAPITULOS = ['alice-1']
+const CAPITULOS = Array.from({ length: 12 }, (_, i) => `alice-${i + 1}`)
 const TAMANHOS = ['fina', 'grande'] as const
 const pasta = (c: string) => `public/historias/${c}/`
 const abrir = (c: string, nome: string) =>

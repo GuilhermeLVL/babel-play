@@ -1,4 +1,5 @@
 import type { Esqueleto } from '../motor/esqueleto';
+import { DIRECAO_DOS_CAPITULOS } from './direcaoDosCapitulos';
 
 /**
  * A DIREÇÃO DE CADA CENA EM BOLINHAS: o que fica atrás do quê, de onde vem a luz, onde estão os olhos e a boca. Medidas em
@@ -57,6 +58,8 @@ export interface DirecaoDeCena {
   camadas(v: Vida): Camada[];
   /** A luz anda com alguém: devolve o lugar dela agora. */
   luzEm?(v: Vida): [number, number];
+  /** A câmera não passa da borda de cima nem da de baixo quando chega perto. */
+  presa?: boolean;
 }
 
 const camada = (l: number, o: Partial<Camada> = {}): Camada => ({
@@ -116,7 +119,7 @@ function coelhoNaToca(v: Vida): Camada[] {
 
 const FUNDO_E_GRAVURA = (prof: number) => () => [camada(0, { prof, tapa: false }), camada(1)];
 
-export const DIRECAO: Record<string, DirecaoDeCena> = {
+const CAPITULO_1: Record<string, DirecaoDeCena> = {
   c0: {
     cy: 285,
     cabe: [620, 450],
@@ -317,6 +320,14 @@ export const DIRECAO: Record<string, DirecaoDeCena> = {
       ];
     },
   },
+};
+
+/** Do capítulo 2 em diante as cenas têm todas as mesmas duas camadas: o que muda de uma para outra é só dado. */
+export const DIRECAO: Record<string, DirecaoDeCena> = {
+  ...CAPITULO_1,
+  ...Object.fromEntries(
+    Object.entries(DIRECAO_DOS_CAPITULOS).map(([nome, d]) => [nome, { ...d, presa: true, camadas: FUNDO_E_GRAVURA(-2.4) }]),
+  ),
 };
 
 /** O papel de cada luz: alto, baixo e quanto da cor de cada bolinha passa para a sombra de papel (cheio, tinta, chão). */

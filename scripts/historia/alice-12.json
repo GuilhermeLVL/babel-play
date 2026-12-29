@@ -1,0 +1,113 @@
+{
+  "cenas": {
+    "n0": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "n1": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "n2": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "n3": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "n4": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "n5": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "n6": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "n7": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "n8": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "desenhos": {}
+  },
+  "luzes": {
+    "cenas": {
+      "n0": ["dia", "grande"],
+      "n1": ["dia", "fina"],
+      "n2": ["noite", "fina"],
+      "n3": ["noite", "fina"],
+      "n4": ["noite", "grande"],
+      "n5": ["dia", "grande"],
+      "n6": ["noite", "grande"],
+      "n7": ["dia", "fina"],
+      "n8": ["noite", "fina"]
+    },
+    "episodios": [
+      {
+        "2": "dia fina",
+        "5": "noite fina",
+        "11": "dia grande"
+      },
+      {
+        "7": "noite fina",
+        "10": "dia grande",
+        "12": "noite grande",
+        "17": "dia grande"
+      },
+      {
+        "6": "noite grande",
+        "9": "dia grande",
+        "10": "noite grande"
+      },
+      {
+        "5": "dia grande",
+        "8": "dia grande",
+        "12": "noite grande",
+        "15": "noite fina"
+      },
+      {
+        "7": "noite grande",
+        "11": "dia grande",
+        "14": "noite fina",
+        "17": "noite fina",
+        "18": "dia grande"
+      },
+      {
+        "3": "noite grande",
+        "4": "noite fina",
+        "10": "dia grande",
+        "13": "noite grande"
+      },
+      {
+        "1": "dia fina",
+        "3": "dia fina",
+        "6": "noite grande",
+        "9": "dia fina",
+        "14": "noite grande"
+      },
+      {
+        "1": "dia fina",
+        "7": "dia grande",
+        "10": "noite grande",
+        "12": "dia fina"
+      }
+    ]
+  }
+}

@@ -17,6 +17,77 @@ const [OURO, BRASA, POEIRA, MATO, VAGALUME, SOL] = [
 ].map(hx);
 const BORBOLETAS = ['#f2922a', '#5f9fcf', '#e6c65a'].map(hx);
 
+/**
+ * O ar das cenas dos capítulos 2 a 12: o que se mexe solto e onde (retângulo x0, y0, x1, y1 da gravura). `jardim` é ao ar livre:
+ * borboletas de dia, vaga-lumes de noite, em volta do ponto dado.
+ */
+type Ar = 'agua' | 'bolhas' | 'fogo' | 'fumaca' | 'folhas' | 'petalas' | 'pimenta' | 'jardim';
+type Lugar = [ar: Ar, x0: number, y0: number, x1: number, y1: number];
+const ARES: Record<string, Lugar[]> = {
+  d4: [['agua', 450, 330, 780, 490]],
+  d5: [['agua', 40, 380, 760, 500]],
+  d6: [['agua', 30, 230, 770, 430]],
+  d7: [['agua', 60, 340, 740, 460]],
+  d8: [['agua', 60, 200, 780, 480]],
+  e0: [['agua', 20, 420, 780, 500]],
+  e8: [
+    ['agua', 500, 330, 790, 500],
+    ['folhas', 300, 20, 760, 90],
+  ],
+  f0: [['folhas', 200, 20, 760, 90]],
+  f1: [['jardim', 640, 330, 0, 0]],
+  f6: [['fumaca', 215, 235, 285, 250]],
+  f7: [['jardim', 640, 70, 0, 0]],
+  f8: [['jardim', 300, 90, 0, 0]],
+  g0: [['jardim', 640, 200, 0, 0]],
+  g6: [['folhas', 420, 20, 640, 90]],
+  g7: [['jardim', 610, 160, 0, 0]],
+  g8: [['jardim', 200, 330, 0, 0]],
+  h1: [['folhas', 420, 10, 760, 80]],
+  h2: [
+    ['fogo', 520, 330, 660, 385],
+    ['fumaca', 560, 190, 640, 215],
+  ],
+  h3: [['pimenta', 60, 30, 760, 380]],
+  h4: [['fumaca', 640, 320, 710, 335]],
+  h5: [['folhas', 400, 10, 700, 110]],
+  h6: [['jardim', 600, 80, 0, 0]],
+  h7: [['jardim', 560, 380, 0, 0]],
+  h8: [['folhas', 200, 20, 640, 120]],
+  i0: [['jardim', 620, 120, 0, 0]],
+  i2: [['fumaca', 460, 395, 510, 410]],
+  i5: [['fogo', 385, 130, 420, 150]],
+  i8: [
+    ['agua', 540, 180, 710, 320],
+    ['jardim', 560, 420, 0, 0],
+  ],
+  j0: [['petalas', 330, 60, 560, 240]],
+  j4: [['jardim', 640, 70, 0, 0]],
+  k4: [['jardim', 300, 60, 0, 0]],
+  k6: [['agua', 430, 260, 790, 480]],
+  k7: [['bolhas', 60, 60, 760, 500]],
+  l0: [['agua', 10, 320, 780, 370]],
+  l1: [['agua', 10, 170, 780, 290]],
+  l2: [['agua', 340, 270, 780, 480]],
+  l3: [['agua', 10, 170, 780, 290]],
+  l6: [['agua', 10, 250, 780, 330]],
+  l7: [
+    ['agua', 10, 230, 780, 320],
+    ['fumaca', 540, 190, 620, 210],
+  ],
+  l8: [['folhas', 300, 20, 760, 100]],
+  m7: [['pimenta', 420, 20, 780, 260]],
+  n7: [
+    ['agua', 520, 430, 780, 510],
+    ['folhas', 200, 40, 640, 140],
+  ],
+  n8: [
+    ['agua', 470, 330, 790, 500],
+    ['jardim', 300, 380, 0, 0],
+  ],
+};
+const [FUMACA, PIMENTA, BOLHA, PETALA] = ['#efe9dc', '#8a5a3a', '#e8fbff', '#e04a4a'].map(hx);
+
 type Forma = 'folha' | 'poeira' | 'brilho' | 'grao' | 'risco' | 'capim';
 interface Efeito {
   forma: Forma;
@@ -268,7 +339,10 @@ export function criarEfeitos() {
           z: 0.6,
         });
       if (acada('ar', 0.2, dt)) poeiraNoAr(60, 740, 60, 460);
-    } else if (acada('ar', 0.16, dt)) poeiraNoAr(40, 760, 40, 480);
+    } else {
+      if (acada('ar', 0.2, dt)) poeiraNoAr(40, 760, 40, 480);
+      for (const lugar of ARES[cena] ?? []) soprar(lugar, dt);
+    }
 
     for (let i = vivos.length; i--; ) {
       const e = vivos[i];
@@ -284,6 +358,59 @@ export function criarEfeitos() {
       e.y += e.vy * dt;
       e.rot += e.vr * dt;
     }
+  }
+  /** Um lugar que solta alguma coisa: o ritmo é de cada tipo, e tudo sai de dentro do retângulo. */
+  function soprar([ar, x0, y0, x1, y1]: Lugar, dt: number) {
+    const [x, y] = [sorte(x0, x1), sorte(y0, y1)];
+    if (ar === 'agua') {
+      if (acada(ar, 0.11, dt)) solta('brilho', { x, y, s: sorte(6, 17), s1: 0, vida: sorte(0.4, 0.9), z: 0.4 });
+    } else if (ar === 'bolhas') {
+      if (acada(ar, 0.09, dt))
+        solta('grao', {
+          x,
+          y,
+          vy: -sorte(26, 70),
+          s: sorte(6, 18),
+          vida: sorte(2, 4),
+          a: 0.8,
+          onda: 16,
+          cor: BOLHA,
+          z: sorte(-0.5, 2),
+        });
+    } else if (ar === 'fogo') {
+      if (acada(ar, 0.05, dt)) brasa(x, y);
+    } else if (ar === 'fumaca') {
+      if (acada(ar, 0.24, dt))
+        solta('poeira', {
+          x,
+          y,
+          vx: sorte(-6, 10),
+          vy: -sorte(26, 50),
+          s: sorte(12, 20),
+          s1: sorte(46, 76),
+          vida: sorte(1.6, 2.6),
+          a: 0.45,
+          cor: FUMACA,
+          z: 0.3,
+          onda: 12,
+        });
+    } else if (ar === 'folhas') {
+      if (acada(ar, 1.3, dt)) folha(x, y);
+    } else if (ar === 'petalas') {
+      if (acada(ar, 0.6, dt)) folha(x, y, { cor: PETALA, s: sorte(9, 15), vx: sorte(-20, 20) });
+    } else if (ar === 'pimenta' && acada(ar, 0.05, dt))
+      solta('grao', {
+        x,
+        y,
+        vx: sorte(-50, 50),
+        vy: sorte(-20, 60),
+        s: sorte(5, 13),
+        vida: sorte(0.8, 1.6),
+        a: 0.9,
+        onda: 20,
+        cor: PIMENTA,
+        z: sorte(0, 1.6),
+      });
   }
   const brasa = (x: number, y: number) =>
     solta('grao', {
@@ -416,6 +543,7 @@ export function criarEfeitos() {
       n = 0;
       for (const e of vivos) if (e.z < -0.8 === atras) punhado(e, noite);
       if (atras) return n;
+      const jardim = ARES[cena]?.find(([ar]) => ar === 'jardim');
       if (cena === 'c0' && !noite) {
         borboleta(0, 640, 130, t);
         borboleta(1, 610, 60, t);
@@ -423,7 +551,10 @@ export function criarEfeitos() {
       } else if (cena === 'c2' && !noite) {
         borboleta(0, 250, 40, t);
         borboleta(2, 200, 90, t);
-      } else if (cena === 'c0' || cena === 'c2')
+      } else if (jardim && !noite) {
+        borboleta(0, jardim[1], jardim[2], t);
+        borboleta(2, jardim[1] - 30, jardim[2] + 60, t);
+      } else if (cena === 'c0' || cena === 'c2' || jardim)
         for (let i = 0; i < 16; i++) {
           const x = 400 + 370 * Math.sin(i * 2.4 + t * 0.13 * (1 + (i % 3)));
           const y = 300 + 170 * Math.sin(i * 1.7 + t * 0.19);

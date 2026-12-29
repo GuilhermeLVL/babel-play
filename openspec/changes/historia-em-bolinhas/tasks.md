@@ -19,4 +19,5 @@
 
 ## 4. Depois
 
-- [ ] 4.1 Capítulos 2 a 12
+- [x] 4.1 Capítulos 2 a 12: 99 cenas e 695 desenhos soltos (302 novos), com luz, olhos, boca e ar de cada cena
+- [x] 4.2 A câmera não corta cabeças quando chega perto

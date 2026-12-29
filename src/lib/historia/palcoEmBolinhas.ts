@@ -748,6 +748,15 @@ export async function criarPalcoEmBolinhas(tela: HTMLCanvasElement, o: OpcoesDoP
     const alvo = foco
       ? [400 + (foco[0] - 400) * 0.72, cena.d.cy + (foco[1] - cena.d.cy) * 0.72, ZOOM * (foco[2] ?? 1.2)]
       : [400, cena.d.cy, ZOOM];
+    /* Chegar perto não pode cortar a cabeça de ninguém: embaixo cabe perder um pouco, em cima quase nada. */
+    if (foco && cena.d.presa) {
+      const { k: ponto, alto, largo } = medidas(cena.livre, cena.d.cabe);
+      const [cabeW, cabeH] = cena.d.cabe;
+      const sobraY = Math.max(0, cabeH - alto / ponto / alvo[2]) / 2;
+      const sobraX = Math.max(0, cabeW - largo / ponto / alvo[2]) / 2 + 50;
+      alvo[0] = limita(400 - sobraX, 400 + sobraX, alvo[0]);
+      alvo[1] = limita(cena.d.cy - sobraY - 6, cena.d.cy - sobraY + 34, alvo[1]);
+    }
     if (o.parado) alvo.forEach((v, i) => (molas[i * 2] = v));
     else {
       passoDaMola(MOLA_DA_CAMERA, 1, dt, passoDaCamera);

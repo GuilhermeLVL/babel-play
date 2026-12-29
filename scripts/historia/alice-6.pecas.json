@@ -1,0 +1,94 @@
+{
+  "h0": {
+    "pecas": [
+      "peixe",
+      "sapo",
+      "carta"
+    ]
+  },
+  "h1": {
+    "pecas": [
+      "braco",
+      "alice",
+      "sapo",
+      "hera1",
+      "hera2",
+      "planta"
+    ]
+  },
+  "h2": {
+    "pecas": [
+      "bebe",
+      "duquesa",
+      "colher",
+      "vapor",
+      "fogo",
+      "gato",
+      "rabo"
+    ]
+  },
+  "h3": {
+    "pecas": [
+      "pinca",
+      "prato1",
+      "panela",
+      "frigideira",
+      "prato2",
+      "chave",
+      "caneca",
+      "braco1",
+      "braco2",
+      "cabeca",
+      "nuvem"
+    ]
+  },
+  "h4": {
+    "pecas": [
+      "bebe",
+      "maos",
+      "duquesa",
+      "veu",
+      "vapor1",
+      "vapor2"
+    ]
+  },
+  "h5": {
+    "pecas": [
+      "bebe",
+      "cara",
+      "alice",
+      "folhas",
+      "laco"
+    ]
+  },
+  "h6": {
+    "pecas": [
+      "porco",
+      "cara",
+      "rabo",
+      "alice",
+      "fetos",
+      "mato",
+      "folhas"
+    ]
+  },
+  "h7": {
+    "pecas": [
+      "rabo",
+      "gato",
+      "corpo",
+      "alice",
+      "folhas1",
+      "folhas2"
+    ]
+  },
+  "h8": {
+    "pecas": [
+      "sorriso",
+      "fumo",
+      "fumo2",
+      "alice",
+      "galho"
+    ]
+  }
+}

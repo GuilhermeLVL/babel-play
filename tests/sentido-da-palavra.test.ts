@@ -87,7 +87,21 @@ describe('as listas depois do teste cego', () => {
 
   it('ofensa, e palavra que não se desenha, ficam sem figura', () => {
     const en = lista('en')
-    for (const w of ['stupid', 'idiot', 'imbecile', 'fool', 'never', 'why', 'use', 'used', 'keep', 'kept', 'ninja', 'soon', 'africa'])
+    for (const w of [
+      'stupid',
+      'idiot',
+      'imbecile',
+      'fool',
+      'never',
+      'why',
+      'use',
+      'used',
+      'keep',
+      'kept',
+      'ninja',
+      'soon',
+      'africa',
+    ])
       expect(de(en, w, 'en'), w).toBeUndefined()
     const pt = lista('pt')
     for (const w of ['estúpido', 'mentira', 'nunca', 'usar', 'antes']) expect(de(pt, w, 'pt'), w).toBeUndefined()

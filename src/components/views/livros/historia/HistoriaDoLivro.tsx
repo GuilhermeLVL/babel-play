@@ -26,7 +26,8 @@ import {
 import { empilharCamada } from '../../../../lib/camadasDeEscape';
 import { criarNarrador, type Narrador } from '../../../../lib/historia/narrador';
 import { carregarHistoria } from '../../../../lib/historia/pacotes';
-import type { EspacoLivre, Palco } from '../../../../lib/historia/palco';
+import type { AlvoNaTela, EspacoLivre, Palco } from '../../../../lib/historia/palco';
+import type { TomDoPalco } from '../../../../lib/historia/palcoEmBolinhas';
 import {
   capituloAtual,
   chaveDoCapitulo,
@@ -213,25 +214,39 @@ function CapituloDaHistoria({
     let vivo = true;
     const voz = criarNarrador();
     narrador.current = voz;
-    const ligarPalco = import('../../../../lib/historia/palco')
-      .then(({ criarPalco }) =>
-        vivo && tela.current && caixa.current
-          ? criarPalco(tela.current, {
-              pasta,
-              cores: () => coresDoTema(caixa.current ?? document.body),
-              parado: movimentoReduzido(),
-              volume: voz.volume,
-              aoMoverAlvos: (a) => moverAlvos(alvos.current, a),
-            })
-          : null,
-      )
+    const baixando = carregarHistoria(pasta, corta.signal);
+    const opcoes = {
+      pasta,
+      cores: () => coresDoTema(caixa.current ?? document.body),
+      parado: movimentoReduzido(),
+      volume: voz.volume,
+      aoMoverAlvos: (a: AlvoNaTela[]) => moverAlvos(alvos.current, a),
+      /* o texto e os botões acompanham o papel da cena: claro de dia, azul-noite de noite */
+      aoMudarOTom: ({ noite, papel }: TomDoPalco) => {
+        if (!caixa.current) return;
+        caixa.current.dataset.luz = noite ? 'noite' : 'dia';
+        caixa.current.style.setProperty('--hq-papel', papel);
+      },
+    };
+    const ligarPalco = baixando
+      .then(async (p) => {
+        if (!p.bolinhas || !tela.current) return null;
+        const { criarPalcoEmBolinhas } = await import('../../../../lib/historia/palcoEmBolinhas');
+        return vivo && tela.current ? criarPalcoEmBolinhas(tela.current, opcoes) : null;
+      })
+      .catch(() => null)
+      .then(async (p) => {
+        if (p || !vivo) return p;
+        const { criarPalco } = await import('../../../../lib/historia/palco');
+        return vivo && tela.current ? criarPalco(tela.current, opcoes) : null;
+      })
       .catch(() => null)
       .then((p) => {
         if (!vivo) p?.encerrar();
         else palco.current = p;
         if (vivo && !p) setSemDesenho(true);
       });
-    Promise.all([carregarHistoria(pasta, corta.signal), ligarPalco])
+    Promise.all([baixando, ligarPalco])
       .then(([p]) => {
         if (!vivo) return;
         setPacote(p);

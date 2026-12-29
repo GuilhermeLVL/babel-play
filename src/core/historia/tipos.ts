@@ -52,6 +52,9 @@ export interface TrechoDaHistoria {
   interacao?: InteracaoDoTrecho;
   /** Só nas rodadas do jogo: o desenho não aparece antes da resposta. */
   escondido?: boolean;
+  /** Só no palco em bolinhas: a luz e o tamanho da bolinha deste trecho; sem isto, seguem os do trecho anterior. */
+  luz?: 'dia' | 'noite';
+  bola?: 'fina' | 'grande';
 }
 
 export interface PalavraDoEpisodio {
@@ -93,6 +96,8 @@ export interface PacoteDaHistoria {
   trofeu: number;
   /** Quantos desenhos há em `desenhos.webp`. */
   desenhos: number;
+  /** O capítulo tem as cenas em bolinhas coloridas (`pontos/*.pts`); sem isto, o palco é o de uma tinta só. */
+  bolinhas?: boolean;
   episodios: EpisodioDaHistoria[];
   /** O capítulo em 2 minutos. Sem jogo no fim. */
   resumo: EpisodioDaHistoria;

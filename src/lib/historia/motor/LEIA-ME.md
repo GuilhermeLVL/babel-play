@@ -2,6 +2,9 @@
 
 Veio do protótipo "Frasy Sinal" (dezembro de 2026), já validado, e aqui só tem o que a história usa.
 
+O capítulo com `bolinhas: true` no pacote usa outro palco (`../palcoEmBolinhas.ts`, sombras e direção em `../bolinhas/`); dele, este
+motor só empresta o esqueleto e as peças. Como as bolinhas são feitas: `scripts/historia/LEIA-ME.md`.
+
 | Arquivo           | O que é                                                                                              |
 | ----------------- | ---------------------------------------------------------------------------------------------------- |
 | `motor.js`        | A simulação na placa de vídeo (three.js): mola até o alvo, fluido que o ponteiro agita, passagens    |

@@ -22,6 +22,29 @@
   outline: none;
   user-select: none;
 }
+/* O palco em bolinhas manda na cor da tela: cada cena tem o seu papel, claro de dia e azul-noite de noite, em qualquer
+   tema do app. O palco escreve `data-luz` e `--hq-papel` (`aoMudarOTom`); o texto e os botões seguem. */
+@property --hq-papel {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f4ead3;
+}
+.hq[data-luz] {
+  --canvas: var(--hq-papel);
+  transition: --hq-papel 0.6s ease-out;
+}
+.hq[data-luz='dia'] {
+  --ink: #1d1a15;
+  --ink-muted: #5a5243;
+  --accent-ink: #a5370e;
+  color-scheme: light;
+}
+.hq[data-luz='noite'] {
+  --ink: #f6f1e6;
+  --ink-muted: #b6bed3;
+  --accent-ink: #ffab7a;
+  color-scheme: dark;
+}
 .hq-palco {
   position: absolute;
   inset: 0;

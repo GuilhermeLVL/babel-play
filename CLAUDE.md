@@ -21,7 +21,7 @@ menores de idade (retenção zero, ECA Digital/LGPD). Front React + Vite, servid
   `BalaoDaTraducao`, destaque em `CamadaDeDestaque`, "Ajustar nível" em `PainelAjustarNivel` (tudo lazy em `LeitorDoLivro.tsx`, só com a flag).
   Rode `playwright.webkit.config.ts` antes de mergear mudança no leitor.
   A história animada do livro (flag `livro_em_historia`): contrato e regras em `src/core/historia/`, palco/narrador/tocador em
-  `src/lib/historia/` (motor de partículas em `motor/`, ver LEIA-ME.md), telas em `src/components/views/livros/historia/`,
+  `src/lib/historia/` (motor de partículas em `motor/`, ver LEIA-ME.md; capítulos com `bolinhas: true` usam `palcoEmBolinhas.ts` e os `.pts` gerados por `scripts/historia/`), telas em `src/components/views/livros/historia/`,
   conteúdo em `public/historias/`.
 - `src/data/`: acesso a dados e clientes das rotas da API (`src/data/rotas/`), trilha de conteúdo.
   `public/catalogo/fichas/` (as fichas dos livros) e `src/data/livros/fichasDoParceiro.json` (a parte delas que o

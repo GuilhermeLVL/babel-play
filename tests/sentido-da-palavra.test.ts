@@ -4,8 +4,9 @@ import path from 'node:path'
 
 import { describe, expect, it, vi } from 'vitest'
 
-import { corDeVerdade, numeroEscrito } from '../src/core/sinal/desenhosNaHora'
+import { corDeVerdade } from '../src/core/sinal/desenhosNaHora'
 import { palavrasDaFala } from '../src/core/sinal/palavrasDaFala'
+import { numeroEscrito } from '../src/core/sinal/palavrasNaHora'
 import { emOutroSentido } from '../src/core/sinal/sentidoDaPalavra'
 import { type Achado, desenhoDaPalavra, desenhosDaFala, formasDaPalavra, lerLista } from '../src/lib/sinal/palavras'
 import { fileirasDeBolinhas } from '../src/lib/sinal/pintarNaHora'

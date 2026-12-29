@@ -24,3 +24,13 @@ sem pista, SHALL valer o desenho.
 
 - **WHEN** a frase é "I need to go to the bank to get some money"
 - **THEN** o banco de dinheiro aparece
+
+### Requirement: A cor é a que a palavra diz
+
+O desenho de uma palavra de cor SHALL aparecer na cor de verdade, em qualquer tema, no palco e nas miniaturas. Os outros desenhos
+SHALL seguir o destaque do tema.
+
+#### Scenario: "Red" num tema verde
+
+- **WHEN** a pessoa toca em "red" com o tema Jardim
+- **THEN** a mancha é vermelha, e o desenho seguinte volta ao verde do tema

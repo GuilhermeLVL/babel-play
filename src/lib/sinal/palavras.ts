@@ -59,6 +59,9 @@ export function formasDaPalavra(palavra: string, idioma: string): string[] {
 }
 
 const naLista = (m: Map<string, number>, palavra: string, idioma: string): NomeDoDesenho | null => {
+  /* "March" e "May" são meses só com a maiúscula: a escrita exata vem antes ("march" é marchar). */
+  const exata = m.get(palavra.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, '').replace(/['’]s$/, ''));
+  if (exata !== undefined) return `palavra:${exata}`;
   for (const f of formasDaPalavra(palavra, idioma)) {
     const n = m.get(f);
     if (n !== undefined) return `palavra:${n}`;

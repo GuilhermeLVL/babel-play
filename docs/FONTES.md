@@ -153,13 +153,14 @@ em 26/12/2026 (Higgsfield, Nano Banana 3, conta do dono), sem marca nem produto 
 
 ## Desenhos das palavras: `public/sinal/desenhos/*.webp` e `public/sinal/palavras/*.txt`
 
-- **Desenhos (1341):** o mesmo conjunto próprio em linóleo, feito para o Frasy com IA (Higgsfield, conta do dono). Um arquivo por desenho,
+- **Desenhos (1363):** o mesmo conjunto próprio em linóleo, feito para o Frasy com IA (Higgsfield, conta do dono). Um arquivo por desenho,
   carregado só quando a palavra aparece. Os de número 1300 em diante são de 29/12/2026 (Higgsfield, Nano Banana Pro), refeitos depois do
-  teste cego; o 1306 ("low"), a semana e os números (algarismos da **Baloo 2**, SIL OFL 1.1) foram desenhados por script.
+  teste cego; o 1306 ("low"), a semana, os meses, as cores e os números (algarismos da **Baloo 2**, SIL OFL 1.1) foram desenhados por script.
 - **Listas (dez idiomas):** qual palavra usa qual desenho. Os nomes saem das anotações do **Unicode CLDR** (Unicode License v3,
   <https://www.unicode.org/license.txt>), que servem a busca de emoji e não o ensino. Em 26/12/2026 as listas foram revistas: inglês e português
   à mão, desenho por desenho; espanhol, francês, italiano e alemão cruzados com os dicionários do app (só ficou a palavra confirmada); nos outros
-  quatro saiu o que contradizia essa revisão. Cor não se desenha (a arte tem duas). Palavra sem desenho aparece escrita.
+  quatro saiu o que contradizia essa revisão. As cores são a exceção das duas tintas: a mancha sai na cor de verdade
+  (`src/core/sinal/coresDasPalavras.ts`). Palavra sem desenho aparece escrita.
 - **Traduções do inglês** (`public/trilha/en.json`): na mesma revisão, 280 glosas trocadas à mão (o sentido errado: "wake = esteira").
 
 ## Letra das capas dos livros: Newsreader

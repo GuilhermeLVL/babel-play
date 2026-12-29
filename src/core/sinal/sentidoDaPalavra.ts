@@ -191,6 +191,20 @@ const EN: [formas: string, regra: Regra][] = [
     },
   ],
   ['cell cells', { outro: /\bcell ?phones?\b|\b(?:prison|jail|police|locked) (?:\p{L}+ )*cells?\b/iu }],
+  /* "May I…?" é pedir licença; o mês não vem antes de quem fala. */
+  ['may', { outro: /\bMay (?:I|we|you|he|she|it|they|the|God|your|this|that|all)\b/u }],
+  /* Gente não é mancha de tinta, e sobrenome não é cor. */
+  [
+    'black white brown green gray grey',
+    {
+      outro:
+        /\b(?:black|white|brown) (?:people|person|m[ae]n|wom[ae]n|kids?|child|children|boys?|girls?|guys?|folks?|community|famil(?:y|ies)|americans?)\b|\b[Ww]hite House\b|\b(?:Mrs?|Ms|Dr|Miss)\.? (?:Black|White|Brown|Green|Gr[ae]y)\b|(?<!^|[.!?“"] ?)\b(?:Black|White|Brown|Green|Gr[ae]y)\b(?! (?:Rabbit|Queen|Sea|Friday))/u,
+    },
+  ],
+  ['blue', { outro: /\b(?:feel(?:ing|s)?|felt) blue\b|\bout of the blue\b|\bthe blues\b/iu }],
+  /* a Lebre de Março é um bicho */
+  ['march', { outro: /\bMarch Hare\b/u }],
+  ['yellow red', { outro: /\bred (?:tape|flags?|carpet)\b|\byellow pages\b/iu }],
 ];
 const REGRAS: Record<string, Map<string, Regra>> = {
   en: new Map(EN.flatMap(([formas, regra]) => formas.split(' ').map((f) => [f, regra] as const))),

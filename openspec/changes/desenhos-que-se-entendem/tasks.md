@@ -6,6 +6,7 @@
 - [x] 1.4 As mais usadas do inglês: 8 folhas (192 desenhos), teste cego de cada um, novo contra antigo quando havia antigo; 164 ficaram
 - [x] 1.5 Números de 2 a 12, 20, 50, 100, 1.000, 1.000.000 e %, por script, com as bolinhas para contar
 - [x] 1.6 Cores: a mancha de tinta na cor de verdade, em qualquer tema; meses: a folhinha com o número e o lugar no ano
+- [x] 1.7 Número, mês e cor feitos na hora, sem arquivo: qualquer número em algarismos, por extenso até 99 (e as centenas e os milhares), e a cor no tom dito ("light blue", "azul-claro")
 
 ## 2. Sentido pela frase
 

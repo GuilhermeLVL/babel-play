@@ -1,6 +1,7 @@
 import type { Assunto } from '../../core/sinal/assuntos';
-import { corDeVerdade } from '../../core/sinal/coresDasPalavras';
+import { corDeVerdade, type DesenhoNaHora, ehNaHora } from '../../core/sinal/desenhosNaHora';
 import type { ObjetoDoSinal } from './cenas';
+import { pintarNaHora } from './pintarNaHora';
 
 /**
  * OS DESENHOS DO SINAL (openspec `visual-sinal`): linóleo preto e laranja, do conjunto próprio do Frasy (ver `docs/FONTES.md`).
@@ -40,14 +41,16 @@ const ORDEM = [
   'corredor',
 ] as const;
 /**
- * Um desenho da folha (jogos e tipos de mídia), um assunto (`core/sinal/assuntos.ts`), uma palavra (`palavras.ts`) ou um dos
- * objetos do app, que são gravuras grandes: um arquivo cada, com três vezes a resolução dos outros.
+ * Um desenho da folha (jogos e tipos de mídia), um assunto (`core/sinal/assuntos.ts`), uma palavra (`palavras.ts`), um dos
+ * objetos do app, que são gravuras grandes: um arquivo cada, com três vezes a resolução dos outros, ou o que é feito na hora
+ * (número, mês e cor).
  */
 export type NomeDoDesenho =
   | (typeof ORDEM)[number]
   | `assunto:${Assunto}`
   | `palavra:${number}`
-  | `objeto:${ObjetoDoSinal}`;
+  | `objeto:${ObjetoDoSinal}`
+  | DesenhoNaHora;
 export const desenhoDoAssunto = (a: Assunto): NomeDoDesenho => `assunto:${a}`;
 
 const imagens = new Map<string, Promise<HTMLImageElement>>();
@@ -72,14 +75,28 @@ const celulas = new Map<NomeDoDesenho, HTMLCanvasElement>();
 export async function desenho(nome: NomeDoDesenho): Promise<HTMLCanvasElement> {
   const pronta = celulas.get(nome);
   if (pronta) return pronta;
+  const naHora = ehNaHora(nome);
+  const feito = naHora && (await pintarNaHora(nome));
+  if (feito) {
+    celulas.set(nome, feito);
+    return feito;
+  }
   const assunto = nome.startsWith('assunto:') ? nome.slice(8) : null;
   const palavra = nome.startsWith('palavra:') ? nome.slice(8) : null;
   const objeto = nome.startsWith('objeto:') ? nome.slice(7) : null;
   const f = await carregar(
-    objeto ? `objetos/${objeto}` : assunto ? `assuntos/${assunto}` : palavra ? `desenhos/${palavra}` : 'desenhos',
+    naHora
+      ? 'mancha'
+      : objeto
+        ? `objetos/${objeto}`
+        : assunto
+          ? `assuntos/${assunto}`
+          : palavra
+            ? `desenhos/${palavra}`
+            : 'desenhos',
   );
   const lado = objeto ? f.naturalWidth : LADO;
-  const i = assunto || palavra || objeto ? 0 : (ORDEM as readonly string[]).indexOf(nome);
+  const i = naHora || assunto || palavra || objeto ? 0 : (ORDEM as readonly string[]).indexOf(nome);
   const c = document.createElement('canvas');
   c.width = c.height = lado;
   c

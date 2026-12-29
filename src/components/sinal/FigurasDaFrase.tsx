@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { palavrasDaFala } from '../../core/sinal/palavrasDaFala';
 import { t } from '../../lib/i18n';
 import type { NomeDoDesenho } from '../../lib/sinal/desenhos';
-import { desenhoDaPalavra, useDesenhoDaPalavra } from '../../lib/sinal/palavras';
+import { desenhosDaFala, useDesenhoDaPalavra } from '../../lib/sinal/palavras';
 import { useObjetoDaFala } from '../../lib/sinal/useObjetoDaFala';
 import DesenhoSinal from './DesenhoSinal';
 
@@ -31,16 +31,13 @@ export function FigurasDaFrase({
   const [figuras, setFiguras] = useState<Figura[]>([]);
   useEffect(() => {
     let vivo = true;
-    void Promise.all(
-      palavrasDaFala(texto, lang).map(async ({ palavra }) => ({
-        palavra,
-        nome: await desenhoDaPalavra(palavra, lang, texto),
-      })),
-    ).then((l) => {
+    void desenhosDaFala(palavrasDaFala(texto, lang), lang, texto).then((l) => {
       if (!vivo) return;
       const vistas = new Set<string>();
       setFiguras(
-        l.filter((f): f is Figura => !!f.nome && !vistas.has(f.nome) && !!vistas.add(f.nome)).slice(0, NO_MAXIMO),
+        l
+          .filter((f): f is typeof f & Figura => !!f.nome && !vistas.has(f.nome) && !!vistas.add(f.nome))
+          .slice(0, NO_MAXIMO),
       );
     });
     return () => {

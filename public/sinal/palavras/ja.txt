@@ -450,7 +450,7 @@
 548 水泳 泳ぎ
 557 更新
 559 送
-561 無し ゼロ 零 皆無
+561 無し ゼロ 皆無
 566 臭い 香り におい 薫 香 異臭 芳香
 568 残り 余 余分 余剰 寝顔 睡眠 スリープ
 570 生活
@@ -1083,41 +1083,150 @@
 1476 側 横 側面
 1477 太陽光
 1478 遮断機
-1479 二 二つ
-1480 三 三つ
-1481 四 四つ
-1482 五 五つ
-1483 六 六つ
-1484 七 七つ
-1485 八 八つ
-1486 九 九つ
-1487 十
-1488 十二
-1489 二十
-1490 五十
-1491 百
-1492 千
-1493 百万
 1494 パーセント
-1495 赤 赤い 赤色
-1496 青 青い 青色
-1497 緑 緑色
-1498 黄色 黄色い
-1499 黒 黒い 黒色
-1500 白 白い 白色
-1501 茶色 茶色い
-1502 ピンク ピンク色
-1503 紫 紫色
-1504 灰色 グレー
-1505 一月 1月
-1506 二月 2月
-1507 三月 3月
-1508 四月 4月
-1509 五月 5月
-1510 六月 6月
-1511 七月 7月
-1512 八月 8月
-1513 九月 9月
-1514 十月 10月
-1515 十一月 11月
-1516 十二月 12月
+cor:d9292b 赤 赤い 赤色
+cor:2463d8 青 青い 青色
+cor:2f9e44 緑 緑色
+cor:f5c71e 黄色 黄色い
+cor:0c0c0e 黒 黒い 黒色
+cor:ffffff 白 白い 白色
+cor:7a4a28 茶色 茶色い
+cor:f17fb2 ピンク ピンク色
+cor:7f3da9 紫 紫色
+cor:8c9096 灰色 グレー
+cor:8fd0f0 水色
+cor:f08c1d オレンジ色
+cor:9acb3c 黄緑 黄緑色
+cor:1b2a5c 紺色 紺
+cor:eadcc0 ベージュ
+mes:1 一月 1月
+mes:2 二月 2月
+mes:3 三月 3月
+mes:4 四月 4月
+mes:5 五月 5月
+mes:6 六月 6月
+mes:7 七月 7月
+mes:8 八月 8月
+mes:9 九月 9月
+mes:10 十月 10月
+mes:11 十一月 11月
+mes:12 十二月 12月
+numero:0 零
+numero:2 二 二つ
+numero:3 三 三つ
+numero:4 四 四つ
+numero:5 五 五つ
+numero:6 六 六つ
+numero:7 七 七つ
+numero:8 八 八つ
+numero:9 九 九つ
+numero:10 十
+numero:11 十一
+numero:12 十二
+numero:13 十三
+numero:14 十四
+numero:15 十五
+numero:16 十六
+numero:17 十七
+numero:18 十八
+numero:19 十九
+numero:20 二十
+numero:21 二十一
+numero:22 二十二
+numero:23 二十三
+numero:24 二十四
+numero:25 二十五
+numero:26 二十六
+numero:27 二十七
+numero:28 二十八
+numero:29 二十九
+numero:30 三十
+numero:31 三十一
+numero:32 三十二
+numero:33 三十三
+numero:34 三十四
+numero:35 三十五
+numero:36 三十六
+numero:37 三十七
+numero:38 三十八
+numero:39 三十九
+numero:40 四十
+numero:41 四十一
+numero:42 四十二
+numero:43 四十三
+numero:44 四十四
+numero:45 四十五
+numero:46 四十六
+numero:47 四十七
+numero:48 四十八
+numero:49 四十九
+numero:50 五十
+numero:51 五十一
+numero:52 五十二
+numero:53 五十三
+numero:54 五十四
+numero:55 五十五
+numero:56 五十六
+numero:57 五十七
+numero:58 五十八
+numero:59 五十九
+numero:60 六十
+numero:61 六十一
+numero:62 六十二
+numero:63 六十三
+numero:64 六十四
+numero:65 六十五
+numero:66 六十六
+numero:67 六十七
+numero:68 六十八
+numero:69 六十九
+numero:70 七十
+numero:71 七十一
+numero:72 七十二
+numero:73 七十三
+numero:74 七十四
+numero:75 七十五
+numero:76 七十六
+numero:77 七十七
+numero:78 七十八
+numero:79 七十九
+numero:80 八十
+numero:81 八十一
+numero:82 八十二
+numero:83 八十三
+numero:84 八十四
+numero:85 八十五
+numero:86 八十六
+numero:87 八十七
+numero:88 八十八
+numero:89 八十九
+numero:90 九十
+numero:91 九十一
+numero:92 九十二
+numero:93 九十三
+numero:94 九十四
+numero:95 九十五
+numero:96 九十六
+numero:97 九十七
+numero:98 九十八
+numero:99 九十九
+numero:100 百
+numero:200 二百
+numero:300 三百
+numero:400 四百
+numero:500 五百
+numero:600 六百
+numero:700 七百
+numero:800 八百
+numero:900 九百
+numero:1000 千
+numero:2000 二千
+numero:3000 三千
+numero:4000 四千
+numero:5000 五千
+numero:6000 六千
+numero:7000 七千
+numero:8000 八千
+numero:9000 九千
+numero:10000 一万
+numero:1000000 百万

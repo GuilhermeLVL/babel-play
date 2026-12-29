@@ -736,7 +736,7 @@
 870 juntos juntas junto
 874 suficiente
 875 acrescentar mais
-877 nada zero
+877 nada
 881 mochila mochilas
 882 carteira carteiras
 883 bolsa bolsas bolsinha
@@ -1188,41 +1188,154 @@
 1476 lado lados
 1477 solar
 1478 cancela
-1479 dois duas
-1480 três
-1481 quatro
-1482 cinco
-1483 seis
-1484 sete
-1485 oito
-1486 nove
-1487 dez
-1488 doze
-1489 vinte
-1490 cinquenta
-1491 cem cento centenas
-1492 mil milhares
-1493 milhão milhões
 1494 porcento porcentagem
-1495 vermelho vermelha vermelhos vermelhas
-1496 azul azuis
-1497 verde verdes
-1498 amarelo amarela amarelos amarelas
-1499 preto preta pretos pretas
-1500 branco branca brancos brancas
-1501 marrom marrons castanho castanha
-1502 cor-de-rosa
-1503 roxo roxa roxos roxas
-1504 cinza cinzas cinzento cinzenta
-1505 janeiro
-1506 fevereiro
-1507 março
-1508 abril
-1509 maio
-1510 junho
-1511 julho
-1512 agosto
-1513 setembro
-1514 outubro
-1515 novembro
-1516 dezembro
+cor:d9292b vermelho vermelha vermelhos vermelhas
+cor:2463d8 azul azuis
+cor:2f9e44 verde verdes
+cor:f5c71e amarelo amarela amarelos amarelas
+cor:0c0c0e preto preta pretos pretas
+cor:ffffff branco branca brancos brancas
+cor:7a4a28 marrom marrons castanho castanha
+cor:f17fb2 cor-de-rosa ~rosa
+cor:7f3da9 roxo roxa roxos roxas
+cor:8c9096 cinza cinzas cinzento cinzenta
+cor:28b5ae turquesa
+cor:eadcc0 bege beges
+cor:7b1f2e bordô vinho-tinto
+cor:d6288f magenta
+cor:1fb8d6 ciano
+cor:bfa0dd lilás
+cor:4336a3 ~anil índigo
+cor:1b2a5c azul-marinho
+cor:f08c1d ~laranja cor-de-laranja alaranjado alaranjada
+mes:1 janeiro
+mes:2 fevereiro
+mes:3 março
+mes:4 abril
+mes:5 maio
+mes:6 junho
+mes:7 julho
+mes:8 agosto
+mes:9 setembro
+mes:10 outubro
+mes:11 novembro
+mes:12 dezembro
+numero:0 zero
+numero:2 dois duas
+numero:3 três
+numero:4 quatro
+numero:5 cinco
+numero:6 seis
+numero:7 sete
+numero:8 oito
+numero:9 nove
+numero:10 dez
+numero:11 onze
+numero:12 doze
+numero:13 treze
+numero:14 catorze quatorze
+numero:15 quinze
+numero:16 dezasseis
+numero:17 dezassete
+numero:18 dezoito
+numero:19 dezanove
+numero:20 vinte
+numero:21 vinte-e-um vinte-e-uma
+numero:22 vinte-e-dois vinte-e-duas
+numero:23 vinte-e-três
+numero:24 vinte-e-quatro
+numero:25 vinte-e-cinco
+numero:26 vinte-e-seis
+numero:27 vinte-e-sete
+numero:28 vinte-e-oito
+numero:29 vinte-e-nove
+numero:30 trinta
+numero:31 trinta-e-um trinta-e-uma
+numero:32 trinta-e-dois trinta-e-duas
+numero:33 trinta-e-três
+numero:34 trinta-e-quatro
+numero:35 trinta-e-cinco
+numero:36 trinta-e-seis
+numero:37 trinta-e-sete
+numero:38 trinta-e-oito
+numero:39 trinta-e-nove
+numero:40 quarenta
+numero:41 quarenta-e-um quarenta-e-uma
+numero:42 quarenta-e-dois quarenta-e-duas
+numero:43 quarenta-e-três
+numero:44 quarenta-e-quatro
+numero:45 quarenta-e-cinco
+numero:46 quarenta-e-seis
+numero:47 quarenta-e-sete
+numero:48 quarenta-e-oito
+numero:49 quarenta-e-nove
+numero:50 cinquenta
+numero:51 cinquenta-e-um cinquenta-e-uma
+numero:52 cinquenta-e-dois cinquenta-e-duas
+numero:53 cinquenta-e-três
+numero:54 cinquenta-e-quatro
+numero:55 cinquenta-e-cinco
+numero:56 cinquenta-e-seis
+numero:57 cinquenta-e-sete
+numero:58 cinquenta-e-oito
+numero:59 cinquenta-e-nove
+numero:60 sessenta
+numero:61 sessenta-e-um sessenta-e-uma
+numero:62 sessenta-e-dois sessenta-e-duas
+numero:63 sessenta-e-três
+numero:64 sessenta-e-quatro
+numero:65 sessenta-e-cinco
+numero:66 sessenta-e-seis
+numero:67 sessenta-e-sete
+numero:68 sessenta-e-oito
+numero:69 sessenta-e-nove
+numero:70 setenta
+numero:71 setenta-e-um setenta-e-uma
+numero:72 setenta-e-dois setenta-e-duas
+numero:73 setenta-e-três
+numero:74 setenta-e-quatro
+numero:75 setenta-e-cinco
+numero:76 setenta-e-seis
+numero:77 setenta-e-sete
+numero:78 setenta-e-oito
+numero:79 setenta-e-nove
+numero:80 oitenta
+numero:81 oitenta-e-um oitenta-e-uma
+numero:82 oitenta-e-dois oitenta-e-duas
+numero:83 oitenta-e-três
+numero:84 oitenta-e-quatro
+numero:85 oitenta-e-cinco
+numero:86 oitenta-e-seis
+numero:87 oitenta-e-sete
+numero:88 oitenta-e-oito
+numero:89 oitenta-e-nove
+numero:90 noventa
+numero:91 noventa-e-um noventa-e-uma
+numero:92 noventa-e-dois noventa-e-duas
+numero:93 noventa-e-três
+numero:94 noventa-e-quatro
+numero:95 noventa-e-cinco
+numero:96 noventa-e-seis
+numero:97 noventa-e-sete
+numero:98 noventa-e-oito
+numero:99 noventa-e-nove
+numero:100 cem cento centenas
+numero:200 duzentos duzentas
+numero:300 trezentos trezentas
+numero:400 quatrocentos quatrocentas
+numero:500 quinhentos quinhentas
+numero:600 seiscentos seiscentas
+numero:700 setecentos setecentas
+numero:800 oitocentos oitocentas
+numero:900 novecentos novecentas
+numero:1000 mil milhares
+numero:2000 dois-mil
+numero:3000 três-mil
+numero:4000 quatro-mil
+numero:5000 cinco-mil
+numero:6000 seis-mil
+numero:7000 sete-mil
+numero:8000 oito-mil
+numero:9000 nove-mil
+numero:10000 dez-mil
+numero:1000000 milhão milhões

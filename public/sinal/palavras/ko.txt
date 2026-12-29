@@ -215,7 +215,7 @@
 265 사탕 사탕을 초콜릿 캔디 초콜렛
 266 사과 사과를 사과하고 사과는
 267 바나나
-268 오렌지 주황 주황색
+268 오렌지
 269 포도
 270 신 신들이 신에게 신들은 신들을 신으로 레몬
 271 딸기
@@ -1061,39 +1061,147 @@
 1476 옆 쪽 측면
 1477 태양광
 1478 장벽 차단기
-1479 둘 두
-1480 셋 세
-1481 넷 네
-1482 다섯
-1483 여섯
-1484 일곱
-1485 여덟
-1486 아홉
-1488 열둘
-1489 스물 이십
-1490 오십
-1491 백
-1493 백만
 1494 퍼센트
-1495 빨간 빨강 빨간색
-1496 파란 파랑 파란색
-1497 초록 초록색 녹색
-1498 노란 노랑 노란색
-1499 검은 검정 검은색 까만
-1500 하얀 흰 하얀색 흰색
-1501 갈색
-1502 분홍 분홍색
-1503 보라 보라색
-1504 회색
-1505 1월 일월
-1506 2월 이월
-1507 3월 삼월
-1508 4월 사월
-1509 5월 오월
-1510 6월 유월
-1511 7월 칠월
-1512 8월 팔월
-1513 9월 구월
-1514 10월 시월
-1515 11월 십일월
-1516 12월 십이월
+cor:d9292b 빨간 빨강 빨간색
+cor:2463d8 파란 파랑 파란색
+cor:2f9e44 초록 초록색 녹색
+cor:f5c71e 노란 노랑 노란색
+cor:0c0c0e 검은 검정 검은색 까만
+cor:ffffff 하얀 흰 하얀색 흰색
+cor:7a4a28 갈색
+cor:f17fb2 분홍 분홍색
+cor:7f3da9 보라 보라색
+cor:8c9096 회색
+cor:6db9ec 하늘색
+cor:f08c1d 주황 주황색
+cor:9acb3c 연두색 연두
+cor:1b2a5c 남색
+cor:eadcc0 베이지색
+mes:1 1월 일월
+mes:2 2월 이월
+mes:3 3월 삼월
+mes:4 4월 사월
+mes:5 5월 오월
+mes:6 6월 유월
+mes:7 7월 칠월
+mes:8 8월 팔월
+mes:9 9월 구월
+mes:10 10월 시월
+mes:11 11월 십일월
+mes:12 12월 십이월
+numero:0 영
+numero:2 둘 두
+numero:3 셋 세 삼
+numero:4 넷 네
+numero:5 다섯
+numero:6 여섯
+numero:7 일곱
+numero:8 여덟
+numero:9 아홉
+numero:11 십일
+numero:12 열둘 십이
+numero:13 십삼
+numero:14 십사
+numero:15 십오
+numero:16 십육
+numero:17 십칠
+numero:18 십팔
+numero:19 십구
+numero:20 스물 이십
+numero:21 이십일
+numero:22 이십이
+numero:23 이십삼
+numero:24 이십사
+numero:25 이십오
+numero:26 이십육
+numero:27 이십칠
+numero:28 이십팔
+numero:29 이십구
+numero:30 삼십 서른
+numero:31 삼십일
+numero:32 삼십이
+numero:33 삼십삼
+numero:34 삼십사
+numero:35 삼십오
+numero:36 삼십육
+numero:37 삼십칠
+numero:38 삼십팔
+numero:39 삼십구
+numero:40 사십 마흔
+numero:41 사십일
+numero:42 사십이
+numero:43 사십삼
+numero:44 사십사
+numero:45 사십오
+numero:46 사십육
+numero:47 사십칠
+numero:48 사십팔
+numero:49 사십구
+numero:50 오십
+numero:51 오십일
+numero:52 오십이
+numero:53 오십삼
+numero:54 오십사
+numero:55 오십오
+numero:56 오십육
+numero:57 오십칠
+numero:58 오십팔
+numero:59 오십구
+numero:60 육십 예순
+numero:61 육십일
+numero:62 육십이
+numero:63 육십삼
+numero:64 육십사
+numero:65 육십오
+numero:66 육십육
+numero:67 육십칠
+numero:68 육십팔
+numero:69 육십구
+numero:70 칠십 일흔
+numero:71 칠십일
+numero:72 칠십이
+numero:73 칠십삼
+numero:74 칠십사
+numero:75 칠십오
+numero:76 칠십육
+numero:77 칠십칠
+numero:78 칠십팔
+numero:79 칠십구
+numero:80 팔십 여든
+numero:81 팔십일
+numero:82 팔십이
+numero:83 팔십삼
+numero:84 팔십사
+numero:85 팔십오
+numero:86 팔십육
+numero:87 팔십칠
+numero:88 팔십팔
+numero:89 팔십구
+numero:90 구십 아흔
+numero:91 구십일
+numero:92 구십이
+numero:93 구십삼
+numero:94 구십사
+numero:95 구십오
+numero:96 구십육
+numero:97 구십칠
+numero:98 구십팔
+numero:99 구십구
+numero:100 백
+numero:200 이백
+numero:300 삼백
+numero:400 사백
+numero:500 오백
+numero:600 육백
+numero:700 칠백
+numero:800 팔백
+numero:900 구백
+numero:2000 이천
+numero:3000 삼천
+numero:4000 사천
+numero:5000 오천
+numero:6000 육천
+numero:7000 칠천
+numero:8000 팔천
+numero:9000 구천
+numero:1000000 백만

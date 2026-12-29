@@ -15,7 +15,8 @@ describe('desenhos das palavras (Sinal)', () => {
     for (const lista of readdirSync(join(PASTA, 'palavras'))) {
       const m = lerLista(readFileSync(join(PASTA, 'palavras', lista), 'utf8'))
       expect(m.size, lista).toBeGreaterThan(200)
-      for (const [palavra, n] of m) expect(arquivos.has(n), `${lista}: ${palavra} → ${n}`).toBe(true)
+      for (const [palavra, n] of m)
+        if (typeof n === 'number') expect(arquivos.has(n), `${lista}: ${palavra} → ${n}`).toBe(true)
     }
   })
   it('acha o plural e o verbo flexionado, e não inventa forma para o japonês', () => {

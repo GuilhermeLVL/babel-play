@@ -18,6 +18,7 @@ antigo disputam a mesma palavra. Depois entram as palavras nos dez idiomas e as 
 - [x] As que confundiam e as mais usadas que faltavam: 181 novos
 - [x] Cores: a mancha na cor de verdade, em qualquer tema
 - [x] Meses: a folhinha com o número e o lugar no ano (os dias da semana seguem no calendário, porque a semana começa em dias diferentes conforme o país)
+- [x] Número, mês e cor pintados na hora: qualquer número e qualquer tom, sem arquivo e sem crédito
 - [ ] Regras de sentido pela frase nos outros idiomas (hoje só no inglês)
 - [ ] Mais uma rodada pelas palavras de 1.000 a 3.000
 

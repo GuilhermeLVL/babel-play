@@ -7,12 +7,14 @@ import path from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { formasDaPalavra, lerLista } from '../src/lib/sinal/palavras'
+import { type Achado, formasDaPalavra, lerLista } from '../src/lib/sinal/palavras'
 
+/** O que o app pinta na hora: um número, um dos doze meses ou uma cor. */
+const NA_HORA = /^(?:numero:\d+|mes:(?:[1-9]|1[0-2])|cor:[\da-f]{6})$/
 const PASTA = path.resolve('public/sinal/palavras')
 const lista = (l: string) => lerLista(readFileSync(path.join(PASTA, `${l}.txt`), 'utf8'))
 const IDIOMAS = readdirSync(PASTA).map((f) => f.replace('.txt', ''))
-const de = (m: Map<string, number>, w: string, l: string) =>
+const de = (m: Map<string, Achado>, w: string, l: string) =>
   formasDaPalavra(w, l)
     .map((f) => m.get(f))
     .find((n) => n !== undefined)
@@ -24,7 +26,8 @@ describe('palavras e desenhos', () => {
       .split('\n')
       .filter(Boolean)) {
       const [n, ...palavras] = linha.split(' ')
-      expect(existsSync(path.resolve(`public/sinal/desenhos/${n}.webp`)), `${l} ${n}`).toBe(true)
+      if (/^\d+$/.test(n)) expect(existsSync(path.resolve(`public/sinal/desenhos/${n}.webp`)), `${l} ${n}`).toBe(true)
+      else expect(n, l).toMatch(NA_HORA)
       for (const p of palavras) {
         expect(vistas.has(p), `${l}: "${p}" repetida`).toBe(false)
         vistas.add(p)

@@ -7,14 +7,24 @@
  *
  * Itens da lista `fidelidade/casca-e-telas.md`: B5–B19.
  */
-import { type Chegada, chegarTela } from '../movimento/entradaDaTela';
+import type { Chegada } from '../movimento/entradaDaTela';
 import { levarMarca } from '../movimento/marcaDoMenu';
 import { CURVA, TEMPO } from '../movimento/tempos';
-import { jeitoAgora } from '../sinal/gosto';
 import { anima, EVENTO_DOS_ESTILOS, limpar, MOLA, noSinal, polido, reduz, semMovimentoDeTela } from './base';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
+
+/**
+ * O jeito de cada tema (a entrada da tela e a viagem da marca do menu) desce logo depois da primeira pintura. Quem trocar de tela
+ * antes disso vê o passo da casa; a marca muda de nome no toque de qualquer forma.
+ */
+let doTema: typeof import('../movimento/jeitoNaTroca') | null = null;
+const buscarJeito = () =>
+  import('../movimento/jeitoNaTroca').then(
+    (m) => void (doTema = m),
+    () => undefined,
+  );
 
 const telaAtual = () => $('.px-tela');
 const trilhoAtual = () => $('.q-trilho');
@@ -237,7 +247,8 @@ function marcarTrilho(rota: string): void {
   if (noSinal()) {
     const nav = $('.s-nav');
     const nome = nav && $(`[data-px-rota="${CSS.escape(nomeNoMenu(rota))}"]`, nav);
-    if (nome) levarMarca(nav, nome, !reduz());
+    const m = doTema;
+    if (nome) levarMarca(nav, nome, !reduz(), m ? (...a) => m.viajarMarca(m.jeitoAgora().marca, ...a) : undefined);
     return;
   }
   const trilho = trilhoAtual();
@@ -389,9 +400,10 @@ function entrar(tela: HTMLElement, dir: number, passo: string, chegada?: Omit<Ch
   /* No Sinal a tela chega inteira e de uma vez: a cascata do desenho antigo (700 ms por bloco, 60 ms entre um e outro) fazia
      toda troca levar perto de 1 s, mesmo com os dados já na mão (28/12/2026). */
   if (noSinal()) {
-    const { tela: jeito, passo: ritmo } = jeitoAgora();
-    if (chegada && (jeito !== 'sobe' || ritmo !== 'firme'))
-      return chegarTela(tela, jeito, ritmo, { passo, ...chegada });
+    if (doTema && chegada) {
+      const { tela: jeito, passo: ritmo } = doTema.jeitoAgora();
+      if (jeito !== 'sobe' || ritmo !== 'firme') return doTema.chegarTela(tela, jeito, ritmo, { passo, ...chegada });
+    }
     /* Nas telas de `.st` cada parte já esmaece ao montar (`mv-esmaece`, em `movimentoCasca.css`), inclusive a que chega depois com os dados: aqui só o
        passo. Com a opacidade nas duas camadas a tela entrava duas vezes. */
     const some = $('.st', tela) ? {} : { opacity: 0 };
@@ -637,6 +649,7 @@ const ehTelaNova = (n: Node): n is HTMLElement =>
  * desligar.
  */
 export function instalarTelas(): () => void {
+  window.setTimeout(() => void buscarJeito(), 1200);
   let pedido = 0;
   let telaNova = false;
   let abasMexidas = new Set<HTMLElement>();

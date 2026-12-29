@@ -4,7 +4,7 @@
 
 - [x] 1.1 Tabela pura e testada: `src/core/sinal/jeitoDoTema.ts` (`tests/jeito-do-tema.test.ts`)
 - [x] 1.2 Partículas: cinco viagens e cinco grãos novos em `src/lib/sinal/palco/motor.js`
-- [x] 1.3 Troca de tela (`src/lib/movimento/entradaDaTela.ts`) e marca do menu (`marcaDoMenu.ts`)
+- [x] 1.3 Troca de tela (`src/lib/movimento/entradaDaTela.ts`) e marca do menu (`marcaDoMenu.ts`, `viagemDaMarca.ts`), carregadas depois da primeira pintura (`jeitoNaTroca.ts`)
 - [x] 1.4 Acerto e erro (`src/lib/polimento/resposta.ts`) e carta da revisão (`rodadaSinal.ts`)
 - [x] 1.5 Narração (`src/lib/leitor/destaqueDaVoz.ts`) e página do livro (`viradaDaPagina.ts`)
 

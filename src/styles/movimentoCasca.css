@@ -75,7 +75,7 @@ html[data-visual='sinal'][data-px='on'] dialog[open][aria-hidden='true']::backdr
   }
 }
 
-/* ── A MARCA DO MENU que viaja como onda (`marcaDoMenu.ts`): a senoide corre por trás de uma janela esfumada ── */
+/* ── A MARCA DO MENU que viaja como onda (`viagemDaMarca.ts`): a senoide corre por trás de uma janela esfumada ── */
 .mv-marca-onda {
   position: absolute;
   inset-inline-start: 50%;

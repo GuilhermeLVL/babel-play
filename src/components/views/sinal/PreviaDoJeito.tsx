@@ -17,6 +17,7 @@ import { chegarTela, duracaoDaTela } from '../../../lib/movimento/entradaDaTela'
 import { levarMarca } from '../../../lib/movimento/marcaDoMenu';
 import { movimentoReduzido } from '../../../lib/movimento/reduzido';
 import { CURVA } from '../../../lib/movimento/tempos';
+import { viajarMarca } from '../../../lib/movimento/viagemDaMarca';
 import { anima, limpar } from '../../../lib/polimento/base';
 import { responderNaPeca } from '../../../lib/polimento/resposta';
 import { levarCarta } from '../../../lib/polimento/rodadaSinal';
@@ -61,7 +62,7 @@ const marca =
     const nomes = [...nav.querySelectorAll<HTMLElement>('button')];
     for (const i of [2, 1, 0]) {
       await espera(480);
-      levarMarca(nav, nomes[i], true, jeito);
+      levarMarca(nav, nomes[i], true, (...a) => viajarMarca(jeito, ...a));
     }
   };
 

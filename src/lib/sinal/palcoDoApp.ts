@@ -1,3 +1,4 @@
+import { corDeVerdade } from '../../core/sinal/desenhosNaHora';
 import type { TemaDoMotor } from '../historia/motor/motor';
 import { assinarCenas, assinarReacoes, type CenaDoSinal, cenaPedida, type ObjetoDoSinal, type Pedido } from './cenas';
 import type { CoresDoSinal } from './coresDoTema';
@@ -43,11 +44,14 @@ export async function criarPalcoDoApp(
     fonte: 'Geist',
   };
   /** `lugar`: a cena pode estar num canto com cores próprias (o leitor no escuro com o app no claro). */
+  let corDaCena: string | undefined;
   const pintar = (lugar?: Element) => {
     const c = o.cores(lugar);
-    tema.c = [c.fundo, c.traco, c.destaque];
+    tema.c = [c.fundo, c.traco, corDaCena ?? c.destaque];
     tema.claro = luminancia(c.fundo) > 0.35;
     Object.assign(tema, materiaPara(document.documentElement.dataset.theme, gosto()));
+    /* bolinha rala mistura com o papel, e vermelho vira rosa: a mancha de cor tem grão mais cheio */
+    if (corDaCena) tema.esc *= 1.7;
   };
   pintar();
   /* A palavra em partículas é desenhada com a letra do app: esperar por ela evita uma palavra na letra de reserva. */
@@ -190,7 +194,13 @@ export async function criarPalcoDoApp(
     aoMexer();
     const antes = pedido;
     pedido = cenaPedida();
-    if (pedido && pedido.lugar !== antes?.lugar) pintar(pedido.lugar);
+    /* "red" é vermelho em qualquer tema: a cena de uma cor traz a dela, e a próxima devolve a do tema */
+    const nova = pedido?.cena;
+    const nome = nova?.tipo === 'desenho' ? nova.nome : nova?.tipo === 'duo' ? nova.objeto?.nome : undefined;
+    const cor = nome ? corDeVerdade(nome) : undefined;
+    const trocouACor = cor !== corDaCena;
+    corDaCena = cor;
+    if (pedido && (trocouACor || pedido.lugar !== antes?.lugar)) pintar(pedido.lugar);
     quadrosParado = 0;
     if (!pedido) {
       semCenaDesde = performance.now();

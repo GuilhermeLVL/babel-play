@@ -9,7 +9,7 @@
 import type { OpcaoDe } from '../../core/sinal/jeitoDoTema';
 import { CURVA } from '../movimento/tempos';
 
-export type JeitoDaPagina = OpcaoDe<'pagina'>;
+type ComFoto = Extract<OpcaoDe<'pagina'>, 'folha' | 'pilha'>;
 interface Folha {
   quadros: Keyframe[];
   ms: number;
@@ -21,7 +21,7 @@ interface Folha {
  * folha larga é vista de mais longe, ou a ponta dela crescia para cima de quem lê.
  */
 export function quadrosDaVirada(
-  jeito: 'folha' | 'pilha',
+  jeito: ComFoto,
   sentido: 1 | -1,
   lado: 1 | -1,
   largura = 0,
@@ -70,7 +70,7 @@ export const viraComFoto = (): boolean =>
 /** Vira com as duas páginas à vista. `muda` troca a página na hora e devolve quando o paginador a deu por virada. */
 export async function virarComFoto(
   pagina: HTMLElement,
-  jeito: 'folha' | 'pilha',
+  jeito: ComFoto,
   sentido: 1 | -1,
   muda: () => Promise<unknown>,
 ): Promise<void> {

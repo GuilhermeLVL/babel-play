@@ -579,7 +579,7 @@
 /* ── TELA BAIXA: o que se toca vem antes do desenho ─────────────────────────── */
 @media (max-height: 700px) and (max-width: 760px) {
   .st .st-cena-cheia {
-    min-height: 0;
+    min-height: 14px;
   }
   .st .st-pe-centro h1 {
     font-size: 28px;

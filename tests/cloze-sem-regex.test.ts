@@ -25,7 +25,45 @@ const sorte = (n: number) => {
 
 describe('a lacuna sem compilar uma expressão por palavra', () => {
   it('dá o mesmo resultado que a expressão, em 40 mil pares sorteados', () => {
-    const letras = ['a', 'A', 's', 'S', 'e', 'd', 'r', 'é', 'É', 'ß', 'ñ', 'Ÿ', 'ÿ', 'ǆ', 'ǅ', 'İ', 'ı', 'ſ', 'K', 'σ', 'ς', 'Σ', 'µ', 'я', 'Я', '́', '1', '²', ' ', ' ', ' ', '-', '’', '.', '_', '(', '😀']
+    const letras = [
+      'a',
+      'A',
+      's',
+      'S',
+      'e',
+      'd',
+      'r',
+      'é',
+      'É',
+      'ß',
+      'ñ',
+      'Ÿ',
+      'ÿ',
+      'ǆ',
+      'ǅ',
+      'İ',
+      'ı',
+      'ſ',
+      'K',
+      'σ',
+      'ς',
+      'Σ',
+      'µ',
+      'я',
+      'Я',
+      '́',
+      '1',
+      '²',
+      ' ',
+      ' ',
+      ' ',
+      '-',
+      '’',
+      '.',
+      '_',
+      '(',
+      '😀',
+    ]
     const texto = (n: number) => Array.from({ length: 1 + sorte(n) }, () => letras[sorte(letras.length)]).join('')
     for (let i = 0; i < 40_000; i++) {
       const palavra = texto(3)

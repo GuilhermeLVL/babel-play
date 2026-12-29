@@ -87,13 +87,16 @@ export async function criarPalcoDoApp(
   /** A medida de agora, reusada a cada quadro. */
   const agora: Lugar = { x: 0, y: 0, w: 0, h: 0 };
 
+  /** Menor que isto, um desenho é um borrão encostado no título (celular baixo com aviso no alto): melhor nenhum. */
+  const MENOR_DESENHO = 56;
+  const ehFigura = () => /^(objeto|desenho|texto)$/.test(pedido?.cena.tipo ?? '');
   /** O centro e o tamanho do lugar, em fração da janela (vale com qualquer zoom do texto). */
   const medir = (el: HTMLElement, m: Lugar): Lugar => {
     const r = el.getBoundingClientRect();
     m.x = (r.left + r.width / 2) / innerWidth;
     m.y = (r.top + r.height / 2) / innerHeight;
     m.w = r.width / innerWidth;
-    m.h = r.height / innerHeight;
+    m.h = r.height < MENOR_DESENHO && ehFigura() ? 0 : r.height / innerHeight;
     return m;
   };
 

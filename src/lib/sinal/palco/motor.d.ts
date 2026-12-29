@@ -28,6 +28,8 @@ export interface MotorDoSinal {
   par: number;
   firme: boolean;
   viva: boolean;
+  /** O tamanho dos grãos com desenho (folha, estrela, bolha): 1 num objeto, menor sobre letra. */
+  fino: number;
   /** O volume da voz agora (0 a 1). */
   vozT: number;
   agita: boolean;
@@ -43,8 +45,15 @@ export interface MotorDoSinal {
   B: Estado | null;
   mk(): Estado;
   set(s: Estado, i: number, x: number, y: number, z: number, w?: number, c?: number): void;
-  /** `off`: o lugar da forma na tela (sem ele, fica onde a de antes estava). `de`: de onde os pontos nascem na primeira vez. */
-  go(forma: Estado, ms?: number, o?: { rx?: number; off?: readonly [x: number, y: number]; de?: Estado }): void;
+  /**
+   * `off`: o lugar da forma na tela (sem ele, fica onde a de antes estava). `de`: de onde os pontos nascem na primeira vez.
+   * `modo`: o jeito da viagem, pela ordem de `OPCOES_DO_JEITO.transformacao`.
+   */
+  go(
+    forma: Estado,
+    ms?: number,
+    o?: { rx?: number; off?: readonly [x: number, y: number]; de?: Estado; modo?: number },
+  ): void;
   troca(forma: Estado): void;
   dim(v: number): void;
   off(x: number, y: number): void;

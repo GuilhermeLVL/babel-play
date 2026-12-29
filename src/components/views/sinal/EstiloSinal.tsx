@@ -7,12 +7,12 @@ import { t } from '../../../lib/i18n';
 import { CATALOGO_DA_LOJA } from '../../../lib/loja';
 import type { CenaDoSinal, FormaDoSinal, ObjetoDoSinal } from '../../../lib/sinal/cenas';
 import { cabeNoPalco } from '../../../lib/sinal/cenas';
-import { MATERIAS, mudarGosto, useGosto } from '../../../lib/sinal/gosto';
 import { desenhoDaPalavra } from '../../../lib/sinal/palavras';
 import type { AgeProfileType } from '../../shell/navItems';
 import { CenarioEmMiniatura } from '../../sinal/CenarioDoTema';
 import CenaSinal from '../../sinal/CenaSinal';
 import { CoresProprias, MaisDoVisual } from './MaisDoVisual';
+import MonteOSeu from './MonteOSeu';
 import { Filtros, Seg, TelaSinal } from './pecas';
 
 const FORMAS: readonly [FormaDoSinal, string][] = [
@@ -51,6 +51,15 @@ const MOVIMENTOS: readonly [string, readonly number[]][] = [
   ['Pêndulo', [12, 1.3, 0.75]],
 ];
 
+type Aba = 'tema' | 'monte' | 'particulas';
+/** O que o palco mostra a cada escolha em "Monte o seu"; `null` = a frase da pessoa. */
+const AMOSTRAS: readonly (CenaDoSinal | null)[] = [
+  null,
+  { tipo: 'objeto', nome: 'livro' },
+  { tipo: 'objeto', nome: 'fone' },
+  { tipo: 'objeto', nome: 'relogio' },
+];
+
 /** Todos de graça (26/12/2026). O Sinal vem primeiro: é o da casa. */
 const TEMAS = CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema').sort(
   (a, b) => Number(b.alvo === 'sinal') - Number(a.alvo === 'sinal'),
@@ -80,7 +89,7 @@ export default function EstiloSinal({
   ageProfile: AgeProfileType;
   setAgeProfile: (p: AgeProfileType) => void;
 }) {
-  const [aba, setAba] = useState<'tema' | 'particulas'>('tema');
+  const [aba, setAba] = useState<Aba>('tema');
   const [frase, setFrase] = useState(() => t('Do meu jeito'));
   const [cenaDoTexto, setCenaDoTexto] = useState(frase);
   /* a frase vira partículas quando a pessoa para de escrever */
@@ -88,6 +97,8 @@ export default function EstiloSinal({
     const r = window.setTimeout(() => setCenaDoTexto(frase.trim() || 'Frasy'), 260);
     return () => window.clearTimeout(r);
   }, [frase]);
+  /* Em "Monte o seu", cada escolha das partículas leva o palco a outro desenho: é na viagem que se vê a diferença. */
+  const [amostra, setAmostra] = useState(0);
   const [lab, setLab] = useState<CenaDoSinal>({ tipo: 'movimento', forma: 'helice', movimento: MOVIMENTOS[2][1] });
 
   /* Cada cartão usa a letra do tema dele. São arquivos pequenos, e só esta tela os pede. */
@@ -101,7 +112,15 @@ export default function EstiloSinal({
         <div className="st-gosto-palco">
           <CenaSinal
             className="st-cena-cheia"
-            cena={aba === 'tema' ? { tipo: 'texto', texto: cenaDoTexto, duasCores: true } : lab}
+            cena={
+              aba === 'particulas'
+                ? lab
+                : (aba === 'monte' && AMOSTRAS[amostra % AMOSTRAS.length]) || {
+                    tipo: 'texto',
+                    texto: cenaDoTexto,
+                    duasCores: true,
+                  }
+            }
           />
           <h1>{t('O som com a sua cara.')}</h1>
           <p>{t('Mexa nas letras com o ponteiro. Segure para juntar, solte para espalhar.')}</p>
@@ -117,12 +136,13 @@ export default function EstiloSinal({
           )}
         </div>
         <div className="st-gosto-painel">
-          <Seg<'tema' | 'particulas'>
+          <Seg<Aba>
             classe="inteiro"
             rotulo={t('Painel')}
             valor={aba}
             opcoes={[
               { id: 'tema', rotulo: t('Tema') },
+              { id: 'monte', rotulo: t('Monte o seu') },
               { id: 'particulas', rotulo: t('Partículas') },
             ]}
             aoTrocar={setAba}
@@ -172,7 +192,6 @@ export default function EstiloSinal({
                 opcoes={FONTE_OPTIONS.map((f) => ({ id: f.id, rotulo: t(f.name.replace(/ \(.*/, '')) }))}
                 aoTrocar={setFonte}
               />
-              <Materia />
               <h2>{t('Mais do seu visual')}</h2>
               <MaisDoVisual
                 theme={theme}
@@ -183,50 +202,18 @@ export default function EstiloSinal({
                 setAgeProfile={setAgeProfile}
               />
             </>
+          ) : aba === 'monte' ? (
+            <MonteOSeu
+              tema={theme}
+              nomeDoTema={doTema ? t(doTema.nome) : ''}
+              aoMostrar={() => setAmostra((n) => n + 1)}
+            />
           ) : (
             <Laboratorio cena={lab} aoMudar={setLab} />
           )}
         </div>
       </div>
     </TelaSinal>
-  );
-}
-
-function Materia() {
-  const g = useGosto();
-  return (
-    <>
-      <h2>{t('Matéria do som')}</h2>
-      <Filtros<string>
-        classe="livre"
-        rotulo={t('Matéria do som')}
-        valor={String(g.materia)}
-        opcoes={[{ id: '-1', rotulo: t('Do tema') }, ...MATERIAS.map((m, i) => ({ id: String(i), rotulo: t(m) }))]}
-        aoTrocar={(m) => mudarGosto({ materia: Number(m) })}
-      />
-      <label className="st-regua">
-        {t('Fluidez')}
-        <input
-          type="range"
-          min="0.2"
-          max="2.4"
-          step="0.1"
-          value={g.fluidez}
-          onChange={(e) => mudarGosto({ fluidez: Number(e.target.value) })}
-        />
-      </label>
-      <label className="st-regua">
-        {t('Tamanho')}
-        <input
-          type="range"
-          min="0.7"
-          max="1.8"
-          step="0.1"
-          value={g.tamanho}
-          onChange={(e) => mudarGosto({ tamanho: Number(e.target.value) })}
-        />
-      </label>
-    </>
   );
 }
 
@@ -303,7 +290,6 @@ function Laboratorio({ cena, aoMudar }: { cena: CenaDoSinal; aoMudar: (c: CenaDo
           })
         }
       />
-      <Materia />
     </>
   );
 }

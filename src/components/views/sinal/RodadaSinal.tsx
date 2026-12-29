@@ -5,6 +5,7 @@ import React, { type ComponentProps, useEffect, useLayoutEffect, useRef } from '
 import { useRevisaoEmCurso } from '../../../lib/anuncios/pausas';
 import { t, tp } from '../../../lib/i18n';
 import { subirNumeros } from '../../../lib/polimento/numeros';
+import { responderNaPeca } from '../../../lib/polimento/resposta';
 import {
   armarDeslize,
   assentarCarta,
@@ -15,6 +16,7 @@ import {
 } from '../../../lib/polimento/rodadaSinal';
 import { sentir } from '../../../lib/polimento/sentidos';
 import { cabeNoPalco, reagirNoPalco } from '../../../lib/sinal/cenas';
+import { jeitoAgora } from '../../../lib/sinal/gosto';
 import { guia } from '../../../lib/sinal/guia';
 import FraseComLacuna from '../../FraseComLacuna';
 import CenaSinal from '../../sinal/CenaSinal';
@@ -95,8 +97,12 @@ export default function RodadaSinal({
     if (!c || (era.chave === chave && era.verso === verso)) return;
     window.clearTimeout(voltar.current);
     if (era.chave !== chave) chegarCarta(c, direcao === -1);
-    else if (verso) revelarResposta(c);
-  }, [chave, verso, direcao]);
+    else if (verso) {
+      revelarResposta(c);
+      /* escrever ou escolher tem certo e errado, e o veredito responde no jeito do tema (em "lembrar", quem julga é a pessoa) */
+      if (verificado) responderNaPeca(c.pe.querySelector('.st-veredito b'), certo, jeitoAgora().resposta);
+    }
+  }, [chave, verso, direcao, verificado, certo]);
   useEffect(() => () => window.clearTimeout(voltar.current), []);
 
   const darNota = (n: NotaDoQuest, origem: Element | null, jaSaiu = false) => {

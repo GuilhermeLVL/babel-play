@@ -28,14 +28,19 @@ describe('desenhos das palavras (Sinal)', () => {
 
 describe('do que as partículas são feitas', () => {
   it('guarda só valores dentro dos limites, e volta ao padrão com lixo', () => {
-    expect(lerGosto('{"materia":99,"fluidez":-3,"tamanho":9}')).toEqual({ materia: 5, fluidez: 0.2, tamanho: 1.8 })
-    expect(lerGosto('não é json')).toEqual({ materia: -1, fluidez: 1, tamanho: 1 })
-    expect(lerGosto(null)).toEqual({ materia: -1, fluidez: 1, tamanho: 1 })
+    const padrao = { pecas: {}, fluidez: 1, tamanho: 1 }
+    expect(lerGosto('{"materia":99,"fluidez":-3,"tamanho":9}')).toEqual({ pecas: {}, fluidez: 0.2, tamanho: 1.8 })
+    expect(lerGosto('não é json')).toEqual(padrao)
+    expect(lerGosto(null)).toEqual(padrao)
   })
-  it('a matéria do tema vale até a pessoa escolher outra', () => {
+  it('o grão do tema vale até a pessoa escolher outro', () => {
     expect(materiaPara('fliperama', lerGosto(null)).mat).toBe(2)
-    expect(materiaPara('fliperama', lerGosto('{"materia":4}')).mat).toBe(4)
+    expect(materiaPara('fliperama', lerGosto('{"pecas":{"grao":"bolha"}}')).mat).toBe(4)
     expect(materiaPara('tema-que-nao-existe', lerGosto(null)).mat).toBe(0)
+  })
+  it('a matéria escolhida antes de existir "Monte o seu" continua escolhida', () => {
+    expect(lerGosto('{"materia":4,"fluidez":1.4}')).toEqual({ pecas: { grao: 'bolha' }, fluidez: 1.4, tamanho: 1 })
+    expect(lerGosto('{"materia":-1}').pecas).toEqual({})
   })
 })
 

@@ -5,16 +5,17 @@
  * ainda está sendo gravada, e a carta seguinte entra assim que chega, de onde a outra estiver. Tudo pela WAAPI, em cima de
  * elementos que já estão no lugar final: cancelar é sempre chegar.
  */
+import type { OpcaoDe } from '../../core/sinal/jeitoDoTema';
 import { projetar, velocidadeDoGesto } from '../movimento/mola';
+import { CURVA } from '../movimento/tempos';
+import { jeitoAgora } from '../sinal/gosto';
 import { zoomDoCorpo } from '../zoomDoCorpo';
 import { anima, limpar, polido, reduz } from './base';
 import { molaFisica } from './captura';
-import { assentar } from './jogos';
+import { assentar, responderNaPeca } from './resposta';
 import { vibrar } from './sentidos';
 
-/** As curvas da casa (`--mv-*`, `src/index.css`), para a WAAPI. */
-const ENTRA = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const SAI = 'cubic-bezier(0.4, 0, 1, 1)';
+const { entra: ENTRA, sai: SAI } = CURVA;
 const REVELA_MS = 240;
 const CHEGA_MS = 240;
 const SAIDA_DA_NOTA_MS = 150;
@@ -107,6 +108,9 @@ interface Retrato {
   textos: { copia: HTMLElement; x: number; y: number; w: number }[];
 }
 const retratos = new WeakMap<HTMLElement, Retrato>();
+/** Quanto cada saída leva para desocupar o lugar do texto, e a hora em que ele fica livre: a próxima carta espera por ela. */
+const LIVRE_MS: Record<JeitoDaCarta, number> = { direcao: 0, guarda: 170, ladrilho: 130, conta: 240 };
+const livreEm = new WeakMap<HTMLElement, number>();
 /** Depois disto a carta já ficou esmaecida à vista, esperando a rede: não há saída a terminar. */
 const RETRATO_VALE_MS = 260;
 
@@ -129,12 +133,8 @@ function retratar(c: Carta, lado: 1 | -1): void {
   });
 }
 
-/** Põe o retrato por cima, no ponto em que a carta estava, e ele acaba de sair enquanto a nova sobe por baixo. Diz se havia um. */
-function terminarDeSair(c: Carta): boolean {
-  const { andou, opaco } = doTexto(c);
-  const f = retratos.get(c.pe);
-  retratos.delete(c.pe);
-  if (!f || !f.textos.length || performance.now() - f.em > RETRATO_VALE_MS) return false;
+/** A folha com o retrato, no lugar da carta e por cima dela. */
+function folhaDoRetrato(c: Carta, f: Retrato): HTMLElement {
   const folha = document.createElement('div');
   /* a mesma classe do pé: é ela que dá letra e cor aos textos */
   folha.className = 'st-pe-centro mj-saindo';
@@ -155,6 +155,146 @@ function terminarDeSair(c: Carta): boolean {
     folha.append(t.copia);
   }
   c.pe.after(folha);
+  return folha;
+}
+
+type JeitoDaCarta = OpcaoDe<'carta'>;
+/** Os pedacinhos em que a carta se quebra: colunas e linhas. Uma conta por quadro num desenho só, e não um elemento cada. */
+const PEDACOS = [22, 6] as const;
+const PO_MS = 480;
+
+/** A carta vira pó: ladrilhos que sobem e somem, desenhados num canvas do tamanho dela. */
+function virarPo(alvo: HTMLElement, caixa: { x: number; y: number; w: number; h: number }): void {
+  const sobra = 90;
+  const cv = document.createElement('canvas');
+  cv.setAttribute('aria-hidden', 'true');
+  cv.width = caixa.w + sobra * 2;
+  cv.height = caixa.h + sobra * 2;
+  Object.assign(cv.style, {
+    position: 'absolute',
+    left: `${caixa.x - sobra}px`,
+    top: `${caixa.y - sobra}px`,
+    pointerEvents: 'none',
+    zIndex: '1',
+  });
+  const x = cv.getContext('2d');
+  if (!x) return;
+  const cor = getComputedStyle(alvo);
+  const [tinta, destaque] = [cor.getPropertyValue('--ink').trim(), cor.getPropertyValue('--accent').trim()];
+  const [L, H] = PEDACOS;
+  const [w, h] = [caixa.w / L, caixa.h / H];
+  const pecas = Array.from({ length: L * H }, (_, i) => ({
+    x: sobra + (i % L) * w,
+    y: sobra + Math.floor(i / L) * h,
+    dx: (Math.random() - 0.35) * 60,
+    dy: -30 - Math.random() * 70,
+    atraso: ((i % L) / L) * 0.35 + Math.random() * 0.12,
+    cor: i % 9 === 0 ? destaque : tinta,
+  })).filter(() => Math.random() < 0.7);
+  alvo.append(cv);
+  const t0 = performance.now();
+  const passo = (agora: number) => {
+    const t = (agora - t0) / PO_MS;
+    if (t >= 1 || !cv.isConnected) return cv.remove();
+    x.clearRect(0, 0, cv.width, cv.height);
+    for (const p of pecas) {
+      const u = Math.min(1, Math.max(0, (t - p.atraso) / 0.5));
+      const k = 1 - u;
+      if (!u || k <= 0) continue;
+      const lado = Math.min(9, Math.max(4, Math.min(w, h))) * k;
+      x.globalAlpha = 0.7 * k;
+      x.fillStyle = p.cor;
+      x.fillRect(p.x + p.dx * u * u, p.y + p.dy * u * u, lado, lado);
+    }
+    requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+}
+
+/**
+ * A CARTA VAI EMBORA no jeito do tema: `el` é o retrato dela, já por cima da que vem. `conta`: o número que diz quantas faltam.
+ * Devolve quando ela saiu.
+ */
+export function levarCarta(
+  el: HTMLElement,
+  jeito: JeitoDaCarta,
+  lado: 1 | -1,
+  conta?: Element | null,
+): Promise<unknown> {
+  const vai = (q: Keyframe[], d: number, e: string) =>
+    anima(el, q, { d, e, fill: 'forwards' }).finished.catch(() => undefined);
+  if (jeito === 'guarda')
+    /* sobe, passa por trás e entra no fim da pilha */
+    return vai(
+      [
+        { transform: 'none', opacity: 1, easing: 'ease-out' },
+        { transform: 'translateY(-52px) rotate(-3deg) scale(.97)', opacity: 0.85, offset: 0.46, easing: ENTRA },
+        /* some antes de voltar: a próxima já está ali, e duas frases no mesmo lugar não se leem */
+        { opacity: 0, offset: 0.78 },
+        { transform: 'translateY(8px) scale(.86)', opacity: 0 },
+      ],
+      380,
+      'linear',
+    );
+  if (jeito === 'ladrilho') {
+    /* só onde há letra: a folha é da largura da tela, e o texto fica no meio dela */
+    const alcance = document.createRange();
+    const linhas = [...(el.children.length ? el.children : [el])].map((p) => {
+      alcance.selectNodeContents(p);
+      return alcance.getBoundingClientRect();
+    });
+    const [r, z] = [el.getBoundingClientRect(), zoomDoCorpo()];
+    const [x0, y0] = [Math.min(...linhas.map((l) => l.left)), Math.min(...linhas.map((l) => l.top))];
+    const [x1, y1] = [Math.max(...linhas.map((l) => l.right)), Math.max(...linhas.map((l) => l.bottom))];
+    if (el.parentElement)
+      virarPo(el.parentElement, {
+        x: el.offsetLeft + (x0 - r.left) / z,
+        y: el.offsetTop + (y0 - r.top) / z,
+        w: (x1 - x0) / z,
+        h: (y1 - y0) / z,
+      });
+    return vai([{ opacity: 1 }, { opacity: 0 }], 160, 'ease-out');
+  }
+  if (jeito === 'conta' && conta) {
+    const [a, b] = [el.getBoundingClientRect(), conta.getBoundingClientRect()];
+    const z = zoomDoCorpo();
+    const [x, y] = [
+      (b.left + b.width / 2 - a.left - a.width / 2) / z,
+      (b.top + b.height / 2 - a.top - a.height / 2) / z,
+    ];
+    /* o número recebe a carta com um pulinho */
+    anima(conta, [{ transform: 'none' }, { transform: 'scale(1.22)', offset: 0.3 }, { transform: 'none' }], {
+      d: 300,
+      atraso: 300,
+      e: 'ease-out',
+    });
+    return vai(
+      [
+        { transform: 'none', opacity: 1 },
+        { transform: `translate(${x * 0.35}px, ${y * 0.7}px) scale(.42) rotate(4deg)`, opacity: 0.95, offset: 0.55 },
+        { transform: `translate(${x}px, ${y}px) scale(.05) rotate(7deg)`, opacity: 0.2 },
+      ],
+      380,
+      'cubic-bezier(.35, 0, .75, .7)',
+    );
+  }
+  return vai(
+    [
+      { transform: 'none', opacity: 1 },
+      { transform: `translateX(${72 * lado}px)`, opacity: 0 },
+    ],
+    220,
+    SAI,
+  );
+}
+
+/** Põe o retrato por cima, no ponto em que a carta estava, e ele acaba de sair enquanto a nova sobe por baixo. Diz se havia um. */
+function terminarDeSair(c: Carta): boolean {
+  const { andou, opaco } = doTexto(c);
+  const f = retratos.get(c.pe);
+  retratos.delete(c.pe);
+  if (!f || !f.textos.length || performance.now() - f.em > RETRATO_VALE_MS) return false;
+  const folha = folhaDoRetrato(c, f);
   void anima(
     folha,
     [
@@ -169,16 +309,31 @@ function terminarDeSair(c: Carta): boolean {
 }
 
 /**
- * A NOTA: o botão tocado assenta, os outros recuam e a carta escorrega para o lado dela (errei, esquerda; lembrei, direita).
+ * A NOTA: o botão tocado assenta, os outros recuam e a carta vai embora no jeito do tema; no da casa, escorrega para o lado da
+ * nota (errei, esquerda; lembrei, direita).
  * Ela para esmaecida, e não some: a gravação leva o tempo da rede, e uma tela vazia nesse meio pareceria um defeito.
  */
 export function sairComNota(c: Carta, lado: 1 | -1, botao: Element | null): void {
   if (!mexe()) return;
+  const { carta, resposta } = jeitoAgora();
   retratar(c, lado);
-  if (botao) assentar(botao);
+  /* lembrar é que se comemora: quem esqueceu foi sincero, e o botão só assenta */
+  if (botao && lado > 0) responderNaPeca(botao, true, resposta);
+  else if (botao) assentar(botao);
   for (const b of varios(c.pe, '.st-notas .st-b'))
     if (b !== botao) anima(b, [{ opacity: 0.35 }], { d: SAIDA_DA_NOTA_MS, e: 'ease', fill: 'forwards' });
   const saem = temPalco() ? varios(c.pe, DA_CARTA) : [...escrita(c), ...varios(c.pe, DA_CARTA)];
+  const retrato = retratos.get(c.pe);
+  if (carta !== 'direcao' && retrato?.textos.length) {
+    /* O retrato vai embora já no toque, no jeito do tema; a carta fica quase apagada por baixo, esperando a rede. */
+    retratos.delete(c.pe);
+    livreEm.set(c.pe, performance.now() + LIVRE_MS[carta]);
+    const folha = folhaDoRetrato(c, retrato);
+    folha.style.height = `${Math.max(...retrato.textos.map((t) => t.y + t.copia.offsetHeight))}px`;
+    void levarCarta(folha, carta, lado, document.querySelector('.st-rodada .st-conta')).then(() => folha.remove());
+    for (const x of saem) anima(x, [{ opacity: 0.12 }], { d: 90, e: 'ease-out', fill: 'forwards' });
+    return;
+  }
   for (const x of saem)
     anima(x, [{ opacity: 0.12, transform: `translateX(${24 * lado}px)` }], {
       d: SAIDA_DA_NOTA_MS,
@@ -196,7 +351,10 @@ export function chegarCarta(c: Carta, volta: boolean): void {
   /* Com a de antes ainda saindo, a nova espera um instante: as duas palavras no mesmo lugar não se leem. */
   const saiu = mexe() && !volta && terminarDeSair(c);
   assentarCarta(c);
+  /* o anel ou a tinta do botão da nota: o botão já não está ali */
+  for (const x of varios(document, '.mv-resposta')) x.remove();
   if (!mexe()) return;
+  const espera = Math.max(saiu ? 45 : 0, (livreEm.get(c.pe) ?? 0) - performance.now());
   if (temPalco() && Math.abs(de) > 2)
     anima(c.toque, [{ transform: `translateX(${de}px)` }, { transform: 'translateX(0)' }], { d: 320, e: ENTRA });
   const entram = [...(temPalco() ? [] : escrita(c)), ...varios(c.pe, `${DA_CARTA}, .st-notas, .st-escrever`)];
@@ -207,7 +365,7 @@ export function chegarCarta(c: Carta, volta: boolean): void {
         { opacity: 0, transform: volta ? 'translateX(28px)' : 'translateY(10px) scale(0.985)' },
         { opacity: 1, transform: 'translate(0, 0) scale(1)' },
       ],
-      { d: CHEGA_MS, atraso: (saiu ? 45 : 0) + Math.min(i, 3) * 25, e: ENTRA },
+      { d: CHEGA_MS, atraso: espera + Math.min(i, 3) * 25, e: ENTRA },
     ),
   );
 }

@@ -147,6 +147,32 @@
   position: absolute;
   inset: 0;
 }
+/* A PÁGINA QUE VIRA COM AS DUAS À VISTA (`viradaDaPagina.ts`): só ela é fotografada; o resto da tela segue vivo e tocável. */
+html[data-pagina],
+html[data-pagina] * {
+  view-transition-name: none;
+}
+html[data-pagina]::view-transition {
+  pointer-events: none;
+}
+html[data-pagina]::view-transition-group(frasy-pagina) {
+  animation: none;
+  overflow: clip;
+}
+html[data-pagina]::view-transition-old(frasy-pagina),
+html[data-pagina]::view-transition-new(frasy-pagina) {
+  animation: none;
+  mix-blend-mode: normal;
+  transform-origin: 0 50%;
+}
+html[data-pagina='velha']::view-transition-old(frasy-pagina),
+html[data-pagina='nova']::view-transition-new(frasy-pagina) {
+  z-index: 1;
+}
+[dir='rtl'][data-pagina]::view-transition-old(frasy-pagina),
+[dir='rtl'][data-pagina]::view-transition-new(frasy-pagina) {
+  transform-origin: 100% 50%;
+}
 .leitor-estado {
   position: absolute;
   inset: 0;

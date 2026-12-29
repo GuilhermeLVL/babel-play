@@ -148,6 +148,12 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
     inter: { value: 0 },
     /* as duas formas são da mesma família: o que já era destaque continua aceso */
     mesma: { value: 0 },
+    /* o jeito da viagem (a ordem de `OPCOES_DO_JEITO.transformacao`), quanto ela dura, e o centro e a meia medida das duas formas */
+    modo: { value: 0 },
+    dura: { value: 1 },
+    lado: { value: 1 },
+    fA: { value: new V4(0, 0, 1, 1) },
+    fB: { value: new V4(0, 0, 1, 1) },
     salta: { value: 1 },
     offA: { value: new V3() },
     offB: { value: new V3() },
@@ -185,8 +191,8 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
   };
 
   const CABECA = `
- uniform sampler2D A,B,NB,G,X,Y,C,O,Ov,Q;uniform float T,dt,rel,voo,inter,mesma,salta,V,au,k,z,w,up;uniform vec2 S,am,cA,cB,fol;
- uniform vec3 offA,offB,arrasto,vento,junta,imp,pv;uniform vec4 mA,mB,mao,anel;uniform float spec[${FAIXAS}];uniform mat3 Mr;
+ uniform sampler2D A,B,NB,G,X,Y,C,O,Ov,Q;uniform float T,dt,rel,voo,inter,mesma,modo,dura,lado,salta,V,au,k,z,w,up;uniform vec2 S,am,cA,cB,fol;
+ uniform vec3 offA,offB,arrasto,vento,junta,imp,pv;uniform vec4 mA,mB,mao,anel,fA,fB;uniform float spec[${FAIXAS}];uniform mat3 Mr;
  mat2 ro(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
  /* coreografias da tela Estilo: 1 respirar 2 girar 3 vórtice 4 batida 5 chuva 6 cardume 7 bandeira 8 esteira 9 a 13 */
  vec3 mov(vec3 p,vec4 m,vec4 g){if(m.x<.5)return p;float t=T*m.y,s=m.z;vec3 c=vec3(0.,m.w,0.),q=p-c;
@@ -239,20 +245,48 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
   const mConta = passo(
     `float caminho(float u){float x=clamp((u-${n(M.SAI)})/${n(+(1 - M.SAI).toFixed(4))},0.,1.);return 1.-pow(1.-pow(x,${n(M.ARRANCA)}),${n(M.FREIA)});}
  float recuo(float u){float s=sin(3.14159*min(1.,u/${n(M.RECUO_ATE)}));return s*s;}
+ float ez(float x){x=clamp(x,0.,1.);return x<.5?4.*x*x*x:1.-pow(2.-2.*x,3.)/2.;}
+ /* OS OUTROS JEITOS DE VIAJAR: onde o ponto está com a fração G da viagem feita. q: quanto ele já é da forma nova; luz: o
+    destaque de passagem. Todos chegam em t com G=1. Só g.y, g.z e g.w são sorte: g.x é a vez do ponto, da esquerda para a direita. */
+ vec3 jeito(vec3 o,vec3 t,vec4 g,float G,out float q,out float luz){
+  vec2 a=o.xy-fA.xy,b=t.xy-fB.xy;float R=clamp(max(fA.w,fB.w),.8,1.9),m;luz=0.;vec3 p;
+  /* redemoinho: gira uma volta para dentro e abre na forma nova */
+  if(modo<1.5){q=ez(G*1.25-min(1.2,length(a)/(fA.z+fA.w))*.2);m=sin(q*3.14159);
+   vec2 r=ro(-q*6.28318)*(mix(a,b,q)*(1.-.62*m*(.6+.4*g.y)));
+   p=vec3(mix(fA.xy,fB.xy,q)+r+(g.yz-.5)*m*.24*R,mix(o.z,t.z,q)+m*(g.w-.5)*.9);}
+  /* desmorona: cai como areia, junta no chão e sobe montando a próxima */
+  else if(modo<2.5){float chao=max(-S.y*.47,min(fA.y-fA.w,fB.y-fB.w)-.04*R);
+   vec3 F=vec3(o.x*1.05-fA.x*.05+(g.y-.5)*.5*R,chao+g.z*g.z*.26*R,o.z+(g.w-.5)*.5);
+   if(G<.4){float k=max(0.,G/.4*1.35-(a.y/fA.w*.5+.5)*.25-g.y*.12),c=min(1.,k);p=vec3(mix(o.x,F.x,c),max(F.y,o.y-(o.y-chao+.4*R)*1.25*k*k),mix(o.z,F.z,c));q=0.;}
+   else{q=ez((G-.4)/.6*1.3-clamp(b.y/fB.w*.5+.5,0.,1.)*.3);p=mix(F,t,q);p.x+=sin(q*3.14159)*(g.y-.5)*.4*R;}}
+  /* varredura: uma linha de cor passa de um lado ao outro e troca o desenho */
+  else if(modo<3.5){float x0=min(fA.x-fA.z,fB.x-fB.z)-.5,x1=max(fA.x+fA.z,fB.x+fB.z)+.5,h=(x1-x0)*.5,c=(x0+x1)*.5,l=h*.3,f=mix(-h,h*1.08+l,G);
+   q=ez((f-lado*(o.x-c))/l);m=sin(q*3.14159);p=mix(o,t,q);p.y+=m*(g.y-.5)*.9*R;p.x+=lado*m*.14;p.z+=m*(g.w-.3)*.5;luz=m;}
+  /* explosão: espalha de uma vez e volta devagar */
+  else if(modo<4.5){float k=1.-pow(1.-clamp(G/.3,0.,1.),4.);q=ez((G-.3)/.7*1.15-g.y*.15);
+   vec2 d=normalize(a/R+(g.yz-.5)*.9+1e-4)*(.3+g.w*.75)*R*.86;
+   p=mix(vec3(fA.xy+a*(1.-.15*k)+d*k,o.z+k*(g.z-.4)*1.6),t,q);}
+  /* onda de som: a forma se deita numa onda, e a onda se levanta na próxima */
+  else{float W=clamp(max(fA.z,fB.z)*1.2,1.6,S.x*.46),x=g.x*2.-1.,u=ez(G*2.3-min(1.,abs(a.x)/W)*.25),v=ez((G-.52)*2.35-min(1.,abs(b.x)/W)*.12);
+   vec2 c=mix(fA.xy,fB.xy,ez(G));
+   vec3 M=vec3(c.x+x*W,c.y+(sin(x*9.+T*7.)*.6+sin(x*17.-T*5.)*.4)*.42*R*exp(-x*x*1.6)+(g.y-.5)*.07*R,(g.w-.5)*.5);
+   p=mix(mix(o,M,u),t,v);q=v;luz=u*(1.-v)*step(.72,g.z);}
+  return p;}
  void main(){ivec2 i=ivec2(gl_FragCoord.xy);vec4 g=texelFetch(G,i,0),nb=texelFetch(NB,i,0),pele=texelFetch(C,i,0);
   vec3 p=texelFetch(X,i,0).xyz+arrasto,v=texelFetch(Y,i,0).xyz,t=vivo(texelFetch(B,i,0),mB,g,cB)+offB;
   /* a mola de cada um: a massa vem do acaso dele */
-  float a=z*sqrt(k),o2=max(k*(.55+.9*g.z),a*a+.01),pronta=1.,acesa=1.;
+  float a=z*sqrt(k),o2=max(k*(.55+.9*g.z),a*a+.01),pronta=1.,acesa=1.,luz=0.;
   if(voo>.5){vec4 q=texelFetch(Q,i,0);float u=clamp((rel-q.x)/q.y,0.,1.);vec3 o;
    /* pega no meio de outra troca: segue no embalo em que ia (com a dianteira que a mola já levava, senão ela freava de golpe),
       perde força e daí vira para a forma nova */
    if(inter>.5)o=texelFetch(O,i,0).xyz+texelFetch(Ov,i,0).xyz*(2.*a/o2+${n(M.EMBALO_S)}*(1.-exp(-rel/${n(M.EMBALO_S)})));
    else o=vivo(texelFetch(A,i,0),mA,g,cA)+offA;
-   vec3 d=t-o;float L=length(d)+1e-4,longe=smoothstep(${n(M.PERTO)},${n(M.LONGE)},L),e=caminho(u),bojo=sin(3.14159*e)*longe,l=min(L,${n(M.ARCO_MAX)});
+   if(modo>.5){float e;t=jeito(o,t,g,clamp(rel/dura,0.,1.),e,luz);pronta=smoothstep(.55,1.,e);acesa=step(.8,e);}
+   else{vec3 d=t-o;float L=length(d)+1e-4,longe=smoothstep(${n(M.PERTO)},${n(M.LONGE)},L),e=caminho(u),bojo=sin(3.14159*e)*longe,l=min(L,${n(M.ARCO_MAX)});
    vec3 r=mix(o,t,e);
    t=r-d/L*recuo(u)*min(${n(M.RECUO)}*L,${n(M.RECUO_MAX)})*(1.-inter);
    t+=(vec3(-d.y,d.x,0.)/L*${n(M.ARCO)}*(.75+.5*g.y)+vec3(0.,0.,${n(M.PROFUNDO)}*(g.z-.35))+curl(r*.8+g.w*.2)*${n(M.REDEMOINHO)})*l*bojo;
-   pronta=smoothstep(.55,1.,u);acesa=max(max(step(1.,u),1.-smoothstep(.1,.6,L)),mesma*step(.5,pele.w));}
+   pronta=smoothstep(.55,1.,u);acesa=max(max(step(1.,u),1.-smoothstep(.1,.6,L)),mesma*step(.5,pele.w));}}
   /* a vida da forma parada: um passeio miúdo, sempre em curva */
   if(w>.05)t+=curl(t+g.w*.35)*(w-.05)*.075;if(up>0.)t.y+=up*(.5+sin(T*.7+g.w*6.28))*.035;
   /* a mão e o toque empurram na TELA; daí volta para o espaço da forma, que pode estar girada */
@@ -271,7 +305,7 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
   s0=vec4(t+x*(d*(c+a*s)+v*s),1.);
   s1=vec4(clamp(x*(v*(c-a*s)-d*o2*s),-40.,40.),0.);
   /* a pele: a sombra vira a da forma nova na chegada; o destaque apaga na saída e acende por último */
-  float cor=nb.w*acesa;s2=vec4(mix(pele.xyz,nb.xyz,(1.-exp(-dt*11.))*pronta),mix(pele.w,cor,1.-exp(-dt*(cor>pele.w?7.5:10.))));}`,
+  float cor=max(nb.w*acesa,luz);s2=vec4(mix(pele.xyz,nb.xyz,(1.-exp(-dt*11.))*pronta),mix(pele.w,cor,1.-exp(-dt*(cor>pele.w?7.5:10.))));}`,
     U,
   );
   const tela = new THREE.Scene(),
@@ -315,8 +349,8 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
       dim: { value: 0 },
       m: { value: 0 },
       es: { value: 1 },
-      gli: { value: 0 },
-      tw: { value: 0 },
+      fino: { value: 1 },
+      ralo: { value: 0 },
       luz: { value: 0 },
       ink: { value: new V3(1, 1, 1) },
       own: { value: new V3(1, 0.4, 0.2) },
@@ -329,20 +363,39 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
       transparent: true,
       depthWrite: false,
       depthTest: false,
-      vertexShader: `uniform vec3 pv;uniform sampler2D X,Y,C,G;uniform float T,px,m,es,gli,tw,luz,cell;varying float al,hot,ang,st;varying vec2 ch;
+      vertexShader: `uniform vec3 pv;uniform sampler2D X,Y,C,G;uniform float T,px,m,es,luz,cell,fino,ralo;varying float al,hot,ang,st;varying vec2 ch;
  void main(){ivec2 u=ivec2(position.xy);vec4 g=texelFetch(G,u,0),pele=texelFetch(C,u,0);vec3 p=texelFetch(X,u,0).xyz;
- if(gli>0.){float b=floor(p.y*13.),q=floor(T*8.);float n=fract(sin(b*12.9+q*78.2)*43758.5);p.x+=step(.95,n)*(fract(n*91.)-.5)*.5*gli;}
  if(m>1.5&&m<2.5)p.xy=(floor(p.xy/cell)+.5)*cell;
+ /* o tique de cada grão: a bolha boia, a folha balança, o risco falha, a hachura treme como traço à mão, a listra ondula */
+ else if(m>3.5&&m<4.5){p.y+=sin(T*.9+g.w*300.)*.02;p.x+=sin(T*1.4+g.y*30.)*.014;}
+ else if(m>5.5&&m<6.5)p.x+=sin(T*1.1+p.y*3.)*.02;
+ else if(m>7.5&&m<8.5){float b=floor(p.y*13.),q=floor(T*7.);float n=fract(sin(b*12.9+q*78.2)*43758.5);p.x+=step(.82,fract(T*.19))*step(.94,n)*(fract(n*91.)-.5)*.3;}
+ else if(m>8.5&&m<9.5){float q=floor(T*6.);p.xy+=(vec2(fract(sin(q+g.y*91.)*43.),fract(sin(q*1.7+g.w*77.)*71.))-.5)*.022;}
+ else if(m>9.5)p.x+=sin(p.y*7.+T*2.2)*.035*(.6+.4*sin(T*.6));
  vec4 mv=modelViewMatrix*vec4(p-pv,1.);gl_Position=projectionMatrix*mv;float z=max(.62,min(5.,10./max(.3,-mv.z))),b=px*es*z*(.78+.6*g.z);
- al=clamp(1.+p.z*.065,.3,1.)*(.55+.45*g.z);if(tw>0.){al*=.55+.6*sin(T*(1.+g.y*4.)+g.w*40.)*step(.4,g.y);b*=1.+1.7*step(.985,g.w);}
+ al=clamp(1.+p.z*.065,.3,1.)*(.55+.45*g.z);if(m>6.5&&m<7.5){al*=.55+.6*sin(T*(1.+g.y*4.)+g.w*40.)*step(.4,g.y);}
  al*=smoothstep(.7,2.6,-mv.z);ang=0.;st=0.;
  /* volume: some o que está atrás, luz de cima à esquerda; no claro, a sombra é que é densa */
  float nl=min(1.,length(pele.xyz));if(nl>.05){vec3 w=normalize(normalMatrix*pele.xyz);float li=max(dot(w,normalize(vec3(-.5,.62,.6))),0.),f=smoothstep(-.05,.2,w.z),q=mix(.36+1.*li*li+.12*li,1.1-.82*li,luz);al=mix(al,f*q+.018,nl*nl);b*=mix(1.,.86+.25*q,nl);}
- if(m<.5){}else if(m<1.5){vec2 v=texelFetch(Y,u,0).xy;float sp=length(v);ang=atan(v.y,v.x);st=clamp(sp*1.3,1.4,9.);b*=1.5+min(sp*.75,5.);al*=.9;}else if(m<2.5){b=cell*px*z*98.;al=min(1.,al*1.35);}else if(m<3.5){float k=step(g.w,${phone ? '.04' : '.016'});b*=7.*k;al*=k;}else if(m<4.5){float k=step(.84,g.w);b*=mix(1.05,2.1+2.3*g.y*g.y,k);st=k;}else{b*=4.3;al*=.2+luz*.07;}
+ if(m<.5){}else if(m<1.5){vec2 v=texelFetch(Y,u,0).xy;float sp=length(v);ang=atan(v.y,v.x);st=clamp(sp*1.3,1.4,9.);b*=1.5+min(sp*.75,5.);al*=.9;}else if(m<2.5){b=cell*px*z*98.;al=min(1.,al*1.35)*mix(1.,step(.86,g.w),ralo);}else if(m<3.5){float k=step(g.w,${phone ? '.04' : '.016'});b*=7.*k;al*=k;}else if(m<4.5){float k=step(.93,g.w);b*=mix(.9,(4.2+5.*g.y*g.y)*fino,k);al*=mix(1.5-fino,1.2,k);st=k;}else if(m<5.5){b*=4.3;al*=.2+luz*.07;}
+ /* os grãos com desenho: uns poucos grandes, que se leem, sobre um fundo fino que segura a forma */
+ else{float k=step(m<6.5?.95:m<7.5?.955:m<8.5?.86:m<9.5?.82:.84,g.w);st=k;ang=0.;
+  if(m<6.5){b*=mix(.9,(5.4+4.2*g.y)*fino,k);ang=g.x*628.+sin(T*1.2+g.y*9.+p.x*2.)*.9;}
+  else if(m<7.5)b*=mix(.85,(4.6+6.*g.y*g.y)*fino,k);
+  else if(m<8.5)b*=mix(.9,(3.6+2.*g.y)*fino,k);
+  else b*=mix(.9,(3.8+1.8*g.y)*fino,k);
+  al*=mix(m<7.5?1.42-fino:.62,1.35,k);}
  ch=floor(vec2(fract(g.w*511.),g.y)*8.);gl_PointSize=b*(1.+luz*.1);hot=clamp(pele.w,0.,1.);}`,
       fragmentShader: `uniform sampler2D L;uniform vec3 ink,own;uniform float dim,m,luz;varying float al,hot,ang,st;varying vec2 ch;
  void main(){vec2 c=gl_PointCoord-.5;float d,a;if(m<.5)a=1.-smoothstep(.28,.5,length(c));else if(m<1.5){c.y=-c.y;c=vec2(c.x*cos(ang)+c.y*sin(ang),-c.x*sin(ang)+c.y*cos(ang));d=length(vec2(c.x,c.y*st));a=1.-smoothstep(.3,.5,d);}
- else if(m<2.5){a=step(max(abs(c.x),abs(c.y)),.44);}else if(m<3.5)a=texture2D(L,(ch+gl_PointCoord)/8.).a;else if(m<4.5){d=length(c);a=st>.5?smoothstep(.5,.44,d)*(smoothstep(.3,.45,d)*.9+.12):1.-smoothstep(.28,.5,d);}else{d=length(c);a=exp(-d*d*13.)-.04;}
+ else if(m<2.5){a=step(max(abs(c.x),abs(c.y)),.44);}else if(m<3.5)a=texture2D(L,(ch+gl_PointCoord)/8.).a;else if(m<4.5){d=length(c);a=st>.5?smoothstep(.5,.44,d)*(smoothstep(.3,.45,d)*.9+.12):1.-smoothstep(.28,.5,d);}else if(m<5.5){d=length(c);a=exp(-d*d*13.)-.04;}
+ else if(st<.5)a=1.-smoothstep(.28,.5,length(c));
+ else{c*=2.;d=length(c);
+  if(m<6.5){c=vec2(c.x*cos(ang)-c.y*sin(ang),c.x*sin(ang)+c.y*cos(ang));a=smoothstep(0.,.14,.46*(1.-c.x*c.x)-abs(c.y));}
+  else if(m<7.5)a=smoothstep(.66,.5,sqrt(abs(c.x))+sqrt(abs(c.y))-.42);
+  else if(m<8.5)a=smoothstep(.26,.12,abs(c.x))*smoothstep(1.,.8,abs(c.y));
+  else if(m<9.5)a=smoothstep(.24,.1,abs(c.x+c.y)*.707)*smoothstep(1.,.85,d);
+  else a=smoothstep(.26,.12,abs(c.y))*smoothstep(1.,.85,abs(c.x));}
  if(a<.01)discard;gl_FragColor=vec4(mix(ink,own,hot),clamp(a*al*(1.+luz*.25),0.,1.)*dim);}`,
     }),
   );
@@ -365,6 +418,8 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
     /** `firme`: forma para ler, com mola mais dura. `viva`: a onda acompanha a voz. */
     firme: false,
     viva: false,
+    /** O tamanho dos grãos com desenho (folha, estrela, bolha): menor sobre letra, que precisa ser lida. */
+    fino: 1,
     vozT: 0,
     agita: true,
     maos: true,
@@ -486,7 +541,7 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
     giro.auto = st.auto ?? 0.35;
     giro.v = camera.ry.d;
   };
-  /** Leva os pontos à forma `st` em `ms`. `o.off`: o lugar dela na tela. `o.de`: de onde nascem, na primeira vez. */
+  /** Leva os pontos à forma `st` em `ms`. `o.off`: o lugar dela na tela. `o.de`: de onde nascem, na primeira vez. `o.modo`: o jeito. */
   S.go = (st, ms = 1500, o = {}) => {
     const off = o.off || [U.offB.value.x, U.offB.value.y];
     olhar(st, o.rx);
@@ -522,6 +577,12 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
     U.rel.value = 0;
     U.voo.value = 1;
     fimDoVoo = Math.max(0.2, ms / 1000 - M.FOLGA_DA_MOLA_S);
+    /* interrompida no meio, ou entre duas formas da mesma família, a viagem é a de sempre: direta */
+    U.modo.value = noMeio || U.mesma.value ? 0 : o.modo || 0;
+    U.dura.value = fimDoVoo;
+    U.lado.value = document.documentElement.dir === 'rtl' ? -1 : 1;
+    U.fA.value.copy(P.meio.value);
+    U.fB.value.set(st.meio[0] + off[0], st.meio[1] + off[1], st.meio[2], st.meio[3]);
     /* interrompida, ninguém espera na fila: a pessoa já mudou de ideia */
     P.D.value.set(fimDoVoo, noMeio ? M.LEQUE * 0.45 : M.LEQUE);
     P.gesto.value.set(gesto.x, gesto.y, performance.now() - gesto.em < GESTO_VALE_MS ? 1 : 0);
@@ -644,8 +705,10 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
       dy = y - b.y;
     if (!dx && !dy) return;
     b.set(x, y, 0);
-    U.offA.value.x += dx;
-    U.offA.value.y += dy;
+    for (const v of [U.offA.value, U.fA.value, U.fB.value]) {
+      v.x += dx;
+      v.y += dy;
+    }
     U.arrasto.value.x += dx * 0.875;
     U.arrasto.value.y += dy * 0.875;
   };
@@ -715,10 +778,12 @@ export function criarMotorDoSinal(THREE, cv, Tema, { parado: still = false, leve
     U.up.value = parada ? 0 : f.u;
 
     /* a matéria e as cores do tema */
-    F.gli.value = f.g;
-    F.tw.value = f.t;
     F.m.value = Tema.mat;
     F.es.value = chega(F.es.value, Tema.esc / Math.sqrt(0.35 + 0.65 * parte), 0.16);
+    /* na explosão os quadradinhos cheios cobririam a tela de branco no escuro, um clarão: enquanto estão espalhados, só um em sete */
+    const espalhada = U.modo.value === 4 && emVoo && U.rel.value < U.dura.value * 0.72;
+    F.ralo.value = chega(F.ralo.value, espalhada ? 1 : 0, espalhada ? 0.03 : 0.16);
+    F.fino.value = chega(F.fino.value, S.fino, 0.3);
     F.luz.value = chega(F.luz.value, Tema.claro ? 1 : 0, 0.16);
     if (cores !== Tema.c[1] + Tema.c[2]) {
       cores = Tema.c[1] + Tema.c[2];

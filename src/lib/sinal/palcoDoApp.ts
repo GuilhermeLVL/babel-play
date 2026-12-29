@@ -1,8 +1,9 @@
+import { type OpcaoDe, OPCOES_DO_JEITO } from '../../core/sinal/jeitoDoTema';
 import type { TemaDoMotor } from '../historia/motor/motor';
 import { assinarCenas, assinarReacoes, type CenaDoSinal, cenaPedida, type ObjetoDoSinal, type Pedido } from './cenas';
 import type { CoresDoSinal } from './coresDoTema';
 import { desenho } from './desenhos';
-import { assinarGosto, gosto, materiaPara } from './gosto';
+import { assinarGosto, gosto, jeitoAgora, materiaPara } from './gosto';
 import { acrescentarFormas, type Estado } from './palco/formas';
 import { criarMotorDoSinal } from './palco/motor';
 
@@ -24,6 +25,15 @@ const ADORMECE_MS = 1600;
 const ACALMA_MS = 20_000;
 /** Quanto tempo sem ninguém mexer (e sem som) até a cena ir parando e o palco dormir com ela na tela. */
 const REPOUSA_MS = 90_000;
+/** Abaixo disto a troca é resposta (a palavra que acabou de ser dita): vai direta, sem o jeito do tema. */
+const CURTA_DEMAIS_MS = 900;
+/** Quem passa por um meio (o chão, a onda) precisa de um pouco mais de tempo; a palavra escrita não espera por ninguém. */
+const VAGAR: Partial<Record<OpcaoDe<'transformacao'>, number>> = {
+  redemoinho: 1.12,
+  desmorona: 1.25,
+  explosao: 1.12,
+  onda: 1.2,
+};
 
 /**
  * O PALCO DO APP: um canvas só, do tamanho da janela, atrás de todas as telas. Lê a cena pedida (`cenas.ts`), monta o estado
@@ -218,12 +228,17 @@ export async function criarPalcoDoApp(
         if (!e || eu !== pedido) return;
         S.firme = !comSom && cena.tipo !== 'onda';
         S.viva = comSom;
+        S.fino = cena.tipo === 'texto' ? 0.62 : 1;
         S.level = 0.35;
         S.par = grafico ? 0 : 1;
         S.agita = !grafico;
         montada = true;
         if (arrasta) return S.troca(e);
-        S.go(e, ms, {
+        /* A onda que acompanha a voz não rodopia: quem fala precisa ver o som chegar. */
+        const vale = ms >= CURTA_DEMAIS_MS && !comSom && antes?.cena.tipo !== 'som';
+        const { transformacao } = jeitoAgora();
+        S.go(e, vale && cena.tipo !== 'texto' ? ms * (VAGAR[transformacao] ?? 1) : ms, {
+          modo: vale ? OPCOES_DO_JEITO.transformacao.indexOf(transformacao) : 0,
           rx: 0.02,
           off: [cena.tipo === 'onda' ? 0 : (m.x - 0.5) * S.VW, 0],
           /* A primeira cena nasce do silêncio: uma linha reta, no lugar dela. */

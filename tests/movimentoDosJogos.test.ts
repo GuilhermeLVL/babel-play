@@ -12,8 +12,9 @@ import {
   virarCarta,
 } from '../src/lib/polimento/cartas'
 import { ESFRIA_MS, guardarNome, receberNome } from '../src/lib/polimento/continuidade'
-import { assentar, flutuar, retornoDeAcerto, tremer } from '../src/lib/polimento/jogos'
+import { flutuar, retornoDeAcerto, tremer } from '../src/lib/polimento/jogos'
 import { numeroNoTexto, quantoSubiu, subirNumeros } from '../src/lib/polimento/numeros'
+import { assentar } from '../src/lib/polimento/resposta'
 import { armarDeslize, chegarCarta, DESLIZE, notaDoDeslize, sairComNota } from '../src/lib/polimento/rodadaSinal'
 
 /**

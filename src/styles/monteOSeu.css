@@ -1,0 +1,180 @@
+/*
+ * "MONTE O SEU" (tela Estilo; `MonteOSeu.tsx`): a lista das peças e as maquetes das prévias. As maquetes vestem o tema em vigor
+ * (`--ink`, `--accent`, `--s-r`); quem as move são as mesmas funções do app.
+ */
+.st-monte-topo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  margin: 14px 0 6px;
+}
+.st-monte-topo .st-lk {
+  flex: none;
+}
+/* a peça que é da pessoa, e não do tema */
+.st-monte [data-sua] {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.st-monte .st-regua {
+  grid-template-columns: 124px 1fr;
+}
+.st-monte .st-chs + .st-regua {
+  margin-top: 12px;
+}
+.st-previa {
+  position: relative;
+  margin: 0 0 12px;
+}
+.st-previa-caixa {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  height: 168px;
+  padding-bottom: 26px;
+  overflow: hidden;
+  border-radius: var(--s-rb, 10px);
+  background: var(--s-bloco);
+}
+.st-previa > .st-lk {
+  position: absolute;
+  inset: auto 4px -4px auto;
+  font-size: 14px;
+}
+.st-previa-caixa small {
+  position: absolute;
+  inset: 10px 14px auto auto;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+.st-previa-caixa [hidden] {
+  display: none !important;
+}
+
+.st .st-previa .s-nav button {
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* a troca de tela: uma estante e a ficha de um livro */
+.st-monte-tela {
+  position: relative;
+  width: min(300px, 74vw);
+  height: 112px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--canvas);
+}
+.st-monte-tela > div {
+  position: absolute;
+  inset: 0;
+  padding: 14px 16px;
+  background: var(--canvas);
+}
+.st-monte-tela .estante {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.st-monte-tela .estante i {
+  height: 70px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 18%, var(--canvas));
+}
+.st-monte-tela .estante [data-tocada] {
+  background: var(--accent);
+}
+.st-monte-tela .ficha {
+  background: color-mix(in srgb, var(--accent) 14%, var(--canvas));
+}
+:is(.st-monte-tela .ficha, .st-monte-livro > div) i {
+  display: block;
+  height: 6px;
+  margin-top: 9px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+:is(.st-monte-tela .ficha, .st-monte-livro > div) i:last-child {
+  width: 55%;
+}
+.st-monte-tela b {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.st-monte-palavra {
+  padding: 8px 20px;
+  border-radius: var(--s-r, 6px);
+  background: var(--canvas);
+  font: var(--s-peso, 600) 26px/1.25 var(--font-display-val, inherit);
+}
+
+/* a carta e a pilha embaixo dela */
+.st-monte-mesa {
+  position: relative;
+  width: 176px;
+  height: 92px;
+}
+.st-monte-mesa > :is(b, u) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  border: 1px solid var(--s-contorno);
+  border-radius: var(--s-rb, 10px);
+  background: var(--canvas);
+  font: var(--s-peso, 600) 22px/1.2 var(--font-display-val, inherit);
+}
+.st-monte-mesa > u {
+  transform: translateY(9px) scale(0.94);
+}
+.st-monte-mesa > .sai {
+  z-index: 1;
+}
+
+.st-previa-caixa > p {
+  position: relative;
+  max-width: 30ch;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--ink);
+}
+.st-previa-caixa > p > span {
+  position: relative;
+}
+.st-previa-caixa > p > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.st-monte-livro {
+  position: relative;
+  width: 124px;
+  height: 132px;
+}
+.st-monte-livro > div {
+  position: absolute;
+  inset: 0;
+  padding: 14px 13px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--canvas);
+  box-shadow: 0 0 0 1px var(--s-contorno);
+  transform-origin: 0 50%;
+}
+.st-monte-livro b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}

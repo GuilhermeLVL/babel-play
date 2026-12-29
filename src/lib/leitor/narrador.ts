@@ -49,8 +49,9 @@ import { motorDeVozRegistrado, neuralLocalPronto } from '../../gateway/registroD
 import { aguardarVozes, codigoDeFala, nativeTts, type TtsEngine } from '../tts';
 import type { VozDaNuvem } from '../voz/vozDaNuvem';
 import type { ReprodutorDeCapitulo } from './audiolivro/reprodutor';
+import { duracaoDaFala } from './destaqueDaVoz';
 import { type FraseNoCapitulo, frasesDoDocumento, indiceDaFraseEm } from './frasesDoCapitulo';
-import type { MotorDoLeitor } from './motor';
+import type { AcompanhaVoz, MotorDoLeitor } from './motor';
 import { gravarOpcoesDaNarracao, lerOpcoesDaNarracao } from './preferenciasDaNarracao';
 
 export interface VistaDoNarrador {
@@ -450,7 +451,7 @@ export class Narrador {
     }
     const f = this.frases[e.indice];
     if (!f) return;
-    motor?.destacarFrase(f.range);
+    this.voz = motor?.destacarFrase(f.range) ?? null;
     if (this.seguir) this.mostrar(f.range);
     this.guardarPosicao(f.range);
     this.sessaoDeMidia(e.fase === 'tocando');
@@ -709,6 +710,9 @@ export class Narrador {
     }, ms);
   }
 
+  /** O desenho da frase em curso, para a palavra da vez andar com a voz (`null` nos temas em que só a frase é marcada). */
+  private voz: AcompanhaVoz | null = null;
+
   private async falarFrase(indice: number, vez: number) {
     if (this.d.audioGravado) {
       await this.preparoDoGravado;
@@ -716,10 +720,13 @@ export class Narrador {
       if (this.usaGravado()) {
         this.falandoSistema = false;
         this.falandoLocal = false;
+        const f = this.gravado?.tempos[indice];
+        const { voz } = this;
         if (this.fraseDoAudio !== indice) {
           await this.tocarGravado(indice);
           if (!this.destruido) this.d.aoMudar(this.vista); // o chip aparece com o áudio
         }
+        if (f && this.estado.vez === vez) voz?.comecou(((f.t1 - f.t0) * 1000) / this.opcoes.velocidade);
         return;
       }
     }
@@ -749,7 +756,14 @@ export class Narrador {
         /* Tom só o `speechSynthesis` tem; a voz por nome vale no aparelho e no motor local (F1…M5 do elenco). */
         { temTom: id === 'aparelho', temVoz: id !== 'nuvem' },
       );
+      const { voz } = this;
       motor.speak(passo.texto, {
+        ...(voz && doLivro
+          ? {
+              onStart: () => voz.comecou(duracaoDaFala(passo.texto.length, fala.rate)),
+              onBoundary: (letra: number) => voz.naLetra(letra),
+            }
+          : {}),
         lang: codigoDeFala(passo.idioma),
         /* A voz natural da nuvem só vai de 0,5 a 2× (a rota recusa mais); tom e volume são do aparelho. */
         rate: id === 'nuvem' ? Math.min(fala.rate, 2) : fala.rate,

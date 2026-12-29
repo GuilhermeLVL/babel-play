@@ -12,9 +12,11 @@
  * os acertos da camada (`styles/polimento/jogos.css`, `jogos4.css`). Aqui não há estilo.
  */
 import { t } from '../i18n';
+import { jeitoAgora } from '../sinal/gosto';
 import { zoomDoCorpo } from '../zoomDoCorpo';
-import { anima, EO, limpar, polido, reduz } from './base';
+import { anima, limpar, polido, reduz } from './base';
 import { guardarNome } from './continuidade';
+import { responderNaPeca } from './resposta';
 import { anunciarChegada } from './telas';
 
 /** Tom do texto que sobe: verde, vermelho ou o da marca (`.ganho`, `.ganho.good`, `.ganho.erro`). */
@@ -88,47 +90,11 @@ export function vinheta(tipo: TipoDeVinheta): void {
 /** `tremer()` de `jogos.js:209-215`: `.pj-treme` (0,4 s), recomeçando se já estava tremendo. */
 export function tremer(el: Element | null | undefined): void {
   if (!(el instanceof HTMLElement) || reduz()) return;
-  if (noSinal()) return balancarACabeca(el);
+  if (noSinal()) return responderNaPeca(el, false, jeitoAgora().resposta);
   el.classList.remove('pj-treme');
   void el.offsetWidth;
   el.classList.add('pj-treme');
   window.setTimeout(() => el.classList.remove('pj-treme'), VIDA_DA_TREMIDA);
-}
-
-/**
- * O "NÃO" DO SINAL: três vaivéns que diminuem, em 340 ms, já fora do lugar no segundo quadro. Curto e pequeno de propósito:
- * diz que não era essa, sem susto e sem bronca. Pela WAAPI, e não por classe: o React reescreve a classe da peça que errou, e
- * o balanço morria antes do primeiro quadro. Um novo recomeça do zero em vez de empilhar.
- */
-function balancarACabeca(el: HTMLElement): void {
-  if (!polido()) return;
-  for (const a of el.getAnimations?.() ?? []) if (a.id === 'nao') a.cancel();
-  const x = (px: number, offset?: number): Keyframe => ({
-    transform: `translateX(${px}px)`,
-    easing: 'ease-in-out',
-    ...(offset === undefined ? {} : { offset }),
-  });
-  const a = anima(el, [x(0), x(-7, 0.12), x(5, 0.36), x(-3, 0.6), x(1, 0.82), x(0)], { d: 340, e: 'linear' });
-  a.id = 'nao';
-}
-
-/**
- * O ACERTO ASSENTA: a peça cresce um nada, passa do ponto para baixo e para. O crescimento é em px (até 6 de cada lado), e não
- * em porcentagem: 4 % num botão é um toque, na frase inteira é um pulo.
- */
-export function assentar(el: Element | null | undefined): void {
-  if (!(el instanceof HTMLElement) || !polido() || reduz()) return;
-  const cresce = Math.min(0.045, 12 / Math.max(1, el.offsetWidth));
-  anima(
-    el,
-    [
-      { transform: 'scale(1)', easing: EO },
-      { transform: `scale(${(1 + cresce).toFixed(4)})`, offset: 0.36, easing: 'ease-in-out' },
-      { transform: `scale(${(1 - cresce * 0.2).toFixed(4)})`, offset: 0.72, easing: 'ease-in-out' },
-      { transform: 'scale(1)' },
-    ],
-    { d: 340, e: 'linear' },
-  );
 }
 
 /** `selo()` de `jogos.js:216-222`: o letreiro que estoura no meio do palco ("Combo ×3"). */
@@ -148,7 +114,7 @@ export const textoDoGanho = (ganho: number, mult: number): string => `+${ganho}$
 /** O retorno visual de um ACERTO: a vinheta do protótipo ou, no Sinal, o peso na própria peça. */
 export function retornoDeAcerto(el: Element | null | undefined): void {
   vinheta('acerto');
-  if (noSinal()) assentar(el);
+  if (noSinal()) responderNaPeca(el, true, jeitoAgora().resposta);
 }
 
 /** O retorno visual de um ERRO (`pjErro`, `jogos.js:247-249`): vinheta vermelha, tremida e a mensagem. */

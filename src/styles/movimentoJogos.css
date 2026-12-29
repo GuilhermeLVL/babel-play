@@ -73,6 +73,55 @@
   animation: mj-surge 0.16s ease both;
 }
 
+/* ── o acerto e o erro no jeito do tema (`resposta.ts`): uma camada inerte, do tamanho da peça ── */
+.mv-resposta {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+}
+.mv-resposta > i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.mv-anel {
+  border: 2px solid var(--accent);
+}
+.mv-tinta {
+  background: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+.mv-resposta .mv-risco {
+  inset: auto 0 -7px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.mv-resposta > svg {
+  position: absolute;
+  inset-inline-end: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  fill: none;
+  stroke: var(--accent-contrast);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mv-resposta.nao .mv-anel {
+  border-color: var(--ink-muted);
+}
+.mv-resposta.nao .mv-tinta {
+  background: color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.mv-resposta.nao > svg {
+  background: var(--ink);
+  stroke: var(--canvas);
+}
+
 /* ── a pergunta nova e as opções dela: discretas, porque acontecem a rodada inteira ── */
 :root[data-visual='sinal'][data-visual] main .st-mesa .blitz-palavra b {
   animation: mj-surge var(--mv-curto) ease both;

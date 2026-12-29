@@ -20,6 +20,7 @@ import {
   tremorDeTela,
   vibrar,
 } from '../juice';
+import { jeitoAgora } from '../sinal/gosto';
 import { play, somMudo, type SoundEvent } from '../soundFx';
 import { RECEITAS } from './efeitos';
 import { EVENTO_DA_JOGADA, type EventoDeComemoracao } from './intensidade';
@@ -302,6 +303,10 @@ export function celebrar(ev: EventoDeComemoracao): void {
       efeitos: efeitosEquipados(),
       formaDoTema: formaDoTemaEquipado(),
     });
+    /* Os temas que respondem de outro jeito (o anel, a tinta, o carimbo) não soltam gotas também; o efeito que a pessoa escolheu
+       em Estilo > Jogos continua valendo em todos. */
+    const semGotas = ev.tipo === 'acerto' && jeitoAgora().resposta !== 'respingo';
+    if (semGotas && efeitosEquipados().acerto === 'padrao') plano.rajadas = [];
     registrar(ev, plano);
     executar(ev, plano);
   } catch {

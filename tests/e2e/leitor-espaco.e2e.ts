@@ -1,7 +1,7 @@
 import { expect, type Frame, type Page, test } from '@playwright/test'
 import { strToU8, zipSync } from 'fflate'
 
-import { abrirTela, fecharSobreposicoes } from './_helpers'
+import { abrirTela, esperarParar, fecharSobreposicoes } from './_helpers'
 import { vozDeMentira } from './_livro'
 
 /**
@@ -226,6 +226,7 @@ test('a página fica com a altura: uma barra em cima (com a busca, o sino e o av
   await page.getByTestId('leitor-ouvir').click()
   const barra = page.getByTestId('barra-do-narrador')
   await expect(barra).toBeVisible()
+  await esperarParar(barra)
   const pe = (await page.locator('.leitor-pe').boundingBox())!
   const b = (await barra.boundingBox())!
   if (page.viewportSize()!.width >= 1000) expect(Math.abs(pe.y - b.y)).toBeLessThan(8)

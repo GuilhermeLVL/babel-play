@@ -93,17 +93,16 @@ export interface Escrita {
   borrao: number;
 }
 const CORPO = 200;
-export function nuvemDaEscrita(
-  e: Escrita,
-  letra: string,
-  peso: string,
-  n: number,
-  sorte: Sorteio = Math.random,
-): Nuvem {
+/** O que foi escrito, em pixels: é a única parte que precisa da página. */
+export interface Tinta {
+  d: Uint8ClampedArray<ArrayBuffer>;
+  w: number;
+  h: number;
+}
+export function pintarEscrita(e: Escrita, letra: string, peso: string): Tinta | null {
   const cv = document.createElement('canvas');
   const x = cv.getContext('2d', { willReadFrequently: true });
-  const vazia = { pontos: new Float32Array(n * 4), mx: 1, my: 1 };
-  if (!x) return vazia;
+  if (!x) return null;
   const fonte = `${peso} ${CORPO}px ${letra}`;
   x.font = fonte;
   const largo = Math.max(1, ...e.linhas.map((l) => x.measureText(l).width));
@@ -121,9 +120,11 @@ export function nuvemDaEscrita(
     x.fillText(l, cv.width / k / 2, CORPO * (0.8 + i * 1.12));
   });
   const { width: w, height: h } = cv;
-  const { data } = x.getImageData(0, 0, w, h);
+  return { d: x.getImageData(0, 0, w, h).data, w, h };
+}
+export function nuvemDaEscrita(e: Escrita, { d: data, w, h }: Tinta, n: number, sorte: Sorteio = Math.random): Nuvem {
   const c = caixaDaTinta(data, w, h);
-  if (!c) return vazia;
+  if (!c) return { pontos: new Float32Array(n * 4), mx: 1, my: 1 };
   const m = 1 / c.mx;
   const pontos = semear(
     n,
@@ -259,4 +260,19 @@ export function juntar(a: Nuvem, b: Nuvem, escala: number): Nuvem {
     o[i + 3] = b.pontos[i + 3];
   }
   return { pontos: o, mx: a.mx, my: a.my };
+}
+
+/** Tudo o que precisa de conta para virar nuvem, num pacote que pode ir para outra linha de execução. */
+export type PedidoDeNuvem = { n: number } & (
+  | { tipo: 'gravura'; d: Uint8ClampedArray<ArrayBuffer>; lado: number }
+  | { tipo: 'escrita'; e: Escrita; tinta: Tinta }
+  | { tipo: 'grafico'; cena: Grafico; r: number; miolo: { e: Escrita; tinta: Tinta } | null }
+);
+export function fazerNuvem(p: PedidoDeNuvem): Nuvem {
+  if (p.tipo === 'gravura') return nuvemDaGravura(p.d, p.lado, p.n);
+  if (p.tipo === 'escrita') return nuvemDaEscrita(p.e, p.tinta, p.n);
+  const g = nuvemDoGrafico(p.cena, p.r, p.n);
+  if (!p.miolo) return g;
+  const n = nuvemDaEscrita(p.miolo.e, p.miolo.tinta, p.n);
+  return juntar(g, n, Math.min(0.5, 0.42 / n.my));
 }

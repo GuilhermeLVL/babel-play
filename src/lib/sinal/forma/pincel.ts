@@ -101,7 +101,9 @@ export function criarPincel(cv: HTMLCanvasElement, graos: number) {
     return s;
   };
   const doPonto = sombra(gl.FRAGMENT_SHADER, SOMBRA_DO_PONTO);
+  const emParalelo = gl.getExtension('KHR_parallel_shader_compile');
   const feitos = new Map<string, { p: WebGLProgram; u: Lugares }>();
+  const fazendo = new Map<string, { p: WebGLProgram; v: WebGLShader }>();
   let atual: Lugares | null = null;
 
   const memoria = (lugar: number, dados: Float32Array, uso: number) => {
@@ -123,28 +125,50 @@ export function criarPincel(cv: HTMLCanvasElement, graos: number) {
       gl.bindBuffer(gl.ARRAY_BUFFER, nuvens[qual]);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, pontos);
     },
-    /** Escolhe o par de formas. `false` = esta placa não aceitou o programa. */
-    usar(de: Parte, para: Parte): boolean {
+    /**
+     * Manda preparar o par de formas e diz como está. O programa leva dezenas de milissegundos para ficar pronto: enquanto a placa
+     * trabalha (`espera`), a cena de antes segue viva. `falhou` = esta placa não aceitou o programa.
+     */
+    preparar(de: Parte, para: Parte): 'pronto' | 'espera' | 'falhou' {
       const chave = `${de.chave}>${para.chave}`;
-      let f = feitos.get(chave);
+      if (feitos.has(chave)) return 'pronto';
+      let f = fazendo.get(chave);
       if (!f) {
         const p = gl.createProgram() as WebGLProgram;
         const v = sombra(gl.VERTEX_SHADER, sombraDoPar(de, para));
         gl.attachShader(p, v);
         gl.attachShader(p, doPonto);
         gl.linkProgram(p);
-        gl.deleteShader(v);
-        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-          gl.deleteProgram(p);
-          return false;
-        }
-        f = { p, u: Object.fromEntries(VARIAVEIS.map((n) => [n, gl.getUniformLocation(p, n)])) as Lugares };
-        const [velho] = feitos.size >= GUARDADOS ? feitos : [];
-        if (velho) {
-          gl.deleteProgram(velho[1].p);
-          feitos.delete(velho[0]);
-        }
-      } else feitos.delete(chave);
+        f = { p, v };
+        fazendo.set(chave, f);
+        if (emParalelo) return 'espera';
+      }
+      if (emParalelo && !gl.getProgramParameter(f.p, emParalelo.COMPLETION_STATUS_KHR) && !gl.isContextLost())
+        return 'espera';
+      fazendo.delete(chave);
+      gl.deleteShader(f.v);
+      if (!gl.getProgramParameter(f.p, gl.LINK_STATUS)) {
+        gl.deleteProgram(f.p);
+        return 'falhou';
+      }
+      const { p } = f;
+      const [velho] = feitos.size >= GUARDADOS ? feitos : [];
+      if (velho) {
+        gl.deleteProgram(velho[1].p);
+        feitos.delete(velho[0]);
+      }
+      feitos.set(chave, {
+        p,
+        u: Object.fromEntries(VARIAVEIS.map((n) => [n, gl.getUniformLocation(p, n)])) as Lugares,
+      });
+      return 'pronto';
+    },
+    /** Passa a pintar com um par que já está `pronto`. */
+    usar(de: Parte, para: Parte): boolean {
+      const chave = `${de.chave}>${para.chave}`;
+      const f = feitos.get(chave);
+      if (!f) return false;
+      feitos.delete(chave);
       feitos.set(chave, f);
       gl.useProgram(f.p);
       atual = f.u;
@@ -169,12 +193,14 @@ export function criarPincel(cv: HTMLCanvasElement, graos: number) {
       gl.enable(gl.BLEND);
       /* no escuro a luz soma; no claro a tinta cobre */
       gl.blendFunc(gl.ONE, q.claro ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
+      /* com menos grãos, cada um acende e cresce um pouco: a cena muda de textura, não de força */
+      const sobra = Math.min(2.6, graos / q.quantos);
       gl.uniform2f(u.R, q.w, q.h);
       gl.uniform2f(u.B, q.mw, q.mh);
       gl.uniform2f(u.F, q.vivas[0], q.vivas[1]);
       gl.uniform1f(u.t, q.t);
       gl.uniform1f(u.e, q.e);
-      gl.uniform1f(u.D, q.dpr * q.grao);
+      gl.uniform1f(u.D, q.dpr * q.grao * sobra ** 0.22);
       gl.uniform1f(u.vz, q.voz);
       gl.uniform1f(u.claro, q.claro ? 1 : 0);
       gl.uniform1f(u.pu, q.gesto);
@@ -186,7 +212,7 @@ export function criarPincel(cv: HTMLCanvasElement, graos: number) {
       gl.uniform3f(u.ac, ...q.cores[1]);
       gl.uniform3f(u.ra, ...q.cores[2]);
       /* menos área, menos luz por grão: a mesma quantidade de pontos num desenho pequeno viraria um borrão branco */
-      gl.uniform4f(u.L, q.x, q.y, q.escala, (Math.min(1, q.luz / 230) * Math.min(1, graos / q.quantos)) as number);
+      gl.uniform4f(u.L, q.x, q.y, q.escala, Math.min(1, q.luz / 230) * sobra);
       gl.uniform3f(u.mt, ...q.mao);
       gl.uniform2f(u.Vm, ...q.corre);
       gl.uniform3fv(u.H, q.rastro);

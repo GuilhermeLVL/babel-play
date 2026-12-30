@@ -5,8 +5,10 @@ import { aoMudarOTema, coresDoCenario } from '../coresDoTema';
 import { desenho } from '../desenhos';
 import { assinarGosto, gosto, jeitoAgora } from '../gosto';
 import { type Alvo, alvoDe, medidaDoAlvo } from './alvo';
-import { juntar, type Nuvem, nuvemDaEscrita, nuvemDaGravura, nuvemDoGrafico } from './nuvem';
+import { criarFolego } from './folego';
+import { type Escrita, type Nuvem, pintarEscrita } from './nuvem';
 import { criarPincel, type Rgb } from './pincel';
+import { nuvemEmSegundoPlano } from './segundoPlano';
 import { type Corpo, formaDoTema, type Parte } from './sombra';
 import { type Ato, doTema, DURA, numeroDoAto, numeroDoRepouso } from './temas';
 
@@ -23,6 +25,9 @@ const RASTRO = 20;
 const RASTRO_MS = 42;
 const RASTRO_S = 2.6;
 /** A calma entre um ato e o próximo, em segundos: [a menor, quanto a mais pode levar]. */
+/** Quantos desenhos já pontilhados ficam à mão (2 MB cada um). */
+const GRAVURAS = 8;
+const CHAVE_DO_FOLEGO = 'frasy.cena_folego';
 const ENTRE_ATOS = [2.6, 2.6] as const;
 const GESTO = { errou: 5, balancou: 6 } as const;
 const hex = (c: string): Rgb => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as unknown as Rgb;
@@ -58,6 +63,22 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
   const pequeno = matchMedia('(max-width: 760px)').matches;
   const graos = o.leve ? 36_000 : pequeno ? 60_000 : 130_000;
   const pincel = criarPincel(cv, graos);
+  /* começa um degrau acima de onde este aparelho parou da outra vez: se foi só um dia ruim, ele volta */
+  const guardado = () => {
+    try {
+      return Number(localStorage.getItem(CHAVE_DO_FOLEGO)) || 0;
+    } catch {
+      return 0;
+    }
+  };
+  const folego = criarFolego(guardado() - 1, (d) => {
+    try {
+      localStorage.setItem(CHAVE_DO_FOLEGO, String(d));
+    } catch {
+      /* sem onde guardar, descobre de novo */
+    }
+  });
+  const gravuras = new Map<string, Nuvem>();
   if (!pincel) return null;
   const raiz = document.documentElement;
   const QUADRO_MS = o.leve ? 1000 / 30 - 3 : 0;
@@ -104,6 +125,7 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
   let agito = 0;
   let quadro = 0;
   let antes = 0;
+  let quadroDeAntes = 0;
   let mexeuEm = performance.now();
   let vivo = true;
   let parados = 0;
@@ -123,17 +145,32 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
 
   const montar = async (alvo: Alvo, r: number): Promise<Nuvem | null> => {
     if (alvo.tipo === 'forma') return null;
+    const n = graos;
     if (alvo.tipo === 'gravura') {
+      const pronta = gravuras.get(alvo.nome);
+      if (pronta) return pronta;
       const c = await desenho(alvo.nome);
       const x = c.getContext('2d', { willReadFrequently: true });
-      return x && nuvemDaGravura(x.getImageData(0, 0, c.width, c.height).data, c.width, graos);
+      if (!x) return null;
+      const d = x.getImageData(0, 0, c.width, c.height).data;
+      const nuvem = await nuvemEmSegundoPlano({ tipo: 'gravura', d, lado: c.width, n });
+      const [velha] = gravuras.size >= GRAVURAS ? gravuras.keys() : [];
+      if (velha) gravuras.delete(velha);
+      gravuras.set(alvo.nome, nuvem);
+      return nuvem;
     }
-    if (alvo.tipo === 'escrita') return nuvemDaEscrita(alvo, ...(await letraDoTema(alvo.linhas.join(' '))), graos);
-    const g = nuvemDoGrafico(alvo.cena, r, graos);
-    if (alvo.cena.tipo !== 'medida') return g;
-    const escrita = { linhas: [alvo.cena.texto], destaque: [false], borrao: 0 };
-    const n = nuvemDaEscrita(escrita, ...(await letraDoTema(alvo.cena.texto)), graos);
-    return juntar(g, n, Math.min(0.5, 0.42 / n.my));
+    const escrever = async (e: Escrita) => {
+      const tinta = pintarEscrita(e, ...(await letraDoTema(e.linhas.join(' '))));
+      return tinta && { e, tinta };
+    };
+    if (alvo.tipo === 'escrita') {
+      const m = await escrever({ linhas: alvo.linhas, destaque: alvo.destaque, borrao: alvo.borrao });
+      return m && nuvemEmSegundoPlano({ tipo: 'escrita', ...m, n });
+    }
+    const { cena } = alvo;
+    const miolo =
+      cena.tipo === 'medida' ? await escrever({ linhas: [cena.texto], destaque: [false], borrao: 0 }) : null;
+    return nuvemEmSegundoPlano({ tipo: 'grafico', cena, r, miolo, n });
   };
 
   /** Lê o que a tela pede e, se for outra coisa, põe a caminho. */
@@ -168,35 +205,42 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
       })
       .catch(() => eu === quer && (quer = null)); /* a folha não abriu: fica o que estava */
   };
-  let proximo: { chave: string; alvo: Alvo; nuvem: Nuvem | null; corpo: Corpo | null; ms: number } | null = null;
+  let proximo: {
+    chave: string;
+    alvo: Alvo;
+    nuvem: Nuvem | null;
+    corpo: Corpo | null;
+    ms: number;
+    /** Sem viagem: a placa não aceitou o programa do par. */
+    direto?: boolean;
+  } | null = null;
 
   /** Começa a viagem para o que ficou pronto. Só uma por vez: a de antes corre para acabar. */
   const partir = () => {
     if (!proximo) return;
     const { chave, alvo, nuvem, corpo, ms } = proximo;
+    const livre = para?.parte.chave === '0' ? 1 : 0;
+    const parte: Parte = nuvem
+      ? { chave: livre ? '1' : '0', corpo: null }
+      : {
+          chave: alvo.tipo === 'forma' ? alvo.tema : 'sinal',
+          corpo: corpo ?? { forma: 'return vec4(0.);', toque: '' },
+        };
+    const sai = para && forca > 0.02 && !o.parado && !proximo.direto ? para : null;
+    const como = pincel.preparar(sai?.parte ?? parte, parte);
+    if (como === 'espera') return;
+    /* a viagem não coube nesta placa: aparece direto no lugar */
+    if (como === 'falhou' && sai) return void (proximo.direto = true);
     proximo = quer = null;
-    let parte: Parte;
-    if (nuvem) {
-      const livre = para?.parte.chave === '0' ? 1 : 0;
-      pincel.guardar(livre, nuvem.pontos);
-      parte = { chave: livre ? '1' : '0', corpo: null };
-    } else
-      parte = {
-        chave: alvo.tipo === 'forma' ? alvo.tema : 'sinal',
-        corpo: corpo ?? { forma: 'return vec4(0.);', toque: '' },
-      };
+    if (nuvem) pincel.guardar(livre, nuvem.pontos);
     const nova: EmCena = { chave, alvo, nuvem, parte };
-    de = para && forca > 0.02 && !o.parado ? para : nova;
+    de = sai ?? nova;
     para = nova;
     e = de === nova ? 1 : 0;
     /* a viagem já é o acontecimento: o ato que estava em curso acaba depressa, e o próximo espera ela pousar */
     ateOAto = Math.max(ateOAto, 1.8);
     duracao = Math.max(0.55, Math.min(2, (ms / 1000) * 1.3));
-    if (!pincel.usar(de.parte, para.parte)) {
-      de = nova;
-      e = 1;
-      if (!pincel.usar(nova.parte, nova.parte)) para = de = null;
-    }
+    if (!pincel.usar(de.parte, para.parte)) para = de = null;
     cv.dataset.cena = alvo.tipo === 'gravura' ? alvo.nome : alvo.tipo === 'forma' ? `forma:${alvo.tema}` : alvo.tipo;
     pintarCores();
   };
@@ -240,10 +284,11 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
     forca = o.parado ? ha : forca + Math.max(-dt / 0.35, Math.min(dt / 0.5, ha - forca));
     if (e < 1) {
       e = Math.min(1, e + dt / (proximo || quer ? duracao * 0.45 : duracao));
-      if (e === 1) {
-        de = para;
-        pincel.usar(para.parte, para.parte);
-      }
+    }
+    /* pousou: passa para o programa de uma forma só, que custa a metade, assim que ele estiver pronto */
+    if (de !== para && e > 0.5 && pincel.preparar(para.parte, para.parte) === 'pronto' && e === 1) {
+      de = para;
+      pincel.usar(para.parte, para.parte);
     }
     if (gesto > 0) gesto = gesto + dt / GESTO_S >= 1 ? 0 : gesto + dt / GESTO_S;
     const nivel = pedido?.nivel?.() ?? 0;
@@ -263,7 +308,7 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
     pincel.pintar({
       w: innerWidth,
       h: innerHeight,
-      dpr: Math.min(o.leve ? 1.25 : 2, devicePixelRatio || 1),
+      dpr: Math.min(o.leve ? 1.25 : folego.agora.dpr, devicePixelRatio || 1),
       t,
       e,
       voz,
@@ -289,7 +334,7 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
       nasce,
       grao: gosto().tamanho,
       vivas: [viva('0'), viva('1')],
-      quantos: graos,
+      quantos: Math.round(graos * folego.agora.graos),
     });
   };
   /** O que a mão está fazendo, amaciado: a forma a segue com um pouco de peso, e o giro continua depois que ela solta. */
@@ -347,6 +392,8 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
   const passo = (agora: number) => {
     quadro = 0;
     if (!vivo || document.hidden) return;
+    if (!o.parado && e === 1) folego.contar(agora - quadroDeAntes);
+    quadroDeAntes = agora;
     if (agora - antes >= QUADRO_MS) {
       const dt = Math.min(0.05, (agora - antes) / 1000);
       antes = agora;
@@ -357,7 +404,7 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
       desenhar(dt);
     }
     if (o.parado) {
-      if (++parados < 24) acordar();
+      if (++parados < 24 || proximo) acordar();
       return;
     }
     if (!pedido && forca <= 0) return void pincel.limpar();

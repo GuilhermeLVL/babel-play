@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { CATALOGO_DA_LOJA } from '../src/core/loja'
 import type { CenaDoSinal } from '../src/lib/sinal/cenas'
 import { type Alvo, alvoDe, medidaDoAlvo, momentoDe } from '../src/lib/sinal/forma/alvo'
+import { criarFolego, DEGRAUS } from '../src/lib/sinal/forma/folego'
 import { nuvemDaGravura, nuvemDoGrafico } from '../src/lib/sinal/forma/nuvem'
 import { FORMAS, sombraDoPar, TOQUES } from '../src/lib/sinal/forma/sombra'
 import { numeroDoRepouso, TEMAS_EM_FORMA } from '../src/lib/sinal/forma/temas'
@@ -136,4 +137,32 @@ it('o programa junta a forma de saída e a de chegada, e não repete a conta qua
   const m = sombraDoPar(a, { chave: '1', corpo: null })
   expect(m).toContain('return materia(w1,F.y);')
   expect(m.startsWith('#version 300 es')).toBe(true)
+})
+
+describe('o fôlego do aparelho', () => {
+  const correr = (f: ReturnType<typeof criarFolego>, ms: (graos: number) => number, quadros = 1200) => {
+    for (let i = 0; i < quadros; i++) f.contar(ms(f.agora.graos))
+  }
+  it('aparelho rápido fica com tudo, mesmo com engasgos soltos', () => {
+    const f = criarFolego()
+    let i = 0
+    correr(f, () => (i++ % 9 ? 8.3 : 60))
+    expect(f.agora).toBe(DEGRAUS[0])
+  })
+  it('aparelho fraco desce até ficar liso, e para ali', () => {
+    const f = criarFolego()
+    correr(f, (g) => Math.max(16.7, 45 * g))
+    expect(f.agora).toBe(DEGRAUS[2])
+  })
+  it('se menos grãos não adianta (tela de 30 quadros), devolve tudo', () => {
+    const f = criarFolego()
+    correr(f, () => 33.3)
+    expect(f.agora).toBe(DEGRAUS[0])
+  })
+  it('uma pausa não é lentidão, e o começo guardado é respeitado', () => {
+    const f = criarFolego(2)
+    correr(f, () => 4000)
+    expect(f.agora).toBe(DEGRAUS[2])
+    expect(criarFolego(-1).agora).toBe(DEGRAUS[0])
+  })
 })

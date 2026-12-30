@@ -40,7 +40,12 @@ export function retratoDaForma(
     const x = destino.getContext('2d');
     if (!vale || !vez || !p || !x) return;
     const parte = { chave: tema, corpo };
-    if (!p.usar(parte, parte)) return;
+    let como = p.preparar(parte, parte);
+    while (como === 'espera') {
+      await new Promise((r) => setTimeout(r, 16));
+      como = p.preparar(parte, parte);
+    }
+    if (!vale || !p.usar(parte, parte)) return;
     p.pintar({
       w: W,
       h: H,

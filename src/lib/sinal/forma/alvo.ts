@@ -68,13 +68,25 @@ const FORMA_ALTA = 0.73;
 /** O maior que um desenho e uma forma chegam numa tela grande: acima disto deixa de ser enfeite e vira parede. */
 const MAIOR_DESENHO = 215;
 const MAIOR_FORMA = 350;
+/** Ao lado de um texto que manda na tela, a cena é um selo: cabe num olhar e não disputa com a legenda. */
+const SUTIL = { forma: 92, gravura: 74, escrita: 165 } as const;
+/** A distância entre a cena sutil e o texto logo abaixo. */
+const RESPIRO = 14;
 
 /** Onde e de que tamanho o alvo cabe no lugar que a tela reservou. Pura. */
 export function medidaDoAlvo(
   a: Alvo,
   r: { left: number; top: number; width: number; height: number },
   nuvem: { mx: number; my: number } | null,
+  sutil = false,
 ): Medida {
+  if (sutil && a.tipo !== 'grafico') {
+    const m = medidaDoAlvo(a, r, nuvem);
+    const escala = Math.min(m.escala, SUTIL[a.tipo]);
+    /* encosta no texto de baixo, em vez de boiar no meio do vazio */
+    const meiaAltura = escala * (a.tipo === 'forma' ? FORMA_ALTA : (nuvem?.my ?? 1));
+    return { ...m, escala, y: Math.max(m.y, r.top + r.height - meiaAltura - RESPIRO) };
+  }
   const meia = a.lado ? 2 : 1;
   const w = r.width / meia;
   const x = r.left + r.width / 2 + (a.lado * r.width) / 4;

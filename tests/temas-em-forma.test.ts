@@ -88,6 +88,22 @@ describe('onde ela cabe', () => {
       expect(g.escala * 0.6).toBeLessThanOrEqual(w / 2)
     }
   })
+  it('ao lado da legenda e da conversa a cena é um selo, perto do texto', () => {
+    const c = { left: 0, top: 0, width: 1300, height: 420 }
+    for (const [a, n] of [
+      [{ tipo: 'forma', tema: 'noite', lado: 0 }, null],
+      [
+        { tipo: 'gravura', nome: 'palavra:3', lado: 0 },
+        { mx: 1, my: 1 },
+      ],
+    ] as [Alvo, { mx: number; my: number } | null][]) {
+      const m = medidaDoAlvo(a, c, n, true)
+      const alta = m.escala * (n ? 1 : 0.73)
+      expect(alta * 2).toBeLessThan(160)
+      expect(m.y + alta).toBeLessThanOrEqual(420)
+      expect(m.y + alta).toBeGreaterThan(395)
+    }
+  })
   it('na conversa, cada um tem a sua metade', () => {
     const lado = (l: number) => medidaDoAlvo({ tipo: 'forma', tema: 'neve', lado: l }, r, null).x
     expect([lado(-1), lado(0), lado(1)]).toEqual([300, 500, 700])

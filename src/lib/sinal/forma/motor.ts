@@ -10,7 +10,7 @@ import { type Escrita, type Nuvem, pintarEscrita } from './nuvem';
 import { criarPincel, type Rgb } from './pincel';
 import { nuvemEmSegundoPlano } from './segundoPlano';
 import { type Corpo, formaDoTema, type Parte } from './sombra';
-import { type Ato, doTema, DURA, numeroDoAto, numeroDoRepouso } from './temas';
+import { type Ato, detalheDoTema, doTema, DURA, INTEIRA, numeroDoAto, numeroDoRepouso } from './temas';
 
 /** Sem ninguém mexendo e sem som, a cena para (e para de gastar). */
 const REPOUSA_MS = 90_000;
@@ -251,14 +251,15 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
     const r = pedido?.lugar.getBoundingClientRect();
     const naTela = !!r && r.width >= 8 && r.height >= 8 && r.bottom > 0 && r.top < innerHeight;
     if (r && naTela) {
-      const m = medidaDoAlvo(para.alvo, r, para.nuvem);
+      const m = medidaDoAlvo(para.alvo, r, para.nuvem, pedido?.sutil);
       const chave = [pedido?.lugar === lugarDeAntes, para.chave, para.alvo.lado].join();
       /* trocou o lugar ou o que está nele: parte de onde estava. A página rolou: vai junto, sem atraso */
       if (ultima && chave !== medidaDe && !o.parado && forca > 0.02)
         desvio = {
           x: ultima.x - m.x,
           y: ultima.y - m.y,
-          escala: 0,
+          /* a mesma forma noutra tela muda de tamanho andando; quando é outra, cada uma fica com o seu (`saida`) */
+          escala: para === medida ? ultima.escala - m.escala : 0,
           mw: ultima.mw - m.mw,
           mh: ultima.mh - m.mh,
         };
@@ -279,6 +280,8 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
       };
     }
     if (!ultima) return;
+    const querSutil = pedido?.sutil ? 1 : 0;
+    sutil = o.parado || forca < 0.03 ? querSutil : sutil + (querSutil - sutil) * Math.min(1, dt * 3.4);
     luz = luz && !o.parado ? luz + (ultima.escala - luz) * Math.min(1, dt * 3) : ultima.escala;
     const ha = naTela ? 1 : 0;
     forca = o.parado ? ha : forca + Math.max(-dt / 0.35, Math.min(dt / 0.5, ha - forca));
@@ -305,6 +308,7 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
     inclina[1] += (querY - inclina[1]) * Math.min(1, dt * 2.2);
     ponteiro.forca += ((o.parado ? 0 : ponteiro.z) - ponteiro.forca) * Math.min(1, dt * 5);
     const { transformacao } = jeitoAgora();
+    const aumento = corte(para)[2];
     pincel.pintar({
       w: innerWidth,
       h: innerHeight,
@@ -334,7 +338,11 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
       nasce,
       grao: gosto().tamanho,
       vivas: [viva('0'), viva('1')],
-      quantos: Math.round(graos * folego.agora.graos),
+      /* o detalhe aumentado espalha os grãos: leva mais deles, e mais acesos */
+      quantos: Math.round(graos * folego.agora.graos * Math.min(1, (1 - 0.72 * sutil) * aumento ** 1.7)),
+      sobra: Math.min(2.6, 1 / folego.agora.graos) * aumento,
+      sutil,
+      cortes: [corte(de), corte(para)],
     });
   };
   /** O que a mão está fazendo, amaciado: a forma a segue com um pouco de peso, e o giro continua depois que ela solta. */
@@ -384,6 +392,13 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
   let medida: EmCena | null = null;
   let saida = 1;
   let luz = 0;
+  let sutil = 0;
+  /** O detalhe à vista de uma cena: chega e sai junto com o modo sutil. */
+  const corte = ({ alvo }: EmCena): readonly [number, number, number, number] => {
+    if (alvo.tipo !== 'forma' || !sutil) return INTEIRA;
+    const [x, y, z, oval] = detalheDoTema(alvo.tema);
+    return [x * sutil, y * sutil, 1 + (z - 1) * sutil, oval];
+  };
   let lugarDeAntes: HTMLElement | null = null;
   /** Gráfico não respira nem solta grão: as marcas em volta dele são da página. */
   const viva = (chave: '0' | '1') =>

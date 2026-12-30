@@ -26,6 +26,9 @@ const VARIAVEIS = [
   'O',
   'V',
   'I',
+  'cA',
+  'cB',
+  'sutil',
   'nasce',
   'saida',
 ] as const;
@@ -76,6 +79,12 @@ export interface Quadro {
   inclina: readonly [number, number];
   /** A chegada: 0 = grãos soltos pela tela, 1 = no lugar. */
   nasce: number;
+  /** 1 = a cena acompanha um texto: só um detalhe da forma, num oval de beira macia. */
+  sutil: number;
+  /** O detalhe da forma de onde se sai e o da que chega: centro, aumento e largura do oval (0 = inteira). */
+  cortes: readonly [readonly [number, number, number, number], readonly [number, number, number, number]];
+  /** Quanto cada grão acende a mais quando o aparelho aguenta menos deles. */
+  sobra: number;
   grao: number;
   /** Se cada uma das duas nuvens guardadas respira (gráfico não). */
   vivas: readonly [number, number];
@@ -194,7 +203,7 @@ export function criarPincel(cv: HTMLCanvasElement, graos: number) {
       /* no escuro a luz soma; no claro a tinta cobre */
       gl.blendFunc(gl.ONE, q.claro ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE);
       /* com menos grãos, cada um acende e cresce um pouco: a cena muda de textura, não de força */
-      const sobra = Math.min(2.6, graos / q.quantos);
+      const { sobra } = q;
       gl.uniform2f(u.R, q.w, q.h);
       gl.uniform2f(u.B, q.mw, q.mh);
       gl.uniform2f(u.F, q.vivas[0], q.vivas[1]);
@@ -221,6 +230,9 @@ export function criarPincel(cv: HTMLCanvasElement, graos: number) {
       gl.uniform3f(u.O, ...q.toque);
       gl.uniform4f(u.V, ...q.ato);
       gl.uniform2f(u.I, ...q.inclina);
+      gl.uniform1f(u.sutil, q.sutil);
+      gl.uniform4f(u.cA, ...q.cortes[0]);
+      gl.uniform4f(u.cB, ...q.cortes[1]);
       gl.uniform1f(u.nasce, q.nasce);
       gl.uniform1f(u.saida, q.saida);
       gl.drawArrays(gl.POINTS, 0, Math.min(graos, q.quantos));

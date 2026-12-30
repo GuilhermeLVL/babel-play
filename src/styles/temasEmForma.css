@@ -497,3 +497,8 @@ html[data-em-forma][data-chega='faixa'] :is(.s-dobra > h1, .s-caminhos > .s-bloc
     animation: none;
   }
 }
+
+/* ── AO VIVO E CONVERSA: quem manda é o texto. A cena vira um selo (`sutil`), e o lugar dela encolhe junto ────────────── */
+html[data-em-forma] .st-duo > .st-duo-onda {
+  height: clamp(84px, 19vh, 172px);
+}

@@ -70,6 +70,8 @@ export interface Pedido {
   nivel?: () => number;
   /** Em quanto tempo a cena se forma (ms). O objeto que acabou de ser dito vem depressa: a voz não espera. */
   ms?: number;
+  /** A cena acompanha um texto que manda na tela (legenda, conversa): pequena, de beira macia e com menos luz. */
+  sutil?: boolean;
 }
 
 const pilha = new Map<symbol, Pedido>();

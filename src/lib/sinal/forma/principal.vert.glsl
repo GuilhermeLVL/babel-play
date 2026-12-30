@@ -1,12 +1,14 @@
 void main(){
  T=vec2(mt.x-L.x,L.y-mt.y)/L.z;Tf=clamp(mt.z,0.,1.)*(1.-smoothstep(1.7,2.5,length(T*vec2(.75,1.4))));K=O.z>0.?vec3((O.x-L.x)/L.z,(L.y-O.y)/L.z,O.z):vec3(0.,0.,99.);
- vec4 b=fB();T/=saida;K.xy/=saida;
+ /* sutil: `cA` e `cB` são o detalhe que se vê de cada forma (centro, aumento) e a largura do oval em que ela some */
+ T=T/cB.z+cB.xy;K.xy=K.xy/cB.z+cB.xy;vec4 b=fB();b.xy=(b.xy-cB.xy)*cB.z;if(cB.w>0.)b.z*=mix(1.,1.-smoothstep(.40,1.04,length(b.xy/vec2(cB.w,.80))),sutil);
+ T=((T-cB.xy)*cB.z)/saida/cA.z+cA.xy;K.xy=((K.xy-cB.xy)*cB.z)/saida/cA.z+cA.xy;
 #ifdef fB
  vec4 a=b;
 #else
- vec4 a=fA();a.xy*=saida;
+ vec4 a=fA();a.xy=(a.xy-cA.xy)*cA.z;if(cA.w>0.)a.z*=mix(1.,1.-smoothstep(.40,1.04,length(a.xy/vec2(cA.w,.80))),sutil);a.xy*=saida;
 #endif
- T*=saida;K.xy*=saida;float lx=a.x*.5+.5,q=J==3?e*2.1-clamp((a.x+1.9)/3.8,0.,1.)*1.0-r.z*.10:J==7?e*1.9-r.z*.85:J==8?e*1.75-r.z*.7:e*1.55-r.z*.35-lx*.20;
+ T=(T-cA.xy)*cA.z*saida;K.xy=(K.xy-cA.xy)*cA.z*saida;float lx=a.x*.5+.5,q=J==3?e*2.1-clamp((a.x+1.9)/3.8,0.,1.)*1.0-r.z*.10:J==7?e*1.9-r.z*.85:J==8?e*1.75-r.z*.7:e*1.55-r.z*.35-lx*.20;
  q=clamp(q,0.,1.);q=q*q*q*(q*(q*6.-15.)+10.);vec4 p=mix(a,b,q);float s=sin(q*3.14159);vec2 u=p.xy*2.3;
  vec2 fl=vec2(sin(u.y*2.1+t*.9)+sin(u.y*4.3-u.x*1.7+1.3)*.5,cos(u.x*1.9-t*.7)+cos(u.x*3.7+u.y*2.3)*.5);
  if(J==0)p.xy+=fl*s*(.10+.26*r.w);

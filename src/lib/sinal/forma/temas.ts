@@ -417,3 +417,17 @@ export const DIZ: Partial<Record<ObjetoDoSinal, Momento>> = {
   controle: 'jogar',
   baloes: 'som',
 };
+
+/* ── O DETALHE: em Ao vivo e na Conversa a cena é um selo, e uma paisagem inteira nesse tamanho vira borrão ─────────── */
+type Detalhe = readonly [x: number, y: number, aumento: number, oval: number];
+export const INTEIRA: Detalhe = [0, 0, 1, 0];
+const DETALHES: Readonly<Record<string, Detalhe>> = {
+  /* o redemoinho grande do céu */
+  noite: [-0.1, 0.02, 1.7, 1.05],
+  /* uma flor e as folhas em volta */
+  ninfeia: [0.12, -0.12, 2, 1.25],
+  /* o alto da árvore */
+  klimt: [0, 0.12, 1.3, 1.3],
+};
+/** A maioria das formas cabe inteira: só some para a beira. */
+export const detalheDoTema = (tema: string): Detalhe => DETALHES[tema] ?? [0, 0, 1, 1.78];

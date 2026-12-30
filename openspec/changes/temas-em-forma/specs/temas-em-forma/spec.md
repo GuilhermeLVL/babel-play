@@ -42,6 +42,24 @@ Cada tema SHALL ter a sua resposta ao ponteiro, ao toque e ao arrasto, própria 
 - **WHEN** a pessoa toca no texto de um livro
 - **THEN** nenhuma onda sai do toque
 
+### Requirement: Ao vivo e na Conversa quem manda é o texto
+
+Nessas telas a cena SHALL ser um selo pequeno, de beira macia, perto do texto e com menos luz. Tema de paisagem SHALL mostrar só um detalhe.
+
+#### Scenario: Noite Estrelada na conversa
+
+- **WHEN** a pessoa abre Conversar com o tema Noite Estrelada
+- **THEN** aparece um redemoinho do céu, com menos de 160 px de altura, logo acima do título
+
+### Requirement: A cena não trava a tela
+
+A conta dos pontos e a preparação do programa de vídeo SHALL acontecer fora da linha da tela, e o número de grãos SHALL descer sozinho quando o aparelho não acompanha.
+
+#### Scenario: Aparelho fraco
+
+- **WHEN** a maioria dos quadros de dois segundos seguidos atrasa
+- **THEN** os grãos diminuem um degrau, e cada um acende um pouco mais
+
 ### Requirement: O Início tem vida própria
 
 No Início a cena SHALL trocar sozinha entre a forma, cumprimentos em vários idiomas e objetos do tema, e a forma SHALL ter pequenos atos próprios de tempos em tempos.

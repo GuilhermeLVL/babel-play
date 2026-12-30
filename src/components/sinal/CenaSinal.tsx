@@ -11,12 +11,15 @@ export default function CenaSinal({
   cena,
   nivel,
   ms,
+  sutil,
   className,
 }: {
   cena: CenaDoSinal;
   nivel?: () => number;
   /** Em quanto tempo ela se forma; o padrão é o da troca de tela. */
   ms?: number;
+  /** Quem manda na tela é o texto ao lado (legenda, conversa): a cena fica pequena e discreta. */
+  sutil?: boolean;
   className?: string;
 }) {
   const lugar = useRef<HTMLDivElement>(null);
@@ -25,9 +28,9 @@ export default function CenaSinal({
   const chave = JSON.stringify(cena);
   useEffect(() => {
     if (lugar.current)
-      pedirCena(quem.current, { cena: JSON.parse(chave) as CenaDoSinal, lugar: lugar.current, nivel, ms });
+      pedirCena(quem.current, { cena: JSON.parse(chave) as CenaDoSinal, lugar: lugar.current, nivel, ms, sutil });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `ms` só vale para a cena que está chegando
-  }, [chave, nivel]);
+  }, [chave, nivel, sutil]);
   useEffect(() => {
     const eu = quem.current;
     return () => largarCena(eu);

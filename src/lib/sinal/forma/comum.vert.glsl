@@ -1,6 +1,6 @@
 #version 300 es
 precision highp float;layout(location=0)in vec4 r;layout(location=1)in vec4 w0;layout(location=2)in vec4 w1;
-uniform vec2 R,B,F;uniform float t,e,D,vz,claro,pu,op;uniform int J,M,Q;uniform vec3 ink,ac,ra;uniform vec4 L;uniform vec3 mao,O;uniform vec4 V;uniform vec2 I;uniform float nasce,saida,aperta,giro;uniform vec2 Vm;uniform vec3 mt,H[20];out vec4 cor;
+uniform vec2 R,B,F;uniform float t,e,D,vz,claro,pu,op;uniform int J,M,Q;uniform vec3 ink,ac,ra;uniform vec4 L;uniform vec3 mao,O;uniform vec4 V;uniform vec2 I;uniform vec4 cA,cB;uniform float sutil,nasce,saida,aperta,giro;uniform vec2 Vm;uniform vec3 mt,H[20];out vec4 cor;
 const float P=6.2831853;float g(float a){return a*a*a;}float fim(float x,float l){return 1.-smoothstep(l*.55,l,abs(x));}float sq(float a){return a*a;}
 /* O PONTEIRO, na medida da forma: T onde está, Tf quanto está presente, K o último toque (x, y, há quantos segundos). `giro` é o que a pessoa
    arrastou, Vm a velocidade da mão. Cada tema responde do jeito da coisa que ele é (`toques/`). */

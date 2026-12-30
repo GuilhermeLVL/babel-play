@@ -1,6 +1,7 @@
 import { claroOuNao, INSTANTE } from './motor';
 import { criarPincel, type Rgb } from './pincel';
 import { formaDoTema } from './sombra';
+import { INTEIRA } from './temas';
 
 /**
  * A FORMA DE UM TEMA, PARADA, para o cartão dele na tela Estilo. Um contexto de vídeo só para todos os cartões (o navegador aceita
@@ -76,6 +77,9 @@ export function retratoDaForma(
       ato: [0, 0, 1, 0],
       inclina: [0, 0],
       nasce: 1,
+      sutil: 0,
+      cortes: [INTEIRA, INTEIRA],
+      sobra: 1,
       grao: 1,
       vivas: [1, 1],
       quantos: GRAOS,

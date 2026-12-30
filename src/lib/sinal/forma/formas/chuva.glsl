@@ -1,0 +1,5 @@
+if(d<.38){float id=floor(a*420.);vec3 h=fract(sin(vec3(id*12.99,id*78.23,id*37.7))*43758.5);float pf=.35+.65*h.z;float v=fract(h.y+t*(.42+.5*pf)*(1.+vz*.5));float x=(h.x*2.-1.)*1.85+(1.-v)*.10;float fi=-.36-.22*(1.-h.z)*0.-.20*pf;float y=mix(.95,fi,v)+b*.17*pf;
+ return vec4(x+b*.017*pf+n*.0010,y,(1.-b)*.85*pf*(1.-smoothstep(1.1,1.85,abs(x)))*(1.-smoothstep(.62,.82,y)),step(c,.22));}
+float id=floor(a*26.);float ci=t*.34+fract(sin(id*91.7)*437.);float vi=fract(ci);vec2 h=fract(sin(vec2(id*12.99+floor(ci)*7.1,id*78.23+floor(ci)*3.7))*43758.5);float z=h.y;vec2 C=vec2((h.x*2.-1.)*(1.55-.4*z),-.62+z*.42);float R=(.42-.22*z)*vi*(1.+vz*.5);
+if(c<-1.){float u=fract(b*7.);float g1=b*P*7.;float al=.17*(1.-z*.4)*sin(min(vi*4.,1.)*3.1416);return vec4(C+vec2(cos(g1)*.05*u*(1.+vi),al*u*(2.-u)),(1.-u*.6)*step(vi,.26),0.);}
+float an=b*P,q=c<.62?0.:c<.86?.24:.44;float r1=max(0.,R-q*.16);return vec4(C+vec2(cos(an),sin(an)*.27)*(r1+n*n*n*.010),(1.-vi)*(q>.3?.35:q>.1?.60:1.05)*.62*step(.002,r1)*(1.-smoothstep(1.2,1.75,abs(C.x))),step(fract(d*77.),.30+.4*(1.-vi))*(q>.1?2.:1.));

@@ -24,12 +24,26 @@ import { coerceTheme } from '../src/lib/theme'
 const TEMAS_NOVOS = ['radio', 'papel', 'neon', 'fliperama', 'jardim', 'observatorio', 'agua'] as const
 /** Os temas em bolinhas (openspec `temas-em-bolinhas`): sem textura nem fundo em CSS; o cenário e o grão são de bolinhas. */
 const TEMAS_EM_BOLINHAS = ['cordel', 'giz', 'neve', 'areia', 'vinil', 'vagalume', 'origami', 'cinema'] as const
+/** Os temas em forma (openspec `temas-em-forma`): só as cores; a forma e a letra são conferidas em `temas-em-forma.test.ts`. */
+const TEMAS_EM_FORMA = [
+  'noite',
+  'onda',
+  'ninfeia',
+  'klimt',
+  'aguaviva',
+  'saturno',
+  'brasa',
+  'chuva',
+  'vitral',
+  'borboleta',
+] as const
 const TEMAS_ANTIGOS = ['babel', 'linear', 'vercel', 'mochi', 'notion', 'premium', 'aurora', 'custom'] as const
 
 const raiz = process.cwd()
 const cssTemas = readFileSync(path.join(raiz, 'src/styles/temas-v2.css'), 'utf8')
 /* o prettier escreve esta folha com aspas simples */
 const cssBolinhas = readFileSync(path.join(raiz, 'src/styles/temas-v3.css'), 'utf8').replaceAll("'", '"')
+const cssEmForma = readFileSync(path.join(raiz, 'src/styles/temas-v4.css'), 'utf8').replaceAll("'", '"')
 const cssBase = readFileSync(path.join(raiz, 'src/index.css'), 'utf8')
 const cssPrototipo = readFileSync(path.join(raiz, 'src/styles/prototipo.css'), 'utf8')
 
@@ -42,7 +56,7 @@ function bloco(css: string, seletor: string): string | null {
 }
 
 describe('os temas completos existem em todas as pontas', () => {
-  for (const id of [...TEMAS_NOVOS, ...TEMAS_EM_BOLINHAS]) {
+  for (const id of [...TEMAS_NOVOS, ...TEMAS_EM_BOLINHAS, ...TEMAS_EM_FORMA]) {
     it(`${id}: catálogo, partículas, forma e som`, () => {
       const item = CATALOGO_DA_LOJA.find((i) => i.tipo === 'tema' && i.alvo === id)
       expect(item, `tema ${id} fora do catálogo`).toBeDefined()
@@ -52,7 +66,7 @@ describe('os temas completos existem em todas as pontas', () => {
       // Pacote de sons próprio: não pode cair no timbre neutro do Customizado.
       expect(vozDoTema(id)).not.toBe(vozDoTema('custom'))
       expect(PAR_DO_TEMA[id]).toBeDefined()
-      expect(TEMAS_COM_CENARIO).toContain(id)
+      if (!(TEMAS_EM_FORMA as readonly string[]).includes(id)) expect(TEMAS_COM_CENARIO).toContain(id)
     })
   }
 })
@@ -60,7 +74,7 @@ describe('os temas completos existem em todas as pontas', () => {
 describe('todo tema é de todo mundo (26/12/2026)', () => {
   it('nível 1, sem preço, sem conquista e sem temporada', () => {
     const temas = CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema')
-    expect(temas).toHaveLength(24)
+    expect(temas).toHaveLength(34)
     for (const i of temas) {
       expect(i.nivel, i.id).toBe(1)
       expect(i.precoSeeds ?? i.precoCreditos ?? i.exclusivoDe ?? i.origemTemporada, i.id).toBeUndefined()
@@ -107,11 +121,14 @@ describe('CSS do tema completo', () => {
     })
   }
 
-  it('os temas em bolinhas: claro e escuro completos, sem textura, imagem nem fundo animado', () => {
-    expect(cssBolinhas).not.toMatch(/url\((?!"data)|@keyframes/)
-    for (const id of TEMAS_EM_BOLINHAS)
+  it.each([
+    ['em bolinhas', cssBolinhas, TEMAS_EM_BOLINHAS],
+    ['em forma', cssEmForma, TEMAS_EM_FORMA],
+  ] as const)('os temas %s: claro e escuro completos, sem textura, imagem nem fundo animado', (_, css, ids) => {
+    expect(css).not.toMatch(/url\((?!"data)|@keyframes/)
+    for (const id of ids)
       for (const sel of [`[data-theme="${id}"] {`, `[data-theme="${id}"].dark,`]) {
-        const b = bloco(cssBolinhas, sel)
+        const b = bloco(css, sel)
         for (const token of [
           '--canvas',
           '--surface',

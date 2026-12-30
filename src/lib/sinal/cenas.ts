@@ -1,5 +1,5 @@
-import type { Momento } from './cenaViva/tipos';
 import type { NomeDoDesenho } from './desenhos';
+import type { Momento } from './forma/temas';
 
 /**
  * O QUE AS PARTÍCULAS MOSTRAM AGORA (openspec `visual-sinal`). Cada tela declara a sua cena e o lugar dela (`CenaSinal`);

@@ -402,8 +402,8 @@ function entrar(tela: HTMLElement, dir: number, passo: string, chegada?: Omit<Ch
   if (noSinal()) {
     if (doTema && chegada) {
       const { tela: pedido, passo: ritmo } = doTema.jeitoAgora();
-      /* no tema com lugar vivo quem faz a troca é o lugar (a película, a rajada, a onda): a faixa de tinta por cima dele sobra */
-      const jeito = pedido === 'faixa' && $('.sinal-cena-viva') ? 'sobe' : pedido;
+      /* com os temas em forma quem faz a troca são os grãos: a faixa de tinta por cima deles sobra */
+      const jeito = pedido === 'faixa' && 'emForma' in document.documentElement.dataset ? 'sobe' : pedido;
       if (jeito !== 'sobe' || ritmo !== 'firme') return doTema.chegarTela(tela, jeito, ritmo, { passo, ...chegada });
     }
     /* Nas telas de `.st` cada parte já esmaece ao montar (`mv-esmaece`, em `movimentoCasca.css`), inclusive a que chega depois com os dados: aqui só o

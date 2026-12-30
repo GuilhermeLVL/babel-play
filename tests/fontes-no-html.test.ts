@@ -16,6 +16,8 @@ import { FONTES_POR_FONTE, FONTES_POR_TEMA } from '../src/lib/fontesDosTemas'
 const HTML = readFileSync('index.html', 'utf8')
 const CSS = readFileSync('src/index.css', 'utf8')
 const HEADERS = readFileSync('scripts/vite/_headers.base', 'utf8')
+/** As de base e as de tema (`fontes/temas/`). */
+const folhas = (dir: string) => (readdirSync(dir, { recursive: true }) as string[]).filter((a) => a.endsWith('.css'))
 const GOOGLE = /fonts\.(googleapis|gstatic)\.com/
 
 describe('sem Google Fonts', () => {
@@ -27,7 +29,7 @@ describe('sem Google Fonts', () => {
   it('nem o CSS do app, nem os @font-face próprios, usam @import de fora ou url https', () => {
     expect(CSS).not.toMatch(GOOGLE)
     const dir = 'src/styles/fontes'
-    for (const arq of readdirSync(dir)) {
+    for (const arq of folhas(dir)) {
       const css = readFileSync(`${dir}/${arq}`, 'utf8')
       expect(css, arq).not.toMatch(/https?:\/\//)
       expect(css, arq).toContain('font-display: swap')
@@ -49,7 +51,7 @@ describe('as fontes de base e as de tema existem no próprio site', () => {
   })
 
   it('todo @font-face aponta para um arquivo que existe no pacote instalado', () => {
-    for (const arq of readdirSync('src/styles/fontes')) {
+    for (const arq of folhas('src/styles/fontes')) {
       const css = readFileSync(`src/styles/fontes/${arq}`, 'utf8')
       for (const [, caminho] of css.matchAll(/url\(([^)]+)\)/g)) {
         expect(existsSync(`node_modules/${caminho}`), `${arq}: ${caminho}`).toBe(true)
@@ -61,6 +63,7 @@ describe('as fontes de base e as de tema existem no próprio site', () => {
     const usados = new Set([...Object.values(FONTES_POR_TEMA), ...Object.values(FONTES_POR_FONTE)].flat())
     /* a folha dos temas em bolinhas usa o mesmo carregador e não é fonte */
     usados.delete('bolinhas')
+    usados.delete('emForma')
     for (const p of usados) expect(existsSync(`src/styles/fontes/${p}.css`), p).toBe(true)
     for (const p of usados)
       expect(readFileSync(`src/styles/fontes/${p}.css`, 'utf8')).not.toContain("font-family: 'Inter'")

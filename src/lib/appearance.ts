@@ -34,7 +34,18 @@ export type ThemeType =
   | 'vinil'
   | 'vagalume'
   | 'origami'
-  | 'cinema';
+  | 'cinema'
+  /* Os temas em forma (openspec `temas-em-forma`). */
+  | 'noite'
+  | 'onda'
+  | 'ninfeia'
+  | 'klimt'
+  | 'aguaviva'
+  | 'saturno'
+  | 'brasa'
+  | 'chuva'
+  | 'vitral'
+  | 'borboleta';
 
 export interface CustomColors {
   canvas: string;

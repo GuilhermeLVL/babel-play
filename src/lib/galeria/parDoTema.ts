@@ -32,4 +32,15 @@ export const PAR_DO_TEMA: Record<string, { claro: [string, string, string]; escu
   vagalume: { claro: ['#f6f8f2', '#e6ecdd', '#5f6600'], escuro: ['#151b19', '#070d0b', '#d9f24f'] },
   origami: { claro: ['#fcf9f9', '#f6eeef', '#b82350'], escuro: ['#261d21', '#170f13', '#ff8fa8'] },
   cinema: { claro: ['#f7f6f4', '#ebe7e1', '#8a5a00'], escuro: ['#1a1917', '#0b0a09', '#f2c14e'] },
+  /* Os temas em forma: `src/styles/temas-v4.css`. */
+  noite: { claro: ['#f9fafe', '#e8ecf6', '#88610c'], escuro: ['#101732', '#060a1c', '#f6c945'] },
+  onda: { claro: ['#fbf6ea', '#f0e7d2', '#8d592e'], escuro: ['#15212f', '#0a1420', '#e9b872'] },
+  ninfeia: { claro: ['#f8fcfa', '#e4eee9', '#2c7454'], escuro: ['#152225', '#0b1518', '#86c59a'] },
+  klimt: { claro: ['#fdf8ec', '#f4ead2', '#8c600a'], escuro: ['#1f190f', '#120e08', '#e3b13c'] },
+  aguaviva: { claro: ['#fbfaff', '#ecebf8', '#b02c7c'], escuro: ['#12142a', '#080a1a', '#ff8fc8'] },
+  saturno: { claro: ['#fcfaf8', '#f0ebe6', '#9a5718'], escuro: ['#17141d', '#0b0910', '#eab27a'] },
+  brasa: { claro: ['#fff8f1', '#f7e9dc', '#b24806'], escuro: ['#1f130e', '#120906', '#ff8a2b'] },
+  chuva: { claro: ['#f8fafb', '#e6ebee', '#1c6f7c'], escuro: ['#171e25', '#0c1116', '#8fd0d8'] },
+  vitral: { claro: ['#fbf9fc', '#efebf2', '#955c02'], escuro: ['#191522', '#0d0a14', '#f2b63c'] },
+  borboleta: { claro: ['#fdfbf6', '#f3efe6', '#ad510b'], escuro: ['#191c22', '#0d0f14', '#ff9a3d'] },
 };

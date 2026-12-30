@@ -1,0 +1,75 @@
+import { claroOuNao, INSTANTE } from './motor';
+import { criarPincel, type Rgb } from './pincel';
+import { formaDoTema } from './sombra';
+
+/**
+ * A FORMA DE UM TEMA, PARADA, para o cartão dele na tela Estilo. Um contexto de vídeo só para todos os cartões (o navegador aceita
+ * poucos), um retrato por quadro, e ele se vai quando a fila acaba.
+ */
+const W = 320;
+const H = 200;
+const GRAOS = 30_000;
+const fila: (() => Promise<void>)[] = [];
+let andando = false;
+const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as unknown as Rgb;
+
+async function andar() {
+  andando = true;
+  const cv = document.createElement('canvas');
+  const pincel = criarPincel(cv, GRAOS);
+  for (let f = fila.shift(); f; f = fila.shift()) {
+    vez = { cv, pincel };
+    await f().catch(() => undefined);
+    await new Promise((r) => requestAnimationFrame(r));
+  }
+  pincel?.encerrar();
+  andando = false;
+}
+let vez: { cv: HTMLCanvasElement; pincel: ReturnType<typeof criarPincel> } | null = null;
+
+export function retratoDaForma(
+  destino: HTMLCanvasElement,
+  tema: string,
+  c: { fundo: string; traco: string; destaque: string; raro: string },
+): () => void {
+  let vale = true;
+  fila.push(async () => {
+    const corpo = await formaDoTema(tema);
+    const p = vez?.pincel;
+    const x = destino.getContext('2d');
+    if (!vale || !vez || !p || !x) return;
+    const parte = { chave: tema, corpo };
+    if (!p.usar(parte, parte)) return;
+    p.pintar({
+      w: W,
+      h: H,
+      dpr: 1,
+      t: INSTANTE,
+      e: 1,
+      voz: 0,
+      claro: claroOuNao(c.fundo),
+      gesto: 0,
+      qual: 0,
+      forca: 1,
+      viagem: 0,
+      repouso: 0,
+      cores: [rgb(c.traco), rgb(c.destaque), rgb(c.raro)],
+      x: W / 2,
+      y: H / 2,
+      escala: 92,
+      mw: W / 2,
+      mh: H / 2,
+      mao: [0, 0, 0],
+      grao: 1,
+      vivas: [1, 1],
+      quantos: GRAOS,
+    });
+    destino.width = W;
+    destino.height = H;
+    x.drawImage(vez.cv, 0, 0);
+  });
+  if (!andando) void andar();
+  return () => {
+    vale = false;
+  };
+}

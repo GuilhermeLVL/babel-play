@@ -1,5 +1,6 @@
 /* os cartões mostram todos os temas, inclusive os de folha à parte */
 import '../../../styles/temas-v3.css';
+import '../../../styles/temas-v4.css';
 
 import React, { useEffect, useState } from 'react';
 
@@ -13,12 +14,12 @@ import { t } from '../../../lib/i18n';
 import { CATALOGO_DA_LOJA } from '../../../lib/loja';
 import type { CenaDoSinal, FormaDoSinal, ObjetoDoSinal } from '../../../lib/sinal/cenas';
 import { cabeNoPalco } from '../../../lib/sinal/cenas';
-import { existeCenaViva } from '../../../lib/sinal/cenaViva/daVez';
+import { carregarLetraDoTema } from '../../../lib/sinal/forma/letras';
 import { desenhoDaPalavra } from '../../../lib/sinal/palavras';
 import type { AgeProfileType } from '../../shell/navItems';
 import { CenarioEmMiniatura } from '../../sinal/CenarioDoTema';
 import CenaSinal from '../../sinal/CenaSinal';
-import { RetratoDaCena } from '../../sinal/CenaViva';
+import { RetratoDaForma } from '../../sinal/PalcoEmForma';
 import { CoresProprias, MaisDoVisual } from './MaisDoVisual';
 import MonteOSeu from './MonteOSeu';
 import { Filtros, Seg, TelaSinal } from './pecas';
@@ -97,7 +98,7 @@ export default function EstiloSinal({
   ageProfile: AgeProfileType;
   setAgeProfile: (p: AgeProfileType) => void;
 }) {
-  const cenaViva = useFlag(FLAG_CENA_VIVA);
+  const emForma = useFlag(FLAG_CENA_VIVA);
   const [aba, setAba] = useState<Aba>('tema');
   const [frase, setFrase] = useState(() => t('Do meu jeito'));
   const [cenaDoTexto, setCenaDoTexto] = useState(frase);
@@ -111,7 +112,7 @@ export default function EstiloSinal({
   const [lab, setLab] = useState<CenaDoSinal>({ tipo: 'movimento', forma: 'helice', movimento: MOVIMENTOS[2][1] });
 
   /* Cada cartão usa a letra do tema dele. São arquivos pequenos, e só esta tela os pede. */
-  useEffect(() => TEMAS.forEach((i) => carregarFontesDoTema(i.alvo)), []);
+  useEffect(() => TEMAS.forEach((i) => (emForma ? carregarLetraDoTema : carregarFontesDoTema)(i.alvo)), [emForma]);
   const doTema = TEMAS.find((i) => i.alvo === theme);
   const paleta = theme === 'custom' ? lerPaletaAtiva() : null;
 
@@ -184,8 +185,8 @@ export default function EstiloSinal({
                     onClick={() => item.alvo !== theme && setTheme(item.alvo as ThemeType)}
                   >
                     <span className="st-tema" data-theme={item.alvo} aria-hidden>
-                      {cenaViva && existeCenaViva(item.alvo) ? (
-                        <RetratoDaCena tema={item.alvo} escuro={escuro} />
+                      {emForma ? (
+                        <RetratoDaForma tema={item.alvo} escuro={escuro} />
                       ) : (
                         <CenarioEmMiniatura tema={item.alvo} escuro={escuro} />
                       )}

@@ -46,7 +46,7 @@ A troca de tela, a marca do menu, o acerto e o erro, a carta da revisão, a narr
 
 ## O lugar de cada tema
 
-Flag `cena_viva`. O tema é um lugar feito de bolinhas (`src/lib/sinal/cenaViva/`), e uma camada só: ou o lugar aparece, ou a partícula com função (palavra, gráfico, mapa, conversa). Tema novo: um arquivo em `cenaViva/temas/<id>.ts`, no contrato de `tipos.ts`, com o chão, o lugar, os cinco objetos e de onde as bolinhas deles nascem. Regras: bolinha miúda, duas a três cores, o som anda pelo lugar com `f.eco`, o que está na frente esconde o fundo com `f.cobre`, e nada embaixo do chão.
+Flag `cena_viva` (openspec `temas-em-forma`). Um motor só (`src/lib/sinal/forma/`) desenha toda cena de toda tela com os mesmos grãos: a forma do tema, a gravura, a palavra e o gráfico. `alvo.ts` traduz a cena, `nuvem.ts` faz os pontos, `motor.ts` leva cada grão de um lugar ao outro. Tema novo: a forma em `forma/formas/<id>.glsl`, uma linha em `forma/temas.ts`, a letra em `forma/letras.ts` e o acabamento em `styles/temasEmForma.css`; `tests/temas-em-forma.test.ts` diz o que faltou.
 
 ## Partículas e personagens
 

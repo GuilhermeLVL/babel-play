@@ -302,6 +302,16 @@ export const PARTICLE_PRESETS: Record<ThemeType, ParticlePreset> = {
   vagalume: DE_BOLINHAS,
   origami: DE_BOLINHAS,
   cinema: DE_BOLINHAS,
+  noite: DE_BOLINHAS,
+  onda: DE_BOLINHAS,
+  ninfeia: DE_BOLINHAS,
+  klimt: DE_BOLINHAS,
+  aguaviva: DE_BOLINHAS,
+  saturno: DE_BOLINHAS,
+  brasa: DE_BOLINHAS,
+  chuva: DE_BOLINHAS,
+  vitral: DE_BOLINHAS,
+  borboleta: DE_BOLINHAS,
 };
 
 /**
@@ -327,6 +337,16 @@ export const FORMA_DO_TEMA: Partial<Record<ThemeType, FormaParticula>> = {
   vagalume: 'circulo',
   origami: 'circulo',
   cinema: 'circulo',
+  noite: 'circulo',
+  onda: 'circulo',
+  ninfeia: 'circulo',
+  klimt: 'circulo',
+  aguaviva: 'circulo',
+  saturno: 'circulo',
+  brasa: 'circulo',
+  chuva: 'circulo',
+  vitral: 'circulo',
+  borboleta: 'circulo',
 };
 
 /** A forma do tema em vigor no documento, ou `undefined` (sem tema com forma, ou skin escolhida). */

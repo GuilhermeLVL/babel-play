@@ -1,0 +1,7 @@
+vec4 B[10]=vec4[10](vec4(-.40,.30,.215,1.),vec4(.42,.34,.225,-1.),vec4(-.92,.16,.235,1.),vec4(.95,.20,.225,-1.),vec4(-1.36,-.10,.17,1.),vec4(1.38,-.08,.175,-1.),vec4(-.55,-.16,.125,1.),vec4(.56,-.13,.135,-1.),vec4(.02,.52,.135,1.),vec4(-.86,-.34,.10,1.));
+if(d>.90){float id=floor(a*220.);vec3 h=fract(sin(vec3(id*12.99,id*78.23,id*37.7))*43758.5);vec2 q=vec2(b,c)*2.-1.;float s2=.010+.012*h.z;return vec4((h.x*2.-1.)*1.62+q.x*s2,-.62+h.y*1.28+q.y*s2,(.18+.85*pow(.5+.5*sin(t*(.7+h.z)+id),4.))*(1.-smoothstep(1.1,1.62,abs(h.x*2.-1.)*1.62)),h.z<.6?1.:2.);}
+float l=c*2.-1.;if(d>.74){float v=a;float la=.052+.075*exp(-v*7.)+.03*v*v;float x=l*la+.02*sin(v*6.);float an=.5+.5*sin((v*17.+l*l*2.5)*3.);return vec4(x,-.66+v*.66,.22+.55*an*an+.5*smoothstep(.86,1.,abs(l)),step(b,.75));}
+float i=floor(b*10.),u=fract(b*10.);vec4 q=B[int(i)];float s=q.w;float re=.96+.04*sin(t*.4+i)+vz*.08;float R=q.z*re;vec2 C=q.xy;float gro;vec2 p,no;u=pow(u,.9);
+if(u<.32){float v=u/.32;vec2 a0=vec2(0.,-.02-.02*i*.3),a2=C+vec2(0.,-R),a1=vec2(C.x*.42,C.y-R);if(i>7.5&&i<8.5)a1=vec2(-.12,.1);p=mix(mix(a0,a1,v),mix(a1,a2,v),v);vec2 dd=normalize(mix(a1-a0,a2-a1,v)+1e-4);no=vec2(-dd.y,dd.x);gro=mix(.034,.018,v);}
+else{float v=(u-.32)/.68;float sg=C.x>0.?1.:-1.;if(i>7.5&&i<8.5)sg=1.;float f2=-1.5708+sg*v*P*(2.35+.12*sin(t*.3+i));float r1=R*pow(1.-v,.86);p=C+vec2(cos(f2),sin(f2))*r1;no=vec2(cos(f2),sin(f2));gro=mix(.018,.005,v);}
+p+=no*l*gro;float lz=pow(.5+.5*sin(u*16.-t*.9+i),6.);return vec4(p,.24+.40*smoothstep(.70,1.,abs(l))+lz*.45,step(fract(d*91.),.80));

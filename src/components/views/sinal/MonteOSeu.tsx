@@ -29,6 +29,9 @@ const NOMES: {
       varredura: ['Varredura', 'Uma linha de cor passa e troca o desenho.'],
       explosao: ['Explosão', 'Espalha de uma vez e volta devagar.'],
       onda: ['Onda de som', 'Vira uma onda, e a onda vira o próximo desenho.'],
+      dobra: ['Dobra', 'Fecha ao meio como papel e abre já no desenho novo.'],
+      chuva: ['Chuva', 'Escorre para baixo e o próximo cai do alto.'],
+      pincelada: ['Pincelada', 'Cada grão segue o traço do pincel até o novo lugar.'],
     },
   },
   grao: {

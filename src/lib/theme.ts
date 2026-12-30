@@ -97,6 +97,16 @@ const VALID_THEMES: readonly ThemeType[] = [
   'vagalume',
   'origami',
   'cinema',
+  'noite',
+  'onda',
+  'ninfeia',
+  'klimt',
+  'aguaviva',
+  'saturno',
+  'brasa',
+  'chuva',
+  'vitral',
+  'borboleta',
 ];
 
 /**

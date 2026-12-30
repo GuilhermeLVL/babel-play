@@ -1,0 +1,139 @@
+// @vitest-environment jsdom
+/** OS TEMAS EM FORMA (openspec `temas-em-forma`): o que cada cena vira, onde ela cabe, as nuvens e as pontas que um tema novo amarra. */
+import { existsSync, readFileSync } from 'node:fs'
+
+import { describe, expect, it } from 'vitest'
+
+import { CATALOGO_DA_LOJA } from '../src/core/loja'
+import type { CenaDoSinal } from '../src/lib/sinal/cenas'
+import { type Alvo, alvoDe, medidaDoAlvo, momentoDe } from '../src/lib/sinal/forma/alvo'
+import { nuvemDaGravura, nuvemDoGrafico } from '../src/lib/sinal/forma/nuvem'
+import { FORMAS, sombraDoPar } from '../src/lib/sinal/forma/sombra'
+import { numeroDoRepouso, TEMAS_EM_FORMA } from '../src/lib/sinal/forma/temas'
+
+const temas = CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema' && i.alvo !== 'custom').map((i) => i.alvo)
+const folha = readFileSync('src/styles/temasEmForma.css', 'utf8')
+/** Um sorteio que se repete. */
+const sorteio =
+  (s = 7) =>
+  () =>
+    (s = (s * 16807) % 2147483647) / 2147483647
+
+describe('todo tema está inteiro', () => {
+  it.each(temas)('%s: forma, objetos do acervo, repouso, letra e cantos', (t) => {
+    expect(FORMAS).toContain(t)
+    const { objetos } = TEMAS_EM_FORMA[t]
+    for (const nome of Object.values(objetos)) {
+      const [tipo, id] = nome.split(':')
+      expect(existsSync(`public/sinal/${tipo === 'palavra' ? 'desenhos' : 'objetos'}/${id}.webp`), nome).toBe(true)
+    }
+    expect(new Set(Object.values(objetos)).size).toBe(5)
+    expect(numeroDoRepouso(t)).toBeGreaterThanOrEqual(0)
+    expect(folha).toContain(`html[data-em-forma][data-theme='${t}'],`)
+  })
+  it('não sobra forma nem tabela sem tema', () => {
+    expect([...FORMAS].sort()).toEqual([...temas].sort())
+    expect(Object.keys(TEMAS_EM_FORMA).sort()).toEqual([...temas].sort())
+  })
+  it('a letra do tema cede à da pessoa (fica na camada base) e nada vale sem o motor novo', () => {
+    expect(folha).toMatch(/@layer base\s*\{/)
+    for (const s of folha.matchAll(/^\s*(?:html|\[data)[^{]*\{/gm)) expect(s[0]).toContain('[data-em-forma]')
+  })
+})
+
+describe('o que cada cena vira', () => {
+  it.each<[CenaDoSinal, Partial<Alvo>]>([
+    [{ tipo: 'onda' }, { tipo: 'forma', tema: 'neve' }],
+    [{ tipo: 'medida', fracao: 0.5, texto: '5', cedeAoLugar: true }, { tipo: 'forma' }],
+    [{ tipo: 'medida', fracao: 0.5, texto: '5' }, { tipo: 'grafico' }],
+    [
+      { tipo: 'objeto', nome: 'trofeu' },
+      { tipo: 'gravura', nome: TEMAS_EM_FORMA.neve.objetos.emDia },
+    ],
+    [{ tipo: 'objeto', nome: 'fone', momento: 'vazio' }, { nome: TEMAS_EM_FORMA.neve.objetos.vazio } as Partial<Alvo>],
+    [
+      { tipo: 'objeto', nome: 'relogio' },
+      { tipo: 'gravura', nome: 'objeto:relogio' },
+    ],
+    [
+      { tipo: 'duo', quem: 1, meu: -1 },
+      { tipo: 'forma', lado: 1 },
+    ],
+    [
+      { tipo: 'duo', quem: 1, meu: -1, objeto: { nome: 'palavra:3', lado: -1 } },
+      { nome: 'palavra:3', lado: -1 } as Partial<Alvo>,
+    ],
+    [
+      { tipo: 'texto', texto: 'Do meu jeito', duasCores: true },
+      { linhas: ['Do meu', 'jeito'], destaque: [false, true] } as Partial<Alvo>,
+    ],
+    [{ tipo: 'texto', texto: 'fox', borrao: 0.4 }, { linhas: ['fox'], borrao: 0.4 } as Partial<Alvo>],
+  ])('%j', (cena, alvo) => expect(alvoDe(cena, 'neve')).toMatchObject(alvo))
+  it('a palavra comum não é momento do tema', () => expect(momentoDe({ tipo: 'texto', texto: 'fox' })).toBeNull())
+})
+
+describe('onde ela cabe', () => {
+  const r = { left: 100, top: 80, width: 800, height: 300 }
+  it('a forma e o desenho nunca passam da altura do lugar', () => {
+    for (const [w, h] of [
+      [1280, 320],
+      [375, 260],
+      [600, 90],
+    ]) {
+      const c = { ...r, width: w, height: h }
+      expect(medidaDoAlvo({ tipo: 'forma', tema: 'neve', lado: 0 }, c, null).escala * 0.73).toBeLessThanOrEqual(h / 2)
+      const g = medidaDoAlvo({ tipo: 'gravura', nome: 'palavra:3', lado: 0 }, c, { mx: 0.6, my: 1 })
+      expect(g.escala).toBeLessThanOrEqual(h / 2)
+      expect(g.escala * 0.6).toBeLessThanOrEqual(w / 2)
+    }
+  })
+  it('na conversa, cada um tem a sua metade', () => {
+    const lado = (l: number) => medidaDoAlvo({ tipo: 'forma', tema: 'neve', lado: l }, r, null).x
+    expect([lado(-1), lado(0), lado(1)]).toEqual([300, 500, 700])
+  })
+})
+
+describe('as nuvens', () => {
+  it('a gravura enche o lugar, com a segunda tinta no destaque', () => {
+    const L = 40
+    const d = new Uint8ClampedArray(L * L * 4)
+    for (let y = 10; y < 30; y++) for (let x = 5; x < 15; x++) d.set([x < 10 ? 20 : 230, 20, 20, 255], (y * L + x) * 4)
+    const n = nuvemDaGravura(d, L, 2000, sorteio())
+    expect([n.mx, n.my]).toEqual([0.5, 1])
+    const cores = Array.from({ length: 2000 }, (_, i) => n.pontos[i * 4 + 2])
+    expect(new Set(cores)).toEqual(new Set([0, 1]))
+  })
+  it('as colunas seguem os valores, e só a escolhida leva o destaque', () => {
+    const { pontos } = nuvemDoGrafico({ tipo: 'colunas', valores: [0, 10, 5], meta: 10, sel: 2 }, 3, 6000, sorteio())
+    let [alta, meia] = [-1, -1]
+    for (let i = 0; i < 6000; i++) {
+      const [x, y, cor, br] = pontos.subarray(i * 4, i * 4 + 4)
+      if (br === 0.5 || br === 0) continue
+      if (Math.abs(x) < 1) alta = Math.max(alta, y)
+      else {
+        expect(x).toBeGreaterThan(1)
+        expect(cor).toBe(1)
+        meia = Math.max(meia, y)
+      }
+    }
+    expect(alta).toBeGreaterThan(0.95)
+    expect(meia).toBeGreaterThan(-0.05)
+    expect(meia).toBeLessThanOrEqual(0.01)
+  })
+  it('sem dado nenhum, nada quebra', () => {
+    for (const c of [
+      { tipo: 'colunas', valores: [], meta: 0, sel: -1 },
+      { tipo: 'mapa', pontos: [] },
+      { tipo: 'memoria', linha: [], com: [], sem: [], salto: 0 },
+    ] as const)
+      expect(nuvemDoGrafico(c as never, 2, 200, sorteio()).pontos.every(Number.isFinite)).toBe(true)
+  })
+})
+
+it('o programa junta a forma de saída e a de chegada, e não repete a conta quando são a mesma', () => {
+  const a = { chave: 'neve', corpo: 'return vec4(a);' }
+  expect(sombraDoPar(a, a)).toContain('vec4 fB(){return fA();}')
+  const m = sombraDoPar(a, { chave: '1', corpo: null })
+  expect(m).toContain('return materia(w1,F.y);')
+  expect(m.startsWith('#version 300 es')).toBe(true)
+})

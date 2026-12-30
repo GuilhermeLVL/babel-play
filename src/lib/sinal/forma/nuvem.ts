@@ -143,13 +143,19 @@ export function nuvemDaEscrita(e: Escrita, { d: data, w, h }: Tinta, n: number, 
     },
     sorte,
   );
-  if (e.borrao > 0)
+  if (e.borrao > 0) {
+    /* a palavra que está indo embora solta poeira em volta, mas continua sendo lida: a maioria dos grãos fica na letra. A medida é a
+       ALTURA da letra: pela largura, uma palavra comprida virava uma mancha */
+    const alta = (c.my * m) / e.linhas.length;
     for (let i = 0; i < n; i++) {
+      const solto = sorte() < e.borrao * 0.3;
       const g = sorte() * Math.PI * 2;
-      const longe = e.borrao * 0.2 * Math.sqrt(sorte()) * (sorte() < 0.3 ? 2.2 : 1);
+      const longe = e.borrao * alta * (solto ? 0.15 + 0.75 * sorte() ** 2 : 0.045 * Math.sqrt(sorte()));
       pontos[i * 4] += Math.cos(g) * longe;
       pontos[i * 4 + 1] += Math.sin(g) * longe;
+      pontos[i * 4 + 3] *= solto ? 0.5 : 1 - 0.3 * e.borrao;
     }
+  }
   return { pontos, mx: 1, my: c.my * m };
 }
 

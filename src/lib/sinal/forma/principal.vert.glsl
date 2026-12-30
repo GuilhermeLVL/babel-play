@@ -15,8 +15,9 @@ void main(){
  else if(J==3){p.x+=s*(.10+.45*r.w*r.w);p.y+=fl.y*s*.07;}
  else if(J==4){vec2 dr=normalize(p.xy+vec2(r.x-.5,r.y-.5)*.6);p.xy+=dr*s*(.12+.75*r.w*r.w);}
  else if(J==5){p.y+=sin(p.x*5.-e*11.)*s*.24*(.4+r.w);p.xy+=fl*s*.05;}
- else if(J==6){float f=abs(cos(q*3.14159));p.x*=mix(1.,f,.96);p.y+=s*.10*sign(p.x)*r.w;}
- else if(J==7){p.y=q<.5?mix(a.y,-.75,s):mix(b.y,.95,s);p.x=mix(a.x,b.x,step(.5,q))+s*.05;}
+ else if(J==6){/* a folha vira: tem espessura e um lado chega mais perto, sem emenda no meio */
+  float g1=q*3.14159,f=abs(cos(g1)),x0=p.x;p.y*=1.+sin(g1)*x0*.16;p.x=x0*mix(1.,f,.90)+(r.x-.5)*s*.42;p.xy+=fl*s*(.03+.14*r.w);p.z*=.55+.45*f;}
+ else if(J==7){p.y=q<.5?mix(a.y,-.75,s):mix(b.y,.95,s);p.x=mix(a.x,b.x,step(.5,q))+s*.05;p.z*=1.-exp(-sq((q-.5)*9.));}
  else if(J==8){vec2 z=p.xy;for(int i=0;i<4;i++)z+=normalize(ceu(z))*s*.15*(.4+r.w);p.xy=z;p.w=mix(p.w,r.y<.6?2.:1.,s*step(.4,r.z));}
  float k=0.;if(pu>0.&&pu<1.){float z=1.-pu,le=length(p.xy);vec2 dr=p.xy/(le+.001);
   if(Q==1){p.xy+=dr*r.w*r.w*r.w*.75*sin(pu*3.14159)*vec2(1.,.8);k=z*step(.45,r.w);}
@@ -35,7 +36,7 @@ void main(){
   else if(V.x<4.5){vec2 h=vec2(mix(-2.7,2.7,v)*V.z,.40*sin(v*7.+V.z)),dc=h-p.xy;float c=exp(-dot(dc,dc)*6.);p.xy+=dc*c*.85*r.w*V.w;p.z*=1.+2.4*c;ka=c;
    if(r.w>.986&&V.w>.5){p.xy=h-vec2(V.z*r.x*.75,.40*(sin(v*7.+V.z)-sin((v-r.x*.14)*7.+V.z)))+(vec2(r.y,r.z)-.5)*(.012+.05*r.x);p.z=(1.-r.x)*1.5*z;p.w=r.z<.4?0.:1.;}}
   else if(V.x<5.5){p.xy+=fl*z*(.09+.46*r.w)*V.w;p.z*=1.-.22*z;}
-  else if(V.x<6.5){float g1=v*v*(3.-2.*v)*6.2831853*V.z,c=cos(g1);p.y*=1.+sin(g1)*p.x*.20;p.x*=mix(1.,c,V.w);p.z*=.62+.38*abs(c);}
+  else if(V.x<6.5){float g1=v*v*(3.-2.*v)*6.2831853*V.z,c=cos(g1);p.y*=1.+sin(g1)*p.x*.20;p.x=p.x*mix(1.,c,V.w)+(r.x-.5)*abs(sin(g1))*.30*V.w;p.z*=.62+.38*abs(c);}
   else if(V.x<7.5){float c=exp(-sq((p.x*.8+p.y*.6-mix(-2.8,2.8,v)*V.z)*3.));p.z*=1.+2.1*c;ka=c*.6;}
   else{float u2=clamp((v-r.y*.42)/.58,0.,1.);float d2=u2<.5?-(u2*2.)*(u2*2.)*1.5:(1.-smoothstep(.5,1.,u2))*1.3;p.y+=d2*V.w;p.z*=1.-.95*sin(u2*3.14159)*V.w;}
   p.w=mix(p.w,1.,step(r.y,ka*V.w));}

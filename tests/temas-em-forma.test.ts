@@ -8,7 +8,7 @@ import { CATALOGO_DA_LOJA } from '../src/core/loja'
 import type { CenaDoSinal } from '../src/lib/sinal/cenas'
 import { type Alvo, alvoDe, medidaDoAlvo, momentoDe } from '../src/lib/sinal/forma/alvo'
 import { criarFolego, DEGRAUS } from '../src/lib/sinal/forma/folego'
-import { nuvemDaGravura, nuvemDoGrafico } from '../src/lib/sinal/forma/nuvem'
+import { nuvemDaEscrita, nuvemDaGravura, nuvemDoGrafico } from '../src/lib/sinal/forma/nuvem'
 import { FORMAS, sombraDoPar, TOQUES } from '../src/lib/sinal/forma/sombra'
 import { numeroDoRepouso, TEMAS_EM_FORMA } from '../src/lib/sinal/forma/temas'
 
@@ -164,5 +164,18 @@ describe('o fôlego do aparelho', () => {
     correr(f, () => 4000)
     expect(f.agora).toBe(DEGRAUS[2])
     expect(criarFolego(-1).agora).toBe(DEGRAUS[0])
+  })
+})
+
+describe('a palavra que está saindo da memória', () => {
+  it('continua legível: a maioria dos grãos fica na letra, mesmo no máximo', () => {
+    /* uma palavra comprida de mentira: uma faixa de 600 por 40 */
+    const [w, h] = [640, 80]
+    const d = new Uint8ClampedArray(w * h * 4)
+    for (let y = 20; y < 60; y++) for (let x = 20; x < 620; x++) d[(y * w + x) * 4 + 3] = 255
+    const n = nuvemDaEscrita({ linhas: ['x'], destaque: [null], borrao: 1 }, { d, w, h }, 4000, sorteio())
+    let dentro = 0
+    for (let i = 0; i < 4000; i++) if (Math.abs(n.pontos[i * 4 + 1]) < n.my * 1.12) dentro++
+    expect(dentro / 4000).toBeGreaterThan(0.75)
   })
 })

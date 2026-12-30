@@ -36,6 +36,9 @@ const filho = spawn(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'server.
        filho: o servidor caía no padrão 3000 e quem seguisse o texto abriria uma porta vazia. E o
        cache dos modelos no navegador é POR PORTA — trocar de porta faz baixar o Whisper de novo. */
     PORT: PORTA,
+    // Cada cópia do projeto com o seu cache do Vite: o padrão é uma pasta temporária só, e duas cópias abertas ao
+    // mesmo tempo invalidavam uma à outra (504 `Outdated Optimize Dep`, tela branca).
+    VITE_CACHE_DIR: process.env.VITE_CACHE_DIR || `${process.cwd()}/node_modules/.vite-dev-local`,
     VITE_AUTH_REQUIRED: '0',
     VITE_SUPABASE_URL: '',
     VITE_SUPABASE_ANON_KEY: '',

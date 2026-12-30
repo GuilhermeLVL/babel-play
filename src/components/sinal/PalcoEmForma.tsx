@@ -5,7 +5,11 @@ import React, { useEffect, useRef } from 'react';
 import { informarFaltaDePalco } from '../../lib/sinal/cenas';
 import { aoMudarOTema, coresDoCenario } from '../../lib/sinal/coresDoTema';
 import { carregarLetraDoTema } from '../../lib/sinal/forma/letras';
+import { assinarGosto, jeitoAgora } from '../../lib/sinal/gosto';
 import type { MovimentoDoPalco } from './PalcoSinal';
+
+/** O que acende sob o ponteiro (`styles/temasEmForma.css`). */
+const COM_LUZ = '.s-bloco, .st-hl button, .st-temas button';
 
 /** O CANVAS ÚNICO dos temas em forma (`lib/sinal/forma/motor.ts`), atrás do app inteiro. Enfeite para quem vê: `aria-hidden`. */
 export default function PalcoEmForma({ movimento }: { movimento: MovimentoDoPalco }) {
@@ -15,6 +19,27 @@ export default function PalcoEmForma({ movimento }: { movimento: MovimentoDoPalc
     letra();
     return aoMudarOTema(letra);
   }, []);
+  /* a página também vive: o jeito de as partes chegarem é o da troca de tela do tema, e a luz do ponteiro corre pelos cartões */
+  useEffect(() => {
+    if (movimento === 'parado') return;
+    const { dataset } = document.documentElement;
+    const jeito = () => void (dataset.chega = jeitoAgora().tela);
+    jeito();
+    const largar = [aoMudarOTema(jeito), assinarGosto(jeito)];
+    const luz = (e: PointerEvent) => {
+      const b = e.pointerType === 'mouse' && (e.target as Element | null)?.closest?.<HTMLElement>(COM_LUZ);
+      if (!b) return;
+      const r = b.getBoundingClientRect();
+      b.style.setProperty('--luz-x', `${e.clientX - r.left}px`);
+      b.style.setProperty('--luz-y', `${e.clientY - r.top}px`);
+    };
+    addEventListener('pointermove', luz, { passive: true });
+    return () => {
+      removeEventListener('pointermove', luz);
+      for (const l of largar) l();
+      delete dataset.chega;
+    };
+  }, [movimento]);
   useEffect(() => {
     const pai = caixa.current;
     if (!pai) return;

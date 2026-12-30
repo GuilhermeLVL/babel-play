@@ -23,6 +23,34 @@ A forma SHALL reagir ao som que está entrando, e em silêncio SHALL só respira
 - **WHEN** a outra pessoa começa a falar
 - **THEN** a forma anda até o lado dela
 
+### Requirement: A forma responde à mão do jeito dela
+
+Cada tema SHALL ter a sua resposta ao ponteiro, ao toque e ao arrasto, própria da coisa que ele desenha, e não uma repulsão igual para todos. O desenho e a palavra SHALL responder com a matéria do tema.
+
+#### Scenario: Ponteiro na forma do tema
+
+- **WHEN** a pessoa leva o ponteiro até a forma no Início
+- **THEN** ela responde do seu jeito (a borboleta voa até a mão, a chuva abre um guarda-chuva) e a ronda do Início espera
+
+#### Scenario: Arrastar
+
+- **WHEN** a pessoa arrasta uma forma que gira
+- **THEN** ela gira junto e segue um pouco depois de solta
+
+#### Scenario: No leitor
+
+- **WHEN** a pessoa toca no texto de um livro
+- **THEN** nenhuma onda sai do toque
+
+### Requirement: O Início tem vida própria
+
+No Início a cena SHALL trocar sozinha entre a forma, cumprimentos em vários idiomas e objetos do tema, e a forma SHALL ter pequenos atos próprios de tempos em tempos.
+
+#### Scenario: Ninguém mexe
+
+- **WHEN** a pessoa só olha o Início
+- **THEN** a cena muda a cada poucos segundos, até o descanso do motor
+
 ### Requirement: Descanso e menos movimento
 
 O motor SHALL parar com a aba escondida e depois de 90 segundos sem ninguém e sem som. Com movimento reduzido SHALL mostrar um quadro parado.

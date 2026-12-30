@@ -1,4 +1,4 @@
-float bal=.022*sin(t*.55);
+float bal=.022*sin(t*.55)+T.y*.12*Tf;
 if(d>.90){float k=floor(c*9.),x=(a*2.-1.)*1.95;float y=-.50-k*.030+(.050-.003*k)*sin(x*(3.+k*.22)-t*(.7+.05*k)+k*1.3)+bal;return vec4(x,y+fract(d*77.)*.004,(.62-.045*k)*(1.-smoothstep(1.2,1.95,abs(x))),step(fract(d*31.),.6)*2.);}
 if(d>.865){float k=floor(c*12.),x=(a*2.-1.)*.42;float ht=.34*(1.-pow(abs(x)/.42,.72))-.03*step(.0,sin(x*60.))*step(abs(x),.12)*.0;float y=b*ht;float nev=smoothstep(.19,.21,y+.018*sin(x*70.));
  return vec4(1.22+x,-.42+y,(.16+nev*.70+.6*smoothstep(ht-.012,ht,y))*smoothstep(-.02,.05,y+.04),nev>.5?0.:2.);}

@@ -4,12 +4,14 @@ import '../../../styles/sinalTemas.css';
 import type { EstadoDasMissoes } from '@core';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { FLAG_CENA_VIVA } from '../../../core/planos';
 import { tetoAnonimoDa } from '../../../core/tetoAnonimo';
 import { type AppMetrics, fetchExerciseResults } from '../../../data/api';
 import { useVoltouAoInicio } from '../../../lib/anuncios/pausas';
 import { quantasHoje, useRevisaoDeHoje } from '../../../lib/cartoes/revisaoDeHoje';
 import { edicaoEstatica } from '../../../lib/edicaoEstatica';
 import { tirarEsqueletoQuandoOInicioEstiverPronto } from '../../../lib/esqueleto';
+import { useFlag } from '../../../lib/flags';
 import { numero, t, tp } from '../../../lib/i18n';
 import { abrirLivroNoLeitor } from '../../../lib/livros/abrir';
 import { recentes, useMeusLivros } from '../../../lib/livros/meusLivros';
@@ -51,6 +53,10 @@ interface Props {
 /** Quanto cada convite fica na tela antes do próximo. */
 const FICA_MS = 5600;
 const PRIMEIRA_MS = 6800;
+/** Com os temas em forma a tela conta uma história curta: a forma do tema volta entre um convite e outro, porque é ela a casa. */
+const RONDA: readonly QualCena[] = ['som', 'duo', 'jogo', 'som', 'livro', 'meta', 'som', 'rev', 'duo'];
+const NA_RONDA_MS = 4800;
+const OIS = ['hello', 'hola', 'ciao', 'bonjour', 'olá', 'hallo'];
 
 /** Os minutos de prática de hoje: a soma do tempo das respostas, a mesma conta de Progresso. */
 function useMinutosDeHoje(ligado: boolean): number | null {
@@ -128,6 +134,8 @@ export default function InicioSinal({
     return l && g ? (l.quando >= g.quando ? l : g) : (l ?? g);
   }, [livro, ultima, ageProfile, semConta, onChangeView]);
 
+  const emForma = useFlag(FLAG_CENA_VIVA);
+  const [oi, setOi] = useState(0);
   const convites = useMemo<Convite[]>(() => {
     const l: Convite[] = [
       { id: 'som', frase: t('Pronto para ouvir'), cena: { tipo: 'onda' }, ir: () => onChangeView('capture') },
@@ -136,14 +144,14 @@ export default function InicioSinal({
       l.push({
         id: 'meta',
         frase: t('{n} de {meta} minutos hoje', { n: numero(minutos), meta: numero(prefs.metaMin) }),
-        cena: { tipo: 'medida', fracao: minutos / prefs.metaMin, texto: String(minutos), cedeAoLugar: true },
+        cena: { tipo: 'medida', fracao: minutos / prefs.metaMin, texto: String(minutos) },
         ir: () => onChangeView('estatisticas'),
       });
     if (hoje > 0)
       l.push({
         id: 'rev',
         frase: tp(hoje, '{n} palavra quer voltar', '{n} palavras querem voltar', { n: numero(hoje) }),
-        cena: { tipo: 'texto', texto: hoje > 999 ? '999+' : String(hoje), cedeAoLugar: true },
+        cena: { tipo: 'texto', texto: hoje > 999 ? '999+' : String(hoje) },
         ir: () => onChangeView('cartoes'),
       });
     else if (temCartoes && !esperando)
@@ -175,15 +183,19 @@ export default function InicioSinal({
       {
         id: 'duo',
         frase: t('Uma conversa, dois idiomas'),
-        cena: { tipo: 'objeto', nome: 'baloes' },
+        /* com os temas em forma, um oi de cada vez, cada vez num idioma */
+        cena: emForma ? { tipo: 'texto', texto: OIS[oi % OIS.length] } : { tipo: 'objeto', nome: 'baloes' },
         ir: () => onChangeView('interprete'),
       },
     );
     return l;
-  }, [minutos, prefs.metaMin, hoje, esperando, temCartoes, livro, onChangeView]);
+  }, [minutos, prefs.metaMin, hoje, esperando, temCartoes, livro, onChangeView, emForma, oi]);
 
   const [qual, setQual] = useState<QualCena>('som');
   const segura = useRef(false);
+  const volta = useRef(0);
+  /** Conta as vezes em que era hora de trocar e alguém estava com a mão na cena: sem isto a ronda parava de vez. */
+  const [espera, setEspera] = useState(0);
   const aqui = convites.find((c) => c.id === qual) ?? convites[0];
   /* Os convites se revezam sozinhos (menos a conversa, que só aparece ao apontar para ela). Param com o ponteiro ou o foco
      num dos caminhos, com a aba escondida e para quem pediu menos movimento. */
@@ -191,14 +203,22 @@ export default function InicioSinal({
     if (movimentoReduzido()) return;
     const id = window.setTimeout(
       () => {
-        if (segura.current || document.hidden) return setQual((q) => q);
-        const roda = convites.filter((c) => c.id !== 'duo');
-        setQual(roda[(roda.findIndex((c) => c.id === qual) + 1) % roda.length].id);
+        if (segura.current || document.hidden) return setEspera((n) => n + 1);
+        if (!emForma) {
+          const roda = convites.filter((c) => c.id !== 'duo');
+          return setQual(roda[(roda.findIndex((c) => c.id === qual) + 1) % roda.length].id);
+        }
+        if (qual === 'duo') setOi((n) => n + 1);
+        /* o anel de zero minuto não convida ninguém */
+        const vale = (id: QualCena) => convites.some((c) => c.id === id) && !(id === 'meta' && !minutos);
+        do volta.current = (volta.current + 1) % RONDA.length;
+        while (!vale(RONDA[volta.current]) || RONDA[volta.current] === qual);
+        setQual(RONDA[volta.current]);
       },
-      qual === 'som' ? PRIMEIRA_MS : FICA_MS,
+      emForma ? NA_RONDA_MS : qual === 'som' ? PRIMEIRA_MS : FICA_MS,
     );
     return () => window.clearTimeout(id);
-  }, [qual, convites]);
+  }, [qual, convites, emForma, minutos, espera]);
   const apontar = useCallback(
     (id: QualCena, rota: string) => ({
       onPointerEnter: (e: React.PointerEvent) => {
@@ -228,7 +248,16 @@ export default function InicioSinal({
 
   return (
     <div className="s-tela" data-testid="inicio-do-sinal">
-      <section className="s-dobra">
+      <section
+        className="s-dobra"
+        onPointerOver={(e) => {
+          if (e.pointerType !== 'mouse' || !(e.target as Element).closest('[data-cena-sinal]')) return;
+          segura.current = true;
+        }}
+        onPointerOut={(e) => {
+          if ((e.target as Element).closest('[data-cena-sinal]')) segura.current = false;
+        }}
+      >
         <CenaSinal cena={aqui.cena} className="s-cena-do-inicio" />
         <button type="button" className="s-convite" onClick={aqui.ir} data-testid="convite-do-inicio">
           <TextoQueTroca texto={aqui.frase} />

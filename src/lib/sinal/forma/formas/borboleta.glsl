@@ -1,4 +1,4 @@
-float sg=c<.5?-1.:1.;float fl=.55+.50*sin(t*1.25)*(.7+.3*sin(t*.31))+vz*.3*sin(t*9.);float su=.03*sin(t*1.25-1.4);
+float sg=c<.5?-1.:1.;float fl=.55+.50*sin(t*1.25)*(.7+.3*sin(t*.31))+vz*.3*sin(t*9.)+.42*sin(t*10.)*max(impulso(2.8),Tf*smoothstep(.05,.5,length(T)));float su=.03*sin(t*1.25-1.4);
 if(d>.955){float v=a*2.-1.;float an=b*P;if(d>.985){float s=a;return vec4(sg*(.02+.20*s*s),.20+.26*s+su,.6*(1.-.5*s),0.);}return vec4(cos(an)*.020*(1.-v*v*.8),v*.23-.02+su,.65,step(c,.3));}
 bool cima=b<.60;float u=cima?b/.60:(b-.60)/.40;float f0,r1;
 if(cima){f0=mix(-.10,1.22,u);r1=1.02*pow(sin(3.1416*pow(u,.78)*.93+.10),.42)*(.80+.22*cos((f0-.72)*2.2));}

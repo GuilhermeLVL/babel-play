@@ -18,7 +18,16 @@ const VARIAVEIS = [
   'ac',
   'ra',
   'L',
-  'mao',
+  'mt',
+  'Vm',
+  'H',
+  'aperta',
+  'giro',
+  'O',
+  'V',
+  'I',
+  'nasce',
+  'saida',
 ] as const;
 type Lugares = Record<(typeof VARIAVEIS)[number], WebGLUniformLocation | null>;
 export type Rgb = readonly [number, number, number];
@@ -44,9 +53,29 @@ export interface Quadro {
   x: number;
   y: number;
   escala: number;
+  /** O tamanho da forma de onde se sai, em relação ao da chegada: cada uma fica com o seu, e a viagem é um movimento só. */
+  saida: number;
+  /** O tamanho que manda na luz de cada grão: acompanha a viagem, sem salto. */
+  luz: number;
   mw: number;
   mh: number;
+  /** O ponteiro: onde está e o quanto está presente, de 0 a 1. */
   mao: Rgb;
+  /** A velocidade dele, em telas por segundo, mais ou menos. */
+  corre: readonly [number, number];
+  /** Por onde ele passou: vinte pontos (x, y, o quanto ainda vale). */
+  rastro: Float32Array;
+  /** Botão apertado na cena, de 0 a 1, e quanto a pessoa já girou a forma. */
+  aperta: number;
+  giro: number;
+  /** O último toque: onde foi e há quantos segundos (0 = nenhum). */
+  toque: Rgb;
+  /** O ato em curso: qual, quanto já foi, para que lado e com que força. */
+  ato: readonly [number, number, number, number];
+  /** Para onde a cena se inclina com o ponteiro, de -1 a 1. */
+  inclina: readonly [number, number];
+  /** A chegada: 0 = grãos soltos pela tela, 1 = no lugar. */
+  nasce: number;
   grao: number;
   /** Se cada uma das duas nuvens guardadas respira (gráfico não). */
   vivas: readonly [number, number];
@@ -157,8 +186,17 @@ export function criarPincel(cv: HTMLCanvasElement, graos: number) {
       gl.uniform3f(u.ac, ...q.cores[1]);
       gl.uniform3f(u.ra, ...q.cores[2]);
       /* menos área, menos luz por grão: a mesma quantidade de pontos num desenho pequeno viraria um borrão branco */
-      gl.uniform4f(u.L, q.x, q.y, q.escala, (Math.min(1, q.escala / 230) * Math.min(1, graos / q.quantos)) as number);
-      gl.uniform3f(u.mao, ...q.mao);
+      gl.uniform4f(u.L, q.x, q.y, q.escala, (Math.min(1, q.luz / 230) * Math.min(1, graos / q.quantos)) as number);
+      gl.uniform3f(u.mt, ...q.mao);
+      gl.uniform2f(u.Vm, ...q.corre);
+      gl.uniform3fv(u.H, q.rastro);
+      gl.uniform1f(u.aperta, q.aperta);
+      gl.uniform1f(u.giro, q.giro);
+      gl.uniform3f(u.O, ...q.toque);
+      gl.uniform4f(u.V, ...q.ato);
+      gl.uniform2f(u.I, ...q.inclina);
+      gl.uniform1f(u.nasce, q.nasce);
+      gl.uniform1f(u.saida, q.saida);
       gl.drawArrays(gl.POINTS, 0, Math.min(graos, q.quantos));
     },
     encerrar() {

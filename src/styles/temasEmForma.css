@@ -369,3 +369,131 @@ html[data-em-forma]:is([data-theme='papel'], [data-theme='origami'], [data-theme
     inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent),
     3px 3px 0 color-mix(in srgb, var(--ink) 16%, transparent);
 }
+
+/* a forma se pega: arrastar gira, apertar amassa, tocar espalha */
+html[data-em-forma][data-chega] .s-cena {
+  cursor: grab;
+}
+html[data-em-forma][data-chega] .s-cena:active {
+  cursor: grabbing;
+}
+
+/* ── A PÁGINA TAMBÉM VIVE: `data-chega` só existe com as animações ligadas ───── */
+html[data-em-forma][data-chega] .s-tela .s-bloco,
+html[data-em-forma][data-chega] .st-hl > li > button {
+  position: relative;
+  overflow: hidden;
+}
+/* a luz que segue o ponteiro */
+html[data-em-forma][data-chega] :is(.s-tela .s-bloco, .st-hl > li > button)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    190px circle at var(--luz-x, 50%) var(--luz-y, 50%),
+    color-mix(in srgb, var(--accent) 30%, transparent),
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-em-forma][data-chega] :is(.s-tela .s-bloco, .st-hl > li > button):hover::after {
+    opacity: 1;
+  }
+  html[data-em-forma][data-chega] .st-hl > li > button {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html[data-em-forma][data-chega] .st-hl > li > button:hover {
+    transform: translateY(-4px);
+  }
+  html[data-em-forma][data-chega] .st-hl > li > button:hover canvas {
+    transform: scale(1.06) rotate(-1.5deg);
+  }
+  html[data-em-forma][data-chega] .st-hl > li > button canvas {
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+/* o Início chega em cascata, do jeito do tema */
+html[data-em-forma][data-chega] .s-dobra > h1,
+html[data-em-forma][data-chega] .s-dobra > .s-convite,
+html[data-em-forma][data-chega] .s-caminhos > .s-bloco,
+html[data-em-forma][data-chega] .s-dobra > .s-continuar {
+  animation: ef-sobe 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(0.12s + var(--ordem, 0) * 0.075s);
+}
+html[data-em-forma][data-chega] .s-caminhos > .s-bloco:nth-child(1) {
+  --ordem: 2;
+}
+html[data-em-forma][data-chega] .s-caminhos > .s-bloco:nth-child(2) {
+  --ordem: 3;
+}
+html[data-em-forma][data-chega] .s-caminhos > .s-bloco:nth-child(3) {
+  --ordem: 4;
+}
+html[data-em-forma][data-chega] .s-caminhos > .s-bloco:nth-child(4) {
+  --ordem: 5;
+}
+html[data-em-forma][data-chega] .s-caminhos > .s-bloco:nth-child(5) {
+  --ordem: 6;
+}
+html[data-em-forma][data-chega] .s-dobra > .s-continuar {
+  --ordem: 8;
+}
+html[data-em-forma][data-chega='lado'] :is(.s-dobra > h1, .s-caminhos > .s-bloco) {
+  animation-name: ef-lado;
+}
+html[data-em-forma][data-chega='abre'] :is(.s-dobra > h1, .s-caminhos > .s-bloco) {
+  animation-name: ef-abre;
+}
+html[data-em-forma][data-chega='circulo'] :is(.s-dobra > h1, .s-caminhos > .s-bloco) {
+  animation-name: ef-circulo;
+}
+html[data-em-forma][data-chega='faixa'] :is(.s-dobra > h1, .s-caminhos > .s-bloco) {
+  animation-name: ef-faixa;
+}
+@keyframes ef-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@keyframes ef-lado {
+  from {
+    opacity: 0;
+    transform: translateX(46px);
+  }
+}
+@keyframes ef-abre {
+  from {
+    opacity: 0;
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes ef-circulo {
+  from {
+    opacity: 0;
+    clip-path: circle(0 at 50% 100%);
+  }
+  to {
+    clip-path: circle(150% at 50% 100%);
+  }
+}
+@keyframes ef-faixa {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-em-forma][data-chega] .s-dobra :is(h1, .s-convite, .s-bloco, .s-continuar) {
+    animation: none;
+  }
+}

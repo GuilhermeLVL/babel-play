@@ -11,22 +11,40 @@ export const SOMBRA_DO_PONTO = ponto;
 const SORTEIOS = 'float a=r.x,b=r.y,c=r.z,d=r.w,n=d*2.-1.;';
 
 /** `corpo` nulo = a nuvem de pontos guardada na memória `0` ou `1` (desenho, palavra, gráfico). */
-export type Parte = { chave: string; corpo: string } | { chave: '0' | '1'; corpo: null };
+/** A forma e o que ela faz quando a pessoa mexe nela. */
+export interface Corpo {
+  forma: string;
+  toque: string;
+}
+export type Parte = { chave: string; corpo: Corpo } | { chave: '0' | '1'; corpo: null };
+/** Primeiro a forma, num bloco só dela (os nomes não brigam); por cima, o toque, que recebe cada grão já no lugar em `p`. */
 const funcao = (nome: string, p: Parte) =>
-  `vec4 ${nome}(){${p.corpo === null ? `return materia(w${p.chave},F.${p.chave === '0' ? 'x' : 'y'});` : SORTEIOS + p.corpo}}`;
+  p.corpo === null
+    ? `vec4 ${nome}(){return materia(w${p.chave},F.${p.chave === '0' ? 'x' : 'y'});}`
+    : `vec4 ${nome}F(){${SORTEIOS}${p.corpo.forma}}\nvec4 ${nome}(){vec4 p=${nome}F();${p.corpo.toque}\nreturn p;}`;
 
 export const sombraDoPar = (de: Parte, para: Parte): string =>
-  [comum, funcao('fA', de), de.chave === para.chave ? 'vec4 fB(){return fA();}' : funcao('fB', para), principal].join(
-    '\n',
-  );
+  de.chave === para.chave
+    ? [comum, funcao('fA', de), '#define fB fA', principal].join('\n')
+    : [comum, funcao('fA', de), funcao('fB', para), principal].join('\n');
 
 const arquivos = import.meta.glob<string>('./formas/*.glsl', { query: '?raw', import: 'default' });
 export const FORMAS: readonly string[] = Object.keys(arquivos).map((a) => a.slice(9, -5));
-const prontas = new Map<string, Promise<string>>();
+const toques = import.meta.glob<string>('./toques/*.glsl', { query: '?raw', import: 'default' });
+export const TOQUES: readonly string[] = Object.keys(toques).map((a) => a.slice(9, -5));
+const prontas = new Map<string, Promise<Corpo>>();
 /** O corpo da forma de um tema; quem não tem a sua usa a da casa. */
-export function formaDoTema(tema: string): Promise<string> {
+export function formaDoTema(tema: string): Promise<Corpo> {
   const nome = FORMAS.includes(tema) ? tema : 'sinal';
   let p = prontas.get(nome);
-  if (!p) prontas.set(nome, (p = arquivos[`./formas/${nome}.glsl`]()));
+  if (!p) {
+    p = Promise.all([arquivos[`./formas/${nome}.glsl`](), toques[`./toques/${nome}.glsl`]()]).then(
+      ([forma, toque]) => ({
+        forma,
+        toque,
+      }),
+    );
+    prontas.set(nome, p);
+  }
   return p;
 }

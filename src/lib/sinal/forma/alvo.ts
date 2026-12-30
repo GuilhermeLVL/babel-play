@@ -12,7 +12,6 @@ export type Alvo =
 export function momentoDe(cena: CenaDoSinal | null | undefined): Momento | null {
   if (!cena) return null;
   if (cena.tipo === 'onda' || cena.tipo === 'som') return 'som';
-  if ((cena.tipo === 'medida' || cena.tipo === 'texto') && cena.cedeAoLugar) return 'som';
   if (cena.tipo === 'objeto') return cena.momento ?? DIZ[cena.nome] ?? null;
   return null;
 }

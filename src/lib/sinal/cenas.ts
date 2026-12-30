@@ -46,7 +46,6 @@ export type CenaDoSinal =
   | {
       tipo: 'texto';
       texto: string;
-      cedeAoLugar?: boolean;
       destaque?: boolean;
       borrao?: number;
       /** A última palavra na cor da casa, numa linha só dela. */
@@ -58,8 +57,7 @@ export type CenaDoSinal =
   | { tipo: 'memoria'; linha: [number, number][]; com: number[]; sem: number[]; salto: number }
   /** As palavras num mapa: lugar em fração do espaço (0 a 1) e firmeza (0 a 1) de cada uma. */
   | { tipo: 'mapa'; pontos: [x: number, y: number, firmeza: number][] }
-  /** `cedeAoLugar`: a frase embaixo já diz o número; no tema com lugar vivo, é o lugar que continua na tela. */
-  | { tipo: 'medida'; fracao: number; texto: string; cedeAoLugar?: boolean }
+  | { tipo: 'medida'; fracao: number; texto: string }
   /** Uma forma (ou um objeto) com um dos movimentos do motor: o laboratório da tela Estilo. */
   | { tipo: 'movimento'; forma?: FormaDoSinal; objeto?: ObjetoDoSinal; movimento: readonly number[] }
   | { tipo: 'forma'; nome: FormaDoSinal };

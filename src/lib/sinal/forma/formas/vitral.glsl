@@ -1,4 +1,4 @@
-float gi=t*.035,x=0.,y=0.,br=0.,w3=0.;vec2 p;float bri;
+float gi=t*.035+giro,x=0.,y=0.,br=0.,w3=0.;vec2 p;float bri;
 if(c<.14){float k=floor(c/.14*5.);float R=k<1.?.70:k<2.?.655:k<3.?.345:k<4.?.315:.105;float an=b*P;p=vec2(cos(an),sin(an))*(R+n*.0035);bri=.62;}
 else if(c<.27){float k=floor(a*12.);float an=(k+.5)*P/12.;p=vec2(cos(an),sin(an))*mix(.345,.655,b)+vec2(-sin(an),cos(an))*n*.0035;bri=.55;}
 else if(c<.62){float k=floor(a*12.),u=fract(a*12.);float an=k*P/12.;vec2 e1=vec2(cos(an),sin(an)),e2=vec2(-e1.y,e1.x);float h=b*P;bool con=d<.30;float q=con?1.:sqrt(u);vec2 z=vec2(cos(h),sin(h))*q;z.x=z.x*.140;z.y*=.098*(1.+.55*z.x/.14);p=e1*(.505+z.x)+e2*z.y;float vd=pow(.5+.5*sin(q*13.+h*3.+k),3.);bri=con?.62:.26+.75*vd;w3=con?0.:mod(k,2.)<.5?1.:2.;}

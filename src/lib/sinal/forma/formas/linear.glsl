@@ -1,4 +1,4 @@
-float k=floor(a*110.),th=k*P/110.+t*.10,v=b;float tw=1.02+.42*sin(t*.23)+vz*.25;
+float k=floor(a*110.),th=k*P/110.+t*.10+giro,v=b;float tw=1.02+.42*sin(t*.23)+vz*.25+T.x*.85*Tf+1.2*impulso(2.4);
 vec3 A1=vec3(cos(th+tw)*.58,.56,sin(th+tw)*.60),B1=vec3(cos(th-tw)*.58,-.56,sin(th-tw)*.60);
 vec3 p=mix(B1,A1,v);
 if(c>.90){float h=b*P,lado=d<.5?1.:-1.;p=vec3(cos(h)*.58,lado*.56,sin(h)*.58);}

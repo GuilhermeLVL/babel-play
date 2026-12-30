@@ -8,6 +8,7 @@ import { formaDoTema } from './sombra';
  */
 const W = 320;
 const H = 200;
+const SEM_RASTRO = new Float32Array(60);
 const GRAOS = 30_000;
 const fila: (() => Promise<void>)[] = [];
 let andando = false;
@@ -57,9 +58,19 @@ export function retratoDaForma(
       x: W / 2,
       y: H / 2,
       escala: 92,
+      saida: 1,
+      luz: 92,
       mw: W / 2,
       mh: H / 2,
       mao: [0, 0, 0],
+      corre: [0, 0],
+      rastro: SEM_RASTRO,
+      aperta: 0,
+      giro: 0,
+      toque: [0, 0, 0],
+      ato: [0, 0, 1, 0],
+      inclina: [0, 0],
+      nasce: 1,
       grao: 1,
       vivas: [1, 1],
       quantos: GRAOS,

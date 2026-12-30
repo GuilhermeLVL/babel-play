@@ -17,8 +17,25 @@ const REPOUSO = [
   'reflexo',
 ] as const;
 type Repouso = (typeof REPOUSO)[number];
+/** O que a forma faz de tempos em tempos, sozinha. A ordem, a partir de 1, é a do programa da placa (`principal.vert.glsl`). */
+const ATOS = ['sopro', 'pulso', 'floresce', 'cometa', 'dispersa', 'vira', 'brilho', 'chove'] as const;
+export type Ato = (typeof ATOS)[number];
+export const numeroDoAto = (a: Ato): number => ATOS.indexOf(a) + 1;
+/** Quanto dura cada um, em segundos. */
+export const DURA: Readonly<Record<Ato, number>> = {
+  sopro: 2.6,
+  pulso: 2.2,
+  floresce: 4.2,
+  cometa: 3,
+  dispersa: 4.4,
+  vira: 3.4,
+  brilho: 2.4,
+  chove: 3.6,
+};
 interface TemaEmForma {
   repouso: Repouso;
+  /** Os atos deste tema, na ordem em que se revezam. */
+  atos: readonly Ato[];
   objetos: Record<Exclude<Momento, 'som'>, NomeDoDesenho>;
 }
 
@@ -26,6 +43,7 @@ interface TemaEmForma {
 export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   sinal: {
     repouso: 'quieto',
+    atos: ['pulso', 'cometa', 'sopro', 'floresce'],
     objetos: {
       emDia: 'palavra:749',
       vazio: 'objeto:microfone',
@@ -36,6 +54,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   agua: {
     repouso: 'ondula',
+    atos: ['pulso', 'floresce', 'dispersa'],
     objetos: {
       emDia: 'palavra:515',
       vazio: 'palavra:799',
@@ -46,6 +65,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   areia: {
     repouso: 'esfarela',
+    atos: ['sopro', 'sopro', 'dispersa', 'brilho'],
     objetos: {
       emDia: 'palavra:324',
       vazio: 'palavra:774',
@@ -56,6 +76,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   jardim: {
     repouso: 'brisa',
+    atos: ['sopro', 'floresce', 'brilho'],
     objetos: {
       emDia: 'palavra:292',
       vazio: 'palavra:42',
@@ -66,6 +87,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   vagalume: {
     repouso: 'cintila',
+    atos: ['cometa', 'pulso', 'dispersa'],
     objetos: {
       emDia: 'palavra:370',
       vazio: 'palavra:20',
@@ -76,6 +98,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   neve: {
     repouso: 'cintila',
+    atos: ['sopro', 'vira', 'brilho', 'chove'],
     objetos: {
       emDia: 'palavra:763',
       vazio: 'palavra:18',
@@ -86,6 +109,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   aurora: {
     repouso: 'reflexo',
+    atos: ['brilho', 'sopro', 'dispersa'],
     objetos: {
       emDia: 'palavra:313',
       vazio: 'palavra:16',
@@ -96,6 +120,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   observatorio: {
     repouso: 'cintila',
+    atos: ['cometa', 'floresce', 'pulso'],
     objetos: {
       emDia: 'palavra:304',
       vazio: 'palavra:303',
@@ -106,6 +131,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   linear: {
     repouso: 'reflexo',
+    atos: ['brilho', 'vira', 'pulso'],
     objetos: {
       emDia: 'palavra:21',
       vazio: 'palavra:1164',
@@ -116,6 +142,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   vercel: {
     repouso: 'quieto',
+    atos: ['vira', 'pulso', 'brilho'],
     objetos: {
       emDia: 'palavra:415',
       vazio: 'palavra:23',
@@ -126,6 +153,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   notion: {
     repouso: 'esfarela',
+    atos: ['sopro', 'vira', 'dispersa'],
     objetos: {
       emDia: 'palavra:351',
       vazio: 'palavra:459',
@@ -136,6 +164,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   papel: {
     repouso: 'quieto',
+    atos: ['brilho', 'dispersa', 'sopro'],
     objetos: {
       emDia: 'palavra:24',
       vazio: 'palavra:458',
@@ -146,6 +175,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   origami: {
     repouso: 'reflexo',
+    atos: ['vira', 'sopro', 'brilho'],
     objetos: {
       emDia: 'palavra:947',
       vazio: 'palavra:16',
@@ -156,6 +186,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   giz: {
     repouso: 'esfarela',
+    atos: ['dispersa', 'chove', 'sopro'],
     objetos: {
       emDia: 'palavra:266',
       vazio: 'palavra:881',
@@ -166,6 +197,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   cordel: {
     repouso: 'quieto',
+    atos: ['pulso', 'vira', 'brilho'],
     objetos: {
       emDia: 'palavra:345',
       vazio: 'palavra:1050',
@@ -176,6 +208,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   babel: {
     repouso: 'esfarela',
+    atos: ['cometa', 'chove', 'brilho'],
     objetos: {
       emDia: 'palavra:1229',
       vazio: 'palavra:44',
@@ -186,6 +219,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   vinil: {
     repouso: 'reflexo',
+    atos: ['floresce', 'brilho', 'pulso'],
     objetos: {
       emDia: 'palavra:664',
       vazio: 'palavra:1172',
@@ -196,6 +230,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   radio: {
     repouso: 'letreiro',
+    atos: ['pulso', 'pulso', 'dispersa'],
     objetos: {
       emDia: 'palavra:899',
       vazio: 'palavra:446',
@@ -206,6 +241,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   cinema: {
     repouso: 'reflexo',
+    atos: ['brilho', 'cometa', 'dispersa'],
     objetos: {
       emDia: 'palavra:424',
       vazio: 'palavra:879',
@@ -216,6 +252,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   fliperama: {
     repouso: 'quadradinho',
+    atos: ['chove', 'pulso', 'brilho'],
     objetos: {
       emDia: 'objeto:trofeu',
       vazio: 'palavra:504',
@@ -226,6 +263,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   neon: {
     repouso: 'letreiro',
+    atos: ['brilho', 'vira', 'cometa'],
     objetos: {
       emDia: 'palavra:1022',
       vazio: 'palavra:3',
@@ -236,6 +274,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   mochi: {
     repouso: 'ondula',
+    atos: ['pulso', 'floresce', 'vira'],
     objetos: {
       emDia: 'palavra:1045',
       vazio: 'palavra:1162',
@@ -246,6 +285,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   premium: {
     repouso: 'reflexo',
+    atos: ['brilho', 'vira', 'floresce'],
     objetos: {
       emDia: 'palavra:793',
       vazio: 'palavra:1051',
@@ -256,6 +296,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   noite: {
     repouso: 'pincelada',
+    atos: ['cometa', 'floresce', 'sopro'],
     objetos: {
       emDia: 'palavra:292',
       vazio: 'palavra:303',
@@ -266,6 +307,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   onda: {
     repouso: 'ondula',
+    atos: ['sopro', 'pulso', 'dispersa'],
     objetos: {
       emDia: 'palavra:22',
       vazio: 'palavra:16',
@@ -276,6 +318,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   ninfeia: {
     repouso: 'ondula',
+    atos: ['pulso', 'sopro', 'brilho'],
     objetos: {
       emDia: 'palavra:1070',
       vazio: 'palavra:293',
@@ -286,6 +329,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   klimt: {
     repouso: 'reflexo',
+    atos: ['brilho', 'floresce', 'chove'],
     objetos: {
       emDia: 'palavra:291',
       vazio: 'palavra:514',
@@ -296,6 +340,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   aguaviva: {
     repouso: 'ondula',
+    atos: ['pulso', 'dispersa', 'cometa'],
     objetos: {
       emDia: 'palavra:515',
       vazio: 'palavra:799',
@@ -306,6 +351,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   saturno: {
     repouso: 'cintila',
+    atos: ['cometa', 'brilho', 'pulso'],
     objetos: {
       emDia: 'palavra:325',
       vazio: 'palavra:303',
@@ -316,6 +362,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   brasa: {
     repouso: 'brisa',
+    atos: ['sopro', 'dispersa', 'pulso'],
     objetos: {
       emDia: 'palavra:313',
       vazio: 'palavra:907',
@@ -326,6 +373,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   chuva: {
     repouso: 'ondula',
+    atos: ['chove', 'pulso', 'sopro'],
     objetos: {
       emDia: 'palavra:302',
       vazio: 'palavra:3',
@@ -336,6 +384,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   vitral: {
     repouso: 'reflexo',
+    atos: ['brilho', 'vira', 'pulso'],
     objetos: {
       emDia: 'palavra:678',
       vazio: 'palavra:205',
@@ -346,6 +395,7 @@ export const TEMAS_EM_FORMA: Readonly<Record<string, TemaEmForma>> = {
   },
   borboleta: {
     repouso: 'brisa',
+    atos: ['sopro', 'vira', 'floresce'],
     objetos: {
       emDia: 'palavra:358',
       vazio: 'palavra:800',

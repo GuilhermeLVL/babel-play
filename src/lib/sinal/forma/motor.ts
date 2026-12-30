@@ -7,14 +7,23 @@ import { assinarGosto, gosto, jeitoAgora } from '../gosto';
 import { type Alvo, alvoDe, medidaDoAlvo } from './alvo';
 import { juntar, type Nuvem, nuvemDaEscrita, nuvemDaGravura, nuvemDoGrafico } from './nuvem';
 import { criarPincel, type Rgb } from './pincel';
-import { formaDoTema, type Parte } from './sombra';
-import { numeroDoRepouso } from './temas';
+import { type Corpo, formaDoTema, type Parte } from './sombra';
+import { type Ato, doTema, DURA, numeroDoAto, numeroDoRepouso } from './temas';
 
 /** Sem ninguém mexendo e sem som, a cena para (e para de gastar). */
 const REPOUSA_MS = 90_000;
 /** O instante do quadro parado: um em que toda forma está bem aberta. */
 export const INSTANTE = 14;
 const GESTO_S = 1.15;
+const CHEGADA_S = 2.6;
+/** O mais longo dos efeitos de um toque (`toques/`), em segundos. */
+const TOQUE_S = 3.1;
+/** O rastro da mão: quantos pontos, de quanto em quanto e por quanto tempo valem. */
+const RASTRO = 20;
+const RASTRO_MS = 42;
+const RASTRO_S = 2.6;
+/** A calma entre um ato e o próximo, em segundos: [a menor, quanto a mais pode levar]. */
+const ENTRE_ATOS = [2.6, 2.6] as const;
 const GESTO = { errou: 5, balancou: 6 } as const;
 const hex = (c: string): Rgb => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as unknown as Rgb;
 export const claroOuNao = (c: string): boolean => {
@@ -75,7 +84,24 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
   ];
   let alvoDasCores = cores;
   let claro = false;
-  let ponteiro = { x: -999, y: -999, z: 0, forca: 0 };
+  /** `x`, `y`: onde o ponteiro está; `sx`, `sy`: onde a forma o sente, um instante atrás. */
+  let ponteiro = { x: -999, y: -999, z: 0, forca: 0, sx: 0, sy: 0 };
+  const corre = [0, 0] as [number, number];
+  const rastro = new Float32Array(RASTRO * 3);
+  let rastroEm = 0;
+  let apertado = false;
+  let aperta = 0;
+  let giro = 0;
+  let embalo = 0;
+  let brincouEm = -9999;
+  let toque = { x: 0, y: 0, v: 0 };
+  let nasce = o.parado ? 1 : 0;
+  let ato: { qual: Ato; v: number; lado: 1 | -1; forca: number } | null = null;
+  let ateOAto = 3.4;
+  let vezDoAto = 0;
+  const inclina = [0, 0] as [number, number];
+  /** O quanto a pessoa está mexendo: apressa a forma, e passa. */
+  let agito = 0;
   let quadro = 0;
   let antes = 0;
   let mexeuEm = performance.now();
@@ -142,7 +168,7 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
       })
       .catch(() => eu === quer && (quer = null)); /* a folha não abriu: fica o que estava */
   };
-  let proximo: { chave: string; alvo: Alvo; nuvem: Nuvem | null; corpo: string | null; ms: number } | null = null;
+  let proximo: { chave: string; alvo: Alvo; nuvem: Nuvem | null; corpo: Corpo | null; ms: number } | null = null;
 
   /** Começa a viagem para o que ficou pronto. Só uma por vez: a de antes corre para acabar. */
   const partir = () => {
@@ -154,11 +180,17 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
       const livre = para?.parte.chave === '0' ? 1 : 0;
       pincel.guardar(livre, nuvem.pontos);
       parte = { chave: livre ? '1' : '0', corpo: null };
-    } else parte = { chave: alvo.tipo === 'forma' ? alvo.tema : 'sinal', corpo: corpo ?? '' };
+    } else
+      parte = {
+        chave: alvo.tipo === 'forma' ? alvo.tema : 'sinal',
+        corpo: corpo ?? { forma: 'return vec4(0.);', toque: '' },
+      };
     const nova: EmCena = { chave, alvo, nuvem, parte };
     de = para && forca > 0.02 && !o.parado ? para : nova;
     para = nova;
     e = de === nova ? 1 : 0;
+    /* a viagem já é o acontecimento: o ato que estava em curso acaba depressa, e o próximo espera ela pousar */
+    ateOAto = Math.max(ateOAto, 1.8);
     duracao = Math.max(0.55, Math.min(2, (ms / 1000) * 1.3));
     if (!pincel.usar(de.parte, para.parte)) {
       de = nova;
@@ -182,10 +214,14 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
         desvio = {
           x: ultima.x - m.x,
           y: ultima.y - m.y,
-          escala: ultima.escala - m.escala,
+          escala: 0,
           mw: ultima.mw - m.mw,
           mh: ultima.mh - m.mh,
         };
+      if (chave !== medidaDe && para !== medida) {
+        saida = ultima && e < 1 ? ultima.escala / Math.max(1, m.escala) : 1;
+        medida = para;
+      }
       medidaDe = [true, para.chave, para.alvo.lado].join();
       lugarDeAntes = pedido?.lugar ?? null;
       const k = o.parado ? 0 : Math.exp(-dt * 5.2);
@@ -199,6 +235,7 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
       };
     }
     if (!ultima) return;
+    luz = luz && !o.parado ? luz + (ultima.escala - luz) * Math.min(1, dt * 3) : ultima.escala;
     const ha = naTela ? 1 : 0;
     forca = o.parado ? ha : forca + Math.max(-dt / 0.35, Math.min(dt / 0.5, ha - forca));
     if (e < 1) {
@@ -213,6 +250,14 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
     voz += (nivel - voz) * Math.min(1, dt * (nivel > voz ? 14 : 4));
     const kc = o.parado ? 1 : Math.min(1, dt * 3.4);
     cores = cores.map((c, i) => c.map((v, j) => v + (alvoDasCores[i][j] - v) * kc)) as unknown as typeof cores;
+    nasce = Math.min(1, nasce + dt / CHEGADA_S);
+    if (toque.v > 0) toque.v = toque.v + dt >= TOQUE_S ? 0 : toque.v + dt;
+    sentir(dt);
+    atuar(dt, nivel);
+    const querX = ponteiro.z > 0 ? (ponteiro.x / innerWidth) * 2 - 1 : Math.sin(t * 0.23) * 0.5;
+    const querY = ponteiro.z > 0 ? (ponteiro.y / innerHeight) * 2 - 1 : Math.cos(t * 0.19) * 0.4;
+    inclina[0] += (querX - inclina[0]) * Math.min(1, dt * 2.2);
+    inclina[1] += (querY - inclina[1]) * Math.min(1, dt * 2.2);
     ponteiro.forca += ((o.parado ? 0 : ponteiro.z) - ponteiro.forca) * Math.min(1, dt * 5);
     const { transformacao } = jeitoAgora();
     pincel.pintar({
@@ -230,13 +275,70 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
       repouso: numeroDoRepouso(raiz.dataset.theme),
       cores,
       ...ultima,
-      mao: [ponteiro.x, ponteiro.y, ponteiro.forca],
+      saida: e < 1 ? saida : 1,
+      luz,
+      mao: [ponteiro.sx, ponteiro.sy, ponteiro.forca],
+      corre,
+      rastro,
+      aperta,
+      giro,
+      toque: [toque.x, toque.y, toque.v],
+      ato: ato ? [numeroDoAto(ato.qual), ato.v, ato.lado, ato.forca] : [0, 0, 1, 0],
+      /* gráfico fica de frente: as marcas em volta dele são da página */
+      inclina: o.parado || para.alvo.tipo === 'grafico' ? [0, 0] : inclina,
+      nasce,
       grao: gosto().tamanho,
       vivas: [viva('0'), viva('1')],
       quantos: graos,
     });
   };
+  /** O que a mão está fazendo, amaciado: a forma a segue com um pouco de peso, e o giro continua depois que ela solta. */
+  const sentir = (dt: number) => {
+    const p = ponteiro;
+    const k = p.forca < 0.03 ? 1 : Math.min(1, dt * 7);
+    const [ax, ay] = [p.sx, p.sy];
+    p.sx += (p.x - p.sx) * k;
+    p.sy += (p.y - p.sy) * k;
+    const kv = Math.min(1, dt * 6);
+    const vel = (v: number) => Math.max(-1.4, Math.min(1.4, v / Math.max(dt, 0.004) / 900));
+    corre[0] += ((k < 1 ? vel(p.sx - ax) : 0) - corre[0]) * kv;
+    corre[1] += ((k < 1 ? -vel(p.sy - ay) : 0) - corre[1]) * kv;
+    aperta += ((apertado ? 1 : 0) - aperta) * Math.min(1, dt * 9);
+    if (!apertado) giro += embalo * dt;
+    embalo *= Math.exp(-dt * 1.3);
+    for (let i = 2; i < rastro.length; i += 3) rastro[i] = Math.max(0, rastro[i] - dt / RASTRO_S);
+    const agora = performance.now();
+    if (p.z > 0 && agora - rastroEm > RASTRO_MS && Math.hypot(p.x - rastro[0], p.y - rastro[1]) > 3) {
+      rastroEm = agora;
+      rastro.copyWithin(3, 0, rastro.length - 3);
+      rastro.set([p.x, p.y, 1]);
+    }
+  };
+  /** Escolhe, conduz e encerra os atos. A forma e o desenho fazem de tudo; a palavra só o que não atrapalha a leitura. */
+  const atuar = (dt: number, nivel: number) => {
+    if (o.parado || !para) return;
+    if (ato) {
+      ato.v += dt / DURA[ato.qual];
+      if (ato.v >= 1) ato = null;
+      return;
+    }
+    if (e < 1 || nasce < 1 || gesto > 0 || para.alvo.tipo === 'grafico') return;
+    ateOAto -= dt;
+    if (ateOAto > 0) return;
+    /* quem está brincando com a forma não é interrompido por ela */
+    if (performance.now() - brincouEm < 2200) return;
+    ateOAto = ENTRE_ATOS[0] + Math.random() * ENTRE_ATOS[1];
+    const { atos } = doTema(raiz.dataset.theme);
+    const lendo = para.alvo.tipo === 'escrita';
+    /* com alguém falando, quem mexe na forma é a voz */
+    const discreto = lendo || nivel > 0.03 || !!pedido?.nivel;
+    const qual = discreto ? 'brilho' : atos[vezDoAto++ % atos.length];
+    ato = { qual, v: 0, lado: Math.random() < 0.5 ? 1 : -1, forca: para.alvo.tipo === 'forma' ? 1 : 0.62 };
+  };
   let medidaDe = '';
+  let medida: EmCena | null = null;
+  let saida = 1;
+  let luz = 0;
   let lugarDeAntes: HTMLElement | null = null;
   /** Gráfico não respira nem solta grão: as marcas em volta dele são da página. */
   const viva = (chave: '0' | '1') =>
@@ -248,7 +350,8 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
     if (agora - antes >= QUADRO_MS) {
       const dt = Math.min(0.05, (agora - antes) / 1000);
       antes = agora;
-      if (!o.parado) t += dt * Math.max(0.35, gosto().fluidez);
+      agito *= Math.exp(-dt * 1.6);
+      if (!o.parado) t += dt * Math.max(0.35, gosto().fluidez) * (1 + agito);
       /* o lugar pode ganhar tamanho depois de pedido, e o gráfico muda de forma com a janela */
       if (pedido && (semTamanho || !para || para.alvo.tipo === 'grafico') && !proximo) conferir();
       desenhar(dt);
@@ -268,12 +371,34 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
   const aoMexer = (ev: Event) => {
     mexeuEm = performance.now();
     parados = 0;
-    if (ev instanceof PointerEvent && ev.pointerType === 'mouse') {
-      /* apertar no lugar da cena junta os grãos; passar por cima os afasta */
-      const aperta = ev.buttons === 1 && !!(ev.target as Element | null)?.closest?.('[data-cena-sinal]');
-      ponteiro = { ...ponteiro, x: ev.clientX, y: ev.clientY, z: aperta ? -1.6 : 1 };
-    }
+    if (ev instanceof PointerEvent && !o.parado) sentirPonteiro(ev);
     acordar();
+  };
+  const sentirPonteiro = (ev: PointerEvent) => {
+    const { clientX: x, clientY: y, type } = ev;
+    const naCena = !!(ev.target as Element | null)?.closest?.('[data-cena-sinal]');
+    const mouse = ev.pointerType === 'mouse';
+    if (type === 'pointerdown') {
+      apertado = naCena;
+      /* no leitor quem toca está lendo */
+      if (!(ev.target as Element | null)?.closest?.('.leitor')) toque = { x, y, v: 0.001 };
+    } else if (type === 'pointerup' || (mouse && !ev.buttons)) apertado = false;
+    if (ponteiro.x > -900 && ultima && mouse) {
+      agito = Math.min(0.9, agito + Math.hypot(x - ponteiro.x, y - ponteiro.y) / 4200);
+    }
+    if (apertado && ultima && ponteiro.x > -900) {
+      /* arrastar gira a forma em volta do centro dela, como uma roda */
+      const { x: cx, y: cy } = ultima;
+      const passou = Math.atan2(cy - y, x - cx) - Math.atan2(cy - ponteiro.y, ponteiro.x - cx);
+      const volta = passou > Math.PI ? passou - 2 * Math.PI : passou < -Math.PI ? passou + 2 * Math.PI : passou;
+      if (Math.hypot(x - cx, y - cy) > 24) {
+        giro += volta;
+        embalo = Math.max(-7, Math.min(7, embalo * 0.6 + volta * 24));
+      }
+    }
+    if (naCena) brincouEm = performance.now();
+    /* o dedo só existe enquanto toca */
+    ponteiro = { ...ponteiro, x, y, z: mouse ? 1 : type === 'pointerup' || !naCena ? 0 : 1 };
   };
   const aoSair = () => void (ponteiro.z = 0);
   const aoVoltar = () => {

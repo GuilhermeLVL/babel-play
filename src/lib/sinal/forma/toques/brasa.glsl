@@ -1,0 +1,2 @@
+/* O fogo se inclina para a mão e sobe quando ela sobe; o toque espalha fagulha. */
+float h=max(0.,p.y+.50);vec3 z=solto();p.x+=(T.x*.62+Vm.x*.30)*h*Tf;p.y+=h*.34*clamp(T.y+.35,-.4,1.)*Tf;if(r.w>.965&&K.z<2.4){float u=K.z/2.4;float an=z.x*P,vv=sqrt(z.y)*(.35+.65*z.z)*(1.-exp(-u*4.));p.xy=K.xy+vec2(cos(an),sin(an))*vv*.42+vec2(sin(u*9.+z.y*30.)*.05*u,u*u*.75);p.z=(1.-u)*(1.-u)*1.6;p.w=z.z<.7?1.:2.;}p.z*=1.+.7*perto(p.xy,.28);

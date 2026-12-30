@@ -1,4 +1,4 @@
-float inc=1.27+.05*sin(t*.12),gz=.36;mat2 G=mat2(cos(gz),sin(gz),-sin(gz),cos(gz));vec3 so=normalize(vec3(-.75,.35,.62));
+float inc=1.27+.05*sin(t*.12)-T.y*.30*Tf,gz=.36-T.x*.28*Tf;mat2 G=mat2(cos(gz),sin(gz),-sin(gz),cos(gz));vec3 so=normalize(vec3(-.75,.35,.62));
 if(c<.40){float z=a*2.-1.,h=b*P,s=sqrt(1.-z*z);vec3 no=vec3(s*cos(h),z,s*sin(h));vec3 p=rx(no,inc-1.5708+.0);p=vec3(G*p.xy,p.z);
  float fx=.5+.5*sin(z*17.+sin(z*41.)*.9+.18*sin(h*3.-t*.4)*(1.+vz*4.));float lz=smoothstep(-.12,1.,dot(p,so));float bo=pow(1.-abs(p.z),3.)*.35;
  return vec4(p.xy*.45*vec2(1.,.94),1.7*(.035+(.22+.85*fx)*lz*lz+bo*lz)*step(-.02,p.z),step(d,.32+.4*fx));}

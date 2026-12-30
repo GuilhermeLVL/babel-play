@@ -8,7 +8,7 @@ import { CATALOGO_DA_LOJA } from '../src/core/loja'
 import type { CenaDoSinal } from '../src/lib/sinal/cenas'
 import { type Alvo, alvoDe, medidaDoAlvo, momentoDe } from '../src/lib/sinal/forma/alvo'
 import { nuvemDaGravura, nuvemDoGrafico } from '../src/lib/sinal/forma/nuvem'
-import { FORMAS, sombraDoPar } from '../src/lib/sinal/forma/sombra'
+import { FORMAS, sombraDoPar, TOQUES } from '../src/lib/sinal/forma/sombra'
 import { numeroDoRepouso, TEMAS_EM_FORMA } from '../src/lib/sinal/forma/temas'
 
 const temas = CATALOGO_DA_LOJA.filter((i) => i.tipo === 'tema' && i.alvo !== 'custom').map((i) => i.alvo)
@@ -33,6 +33,7 @@ describe('todo tema está inteiro', () => {
   })
   it('não sobra forma nem tabela sem tema', () => {
     expect([...FORMAS].sort()).toEqual([...temas].sort())
+    expect([...TOQUES].sort()).toEqual([...temas].sort())
     expect(Object.keys(TEMAS_EM_FORMA).sort()).toEqual([...temas].sort())
   })
   it('a letra do tema cede à da pessoa (fica na camada base) e nada vale sem o motor novo', () => {
@@ -44,7 +45,6 @@ describe('todo tema está inteiro', () => {
 describe('o que cada cena vira', () => {
   it.each<[CenaDoSinal, Partial<Alvo>]>([
     [{ tipo: 'onda' }, { tipo: 'forma', tema: 'neve' }],
-    [{ tipo: 'medida', fracao: 0.5, texto: '5', cedeAoLugar: true }, { tipo: 'forma' }],
     [{ tipo: 'medida', fracao: 0.5, texto: '5' }, { tipo: 'grafico' }],
     [
       { tipo: 'objeto', nome: 'trofeu' },
@@ -131,8 +131,8 @@ describe('as nuvens', () => {
 })
 
 it('o programa junta a forma de saída e a de chegada, e não repete a conta quando são a mesma', () => {
-  const a = { chave: 'neve', corpo: 'return vec4(a);' }
-  expect(sombraDoPar(a, a)).toContain('vec4 fB(){return fA();}')
+  const a = { chave: 'neve', corpo: { forma: 'return vec4(a);', toque: 'p.x+=1.;' } }
+  expect(sombraDoPar(a, a)).toContain('#define fB fA')
   const m = sombraDoPar(a, { chave: '1', corpo: null })
   expect(m).toContain('return materia(w1,F.y);')
   expect(m.startsWith('#version 300 es')).toBe(true)

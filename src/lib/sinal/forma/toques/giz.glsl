@@ -1,0 +1,2 @@
+/* O giz é o ponteiro: o que a mão risca fica, e vai virando pó. */
+if(r.w>.72){vec3 z=solto();float f=z.x*18.99;int i=int(f);vec3 h=mix(H[i],H[i+1],fract(f));if(H[i].z>.01&&H[i+1].z>0.){float v1=h.z,an=z.y*P,cai=step(.80,z.z)*(1.-v1);p.xy=vec2(h.x-L.x,L.y-h.y)/L.z+vec2(cos(an),sin(an))*.013*sqrt(fract(z.z*37.));p.x+=(z.y-.5)*.10*cai;p.y-=cai*cai*.55*z.y;p.z=v1*(.18+.75*step(.45,fract(z.y*91.)));p.w=step(z.y,.2);}}

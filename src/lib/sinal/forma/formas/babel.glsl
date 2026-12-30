@@ -5,7 +5,7 @@ float u=fract(h*vao/P)-.5;float topo_=.60+.16*sqrt(max(0.,1.-sq(u/.27)));
 bool arco=abs(u)<.27&&f<topo_&&f>.10;
 float bor=max(exp(-abs(abs(u)-.27)*34.)*step(f,.62),exp(-abs(f-topo_)*22.)*step(abs(u),.29));
 R*=1.+.035*(1.-f);if(arco)R*=.93;
-vec3 p=vec3(cos(h)*R,0.,sin(h)*R);p=ry(p,t*.16);float fr=smoothstep(-.25,.35,p.z/R);
+vec3 p=vec3(cos(h)*R,0.,sin(h)*R);p=ry(p,t*.16+giro+T.x*1.5*exp(-sq((-.54+v*.98-T.y)*4.5))*Tf);float fr=smoothstep(-.25,.35,p.z/R);
 float y=-.54+v*.98;vec3 k=rx(vec3(p.x,0.,p.z),.26);
 float lu=.55+.65*smoothstep(-.6,.9,-p.x/R);
 float br=arco?.22+.80*(.5+.5*sin(floor(h*vao/P)*7.1+floor(tu)*3.3+t*.8))*(.6+vz):.34+.95*bor+exp(-f*24.)*.9+exp(-(1.-f)*30.)*.35;

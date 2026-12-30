@@ -106,4 +106,4 @@ article{align-content:start}article h2{grid-column:1/-1}article .est{grid-column
 #aula .forte{min-height:54px;padding:0 30px;border-radius:27px;background:var(--ink);color:var(--bg);font-weight:600;font-size:18px}#aula .forte:hover{background:var(--ac)}#aula label{color:var(--dim);font-size:15px;display:flex;gap:8px;align-items:center;min-height:32px}
 
 /* dentro do app: sem o cabeçalho nem a escolha da página de prova */
-header>b,#pe,.q[data-q],#modo{display:none!important}body{padding-bottom:0}header{position:fixed;inset:auto;right:0;top:0;width:auto!important;margin:0!important;z-index:3;padding:12px 20px 0!important;pointer-events:none}header button{pointer-events:auto}#jogo .topo{padding-right:150px}
+header>b,#pe,.q[data-q],#modo{display:none!important}body{padding-bottom:0}body header{position:fixed!important;left:auto!important;right:0!important;top:0!important;width:auto!important;max-width:none!important;margin:0!important;z-index:3;padding:12px 20px 0!important;pointer-events:none}header button{pointer-events:auto}#jogo .topo{padding-right:150px}

@@ -1,7 +1,15 @@
 import { corDeVerdade } from '../../core/sinal/desenhosNaHora';
 import { type OpcaoDe, OPCOES_DO_JEITO } from '../../core/sinal/jeitoDoTema';
 import type { TemaDoMotor } from '../historia/motor/motor';
-import { assinarCenas, assinarReacoes, type CenaDoSinal, cenaPedida, type ObjetoDoSinal, type Pedido } from './cenas';
+import {
+  assinarCenas,
+  assinarReacoes,
+  type CenaDoSinal,
+  cenaPedida as cenaDaTela,
+  type ObjetoDoSinal,
+  type Pedido,
+} from './cenas';
+import { aVivaCuida, temCenaViva } from './cenaViva/daVez';
 import type { CoresDoSinal } from './coresDoTema';
 import { desenho } from './desenhos';
 import { assinarGosto, gosto, jeitoAgora, materiaPara } from './gosto';
@@ -19,6 +27,11 @@ const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) 
 const luminancia = (c: string) => {
   const [r, g, b] = hex(c).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+/** Uma camada só: o que o lugar do tema mostra (`cenaViva/`), o palco não desenha por cima. */
+const cenaPedida = (): Pedido | null => {
+  const p = cenaDaTela();
+  return aVivaCuida(p) ? null : p;
 };
 /** Quanto tempo o palco vazio espera a poeira baixar antes de parar de gastar a placa de vídeo. */
 const ADORMECE_MS = 1600;
@@ -60,6 +73,12 @@ export async function criarPalcoDoApp(
     tema.c = [c.fundo, c.traco, corDaCena ?? c.destaque];
     tema.claro = luminancia(c.fundo) > 0.35;
     Object.assign(tema, materiaPara(document.documentElement.dataset.theme, gosto()));
+    /* No tema com lugar próprio a matéria já está no cenário: palavra e gráfico são de grão miúdo, que se lê. Quem escolheu um
+       grão em "Monte o seu" fica com o dele. */
+    if (temCenaViva(document.documentElement.dataset.theme) && !gosto().pecas.grao) {
+      tema.mat = 0;
+      tema.esc = 0.86 * gosto().tamanho;
+    }
     /* bolinha rala mistura com o papel, e vermelho vira rosa: a mancha de cor tem grão mais cheio */
     if (corDaCena) tema.esc *= 1.7;
   };
@@ -252,7 +271,11 @@ export async function criarPalcoDoApp(
           rx: 0.02,
           off: [cena.tipo === 'onda' ? 0 : (m.x - 0.5) * S.VW, 0],
           /* A primeira cena nasce do silêncio: uma linha reta, no lugar dela. */
-          de: S.B ? undefined : S.line({ y: S.VH * (0.5 - m.y), amp: 0, th: 0.012, hot: 0 }),
+          de: S.B
+            ? undefined
+            : temCenaViva(document.documentElement.dataset.theme)
+              ? S.dust(-S.VH * 0.44) /* ali há um lugar: a palavra sobe do chão dele */
+              : S.line({ y: S.VH * (0.5 - m.y), amp: 0, th: 0.012, hot: 0 }),
         });
       })
       .catch(() => S.dim(0)); /* a folha não abriu: a tela segue sem o desenho */
@@ -338,6 +361,8 @@ export async function criarPalcoDoApp(
     /** O tema do app mudou. */
     pintar() {
       pintar(pedido?.lugar);
+      /* o tema novo pode ter (ou não ter) lugar próprio: quem desenha esta cena pode ter mudado */
+      if (cenaPedida() !== pedido) mostrar(700);
       acordar();
     },
     encerrar() {

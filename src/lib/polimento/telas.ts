@@ -401,7 +401,9 @@ function entrar(tela: HTMLElement, dir: number, passo: string, chegada?: Omit<Ch
      toda troca levar perto de 1 s, mesmo com os dados já na mão (28/12/2026). */
   if (noSinal()) {
     if (doTema && chegada) {
-      const { tela: jeito, passo: ritmo } = doTema.jeitoAgora();
+      const { tela: pedido, passo: ritmo } = doTema.jeitoAgora();
+      /* no tema com lugar vivo quem faz a troca é o lugar (a película, a rajada, a onda): a faixa de tinta por cima dele sobra */
+      const jeito = pedido === 'faixa' && $('.sinal-cena-viva') ? 'sobe' : pedido;
       if (jeito !== 'sobe' || ritmo !== 'firme') return doTema.chegarTela(tela, jeito, ritmo, { passo, ...chegada });
     }
     /* Nas telas de `.st` cada parte já esmaece ao montar (`mv-esmaece`, em `movimentoCasca.css`), inclusive a que chega depois com os dados: aqui só o

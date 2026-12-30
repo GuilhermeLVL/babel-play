@@ -44,6 +44,10 @@ Uma interação nunca passa de 500 ms. A saída existe sempre que a entrada exis
 
 A troca de tela, a marca do menu, o acerto e o erro, a carta da revisão, a narração, a página do livro e as partículas mudam com o tema. Quem diz como é a tabela `src/core/sinal/jeitoDoTema.ts`, com o que a pessoa escolheu em Estilo > Monte o seu por cima; em código, `jeitoAgora()` (`src/lib/sinal/gosto.ts`). Opção nova entra em `OPCOES_DO_JEITO`; nunca um `if` com nome de tema.
 
+## O lugar de cada tema
+
+Flag `cena_viva`. O tema é um lugar feito de bolinhas (`src/lib/sinal/cenaViva/`), e uma camada só: ou o lugar aparece, ou a partícula com função (palavra, gráfico, mapa, conversa). Tema novo: um arquivo em `cenaViva/temas/<id>.ts`, no contrato de `tipos.ts`, com o chão, o lugar, os cinco objetos e de onde as bolinhas deles nascem. Regras: bolinha miúda, duas a três cores, o som anda pelo lugar com `f.eco`, o que está na frente esconde o fundo com `f.cobre`, e nada embaixo do chão.
+
 ## Partículas e personagens
 
 Pensamento, antecipação, ação, acomodação, pausa. O corpo é por poses; cauda, orelha e pelo atrasam 1 a 3 quadros. O caminho é em arco. As partes não chegam juntas. Uma pose fica 0,3 a 0,5 s antes da próxima.

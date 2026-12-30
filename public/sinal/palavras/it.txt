@@ -131,6 +131,7 @@
 138 pollice pollici
 139 pugno pugni
 140 cuore
+141 petto
 142 stomaco addome ventre pancia
 144 gamba gambe cosce coscia arto zampe zampa
 145 ginocchio ginocchia
@@ -325,7 +326,7 @@
 376 boulevard viale vicolo vicoli strada
 377 strade autostrada autostrade
 378 angolo angoli
-379 edificio edifici
+379 edificio edifici grattacielo
 380 appartamento appartamenti
 381 scuola istituto scuole istituti aula campus classi
 382 università
@@ -376,7 +377,7 @@
 443 distanza distanze
 445 semaforo semafori traffico traffici
 446 telefono telefoni telefonato telefonare telefona
-447 messaggio messaggi testo testi
+447 messaggio messaggi testo testi cellulare smartphone
 448 computer laptop
 449 tipi tasti tastiera
 450 monitorare monitorando
@@ -394,6 +395,7 @@
 464 incollato
 465 corda fune cordone corde
 466 martello martelli
+468 cacciavite
 470 attrezzo
 471 scale scala scalini
 472 batteria batterie
@@ -479,6 +481,7 @@
 615 risolvere risolveremo risolviamo risolve risolvi risolverà risolvo risolva risolvono risolvendo risolverò soluzione soluzioni pezzo pezzi pedina pedine
 618 segreto segreti segreta silenzioso segrete silenziosa sussurra silenziosi sussurrando sussurro sussurrato sussurrare
 619 mistero misteri
+623 dado dadi
 625 impossibile impossibili
 626 correggere correggo verità chiaramente
 627 fantastico fantastica meraviglioso meravigliosa fantastici fantastiche meravigliosi meravigliose medaglia medaglie
@@ -492,8 +495,8 @@
 644 pieno pieni
 647 sporco sporca sporchi sporche
 648 bagnato umido bagnati umida bagnata
-649 secco asciugare asciuga
-650 bello bel bellissima belli
+649 secco asciugare asciuga siccità
+650 bello bel bellissima belli pavone
 651 brutto brutta brutte brutti
 653 libertà libero libera liberi libere
 655 pronto pronta pronti preparato preparati pronte preparata vera
@@ -516,6 +519,7 @@
 674 rumore rumori urlo altoparlante
 676 colore colori pittore pittura pittori disegno disegni
 678 colomba colombe
+681 cactus
 682 circolare circolano circolo
 683 altezza altezze
 684 metà divisione dividere diviso dividiamo divisi dividerci dividiamoci divide divideremo divisioni dividono dividetevi dividi
@@ -551,8 +555,8 @@
 727 educazione istruzione preparazione istruzioni
 729 lista documenti documento testare testata liste testate riassunto testato testando memo esame esami compito compiti
 730 matematica
-731 geografia
-732 chimico chimiche chimici test
+731 geografia mappamondo
+732 chimico chimiche chimici test chimica
 733 bussola
 734 pazienza solitario solitari
 736 link
@@ -573,6 +577,7 @@
 778 rasoio
 780 mascara
 781 ferro ferri
+782 lavatrice
 783 ago aghi
 787 data sabato domenica weekend venerdì lunedì domeniche calendario
 789 bandiera bandiere
@@ -586,6 +591,7 @@
 798 piume piuma
 800 nido
 801 recinto recinzione
+803 mulino
 804 trattore
 805 telescopio
 806 ricetta ricette
@@ -617,6 +623,7 @@
 854 cabina cabine
 857 confine confini
 858 nord direzione direzioni sud est
+868 canoa
 881 zaino zaini
 882 portafoglio
 887 braccialetto braccialetti
@@ -632,7 +639,8 @@
 905 torcia
 907 ascia
 910 gabbia gabbie
-913 pesca pesche
+913 pesca pesche pescatore
+916 culla
 919 infanzia
 921 grado gradi accademia diplomato studioso studiosi
 923 funerale funerali
@@ -657,6 +665,7 @@
 955 passare passate passando passiamo passano passerà passava passeremo passerai passavo passerò passarmi passeranno passarci
 960 caricato caricate caricando carichiamo caricano
 962 disordine disordini
+964 pulcino
 967 testimone testimoni
 968 pista piste
 969 video
@@ -796,6 +805,7 @@
 1124 gru costruzione costruzioni
 1126 mucchi pila pile
 1127 gassosa bibita bibite
+1128 spina
 1129 mento mentolo
 1130 gomito gomiti
 1131 polso polsi
@@ -821,7 +831,7 @@
 1151 cenere ceneri
 1152 cuoio
 1153 parata sfilata
-1154 vapori
+1154 vapori bollitore
 1155 perla
 1156 tata tate bambinaia
 1157 carretto
@@ -843,7 +853,7 @@
 1175 roulotte rimorchi
 1176 galleria gallerie
 1177 zenzero
-1178 certificato certificati
+1178 certificato certificati diploma
 1179 quadrante quadranti
 1180 carbone carboni
 1182 ruscello ruscelli
@@ -1007,8 +1017,8 @@
 1421 macchia macchie
 1422 povero povera poveri povertà
 1423 lunghezza
-1424 temperatura
-1425 industria industriale
+1424 temperatura termometro
+1425 industria industriale produzione
 1426 popolare
 1427 maggiore maggiori
 1428 cartella
@@ -1030,7 +1040,7 @@
 1444 spesso
 1445 positivo positiva
 1446 negativo negativa
-1448 ridurre riduzione perdita
+1448 ridurre riduzione perdita diminuire
 1449 dati
 1450 approvare approvato approvazione
 1451 consegnare consegna corriere
@@ -1039,7 +1049,7 @@
 1454 scaricare
 1455 calzare
 1456 rurale agricoltura
-1457 regione regioni zona
+1457 regione regioni zona territorio provincia
 1458 divario
 1459 ignorare
 1460 allegare allegato
@@ -1054,7 +1064,7 @@
 1469 parcheggio
 1470 miniera minatore
 1471 identità identificazione
-1472 comunità
+1472 comunità quartiere
 1473 espandere espansione ampliare
 1474 ambiente ambientale
 1475 falso falsa

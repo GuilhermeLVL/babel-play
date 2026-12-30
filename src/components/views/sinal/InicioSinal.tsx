@@ -136,14 +136,14 @@ export default function InicioSinal({
       l.push({
         id: 'meta',
         frase: t('{n} de {meta} minutos hoje', { n: numero(minutos), meta: numero(prefs.metaMin) }),
-        cena: { tipo: 'medida', fracao: minutos / prefs.metaMin, texto: String(minutos) },
+        cena: { tipo: 'medida', fracao: minutos / prefs.metaMin, texto: String(minutos), cedeAoLugar: true },
         ir: () => onChangeView('estatisticas'),
       });
     if (hoje > 0)
       l.push({
         id: 'rev',
         frase: tp(hoje, '{n} palavra quer voltar', '{n} palavras querem voltar', { n: numero(hoje) }),
-        cena: { tipo: 'texto', texto: hoje > 999 ? '999+' : String(hoje) },
+        cena: { tipo: 'texto', texto: hoje > 999 ? '999+' : String(hoje), cedeAoLugar: true },
         ir: () => onChangeView('cartoes'),
       });
     else if (temCartoes && !esperando)

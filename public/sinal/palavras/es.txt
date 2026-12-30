@@ -127,6 +127,7 @@
 138 pulgar pulgares gusta gustaría gustan gustaba gustó guste gustas gustado gustar gustará gustaban gustara gusten gustaron gustes gustabas gustando
 139 puño puños
 140 corazón
+141 pecho
 142 estómago vientre
 144 pierna piernas muslos muslo patada patadas
 145 rodilla rodillas
@@ -261,8 +262,8 @@
 310 tormenta tormentas
 311 trueno truenos
 312 arcoíris
-313 fuego fuegos quemar quemado quema quemó quemando quemada quemados quemaron queman quemé queme quemo quemarlo quemaste quemamos quemen quemadas quemarse
-314 fumar fumando fumado fumaba
+313 fuego fuegos quemar quemado quema quemó quemando quemada quemados quemaron queman quemé queme quemo quemarlo quemaste quemamos quemen quemadas quemarse fogata hoguera
+314 fumar fumando fumado fumaba chimenea
 315 mar océano ola olas mares océanos mars
 317 río ríos
 318 lago lagos laguna
@@ -321,7 +322,7 @@
 375 villa pueblo pueblos
 376 calle ciudades avenida
 377 autopista calles
-379 edificio edificios
+379 edificio edificios rascacielos
 380 apartamento apartamentos aposentos
 381 colegio escuela instituto escuelas colegios
 382 universidad universidades
@@ -377,7 +378,7 @@
 443 distancia distancias lejos
 445 tráfico tránsito
 446 teléfono llamar llamada llamado llamo llamó llaman llamaré llame llamadas llamé llamando llamaba llamaste llamamos llames llamaron teléfonos llamen llamaría llamaban llamará llamados llamara llamemos llamabas llamarán llamaran llamarían móvil llamarme llamarte llamarlo llamarla móviles llamarse
-447 mensaje aplicación mensajes texto textos
+447 mensaje aplicación mensajes texto textos celular
 448 computadora ordenador computadoras software ordenadores portátil
 449 teclado
 450 pantalla pantallas
@@ -395,6 +396,7 @@
 462 cortar cortado cortó corten cortas cortando cortaron cortada corté cortaré cortan cortaste cortamos cortarme cortarte cortadas cortarlo cortados cortará tijeras
 465 cuerda cuerdas soga
 466 martillo
+468 destornillador
 470 herramienta herramientas
 471 escalera escaleras escalón
 472 pila batería baterías pilas
@@ -509,7 +511,7 @@
 645 vacío contenedor vacíos contenedores
 647 sucio sucia sucios sucias suciedad
 648 húmedo húmeda
-649 seco seca secos secas secar secado
+649 seco seca secos secas secar secado sequía
 650 bonita bonito bella bello bonitas bonitos bellas bellos
 651 feo fea feas feos
 652 joven
@@ -535,6 +537,7 @@
 676 pintar color pinta pintor pintado pintando pinto pintó pintas pintada pintores colores dibujo dibujos
 677 oscuro oscura oscuros oscuras
 678 paloma palomas
+681 cactus
 682 redonda redondo
 683 reglas regla altura alturas recto
 684 mitad dividir división dividido divide dividimos dividida
@@ -552,7 +555,7 @@
 703 explotar accidente accidentes explotó dañar explota colisión explote explotará explotado explotando dañó explotan daños daño
 706 código códigos
 707 internet
-708 correo correos
+708 correo correos buzón
 711 cartón
 713 romántico romántica románticas románticos
 714 memoria memorias
@@ -590,6 +593,7 @@
 777 cepillo dental higiene dentales
 778 navaja barbería
 781 hierro
+782 lavadora
 783 costura aguja agujas
 787 calendario viernes lunes sábado domingo domingos sábados
 789 bandera banderas
@@ -602,6 +606,7 @@
 797 ancla
 798 pluma plumas
 801 cerca
+803 molino
 804 tractor
 805 telescopio
 806 receta recetas
@@ -634,6 +639,7 @@
 858 dirección sur
 864 arriba
 865 abajo
+868 canoa
 877 ceros
 881 mochila mochilas
 882 escritorio
@@ -652,9 +658,10 @@
 911 trampa trampas
 913 pesca
 915 par pares gemelos gemelas gemela gemelo idéntico idénticos idéntica idénticas
+916 cuna
 921 grado grados academia graduación gradas
 927 hamburguesa hamburguesas burger
-929 espagueti espaguetis
+929 espagueti espaguetis fideos
 930 sushi
 933 ajo
 934 coco cocos
@@ -674,7 +681,7 @@
 960 carguen cargue cargan cargué cargamos cargaré
 961 direcciones izquierda izquierdo
 962 desórdenes desastre desastres
-964 monas
+964 monas pollito
 966 disfrutar disfruta disfrutando disfruten disfruto disfrutado disfruté disfrutas disfrutarlo disfrútalo disfrutan disfrutaste disfrutamos disfrutaba disfrutó
 967 testigo testigos
 969 vídeo video videos vídeos
@@ -769,7 +776,7 @@
 1071 valle valles
 1072 alambre alambres cable cables
 1073 tanque tanques depósito depósitos
-1074 patio patios jardines
+1074 patio patios jardines tendedero
 1075 momia momias
 1076 bahía
 1077 criada sirvienta
@@ -816,6 +823,7 @@
 1124 grúa grúas
 1126 montón montones
 1127 refresco refrescos
+1128 enchufe
 1129 barbilla mentón
 1130 codo codos
 1133 mejilla mejillas
@@ -846,7 +854,7 @@
 1161 vestimenta
 1162 masa masas
 1163 pañuelo pañuelos
-1164 vasija vasijas
+1164 vasija vasijas jarrón
 1165 algodón
 1166 seda
 1167 basurero basureros
@@ -860,7 +868,7 @@
 1175 remolque remolques caravana caravanas
 1176 galería galerías
 1177 jengibre
-1178 certificado certificados
+1178 certificado certificados diploma
 1179 dial
 1180 carbón
 1181 villas
@@ -1021,8 +1029,8 @@
 1421 mancha manchas
 1422 pobre pobres pobreza
 1423 longitud
-1424 temperatura
-1425 industrial
+1424 temperatura termómetro
+1425 industrial producción
 1426 popular
 1427 mayor mayores
 1428 archivo carpeta documentos
@@ -1042,7 +1050,7 @@
 1444 grueso gruesa
 1445 positivo positiva
 1446 negativo negativa
-1448 reducir reducción pérdida pérdidas
+1448 reducir reducción pérdida pérdidas disminuir
 1449 datos
 1450 aprobar aprobado aprobación
 1451 entregar repartidor
@@ -1051,7 +1059,7 @@
 1454 descargar descarga
 1455 encajar
 1456 rural agricultura
-1457 región regiones zona
+1457 región regiones zona territorio provincia
 1458 brecha
 1459 ignorar ignora ignoró
 1460 adjuntar adjunto
@@ -1065,7 +1073,7 @@
 1469 estacionamiento aparcamiento
 1470 minería minero
 1471 identidad identificación identificar
-1472 comunidad comunidades vecindario
+1472 comunidad comunidades vecindario barrio
 1473 expandir expansión ampliar
 1474 medioambiente ambiental
 1475 falso falsa

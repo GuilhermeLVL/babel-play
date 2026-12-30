@@ -670,7 +670,7 @@ export function FimDaCapturaSinal({
     <TelaSinal nome="vivo-fim" data-testid="fim-da-captura">
       <div className="st-res">
         <div className="st-re">
-          <CenaSinal className="st-cena-cheia" cena={{ tipo: 'objeto', nome: 'fone' }} />
+          <CenaSinal className="st-cena-cheia" cena={{ tipo: 'objeto', nome: 'fone', momento: 'emDia' }} />
           <h1>{t('Captura guardada na biblioteca.')}</h1>
           <Numeros
             itens={[

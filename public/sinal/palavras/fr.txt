@@ -98,7 +98,7 @@
 106 labo laboratoire labos laboratoires scientifique scientifiques chercheur chercheurs physicien géologue astronome chercheuse science sciences
 107 ingénieur ingénieurs
 108 réparer réparé répare réparée réparez répares réparation réparations mécanicien mécano
-110 protection protections guerrier guerriers
+110 protection protections guerrier guerriers chevalier chevaliers
 111 bandits bandit voleur voleurs voleuse dérober cambriolé cambrioler pillage filou
 112 agent agents agente espion espions
 113 prêtre prêtres abbé
@@ -128,6 +128,7 @@
 137 doigt index
 139 poing poings
 140 cœur
+141 poitrine
 142 ventre estomac abdomen
 144 jambes jambe cuisses cuisse
 145 genoux genou
@@ -333,7 +334,7 @@
 376 villes avenue ruelle boulevard ruelles rue rues cité cités allée allées
 377 route routes autoroute autoroutes
 378 coin coins
-379 bâtiment édifice immeuble
+379 bâtiment édifice immeuble gratte-ciel
 380 appartement appartements
 381 école écoles campus
 383 hôpital infirmerie hôpitaux hospitalier hosto
@@ -381,7 +382,7 @@
 443 distance distances lointain lointaine lointains lointaines
 445 intersection
 446 appelle appeler appelez appelles appelait appellent appellerai appellera appelons appelais appellerais appelaient appellerait appeliez appelleras appellerons appelleront appellerez appela téléphone téléphoner téléphones téléphoné téléphonez téléphonerai appelé appelée appelés appelées
-447 texte textes message messages
+447 texte textes message messages smartphone
 448 ordinateur ordinateurs logiciel logiciels
 449 clavier
 450 moniteur moniteurs
@@ -400,6 +401,7 @@
 464 coller collée collés collent collait collez
 465 corde nœud noué
 466 marteau marteaux
+468 tournevis
 471 échelle échelons échelles
 472 pile piles
 473 système systèmes mach machine machines
@@ -505,8 +507,8 @@
 645 conteneur container conteneurs containers
 647 sale
 648 mouillé mouillée mouillés mouillées
-649 sec sèche sécher séché secs sèches séchée
-650 beau beaux belles belle jolie
+649 sec sèche sécher séché secs sèches séchée sécheresse
+650 beau beaux belles belle jolie paon
 651 laid laide laids
 653 liberté libertés libre libres
 655 prêt prêts prête prêtes
@@ -528,6 +530,7 @@
 674 cris publique publiques bruit bruits
 676 couleur couleurs
 678 colombe colombes
+681 cactus
 682 rond ronds circulaire cercle cercles
 683 hauteur hauteurs
 684 moitié partager diviser partageons partagent divisé partagez partageait partagera partagerai
@@ -598,6 +601,7 @@
 798 plume plumes
 800 nid nids
 801 clôture clôtures
+803 moulin
 804 tracteur
 805 télescope
 807 menu menus
@@ -635,6 +639,7 @@
 858 north sud direction directions ouest occident
 861 centre centres
 865 dessous
+868 canoë
 875 accroître
 882 bureau bureaux portefeuille portefeuilles
 887 bracelet bracelets
@@ -649,14 +654,15 @@
 904 attraction attractions magnétique magnétiques
 905 torche flambeau
 907 hache
-913 pêche pêches
+913 pêche pêches pêcheur
 915 gémeaux
+916 berceau
 919 enfance
 921 degrés degré diplômé diplômée diplômés
 923 funérailles obsèques
 925 dentiste dentistes
 927 hamburger hamburgers burger burgers cheeseburger cheeseburgers
-929 pâtes spaghettis spaghetti
+929 pâtes spaghettis spaghetti nouilles
 930 sushi sushis
 933 ail
 934 coco cocos
@@ -675,6 +681,7 @@
 960 chargé chargée chargez chargera chargerai chargent chargeons chargeait chargeront
 961 gauche gauches
 962 désordre désordres pagaille
+964 poussin
 966 profiter profite profitez profité profites profitent profitons profitera profitant profitait profiterai profiterait profitais profiterais
 967 témoin témoins
 968 piste pistes
@@ -832,7 +839,7 @@
 1151 cendre cendres
 1152 cuir
 1153 défilé défilés parade parades
-1154 vapeur vapeurs
+1154 vapeur vapeurs bouilloire
 1155 perle perles
 1156 nounou nounous
 1157 charrette charrettes
@@ -852,7 +859,7 @@
 1175 caravane caravanes remorque
 1176 galerie galeries
 1177 gingembre
-1178 certificat certificats
+1178 certificat certificats diplôme
 1179 cadran
 1180 charbon charbons
 1181 villa villas
@@ -1017,8 +1024,8 @@
 1421 tache taches
 1422 pauvre pauvres pauvreté
 1423 longueur
-1424 température
-1425 industrie industriel
+1424 température thermomètre
+1425 industrie industriel production
 1426 populaire célèbre célèbres
 1428 fichier dossier
 1429 adulte adultes
@@ -1038,7 +1045,7 @@
 1444 épais épaisse
 1445 positif positive
 1446 négatif négative
-1448 réduire réduction perte pertes
+1448 réduire réduction perte pertes diminuer
 1449 données
 1450 approuver approuvé approbation
 1451 livrer livraison livreur
@@ -1046,7 +1053,7 @@
 1453 assurance assurances
 1454 télécharger téléchargement
 1456 rural agriculture
-1457 région régions zone
+1457 région régions zone territoire province
 1458 écart
 1459 ignorer ignore
 1460 joindre attacher
@@ -1060,7 +1067,7 @@
 1469 parking stationnement
 1470 mineur
 1471 identité identification identifier
-1472 communauté
+1472 communauté quartier
 1473 étendre agrandir expansion
 1474 environnement
 1475 faux fausse

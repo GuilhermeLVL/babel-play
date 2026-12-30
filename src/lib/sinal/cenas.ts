@@ -1,3 +1,4 @@
+import type { Momento } from './cenaViva/tipos';
 import type { NomeDoDesenho } from './desenhos';
 
 /**
@@ -38,12 +39,14 @@ export type CenaDoSinal =
       /** O que acabou de ser dito, do lado de quem disse: aquele lado vira o desenho. */
       objeto?: { nome: NomeDoDesenho; lado: -1 | 1 };
     }
-  | { tipo: 'objeto'; nome: ObjetoDoSinal }
+  /** `momento`: o que a tela quer dizer com ele, quando o nome não basta (o fone é "ouvir" e também "nada ainda"). */
+  | { tipo: 'objeto'; nome: ObjetoDoSinal; momento?: Momento }
   | { tipo: 'desenho'; nome: NomeDoDesenho }
   /** `borrao`: 0 = nítida, 1 = quase poeira. Em Cartões é o quanto a palavra já saiu da memória. */
   | {
       tipo: 'texto';
       texto: string;
+      cedeAoLugar?: boolean;
       destaque?: boolean;
       borrao?: number;
       /** A última palavra na cor da casa, numa linha só dela. */
@@ -55,7 +58,8 @@ export type CenaDoSinal =
   | { tipo: 'memoria'; linha: [number, number][]; com: number[]; sem: number[]; salto: number }
   /** As palavras num mapa: lugar em fração do espaço (0 a 1) e firmeza (0 a 1) de cada uma. */
   | { tipo: 'mapa'; pontos: [x: number, y: number, firmeza: number][] }
-  | { tipo: 'medida'; fracao: number; texto: string }
+  /** `cedeAoLugar`: a frase embaixo já diz o número; no tema com lugar vivo, é o lugar que continua na tela. */
+  | { tipo: 'medida'; fracao: number; texto: string; cedeAoLugar?: boolean }
   /** Uma forma (ou um objeto) com um dos movimentos do motor: o laboratório da tela Estilo. */
   | { tipo: 'movimento'; forma?: FormaDoSinal; objeto?: ObjetoDoSinal; movimento: readonly number[] }
   | { tipo: 'forma'; nome: FormaDoSinal };

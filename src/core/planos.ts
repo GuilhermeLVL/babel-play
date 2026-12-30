@@ -1833,3 +1833,5 @@ export const FLAG_LIVRO_EM_HISTORIA = 'livro_em_historia';
  * DESLIGADA e sem regra de plano; ligar é ato do dono.
  */
 export const FLAG_VISUAL_SINAL = 'visual_sinal';
+/** Cada tema com o lugar dele, vivo, no lugar da onda e dos objetos genéricos (openspec `cena-viva-por-tema`). */
+export const FLAG_CENA_VIVA = 'cena_viva';

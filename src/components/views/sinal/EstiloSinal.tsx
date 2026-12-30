@@ -4,17 +4,21 @@ import '../../../styles/temas-v3.css';
 import React, { useEffect, useState } from 'react';
 
 import { TEMAS_V3 } from '../../../core/catalogoV2';
+import { FLAG_CENA_VIVA } from '../../../core/planos';
 import { FONTE_OPTIONS, type FonteType, type ThemeType } from '../../../lib/appearance';
+import { useFlag } from '../../../lib/flags';
 import { carregarFontesDoTema } from '../../../lib/fontesDosTemas';
 import { lerPaletaAtiva, paletaPorId } from '../../../lib/galeria/paletas';
 import { t } from '../../../lib/i18n';
 import { CATALOGO_DA_LOJA } from '../../../lib/loja';
 import type { CenaDoSinal, FormaDoSinal, ObjetoDoSinal } from '../../../lib/sinal/cenas';
 import { cabeNoPalco } from '../../../lib/sinal/cenas';
+import { existeCenaViva } from '../../../lib/sinal/cenaViva/daVez';
 import { desenhoDaPalavra } from '../../../lib/sinal/palavras';
 import type { AgeProfileType } from '../../shell/navItems';
 import { CenarioEmMiniatura } from '../../sinal/CenarioDoTema';
 import CenaSinal from '../../sinal/CenaSinal';
+import { RetratoDaCena } from '../../sinal/CenaViva';
 import { CoresProprias, MaisDoVisual } from './MaisDoVisual';
 import MonteOSeu from './MonteOSeu';
 import { Filtros, Seg, TelaSinal } from './pecas';
@@ -93,6 +97,7 @@ export default function EstiloSinal({
   ageProfile: AgeProfileType;
   setAgeProfile: (p: AgeProfileType) => void;
 }) {
+  const cenaViva = useFlag(FLAG_CENA_VIVA);
   const [aba, setAba] = useState<Aba>('tema');
   const [frase, setFrase] = useState(() => t('Do meu jeito'));
   const [cenaDoTexto, setCenaDoTexto] = useState(frase);
@@ -179,7 +184,11 @@ export default function EstiloSinal({
                     onClick={() => item.alvo !== theme && setTheme(item.alvo as ThemeType)}
                   >
                     <span className="st-tema" data-theme={item.alvo} aria-hidden>
-                      <CenarioEmMiniatura tema={item.alvo} escuro={escuro} />
+                      {cenaViva && existeCenaViva(item.alvo) ? (
+                        <RetratoDaCena tema={item.alvo} escuro={escuro} />
+                      ) : (
+                        <CenarioEmMiniatura tema={item.alvo} escuro={escuro} />
+                      )}
                       <b>Aa</b>
                       <u />
                     </span>

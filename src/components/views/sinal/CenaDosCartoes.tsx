@@ -38,7 +38,7 @@ export default function CenaDosCartoes({
       vivo = false;
     };
   }, [hoje]);
-  if (!total) return <CenaSinal className={className} cena={{ tipo: 'objeto', nome: 'fone' }} />;
+  if (!total) return <CenaSinal className={className} cena={{ tipo: 'objeto', nome: 'fone', momento: 'vazio' }} />;
   if (!hoje) return <CenaSinal className={className} cena={{ tipo: 'objeto', nome: 'trofeu' }} />;
   return (
     <CenaSinal

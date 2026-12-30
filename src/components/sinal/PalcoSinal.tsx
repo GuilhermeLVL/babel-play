@@ -1,12 +1,18 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useSyncExternalStore } from 'react';
 
+import { FLAG_CENA_VIVA } from '../../core/planos';
+import { useFlag } from '../../lib/flags';
 import { informarFaltaDePalco } from '../../lib/sinal/cenas';
+import { ligarCenaViva, temCenaViva } from '../../lib/sinal/cenaViva/daVez';
 import { aoMudarOTema, coresDoTema } from '../../lib/sinal/coresDoTema';
 import { criarPalcoDoApp } from '../../lib/sinal/palcoDoApp';
 import CenarioDoTema from './CenarioDoTema';
+import CenaViva from './CenaViva';
 
 /** `parado`: as animações estão desligadas. `leve`: o Modo desempenho, que se mexe gastando menos. */
 export type MovimentoDoPalco = 'cheio' | 'leve' | 'parado';
+
+const temaAgora = () => document.documentElement.dataset.theme;
 
 /**
  * O CANVAS ÚNICO DO SINAL, atrás de todas as telas (flag `visual_sinal`). Enfeite para quem vê: `aria-hidden`.
@@ -16,6 +22,10 @@ export type MovimentoDoPalco = 'cheio' | 'leve' | 'parado';
  */
 export default function PalcoSinal({ movimento }: { movimento: MovimentoDoPalco }) {
   const caixa = useRef<HTMLDivElement>(null);
+  /* Antes do efeito de baixo: o palco pergunta de quem é a cena assim que nasce. */
+  const ligada = useFlag(FLAG_CENA_VIVA);
+  ligarCenaViva(ligada);
+  const tema = useSyncExternalStore(aoMudarOTema, temaAgora);
   useEffect(() => {
     const pai = caixa.current;
     if (!pai) return;
@@ -48,10 +58,11 @@ export default function PalcoSinal({ movimento }: { movimento: MovimentoDoPalco 
       palco?.encerrar();
       c.remove();
     };
-  }, [movimento]);
+  }, [movimento, ligada]);
   return (
     <>
-      <CenarioDoTema />
+      {/* UMA CAMADA SÓ: o tema com lugar próprio não tem cenário parado atrás */}
+      {temCenaViva(tema) ? <CenaViva tema={tema} parado={movimento !== 'cheio'} /> : <CenarioDoTema />}
       <div ref={caixa} className="sinal-palco" aria-hidden="true" />
     </>
   );

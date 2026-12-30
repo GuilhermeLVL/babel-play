@@ -31,7 +31,7 @@
 34 helfen hilft hilf geholfen helfe helft hilfst helf halfen half unterstützung
 35 finden finde suche findet find ermittlungen prüfung ermittlung prüfungen recherche recherchen sucht nachforschungen gesucht suchen suchst suchte suchten
 36 wahl abstimmung wahlen urne ausgewählt auszuwählen bestimmung bestimmungen
-37 zustimmen zugestimmt zuzustimmen
+37 zustimmen zugestimmt zuzustimmen händedruck
 39 frist termin termine
 40 verfolgt verfolgen verfolge verfolgte verfolgst verfolgten eilt eilen eilte eile laufen
 45 tragen trägt trägst getragen trag trugen tragt
@@ -89,7 +89,7 @@
 106 labor labors labore wissenschaftler wissenschaftlern wissenschaft wissenschaften
 107 ingenieur ingenieure
 109 feuerwehrmann feuerwehrmänner feuerwehrleute
-110 sichere
+110 sichere ritter
 111 raub
 114 assistent assistenten
 115 superheld superhelden
@@ -112,6 +112,7 @@
 137 finger fingers
 138 daumen
 140 herz
+141 brust
 142 bauch unterleib bäuche
 144 beine bein beinen schenkel oberschenkel
 145 knie
@@ -227,17 +228,19 @@
 305 himmel himmels klima luft
 306 wolken wolke
 307 regen regt regst
-308 winter schnee schneit schneien
+308 winter schnee schneit schneien schneemann
 309 furzen furzt
 311 blitz strahlen strahl blitze donner
 312 regenbogen
-313 feuer brand feuers brände abgebrannt feuerwerk
+313 feuer brand feuers brände abgebrannt feuerwerk lagerfeuer
+314 schornstein
 315 welle surfer meer meeres meere
 317 fluss flüssen
 319 strand strände
 320 insel inseln
 321 wüste
 323 stein steinen steine felsen
+324 sandburg
 325 welt welten planeten planet weltweit global globale globalen globus
 326 universum universums universen saturn
 327 sommer
@@ -282,7 +285,7 @@
 376 avenue boulevard gasse gassen städte städten straße
 377 autobahn straßen
 378 winkel
-379 gebäude gebäudes gebäuden
+379 gebäude gebäudes gebäuden wolkenkratzer
 380 wohnung wohnungen appartement suite
 381 schule campus klassenzimmer schulen
 382 uni universität universitäten
@@ -331,6 +334,7 @@
 442 langsam langsamer langsame langsamen
 445 verkehr
 446 telefon telefone hörer
+447 handy smartphone
 448 computer computers laptop rechner
 449 tastatur
 450 bildschirm
@@ -347,6 +351,7 @@
 462 schere
 465 seil knoten
 466 hammer
+468 schraubenzieher
 469 sägen
 471 stufen
 472 batterie batterien
@@ -356,7 +361,7 @@
 477 ring ringe ringen
 478 halskette halsband
 479 dolly
-480 spielzeug spielzeuge
+480 spielzeug spielzeuge teddybär
 483 hemd shirt hemden shirts
 484 hose hosen jeans
 486 rock rocks röcke
@@ -427,13 +432,14 @@
 630 neue neuen neues neu neuer neuem neusten
 631 großen groß großer großes größten großem grosse enorm gross enorme grosser enormen grosses grösser größer
 632 kleinen klein kleinste winzig kleinere kleinsten kleineren winziger kleinem kleineres kleine kleiner kleines
+637 tauchen
 638 schwer schwerer schwersten wiegt wiegen wiegst
 644 voll
 645 leer leerer
 646 glänzend
 648 nass
-649 trocken trockene trockener ausgetrocknet trocknen trocknet trockne getrocknet
-650 schön schöne schönen schönes schöner schönsten
+649 trocken trockene trockener ausgetrocknet trocknen trocknet trockne getrocknet dürre
+650 schön schöne schönen schönes schöner schönsten pfau
 652 jung jüngsten
 653 freiheit befreiung freiheiten frei freier
 656 privat private privaten privates privater
@@ -453,6 +459,7 @@
 674 öffentlich lautsprecher lärm krach
 676 farben maler zeichnen gezeichnet zeichnungen zeichnung zeichnet zeichne zeichnete zeichnest
 678 taube tauben
+681 kaktus
 682 kreis
 684 hälfte hälften division
 685 gruppe
@@ -469,7 +476,7 @@
 703 schlaganfall crash zusammenstoß kollision
 706 passwort kodex codewort passwörter
 707 internet
-708 mail mails
+708 mail mails briefkasten
 709 adresse adressen
 711 kreditkarte kreditkarten kredit kredite
 713 blumenstrauß
@@ -494,11 +501,13 @@
 771 aufzug fahrstuhl lift aufzüge
 773 korb körbe
 774 eimer
+775 haarbürste
 776 kamm kämmen
 777 zahnbürste bürste
 778 rasiermesser
 779 parfüm
 780 makeup
+782 waschmaschine
 787 freitag montag datum samstags kalender
 790 staaten
 791 tunnel tunnels
@@ -509,7 +518,7 @@
 797 anker
 798 feder
 800 nest
-803 mühle
+803 mühle windmühle
 804 traktor
 805 teleskop
 806 rezept rezepte
@@ -537,6 +546,7 @@
 857 grenze
 858 westen westens
 861 zentrum mittelpunkt
+868 kanu
 870 zusammen
 881 rucksack
 882 portemonnaie
@@ -553,11 +563,12 @@
 907 axt
 910 käfig käfige
 915 zwillinge zwillingen
+916 wiege
 919 kindheit kindergarten
 921 stufe abschlussfeier
 925 zahnarzt
 927 burger hamburger
-929 spaghetti pasta
+929 spaghetti pasta nudeln
 930 sushi
 931 popcorn
 933 knoblauch
@@ -574,7 +585,7 @@
 954 sortieren sortiert sortiere
 961 richtung richtungen
 963 stark stärker starke starken starker starkes stärkste stärksten stärkere stärkeres starks stärkeren starkem
-964 süß niedlich niedliche niedlichen niedliches niedlicher
+964 süß niedlich niedliche niedlichen niedliches niedlicher küken
 966 genießen genossen genießt genieße genieß
 967 zeuge zeugin
 968 spur
@@ -672,7 +683,7 @@
 1071 tal
 1072 draht drähte drähten
 1073 tanks tank
-1074 hof
+1074 hof wäscheleine
 1075 mumie mumien
 1076 bucht
 1077 dienstmädchen zimmermädchen
@@ -717,7 +728,7 @@
 1125 motor motoren
 1126 haufen
 1127 limonade
-1128 kabel
+1128 kabel stecker
 1129 kinn
 1130 ellbogen
 1131 handgelenk handgelenke handgelenken
@@ -743,7 +754,7 @@
 1151 asche
 1152 leder
 1153 parade paraden umzug
-1154 dampf
+1154 dampf wasserkocher
 1155 perle
 1156 kindermädchen
 1157 karren karre
@@ -753,7 +764,7 @@
 1161 kleidung
 1162 teig
 1163 taschentuch taschentücher
-1164 gefäß gefäße
+1164 gefäß gefäße vase
 1165 baumwolle
 1166 seide
 1167 mülleimer
@@ -767,7 +778,7 @@
 1175 anhänger anhängern wohnwagen
 1176 galerie galerien
 1177 ingwer
-1178 urkunde zertifikat
+1178 urkunde zertifikat diplom
 1179 skala
 1180 kohle
 1181 villa villen
@@ -923,7 +934,7 @@
 1411 schwach schwache
 1414 gegenteil entgegengesetzt
 1415 obere oben
-1416 entfernen entfernt löschen
+1416 entfernen entfernt löschen radiergummi
 1417 lautstärke
 1418 beschuldigen schuld anklagen
 1419 besitzer eigentümer inhaber
@@ -931,7 +942,7 @@
 1421 fleck flecken
 1422 arm arme armut
 1423 länge
-1424 temperatur
+1424 temperatur thermometer
 1425 industrie
 1426 beliebt berühmt berühmte
 1427 größere
@@ -963,10 +974,10 @@
 1454 herunterladen download
 1455 passen passt
 1456 ländlich landwirtschaft
-1457 region zone gebiet
+1457 region zone gebiet provinz
 1458 lücke abstand
 1459 ignorieren ignoriert
-1460 anhängen anhang beigefügt
+1460 anhängen anhang beigefügt büroklammer
 1461 füllen gießen gefüllt
 1462 oberfläche
 1464 trainer

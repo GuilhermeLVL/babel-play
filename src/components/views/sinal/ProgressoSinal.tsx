@@ -162,7 +162,10 @@ function PrimeirosPassos({
   const prontas = palavras >= PALAVRAS_PARA_COMECAR;
   return (
     <div className="st-grafico-e-pe">
-      <CenaSinal className="st-cena-cheia" cena={{ tipo: 'objeto', nome: prontas ? 'controle' : 'fone' }} />
+      <CenaSinal
+        className="st-cena-cheia"
+        cena={prontas ? { tipo: 'objeto', nome: 'controle' } : { tipo: 'objeto', nome: 'fone', momento: 'vazio' }}
+      />
       <div className="st-pe st-comeco" data-testid="progresso-primeiros-passos">
         <div>
           <h1>{prontas ? t('Falta só uma rodada.') : t('O seu progresso começa aqui.')}</h1>
@@ -321,7 +324,7 @@ function Mapa({ cartoes, aoRevisar }: { cartoes: readonly VocabCard[]; aoRevisar
   if (!todas.length)
     return (
       <>
-        <CenaSinal className="st-cena-cheia" cena={{ tipo: 'objeto', nome: 'fone' }} />
+        <CenaSinal className="st-cena-cheia" cena={{ tipo: 'objeto', nome: 'fone', momento: 'vazio' }} />
         <div className="st-pe">
           <h1>{t('As palavras que você guardar aparecem neste mapa.')}</h1>
         </div>

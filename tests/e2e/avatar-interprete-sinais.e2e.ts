@@ -181,7 +181,7 @@ test.describe('Soletração no Intérprete', () => {
       ;(window as unknown as { __t: Record<string, number> }).__t = t
       const id = setInterval(() => {
         const w = window as unknown as { __lidas?: unknown[] }
-        if (!t.legenda && document.body?.innerText.includes('[trad] Fale com Conceição')) t.legenda = performance.now()
+        if (!t.legenda && document.body?.innerText.includes('[trad] fale com Conceição')) t.legenda = performance.now()
         if (!t.voz && (w.__lidas?.length ?? 0) > 0) t.voz = performance.now()
         if (!t.palco && document.querySelector('[data-testid="soletracao-palco"]')) t.palco = performance.now()
         if (!t.letra && document.querySelector('[data-sinais-estado="soletrando"]')) t.letra = performance.now()
@@ -232,7 +232,7 @@ test.describe('Soletração no Intérprete', () => {
     expect(t.voz).toBeLessThanOrEqual(t.letra)
     // a voz leu a tradução inteira (a soletração não mexe nela)
     const lidas = await page.evaluate(() => (window as unknown as { __lidas: Array<{ texto: string }> }).__lidas)
-    expect(lidas.map((l) => l.texto)).toEqual(['[trad] Fale com Conceição amanhã.'])
+    expect(lidas.map((l) => l.texto)).toEqual(['[trad] fale com Conceição amanhã'])
 
     // os avisos continuam durante e depois; termina sozinha e o quadro some
     await expect(fase(page).getByTestId('soletracao-na-conversa').getByText(AVISO_1)).toBeVisible()

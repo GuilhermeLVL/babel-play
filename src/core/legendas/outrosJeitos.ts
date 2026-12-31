@@ -123,12 +123,19 @@ const separarPergunta = (s: string, r: Prontas): string => {
     : s;
 };
 
-/** A fala pronta para o tradutor: sem hesitação e sem gíria. O sentido é o mesmo; em idioma sem regras, volta como veio. */
+const soLetras = (s: string): string =>
+  s
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+/** A fala pronta para o tradutor: sem hesitação e sem gíria. O sentido é o mesmo; sem nada a tirar, ou em idioma sem regras, volta como veio. */
 export function falaParaTraduzir(fala: string, langDaPessoa: string): string {
   const r = regrasDe(langDaPessoa);
   if (!r) return fala;
   const limpa = separarPergunta(aplicar(semHesitacao(fala, langDaPessoa), r.girias), r);
-  return limpa ? comoFrase(limpa) : fala;
+  if (!limpa || (soLetras(limpa) === soLetras(fala) && !/[.!?]\s+\S/.test(limpa))) return fala;
+  return comoFrase(limpa);
 }
 
 /** As versões da fala que valem traduzir, além da tradução de sempre: só as que mudam alguma coisa. */

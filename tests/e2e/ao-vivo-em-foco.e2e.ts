@@ -72,7 +72,7 @@ test('a frase tocada vem em figuras, e a palavra traz a dela', async ({ page }) 
   const painel = page.locator('.painel-da-frase')
   await expect(painel).toBeVisible()
   const figuras = painel.getByTestId('figuras-da-frase').getByRole('button')
-  await expect(figuras).toHaveCount(4)
+  await expect(figuras).toHaveCount(5)
   /* Com três colunas a legenda apertava: as palavras dão lugar ao painel da frase. */
   await expect(page.locator('.st-pal1')).toBeHidden()
   /* O degradê do topo das páginas é da cor da página: por cima do painel virava uma faixa escura. */

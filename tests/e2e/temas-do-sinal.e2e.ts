@@ -8,6 +8,9 @@ import { comFlags } from './_interprete'
  * O contraste é medido no bitmap: o cenário é lido em quadros de 8 px (o que o olho junta atrás de uma letra) e as cores de
  * texto do tema têm de passar em 99% deles. É a regra escrita em `src/lib/sinal/cenario.ts`.
  */
+/** Os que nasceram com a cena em grãos (`cena_viva`): atrás do texto deles não há nada, e aqui só o contraste conta. */
+const SO_EM_FORMA = 'noite onda ninfeia klimt aguaviva saturno brasa chuva vitral borboleta'.split(' ')
+
 test.skip(({ viewport }) => (viewport?.width ?? 0) < 1200, 'um tamanho basta: o cartão e o cenário são os mesmos')
 
 test('todo tema se veste com um toque, e o texto passa em cima do cenário', async ({ page }) => {
@@ -16,7 +19,7 @@ test('todo tema se veste com um toque, e o texto passa em cima do cenário', asy
   await comFlags(page, { visual_sinal: true })
   await page.goto('/estilo')
   const cartoes = page.locator('.st-temas button')
-  await expect(cartoes).toHaveCount(24, { timeout: 60_000 })
+  await expect(cartoes).toHaveCount(34, { timeout: 60_000 })
   await expect(page.locator('.st-temas small')).toHaveCount(0)
 
   /* Os que mais custavam (Seeds, conquista e temporada): um toque e pronto, e a escolha fica. */
@@ -73,7 +76,7 @@ test('todo tema se veste com um toque, e o texto passa em cima do cenário', asy
           vazio: new Set(fundo.map((f) => f.toFixed(3))).size < 2,
         }
       })
-      if (r.vazio) ruins.push(`${id} ${modo}: sem cenário`)
+      if (r.vazio && !SO_EM_FORMA.includes(id)) ruins.push(`${id} ${modo}: sem cenário`)
       if (r.tinta < 5.5 || r.apagado < 4.5)
         ruins.push(`${id} ${modo}: tinta ${r.tinta.toFixed(2)}, apagado ${r.apagado.toFixed(2)}`)
     }
@@ -90,7 +93,7 @@ test('com o movimento normal, o tema novo entra na hora', async ({ page }) => {
   test.slow()
   await comFlags(page, { visual_sinal: true })
   await page.goto('/estilo')
-  await expect(page.locator('.st-temas button')).toHaveCount(24, { timeout: 60_000 })
+  await expect(page.locator('.st-temas button')).toHaveCount(34, { timeout: 60_000 })
   for (const id of ['aurora', 'mochi']) {
     const ms = await page.evaluate(async (tema) => {
       const t0 = performance.now()

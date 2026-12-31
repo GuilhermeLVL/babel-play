@@ -65,4 +65,16 @@ describe('golds do assistente', () => {
     expect(g.filter((c) => c.esperado.ok).length).toBeGreaterThanOrEqual(5)
     expect(g.filter((c) => !c.esperado.ok).length).toBeGreaterThanOrEqual(10)
   })
+
+  it('"Como eu digo isso?": 24 falas em português, em 6 idiomas, com a ideia esperada', () => {
+    const g = ler('como-digo')
+    expect(g).toHaveLength(24)
+    for (const c of g) {
+      comum(c)
+      expect(c.minhaFala.length).toBeGreaterThan(0)
+      expect(c.esperado.ideia.length).toBeGreaterThan(0)
+    }
+    expect(new Set(g.map((c) => c.lang)).size).toBeGreaterThanOrEqual(6)
+    expect(g.filter((c) => c.perfil === 'menor').length).toBeGreaterThanOrEqual(2)
+  })
 })

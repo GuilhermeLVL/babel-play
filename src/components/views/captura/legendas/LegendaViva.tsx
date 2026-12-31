@@ -6,6 +6,7 @@ import {
   AArrowDown,
   AArrowUp,
   ArrowDown,
+  ArrowLeft,
   Bookmark,
   BookmarkCheck,
   Clapperboard,
@@ -131,6 +132,13 @@ function useSemRede(): boolean {
  *
  * O que vem do computador e o que a pessoa fala são lidos em lugares diferentes: a fala dela abre "Diga assim" (`MinhaVez`).
  */
+/** A palavra da vez no meio da fita, sem mexer em mais nada da janela. */
+const centrar = (el: HTMLElement | null) => {
+  const fita = el?.parentElement;
+  if (el && fita)
+    fita.scrollTo?.({ left: el.offsetLeft - (fita.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
+};
+
 export default function LegendaViva({
   falas: doEstado,
   aoFechar,
@@ -591,127 +599,49 @@ export default function LegendaViva({
                 </button>
               </form>
             ) : foco ? (
-              <>
-                {foco.palavra ? (
-                  <p className="jv-diz">
-                    <b lang={foco.lang}>{foco.palavra}</b>
-                    <span>{foco.traducao === null ? t('Consultando…') : foco.traducao || t('Sem tradução')}</span>
-                  </p>
-                ) : (
-                  <div className="jv-fita" role="group" aria-label={t('A frase em imagens')}>
-                    {imagens.passos?.length ? (
-                      <>
-                        <button
-                          type="button"
-                          className="ic"
-                          aria-label={imagens.tocando ? t('Parar as imagens') : t('Ver de novo')}
-                          title={imagens.tocando ? t('Parar as imagens') : t('Ver de novo')}
-                          onClick={() => (imagens.tocando ? imagens.parar() : imagens.tocar())}
-                        >
-                          {imagens.tocando ? <Pause aria-hidden /> : <Play aria-hidden />}
-                        </button>
-                        {imagens.passos.map((p, n) => (
-                          <button
-                            key={p.inicio}
-                            type="button"
-                            className="jv-passo"
-                            aria-current={n === imagens.i ? 'step' : undefined}
-                            onClick={() => imagens.ir(n)}
-                          >
-                            <b lang={foco.lang}>{p.palavra}</b>
-                            {n === imagens.i && glosaDoPasso && <span>{glosaDoPasso}</span>}
-                          </button>
-                        ))}
-                      </>
-                    ) : (
-                      <span>
-                        {!comDesenhos
-                          ? t('Ligue os desenhos (D) para ver a frase em imagens.')
-                          : imagens.passos
-                            ? t('Esta frase ainda não tem imagens. Toque numa palavra.')
-                            : ''}
-                      </span>
-                    )}
-                  </div>
-                )}
-                <div
-                  className="jv-fazer"
-                  role="toolbar"
-                  aria-label={foco.palavra ? t('Ações da palavra') : t('Ações da frase')}
-                >
-                  {aoOuvir &&
-                    (
-                      [
-                        [Volume2, t('Ouvir (O)'), false],
-                        [Gauge, t('Ouvir devagar'), true],
-                      ] as const
-                    ).map(([Icone, rotulo, lenta]) => (
+              foco.palavra ? (
+                <p className="jv-diz">
+                  <b lang={foco.lang}>{foco.palavra}</b>
+                  <span>{foco.traducao === null ? t('Consultando…') : foco.traducao || t('Sem tradução')}</span>
+                </p>
+              ) : (
+                <div className="jv-fita" role="group" aria-label={t('A frase em imagens')}>
+                  {imagens.passos?.length ? (
+                    <>
                       <button
-                        key={rotulo}
                         type="button"
                         className="ic"
-                        aria-label={rotulo}
-                        title={rotulo}
-                        onClick={() => aoOuvir(foco.palavra || foco.frase, foco.lang, lenta)}
+                        aria-label={imagens.tocando ? t('Parar as imagens') : t('Ver de novo')}
+                        title={imagens.tocando ? t('Parar as imagens') : t('Ver de novo')}
+                        onClick={() => (imagens.tocando ? imagens.parar() : imagens.tocar())}
                       >
-                        <Icone aria-hidden />
+                        {imagens.tocando ? <Pause aria-hidden /> : <Play aria-hidden />}
                       </button>
-                    ))}
-                  <button
-                    type="button"
-                    className="ic"
-                    aria-pressed={!!marcaDoFoco?.grifada}
-                    aria-label={t('Grifar (G)')}
-                    title={t('Grifar (G)')}
-                    onClick={grifar}
-                  >
-                    <Highlighter aria-hidden />
-                  </button>
-                  <button
-                    type="button"
-                    className="ic"
-                    aria-pressed={!!marcaDoFoco?.nota}
-                    aria-label={t('Anotar (N)')}
-                    title={marcaDoFoco?.nota || t('Anotar (N)')}
-                    onClick={() => setAnotando(marcaDoFoco?.nota ?? '')}
-                  >
-                    <SquarePen aria-hidden />
-                  </button>
-                  {aoSalvarPalavra && (
-                    <button
-                      type="button"
-                      className="ic"
-                      disabled={!!guardada}
-                      aria-pressed={!!guardada}
-                      aria-label={guardada ? t('Guardada') : t('Guardar')}
-                      title={guardada ? t('Guardada') : foco.palavra ? t('Guardar a palavra') : t('Guardar a frase')}
-                      onClick={() =>
-                        void guardar(
-                          foco.palavra
-                            ? {
-                                palavra: foco.palavra,
-                                frase: foco.frase,
-                                lang: foco.lang,
-                                traducao: foco.traducao || undefined,
-                              }
-                            : { palavra: foco.frase, lang: foco.lang, traducao: foco.traducao || undefined },
-                        )
-                      }
-                    >
-                      {guardada ? <BookmarkCheck aria-hidden /> : <Bookmark aria-hidden />}
-                    </button>
+                      {imagens.passos.map((p, n) => (
+                        <button
+                          key={p.inicio}
+                          type="button"
+                          className="jv-passo"
+                          aria-current={n === imagens.i ? 'step' : undefined}
+                          ref={n === imagens.i ? centrar : undefined}
+                          onClick={() => imagens.ir(n)}
+                        >
+                          <b lang={foco.lang}>{p.palavra}</b>
+                          {n === imagens.i && glosaDoPasso && <span>{glosaDoPasso}</span>}
+                        </button>
+                      ))}
+                    </>
+                  ) : (
+                    <span>
+                      {!comDesenhos
+                        ? t('Ligue os desenhos (D) para ver a frase em imagens.')
+                        : imagens.passos
+                          ? t('Esta frase ainda não tem imagens. Toque numa palavra.')
+                          : ''}
+                    </span>
                   )}
-                  <button
-                    type="button"
-                    className="ic"
-                    aria-label={t('Voltar ao vivo (Esc)')}
-                    title={t('Voltar ao vivo (Esc)')}
-                    onClick={soltar}
-                  >
-                    <X aria-hidden />
-                  </button>
                 </div>
-              </>
+              )
             ) : (
               temVez &&
               !tira &&
@@ -807,71 +737,143 @@ export default function LegendaViva({
           <i aria-hidden />
           <b>{aviso || estado}</b>
         </span>
-        <div role="toolbar" aria-label={t('Controles da legenda')}>
-          <button
-            type="button"
-            aria-label={pausado ? t('Continuar (Espaço)') : t('Pausar (Espaço)')}
-            title={pausado ? t('Continuar (Espaço)') : t('Pausar (Espaço)')}
-            onClick={alternarPausa}
-          >
-            {pausado ? <Play aria-hidden /> : <Pause aria-hidden />}
-          </button>
-          {tira && temVez && daVez && !vezAberta && !cinema && (
+        {/* Com uma frase ou palavra escolhida, a barra é a dela: uma barra de cada vez. */}
+        {foco ? (
+          <div role="toolbar" aria-label={foco.palavra ? t('Ações da palavra') : t('Ações da frase')}>
+            {aoOuvir &&
+              (
+                [
+                  [Volume2, t('Ouvir (O)'), false],
+                  [Gauge, t('Ouvir devagar'), true],
+                ] as const
+              ).map(([Icone, rotulo, lenta]) => (
+                <button
+                  key={rotulo}
+                  type="button"
+                  aria-label={rotulo}
+                  title={rotulo}
+                  onClick={() => aoOuvir(foco.palavra || foco.frase, foco.lang, lenta)}
+                >
+                  <Icone aria-hidden />
+                </button>
+              ))}
             <button
               type="button"
-              aria-label={t('Voltar à sua vez')}
-              title={t('Voltar à sua vez')}
-              onClick={() => setReaberta(daVez.id)}
+              aria-pressed={!!marcaDoFoco?.grifada}
+              aria-label={t('Grifar (G)')}
+              title={t('Grifar (G)')}
+              onClick={grifar}
             >
-              <Mic aria-hidden />
+              <Highlighter aria-hidden />
             </button>
-          )}
-          {aoSalvarPalavra && fala && !fala.parcial && (
             <button
               type="button"
-              aria-label={t('Guardar a frase')}
-              title={t('Guardar a frase')}
-              onClick={() =>
-                void guardar({ palavra: fala.original, lang: fala.lang, traducao: fala.traducao || undefined })
+              aria-pressed={!!marcaDoFoco?.nota}
+              aria-label={t('Anotar (N)')}
+              title={marcaDoFoco?.nota || t('Anotar (N)')}
+              onClick={() => setAnotando(marcaDoFoco?.nota ?? '')}
+            >
+              <SquarePen aria-hidden />
+            </button>
+            {aoSalvarPalavra && (
+              <button
+                type="button"
+                disabled={!!guardada}
+                aria-pressed={!!guardada}
+                aria-label={guardada ? t('Guardada') : t('Guardar')}
+                title={guardada ? t('Guardada') : foco.palavra ? t('Guardar a palavra') : t('Guardar a frase')}
+                onClick={() =>
+                  void guardar(
+                    foco.palavra
+                      ? {
+                          palavra: foco.palavra,
+                          frase: foco.frase,
+                          lang: foco.lang,
+                          traducao: foco.traducao || undefined,
+                        }
+                      : { palavra: foco.frase, lang: foco.lang, traducao: foco.traducao || undefined },
+                  )
+                }
+              >
+                {guardada ? <BookmarkCheck aria-hidden /> : <Bookmark aria-hidden />}
+              </button>
+            )}
+            <button
+              type="button"
+              aria-label={t('Voltar ao vivo (Esc)')}
+              title={t('Voltar ao vivo (Esc)')}
+              onClick={soltar}
+            >
+              <ArrowLeft aria-hidden />
+            </button>
+          </div>
+        ) : (
+          <div role="toolbar" aria-label={t('Controles da legenda')}>
+            <button
+              type="button"
+              aria-label={pausado ? t('Continuar (Espaço)') : t('Pausar (Espaço)')}
+              title={pausado ? t('Continuar (Espaço)') : t('Pausar (Espaço)')}
+              onClick={alternarPausa}
+            >
+              {pausado ? <Play aria-hidden /> : <Pause aria-hidden />}
+            </button>
+            {tira && temVez && daVez && !vezAberta && !cinema && (
+              <button
+                type="button"
+                aria-label={t('Voltar à sua vez')}
+                title={t('Voltar à sua vez')}
+                onClick={() => setReaberta(daVez.id)}
+              >
+                <Mic aria-hidden />
+              </button>
+            )}
+            {aoSalvarPalavra && fala && !fala.parcial && (
+              <button
+                type="button"
+                aria-label={t('Guardar a frase')}
+                title={t('Guardar a frase')}
+                onClick={() =>
+                  void guardar({ palavra: fala.original, lang: fala.lang, traducao: fala.traducao || undefined })
+                }
+              >
+                <Bookmark aria-hidden />
+              </button>
+            )}
+            <button
+              type="button"
+              data-controle="desenhos"
+              aria-pressed={prefs.desenhos}
+              aria-label={t('Desenhos e partículas (D)')}
+              title={
+                prefs.desenhos
+                  ? t('Desligar os desenhos e as partículas (D)')
+                  : t('Ligar os desenhos e as partículas (D)')
               }
+              onClick={() => mudarPrefs({ desenhos: !prefs.desenhos, ...(prefs.desenhos ? {} : { cinema: false }) })}
             >
-              <Bookmark aria-hidden />
+              <Sparkles aria-hidden />
             </button>
-          )}
-          <button
-            type="button"
-            data-controle="desenhos"
-            aria-pressed={prefs.desenhos}
-            aria-label={t('Desenhos e partículas (D)')}
-            title={
-              prefs.desenhos
-                ? t('Desligar os desenhos e as partículas (D)')
-                : t('Ligar os desenhos e as partículas (D)')
-            }
-            onClick={() => mudarPrefs({ desenhos: !prefs.desenhos, ...(prefs.desenhos ? {} : { cinema: false }) })}
-          >
-            <Sparkles aria-hidden />
-          </button>
-          <button
-            type="button"
-            aria-expanded={menu}
-            aria-label={t('Mais opções')}
-            title={t('Mais opções')}
-            onClick={() => abrirMenu(!menu)}
-          >
-            <Ellipsis aria-hidden />
-          </button>
-          {encaixe === 'painel' && (
             <button
               type="button"
-              aria-label={t('Fechar as legendas flutuantes')}
-              title={t('Fechar')}
-              onClick={aoFechar}
+              aria-expanded={menu}
+              aria-label={t('Mais opções')}
+              title={t('Mais opções')}
+              onClick={() => abrirMenu(!menu)}
             >
-              <X aria-hidden />
+              <Ellipsis aria-hidden />
             </button>
-          )}
-        </div>
+            {encaixe === 'painel' && (
+              <button
+                type="button"
+                aria-label={t('Fechar as legendas flutuantes')}
+                title={t('Fechar')}
+                onClick={aoFechar}
+              >
+                <X aria-hidden />
+              </button>
+            )}
+          </div>
+        )}
       </footer>
 
       {menu && (

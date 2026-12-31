@@ -173,7 +173,12 @@ import {
   useEscolhaDoMic,
 } from '../../lib/consentimentoDeNuvem';
 import { DominantLangTracker } from '../../lib/convoLang';
-import { classificarDispositivo, dispositivoDaRota, lerSinaisDoDispositivo } from '../../lib/dispositivo/perfil';
+import {
+  classificarDispositivo,
+  dispositivoDaRota,
+  lerSinaisDoDispositivo,
+  perfilDoDispositivo,
+} from '../../lib/dispositivo/perfil';
 import {
   ESCALAS_DA_LEGENDA,
   lerEscalaDaLegenda,
@@ -234,7 +239,6 @@ import { Recording, type VocabWord } from '../../types';
 import AvisoDeNuvemSemConsentimento, { AvisoDeNuvemDoSinal } from '../AvisoDeNuvemSemConsentimento';
 // A conversa em balões (lados opostos, agrupamento por pessoa, estado vazio que ensina).
 // Um componente só serve a tela embutida E o Modo Foco — antes eram dois blocos que divergiam.
-import ChatTranscript from '../ChatTranscript';
 import AvisoDaExtensao from './captura/AvisoDaExtensao';
 import { useAvatarDaLegenda } from './captura/legendas/AvatarDaLegenda';
 import AoVivoSinal, { EncerrarSinal, FimDaCapturaSinal } from './sinal/AoVivoSinal';
@@ -274,7 +278,6 @@ import ModelPrepPanel, { LinhaDaOfertaDoPreciso, type ModelPrepState } from '../
 import { toast } from '../Toast';
 import { Dialogo, fecharDialogoDe } from '../ui';
 import AjudaDoMicrofone from './captura/AjudaDoMicrofone';
-import AjustesDoAssistente from './captura/assistente/AjustesDoAssistente';
 import { ComoRespondoNaPagina } from './captura/assistente/AssistenteNaPagina';
 import { rotuloDaMarca } from './captura/assistente/TextoComMarcas';
 import { useAssistenteAoVivo } from './captura/assistente/useAssistenteAoVivo';
@@ -289,17 +292,14 @@ import CapturaDoPrototipo from './captura/celular/CapturaDoPrototipo';
 import type { FalaTocada, NuanceNaFolhaDaFrase } from './captura/celular/FolhaDaFrase';
 import FolhaDeOpcoes from './captura/celular/FolhaDeOpcoes';
 import type { RealceDaPalavra } from './captura/celular/FolhasDoPrototipo';
-import FolhasDoPrototipo from './captura/celular/FolhasDoPrototipo';
 // Subcomponentes locais da captura (um arquivo por componente, em `views/captura/`).
 import EncerrarSessao from './captura/EncerrarSessao';
 import { AjudaNoPainel } from './captura/enxuta/pecas';
-import EscolhaDoMicrofone from './captura/EscolhaDoMicrofone';
-import GuiaDoAudioDaTela from './captura/GuiaDoAudioDaTela';
-import IdiomasDaSessao, { type Lado } from './captura/IdiomasDaSessao';
+import type { Lado } from './captura/IdiomasDaSessao';
 import { JANELA_FECHADA, useJanelaFlutuante, type VistaDaJanela } from './captura/legendas/useJanelaFlutuante';
 import type { LegendaAoVivo } from './captura/LegendasFlutuantes';
-import MinhaVezNaPagina, { useVezNaPagina } from './captura/minhaVez/MinhaVezNaPagina';
-import ModeloNoDispositivo, { type ModeloDaCaptura } from './captura/ModeloNoDispositivo';
+import { useVezNaPagina } from './captura/minhaVez/useVezNaPagina';
+import type { ModeloDaCaptura } from './captura/ModeloNoDispositivo';
 import { modelosDaCaptura as listarModelosDaCaptura } from './captura/modelosDaCaptura';
 import ModoDesempenho from './captura/ModoDesempenho';
 import NuvemDoQuest from './captura/NuvemDoQuest';
@@ -308,7 +308,6 @@ import PainelDoModoLeve from './captura/PainelDoModoLeve';
 import PerguntaDeCreditos from './captura/PerguntaDeCreditos';
 import EncerrarNoQuest from './captura/quest/EncerrarNoQuest';
 import HistoricoDoPrototipo from './captura/quest/HistoricoDoPrototipo';
-import ResumoDaSessaoNoQuest from './captura/quest/ResumoDaSessaoNoQuest';
 import { resumoDaDirecao as resumoDaDirecaoPuro } from './captura/resumoDaDirecao';
 import TranscriptVisualSettings, { TEMA } from './captura/TranscriptVisualSettings';
 import { CampoLinha, Interruptor, Segmentos } from './vocab/Dialogo';
@@ -327,6 +326,31 @@ import type { PraticaNaConversa } from './captura/interprete/praticaNaConversa';
 
 const ModoInterprete = lazyComRecarga(() => import('./captura/interprete/ModoInterprete'));
 const ConversaVirtual = lazyComRecarga(() => import('./captura/interprete/ConversaVirtual'));
+/* O QUE SÓ APARECE QUANDO A PESSOA TOCA EM ALGO: fora do JS que a tela precisa para abrir, e baixado logo depois, com o navegador à toa
+   (`aquecerOQueAbreDepois`). Assim abre na hora e, no meio de uma captura, nada depende de um arquivo que ainda não chegou. */
+const ChatTranscript = lazyComRecarga(() => import('../ChatTranscript'));
+const AjustesDoAssistente = lazyComRecarga(() => import('./captura/assistente/AjustesDoAssistente'));
+const FolhasDoPrototipo = lazyComRecarga(() => import('./captura/celular/FolhasDoPrototipo'));
+const EscolhaDoMicrofone = lazyComRecarga(() => import('./captura/EscolhaDoMicrofone'));
+const GuiaDoAudioDaTela = lazyComRecarga(() => import('./captura/GuiaDoAudioDaTela'));
+const IdiomasDaSessao = lazyComRecarga(() => import('./captura/IdiomasDaSessao'));
+const ModeloNoDispositivo = lazyComRecarga(() => import('./captura/ModeloNoDispositivo'));
+const ResumoDaSessaoNoQuest = lazyComRecarga(() => import('./captura/quest/ResumoDaSessaoNoQuest'));
+const MinhaVezNaPagina = lazyComRecarga(() => import('./captura/minhaVez/MinhaVezNaPagina'));
+const aquecerOQueAbreDepois = (noQuest: boolean) => {
+  for (const tela of [
+    FolhasDoPrototipo,
+    IdiomasDaSessao,
+    ModeloNoDispositivo,
+    EscolhaDoMicrofone,
+    GuiaDoAudioDaTela,
+    AjustesDoAssistente,
+    MinhaVezNaPagina,
+    ChatTranscript,
+    ...(noQuest ? [ResumoDaSessaoNoQuest] : []),
+  ])
+    void tela.carregar().catch(() => undefined);
+};
 
 export default function LiveCapture({
   onSave,
@@ -360,6 +384,12 @@ export default function LiveCapture({
      próprio no topo; as chamadas de "apagar" (`setFeedbackMsg('')`) viram nada. */
   const setFeedbackMsg = useCallback((msg: string) => {
     if (msg) toast.info(msg);
+  }, []);
+  useEffect(() => {
+    const aquecer = () => aquecerOQueAbreDepois(perfilDoDispositivo().tipo === 'quest');
+    const ocioso = 'requestIdleCallback' in window;
+    const id = ocioso ? window.requestIdleCallback(aquecer, { timeout: 4000 }) : window.setTimeout(aquecer, 1500);
+    return () => (ocioso ? window.cancelIdleCallback(id) : window.clearTimeout(id));
   }, []);
   /* O USO JUSTO DO DIA (matriz v2, ADR 0011): a nuvem recusou com 429 `uso_justo_do_dia`, o adaptador
      já pausou e o aparelho assumiu a legenda; a tela só dá o recado FUNCIONAL, uma vez por dia
@@ -3515,30 +3545,32 @@ export default function LiveCapture({
     const naNuvem = porMotor[MOTOR_DA_NUVEM]?.falas ?? 0;
     const total = Object.values(porMotor).reduce((s, m) => s + m.falas, 0);
     return (
-      <ResumoDaSessaoNoQuest
-        minutos={Math.max(1, Math.round(timer / 60))}
-        falas={speechSegments.length}
-        palavras={sessaoSalva.palavras}
-        falasNaNuvem={naNuvem}
-        falasNoAparelho={Math.max(0, total - naNuvem)}
-        ditas={speechSegments
-          .filter((s) => !s.isPartial && s.originalText.trim())
-          .map((s) => ({
-            id: s.id,
-            original: s.originalText,
-            traducao: s.traducaoSobDemanda || s.traducaoPendente ? '' : s.translatedText,
-            minha: s.source === 'mic',
-          }))}
-        semConta={estaAnonimo()}
-        aoRevisar={() => onChangeView?.('study', { id: sessaoSalva.id })}
-        aoJogar={() => onChangeView?.('play', { id: sessaoSalva.id })}
-        aoAbrir={() => onChangeView?.('analysis', { id: sessaoSalva.id })}
-        aoNovaCaptura={() => {
-          setSessaoSalva(null);
-          setSpeechSegments([]);
-          setTimer(0);
-        }}
-      />
+      <Suspense fallback={null}>
+        <ResumoDaSessaoNoQuest
+          minutos={Math.max(1, Math.round(timer / 60))}
+          falas={speechSegments.length}
+          palavras={sessaoSalva.palavras}
+          falasNaNuvem={naNuvem}
+          falasNoAparelho={Math.max(0, total - naNuvem)}
+          ditas={speechSegments
+            .filter((s) => !s.isPartial && s.originalText.trim())
+            .map((s) => ({
+              id: s.id,
+              original: s.originalText,
+              traducao: s.traducaoSobDemanda || s.traducaoPendente ? '' : s.translatedText,
+              minha: s.source === 'mic',
+            }))}
+          semConta={estaAnonimo()}
+          aoRevisar={() => onChangeView?.('study', { id: sessaoSalva.id })}
+          aoJogar={() => onChangeView?.('play', { id: sessaoSalva.id })}
+          aoAbrir={() => onChangeView?.('analysis', { id: sessaoSalva.id })}
+          aoNovaCaptura={() => {
+            setSessaoSalva(null);
+            setSpeechSegments([]);
+            setTimer(0);
+          }}
+        />
+      </Suspense>
     );
   })();
 
@@ -3770,79 +3802,83 @@ export default function LiveCapture({
               aoTentarTraducaoDeNovo={tentarTraducaoDeNovo}
             />
             {vezNaPagina.id && (
-              <MinhaVezNaPagina
-                falas={legendasAoVivo}
-                id={vezNaPagina.id}
-                config={configDaMinhaVez}
-                aoFechar={vezNaPagina.fechar}
-              />
+              <Suspense fallback={null}>
+                <MinhaVezNaPagina
+                  falas={legendasAoVivo}
+                  id={vezNaPagina.id}
+                  config={configDaMinhaVez}
+                  aoFechar={vezNaPagina.fechar}
+                />
+              </Suspense>
             )}
           </>
         }
       />
       {(falaTocada || palavraTocada) && (
-        <FolhasDoPrototipo
-          fala={falaTocada}
-          palavra={palavraTocada}
-          aoOuvir={ouvirNaLegenda}
-          audioReal={
-            falaTocada && noQuest && temAudioDaFala(falaTocada.id)
-              ? (lenta) => tocarAudioDaFala(falaTocada.id, { lenta })
-              : undefined
-          }
-          semPratica={noQuest || interpreteAberto}
-          ehNova={falaTocada ? ehNovaNoCelular(falaTocada.lang) : undefined}
-          guardada={palavraGuardada}
-          etiquetador={etiquetador}
-          novaAba={isRecording || flutuante.aberta}
-          marcavel
-          aoPraticar={praticarNoCelular}
-          aoTocarPalavra={(palavra) => {
-            if (!falaTocada) return;
-            /* A palavra marcada pelo assistente leva o destaque ao cartão (o tipo e, na expressão, o sentido). */
-            const marca = doAssistente.marcas
-              .get(falaTocada.id)
-              ?.find((m) => m.texto.toLocaleLowerCase() === palavra.toLocaleLowerCase());
-            setPalavraTocada({
-              palavra,
-              frase: falaTocada.texto,
-              lang: falaTocada.lang,
-              daFrase: falaTocada,
-              realce: marca ? realceDe(marca) : undefined,
-            });
-          }}
-          assistente={
-            falaTocada
-              ? {
-                  destaques: doAssistente.marcas.get(falaTocada.id),
-                  correcao: doAssistente.correcoes.get(falaTocada.id),
-                  aoTocarDestaque: (m) =>
-                    setPalavraTocada({
-                      palavra: m.texto,
-                      frase: falaTocada.texto,
-                      lang: falaTocada.lang,
-                      daFrase: falaTocada,
-                      realce: realceDe(m),
-                    }),
-                  aoComoRespondo: podeResponderA(falaTocada.id)
-                    ? () => {
-                        const id = falaTocada.id;
-                        fecharFolhasDoCelular();
-                        doAssistente.pedirComoRespondo(id);
-                      }
-                    : undefined,
-                }
-              : undefined
-          }
-          aoVoltar={palavraTocada?.daFrase ? () => setPalavraTocada(null) : undefined}
-          aoConsultar={consultarNaLegenda}
-          aoSalvar={salvarNaLegenda}
-          aoFechar={fecharFolhasDoCelular}
-          nuance={falaTocada ? nuanceDaFrase(falaTocada) : undefined}
-          /* O painel da frase é sem modal; o Quest e as camadas que já são modais (o Intérprete, o foco
+        <Suspense fallback={null}>
+          <FolhasDoPrototipo
+            fala={falaTocada}
+            palavra={palavraTocada}
+            aoOuvir={ouvirNaLegenda}
+            audioReal={
+              falaTocada && noQuest && temAudioDaFala(falaTocada.id)
+                ? (lenta) => tocarAudioDaFala(falaTocada.id, { lenta })
+                : undefined
+            }
+            semPratica={noQuest || interpreteAberto}
+            ehNova={falaTocada ? ehNovaNoCelular(falaTocada.lang) : undefined}
+            guardada={palavraGuardada}
+            etiquetador={etiquetador}
+            novaAba={isRecording || flutuante.aberta}
+            marcavel
+            aoPraticar={praticarNoCelular}
+            aoTocarPalavra={(palavra) => {
+              if (!falaTocada) return;
+              /* A palavra marcada pelo assistente leva o destaque ao cartão (o tipo e, na expressão, o sentido). */
+              const marca = doAssistente.marcas
+                .get(falaTocada.id)
+                ?.find((m) => m.texto.toLocaleLowerCase() === palavra.toLocaleLowerCase());
+              setPalavraTocada({
+                palavra,
+                frase: falaTocada.texto,
+                lang: falaTocada.lang,
+                daFrase: falaTocada,
+                realce: marca ? realceDe(marca) : undefined,
+              });
+            }}
+            assistente={
+              falaTocada
+                ? {
+                    destaques: doAssistente.marcas.get(falaTocada.id),
+                    correcao: doAssistente.correcoes.get(falaTocada.id),
+                    aoTocarDestaque: (m) =>
+                      setPalavraTocada({
+                        palavra: m.texto,
+                        frase: falaTocada.texto,
+                        lang: falaTocada.lang,
+                        daFrase: falaTocada,
+                        realce: realceDe(m),
+                      }),
+                    aoComoRespondo: podeResponderA(falaTocada.id)
+                      ? () => {
+                          const id = falaTocada.id;
+                          fecharFolhasDoCelular();
+                          doAssistente.pedirComoRespondo(id);
+                        }
+                      : undefined,
+                  }
+                : undefined
+            }
+            aoVoltar={palavraTocada?.daFrase ? () => setPalavraTocada(null) : undefined}
+            aoConsultar={consultarNaLegenda}
+            aoSalvar={salvarNaLegenda}
+            aoFechar={fecharFolhasDoCelular}
+            nuance={falaTocada ? nuanceDaFrase(falaTocada) : undefined}
+            /* O painel da frase é sem modal; o Quest e as camadas que já são modais (o Intérprete, o foco
              cheio) ficam com a folha modal, que abre por cima delas. */
-          modal={noQuest || interpreteAberto || isFocusMode}
-        />
+            modal={noQuest || interpreteAberto || isFocusMode}
+          />
+        </Suspense>
       )}
       {opcoesAbertas && (
         <FolhaDeOpcoes
@@ -3881,14 +3917,16 @@ export default function LiveCapture({
         />
       )}
       {trocandoModo && (
-        <EscolhaDoMicrofone
-          mb={mbDoMicPrivado}
-          aoEscolher={(e) => {
-            trocarEscolhaDoMic(e);
-            setTrocandoModo(false);
-          }}
-          aoFechar={() => setTrocandoModo(false)}
-        />
+        <Suspense fallback={null}>
+          <EscolhaDoMicrofone
+            mb={mbDoMicPrivado}
+            aoEscolher={(e) => {
+              trocarEscolhaDoMic(e);
+              setTrocandoModo(false);
+            }}
+            aoFechar={() => setTrocandoModo(false)}
+          />
+        </Suspense>
       )}
     </>
   );
@@ -4396,7 +4434,11 @@ export default function LiveCapture({
               )}
             </section>
             {/* O ASSISTENTE AO VIVO da legenda flutuante (Fase C2). */}
-            {!noQuest && <AjustesDoAssistente />}
+            {!noQuest && (
+              <Suspense fallback={null}>
+                <AjustesDoAssistente />
+              </Suspense>
+            )}
           </div>
           <div className="dlg-pe">
             <button type="button" className="link" style={{ marginRight: 'auto' }} onClick={voltarAoPadrao}>
@@ -4452,82 +4494,88 @@ export default function LiveCapture({
         />
       )}
       {idiomasAbertos && (
-        <IdiomasDaSessao
-          sub={
-            entrada === 'interprete'
-              ? t('Cada pessoa fala no seu idioma; a tradução sai no idioma da outra.')
-              : captureScenario === 'conversation'
-                ? 'Com o microfone ligado, a conversa tem dois lados.'
-                : captureScenario === 'mic'
-                  ? 'Só o microfone: a sua fala entra, a tradução sai.'
-                  : 'Só o som do computador: um idioma entra, outro sai.'
-          }
-          lados={ladosDoPar}
-          resumo={
-            entrada === 'interprete'
-              ? detectarOutro
-                ? t(
-                    'Você fala {meu}. O app descobre o idioma da outra pessoa quando ela falar e traduz nos dois sentidos.',
-                    {
+        <Suspense fallback={null}>
+          <IdiomasDaSessao
+            sub={
+              entrada === 'interprete'
+                ? t('Cada pessoa fala no seu idioma; a tradução sai no idioma da outra.')
+                : captureScenario === 'conversation'
+                  ? 'Com o microfone ligado, a conversa tem dois lados.'
+                  : captureScenario === 'mic'
+                    ? 'Só o microfone: a sua fala entra, a tradução sai.'
+                    : 'Só o som do computador: um idioma entra, outro sai.'
+            }
+            lados={ladosDoPar}
+            resumo={
+              entrada === 'interprete'
+                ? detectarOutro
+                  ? t(
+                      'Você fala {meu}. O app descobre o idioma da outra pessoa quando ela falar e traduz nos dois sentidos.',
+                      {
+                        meu: langLabel(sourceLang),
+                      },
+                    )
+                  : t('Você fala {meu} e ouve a outra pessoa em {meu}; ela fala {outro} e ouve você em {outro}.', {
                       meu: langLabel(sourceLang),
-                    },
-                  )
-                : t('Você fala {meu} e ouve a outra pessoa em {meu}; ela fala {outro} e ouve você em {outro}.', {
-                    meu: langLabel(sourceLang),
-                    outro: langLabel(targetLang),
-                  })
-              : resumoDaDirecao()
-          }
-          avisos={avisosDoPar}
-          aoFechar={() => setIdiomasAbertos(false)}
-          aoConfirmar={aquecimento.idiomasConfirmados}
-        />
+                      outro: langLabel(targetLang),
+                    })
+                : resumoDaDirecao()
+            }
+            avisos={avisosDoPar}
+            aoFechar={() => setIdiomasAbertos(false)}
+            aoConfirmar={aquecimento.idiomasConfirmados}
+          />
+        </Suspense>
       )}
       {modeloAberto && (
-        <ModeloNoDispositivo
-          rota={sttRouteLabel}
-          selo={seloDaCaptura}
-          modelos={modelosDaCaptura}
-          nuvem={getProviderMode() === 'cloud'}
-          transcricaoNoNavegador={transcricaoSoNoNavegador}
-          aoVerTodos={
-            onChangeView && !isRecording
-              ? () => {
-                  setModeloAberto(false);
-                  onChangeView('settings', { aba: 'contas' });
-                }
-              : undefined
-          }
-          aoFechar={() => setModeloAberto(false)}
-        />
+        <Suspense fallback={null}>
+          <ModeloNoDispositivo
+            rota={sttRouteLabel}
+            selo={seloDaCaptura}
+            modelos={modelosDaCaptura}
+            nuvem={getProviderMode() === 'cloud'}
+            transcricaoNoNavegador={transcricaoSoNoNavegador}
+            aoVerTodos={
+              onChangeView && !isRecording
+                ? () => {
+                    setModeloAberto(false);
+                    onChangeView('settings', { aba: 'contas' });
+                  }
+                : undefined
+            }
+            aoFechar={() => setModeloAberto(false)}
+          />
+        </Suspense>
       )}
 
       {/* FIXED FOCUS FULLSCREEN OVERLAY */}
       {/* GUIA DO COMPARTILHAMENTO SEM ÁUDIO — o caminho de volta, não só o aviso. */}
       {guiaDeAudio && (
-        <GuiaDoAudioDaTela
-          codigo={guiaDeAudio}
-          podeUsarLoopback={serverCaptureAvailable || loopbackDetected}
-          aoFechar={() => setGuiaDeAudio(null)}
-          aoUsarLoopback={() => {
-            // Troca a rota (persistida em settings.ui) e já abre por ela: a ref é lida ao abrir.
-            const rota = serverCaptureAvailable ? 'server' : 'loopback';
-            setGuiaDeAudio(null);
-            setSystemSource(rota);
-            systemSourceRef.current = rota;
-            // Sem dispositivo escolhido a rota abriria o microfone padrão: pega o 1º loopback detectado.
-            if (rota === 'loopback' && !loopbackDeviceIdRef.current && loopbackDevices[0]) {
-              setLoopbackDeviceId(loopbackDevices[0].deviceId);
-              loopbackDeviceIdRef.current = loopbackDevices[0].deviceId;
-            }
-            void handleStartSystemCapture();
-          }}
-          aoEscolherDeNovo={() => {
-            setGuiaDeAudio(null);
-            void handleStartSystemCapture();
-          }}
-          aoUsarMicrofone={usarMicrofoneNoLugarDaTela}
-        />
+        <Suspense fallback={null}>
+          <GuiaDoAudioDaTela
+            codigo={guiaDeAudio}
+            podeUsarLoopback={serverCaptureAvailable || loopbackDetected}
+            aoFechar={() => setGuiaDeAudio(null)}
+            aoUsarLoopback={() => {
+              // Troca a rota (persistida em settings.ui) e já abre por ela: a ref é lida ao abrir.
+              const rota = serverCaptureAvailable ? 'server' : 'loopback';
+              setGuiaDeAudio(null);
+              setSystemSource(rota);
+              systemSourceRef.current = rota;
+              // Sem dispositivo escolhido a rota abriria o microfone padrão: pega o 1º loopback detectado.
+              if (rota === 'loopback' && !loopbackDeviceIdRef.current && loopbackDevices[0]) {
+                setLoopbackDeviceId(loopbackDevices[0].deviceId);
+                loopbackDeviceIdRef.current = loopbackDevices[0].deviceId;
+              }
+              void handleStartSystemCapture();
+            }}
+            aoEscolherDeNovo={() => {
+              setGuiaDeAudio(null);
+              void handleStartSystemCapture();
+            }}
+            aoUsarMicrofone={usarMicrofoneNoLugarDaTela}
+          />
+        </Suspense>
       )}
 
       {/* FOCO CHEIO — o `telaFoco()` do protótipo (C3): a conversa grande sobre o fundo escuro,
@@ -4585,29 +4633,31 @@ export default function LiveCapture({
                 </div>
               )}
               {speechSegments.length || isRecording ? (
-                <ChatTranscript
-                  segments={speechSegments}
-                  speakers={speakerProfiles}
-                  scenario={captureScenario}
-                  tsSettings={tsSettings}
-                  ageProfile={ageProfile}
-                  sourceLang={sourceLang}
-                  targetLang={targetLang}
-                  observedLang={idiomaObservado}
-                  isRecording={isRecording}
-                  dense={false}
-                  escuro={transcricaoEscura}
-                  selectedWord={selectedExamWord?.word ?? null}
-                  addedWords={addedWords}
-                  aprendidas={aprendidas}
-                  onExamineWord={examinarNoFoco}
-                  onSpeakWord={ouvirNaConversa}
-                  onRevelarTraducao={revelarNaConversa}
-                  onTentarTraducaoDeNovo={tentarTraducaoDeNovo}
-                  conhecidas={conhecidas}
-                  progressoDoTradutor={modelPrep?.mt ?? null}
-                  aoAbrirMenuDaFala={tocarFala}
-                />
+                <Suspense fallback={null}>
+                  <ChatTranscript
+                    segments={speechSegments}
+                    speakers={speakerProfiles}
+                    scenario={captureScenario}
+                    tsSettings={tsSettings}
+                    ageProfile={ageProfile}
+                    sourceLang={sourceLang}
+                    targetLang={targetLang}
+                    observedLang={idiomaObservado}
+                    isRecording={isRecording}
+                    dense={false}
+                    escuro={transcricaoEscura}
+                    selectedWord={selectedExamWord?.word ?? null}
+                    addedWords={addedWords}
+                    aprendidas={aprendidas}
+                    onExamineWord={examinarNoFoco}
+                    onSpeakWord={ouvirNaConversa}
+                    onRevelarTraducao={revelarNaConversa}
+                    onTentarTraducaoDeNovo={tentarTraducaoDeNovo}
+                    conhecidas={conhecidas}
+                    progressoDoTradutor={modelPrep?.mt ?? null}
+                    aoAbrirMenuDaFala={tocarFala}
+                  />
+                </Suspense>
               ) : (
                 <p className="foco-vazio">
                   <AudioLines aria-hidden /> Clique em Iniciar para começar.
@@ -4725,24 +4775,26 @@ export default function LiveCapture({
           sessão existir. Escolher É o consentimento (guardado) e o "sim" ao download; "Agora não"
           cancela o início (nunca escolhe o Privado calado). --- */}
       {folhaDoInicio?.perguntarMotor && (
-        <EscolhaDoMicrofone
-          mb={mbDoMicPrivado}
-          pacoteDoNavegador={folhaDoInicio.pacoteDoNavegador}
-          inicio={{
-            mbSePrivado: folhaDoInicio.mbSePrivado,
-            mbSeRapido: folhaDoInicio.mbSeRapido,
-            mbTradutor: folhaDoInicio.mbTradutor,
-            aparelhoLento: !perfilDoAparelho.tipo.startsWith('desktop'),
-          }}
-          aoEscolher={(e) => {
-            trocarEscolhaDoMic(e);
-            downloadConfirmadoRef.current = true;
-            lembrarDownloadConfirmado();
-            setFolhaDoInicio(null);
-            comecarCaptura();
-          }}
-          aoFechar={() => setFolhaDoInicio(null)}
-        />
+        <Suspense fallback={null}>
+          <EscolhaDoMicrofone
+            mb={mbDoMicPrivado}
+            pacoteDoNavegador={folhaDoInicio.pacoteDoNavegador}
+            inicio={{
+              mbSePrivado: folhaDoInicio.mbSePrivado,
+              mbSeRapido: folhaDoInicio.mbSeRapido,
+              mbTradutor: folhaDoInicio.mbTradutor,
+              aparelhoLento: !perfilDoAparelho.tipo.startsWith('desktop'),
+            }}
+            aoEscolher={(e) => {
+              trocarEscolhaDoMic(e);
+              downloadConfirmadoRef.current = true;
+              lembrarDownloadConfirmado();
+              setFolhaDoInicio(null);
+              comecarCaptura();
+            }}
+            aoFechar={() => setFolhaDoInicio(null)}
+          />
+        </Suspense>
       )}
 
       {/* --- O MODO INTÉRPRETE (E3): por cima da captura; os diálogos (`showModal`) ficam acima dele --- */}
@@ -4846,12 +4898,14 @@ export default function LiveCapture({
 
       {/* --- "RÁPIDO" OU "PRIVADO" no meio da sessão (o mic ligado depois do Iniciar, pela 1ª vez) --- */}
       {pedidoDaEscolhaDoMic && (
-        <EscolhaDoMicrofone
-          mb={mbDoMicPrivado}
-          pacoteDoNavegador={privadoPeloNavegador}
-          aoEscolher={(e) => responderEscolhaDoMic(e)}
-          aoFechar={() => responderEscolhaDoMic(null)}
-        />
+        <Suspense fallback={null}>
+          <EscolhaDoMicrofone
+            mb={mbDoMicPrivado}
+            pacoteDoNavegador={privadoPeloNavegador}
+            aoEscolher={(e) => responderEscolhaDoMic(e)}
+            aoFechar={() => responderEscolhaDoMic(null)}
+          />
+        </Suspense>
       )}
 
       {/* --- SAIR NO MEIO DA CAPTURA: confirma antes de perder o que já foi transcrito --- */}

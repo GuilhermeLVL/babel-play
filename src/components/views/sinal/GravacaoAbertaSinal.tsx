@@ -7,7 +7,7 @@ import CenaSinal from '../../sinal/CenaSinal';
 import type { ParaEstudarNaTela } from '../analise/ParaEstudarDaSessao';
 import { desenhoDaGravacao } from './GravacoesSinal';
 import { firmeza } from './PalavrasSinal';
-import { Filtros, Numeros, Seg, TelaSinal, useJanelaEstreita, VoltarSinal } from './pecas';
+import { Filtros, Mais, Numeros, Seg, TelaSinal, useJanelaEstreita, VoltarSinal } from './pecas';
 
 type Aba = 'transcript' | 'estudar' | 'overview';
 
@@ -266,12 +266,6 @@ const Alvo = ({ f }: { f: { frase: string; destaque: { inicio: number; fim: numb
     {f.frase.slice(f.destaque.fim)}
   </>
 );
-export const Mais = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-    <path d="M12 5v14M5 12h14" />
-  </svg>
-);
-
 /** O RESUMO: os números desta gravação, as palavras dela e o ritmo de quem fala, numa tela só. */
 export function ResumoSinal({
   numeros,

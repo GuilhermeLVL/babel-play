@@ -244,26 +244,16 @@ html[data-chega='faixa'] .jv-o [data-palavra] {
 .jv-t {
   cursor: pointer;
 }
-.jv .jv-linha[data-foco] {
-  justify-content: space-between;
-  width: 100%;
-  max-width: 720px;
-}
 .jv-diz {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  justify-content: center;
   gap: 0 10px;
   min-width: 0;
-  text-align: left;
 }
 .jv-diz b {
   font-size: 17px;
-}
-.jv-fazer {
-  display: flex;
-  flex: none;
-  gap: 2px;
 }
 .jv .jv-linha button:is(.ic, .jv-passo) {
   border: 0;
@@ -289,7 +279,9 @@ html[data-chega='faixa'] .jv-o [data-palavra] {
   color: var(--accent-ink, var(--accent));
 }
 .jv-fita {
+  position: relative;
   display: flex;
+  max-width: 100%;
   align-items: center;
   gap: 2px;
   min-width: 0;
@@ -458,6 +450,27 @@ html[data-chega='faixa'] .jv-o [data-palavra] {
   padding: 0 18px;
   background: var(--canvas);
   font-size: 17px;
+}
+/* a fita e a palavra ficam no lugar do texto; o desenho continua ao lado */
+.jv[data-forma='tira'] .jv-linha[data-foco] {
+  position: static;
+  z-index: 1;
+  grid-area: 1 / 2;
+  align-self: stretch;
+  justify-content: flex-start;
+  padding: 0;
+}
+.jv[data-forma='tira'][data-sem-desenhos] .jv-linha[data-foco] {
+  grid-area: 1 / 1;
+}
+.jv[data-forma='tira'] .jv-selo {
+  grid-area: 1 / 1;
+}
+.jv[data-forma='tira'] .jv-fala {
+  grid-area: 1 / 2;
+}
+.jv[data-forma='tira']:is([data-sem-desenhos], [data-vez]) .jv-fala {
+  grid-area: 1 / 1;
 }
 .jv[data-forma='tira'] .jv-linha:empty {
   display: none;

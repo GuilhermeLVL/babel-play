@@ -17,8 +17,7 @@ import CenaSinal from '../../sinal/CenaSinal';
 import { DialogoBase } from '../../ui/Dialogo';
 import type CapturaDoPrototipo from '../captura/celular/CapturaDoPrototipo';
 import { useNiveisDaCaptura } from '../captura/niveis/useNiveisDaCaptura';
-import { Mais } from './GravacaoAbertaSinal';
-import { Item, Numeros, Painel, Seg, TelaSinal } from './pecas';
+import { Item, Mais, Numeros, Painel, Seg, TelaSinal } from './pecas';
 
 /** Legendar ou Conversar: a mesma barra nas duas telas do Ao vivo. */
 export const SeletorDoAoVivo = ({ em, aoTrocar }: { em: 'capture' | 'interprete'; aoTrocar: () => void }) => (

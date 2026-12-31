@@ -1,4 +1,5 @@
-import { baseLang } from '../texto/idioma';
+import { regrasDaFala } from './fala/indice';
+import type { RegrasDaFala, Troca } from './fala/regras';
 
 /**
  * OUTROS JEITOS DE DIZER, SEM MODELO DE LINGUAGEM. A ideia: mudar a frase da PESSOA (no idioma dela, com regras que se conferem) e pedir
@@ -7,7 +8,7 @@ import { baseLang } from '../texto/idioma';
  *   partes  — a fala comprida em frases curtas, uma ideia em cada: mais fácil de ler e de falar.
  *   formal  — o registro cuidadoso ("posso" vira "eu poderia", "acho" vira "acredito").
  *
- * As regras são do português (o idioma de quem usa o app hoje). Em outro idioma só sai `partes`, que depende só da pontuação. Puro.
+ * Aqui fica só o motor; as regras de cada idioma são dados (`fala/pt.ts`, `fala/es.ts`, `fala/en.ts`). Puro.
  */
 export type JeitoLocal = 'partes' | 'formal';
 export interface VersaoDaFala {
@@ -16,14 +17,56 @@ export interface VersaoDaFala {
   frases: string[];
 }
 
-const P = '(?<![\\p{L}\\p{N}-])';
-const F = '(?![\\p{L}\\p{N}-])';
-const troca = (de: string, por: string | ((...m: string[]) => string)): [RegExp, typeof por] => [
-  new RegExp(`${P}(?:${de})${F}`, 'giu'),
+type Regra = readonly [RegExp, string];
+interface Prontas {
+  hesitacoes: Regra[];
+  girias: Regra[];
+  formais: Regra[];
+  muletasDoFim: RegExp;
+  muletaSemVirgula: RegExp;
+  aberturas: RegExp;
+  naoEAbertura?: RegExp;
+  novaIdeia: RegExp;
+  ligacao: RegExp;
+  perguntaColada: RegExp;
+  porFavorRepetido: RegExp;
+  abrePergunta: string;
+}
+
+const palavra = ([de, por]: Troca): Regra => [
+  new RegExp(`(?<![\\p{L}\\p{N}-])(?:${de})(?![\\p{L}\\p{N}-])`, 'giu'),
   por,
 ];
-const aplicar = (s: string, regras: ReadonlyArray<ReturnType<typeof troca>>): string =>
-  regras.reduce((t, [de, por]) => (typeof por === 'string' ? t.replace(de, por) : t.replace(de, por)), s);
+const montar = (r: RegrasDaFala): Prontas => ({
+  hesitacoes: r.hesitacoes.map(palavra),
+  girias: r.girias.map(palavra),
+  formais: r.formais.map(palavra),
+  muletasDoFim: new RegExp(`\\s*,\\s*¿?(?:${r.muletasDoFim})(?:\\s*\\?|(?=\\s*[,.!]|\\s*$))`, 'giu'),
+  muletaSemVirgula: new RegExp(`(?<=(?:\\S+\\s+){3}\\S+)\\s+(?:${r.muletasDoFim})(?=[.!?]*\\s*$)`, 'iu'),
+  aberturas: new RegExp(`^\\s*(?:${r.aberturas}(?=[\\s,]+)[\\s,]*)+(?=[¿¡\\p{L}])`, 'iu'),
+  naoEAbertura: r.naoEAbertura,
+  novaIdeia: new RegExp(
+    `(?:,\\s*|(?<!\\s${r.e})\\s+)(?=(?:${r.conectivos})(?![\\p{L}]))|,\\s*(?=(?:${r.sujeitos})\\s)`,
+    'iu',
+  ),
+  porFavorRepetido: new RegExp(`(${r.porFavor}[^.!?]*?),?\\s+${r.porFavor}(?![\\p{L}])`, 'giu'),
+  abrePergunta: r.abrePergunta ?? '',
+  ligacao: new RegExp(`^(?:${r.ligacao})\\s+`, 'iu'),
+  perguntaColada: new RegExp(
+    `(?<=(?:^|[.!?]\\s+)(?:[^\\s.!?,]+\\s+){4,})(?<!(?<![\\p{L}])(?:${r.perguntaColada.continua})\\s)(?=${r.perguntaColada.abre}\\s)`,
+    'iu',
+  ),
+});
+const montadas = new Map<RegrasDaFala, Prontas>();
+const regrasDe = (lang: string): Prontas | undefined => {
+  const r = regrasDaFala(lang);
+  if (!r) return undefined;
+  let p = montadas.get(r);
+  if (!p) montadas.set(r, (p = montar(r)));
+  return p;
+};
+
+const aplicar = (s: string, regras: readonly Regra[]): string => regras.reduce((t, [de, por]) => t.replace(de, por), s);
 
 const arrumar = (s: string): string =>
   s
@@ -36,108 +79,53 @@ const arrumar = (s: string): string =>
 const comoFrase = (s: string): string => {
   const t = arrumar(s).replace(/[,;:]+$/, '');
   if (!t) return '';
-  return `${t[0].toLocaleUpperCase('pt')}${t.slice(1)}${/[.!?…]$/.test(t) ? '' : '.'}`;
+  return `${t.replace(/\p{L}/u, (l) => l.toUpperCase())}${/[.!?…]$/.test(t) ? '' : '.'}`;
 };
 
-/** O que a voz solta enquanto pensa. "É" e "então" só no começo: no meio, são palavras de verdade. */
-const HESITACOES: ReadonlyArray<ReturnType<typeof troca>> = [
-  troca('(?:o que eu (?:queria|quero) (?:dizer|falar) é que|quer dizer|a primeira coisa é que)\\s*,?', ''),
-  troca('(?:h+u+m+|a+hn*|e+h+|né|tipo assim|tá ligado|e tal)\\s*,?', ''),
-  [/[\s,]+(?:sabe|entendeu|viu)(?=\s*[,.!?]|\s*$)/giu, ''],
-  troca('(queria|quero|preciso) é(?= \\p{L}+[aei]r(?:$|\\W))', '$1'),
-  troca('(?:tipo)(?= (?:a|o|eu|ele|ela|que|assim|você)(?:$|\\W))', ''),
-];
-const ABERTURAS =
-  /^\s*(?:(?:é(?=\s*,|\s+(?:então|assim|tipo|bom)(?![\p{L}]))|então|bom|olha|ah|assim|tipo|aí|e aí|cara|gente)(?=[\s,]+)[\s,]*)+(?=\p{L})/iu;
-
-export function semHesitacao(fala: string): string {
-  let s = arrumar(aplicar(fala, HESITACOES));
-  /* "É caro" e "É que" não são hesitação: só tira o "é" quando vem outra abertura ou uma vírgula depois. */
-  if (!/^\s*é\s+(?!então|assim|tipo|que)/iu.test(s)) s = s.replace(ABERTURAS, '');
+export function semHesitacao(fala: string, lang = 'pt'): string {
+  const r = regrasDe(lang);
+  if (!r) return fala;
+  const inteira = arrumar(fala);
+  let s = arrumar(aplicar(inteira, r.hesitacoes).replace(r.muletasDoFim, ''));
+  if (!r.naoEAbertura?.test(s)) s = s.replace(r.aberturas, '');
+  /* "…testar antes sabe", sem vírgula: só em fala que já vinha hesitando. Em "meu irmão mais velho sabe" é o verbo, e fica. */
+  if (s !== inteira) s = s.replace(r.muletaSemVirgula, '');
   return arrumar(s.replace(/(?<![\p{L}])(\p{L}+)(?:,?\s+\1)+(?![\p{L}])/giu, '$1'));
 }
-
-/**
- * A GÍRIA NO PORTUGUÊS QUE O TRADUTOR ENTENDE, sem mudar o sentido: medido em 30/12/2026, "bora comer alguma coisa?" saía "is it going to eat
- * something?" e "foi mal o atraso", "it was bad the delay". Vale para toda versão, também para a tradução de sempre. "Queria" pedindo algo
- * é "gostaria": ao pé da letra viraria "I wanted".
- */
-const GIRIAS = [
-  troca('(vou|vai|vamos|vão|pode|deve) tá', '$1 estar'),
-  troca('tô', 'estou'),
-  troca('tá', 'está'),
-  troca('tava', 'estava'),
-  troca('pra', 'para'),
-  troca('pro', 'para o'),
-  troca('pros', 'para os'),
-  troca('pras', 'para as'),
-  troca('cê', 'você'),
-  troca('foi mal (o|a|pelo|pela)', (_, art) => `desculpe pel${/a$/i.test(art) ? 'a' : 'o'}`),
-  troca('foi mal', 'desculpe'),
-  troca('(?:bora|vambora|simbora) (\\p{L}+r)', 'vamos $1'),
-  troca('bora', 'vamos'),
-  troca('valeu', 'obrigado'),
-  troca('(?:eu )?queria (\\p{L}+[aeio]r)', 'eu gostaria de $1'),
-  troca('coloc(ar|amos|ou) no ar', 'public$1'),
-  troca('um caos', 'muito ruim'),
-  troca('(prazo|tempo|dinheiro|espaço) não dá', '$1 não é suficiente'),
-  troca('não dá para (\\p{L}+r)', 'não é possível $1'),
-];
-
-const FORMAIS = [
-  troca('desculpa|desculpe', 'peço desculpas'),
-  troca('peço desculpas (p\\p{L}+)', 'peço desculpas $1'),
-  troca('obrigad[oa]', 'muito obrigado'),
-  troca('muito muito', 'muito'),
-  troca('morrendo de fome', 'com muita fome'),
-  troca('vamos (\\p{L}+r)', 'você gostaria de $1'),
-  troca('deixa comigo', 'eu cuidarei disso'),
-  troca('(?:você )?pode (\\p{L}+[aei]r)', 'você poderia, por favor, $1'),
-  troca('posso (\\p{L}+[aei]r)', 'eu poderia $1'),
-  troca('(?:eu )?quero (\\p{L}+r)', 'eu gostaria de $1'),
-  troca('acho que', 'acredito que'),
-  troca('você sabe (onde|quando|como|quanto|se)', 'você poderia me dizer $1'),
-];
-
-const NOVA_IDEIA =
-  /(?:,\s*|(?<!\se)\s+)(?=(?:mas|porém|porque|por isso|então|só que|aí|e por isso|e aí)(?![\p{L}]))|,\s*(?=(?:a gente|eu|você|nós|ele|ela|isso|posso|pode|bora|vamos|conseguimos|os|as|o|a)\s)/iu;
-/** Palavras que só ligam: no começo da frase curta, saem. "Mas" e "porque" dizem algo e ficam. */
-const LIGACAO = /^(?:e por isso|e aí|aí|então|e)\s+/iu;
 
 /** A fala em frases curtas. Com uma ideia só, devolve uma. */
 export function emPartes(fala: string, lang = 'pt'): string[] {
   const frases = fala.split(/(?<=[.!?…])\s+/);
-  if (baseLang(lang) !== 'pt') return frases.map((f) => f.trim()).filter(Boolean);
-  const pedacos = frases.flatMap((f) => {
-    const pergunta = /\?\s*$/.test(f);
-    const p = f.split(NOVA_IDEIA).filter((x) => x?.trim());
-    /* pedaço de até 2 palavras não se sustenta sozinho: volta para o vizinho */
-    const juntos: string[] = [];
-    for (const x of p) {
-      if (
-        juntos.length &&
-        (x.trim().split(/\s+/).length < 3 || juntos[juntos.length - 1].trim().split(/\s+/).length < 2)
-      )
-        juntos[juntos.length - 1] += `, ${x.trim()}`;
-      else juntos.push(x.trim());
-    }
-    return juntos.map((x, i) => comoFrase(x.replace(LIGACAO, '')) + (pergunta && i === juntos.length - 1 ? '' : ''));
-  });
-  return pedacos.filter(Boolean);
+  const r = regrasDe(lang);
+  if (!r) return frases.map((f) => f.trim()).filter(Boolean);
+  const palavras = (s: string) => s.trim().split(/\s+/).length;
+  return frases
+    .flatMap((f) => {
+      /* pedaço de até 2 palavras não se sustenta sozinho: volta para o vizinho */
+      const juntos: string[] = [];
+      for (const x of f.split(r.novaIdeia).filter((p) => p?.trim())) {
+        if (juntos.length && (palavras(x) < 3 || palavras(juntos[juntos.length - 1]) < 2))
+          juntos[juntos.length - 1] += `, ${x.trim()}`;
+        else juntos.push(x.trim());
+      }
+      return juntos.map((x) => comoFrase(x.replace(r.ligacao, '')));
+    })
+    .filter(Boolean);
 }
 
-/** A pergunta colada na frase de antes, sem pausa na transcrição: "não entendi direito você pode explicar". Depois de "que" ou "se", é a mesma frase. */
-const PERGUNTA_COLADA =
-  /(?<=(?:^|[.!?]\s+)(?:[^\s.!?,]+\s+){4,})(?<!(?<![\p{L}])(?:que|se|quando|como|onde|e|mas|porque|ou|de|para|quem)\s)(?=(?:você (?:pode|poderia|sabe|consegue)|será que)\s)/iu;
-const separarPergunta = (s: string): string => {
-  const [antes, pergunta] = s.split(PERGUNTA_COLADA);
-  return pergunta && !/[.!?]/.test(pergunta) ? `${antes.trim()}. ${comoFrase(pergunta).replace(/\.$/, '?')}` : s;
+/** A pergunta colada na frase de antes, sem pausa na transcrição: "não entendi direito você pode explicar". */
+const separarPergunta = (s: string, r: Prontas): string => {
+  const [antes, pergunta] = s.split(r.perguntaColada);
+  return pergunta && !/[.!?]/.test(pergunta)
+    ? `${antes.trim()}. ${r.abrePergunta}${comoFrase(pergunta).replace(/\.$/, '?')}`
+    : s;
 };
 
-/** A fala pronta para o tradutor: sem hesitação e sem gíria. O sentido é o mesmo; em outro idioma, volta como veio. */
+/** A fala pronta para o tradutor: sem hesitação e sem gíria. O sentido é o mesmo; em idioma sem regras, volta como veio. */
 export function falaParaTraduzir(fala: string, langDaPessoa: string): string {
-  if (baseLang(langDaPessoa) !== 'pt') return fala;
-  const limpa = separarPergunta(aplicar(semHesitacao(fala), GIRIAS));
+  const r = regrasDe(langDaPessoa);
+  if (!r) return fala;
+  const limpa = separarPergunta(aplicar(semHesitacao(fala, langDaPessoa), r.girias), r);
   return limpa ? comoFrase(limpa) : fala;
 }
 
@@ -147,8 +135,9 @@ export function versoesDaFala(fala: string, langDaPessoa: string): VersaoDaFala[
   const saida: VersaoDaFala[] = [];
   const partes = emPartes(base, langDaPessoa);
   if (partes.length > 1) saida.push({ jeito: 'partes', frases: partes });
-  if (baseLang(langDaPessoa) === 'pt') {
-    const formal = comoFrase(aplicar(base, FORMAIS)).replace(
+  const r = regrasDe(langDaPessoa);
+  if (r) {
+    const formal = comoFrase(aplicar(base, r.formais).replace(r.porFavorRepetido, '$1')).replace(
       /([.!?]\s+)(\p{Ll})/gu,
       (_, a: string, b: string) => a + b.toUpperCase(),
     );

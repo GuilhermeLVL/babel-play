@@ -533,6 +533,13 @@
       "when": 1796007403878,
       "tag": "0081_flag_cena_viva",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796007404878,
+      "tag": "0082_flag_tradutor_multilingue",
+      "breakpoints": true
     }
   ]
 }

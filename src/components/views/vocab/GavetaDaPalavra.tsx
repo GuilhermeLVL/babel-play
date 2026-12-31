@@ -80,6 +80,7 @@ const MOTORES: Record<string, string> = {
   mymemory: 'MyMemory, na web',
   'opus-mt-local': 'opus-mt, no seu computador',
   'bergamot-local': 'Bergamot, no seu computador',
+  'versormt-local': 'versorMT, no seu computador',
   'chrome-translator': 'tradutor do navegador, no seu computador',
   // Degrau M1: dicionário respondeu o toque, sem MT (`lib/traducaoDePalavra.ts`).
   'dicionario-local': 'dicionário do app, no seu computador',

@@ -141,9 +141,8 @@ async function firefox(): Promise<Sistema> {
 
 /** A biblioteca do projeto (4.2) ainda não conhece o versorMT: a bancada usa a versão nova, da CDN. */
 async function versor(dtype: 'q8' | 'q4f16', device: 'wasm' | 'webgpu'): Promise<Sistema> {
-  const T = await import(
-    /* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/transformers.min.js'
-  );
+  const biblioteca = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/transformers.min.js';
+  const T = await import(/* @vite-ignore */ biblioteca);
   T.env.useBrowserCache = false;
   const p = await T.pipeline('translation', 'onnx-community/versorMT-EU10-ONNX', { dtype, device });
   return {
@@ -182,12 +181,12 @@ export const SISTEMAS = {
   'versor-gpu': () => versor('q4f16', 'webgpu'),
 };
 
-export async function medir(nome: keyof typeof SISTEMAS, casos = CASOS.length) {
+export async function medir(nome: keyof typeof SISTEMAS, casos = CASOS.length, direcoes = DIRECOES) {
   const t0 = performance.now();
   const s = await SISTEMAS[nome]();
   const abriuMs = Math.round(performance.now() - t0);
   const linhas: { de: Lingua; para: Lingua; id: string; saida: string; ms: number }[] = [];
-  for (const [de, para] of DIRECOES) {
+  for (const [de, para] of direcoes) {
     await s.traduz(CASOS[0][de], de, para); /* a primeira paga a abertura: fica fora do tempo */
     for (const c of CASOS.slice(0, casos)) {
       const t = performance.now();

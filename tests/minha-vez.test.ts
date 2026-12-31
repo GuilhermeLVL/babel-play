@@ -93,7 +93,9 @@ describe('outros jeitos de dizer, sem modelo de linguagem', () => {
       falaParaTraduzir('é então o que eu queria dizer é que tipo a gente precisa testar antes sabe', 'pt-BR'),
     ).toBe('A gente precisa testar antes.')
     expect(falaParaTraduzir('Tô com fome, bora comer?', 'pt')).toBe('Estou com fome, vamos comer?')
-    expect(falaParaTraduzir('Foi mal o atraso, o trânsito parou.', 'pt')).toBe('Desculpe pelo atraso, o trânsito parou.')
+    expect(falaParaTraduzir('Foi mal o atraso, o trânsito parou.', 'pt')).toBe(
+      'Desculpe pelo atraso, o trânsito parou.',
+    )
     expect(falaParaTraduzir('Esse prazo não dá.', 'pt')).toBe('Esse prazo não é suficiente.')
     expect(falaParaTraduzir('Hoje não dá pra sair.', 'pt')).toBe('Hoje não é possível sair.')
     expect(falaParaTraduzir('eu queria é remarcar', 'pt')).toBe('Eu gostaria de remarcar.')
@@ -118,11 +120,9 @@ describe('outros jeitos de dizer, sem modelo de linguagem', () => {
   })
 
   it('fala comprida vira frases curtas, com tudo o que ela disse', () => {
-    expect(versao('O sistema caiu ontem, aí a equipe ficou até tarde e por isso eu queria pedir mais um dia.', 'partes')).toEqual([
-      'O sistema caiu ontem.',
-      'A equipe ficou até tarde.',
-      'Eu gostaria de pedir mais um dia.',
-    ])
+    expect(
+      versao('O sistema caiu ontem, aí a equipe ficou até tarde e por isso eu queria pedir mais um dia.', 'partes'),
+    ).toEqual(['O sistema caiu ontem.', 'A equipe ficou até tarde.', 'Eu gostaria de pedir mais um dia.'])
     expect(versao('Bom dia.', 'partes')).toBeUndefined()
   })
 
@@ -131,10 +131,10 @@ describe('outros jeitos de dizer, sem modelo de linguagem', () => {
     expect(versao('Você pode repetir?', 'formal')).toEqual(['Você poderia, por favor, repetir?'])
   })
 
-  it('em outro idioma a fala vai como veio', () => {
-    expect(falaParaTraduzir('Hey, you know, let us go', 'en')).toBe('Hey, you know, let us go')
-    expect(versoesDaFala('It is late. We should go.', 'en')).toEqual([
-      { jeito: 'partes', frases: ['It is late.', 'We should go.'] },
+  it('em idioma sem regras a fala vai como veio, e as partes saem da pontuação', () => {
+    expect(falaParaTraduzir('Euh, on y va', 'fr')).toBe('Euh, on y va')
+    expect(versoesDaFala('Il est tard. On y va.', 'fr')).toEqual([
+      { jeito: 'partes', frases: ['Il est tard.', 'On y va.'] },
     ])
   })
 })

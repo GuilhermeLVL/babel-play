@@ -8,8 +8,11 @@
  * impressão de "re-download a cada captura" (a barra reaparecia mesmo em cache-hit).
  */
 
+import { FLAG_TRADUTOR_MULTILINGUE } from '../core/planos';
 import { modelosDoParNoAparelho } from '../core/traducao/coberturaNoAparelho';
+import { parMultilingue } from '../core/traducao/multilingue';
 import { pivoEntreDiretos } from '../core/traducao/viaIngles';
+import { flagLigada } from '../lib/flagsCache';
 import { bergamotOferecido } from './adapters/bergamotModelo';
 import { modeloDisponivel } from './modelManifest';
 
@@ -50,11 +53,12 @@ export function expectedModelIds(
   opcoes?: { nuvemConsentida?: boolean },
 ): string[] {
   const stt = whisperModel || activeWhisperModelId();
+  const multilingue = flagLigada(FLAG_TRADUTOR_MULTILINGUE);
   /* Com a nuvem consentida, o pivô entre pt/es/fr/it/de não é usado (o gateway o tira da cascata): nada a baixar. */
-  if (opcoes?.nuvemConsentida && pivoEntreDiretos(src, tgt)) return [stt];
+  if (opcoes?.nuvemConsentida && pivoEntreDiretos(src, tgt) && !(multilingue && parMultilingue(src, tgt))) return [stt];
   const bergamot = (par: string): boolean => {
     const [de, para] = par.split('-');
     return bergamotOferecido(de, para);
   };
-  return [stt, ...modelosDoParNoAparelho(src, tgt, { bergamot })];
+  return [stt, ...modelosDoParNoAparelho(src, tgt, { bergamot, multilingue })];
 }

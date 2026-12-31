@@ -1,0 +1,51 @@
+import type { RegrasDaFala } from './regras';
+
+/** INGLÊS (de quem fala inglês e aprende outro idioma). */
+export const en: RegrasDaFala = {
+  hesitacoes: [
+    ['(?:what I (?:mean|meant) is(?: that)?|I mean|the first thing is(?: that)?)\\s*,?', ''],
+    ['(?:u+h+|u+m+|e+r+m*|h+m+|kind of like|and stuff)\\s*,?', ''],
+    ['(?<=, )(?:like|you know)\\s*,', ''],
+    ['like(?= (?:the|I|he|she|they|we|a|really|totally)(?:$|\\W))(?<=\\b(?:was|is|and|but|so) like)', ''],
+  ],
+  aberturas: '(?:so|well|okay|ok|look|oh|like(?=\\s*,)|yeah|right(?=\\s*,)|anyway|hey(?=\\s*,))',
+  muletasDoFim: 'you know what I mean|you know',
+  girias: [
+    ['gonna', 'going to'],
+    ['wanna', 'want to'],
+    ['gotta', 'have to'],
+    ['gimme', 'give me'],
+    ['lemme', 'let me'],
+    ['dunno', "don't know"],
+    ['kinda', 'a little'],
+    ["y'all", 'you all'],
+    ["ain't", 'is not'],
+    ['my bad(?: (?:for|about))(?: the)?', 'sorry for the'],
+    ['my bad', 'sorry'],
+    ['no worries', "don't worry"],
+    ['a mess', 'very bad'],
+    ["(deadline|time|money|space) won't work", '$1 is not enough'],
+  ],
+  formais: [
+    ["(?:I'm |I am )?sorry I(?:'m| am) late", 'I apologize for being late'],
+    ["(?:I'm |I am )?sorry(?= (?:for|about))", 'I apologize'],
+    ['thanks', 'thank you very much'],
+    ['starving', 'very hungry'],
+    ['shall we (\\p{L}+)', 'would you like to $1'],
+    ['leave it to me', 'I will take care of it'],
+    ['can you (\\p{L}+)', 'could you please $1'],
+    ['can I (\\p{L}+)', 'could I $1'],
+    ['I want to (\\p{L}+)', 'I would like to $1'],
+    ['I think', 'I believe'],
+    ['do you know (where|when|how|if|what)', 'could you tell me $1'],
+  ],
+  conectivos: 'but|because|so|then|although|and so|and then',
+  e: 'and',
+  porFavor: 'please',
+  sujeitos: "I|you|we|he|she|they|it|I'm|we're|can|could|let's|the",
+  ligacao: 'and so|and then|so|and',
+  perguntaColada: {
+    abre: '(?:(?:can|could|do|would) you|can I|is there)',
+    continua: 'that|if|when|how|where|and|but|because|or|to|what|who|which|so|as',
+  },
+};

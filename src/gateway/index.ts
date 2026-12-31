@@ -65,7 +65,7 @@ const exigeConsentimento = (b: CapabilityBinding): boolean => bindingExigeConsen
 const ehLocal = (b: CapabilityBinding): boolean => !isCloud(b) && !exigeConsentimento(b);
 
 /** Motores de MT que traduzem no aparelho — os que a porta de qualidade do final avalia. */
-const MOTORES_LOCAIS_DE_MT = new Set(['chrome-translator', 'opus-mt-local', 'bergamot-local']);
+const MOTORES_LOCAIS_DE_MT = new Set(['chrome-translator', 'opus-mt-local', 'bergamot-local', 'versormt-local']);
 
 /** `engine` da resposta VAZIA de um parcial sem tradutor local pronto — nada foi traduzido. */
 export const PARCIAL_SEM_MOTOR_LOCAL = 'parcial-sem-motor-local';
@@ -218,7 +218,14 @@ export function buildGateway({ profile, cloudConsent }: GatewayDeps) {
    * consentimento (o visitante protegido no celular) é a única rota, e atende.
    */
   const localAtende = (b: CapabilityBinding, a: TranslationProvider, src: string | null, tgt: string): boolean =>
-    a.supports(src, tgt) && !(b.adapterId === 'opus-mt-local' && !!src && pivoEntreDiretos(src, tgt) && consentiu());
+    a.supports(src, tgt) &&
+    !(
+      b.adapterId === 'opus-mt-local' &&
+      !!src &&
+      pivoEntreDiretos(src, tgt) &&
+      !tradutorLocalCompartilhado().opus.multilingue(src, tgt) && // o multilíngue é direto: não é pivô
+      consentiu()
+    );
   // Rota ativa do sttRouter (nuvem-primeiro?) — mutável via stt.setRoute sem recriar o gateway.
   const sttPreferCloudRef = { value: false };
 

@@ -70,6 +70,7 @@ const FLAGS_SENSIVEIS = new Set([
   'livro_em_historia',
   'visual_sinal',
   'cena_viva',
+  'tradutor_multilingue',
 ]);
 
 /** As regras da flag em palavras curtas, para ver de relance quem ela alcança. */

@@ -23,6 +23,8 @@
  */
 
 import { inglesNuvemVenceAparelho, type MedicoesDeStt } from '../core/rota/medicoesDeStt';
+import { MB_DO_MULTILINGUE } from '../core/traducao/coberturaNoAparelho';
+import { MODELO_MULTILINGUE } from '../core/traducao/multilingue';
 import type { TipoDeDispositivo } from '../lib/dispositivo/perfil';
 import { edicaoEstatica } from '../lib/edicaoEstatica';
 import { nuvemDoQuestAtiva } from '../lib/nuvemDoQuest';
@@ -318,6 +320,7 @@ export const MT_DOWNLOAD_MB = 113;
  */
 export function tamanhoDoDownloadMb(modelId: string, dtype: DtypeDaRota = 'hybrid'): number | null {
   if (/opus-mt/i.test(modelId)) return MT_DOWNLOAD_MB;
+  if (modelId === MODELO_MULTILINGUE) return MB_DO_MULTILINGUE;
   if (modelId.startsWith('bergamot/')) {
     const par = parDoId(modelId);
     return par ? mbDoDownload(par) : null;

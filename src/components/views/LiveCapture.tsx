@@ -249,6 +249,7 @@ import {
   FLAG_CARTAO_COM_CENA,
   FLAG_CENA_VIVA,
   FLAG_LEGENDA_FLUTUANTE_V2,
+  FLAG_TRADUTOR_MULTILINGUE,
   FLAG_VISUAL_SINAL,
 } from '../../core/planos';
 import { usePaginaVisivel } from '../../hooks/usePaginaVisivel';
@@ -2524,6 +2525,7 @@ export default function LiveCapture({
           nuvemAutorizada: consentiuNuvem() && !nuvemTrancada,
           bergamotNoCdn: bergamotCdnNoBuild() && ambienteRodaBergamot(),
           bergamotPtEn: bergamotOferecido('pt', 'en'),
+          multilingue: flagLigada(FLAG_TRADUTOR_MULTILINGUE),
           mbDoModelo: (id) => tamanhoDoDownloadMb(id),
         });
   const avisosDoPar = (

@@ -11,6 +11,7 @@
  * Tradução: os tradutores guardados (opus-mt, Bergamot), lidos dos manifestos do `localStorage` —
  * a mesma fonte do "baixado em" e do "Liberar espaço" da Captura.
  */
+import { MODELO_MULTILINGUE } from '../core/traducao/multilingue';
 import { ID_DO_PARAKEET, MB_DO_PARAKEET } from './adapters/parakeetModelo';
 import { chaveDoManifesto, type ManifestoDeModelo } from './modelManifest';
 import type { ModeloFixo } from './modeloFixo';
@@ -94,6 +95,7 @@ const DE_TRANSCRICAO = /whisper|moonshine|parakeet/i;
 function tituloDoTradutor(id: string): string {
   const bergamot = /^bergamot\/([a-z]{2,3})-([a-z]{2,3})$/i.exec(id);
   if (bergamot) return `Bergamot ${bergamot[1]} → ${bergamot[2]}`;
+  if (id === MODELO_MULTILINGUE) return 'versorMT (pt, en, es, fr, de, it)';
   const opus = /opus-mt-([^-]+)-(.+)$/i.exec(id);
   if (opus) return `opus-mt ${opus[1]} → ${opus[2]}`;
   return id.split('/').pop() || id;

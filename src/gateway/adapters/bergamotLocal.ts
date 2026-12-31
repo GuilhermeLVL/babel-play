@@ -331,7 +331,7 @@ export class TradutorLocalComBergamot implements TranslationProvider {
       return;
     }
     // X→alvo pelo inglês: a primeira perna é do Bergamot, a segunda (en→alvo) do opus-mt, que já existia.
-    const pivo = parDoPivo(src, tgt);
+    const pivo = this.opus.multilingue(src, tgt) ? null : parDoPivo(src, tgt);
     if (pivo && this.bergamot.supports(src, 'en') && this.opus.supports('en', tgt)) {
       const [primeira, segunda] = onProgress ? progressoDeDuasPernas(onProgress) : [undefined, undefined];
       /* A reserva (o Bergamot não carregou) é o pivô INTEIRO do opus-mt, que já junta as duas pernas: ela recebe o
@@ -350,7 +350,13 @@ export class TradutorLocalComBergamot implements TranslationProvider {
 
   async translate(text: string, src: string | null, tgt: string, opts?: MtOptions): Promise<MtResult> {
     if (!this.bergamot.supports(src, tgt)) {
-      if (src && parDoPivo(src, tgt) && this.bergamot.supports(src, 'en') && this.opus.supports('en', tgt))
+      if (
+        src &&
+        !this.opus.multilingue(src, tgt) &&
+        parDoPivo(src, tgt) &&
+        this.bergamot.supports(src, 'en') &&
+        this.opus.supports('en', tgt)
+      )
         return this.traduzirPeloPivo(text, src, tgt, opts);
       return this.opus.translate(text, src, tgt, opts);
     }

@@ -1835,3 +1835,5 @@ export const FLAG_LIVRO_EM_HISTORIA = 'livro_em_historia';
 export const FLAG_VISUAL_SINAL = 'visual_sinal';
 /** Os temas em forma: o motor novo, a letra e os cartões de cada tema, e os jogos novos (openspec `temas-em-forma`). */
 export const FLAG_CENA_VIVA = 'cena_viva';
+/** O tradutor multilíngue no aparelho: um modelo no lugar de um por direção (`core/traducao/multilingue.ts`, openspec `tradutor-multilingue`). */
+export const FLAG_TRADUTOR_MULTILINGUE = 'tradutor_multilingue';

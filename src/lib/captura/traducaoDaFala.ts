@@ -13,6 +13,7 @@ import { traducaoIncremental } from '../../core/traducao/traducaoIncremental';
 import { ChromeTranslatorMt } from '../../gateway/adapters/chromeTranslator';
 import { capMetrics } from '../../gateway/capture/captureMetrics';
 import type { OrigemDaLegenda } from '../../gateway/marcasDeDesempenho';
+import { ehMotorLocalDePreTraducao } from '../../gateway/preTraducaoLocal';
 import { getEntitlements } from '../entitlements';
 import { baseLang, langLabel, mtCoverage } from '../languages';
 import { OrdemDasTraducoes } from '../ordemDaTraducao';
@@ -77,7 +78,7 @@ export function criarRelogioDaSessao({ sessionStartMsRef, shouldAnchorClockRef, 
 /** De onde veio a tradução do motor `engine` (a `origem` de `frasy:legenda:traduzida`): navegador, aparelho ou nuvem. */
 export function origemDoMotor(engine: string | undefined): OrigemDaLegenda {
   if (engine === 'chrome-translator') return 'nativo';
-  if (engine === 'opus-mt-local' || engine === 'bergamot-local') return 'local';
+  if (ehMotorLocalDePreTraducao(engine ?? '')) return 'local';
   return 'nuvem';
 }
 
@@ -623,7 +624,7 @@ export function criarTraducaoDaFala(deps: DepsDaTraducaoDaFala) {
           capMetrics.mt(Math.round(performance.now() - mtT0), engine || 'mt', parcial ? undefined : segId);
           // O parcial nunca vai à nuvem: vir do motor local é o esperado, não degradação.
           if (!parcial) avisarSeDegradou(engine, opts?.falada === true || nuvemPrimeiro);
-          if (!parcial && translated && (engine === 'opus-mt-local' || engine === 'bergamot-local'))
+          if (!parcial && translated && ehMotorLocalDePreTraducao(engine ?? ''))
             deps.aoTraduzirNoAparelho?.();
           if (!translated) {
             if (atual) degrade();

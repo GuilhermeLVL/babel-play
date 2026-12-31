@@ -7,6 +7,7 @@ export const MT_ENGINE_LABELS: Record<string, string> = {
   'opus-mt-local': 'Tradutor local (opus-mt)',
   // O pt→en do tradutor local (A9b): o Bergamot traduz no aparelho, como o opus-mt.
   'bergamot-local': 'Tradutor local (Bergamot)',
+  'versormt-local': 'Tradutor local (versorMT)',
   'chrome-translator': 'Tradutor do navegador',
   // Degrau M1: palavra solta respondida por dicionário, sem MT (`lib/traducaoDePalavra.ts`).
   'dicionario-local': 'Dicionário do app',

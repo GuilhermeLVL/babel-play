@@ -23,6 +23,8 @@ export interface PedidoDeJeitos {
   lang: string;
   langDaPessoa: string;
   contexto: string[];
+  /** A tradução que já está na tela: versão que sai igual a ela não aparece. */
+  naTela?: string;
 }
 
 /** O que já se pediu nesta aba, por fala: a janela muda de forma, e a página mostra os mesmos. Só memória. */
@@ -38,6 +40,13 @@ const guardar = (id: string, g: Guardado) => {
   if (guardados.size > TETO) guardados.delete(guardados.keys().next().value as string);
 };
 
+const soLetras = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+const igual = (a: string, b: string) => soLetras(a) === soLetras(b);
+
 const ESPERA_DO_TRADUTOR_MS = 90_000;
 
 /**
@@ -48,18 +57,25 @@ async function noAparelho(p: PedidoDeJeitos, preparando: () => void): Promise<Je
   const { tradutorLocalDaPreTraducaoDeLegendas } = await import('../../../../gateway');
   const tradutor = tradutorLocalDaPreTraducaoDeLegendas(baseLang(p.langDaPessoa), p.lang);
   const ate = Date.now() + ESPERA_DO_TRADUTOR_MS;
-  if (!tradutor.pronto()) {
-    preparando();
-    tradutor.aquecer();
-    while (!tradutor.pronto()) {
-      if (Date.now() > ate) throw new Error('o tradutor não ficou pronto');
-      await new Promise((r) => setTimeout(r, 300));
+  /* `pronto()` diz que o par existe, não que o modelo já abriu: quem avisa é a primeira tradução (`MotorAindaCarregando`). */
+  const traduzir = async (frase: string): Promise<string> => {
+    for (;;) {
+      try {
+        return await tradutor.traduzir(frase);
+      } catch (e) {
+        if (!(e instanceof Error) || e.name !== 'MotorAindaCarregando' || Date.now() > ate) throw e;
+        preparando();
+        tradutor.aquecer();
+        await new Promise((r) => setTimeout(r, 400));
+      }
     }
-  }
+  };
   const saida: JeitoNaTela[] = [];
   for (const v of versoesDaFala(p.minhaFala, p.langDaPessoa)) {
     const frases = [];
-    for (const f of v.frases) frases.push(await tradutor.traduzir(f));
+    for (const f of v.frases) frases.push(await traduzir(f));
+    /* Em frases curtas a leitura já muda, mesmo com as mesmas palavras; o formal só vale se a frase for outra. */
+    if (v.jeito === 'formal' && igual(frases.join(' '), p.naTela ?? '')) continue;
     saida.push({ jeito: v.jeito, texto: frases.join('\n'), traducao: v.frases.join(' ') });
   }
   return saida;
@@ -110,7 +126,9 @@ export function useComoDigo(falaId: string) {
       const eu = ++vez.current;
       setEstado('pensando');
       const r = await import('../../../../data/apiDoAssistente')
-        .then((m) => m.comoDigo(p))
+        .then((m) =>
+          m.comoDigo({ minhaFala: p.minhaFala, lang: p.lang, langDaPessoa: p.langDaPessoa, contexto: p.contexto }),
+        )
         .catch(() => ({ ok: false as const, motivo: 'indisponivel' as const, status: 0 }));
       if (vez.current !== eu) return;
       if (r.ok === true) {

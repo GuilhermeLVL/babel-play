@@ -94,6 +94,8 @@ describe('outros jeitos de dizer, sem modelo de linguagem', () => {
     ).toBe('A gente precisa testar antes.')
     expect(falaParaTraduzir('Tô com fome, bora comer?', 'pt')).toBe('Estou com fome, vamos comer?')
     expect(falaParaTraduzir('Foi mal o atraso, o trânsito parou.', 'pt')).toBe('Desculpe pelo atraso, o trânsito parou.')
+    expect(falaParaTraduzir('Esse prazo não dá.', 'pt')).toBe('Esse prazo não é suficiente.')
+    expect(falaParaTraduzir('Hoje não dá pra sair.', 'pt')).toBe('Hoje não é possível sair.')
     expect(falaParaTraduzir('eu queria é remarcar', 'pt')).toBe('Eu gostaria de remarcar.')
   })
 

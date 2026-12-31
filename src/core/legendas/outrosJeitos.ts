@@ -80,6 +80,8 @@ const GIRIAS = [
   troca('(?:eu )?queria (\\p{L}+[aeio]r)', 'eu gostaria de $1'),
   troca('coloc(ar|amos|ou) no ar', 'public$1'),
   troca('um caos', 'muito ruim'),
+  troca('(prazo|tempo|dinheiro|espaço) não dá', '$1 não é suficiente'),
+  troca('não dá para (\\p{L}+r)', 'não é possível $1'),
 ];
 
 const FORMAIS = [
@@ -90,7 +92,6 @@ const FORMAIS = [
   troca('morrendo de fome', 'com muita fome'),
   troca('vamos (\\p{L}+r)', 'você gostaria de $1'),
   troca('deixa comigo', 'eu cuidarei disso'),
-  troca('não dá', 'não é suficiente'),
   troca('(?:você )?pode (\\p{L}+[aei]r)', 'você poderia, por favor, $1'),
   troca('posso (\\p{L}+[aei]r)', 'eu poderia $1'),
   troca('(?:eu )?quero (\\p{L}+r)', 'eu gostaria de $1'),

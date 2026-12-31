@@ -65,7 +65,7 @@ export default function MinhaVez({
     [base.jaFalou, fala.parcial, fala.original, langDaPessoa],
   );
 
-  const pedido = { minhaFala: fala.original, lang: langDaConversa, langDaPessoa, contexto };
+  const pedido = { minhaFala: fala.original, lang: langDaConversa, langDaPessoa, contexto, naTela: base.dizer };
   const pedirIa = () => {
     if (consentiu) void pedirComIa(pedido);
     else setPedindoPermissao(true);
@@ -123,10 +123,13 @@ export default function MinhaVez({
               </button>
             </>
           )}
-          {temNoAparelho && !jeitos.length && (
+          {temNoAparelho && !jeitos.length && estado !== 'ok' && (
             <button type="button" className="mv-mais" disabled={ocupado} onClick={() => void pedirNoAparelho(pedido)}>
               <Shapes aria-hidden /> {ocupado ? t('Preparando…') : t('Outros jeitos de dizer')}
             </button>
+          )}
+          {temNoAparelho && estado === 'ok' && !jeitos.length && (
+            <span className="mv-nota">{t('A tradução já é o melhor jeito.')}</span>
           )}
           {comJeitos && !comIa && (jeitos.length > 0 || !temNoAparelho) && !pedindoPermissao && (
             <button type="button" disabled={ocupado} onClick={pedirIa}>

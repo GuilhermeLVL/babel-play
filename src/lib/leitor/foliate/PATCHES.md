@@ -84,3 +84,5 @@ Origem, commit e lista de arquivos: `ORIGEM.txt`. Toda mudança está marcada co
   `src/core/livros/zipSeguro.ts`, aplicado em `lerArquivoTrazido` antes de descompactar.
 - `paginator.js`: `columnize` não faz nada quando o documento do capítulo já saiu (fechar o leitor durante a medida lançava
   "Cannot read properties of null (reading 'documentElement')").
+- `paginator.js` (31/12/2026, Sentry FRASY-3 e FRASY-4): `View.destroy` só para de observar um `body` que existe, e `#afterScroll` não
+  mede o capítulo que já saiu. Fechar o leitor durante a carga lançava "createTreeWalker … not of type 'Node'" e "unobserve … not of type 'Element'".

@@ -76,7 +76,7 @@ export async function checarCreditoDeIa(
 let ultimoAviso = 0
 
 /** O 402 do PROVEDOR numa chamada real: a conta dele está sem saldo. Um `error` por hora por instância. */
-export function avisarCreditoEsgotado(provedor: string, status: number, agora = Date.now()): boolean {
+export function avisarCreditoEsgotado(provedor: string, status: number | undefined, agora = Date.now()): boolean {
   if (status !== 402 || agora - ultimoAviso < HORA) return false
   ultimoAviso = agora
   log('error', {

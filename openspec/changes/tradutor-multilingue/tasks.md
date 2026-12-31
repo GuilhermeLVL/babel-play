@@ -8,4 +8,4 @@
 - [ ] O dono aceitar a licença do modelo e conferir na cópia local
 - [ ] Celular, computador fraco, Safari e memória com a transcrição ligada
 - [ ] Falante nativo conferir as frases de es, fr, de, it e en
-- [ ] Publicar os pesos no R2 com a licença e o NOTICE, e entrar no manifesto de sha256
+- [ ] Publicar os pesos no R2 com a licença e o NOTICE

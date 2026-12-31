@@ -1,6 +1,7 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useLayoutEffect, useRef } from 'react';
 
 import { t } from '../../../lib/i18n';
+import { sairDeCena } from '../../../lib/leitor/movimentoDoLeitor';
 import type { VistaDoNarrador } from '../../../lib/leitor/narrador';
 import { cabeNoPalco, type CenaDoSinal } from '../../../lib/sinal/cenas';
 import { useDesenhoDaPalavra } from '../../../lib/sinal/palavras';
@@ -39,6 +40,12 @@ export default function PalcoDoAudiolivro({
           : { tipo: 'som' };
   /* Com a palavra escrita em partículas, a linha de baixo a repetiria. */
   const legenda = tocada ? (desenhoDaTocada ? tocada : '') : (dito?.palavra ?? '');
+  /* O palco chega e sai só por opacidade: as partículas medem o lugar dele, e um palco andando as arrastaria. */
+  const raiz = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = raiz.current;
+    return () => sairDeCena(el, 'esmaece');
+  }, []);
   const tocando = useRef(lendo);
   tocando.current = lendo;
   /* O volume da voz do aparelho não é medido: a onda respira enquanto há narração e deita quando ela para. */
@@ -48,10 +55,11 @@ export default function PalcoDoAudiolivro({
     return 0.34 + 0.2 * Math.sin(s * 7.3) * Math.sin(s * 2.1) + 0.12 * Math.sin(s * 13);
   }, []);
   return (
-    <aside className="leitor-palco" aria-label={t('Desenhos da leitura')} data-testid="palco-do-audiolivro">
+    <aside ref={raiz} className="leitor-palco" aria-label={t('Desenhos da leitura')} data-testid="palco-do-audiolivro">
       <CenaSinal className="leitor-palco-cena" nivel={nivel} ms={FORMA_MS} cena={cena} />
       <p lang={idioma} aria-hidden data-testid="palavra-do-palco">
-        {legenda.toLocaleLowerCase()}
+        {/* a chave refaz só o texto: cada palavra entra esmaecendo, no compasso do desenho */}
+        <span key={legenda}>{legenda.toLocaleLowerCase()}</span>
       </p>
     </aside>
   );

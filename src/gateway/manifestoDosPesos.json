@@ -55,6 +55,20 @@
   "tokenizer_config.json": [135735],
   "tokenizer.json": [3761754]
  },
+ "onnx-community/versorMT-EU10-ONNX@255a0584d60ce9770a226b38dd9f52330996c51b": {
+  "config.json": [1067],
+  "generation_config.json": [199],
+  "onnx/decoder_model_merged_fp16.onnx": [58282610,"545737ee99d90d1c7a46895b75c0eae9176552d1a63ef987a7d114b1b9dcb8a1"],
+  "onnx/decoder_model_merged_q4.onnx": [27301819,"a9df7f7f70617add39083abd870f254cc070bf04d2bb97486ce07ea04ff28040"],
+  "onnx/decoder_model_merged_quantized.onnx": [35006429,"f87e985f1b6897bb97a338909973dcad8243c1d95e9349071c27a5d86fcf6a62"],
+  "onnx/decoder_model_merged.onnx": [116123322,"3f76c28f6295c38e1df148cf4009bfbb8f8bb3b4280356afe83636b6908c35b2"],
+  "onnx/encoder_model_fp16.onnx": [57688584,"f62ad62a4cf68df06026723937b4ab4aabe934c77819684a3226e7aec2fc3d37"],
+  "onnx/encoder_model_q4.onnx": [27841362,"e76ef8a0ccb68716bcd119e63a75e084e319d465679061059b81f8b21398c07f"],
+  "onnx/encoder_model_quantized.onnx": [34194276,"9e2dd49194ba367e41e3b52284426e3881feb866d1c6c95fc11db0fa15379f49"],
+  "onnx/encoder_model.onnx": [115311814,"001b0f6f9feb507466f38bebd113e2bb8c1b03dfb5faa03fc78cef893bad2d2c"],
+  "tokenizer_config.json": [459],
+  "tokenizer.json": [4002075]
+ },
  "onnx-community/wespeaker-voxceleb-resnet34-LM@6a61a1833ff2583aabeba044f5c8221f00b67ceb": {
   "config.json": [38],
   "onnx/model_fp16.onnx": [13275215,"a475a846c101498ef95220d151a85efcb2b99b87ee5f226a650b5d03813c4df5"],

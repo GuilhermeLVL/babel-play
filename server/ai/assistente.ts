@@ -1,5 +1,5 @@
 /**
- * O ASSISTENTE AO VIVO — `POST /api/ai/assistente/{expressoes,termos,como-respondo,correcao}`: o ADAPTADOR do Express
+ * O ASSISTENTE AO VIVO — `POST /api/ai/assistente/{expressoes,termos,como-respondo,correcao,como-digo}`: o ADAPTADOR do Express
  * para `pedirAoAssistente` (spec `docs/specs/2026-10-25-assistente-ao-vivo.md`).
  *
  * A regra mora no núcleo (`server/ai/nucleo/assistenteAoVivo.ts`): a flag, o teto do dia, o menor, a retenção zero, o
@@ -11,6 +11,7 @@
  *   termos         `{ termos: [{ termo, explicacao }] }`
  *   como-respondo  `{ sugestoes: [{ texto, traducao, tom }] }`
  *   correcao       `{ correcao: { ok, corrigida, dica } }`
+ *   como-digo      `{ jeitos: [{ texto, traducao, jeito }] }`
  * As recusas vêm no envelope `{ error, code }`.
  *
  * O "COMO RESPONDO?" EM FLUXO: com `Accept: application/x-ndjson`, a resposta é NDJSON (um evento JSON por linha), e a
@@ -47,7 +48,7 @@ import {
 import { responderRecusa } from './respostaDoNucleo'
 import { abrirRastro, type FuncaoTelemetrada, type RastroDeIa } from './telemetriaDeIa'
 
-/** Pedidos por minuto por conta, somando os quatro recursos. */
+/** Pedidos por minuto por conta, somando os cinco recursos. */
 export const PEDIDOS_POR_MINUTO_DO_ASSISTENTE = 30
 
 /**
@@ -79,6 +80,7 @@ const TELEMETRIA: Readonly<Record<RecursoDoAssistente, FuncaoTelemetrada>> = {
   termos: 'assistente-termos',
   comoRespondo: 'assistente-como-respondo',
   correcao: 'assistente-correcao',
+  comoDigo: 'assistente-como-digo',
 }
 
 function responder(res: Response, r: ResultadoDoAssistente): void {

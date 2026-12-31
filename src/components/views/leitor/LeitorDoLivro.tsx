@@ -63,6 +63,7 @@ import { fetchDeck } from '../../../data/api';
 import type { ModoDoParceiro } from '../../../data/rotas/parceiroDeLeitura';
 import { buildGateway } from '../../../gateway';
 import { getActiveProfile } from '../../../gateway/activeProfile';
+import { quandoOcioso } from '../../../hooks/useCoberturaDoConteudo';
 import { ficharCartao } from '../../../lib/adicionarAoDeck';
 import { criarPonteDaVoz, type PonteDaVoz } from '../../../lib/avatar/ponteDaVoz';
 import { consentiuNuvem } from '../../../lib/consentimentoDeNuvem';
@@ -90,6 +91,7 @@ import { dicaDoElencoJaVista, marcarDicaDoElencoVista } from '../../../lib/leito
 import type { Localizacao } from '../../../lib/leitor/foliate/view.js';
 import { lerEmVozAlta } from '../../../lib/leitor/lerEmVoz';
 import { type InfoDoLivro, MotorDoLeitor } from '../../../lib/leitor/motor';
+import { saidaComo } from '../../../lib/leitor/movimentoDoLeitor';
 import { type AudioGravadoDoLivro, Narrador, type VistaDoNarrador } from '../../../lib/leitor/narrador';
 import { atenderNarracao } from '../../../lib/leitor/pedidoDeNarracao';
 import { paragrafoDoTrecho, retanguloDoTrecho } from '../../../lib/leitor/retanguloDoTrecho';
@@ -163,7 +165,8 @@ const PainelAjustarNivel = lazy(() => import('./PainelAjustarNivel'));
 /* O destaque por vocabulário e a prática do fim do capítulo (flag `leitor_destaque_vocab`): só carregam com ela ligada. */
 const CamadaDeDestaque = lazy(() => import('./CamadaDeDestaque'));
 /* As partículas que viram o que a narração diz (flag `visual_sinal`). */
-const PalcoDoAudiolivro = lazy(() => import('./PalcoDoAudiolivro'));
+const trazerOPalco = () => import('./PalcoDoAudiolivro');
+const PalcoDoAudiolivro = lazy(trazerOPalco);
 const PraticaDoCapitulo = lazy(() => import('./PraticaDoCapitulo'));
 import { aoAjustarNivelDoBalao } from './aoAjustarNivelDoBalao';
 import { useElencoDoLivro } from './useElencoDoLivro';
@@ -174,6 +177,9 @@ import { usePerfilDeLeitura } from './usePerfilDeLeitura';
 type Painel = 'sumario' | 'tipografia' | 'anotacoes' | 'narracao' | 'ia';
 
 /* As escolhas do narrador ficam no aparelho (como o perfil de leitura). */
+/** O painel sai por onde entrou: ao lado da página, ou para baixo quando é folha (a mesma largura do CSS, `leitor.css`). */
+const sairDoPainel = saidaComo(() => (window.matchMedia?.('(max-width: 900px)').matches ? 'folha' : 'gaveta'));
+
 const LS_MODO = 'leitor:narracao:modo';
 const LS_SEGUIR = 'leitor:narracao:seguir';
 /* Os desenhos em partículas durante a narração: ligados por padrão no desenho do Sinal. */
@@ -466,6 +472,13 @@ export default function LeitorDoLivro({
   const avatarNaTela = narracaoAberta && avatar.ativo;
   /* As partículas: ao lado da página enquanto há narração; fora dela, dentro do cartão da palavra tocada. */
   const palcoAoLado = sinal && comDesenhos && narracaoAberta && !painel && !avatarNaTela;
+  /* O palco vem antes de a pessoa pedir para ouvir: chegando depois da barra do narrador, ele mudava o texto de lugar pela
+     segunda vez, meio segundo após a primeira. */
+  const palcoPossivel = sinal && comDesenhos && estado === 'pronto';
+  useEffect(
+    () => (palcoPossivel ? quandoOcioso(() => void trazerOPalco().catch(() => {})) : undefined),
+    [palcoPossivel],
+  );
   const desenhos = sinal ? { ligados: comDesenhos, aoMudar: mudarDesenhos } : undefined;
   useEffect(() => {
     ponte.ativar(avatarNaTela);
@@ -1523,7 +1536,7 @@ export default function LeitorDoLivro({
         )}
 
         {painel && motorRef.current && (
-          <aside id="leitor-painel" className="leitor-painel" aria-labelledby="leitor-painel-titulo">
+          <aside ref={sairDoPainel} id="leitor-painel" className="leitor-painel" aria-labelledby="leitor-painel-titulo">
             <div className="leitor-painel-cab">
               <h2 id="leitor-painel-titulo">{TITULO_DO_PAINEL[painel]}</h2>
               <button

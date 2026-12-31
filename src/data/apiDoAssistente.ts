@@ -63,6 +63,13 @@ export interface CorrecaoDaFala {
   dica: string;
 }
 
+export type NomeDoJeito = 'simples' | 'natural' | 'formal';
+export interface JeitoDeDizer {
+  texto: string;
+  traducao: string;
+  jeito: NomeDoJeito;
+}
+
 /** Os idiomas de todo pedido: o da frase e o da pessoa (explicações e traduções vêm nele). */
 interface Idiomas {
   lang: string;
@@ -170,6 +177,16 @@ function lerCorrecao(c: Record<string, unknown>): { correcao: CorrecaoDaFala } |
   return { correcao: { ok: x.ok, corrigida: x.corrigida, dica: x.dica } };
 }
 
+const JEITOS: readonly unknown[] = ['simples', 'natural', 'formal'];
+function lerJeitos(c: Record<string, unknown>): { jeitos: JeitoDeDizer[] } | null {
+  const jeitos = lista(c.jeitos).flatMap((x) =>
+    ehTexto(x.texto) && ehTexto(x.traducao) && JEITOS.includes(x.jeito)
+      ? [{ texto: x.texto, traducao: x.traducao, jeito: x.jeito as NomeDoJeito }]
+      : [],
+  );
+  return jeitos.length >= 2 ? { jeitos } : null;
+}
+
 /* ─────────────────────────────── o cache da aba ─────────────────────────────── */
 
 /** Quantas entradas o cache de cada glosa guarda (as mais antigas saem primeiro). Só memória. */
@@ -199,7 +216,7 @@ export function esquecerCacheDoAssistente(): void {
   cacheDeTermos.limpar();
 }
 
-/* ─────────────────────────────── as quatro chamadas ─────────────────────────────── */
+/* ─────────────────────────────── as cinco chamadas ─────────────────────────────── */
 
 /**
  * (1) As expressões idiomáticas e gírias da linha da legenda. Linha já vista nesta aba volta do cache, sem rede (e
@@ -372,5 +389,25 @@ export async function corrigirMinhaFala(
     '/api/ai/assistente/correcao',
     { minhaFala: p.minhaFala, lang: p.lang, langDaPessoa: p.langDaPessoa },
     lerCorrecao,
+  );
+}
+
+/**
+ * (6) "Como eu digo isso?": o que a pessoa falou no idioma DELA, em três jeitos no idioma da conversa (`lang`): simples, natural e
+ * formal. Só com um toque dela, nunca sozinho. `contexto` (até 2 linhas da conversa) é ignorado pelo servidor no perfil protegido.
+ */
+export async function comoDigo(
+  p: Idiomas & { minhaFala: string; contexto?: ReadonlyArray<string> },
+): Promise<ResultadoDoAssistente<{ jeitos: JeitoDeDizer[] }>> {
+  const contexto = (p.contexto ?? []).map((l) => l.trim().slice(0, 300)).filter(Boolean).slice(-2);
+  return postar(
+    '/api/ai/assistente/como-digo',
+    {
+      minhaFala: p.minhaFala.slice(0, 400),
+      ...(contexto.length ? { contexto } : {}),
+      lang: p.lang,
+      langDaPessoa: p.langDaPessoa,
+    },
+    lerJeitos,
   );
 }

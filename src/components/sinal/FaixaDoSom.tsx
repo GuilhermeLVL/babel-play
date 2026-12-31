@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
 import { aoMudarOTema, coresDoTema } from '../../lib/sinal/coresDoTema';
+import { deslizar } from '../../lib/sinal/palco/deslizar';
 
 /** Pontos por pixel de largura: denso o bastante para virar som, leve para um canvas parado. */
 const DENSIDADE = 4.2;
@@ -21,17 +22,23 @@ export default function FaixaDoSom({
   aoIr: (indice: number) => void;
 }) {
   const cv = useRef<HTMLCanvasElement>(null);
+  /** Até onde o destaque está pintado: a próxima fala desliza daqui, em vez de pular. */
+  const pintado = useRef<number | null>(null);
   const blocos = React.useMemo(() => montarBlocos(falas), [falas]);
   const ate = atual < 0 ? 0 : (blocos[atual]?.fim ?? 0);
   useEffect(() => {
     const c = cv.current;
     if (!c) return;
-    const pintar = () => desenhar(c, blocos, ate);
-    pintar();
+    const pintar = () => desenhar(c, blocos, pintado.current ?? ate);
+    const parar = deslizar(pintado.current ?? ate, ate, (v) => {
+      pintado.current = v;
+      pintar();
+    });
     const largar = aoMudarOTema(pintar);
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(pintar);
     ro?.observe(c);
     return () => {
+      parar();
       largar();
       ro?.disconnect();
     };

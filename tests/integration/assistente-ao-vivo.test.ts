@@ -174,6 +174,32 @@ const CASOS: Record<
     sucesso: { correcao: { ok: false, corrigida: "He doesn't like coffee.", dica: 'Com he, usamos does.' } },
     esquema: 'assistente_correcao',
   },
+  comoDigo: {
+    corpo: { minhaFala: 'Eu queria remarcar para quinta.', lang: 'en', langDaPessoa: 'pt-BR' },
+    resposta: {
+      jeitos: [
+        { jeito: 'simples', texto: 'Can we meet Thursday?', traducao: 'Podemos na quinta?' },
+        { jeito: 'natural', texto: 'Could we move it to Thursday?', traducao: 'Dá para passar para quinta?' },
+        {
+          jeito: 'formal',
+          texto: 'I would like to reschedule for Thursday.',
+          traducao: 'Gostaria de remarcar para quinta.',
+        },
+      ],
+    },
+    sucesso: {
+      jeitos: [
+        { jeito: 'simples', texto: 'Can we meet Thursday?', traducao: 'Podemos na quinta?' },
+        { jeito: 'natural', texto: 'Could we move it to Thursday?', traducao: 'Dá para passar para quinta?' },
+        {
+          jeito: 'formal',
+          texto: 'I would like to reschedule for Thursday.',
+          traducao: 'Gostaria de remarcar para quinta.',
+        },
+      ],
+    },
+    esquema: 'assistente_como_digo',
+  },
 }
 const RECURSOS = Object.keys(CASOS) as RecursoDoAssistente[]
 

@@ -17,8 +17,7 @@ import CenaSinal from '../../sinal/CenaSinal';
 import { DialogoBase } from '../../ui/Dialogo';
 import type CapturaDoPrototipo from '../captura/celular/CapturaDoPrototipo';
 import { useNiveisDaCaptura } from '../captura/niveis/useNiveisDaCaptura';
-import { Mais } from './GravacaoAbertaSinal';
-import { Item, Numeros, Painel, Seg, TelaSinal } from './pecas';
+import { Item, Mais, Numeros, Painel, Seg, TelaSinal } from './pecas';
 
 /** Legendar ou Conversar: a mesma barra nas duas telas do Ao vivo. */
 export const SeletorDoAoVivo = ({ em, aoTrocar }: { em: 'capture' | 'interprete'; aoTrocar: () => void }) => (
@@ -246,7 +245,7 @@ export default function AoVivoSinal({
       </div>
       {pronta ? (
         <>
-          <CenaSinal className="st-cena-cheia" cena={{ tipo: 'objeto', nome: 'fone' }} />
+          <CenaSinal className="st-cena-cheia" sutil cena={{ tipo: 'objeto', nome: 'fone', momento: 'som' }} />
           <div className="st-pe-centro">
             <h1>{preparo ? preparo.titulo : t('Pronto para legendar')}</h1>
             <p data-testid="miolo-da-captura">
@@ -453,7 +452,7 @@ function PalavraDaVez({
           lang: dito.lang,
         }
       : palavras[0]);
-  const daLista = useDesenhoDaPalavra(p?.palavra, p?.lang ?? 'en');
+  const daLista = useDesenhoDaPalavra(p?.palavra, p?.lang ?? 'en', p?.frase);
   /* Quem está falando agora é a onda: o desenho da palavra que vale guardar fica para quando a fala para. */
   const desenho = !tocada && dito ? dito.nome : daLista;
   const ja = p && guardada(p.palavra, p.lang);
@@ -481,6 +480,7 @@ function PalavraDaVez({
       </button>
       <CenaSinal
         className="st-vs"
+        sutil
         nivel={nivelDoSom}
         ms={dito ? FORMA_MS : undefined}
         cena={
@@ -670,7 +670,7 @@ export function FimDaCapturaSinal({
     <TelaSinal nome="vivo-fim" data-testid="fim-da-captura">
       <div className="st-res">
         <div className="st-re">
-          <CenaSinal className="st-cena-cheia" cena={{ tipo: 'objeto', nome: 'fone' }} />
+          <CenaSinal className="st-cena-cheia" cena={{ tipo: 'objeto', nome: 'fone', momento: 'emDia' }} />
           <h1>{t('Captura guardada na biblioteca.')}</h1>
           <Numeros
             itens={[

@@ -1,7 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 
 import type { ThemeType } from '../lib/appearance';
-import { BURST_SPECS, type BurstKind, type BurstSpec, onBurst, resolveParticleStyle } from '../lib/effects';
+import {
+  BURST_SPECS,
+  type BurstKind,
+  type BurstSpec,
+  corNoVisual,
+  onBurst,
+  resolveParticleStyle,
+} from '../lib/effects';
 import { corDoCromaEquipado } from '../lib/galeria/cromas';
 import { criarLacoDeParticulas, type MensagemDoLaco, type PedidoDeRajada } from '../lib/motorDeParticulas';
 
@@ -180,7 +187,7 @@ export default function ParticleCanvas({ enabled, performanceMode, theme, darkMo
     // Lido no pedido e não uma vez só: o seletor de cor do tema Customizado altera
     // `--custom-accent` sem mudar o `theme`.
     const readColor = (token: string) =>
-      getComputedStyle(document.documentElement).getPropertyValue(token).trim() || '#888888';
+      getComputedStyle(document.documentElement).getPropertyValue(corNoVisual(token)).trim() || '#888888';
     return onBurst((e: { x: number; y: number; kind: BurstKind; sobrescrever?: Partial<BurstSpec> }) => {
       const spec: BurstSpec = e.sobrescrever ? { ...BURST_SPECS[e.kind], ...e.sobrescrever } : BURST_SPECS[e.kind];
       /* Os APRIMORAMENTOS (tamanho e quantidade) e os PACKS DE EMOJI saíram nas recompensas v2

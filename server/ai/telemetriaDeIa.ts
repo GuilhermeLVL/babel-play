@@ -59,6 +59,7 @@ export type FuncaoTelemetrada =
   | 'assistente-termos'
   | 'assistente-como-respondo'
   | 'assistente-correcao'
+  | 'assistente-como-digo'
   /* O parceiro de leitura (L4 de Livros & Leitura): um rótulo só; o modo vai em `modoDoParceiro`. */
   | 'parceiro-de-leitura'
   /* A escrita da Leitura ativa (openspec `leitura-ativa-textos-simples`). */

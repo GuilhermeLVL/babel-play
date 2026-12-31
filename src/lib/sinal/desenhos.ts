@@ -1,4 +1,5 @@
 import type { Assunto } from '../../core/sinal/assuntos';
+import { corDeVerdade, type DesenhoNaHora, ehNaHora } from '../../core/sinal/desenhosNaHora';
 import type { ObjetoDoSinal } from './cenas';
 
 /**
@@ -39,14 +40,16 @@ const ORDEM = [
   'corredor',
 ] as const;
 /**
- * Um desenho da folha (jogos e tipos de mídia), um assunto (`core/sinal/assuntos.ts`), uma palavra (`palavras.ts`) ou um dos
- * objetos do app, que são gravuras grandes: um arquivo cada, com três vezes a resolução dos outros.
+ * Um desenho da folha (jogos e tipos de mídia), um assunto (`core/sinal/assuntos.ts`), uma palavra (`palavras.ts`), um dos
+ * objetos do app, que são gravuras grandes: um arquivo cada, com três vezes a resolução dos outros, ou o que é feito na hora
+ * (número, mês e cor).
  */
 export type NomeDoDesenho =
   | (typeof ORDEM)[number]
   | `assunto:${Assunto}`
   | `palavra:${number}`
-  | `objeto:${ObjetoDoSinal}`;
+  | `objeto:${ObjetoDoSinal}`
+  | DesenhoNaHora;
 export const desenhoDoAssunto = (a: Assunto): NomeDoDesenho => `assunto:${a}`;
 
 const imagens = new Map<string, Promise<HTMLImageElement>>();
@@ -71,14 +74,29 @@ const celulas = new Map<NomeDoDesenho, HTMLCanvasElement>();
 export async function desenho(nome: NomeDoDesenho): Promise<HTMLCanvasElement> {
   const pronta = celulas.get(nome);
   if (pronta) return pronta;
+  const naHora = ehNaHora(nome);
+  /* quem pinta só desce quando um número ou um mês aparece: o Início não paga por ele */
+  const feito = naHora && !nome.startsWith('cor:') && (await (await import('./pintarNaHora')).pintarNaHora(nome));
+  if (feito) {
+    celulas.set(nome, feito);
+    return feito;
+  }
   const assunto = nome.startsWith('assunto:') ? nome.slice(8) : null;
   const palavra = nome.startsWith('palavra:') ? nome.slice(8) : null;
   const objeto = nome.startsWith('objeto:') ? nome.slice(7) : null;
   const f = await carregar(
-    objeto ? `objetos/${objeto}` : assunto ? `assuntos/${assunto}` : palavra ? `desenhos/${palavra}` : 'desenhos',
+    naHora
+      ? 'mancha'
+      : objeto
+        ? `objetos/${objeto}`
+        : assunto
+          ? `assuntos/${assunto}`
+          : palavra
+            ? `desenhos/${palavra}`
+            : 'desenhos',
   );
   const lado = objeto ? f.naturalWidth : LADO;
-  const i = assunto || palavra || objeto ? 0 : (ORDEM as readonly string[]).indexOf(nome);
+  const i = naHora || assunto || palavra || objeto ? 0 : (ORDEM as readonly string[]).indexOf(nome);
   const c = document.createElement('canvas');
   c.width = c.height = lado;
   c
@@ -141,7 +159,7 @@ export async function pontilhar(cv: HTMLCanvasElement, nome: NomeDoDesenho, trac
   const n = Math.min(QUANTOS, Math.round((lado * lado) / 3.1));
   for (const forte of [0, 1])
     for (const cor of [0, 1]) {
-      x.fillStyle = cor ? destaque : traco;
+      x.fillStyle = cor ? (corDeVerdade(nome) ?? destaque) : traco;
       x.globalAlpha = forte ? 0.95 : cor ? 0.85 : 0.5;
       for (let i = 0; i < n; i++) {
         if (o[i * 4 + 2] !== forte || o[i * 4 + 3] !== cor) continue;
@@ -166,7 +184,7 @@ export async function gravar(cv: HTMLCanvasElement, nome: NomeDoDesenho, traco: 
   const p = x.getImageData(0, 0, lado, lado);
   const canais = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
   const a = canais(traco);
-  const b = canais(destaque);
+  const b = canais(corDeVerdade(nome) ?? destaque);
   for (let i = 0; i < p.data.length; i += 4) {
     if (!p.data[i + 3]) continue;
     const c = p.data[i] > 140 ? b : a;

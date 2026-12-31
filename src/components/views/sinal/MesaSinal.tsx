@@ -1,12 +1,23 @@
 import '../../../styles/sinalMesa.css';
+import '../../../styles/movimentoJogos.css';
 
-import React, { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 
 import type { MinigameId } from '../../../core/minigames/types';
 import { EVENTO_DA_JOGADA } from '../../../lib/comemoracao/intensidade';
 import { t } from '../../../lib/i18n';
 import { useLangConfig } from '../../../lib/langConfig';
+import { receberNome } from '../../../lib/polimento/continuidade';
 import { cabeNoPalco, type CenaDoSinal, reagirNoPalco } from '../../../lib/sinal/cenas';
 import type { NomeDoDesenho } from '../../../lib/sinal/desenhos';
 import { desenhoDaPalavra } from '../../../lib/sinal/palavras';
@@ -56,7 +67,7 @@ function useDesenhoDaFrase(frase: string | undefined, lang: string | undefined):
     void (async () => {
       let nome = await desenhoDaPalavra(frase, idioma);
       for (const palavra of nome ? [] : frase.split(/[\s,.;:!?…—]+/).filter((x) => x.length > 2))
-        if ((nome = await desenhoDaPalavra(palavra, idioma))) break;
+        if ((nome = await desenhoDaPalavra(palavra, idioma, frase))) break;
       if (vivo) setAchado({ frase, nome });
     })().catch(() => undefined);
     return () => {
@@ -105,6 +116,7 @@ export function PlacarDaMesa({
         aria-valuenow={Math.round(fracao * 100)}
         aria-valuemax={100}
         data-pouco={pouco ? '' : undefined}
+        data-relogio={tempo !== undefined ? '' : undefined}
       >
         <i style={{ transform: `scaleX(${Math.max(0, Math.min(1, fracao))})` }} />
       </span>
@@ -205,6 +217,9 @@ export default function MesaSinal({
   const [pe, setPe] = useState<HTMLElement | null>(null);
   const [aVista, mostrar] = useState<NaMesa | null>(null);
   const mesa = useMemo<Mesa>(() => ({ barra, pe, mostrar }), [barra, pe]);
+  /* O jogo escolhido vira a rodada: o nome dele chega de onde estava na lista (`sairDaTelaDoJogar`). */
+  const refNome = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => void receberNome(refNome.current), []);
   const desenho = useDesenhoDaFrase(aVista?.desenhar, aVista?.lang);
 
   /* As partículas reagem à jogada: o acerto pula, o erro balança. */
@@ -236,7 +251,9 @@ export default function MesaSinal({
         barra={
           <>
             <VoltarSinal aoClicar={aoVoltar} />
-            <h1 className="st-mesa-nome">{nome}</h1>
+            <h1 ref={refNome} className="st-mesa-nome">
+              {nome}
+            </h1>
             <div ref={setBarra} className="st-mesa-barra" />
           </>
         }

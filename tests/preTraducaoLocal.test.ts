@@ -32,8 +32,8 @@ function falso(
 afterEach(() => vi.restoreAllMocks())
 
 describe('tradutorLocalDaPreTraducao', () => {
-  it('só os dois motores locais existem na lista', () => {
-    expect([...MOTORES_LOCAIS_DE_PRE_TRADUCAO].sort()).toEqual(['bergamot-local', 'opus-mt-local'])
+  it('só os motores que traduzem no aparelho existem na lista', () => {
+    expect([...MOTORES_LOCAIS_DE_PRE_TRADUCAO].sort()).toEqual(['bergamot-local', 'opus-mt-local', 'versormt-local'])
   })
 
   it.each(['mymemory', 'server-llm-mt', 'chrome-translator', 'openai-compatible'])(

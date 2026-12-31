@@ -487,7 +487,7 @@
     --epic: #7A3FA6;
     --epic-soft: #E4DCEF;
     --epic-ink: #7A3FA6;
-    --font-display-val: "Geist", "Inter", sans-serif;
+    --font-display-val: "Geist", "Inter Fallback", sans-serif;
     --anel: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
     --radius-card: 16px;
     --radius-btn: 12px;
@@ -576,8 +576,8 @@
     --epic: #7A3489;
     --epic-soft: #EDDFF0;
     --epic-ink: #6D2C7B;
-    --font-display-val: "Geist", "Inter", "Inter Fallback", sans-serif;
-    --font-body-val: "Geist", "Inter", "Inter Fallback", sans-serif;
+    --font-display-val: "Geist", "Inter Fallback", sans-serif;
+    --font-body-val: "Geist", "Inter Fallback", sans-serif;
     --font-mono-val: "Geist Mono", "IBM Plex Mono", monospace;
     --anel: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
     --radius-card: 14px;

@@ -1,0 +1,387 @@
+/*
+ * O MOVIMENTO DOS JOGOS E DA REVISÃO NO SINAL (`docs/movimento.md`; tempos e curvas em `--mv-*`, `src/index.css`).
+ * Só como as coisas se mexem: cor, tamanho e lugar são de `sinalMesa.css` e `sinalTelas.css`. O que segue o dedo, o que viaja
+ * de um lugar a outro e o que conta mora em `src/lib/polimento/{cartas,rodadaSinal,numeros,continuidade,jogos}.ts`.
+ *
+ * MENOS MOVIMENTO. `animations-off` e `performance-mode` zeram toda duração (`src/index.css`), e o deslocamento daqui só existe
+ * dentro de `prefers-reduced-motion: no-preference`: fora dela as peças trocam de opacidade, no lugar.
+ *
+ * `:root[data-visual='sinal'][data-visual]`: o atributo repetido dá um degrau de peso. Esta folha e a da mesa chegam em ordem
+ * diferente conforme a tela por onde a pessoa entrou, e com pesos iguais o resultado dependeria disso.
+ */
+
+@keyframes mj-surge {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── apertar: na hora ao descer, sem pressa ao soltar ── */
+:root[data-visual='sinal'][data-visual]
+  main
+  .st-mesa
+  :is(.btn, .pj-peca, .teclado button, .pm-opcao, .pj-carta, .pj-cova),
+:root[data-visual='sinal'][data-visual] main .st-mesa :is(.pj-lista, .pj-opcoes, .opcoes-blitz, .pj-paleta) button,
+:root[data-visual='sinal'][data-visual] main :is(.st-rodada, .st-fim-da-rodada, .st-mesa-fim) .st-b,
+:root[data-visual='sinal'][data-visual] main .st-jogar .st-hl > li > button {
+  transition:
+    transform var(--mv-toque) var(--mv-entra),
+    background-color var(--mv-toque) ease,
+    color var(--mv-toque) ease,
+    box-shadow var(--mv-toque) ease,
+    opacity var(--mv-curto) ease;
+}
+
+/* ── o fio do alto: com relógio, anda no passo dele (100 ms por tique); sem, desliza até a jogada nova ── */
+.st .st-placar-fio i {
+  transition: transform var(--mv-longo) var(--mv-entra);
+}
+.st .st-placar-fio[data-relogio] i {
+  transition: transform 0.12s linear;
+}
+[dir='rtl'] .st :is(.st-placar-fio, .mj-xp) i {
+  transform-origin: 100% 50%;
+}
+
+/* ── o "+12" e o "Combo ×2": uma cor, sem brilho em volta ── */
+:root[data-visual='sinal'][data-visual] .ganho {
+  font: 600 17px/1 var(--font-body, inherit);
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+  /* uma etiqueta de papel: passa por cima de outras palavras sem se misturar com elas */
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: var(--canvas);
+  animation: mj-surge 0.16s ease both;
+}
+:root[data-visual='sinal'][data-visual] .ganho.good {
+  color: var(--accent-ink);
+}
+:root[data-visual='sinal'][data-visual] .ganho.erro {
+  color: var(--ink);
+}
+:root[data-visual='sinal'][data-visual] .selo-combo {
+  top: 0;
+  translate: -50% 0;
+  font: 600 clamp(22px, 2.4vw, 32px) / 1.2 var(--font-display, inherit);
+  letter-spacing: -0.02em;
+  padding: 4px 16px 6px;
+  border-radius: var(--s-r, 6px);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  text-shadow: none;
+  animation: mj-surge 0.16s ease both;
+}
+
+/* ── o acerto e o erro no jeito do tema (`resposta.ts`): uma camada inerte, do tamanho da peça ── */
+.mv-resposta {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+}
+.mv-resposta > i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.mv-anel {
+  border: 2px solid var(--accent);
+}
+.mv-tinta {
+  background: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+.mv-resposta .mv-risco {
+  inset: auto 0 -7px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.mv-resposta > svg {
+  position: absolute;
+  inset-inline-end: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  fill: none;
+  stroke: var(--accent-contrast);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mv-resposta.nao .mv-anel {
+  border-color: var(--ink-muted);
+}
+.mv-resposta.nao .mv-tinta {
+  background: color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.mv-resposta.nao > svg {
+  background: var(--ink);
+  stroke: var(--canvas);
+}
+
+/* ── a pergunta nova e as opções dela: discretas, porque acontecem a rodada inteira ── */
+:root[data-visual='sinal'][data-visual] main .st-mesa .blitz-palavra b {
+  animation: mj-surge var(--mv-curto) ease both;
+}
+:root[data-visual='sinal'][data-visual] main .st-mesa .opcoes-blitz button {
+  animation: mj-surge var(--mv-curto) ease calc(var(--i, 0) * 25ms) backwards;
+}
+/* respondida: a certa enche na hora, e as que sobraram recuam para ela aparecer */
+:root[data-visual='sinal'][data-visual]
+  main
+  .st-mesa
+  :is(.opcoes-blitz, .pj-opcoes, .pj-lista, .pj-paleta)
+  button:is(.certa, .ok) {
+  transition-duration: 60ms;
+}
+:root[data-visual='sinal'][data-visual] main .st-mesa .opcoes-blitz button:disabled:not(.certa, .errada, .pj-fora) {
+  opacity: 0.45;
+}
+
+/* ── as cartas da Memória: a cor é da face, então não há meio-tom no giro; só o par fechado se transforma ── */
+:root[data-visual='sinal'][data-visual] main .st-mesa .carta {
+  animation: none;
+  transition: none;
+}
+/* cheia da cor da casa por um instante, e a cor escorre até sobrar o contorno: do preto direto ao papel passava por um cinza */
+@keyframes mj-par {
+  0%,
+  40% {
+    background: var(--hot);
+    color: var(--accent-contrast);
+  }
+}
+:root[data-visual='sinal'][data-visual] main .st-mesa .carta.par {
+  animation: mj-par 0.42s ease;
+}
+
+/* ── caça-palavras: a palavra achada acende letra por letra, na ordem de ler ── */
+:root[data-visual='sinal'][data-visual] main .st-mesa .grade-caca > span {
+  transition:
+    background-color var(--mv-toque) ease,
+    transform var(--mv-toque) var(--mv-entra);
+}
+:root[data-visual='sinal'][data-visual] main .st-mesa .grade-caca > span.achada {
+  animation: mj-surge 0.16s ease backwards;
+  animation-delay: calc(var(--k, 0) * 35ms);
+}
+
+/* ── soletrar: a letra vira de perfil e volta com a resposta. Três respostas, três formas, uma cor só:
+      no lugar = cheia; em outro lugar = contorno grosso; fora = sem contorno e apagada ── */
+:root[data-visual='sinal'][data-visual] main .st-mesa .linha-termo .letra.certa,
+:root[data-visual='sinal'][data-visual] main .st-mesa .teclado button.certa {
+  background: var(--hot);
+  color: var(--accent-contrast);
+  box-shadow: none;
+}
+:root[data-visual='sinal'][data-visual] main .st-mesa .linha-termo .letra.lugar,
+:root[data-visual='sinal'][data-visual] main .st-mesa .teclado button.lugar {
+  background: none;
+  color: var(--hot-t);
+  box-shadow: inset 0 0 0 2px var(--hot);
+}
+:root[data-visual='sinal'][data-visual] main .st-mesa .linha-termo .letra.fora {
+  background: color-mix(in srgb, var(--ink) 10%, var(--canvas));
+  color: var(--dim);
+  box-shadow: none;
+}
+:root[data-visual='sinal'][data-visual] main .st-mesa .letra:is(.certa, .lugar, .fora) {
+  animation: mj-surge 0.15s ease calc(var(--i) * 110ms) backwards;
+}
+:root[data-visual='sinal'][data-visual] main .st-mesa .teclado button {
+  touch-action: manipulation;
+}
+
+/* ── o fim: a tela já entra inteira e com os botões prontos; a barra de XP enche ── */
+.mj-xp {
+  display: block;
+  width: min(100%, 360px);
+  height: 4px;
+  margin: 10px auto 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.mj-xp i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--hot);
+  transform-origin: 0 50%;
+  transition: transform 0.7s var(--mv-entra) 0.2s;
+}
+
+/* ── o Jogar: o jogo tocado troca de nome, e a página nova chega em cascata ── */
+.st .mj-troca {
+  animation: mj-surge var(--mv-curto) ease;
+}
+.st-jogar .st-hl[data-trocou] > li {
+  animation: mj-surge var(--mv-curto) ease calc(min(var(--i), 8) * 28ms) backwards;
+}
+
+/* ── a revisão: o dedo na carta. A página ainda rola na vertical; na horizontal quem manda é a carta ── */
+.st-rodada .st-toque {
+  touch-action: pan-y;
+  user-select: none;
+}
+/* o retrato da carta que sai, por cima da que chega (`rodadaSinal.ts`) */
+.st > .mj-saindo {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  padding: 0;
+  animation: none;
+  pointer-events: none;
+}
+:root[data-visual='sinal'][data-visual] main .st-rodada .st-notas .st-b[data-mira] {
+  background: var(--hot);
+  color: var(--accent-contrast);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes mj-sobe {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes mj-selo {
+    0% {
+      opacity: 0;
+      transform: translateY(10px) scale(0.92);
+    }
+    18%,
+    72% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+  /* sobe pouco: em cima da peça há sempre outra palavra para ler */
+  @keyframes mj-ganho {
+    0% {
+      opacity: 0;
+      transform: translateY(8px) scale(0.9);
+    }
+    14% {
+      opacity: 1;
+      transform: none;
+    }
+    70% {
+      opacity: 1;
+      transform: translateY(-4px);
+      animation-timing-function: ease-in;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+  @keyframes mj-acende {
+    0% {
+      transform: scale(0.7);
+    }
+    55% {
+      transform: scale(1.1);
+    }
+  }
+  /* até a metade a letra é a de antes, em contorno; a cor da resposta só existe do perfil em diante */
+  @keyframes mj-vira-letra {
+    0% {
+      transform: perspective(300px) rotateX(0);
+      background: transparent;
+      color: var(--ink);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 50%, transparent);
+      animation-timing-function: cubic-bezier(0.4, 0, 0.9, 0.7);
+    }
+    44.9% {
+      transform: perspective(300px) rotateX(-90deg);
+      background: transparent;
+      color: var(--ink);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 50%, transparent);
+      /* daqui em diante valem o fundo e a letra da resposta, de uma vez: sem isto a cor ia chegando aos poucos */
+      animation-timing-function: step-start;
+    }
+    45% {
+      transform: perspective(300px) rotateX(90deg);
+      animation-timing-function: cubic-bezier(0.2, 0.5, 0.35, 1);
+    }
+    82% {
+      transform: perspective(300px) rotateX(-8deg);
+      animation-timing-function: ease-in-out;
+    }
+    100% {
+      transform: perspective(300px) rotateX(0);
+    }
+  }
+  @keyframes mj-pulinho {
+    35% {
+      transform: translateY(-9px);
+      animation-timing-function: ease-in;
+    }
+    70% {
+      transform: translateY(0) scale(1.03, 0.97);
+      animation-timing-function: ease-out;
+    }
+  }
+
+  :root[data-visual='sinal'][data-visual]
+    main
+    .st-mesa
+    :is(.btn, .pj-peca, .teclado button, .pm-opcao, .pj-carta, .pj-cova):active,
+  :root[data-visual='sinal'][data-visual]
+    main
+    .st-mesa
+    :is(.pj-lista, .pj-opcoes, .opcoes-blitz, .pj-paleta)
+    button:active,
+  :root[data-visual='sinal'][data-visual] main :is(.st-rodada, .st-fim-da-rodada, .st-mesa-fim) .st-b:active {
+    transform: scale(0.97);
+    transition-duration: 0s;
+  }
+  :root[data-visual='sinal'][data-visual] main .st-jogar .st-hl > li > button:active {
+    transform: scale(0.98);
+    transition-duration: 0s;
+  }
+  :root[data-visual='sinal'][data-visual] main .st-mesa .carta:not(.virada, .par):active {
+    transform: scale(0.97);
+  }
+
+  :root[data-visual='sinal'][data-visual] .ganho {
+    animation: mj-ganho 0.9s var(--mv-entra) both;
+  }
+  :root[data-visual='sinal'][data-visual] .selo-combo {
+    animation: mj-selo 1s var(--mv-entra) both;
+  }
+  :root[data-visual='sinal'][data-visual] main .st-mesa .blitz-palavra b,
+  :root[data-visual='sinal'][data-visual] main .st-mesa .opcoes-blitz button {
+    animation-name: mj-sobe;
+    animation-timing-function: var(--mv-entra);
+  }
+  :root[data-visual='sinal'][data-visual] main .st-mesa .grade-caca > span.achada {
+    animation: mj-acende 0.3s ease-out backwards;
+    animation-delay: calc(var(--k, 0) * 35ms);
+  }
+  :root[data-visual='sinal'][data-visual] main .st-mesa .letra:is(.certa, .lugar, .fora) {
+    animation: mj-vira-letra 0.4s linear calc(var(--i) * 110ms) backwards;
+  }
+  /* A palavra fechada dá um pulinho, letra por letra, quando o ponto vale. Aqui o tabuleiro já é outro para o React (o degrau
+     subiu), e sem trocar a animação todas as letras viravam de novo. */
+  :root[data-visual='sinal'][data-visual] main .st-mesa .tab-termo.resolvido .letra {
+    animation: none;
+  }
+  :root[data-visual='sinal'][data-visual] main .st-mesa .tab-termo.resolvido .linha-termo.venceu .letra {
+    animation: mj-pulinho 0.42s cubic-bezier(0.2, 0.6, 0.4, 1) calc(var(--i) * 55ms) backwards;
+  }
+  .st .mj-troca,
+  .st-jogar .st-hl[data-trocou] > li {
+    animation-name: mj-sobe;
+    animation-timing-function: var(--mv-entra);
+  }
+}

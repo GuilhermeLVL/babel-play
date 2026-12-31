@@ -1,12 +1,13 @@
 /**
  * O ASSISTENTE AO VIVO — o núcleo, sem Express (`POST /api/ai/assistente/*`; spec
- * `docs/specs/2026-10-25-assistente-ao-vivo.md`). Quatro ajudas de IDIOMA sobre o texto que a PRÓPRIA pessoa está vendo
+ * `docs/specs/2026-10-25-assistente-ao-vivo.md`). Cinco ajudas de IDIOMA sobre o texto que a PRÓPRIA pessoa está vendo
  * na legenda ou acabou de falar:
  *
  *   expressoes    — as expressões idiomáticas e gírias da linha da legenda (automático; o cliente guarda em cache);
  *   termos        — o termo técnico ou a sigla da linha, em uma linha (automático; cache no cliente, por termo);
  *   comoRespondo  — três respostas curtas com a tradução (sob demanda) — ajuda de idioma, nunca "modo oculto";
- *   correcao      — a correção gentil da fala da própria pessoa (opt-in no cliente).
+ *   correcao      — a correção gentil da fala da própria pessoa (opt-in no cliente);
+ *   comoDigo      — o que a pessoa disse no idioma DELA, em três jeitos no idioma da conversa (sob demanda).
  *
  * A palavra acima do nível é 100% local (`src/core/assistente/palavrasAcimaDoNivel.ts`) e não passa por aqui.
  *
@@ -16,7 +17,7 @@
  *   2. O TETO DO DIA (`server/lib/assistenteAoVivo.ts`): o plano (`assistenteDia`). Grátis e convidado: 402
  *      `sem_plano`; o teto de hoje acabou: 429 `teto_do_assistente` — antes de portão, admissão ou provedor;
  *   3. PÚBLICO MENOR (ECA Digital): menor — ou quem não declarou a idade — recebe
- *      `INSTRUCAO_DE_SEGURANCA_PARA_MENORES` no fim do system, e o "Como respondo?" vai SEM o contexto (só a frase
+ *      `INSTRUCAO_DE_SEGURANCA_PARA_MENORES` no fim do system, e o "Como respondo?" e o "Como digo?" vão SEM o contexto (só a frase
  *      que a própria pessoa está vendo; nada de conversa de terceiros);
  *   4. RETENÇÃO ZERO: só provedor com `retencao: 'zdr'` (`pernasDaFuncao('assistente')`); sem perna, 501;
  *   5. o MESMO CAMINHO DAS OUTRAS FUNÇÕES: portão da nuvem, política de custo, admissão, a SUBCOTA de tokens do
@@ -38,6 +39,7 @@ import {
   type FormatoDeSaida,
   SAIDA_DA_CORRECAO,
   SAIDA_DAS_EXPRESSOES,
+  SAIDA_DO_COMO_DIGO,
   SAIDA_DO_COMO_RESPONDO,
   SAIDA_DOS_TERMOS,
 } from '../../../src/lib/esquemasDeSaida'
@@ -46,8 +48,10 @@ import {
   type EntradaDoAssistente,
   estaNaFrase,
   type ExpressaoDestacada,
+  type JeitoDeDizer,
   lerCorrecao,
   lerExpressoes,
+  lerJeitos,
   lerSugestoes,
   lerTermos,
   PARAMETROS_DO_ASSISTENTE,
@@ -91,6 +95,7 @@ export const ROTA_DO_ASSISTENTE: Readonly<Record<RecursoDoAssistente, string>> =
   termos: '/api/ai/assistente/termos',
   comoRespondo: '/api/ai/assistente/como-respondo',
   correcao: '/api/ai/assistente/correcao',
+  comoDigo: '/api/ai/assistente/como-digo',
 }
 
 /**
@@ -103,6 +108,7 @@ export const NIVEL_DO_RECURSO: Readonly<Record<RecursoDoAssistente, NivelDaTradu
   termos: 'rapida',
   comoRespondo: 'rapida',
   correcao: 'rapida',
+  comoDigo: 'rapida',
 }
 
 const SAIDA_DO_RECURSO: Readonly<Record<RecursoDoAssistente, FormatoDeSaida>> = {
@@ -110,6 +116,7 @@ const SAIDA_DO_RECURSO: Readonly<Record<RecursoDoAssistente, FormatoDeSaida>> = 
   termos: SAIDA_DOS_TERMOS,
   comoRespondo: SAIDA_DO_COMO_RESPONDO,
   correcao: SAIDA_DA_CORRECAO,
+  comoDigo: SAIDA_DO_COMO_DIGO,
 }
 
 /**
@@ -165,6 +172,12 @@ const ESQUEMAS = {
     lang: idioma,
     langDaPessoa: idioma,
   }),
+  comoDigo: z.strictObject({
+    minhaFala: z.string().trim().min(1).max(MAX_CARACTERES_DA_FALA),
+    contexto: z.array(z.string().trim().max(MAX_CARACTERES_DA_LINHA)).max(MAX_LINHAS_DE_CONTEXTO).optional(),
+    lang: idioma,
+    langDaPessoa: idioma,
+  }),
 } as const
 
 export type PedidoDoAssistente =
@@ -172,12 +185,14 @@ export type PedidoDoAssistente =
   | ({ recurso: 'termos' } & z.infer<(typeof ESQUEMAS)['termos']>)
   | ({ recurso: 'comoRespondo' } & z.infer<(typeof ESQUEMAS)['comoRespondo']>)
   | ({ recurso: 'correcao' } & z.infer<(typeof ESQUEMAS)['correcao']>)
+  | ({ recurso: 'comoDigo' } & z.infer<(typeof ESQUEMAS)['comoDigo']>)
 
 const MENSAGEM_DO_INVALIDO: Readonly<Record<RecursoDoAssistente, string>> = {
   expressoes: `pedido inválido: frase (1 a ${MAX_CARACTERES_DA_LINHA} caracteres), lang e langDaPessoa; nenhum outro campo`,
   termos: `pedido inválido: frase (1 a ${MAX_CARACTERES_DA_LINHA} caracteres), termos (até ${MAX_TERMOS_PEDIDOS}, cada um presente na frase), lang e langDaPessoa; nenhum outro campo`,
   comoRespondo: `pedido inválido: frase (1 a ${MAX_CARACTERES_DA_FALA} caracteres), contexto (até ${MAX_LINHAS_DE_CONTEXTO} linhas), lang e langDaPessoa; nenhum outro campo`,
   correcao: `pedido inválido: minhaFala (1 a ${MAX_CARACTERES_DA_FALA} caracteres), lang e langDaPessoa; nenhum outro campo`,
+  comoDigo: `pedido inválido: minhaFala (1 a ${MAX_CARACTERES_DA_FALA} caracteres), contexto (até ${MAX_LINHAS_DE_CONTEXTO} linhas), lang e langDaPessoa; nenhum outro campo`,
 }
 
 /** Lê o corpo cru de um recurso: o pedido validado (e o par de idiomas no rastro), ou o 400 `invalido`. */
@@ -200,6 +215,7 @@ export type ValorDoAssistente =
   | { recurso: 'termos'; termos: TermoExplicado[] }
   | { recurso: 'comoRespondo'; sugestoes: SugestaoDeResposta[] }
   | { recurso: 'correcao'; correcao: CorrecaoDaFala }
+  | { recurso: 'comoDigo'; jeitos: JeitoDeDizer[] }
 
 export interface AjudaEntregue {
   ok: true
@@ -233,6 +249,12 @@ function entradaDoPrompt(p: PedidoDoAssistente, menor: boolean): EntradaDoAssist
       }
     case 'correcao':
       return { recurso: 'correcao', minhaFala: p.minhaFala }
+    case 'comoDigo':
+      return {
+        recurso: 'comoDigo',
+        minhaFala: p.minhaFala,
+        ...(!menor && p.contexto?.length ? { contexto: p.contexto } : {}),
+      }
   }
 }
 
@@ -254,6 +276,10 @@ function lerValor(p: PedidoDoAssistente, texto: string): ValorDoAssistente | nul
     case 'correcao': {
       const correcao = lerCorrecao(texto, p.minhaFala)
       return correcao ? { recurso: 'correcao', correcao } : null
+    }
+    case 'comoDigo': {
+      const jeitos = lerJeitos(texto)
+      return jeitos ? { recurso: 'comoDigo', jeitos } : null
     }
   }
 }

@@ -1,0 +1,504 @@
+/*
+ * O ACABAMENTO DOS TEMAS EM FORMA (flag `cena_viva`; openspec `temas-em-forma`): a letra dos títulos, os cantos e o corte dos cartões de
+ * cada tema. Tudo pende de `<html data-em-forma>`, que só existe com o motor novo ligado: sem ele, o app fica como era. As letras ficam em
+ * `@layer base` para ceder à que a pessoa escolhe em Acessibilidade.
+ */
+@layer base {
+  html[data-em-forma][data-theme='sinal'],
+  html[data-em-forma] [data-theme='sinal'] {
+    --font-display-val: 'Geist', 'Archivo Fallback', sans-serif;
+    --s-peso: 500;
+    --s-esp: -0.02em;
+    --s-r: 10px;
+    --s-r2: 12px;
+    --s-rb: 10px;
+  }
+  html[data-em-forma][data-theme='agua'],
+  html[data-em-forma] [data-theme='agua'] {
+    --font-display-val: 'Quicksand', 'Archivo Fallback', sans-serif;
+    --s-peso: 500;
+    --s-esp: -0.02em;
+    --s-r: 22px;
+    --s-r2: 24px;
+    --s-rb: 22px;
+  }
+  html[data-em-forma][data-theme='areia'],
+  html[data-em-forma] [data-theme='areia'] {
+    --font-display-val: 'Marcellus', 'Archivo Fallback', serif;
+    --s-peso: 400;
+    --s-esp: -0.02em;
+    --s-r: 6px;
+    --s-r2: 8px;
+    --s-rb: 6px;
+  }
+  html[data-em-forma][data-theme='jardim'],
+  html[data-em-forma] [data-theme='jardim'] {
+    --font-display-val: 'Fraunces', 'Archivo Fallback', serif;
+    --s-peso: 400;
+    --s-esp: -0.02em;
+    --s-r: 18px;
+    --s-r2: 20px;
+    --s-rb: 18px;
+  }
+  html[data-em-forma][data-theme='vagalume'],
+  html[data-em-forma] [data-theme='vagalume'] {
+    --font-display-val: 'Gloock', 'Archivo Fallback', serif;
+    --s-peso: 400;
+    --s-esp: -0.02em;
+    --s-r: 16px;
+    --s-r2: 18px;
+    --s-rb: 16px;
+  }
+  html[data-em-forma][data-theme='neve'],
+  html[data-em-forma] [data-theme='neve'] {
+    --font-display-val: 'Jost', 'Archivo Fallback', sans-serif;
+    --s-peso: 400;
+    --s-esp: -0.02em;
+    --s-r: 14px;
+    --s-r2: 16px;
+    --s-rb: 14px;
+  }
+  html[data-em-forma][data-theme='aurora'],
+  html[data-em-forma] [data-theme='aurora'] {
+    --font-display-val: 'Syne', 'Archivo Fallback', sans-serif;
+    --s-peso: 500;
+    --s-esp: -0.02em;
+    --s-r: 14px;
+    --s-r2: 16px;
+    --s-rb: 14px;
+  }
+  html[data-em-forma][data-theme='observatorio'],
+  html[data-em-forma] [data-theme='observatorio'] {
+    --font-display-val: 'Forum', 'Archivo Fallback', serif;
+    --s-peso: 400;
+    --s-esp: -0.02em;
+    --s-r: 4px;
+    --s-r2: 6px;
+    --s-rb: 4px;
+  }
+  html[data-em-forma][data-theme='linear'],
+  html[data-em-forma] [data-theme='linear'] {
+    --font-display-val: 'Inter', 'Archivo Fallback', sans-serif;
+    --s-peso: 500;
+    --s-esp: -0.02em;
+    --s-r: 8px;
+    --s-r2: 10px;
+    --s-rb: 8px;
+  }
+  html[data-em-forma][data-theme='vercel'],
+  html[data-em-forma] [data-theme='vercel'] {
+    --font-display-val: 'Geist Mono', 'Archivo Fallback', monospace;
+    --s-peso: 500;
+    --s-esp: -0.05em;
+    --s-r: 2px;
+    --s-r2: 4px;
+    --s-rb: 2px;
+  }
+  html[data-em-forma][data-theme='notion'],
+  html[data-em-forma] [data-theme='notion'] {
+    --font-display-val: 'Newsreader', 'Archivo Fallback', serif;
+    --s-peso: 500;
+    --s-esp: -0.02em;
+    --s-r: 4px;
+    --s-r2: 6px;
+    --s-rb: 4px;
+  }
+  html[data-em-forma][data-theme='papel'],
+  html[data-em-forma] [data-theme='papel'] {
+    --font-display-val: 'Merriweather', 'Archivo Fallback', serif;
+    --s-peso: 400;
+    --s-esp: -0.02em;
+    --s-r: 3px;
+    --s-r2: 5px;
+    --s-rb: 3px;
+  }
+  html[data-em-forma][data-theme='origami'],
+  html[data-em-forma] [data-theme='origami'] {
+    --font-display-val: 'Zen Maru Gothic', 'Archivo Fallback', sans-serif;
+    --s-peso: 500;
+    --s-esp: -0.02em;
+    --s-r: 0px;
+    --s-r2: 0px;
+    --s-rb: 0px;
+  }
+  html[data-em-forma][data-theme='giz'],
+  html[data-em-forma] [data-theme='giz'] {
+    --font-display-val: 'Caveat', 'Archivo Fallback', sans-serif;
+    --s-peso: 600;
+    --s-esp: 0;
+    --s-r: 8px;
+    --s-r2: 10px;
+    --s-rb: 8px;
+  }
+  html[data-em-forma][data-theme='cordel'],
+  html[data-em-forma] [data-theme='cordel'] {
+    --font-display-val: 'Alfa Slab One', 'Archivo Fallback', serif;
+    --s-peso: 400;
+    --s-esp: 0.005em;
+    --s-r: 0px;
+    --s-r2: 0px;
+    --s-rb: 0px;
+  }
+  html[data-em-forma][data-theme='babel'],
+  html[data-em-forma] [data-theme='babel'] {
+    --font-display-val: 'Archivo', 'Archivo Fallback', sans-serif;
+    --s-peso: 600;
+    --s-esp: -0.02em;
+    --s-r: 4px;
+    --s-r2: 6px;
+    --s-rb: 4px;
+  }
+  html[data-em-forma][data-theme='vinil'],
+  html[data-em-forma] [data-theme='vinil'] {
+    --font-display-val: 'Righteous', 'Archivo Fallback', sans-serif;
+    --s-peso: 400;
+    --s-esp: 0;
+    --s-r: 24px;
+    --s-r2: 26px;
+    --s-rb: 30px;
+  }
+  html[data-em-forma][data-theme='radio'],
+  html[data-em-forma] [data-theme='radio'] {
+    --font-display-val: 'Rajdhani', 'Archivo Fallback', sans-serif;
+    --s-peso: 600;
+    --s-esp: -0.02em;
+    --s-r: 6px;
+    --s-r2: 8px;
+    --s-rb: 6px;
+  }
+  html[data-em-forma][data-theme='cinema'],
+  html[data-em-forma] [data-theme='cinema'] {
+    --font-display-val: 'Limelight', 'Archivo Fallback', serif;
+    --s-peso: 400;
+    --s-esp: 0;
+    --s-r: 2px;
+    --s-r2: 4px;
+    --s-rb: 2px;
+  }
+  html[data-em-forma][data-theme='fliperama'],
+  html[data-em-forma] [data-theme='fliperama'] {
+    --font-display-val: 'Silkscreen', 'Archivo Fallback', monospace;
+    --s-peso: 400;
+    --s-esp: 0;
+    --s-r: 0px;
+    --s-r2: 0px;
+    --s-rb: 0px;
+  }
+  html[data-em-forma][data-theme='neon'],
+  html[data-em-forma] [data-theme='neon'] {
+    --font-display-val: 'Tilt Neon', 'Archivo Fallback', sans-serif;
+    --s-peso: 400;
+    --s-esp: -0.02em;
+    --s-r: 12px;
+    --s-r2: 14px;
+    --s-rb: 12px;
+  }
+  html[data-em-forma][data-theme='mochi'],
+  html[data-em-forma] [data-theme='mochi'] {
+    --font-display-val: 'Baloo 2', 'Archivo Fallback', sans-serif;
+    --s-peso: 600;
+    --s-esp: -0.02em;
+    --s-r: 24px;
+    --s-r2: 26px;
+    --s-rb: 28px;
+  }
+  html[data-em-forma][data-theme='premium'],
+  html[data-em-forma] [data-theme='premium'] {
+    --font-display-val: 'Playfair Display', 'Archivo Fallback', serif;
+    --s-peso: 400;
+    --s-esp: -0.02em;
+    --s-r: 2px;
+    --s-r2: 4px;
+    --s-rb: 2px;
+  }
+  html[data-em-forma][data-theme='noite'],
+  html[data-em-forma] [data-theme='noite'] {
+    --font-display-val: 'Young Serif', 'Archivo Fallback', serif;
+    --s-peso: 400;
+    --s-esp: -0.02em;
+    --s-r: 6px;
+    --s-r2: 8px;
+    --s-rb: 6px;
+  }
+  html[data-em-forma][data-theme='onda'],
+  html[data-em-forma] [data-theme='onda'] {
+    --font-display-val: 'Shippori Mincho', 'Archivo Fallback', serif;
+    --s-peso: 500;
+    --s-esp: -0.02em;
+    --s-r: 2px;
+    --s-r2: 4px;
+    --s-rb: 2px;
+  }
+  html[data-em-forma][data-theme='ninfeia'],
+  html[data-em-forma] [data-theme='ninfeia'] {
+    --font-display-val: 'Cormorant Garamond', 'Archivo Fallback', serif;
+    --s-peso: 500;
+    --s-esp: -0.02em;
+    --s-r: 20px;
+    --s-r2: 22px;
+    --s-rb: 20px;
+  }
+  html[data-em-forma][data-theme='klimt'],
+  html[data-em-forma] [data-theme='klimt'] {
+    --font-display-val: 'Poiret One', 'Archivo Fallback', sans-serif;
+    --s-peso: 400;
+    --s-esp: -0.01em;
+    --s-r: 0px;
+    --s-r2: 0px;
+    --s-rb: 0px;
+  }
+  html[data-em-forma][data-theme='aguaviva'],
+  html[data-em-forma] [data-theme='aguaviva'] {
+    --font-display-val: 'Comfortaa', 'Archivo Fallback', sans-serif;
+    --s-peso: 500;
+    --s-esp: -0.02em;
+    --s-r: 24px;
+    --s-r2: 26px;
+    --s-rb: 26px;
+  }
+  html[data-em-forma][data-theme='saturno'],
+  html[data-em-forma] [data-theme='saturno'] {
+    --font-display-val: 'Unbounded', 'Archivo Fallback', sans-serif;
+    --s-peso: 400;
+    --s-esp: -0.03em;
+    --s-r: 16px;
+    --s-r2: 18px;
+    --s-rb: 16px;
+  }
+  html[data-em-forma][data-theme='brasa'],
+  html[data-em-forma] [data-theme='brasa'] {
+    --font-display-val: 'Bitter', 'Archivo Fallback', serif;
+    --s-peso: 500;
+    --s-esp: -0.02em;
+    --s-r: 10px;
+    --s-r2: 12px;
+    --s-rb: 10px;
+  }
+  html[data-em-forma][data-theme='chuva'],
+  html[data-em-forma] [data-theme='chuva'] {
+    --font-display-val: 'Josefin Sans', 'Archivo Fallback', sans-serif;
+    --s-peso: 400;
+    --s-esp: -0.02em;
+    --s-r: 14px;
+    --s-r2: 16px;
+    --s-rb: 14px;
+  }
+  html[data-em-forma][data-theme='vitral'],
+  html[data-em-forma] [data-theme='vitral'] {
+    --font-display-val: 'Cinzel', 'Archivo Fallback', serif;
+    --s-peso: 500;
+    --s-esp: 0;
+    --s-r: 2px;
+    --s-r2: 4px;
+    --s-rb: 2px;
+  }
+  html[data-em-forma][data-theme='borboleta'],
+  html[data-em-forma] [data-theme='borboleta'] {
+    --font-display-val: 'Italiana', 'Archivo Fallback', sans-serif;
+    --s-peso: 400;
+    --s-esp: 0;
+    --s-r: 24px;
+    --s-r2: 26px;
+    --s-rb: 24px;
+  }
+}
+
+/* Cada letra tem a altura dela: a mesma medida deixaria uma enorme e outra miúda. Aqui todas ficam com o mesmo corpo aos olhos. */
+html[data-em-forma][data-visual='sinal'] :is(h1, h2, h3, .s-logo) {
+  font-size-adjust: 0.5;
+}
+html[data-em-forma][data-visual='sinal'] .s-cab .s-logo {
+  font-size: 23px;
+  font-family: var(--font-display-val);
+  font-weight: var(--s-peso);
+  font-stretch: normal;
+}
+
+/* ── os cartões ─────────────────────────────────────────────────────────────── */
+html[data-em-forma]:is(
+    [data-theme='agua'],
+    [data-theme='neve'],
+    [data-theme='aurora'],
+    [data-theme='ninfeia'],
+    [data-theme='aguaviva'],
+    [data-theme='chuva']
+  ) {
+  --s-bloco: color-mix(in srgb, var(--ink) 8%, transparent);
+  --s-bloco-2: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+html[data-em-forma]:is(
+    [data-theme='vagalume'],
+    [data-theme='observatorio'],
+    [data-theme='linear'],
+    [data-theme='vercel'],
+    [data-theme='notion'],
+    [data-theme='giz'],
+    [data-theme='radio'],
+    [data-theme='fliperama'],
+    [data-theme='neon'],
+    [data-theme='premium'],
+    [data-theme='klimt'],
+    [data-theme='saturno'],
+    [data-theme='vitral']
+  ) {
+  --s-bloco: color-mix(in srgb, var(--ink) 2.5%, var(--canvas));
+}
+html[data-em-forma]:is(
+    [data-theme='vagalume'],
+    [data-theme='observatorio'],
+    [data-theme='linear'],
+    [data-theme='vercel'],
+    [data-theme='notion'],
+    [data-theme='giz'],
+    [data-theme='radio'],
+    [data-theme='fliperama'],
+    [data-theme='neon'],
+    [data-theme='premium'],
+    [data-theme='klimt'],
+    [data-theme='saturno'],
+    [data-theme='vitral']
+  )
+  .s-tela
+  .s-bloco {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent);
+}
+html[data-em-forma]:is([data-theme='papel'], [data-theme='origami'], [data-theme='cordel'], [data-theme='onda'])
+  .s-tela
+  .s-bloco {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent),
+    3px 3px 0 color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+/* a forma se pega: arrastar gira, apertar amassa, tocar espalha */
+html[data-em-forma][data-chega] .s-cena {
+  cursor: grab;
+}
+html[data-em-forma][data-chega] .s-cena:active {
+  cursor: grabbing;
+}
+
+/* ── A PÁGINA TAMBÉM VIVE: `data-chega` só existe com as animações ligadas ───── */
+html[data-em-forma][data-chega] .s-tela .s-bloco,
+html[data-em-forma][data-chega] .st-hl > li > button {
+  position: relative;
+  overflow: hidden;
+}
+/* a luz que segue o ponteiro */
+html[data-em-forma][data-chega] :is(.s-tela .s-bloco, .st-hl > li > button)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    190px circle at var(--luz-x, 50%) var(--luz-y, 50%),
+    color-mix(in srgb, var(--accent) 30%, transparent),
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-em-forma][data-chega] :is(.s-tela .s-bloco, .st-hl > li > button):hover::after {
+    opacity: 1;
+  }
+  html[data-em-forma][data-chega] .st-hl > li > button {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html[data-em-forma][data-chega] .st-hl > li > button:hover {
+    transform: translateY(-4px);
+  }
+  html[data-em-forma][data-chega] .st-hl > li > button:hover canvas {
+    transform: scale(1.06) rotate(-1.5deg);
+  }
+  html[data-em-forma][data-chega] .st-hl > li > button canvas {
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+/* o Início chega em cascata, do jeito do tema */
+html[data-em-forma][data-chega] .s-dobra > h1,
+html[data-em-forma][data-chega] .s-dobra > .s-convite,
+html[data-em-forma][data-chega] .s-caminhos > .s-bloco,
+html[data-em-forma][data-chega] .s-dobra > .s-continuar {
+  animation: ef-sobe 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(0.12s + var(--ordem, 0) * 0.075s);
+}
+html[data-em-forma][data-chega] .s-caminhos > .s-bloco:nth-child(1) {
+  --ordem: 2;
+}
+html[data-em-forma][data-chega] .s-caminhos > .s-bloco:nth-child(2) {
+  --ordem: 3;
+}
+html[data-em-forma][data-chega] .s-caminhos > .s-bloco:nth-child(3) {
+  --ordem: 4;
+}
+html[data-em-forma][data-chega] .s-caminhos > .s-bloco:nth-child(4) {
+  --ordem: 5;
+}
+html[data-em-forma][data-chega] .s-caminhos > .s-bloco:nth-child(5) {
+  --ordem: 6;
+}
+html[data-em-forma][data-chega] .s-dobra > .s-continuar {
+  --ordem: 8;
+}
+html[data-em-forma][data-chega='lado'] :is(.s-dobra > h1, .s-caminhos > .s-bloco) {
+  animation-name: ef-lado;
+}
+html[data-em-forma][data-chega='abre'] :is(.s-dobra > h1, .s-caminhos > .s-bloco) {
+  animation-name: ef-abre;
+}
+html[data-em-forma][data-chega='circulo'] :is(.s-dobra > h1, .s-caminhos > .s-bloco) {
+  animation-name: ef-circulo;
+}
+html[data-em-forma][data-chega='faixa'] :is(.s-dobra > h1, .s-caminhos > .s-bloco) {
+  animation-name: ef-faixa;
+}
+@keyframes ef-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@keyframes ef-lado {
+  from {
+    opacity: 0;
+    transform: translateX(46px);
+  }
+}
+@keyframes ef-abre {
+  from {
+    opacity: 0;
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes ef-circulo {
+  from {
+    opacity: 0;
+    clip-path: circle(0 at 50% 100%);
+  }
+  to {
+    clip-path: circle(150% at 50% 100%);
+  }
+}
+@keyframes ef-faixa {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-em-forma][data-chega] .s-dobra :is(h1, .s-convite, .s-bloco, .s-continuar) {
+    animation: none;
+  }
+}
+
+/* ── AO VIVO E CONVERSA: quem manda é o texto. A cena vira um selo (`sutil`), e o lugar dela encolhe junto ────────────── */
+html[data-em-forma] .st-duo > .st-duo-onda {
+  height: clamp(84px, 19vh, 172px);
+}

@@ -1,4 +1,5 @@
 import type { NomeDoDesenho } from './desenhos';
+import type { Momento } from './forma/temas';
 
 /**
  * O QUE AS PARTÍCULAS MOSTRAM AGORA (openspec `visual-sinal`). Cada tela declara a sua cena e o lugar dela (`CenaSinal`);
@@ -38,7 +39,8 @@ export type CenaDoSinal =
       /** O que acabou de ser dito, do lado de quem disse: aquele lado vira o desenho. */
       objeto?: { nome: NomeDoDesenho; lado: -1 | 1 };
     }
-  | { tipo: 'objeto'; nome: ObjetoDoSinal }
+  /** `momento`: o que a tela quer dizer com ele, quando o nome não basta (o fone é "ouvir" e também "nada ainda"). */
+  | { tipo: 'objeto'; nome: ObjetoDoSinal; momento?: Momento }
   | { tipo: 'desenho'; nome: NomeDoDesenho }
   /** `borrao`: 0 = nítida, 1 = quase poeira. Em Cartões é o quanto a palavra já saiu da memória. */
   | {
@@ -68,37 +70,58 @@ export interface Pedido {
   nivel?: () => number;
   /** Em quanto tempo a cena se forma (ms). O objeto que acabou de ser dito vem depressa: a voz não espera. */
   ms?: number;
+  /** A cena acompanha um texto que manda na tela (legenda, conversa): pequena, de beira macia e com menos luz. */
+  sutil?: boolean;
 }
 
-const pilha = new Map<symbol, Pedido>();
-const ouvintes = new Set<() => void>();
-let atual: Pedido | null = null;
-
-function avisar() {
-  atual = [...pilha.values()].at(-1) ?? null;
-  for (const f of ouvintes) f();
-}
-export function pedirCena(quem: symbol, pedido: Pedido): void {
-  pilha.set(quem, pedido);
-  avisar();
-}
-export function largarCena(quem: symbol): void {
-  if (pilha.delete(quem)) avisar();
-}
-export const cenaPedida = (): Pedido | null => atual;
-export function assinarCenas(f: () => void): () => void {
-  ouvintes.add(f);
-  return () => ouvintes.delete(f);
-}
-
-/* ── O QUE ACABOU DE ACONTECER: um gesto do palco, por cima da cena atual ─────── */
+/** O que acabou de acontecer: um gesto do palco, por cima da cena atual. */
 export type Reacao = 'errou' | 'lembrou' | 'balancou';
-const reacoes = new Set<(r: Reacao) => void>();
-export const reagirNoPalco = (r: Reacao): void => reacoes.forEach((f) => f(r));
-export function assinarReacoes(f: (r: Reacao) => void): () => void {
-  reacoes.add(f);
-  return () => reacoes.delete(f);
+
+/** QUEM CONTA A UM PALCO O QUE MOSTRAR. O app tem um; a janela flutuante, que é outro documento, tem o dela. */
+export interface FonteDeCenas {
+  pedir: (quem: symbol, pedido: Pedido) => void;
+  largar: (quem: symbol) => void;
+  pedida: () => Pedido | null;
+  assinar: (f: () => void) => () => void;
+  reagir: (r: Reacao) => void;
+  assinarReacoes: (f: (r: Reacao) => void) => () => void;
 }
+export function criarFonteDeCenas(): FonteDeCenas {
+  const pilha = new Map<symbol, Pedido>();
+  const ouvintes = new Set<() => void>();
+  const reacoes = new Set<(r: Reacao) => void>();
+  let atual: Pedido | null = null;
+  const avisar = () => {
+    atual = [...pilha.values()].at(-1) ?? null;
+    for (const f of ouvintes) f();
+  };
+  return {
+    pedir: (quem, pedido) => {
+      pilha.set(quem, pedido);
+      avisar();
+    },
+    largar: (quem) => {
+      if (pilha.delete(quem)) avisar();
+    },
+    pedida: () => atual,
+    assinar: (f) => {
+      ouvintes.add(f);
+      return () => ouvintes.delete(f);
+    },
+    reagir: (r) => reacoes.forEach((f) => f(r)),
+    assinarReacoes: (f) => {
+      reacoes.add(f);
+      return () => reacoes.delete(f);
+    },
+  };
+}
+export const CENAS_DO_APP = criarFonteDeCenas();
+export const pedirCena = CENAS_DO_APP.pedir;
+export const largarCena = CENAS_DO_APP.largar;
+export const cenaPedida = CENAS_DO_APP.pedida;
+export const assinarCenas = CENAS_DO_APP.assinar;
+export const reagirNoPalco = CENAS_DO_APP.reagir;
+export const assinarReacoes = CENAS_DO_APP.assinarReacoes;
 
 /** Palavra comprida vira risco: acima disto a tela mostra o texto, e o palco, nada. */
 const LETRAS_NO_PALCO = 18;

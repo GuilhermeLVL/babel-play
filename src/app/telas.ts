@@ -9,13 +9,18 @@ import { PaginaDoInterprete } from '../components/views/captura/interprete/pagin
 import { FLAG_NAVEGACAO_SIMPLES, FLAG_VISUAL_SINAL } from '../core/planos';
 import { flagLigada } from '../lib/flagsCache';
 import { lazyComRecarga } from '../lib/lazyComRecarga';
-import { registrarTelas } from '../lib/polimento/precarga';
+import { pedirTela, registrarTelas } from '../lib/polimento/precarga';
+import { urlParaEstado } from '../lib/rotas';
 
 /* As telas do menu têm o `import()` com nome: é o mesmo pedido que a pré-carga faz no toque do item do
    menu e com o navegador ocioso (`lib/polimento/precarga.ts`), para a tela não esperar o arquivo. */
 const carregarCaptura = () => import('../components/views/LiveCapture');
 const carregarBiblioteca = () => import('../components/views/Library');
-const carregarLivros = () => import('../components/views/Livros');
+/* O catálogo desce junto com a tela: ele é o conteúdo dela, e pedido depois custava mais uma volta de rede. */
+const carregarLivros = () => {
+  void import('../lib/livros/catalogo').then((m) => m.carregarCatalogo()).catch(() => undefined);
+  return import('../components/views/Livros');
+};
 const carregarAjustes = () => import('../components/views/Settings');
 const carregarCartoes = () => import('../components/views/Cartoes');
 const carregarJogar = () => import('../components/views/Play');
@@ -27,7 +32,7 @@ const carregarAjuda = () => import('../components/views/Ajuda');
 const carregarEstilo = () => import('../components/views/sinal/EstiloSinal');
 export const LiveCapture = lazyComRecarga(carregarCaptura);
 export const Library = lazyComRecarga(carregarBiblioteca);
-/* Livros: o catálogo de domínio público. Pedaço de rota; o JSON do catálogo só desce quando a tela abre. */
+/* Livros: o catálogo de domínio público. Pedaço de rota; o JSON do catálogo só desce com ela. */
 export const Livros = lazyComRecarga(carregarLivros);
 export const Analysis = lazyComRecarga(() => import('../components/views/Analysis'));
 export const Settings = lazyComRecarga(carregarAjustes);
@@ -88,8 +93,10 @@ if (typeof window !== 'undefined') {
   void TrilhoDoQuest.carregar().catch(() => undefined);
   if (sinal || flagLigada(FLAG_NAVEGACAO_SIMPLES))
     void import('../components/shell/CabecalhoSimples').catch(() => undefined);
-  if (/^\/(app\/?)?$/.test(window.location.pathname))
-    void (sinal ? InicioSinal : InicioDoQuest).carregar().catch(() => undefined);
+  /* Quem abre direto noutra tela: o pedaço dela também sai agora, e não depois de o React montar (28/12/2026). */
+  const { view } = urlParaEstado(window.location.pathname);
+  if (view === 'hub') void (sinal ? InicioSinal : InicioDoQuest).carregar().catch(() => undefined);
+  else void pedirTela(view);
 }
 export const Login = lazyComRecarga(() => import('../components/Login'));
 export const ResetPassword = lazyComRecarga(() => import('../components/auth/ResetPassword'));

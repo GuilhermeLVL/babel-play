@@ -8,10 +8,11 @@ import { type FalaDeAgora, useObjetoDaFala } from '../src/lib/sinal/useObjetoDaF
 /* Só estas palavras têm desenho neste teste. */
 const COM_DESENHO: Record<string, number> = { fox: 1, grapes: 2, tree: 3, lion: 4, mouse: 5, bird: 6 }
 vi.mock('../src/lib/sinal/palavras', () => ({
-  desenhoDaPalavra: async (p: string) => {
-    const n = COM_DESENHO[p.toLowerCase()]
-    return n ? `palavra:${n}` : null
-  },
+  desenhosDaFala: async (l: { palavra: string; inicio: number }[]) =>
+    l.map((p) => {
+      const n = COM_DESENHO[p.palavra.toLowerCase()]
+      return { ...p, nome: n ? `palavra:${n}` : null }
+    }),
 }))
 
 describe('as palavras de uma fala que podem virar desenho', () => {

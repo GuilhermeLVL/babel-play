@@ -192,9 +192,12 @@ export async function apiFetch(input: string, init?: ApiInit): Promise<Response>
   }
 }
 
-/** O ponteiro chegou perto de um destino do menu: os dados dele saem na frente do clique. Nunca falha para quem chama. */
-export function adiantarDados(tela: string): void {
-  for (const url of leiturasDaTela(tela)) void apiFetch(url).catch(() => undefined)
+/** O ponteiro chegou perto de um destino do menu: os dados dele saem na frente do clique. Nunca falha para quem chama. Termina
+    quando todos chegaram (`TelaMontada` espera por isso para soltar o que não é da tela). */
+export async function adiantarDados(tela: string): Promise<void> {
+  /* Antes de a identidade ser conhecida nada é lembrado, e a tela pediria tudo de novo. */
+  await aguardarIdentidade()
+  await Promise.allSettled(leiturasDaTela(tela).map((url) => apiFetch(url)))
 }
 
 async function irAoServidor(input: string, init?: ApiInit): Promise<Response> {

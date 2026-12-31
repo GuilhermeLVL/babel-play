@@ -693,6 +693,7 @@ describe('POST /api/ai/assistente/* — assistente ao vivo (flag assistente_ao_v
       ['/api/ai/assistente/termos', await s.post('/api/ai/assistente/termos', corpo)],
       ['/api/ai/assistente/como-respondo', await s.post('/api/ai/assistente/como-respondo', corpo)],
       ['/api/ai/assistente/correcao', await s.post('/api/ai/assistente/correcao', corpo)],
+      ['/api/ai/assistente/como-digo', await s.post('/api/ai/assistente/como-digo', corpo)],
     ]
   }
   async function flag(habilitada: boolean) {

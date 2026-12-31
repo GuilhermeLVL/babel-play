@@ -538,6 +538,7 @@ describe('as folhas (telas.js:190-255)', () => {
     expect(d.querySelector('.folha-glosa')?.textContent).toBe('entregando')
     expect([...d.querySelectorAll('.folha-grade .folha-acao')].map((b) => b.textContent?.trim())).toEqual([
       'Ouvir',
+      'Ouvir devagar',
       'Falar eu',
       'Guardar',
     ])

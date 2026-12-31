@@ -1,5 +1,5 @@
 /**
- * O workflow que liga um visual pelo GitHub: lista FECHADA de flags de desenho (nada de venda, anúncio ou IA de nuvem), só pela
+ * O workflow que liga um visual pelo GitHub: lista FECHADA de flags de desenho e das que rodam só no aparelho (nada de venda, anúncio ou IA de nuvem), só pela
  * `main`, com o Environment, e o comando casa com a CLI de operação.
  */
 import { existsSync, readFileSync } from 'node:fs'
@@ -8,7 +8,13 @@ import { join } from 'node:path'
 import yaml from 'js-yaml'
 import { describe, expect, it } from 'vitest'
 
-import { FLAG_LIVRO_EM_HISTORIA, FLAG_VISUAL_SINAL } from '../src/core/planos'
+import {
+  FLAG_CENA_VIVA,
+  FLAG_LEGENDA_ANTECIPADA,
+  FLAG_LIVRO_EM_HISTORIA,
+  FLAG_TRADUTOR_MULTILINGUE,
+  FLAG_VISUAL_SINAL,
+} from '../src/core/planos'
 
 const RAIZ = join(__dirname, '..')
 const wf = yaml.load(readFileSync(join(RAIZ, '.github/workflows/ligar-flag.yml'), 'utf8')) as {
@@ -28,9 +34,15 @@ describe('ligar-flag.yml', () => {
     expect(wf.permissions).toEqual({ contents: 'read' })
   })
 
-  it('a lista é fechada, só de desenho', () => {
+  it('a lista é fechada: desenho e o que roda só no aparelho', () => {
     expect(chave!.type).toBe('choice')
-    expect(chave!.options).toEqual([FLAG_VISUAL_SINAL, FLAG_LIVRO_EM_HISTORIA])
+    expect(chave!.options).toEqual([
+      FLAG_VISUAL_SINAL,
+      FLAG_LIVRO_EM_HISTORIA,
+      FLAG_CENA_VIVA,
+      FLAG_LEGENDA_ANTECIPADA,
+      FLAG_TRADUTOR_MULTILINGUE,
+    ])
     expect(acao!.options).toEqual(['ligar', 'desligar'])
   })
 

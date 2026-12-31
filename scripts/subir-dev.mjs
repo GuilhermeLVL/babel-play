@@ -36,6 +36,9 @@ const filho = spawn(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'server.
        filho: o servidor caía no padrão 3000 e quem seguisse o texto abriria uma porta vazia. E o
        cache dos modelos no navegador é POR PORTA — trocar de porta faz baixar o Whisper de novo. */
     PORT: PORTA,
+    // Cada cópia do projeto com o seu cache do Vite: o padrão é uma pasta temporária só, e duas cópias abertas ao
+    // mesmo tempo invalidavam uma à outra (504 `Outdated Optimize Dep`, tela branca).
+    VITE_CACHE_DIR: process.env.VITE_CACHE_DIR || `${process.cwd()}/node_modules/.vite-dev-local`,
     VITE_AUTH_REQUIRED: '0',
     VITE_SUPABASE_URL: '',
     VITE_SUPABASE_ANON_KEY: '',
@@ -49,7 +52,7 @@ const filho = spawn(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'server.
     // "O Início é o menu" (openspec navegacao-mais-simples).
     FLAGS_LIGADAS_NO_DEV:
       process.env.FLAGS_LIGADAS_NO_DEV ??
-      'ia_de_estudo,parceiro_de_leitura,livro_em_historia,visual_sinal,voz_no_aparelho',
+      'ia_de_estudo,parceiro_de_leitura,livro_em_historia,visual_sinal,cena_viva,voz_no_aparelho,assistente_ao_vivo,tradutor_multilingue,legenda_antecipada',
     // Os pesos da voz de alta qualidade (Supertonic 3), os mesmos de produção: baixados só quando a pessoa pede.
     VITE_VOZ_MODELO_URL: process.env.VITE_VOZ_MODELO_URL || `http://localhost:${PORTA}/modelos-em-dev/supertonic-3`,
   },

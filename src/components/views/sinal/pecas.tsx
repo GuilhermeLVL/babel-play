@@ -3,6 +3,8 @@ import '../../../styles/sinalTelas.css';
 import React, { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { t } from '../../../lib/i18n';
+import { abrirPeca } from '../../../lib/movimento/superficie';
+import { useTextoEmVista } from '../../../lib/movimento/useEntradaDaPagina';
 import type { CenaDoSinal } from '../../../lib/sinal/cenas';
 import CenaSinal from '../../sinal/CenaSinal';
 
@@ -87,6 +89,7 @@ export function VitrineSinal({
   palco,
   sobre,
   rotulo,
+  quem,
   children,
 }: {
   cena: CenaDoSinal | null;
@@ -94,13 +97,18 @@ export function VitrineSinal({
   palco?: ReactNode;
   sobre: ReactNode;
   rotulo: string;
+  /** De quem é o texto do palco: quando muda, o texto troca com um esmaecer. */
+  quem?: string;
   children: ReactNode;
 }) {
+  const texto = useTextoEmVista<HTMLDivElement>(quem);
   return (
     <div className="st-vit">
       <aside className="st-vp" aria-label={rotulo}>
         {cena ? <CenaSinal className="st-vs" cena={cena} /> : <div className="st-vs">{palco}</div>}
-        <div className="st-vi">{sobre}</div>
+        <div ref={texto} className="st-vi">
+          {sobre}
+        </div>
       </aside>
       <div className="st-vl">{children}</div>
     </div>
@@ -234,6 +242,7 @@ export function Painel({
       c.style.top = `${embaixo + alt + M <= chao ? embaixo : Math.max(M, emCima)}px`;
     };
     por();
+    const fecharPeca = abrirPeca(c, { jeito: 'menu', chave: g, origem: g });
     c.querySelector<HTMLElement>('button,input,select,[tabindex]')?.focus({ preventScroll: true });
     const fora = (e: PointerEvent) => {
       const a = e.target as Node;
@@ -252,6 +261,7 @@ export function Painel({
     addEventListener('keydown', tecla, true);
     addEventListener('resize', por);
     return () => {
+      fecharPeca();
       ro?.disconnect();
       removeEventListener('pointerdown', fora, true);
       removeEventListener('keydown', tecla, true);
@@ -332,3 +342,10 @@ export function Numeros({ itens }: { itens: readonly (readonly [ReactNode, React
     </dl>
   );
 }
+
+/** O sinal de mais dos botões do Sinal. */
+export const Mais = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);

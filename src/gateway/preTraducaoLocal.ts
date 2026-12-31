@@ -11,7 +11,11 @@ import { MotorAindaCarregando } from '../core/robustness';
 import type { MtResult, TranslationProvider } from './capabilities';
 
 /** Os únicos motores que a pré-tradução aceita: traduzem no aparelho, sem rede. */
-export const MOTORES_LOCAIS_DE_PRE_TRADUCAO: ReadonlySet<string> = new Set(['opus-mt-local', 'bergamot-local']);
+export const MOTORES_LOCAIS_DE_PRE_TRADUCAO: ReadonlySet<string> = new Set([
+  'opus-mt-local',
+  'bergamot-local',
+  'versormt-local',
+]);
 
 export const ehMotorLocalDePreTraducao = (id: string): boolean => MOTORES_LOCAIS_DE_PRE_TRADUCAO.has(id);
 

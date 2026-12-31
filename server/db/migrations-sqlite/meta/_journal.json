@@ -757,6 +757,27 @@
       "when": 1794800034018,
       "tag": "0109_flag_visual_sinal",
       "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "6",
+      "when": 1794800035018,
+      "tag": "0110_flag_cena_viva",
+      "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "6",
+      "when": 1794800036018,
+      "tag": "0111_flag_tradutor_multilingue",
+      "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "6",
+      "when": 1794800037018,
+      "tag": "0112_flag_legenda_antecipada",
+      "breakpoints": true
     }
   ]
 }

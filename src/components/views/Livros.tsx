@@ -17,12 +17,13 @@ import { pedirNarracao } from '../../lib/leitor/pedidoDeNarracao';
 import { abrirDetalheDoLivro, abrirLivroNoLeitor, voltarAoCatalogo } from '../../lib/livros/abrir';
 import { carregarCatalogo } from '../../lib/livros/catalogo';
 import { prepararDoCatalogo, prepararMeuLivro } from '../../lib/livros/doCatalogo';
-import { filtrarMeusLivrosVisiveis, marcarAberto, useMeusLivros } from '../../lib/livros/meusLivros';
+import { filtrarMeusLivrosVisiveis, marcarAberto, recentes, useMeusLivros } from '../../lib/livros/meusLivros';
 import { leitorMenor, tetoDoLeitor } from '../../lib/livros/quemLe';
 import type { AgeProfileType } from '../../lib/profile';
 import CenaSinal from '../sinal/CenaSinal';
 import DetalheDoLivro from './livros/DetalheDoLivro';
 import EstanteEBackup from './livros/EstanteEBackup';
+import FichaNaEstante from './livros/FichaNaEstante';
 import MeusLivros from './livros/MeusLivros';
 import TrazerOSeu from './livros/TrazerOSeu';
 import Vitrine from './livros/Vitrine';
@@ -142,6 +143,8 @@ export default function Livros({
     );
   }
 
+  /* No Sinal a ficha abre POR CIMA da estante: fechar devolve a prateleira, a busca e a página como estavam. */
+  let ficha: React.ReactElement | null = null;
   /* ── Um livro aberto: o detalhe, ou a leitura ─────────────────────────────────────────────── */
   if (livroAberto) {
     const meu = meusVisiveis.find((m) => m.id === livroAberto.id && m.origem !== 'catalogo');
@@ -192,12 +195,12 @@ export default function Livros({
             key={livro.id}
             preparar={() => prepararDoCatalogo(livro, (i) => t('Parte {n}', { n: i + 1 }))}
             aoAbrir={() => marcarAberto(livro.id)}
-            aoVoltar={() => abrirDetalheDoLivro(livro)}
+            aoVoltar={() => (sinal ? voltarAoCatalogo() : abrirDetalheDoLivro(livro))}
           />
         </Suspense>
       );
     }
-    return (
+    ficha = (
       <DetalheDoLivro
         livro={livro}
         aoVoltar={voltarAoCatalogo}
@@ -207,8 +210,14 @@ export default function Livros({
         outrasEdicoes={edicoesEmOutrosIdiomas(livro, catalogo.livros, teto, catalogo.anoLimite)}
         aoAbrirEdicao={abrirDetalheDoLivro}
         aoLerEdicao={(e) => void abrirLivroNoLeitor(e)}
+        naEstante={sinal}
+        aoOrganizar={() => {
+          setAba('meus');
+          voltarAoCatalogo();
+        }}
       />
     );
+    if (!sinal) return ficha;
   }
 
   /* ── O catálogo ───────────────────────────────────────────────────────────────────────────── */
@@ -279,8 +288,17 @@ export default function Livros({
             aoOuvir={ouvir}
             aoOrganizar={() => setAba('meus')}
             aoTrazer={() => setAba('trazer')}
+            escolhido={
+              livroAberto?.id ??
+              recentes(
+                meusVisiveis.filter((m) => !!m.abertoEm),
+                1,
+              )[0]?.id ??
+              null
+            }
           />
         )}
+        {ficha && <FichaNaEstante aoFechar={voltarAoCatalogo}>{ficha}</FichaNaEstante>}
       </TelaSinal>
     );
   }

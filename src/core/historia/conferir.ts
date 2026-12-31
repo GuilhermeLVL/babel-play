@@ -10,6 +10,8 @@ function errosDoEpisodio(e: EpisodioDaHistoria, nome: string, desenhos: number, 
     const n = palavrasDoTrecho(t.en).length;
     if (!CENA.test(t.cena)) erros.push(`${onde}: cena desconhecida (${t.cena})`);
     if (!t.en || !t.pt) erros.push(`${onde}: sem texto ou sem tradução`);
+    if (t.luz && t.luz !== 'dia' && t.luz !== 'noite') erros.push(`${onde}: luz desconhecida (${t.luz})`);
+    if (t.bola && t.bola !== 'fina' && t.bola !== 'grande') erros.push(`${onde}: bolinha desconhecida (${t.bola})`);
     if ((t.cena === 'desenhos') !== !!t.desenhos?.length) erros.push(`${onde}: desenhos e cena não combinam`);
     for (const d of t.desenhos ?? []) {
       if (!desenho(d.d)) erros.push(`${onde}: desenho ${d.d} não existe`);

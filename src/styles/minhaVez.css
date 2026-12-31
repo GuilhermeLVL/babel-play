@@ -1,0 +1,133 @@
+/*
+ * A SUA VEZ (`MinhaVez.tsx`): o que a pessoa vai dizer, separado do que os outros disseram. Um bloco com fundo próprio, a frase a dizer
+ * na letra do tema e o que ela pensou, pequeno, embaixo. O tamanho sai do lugar (`--mv-f`), porque mora na página e na janela flutuante.
+ */
+.mv {
+  --mv-f: clamp(20px, 2.1vw, 32px);
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 18px 12px;
+  border-radius: var(--s-r2, 12px);
+  background: color-mix(in srgb, var(--ink) 8%, var(--canvas));
+  color: var(--ink);
+  text-align: left;
+  animation: mv-chega 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes mv-chega {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.mv header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+  font: 500 14px/1.4 var(--font-body);
+  color: var(--accent-ink, var(--accent));
+}
+.mv header b {
+  font-weight: 600;
+}
+.mv-ouvindo {
+  color: var(--ink-muted);
+}
+.mv .mv-ic {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px -8px -6px auto;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.mv svg {
+  width: 17px;
+  height: 17px;
+}
+.mv p {
+  margin: 0;
+}
+.mv-dizer {
+  font: var(--s-peso, 600) var(--mv-f) / 1.2 var(--font-display);
+  letter-spacing: var(--s-esp, -0.01em);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.mv-dizer[data-espera] {
+  opacity: 0.5;
+}
+.mv-pensei {
+  font: 400 16px/1.4 var(--font-body);
+  color: var(--ink-muted);
+}
+.mv-acoes,
+.mv-jeitos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.mv :is(.mv-acoes, .mv-jeitos) button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  border-radius: var(--s-rb, 8px);
+  background: none;
+  color: var(--ink);
+  font: 500 15px/1 var(--font-body);
+  cursor: pointer;
+  transition: background 0.18s;
+}
+.mv :is(.mv-acoes, .mv-jeitos) button:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.mv button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.mv button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.mv .mv-acoes .mv-mais,
+.mv .mv-jeitos button[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--canvas);
+}
+.mv-nota {
+  font: 400 14px/1.4 var(--font-body);
+  color: var(--ink-muted);
+}
+@media (pointer: coarse) {
+  .mv :is(.mv-acoes, .mv-jeitos) button {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mv {
+    animation: none;
+  }
+}
+/* na tela do Ao vivo: embaixo da legenda, sem empurrar a fala de agora para fora */
+.st-lad:has(> .mv) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 14px;
+}
+.st-lad > .mv {
+  max-height: 46vh;
+  overflow: auto;
+}

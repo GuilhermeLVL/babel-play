@@ -1,18 +1,26 @@
 import { useEffect, useState } from 'react';
 
+import type { DesenhoNaHora } from '../../core/sinal/desenhosNaHora';
+import type { PalavraDaFala } from '../../core/sinal/palavrasDaFala';
+import { noTom, numeroEscrito, separarTom, tomDoPar } from '../../core/sinal/palavrasNaHora';
+import { emOutroSentido } from '../../core/sinal/sentidoDaPalavra';
 import { baseLang } from '../languages';
 import type { NomeDoDesenho } from './desenhos';
 
 /**
  * O DESENHO DE UMA PALAVRA (openspec `visual-sinal`): do conjunto próprio do Frasy, em `public/sinal/desenhos/<n>.webp`. A
  * lista de cada idioma (`public/sinal/palavras/<idioma>.txt`: "número palavra palavra…" por linha) só é baixada quando uma
- * tela pede um desenho daquele idioma. Palavra sem desenho devolve `null`, e a tela mostra a onda dela. Origem: `docs/FONTES.md`.
+ * tela pede um desenho daquele idioma. No lugar do número pode vir um desenho feito na hora ("numero:37 thirty-seven",
+ * "cor:d9292b red"); o que se escreve com espaço vai com hífen, e "~orange" só é cor junto de um tom ("light orange").
+ * Palavra sem desenho devolve `null`, e a tela mostra a onda dela. Origem: `docs/FONTES.md`.
  */
+/** O número do arquivo, ou o nome do que é feito na hora. */
+export type Achado = number | DesenhoNaHora;
 const COM_LISTA = new Set(['en', 'pt', 'es', 'fr', 'it', 'de', 'ja', 'ko', 'zh', 'ru']);
-const listas = new Map<string, Promise<Map<string, number>>>();
-const prontas = new Map<string, Map<string, number>>();
+const listas = new Map<string, Promise<Map<string, Achado>>>();
+const prontas = new Map<string, Map<string, Achado>>();
 
-function lista(idioma: string): Promise<Map<string, number>> {
+function lista(idioma: string): Promise<Map<string, Achado>> {
   const pedida = listas.get(idioma);
   if (pedida) return pedida;
   const nova = fetch(`${import.meta.env.BASE_URL}sinal/palavras/${idioma}.txt`)
@@ -24,17 +32,17 @@ function lista(idioma: string): Promise<Map<string, number>> {
     })
     .catch(() => {
       listas.delete(idioma);
-      return new Map<string, number>();
+      return new Map<string, Achado>();
     });
   listas.set(idioma, nova);
   return nova;
 }
 
-export function lerLista(texto: string): Map<string, number> {
-  const m = new Map<string, number>();
+export function lerLista(texto: string): Map<string, Achado> {
+  const m = new Map<string, Achado>();
   for (const linha of texto.split('\n')) {
     const [n, ...palavras] = linha.split(' ');
-    for (const p of palavras) if (p) m.set(p, Number(n));
+    for (const p of palavras) if (p) m.set(p, /^\d+$/.test(n) ? Number(n) : (n as DesenhoNaHora));
   }
   return m;
 }
@@ -57,22 +65,82 @@ export function formasDaPalavra(palavra: string, idioma: string): string[] {
   return [...new Set(f)].filter((x) => x.length > 1 || !/^\p{Script=Latin}$/u.test(x));
 }
 
-const naLista = (m: Map<string, number>, palavra: string, idioma: string): NomeDoDesenho | null => {
+const nomeDe = (a: Achado): NomeDoDesenho => (typeof a === 'number' ? `palavra:${a}` : a);
+/** Tira a pontuação colada, sem mexer na maiúscula. */
+const limpa = (p: string) => p.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, '').replace(/['’]s$/, '');
+
+/** O que são duas ou mais palavras numa ideia só: "thirty-seven", "trinta e sete", "light blue", "azul-claro", "hellblau". */
+function composto(m: Map<string, Achado>, escrito: string): DesenhoNaHora | null {
+  const partes = limpa(escrito)
+    .toLocaleLowerCase()
+    .split(/[\s-]+/);
+  const inteiro = m.get(partes.join('-'));
+  if (typeof inteiro === 'string') return inteiro;
+  const cor = (p: string) => {
+    const a = m.get(`~${p}`) ?? m.get(p);
+    return typeof a === 'string' && a.startsWith('cor:') ? a : null;
+  };
+  const par = partes.length === 1 ? separarTom(partes[0]) : partes.length === 2 ? tomDoPar(partes[0], partes[1]) : null;
+  const base = par && cor(par.cor);
+  return par && base ? noTom(base, par.tom) : null;
+}
+
+const naLista = (m: Map<string, Achado>, palavra: string, idioma: string): NomeDoDesenho | null => {
+  /* "March" e "May" são meses só com a maiúscula: a escrita exata vem antes ("march" é marchar). */
+  const exata = m.get(limpa(palavra));
+  if (exata !== undefined) return nomeDe(exata);
   for (const f of formasDaPalavra(palavra, idioma)) {
     const n = m.get(f);
-    if (n !== undefined) return `palavra:${n}`;
+    if (n !== undefined) return nomeDe(n);
   }
-  return null;
+  return composto(m, palavra);
 };
 
-export async function desenhoDaPalavra(palavra: string, idioma: string): Promise<NomeDoDesenho | null> {
+/** `frase` é onde a palavra foi dita: se ali ela tem outro sentido ("bank" do rio), não há desenho. */
+export async function desenhoDaPalavra(palavra: string, idioma: string, frase?: string): Promise<NomeDoDesenho | null> {
   const l = baseLang(idioma);
-  if (!palavra || !COM_LISTA.has(l)) return null;
+  const escrito = palavra && numeroEscrito(palavra);
+  if (escrito) return escrito;
+  if (!palavra || !COM_LISTA.has(l) || emOutroSentido(palavra, frase, l)) return null;
   return naLista(await lista(l), palavra, l);
 }
 
-/** O mesmo, para uma peça de tela: `undefined` enquanto a lista não chegou. */
-export function useDesenhoDaPalavra(palavra: string | undefined, idioma: string): NomeDoDesenho | null | undefined {
+/** Quantas palavras seguidas podem ser uma ideia só ("noventa e nove", "quatre-vingt-dix-neuf"). */
+const SEGUIDAS = /^[\p{L}\p{M}]+(?:[ -][\p{L}\p{M}]+){1,3}/u;
+
+/**
+ * O DESENHO DE CADA PALAVRA DE UMA FALA, na ordem. O que é uma ideia só sai uma vez e inteiro: "thirty-seven" é 37, e não 30 e
+ * depois 7; "light blue" é um azul claro.
+ */
+export async function desenhosDaFala(
+  palavras: readonly PalavraDaFala[],
+  idioma: string,
+  texto: string,
+): Promise<(PalavraDaFala & { nome: NomeDoDesenho | null })[]> {
+  const l = baseLang(idioma);
+  const m = COM_LISTA.has(l) ? await lista(l) : null;
+  const saem: (PalavraDaFala & { nome: NomeDoDesenho | null })[] = [];
+  let ate = 0;
+  for (const p of palavras) {
+    if (p.inicio < ate) continue;
+    let junto = m && SEGUIDAS.exec(texto.slice(p.inicio))?.[0];
+    let nome: NomeDoDesenho | null = null;
+    while (m && junto && !(nome = composto(m, junto)))
+      junto = /[ -]/.test(junto) ? junto.replace(/[ -][^ -]+$/, '') : null;
+    if (nome && junto && /[ -]/.test(junto)) {
+      ate = p.inicio + junto.length;
+      saem.push({ palavra: junto, inicio: p.inicio, nome });
+    } else saem.push({ ...p, nome: await desenhoDaPalavra(p.palavra, idioma, texto) });
+  }
+  return saem;
+}
+
+/** O mesmo que `desenhoDaPalavra`, para uma peça de tela: `undefined` enquanto a lista não chegou. */
+export function useDesenhoDaPalavra(
+  palavra: string | undefined,
+  idioma: string,
+  frase?: string,
+): NomeDoDesenho | null | undefined {
   const l = baseLang(idioma);
   const jaTem = prontas.get(l);
   const [veio, setVeio] = useState(0);
@@ -85,7 +153,9 @@ export function useDesenhoDaPalavra(palavra: string | undefined, idioma: string)
       vivo = false;
     };
   }, [falta, l]);
-  if (!palavra || !COM_LISTA.has(l)) return null;
+  const escrito = palavra && numeroEscrito(palavra);
+  if (escrito) return escrito;
+  if (!palavra || !COM_LISTA.has(l) || emOutroSentido(palavra, frase, l)) return null;
   if (!jaTem) return veio ? null : undefined;
   return naLista(jaTem, palavra, l);
 }

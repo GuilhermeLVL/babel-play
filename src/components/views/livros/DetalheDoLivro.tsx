@@ -14,6 +14,7 @@ import React, { lazy, Suspense, useState } from 'react';
 import { assuntoDoLivro } from '../../../core/livros/assuntoDoLivro';
 import { capaDoLivro } from '../../../core/livros/capas';
 import { tamanhoDe } from '../../../core/livros/catalogo';
+import type { StatusDeLeitura } from '../../../core/livros/meusLivros';
 import type { LivroDoCatalogo, Pessoa } from '../../../core/livros/tipos';
 import { FLAG_LEITOR_DESTAQUE_VOCAB, FLAG_LIVRO_EM_HISTORIA, FLAG_VISUAL_SINAL } from '../../../core/planos';
 import { useFlag } from '../../../lib/flags';
@@ -24,10 +25,11 @@ import { direcaoDoTexto } from '../../../lib/languages';
 import { lazyComRecarga } from '../../../lib/lazyComRecarga';
 import { idDoCatalogo } from '../../../lib/livros/abrir';
 import { useCapaLocal } from '../../../lib/livros/capasLocais';
-import { guardarMeuLivro, removerMeuLivro, useMeusLivros } from '../../../lib/livros/meusLivros';
+import { guardarMeuLivro, mudarStatus, removerMeuLivro, useMeusLivros } from '../../../lib/livros/meusLivros';
 import { desenhoDoAssunto } from '../../../lib/sinal/desenhos';
 import { guia } from '../../../lib/sinal/guia';
 import CenaSinal from '../../sinal/CenaSinal';
+import { Filtros } from '../sinal/pecas';
 import BaixarEpubDaFonte from './BaixarEpubDaFonte';
 import { autoresDe, CapaDoLivro, rotuloDoTempo } from './CartaoDoLivro';
 import OutrosIdiomasDaObra from './OutrosIdiomasDaObra';
@@ -56,6 +58,8 @@ export default function DetalheDoLivro({
   outrasEdicoes = [],
   aoAbrirEdicao = () => {},
   aoLerEdicao = () => {},
+  naEstante = false,
+  aoOrganizar,
 }: {
   livro: LivroDoCatalogo;
   aoVoltar: () => void;
@@ -66,6 +70,10 @@ export default function DetalheDoLivro({
   outrasEdicoes?: readonly LivroDoCatalogo[];
   aoAbrirEdicao?: (l: LivroDoCatalogo) => void;
   aoLerEdicao?: (l: LivroDoCatalogo) => void;
+  /** Aberto por cima da estante do Sinal (`FichaNaEstante`): o desenho do livro já está nela. */
+  naEstante?: boolean;
+  /** "Organizar seus livros": só para o livro guardado. */
+  aoOrganizar?: () => void;
 }) {
   const meus = useMeusLivros();
   const contarConhecidas = useFlag(FLAG_LEITOR_DESTAQUE_VOCAB);
@@ -77,7 +85,8 @@ export default function DetalheDoLivro({
   const capaLocal = useCapaLocal(idDoCatalogo(livro.id));
   const capaDoCatalogo = capaDoLivro(livro);
   const sinal = useFlag(FLAG_VISUAL_SINAL);
-  const guardado = meus.some((m) => m.id === livro.id);
+  const meu = meus.find((m) => m.id === livro.id);
+  const guardado = !!meu;
   const anoDoSelo = Math.max(...livro.autores.map((a) => a.anoMorte ?? 0));
   const selo = [
     t('Domínio público no Brasil'),
@@ -104,7 +113,7 @@ export default function DetalheDoLivro({
   };
 
   return (
-    <div className="q-palco lv lv-detalhe" data-testid="livro-detalhe">
+    <div className={naEstante ? 'lv lv-detalhe na-estante' : 'q-palco lv lv-detalhe'} data-testid="livro-detalhe">
       <header className="q-cab">
         <button type="button" className="q-ctl q-voltar" onClick={aoVoltar} aria-label={t('Voltar ao catálogo')}>
           <ArrowLeft aria-hidden />
@@ -122,7 +131,7 @@ export default function DetalheDoLivro({
       <div className="lv-detalhe-corpo">
         <div className="lv-detalhe-capa">
           {/* No desenho do Sinal (flag `visual_sinal`) o livro aberto é o desenho dele em partículas; a capa da pessoa vence. */}
-          {sinal && !capaLocal ? (
+          {naEstante && !capaLocal ? null : sinal && !capaLocal ? (
             <CenaSinal
               className="s-cena-do-livro"
               cena={{ tipo: 'desenho', nome: desenhoDoAssunto(assuntoDoLivro(livro)) }}
@@ -157,7 +166,7 @@ export default function DetalheDoLivro({
             <button type="button" className="q-ctl" onClick={aoOuvir} data-testid="ouvir-livro">
               <Headphones aria-hidden /> {t('Ouvir')}
             </button>
-            {historia && (
+            {historia && !naEstante && (
               <button
                 type="button"
                 className="q-ctl"
@@ -179,6 +188,26 @@ export default function DetalheDoLivro({
             )}
             <BaixarEpubDaFonte livro={livro} />
           </div>
+
+          {naEstante && meu && (
+            <div className="lv-situacao">
+              <Filtros<StatusDeLeitura>
+                rotulo={t('Situação')}
+                valor={meu.status}
+                aoTrocar={(s) => mudarStatus(meu.id, s)}
+                opcoes={[
+                  { id: 'quero-ler', rotulo: t('Quero ler') },
+                  { id: 'lendo', rotulo: t('Lendo') },
+                  { id: 'lido', rotulo: t('Lido') },
+                ]}
+              />
+              {aoOrganizar && (
+                <button type="button" className="st-lk" onClick={aoOrganizar}>
+                  {t('Organizar seus livros')}
+                </button>
+              )}
+            </div>
+          )}
 
           <OutrosIdiomasDaObra edicoes={outrasEdicoes} aoAbrir={aoAbrirEdicao} aoLer={aoLerEdicao} />
 

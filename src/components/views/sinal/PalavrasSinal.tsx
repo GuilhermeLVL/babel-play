@@ -4,6 +4,7 @@ import React, { type ReactNode, useEffect, useState } from 'react';
 import { chanceDeLembrar } from '../../../core/learning/estadoDoCartao';
 import { idiomaDoCartao } from '../../../core/texto/idioma';
 import { numero, t, tp } from '../../../lib/i18n';
+import { useEntradaDaPagina } from '../../../lib/movimento/useEntradaDaPagina';
 import { cabeNoPalco } from '../../../lib/sinal/cenas';
 import { useDesenhoDaPalavra } from '../../../lib/sinal/palavras';
 import { falar } from '../../../lib/tts';
@@ -145,6 +146,7 @@ export default function PalavrasSinal({
   const chave = `${estado}|${ordem}|${etiqueta}|${busca}`;
   useEffect(() => setPagina(0), [chave]);
   const daPagina = cartoes.slice(p * porPagina, (p + 1) * porPagina);
+  const grade = useEntradaDaPagina(setLugar, `${estado}|${ordem}|${etiqueta}`, p, colunas);
   const c = cartoes.find((x) => x.id === vista) ?? daPagina[0];
   const chance = c ? chanceDeLembrar(c) : null;
   const idioma = c ? idiomaDoCartao(c) : '';
@@ -236,6 +238,7 @@ export default function PalavrasSinal({
     >
       <VitrineSinal
         rotulo={t('Palavra em vista')}
+        quem={c?.id}
         cena={
           c && cabeNoPalco(c.word)
             ? { tipo: 'texto', texto: c.word, borrao: borraoDoCartao(c) }
@@ -338,7 +341,7 @@ export default function PalavrasSinal({
           />
         )}
         <ul
-          ref={setLugar}
+          ref={grade}
           className="st-pl st-grade"
           style={{ '--k': colunas, '--l': linhas } as React.CSSProperties}
           aria-label={t('Todas as palavras')}

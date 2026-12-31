@@ -16,10 +16,10 @@ import {
   chamarAjuda,
   ERROS_ATE_O_PULSO,
   flutuar,
+  retornoDeAcerto,
   retornoDeCombo,
   retornoDeErro,
   textoDoGanho,
-  vinheta,
 } from '../../../lib/polimento/jogos';
 import { AjudasDaMesa, PlacarDaMesa, useMesa } from '../../views/sinal/MesaSinal';
 import { useRodada } from './CascaDaRodada';
@@ -155,7 +155,7 @@ export default function HudDaRodada({
       errosSeguidos.current = tipo === 'erro' ? errosSeguidos.current + 1 : 0;
       /* O RETORNO DO PROTÓTIPO (`pjAcerto` e `pjErro`, `jogos.js:224-250`; `jogos4.js:117-137`). */
       if (tipo === 'acerto') {
-        vinheta('acerto');
+        retornoDeAcerto(el);
         const agora = performance.now();
         const ganho = ganhoAEspera.current;
         ganhoAEspera.current = null;

@@ -1,0 +1,109 @@
+{
+  "cenas": {
+    "g0": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "g1": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "g2": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "g3": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "g4": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "g5": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "g6": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "g7": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "g8": {
+      "ossos": {
+        "1": "tudo"
+      }
+    },
+    "desenhos": {}
+  },
+  "luzes": {
+    "cenas": {
+      "g0": ["noite", "fina"],
+      "g1": ["noite", "grande"],
+      "g2": ["dia", "fina"],
+      "g3": ["dia", "grande"],
+      "g4": ["noite", "grande"],
+      "g5": ["dia", "fina"],
+      "g6": ["dia", "fina"],
+      "g7": ["noite", "fina"],
+      "g8": ["dia", "fina"]
+    },
+    "episodios": [
+      {
+        "5": "dia fina",
+        "13": "dia grande",
+        "15": "noite grande",
+        "17": "dia fina"
+      },
+      {
+        "6": "dia fina",
+        "8": "noite grande",
+        "15": "dia grande",
+        "17": "dia fina"
+      },
+      {
+        "3": "dia grande",
+        "5": "noite fina",
+        "10": "noite grande",
+        "13": "dia fina",
+        "15": "noite grande"
+      },
+      {
+        "4": "dia grande",
+        "8": "dia fina",
+        "14": "dia fina",
+        "17": "noite grande"
+      },
+      {
+        "3": "noite grande",
+        "8": "dia grande",
+        "9": "noite grande",
+        "17": "noite grande"
+      },
+      {
+        "0": "noite grande",
+        "4": "noite fina",
+        "8": "noite fina",
+        "11": "noite grande",
+        "14": "dia grande"
+      },
+      {
+        "6": "noite grande",
+        "10": "dia fina",
+        "12": "dia grande",
+        "15": "noite fina"
+      }
+    ]
+  }
+}

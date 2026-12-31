@@ -1,0 +1,38 @@
+{
+  "f0": {
+    "pecas": ["cabeca", "orelha1", "orelha2", "luvas", "mao", "corpo", "mato1", "mato2"]
+  },
+  "f1": {
+    "pecas": ["alice", "cabelo", "laco", "flores", "moita"]
+  },
+  "f2": {
+    "pecas": ["braco", "alice", "saia", "leque"]
+  },
+  "f3": {
+    "pecas": ["alice", "braco", "pe1", "pe2", "mao", "cadeira"]
+  },
+  "f4": {
+    "pecas": ["braco", "mao", "coelho", "orelhas", "flores1", "flores2", "trepadeira"]
+  },
+  "f5": {
+    "pecas": ["lagarto", "rabo", "braco", "orelhas", "porquinho1", "porquinho2"]
+  },
+  "f6": {
+    "pecas": [
+      "lagarto",
+      "rabo",
+      "fumaca1",
+      "fumaca2",
+      "braco",
+      "orelhas",
+      "porquinho1",
+      "porquinho2"
+    ]
+  },
+  "f7": {
+    "pecas": ["cao", "cabeca", "rabo", "graveto", "alice", "cardo"]
+  },
+  "f8": {
+    "pecas": ["lagarta", "antenas", "corpo", "alice", "saia", "mato1", "mato2"]
+  }
+}

@@ -67,7 +67,7 @@ export default function CurvaDaMemoria({ cartoes }: { cartoes: VocabCard[] }) {
   if (!palavra)
     return (
       <>
-        <CenaSinal className="st-cena-cheia" cena={{ tipo: 'objeto', nome: 'fone' }} />
+        <CenaSinal className="st-cena-cheia" cena={{ tipo: 'objeto', nome: 'fone', momento: 'vazio' }} />
         <div className="st-pe">
           <h1>{t('Guarde uma palavra e a curva dela aparece aqui.')}</h1>
         </div>

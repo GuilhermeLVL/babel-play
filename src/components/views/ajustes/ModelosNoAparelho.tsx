@@ -404,7 +404,11 @@ export default function ModelosNoAparelho({ estudando, meu }: { estudando: strin
       <p className="mna-creditos">
         {t(
           'Parakeet TDT v3 · NVIDIA · CC-BY-4.0. Whisper · OpenAI · MIT. Moonshine · Useful Sensors · MIT. Bergamot · Mozilla · MPL-2.0.',
-        )}
+        )}{' '}
+        {/* O texto é o que a licença pede, como está no NOTICE do modelo: não se traduz. */}
+        <a href="https://ai.swmansion.com" target="_blank" rel="noreferrer">
+          Built with versorMT-EU10 by Software Mansion S.A.
+        </a>
       </p>
 
       {confirmarTudo !== 'nao' && (

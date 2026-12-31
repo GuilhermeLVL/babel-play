@@ -526,6 +526,27 @@
       "when": 1796007402878,
       "tag": "0080_flag_visual_sinal",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1796007403878,
+      "tag": "0081_flag_cena_viva",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1796007404878,
+      "tag": "0082_flag_tradutor_multilingue",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796007405878,
+      "tag": "0083_flag_legenda_antecipada",
+      "breakpoints": true
     }
   ]
 }

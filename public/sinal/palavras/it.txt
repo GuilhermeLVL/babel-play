@@ -22,12 +22,10 @@
 22 montagna monte monti
 23 porta porte uscita cancello cancelli apertura
 24 mandato lettera lettere busta buste bustina bustine
-25 desidera desidero desiderato desiderare desideravo desiderano desiderava desideriamo desideravi desiderate desiderata
 26 penso idea pensi pensavo pensato pensare pensa pensando pensate idee pensano pensarci pensiero pensiamo pensava pensavi pensieri pensaci pensavamo pensassi pensavano pensai penseranno penserai penserò penserà pensasse pensarlo penseremo pensateci pensavate penserebbe pensino pensata penserei pensiate pensarla penseresti pensassimo pensò penserete pensassero pensiamoci pensandoci penserebbero pensammo pensarono pensarti considerato considerando considerare considera consideri considero considerata considerati consideralo considerate considerano consideriamo considerarlo considerava considerala considerarla considerarsi opinione opinioni
 27 sento ascolta sentire senta sentite ascoltare ascoltate sentivo sentiamo ascoltando ascoltato sentirai sentono sentiva sentii sentendo sentissi sentivi ascoltiamo ascoltano odo sentiranno sentiresti sentirete sentiremo sentirò udite sentano sentirebbe sentivamo ascoltava ascoltavo ascolterà sentivano ascolterò ascolterai ascolteremo ascolteranno udire sentiate sentito sente ascoltami ascolti ascolto ascoltatemi ascoltarmi ascoltarlo ascoltarti ascoltarla ascoltata ascoltati ascoltarli sentitevi ascoltalo udito
-28 dire dice dici dico dicendo dica dicono direi disse diceva diciamo dite dirò conversazione discutere dirai risposte dicevo dicessi dissi direbbe dirà dicevi tema dicevano osservazione diresti diremo discusso diranno commenti dissero dicesse commento discuterne conversazioni chiacchierare menzionato discutendo temi dicesti direte citato dicevamo direbbero citare cito discutiamo discuteremo menzionare osservazioni discute commentare replica citando diciate direste dicevate discutono chiacchierando dicessero conversare cita repliche dicessimo discuto chiacchierato parlare parlando parla parli parliamo parlo parlano parlava parleremo parlavo parlerò parlavi parlavamo parlavano parlerà parlerai parlassi parlasse parlavate parleranno parlò parlino parlerei parlassimo parlerebbe parlammo parlai parliate parlerete parlato colloquio chiacchierata colloqui diciamolo chiacchierate parlarne parlarti parlarle parlarmi parlargli parlate parlami parlarci parliamone parlarvi parlaci parlagli parlane parlar parlale parliamoci parlatemi
+28 dire dice dici dico dicendo dica dicono direi disse diceva diciamo dite dirò conversazione dirai risposte dicevo dicessi dissi direbbe dirà dicevi tema dicevano osservazione diresti diremo discusso diranno commenti dissero dicesse commento discuterne conversazioni chiacchierare menzionato discutendo temi dicesti direte citato dicevamo direbbero citare cito discutiamo discuteremo menzionare osservazioni discute commentare replica citando diciate direste dicevate discutono chiacchierando dicessero conversare cita repliche dicessimo discuto chiacchierato parlare parlando parla parli parliamo parlo parlano parlava parleremo parlavo parlerò parlavi parlavamo parlavano parlerà parlerai parlassi parlasse parlavate parleranno parlò parlino parlerei parlassimo parlerebbe parlammo parlai parliate parlerete parlato colloquio chiacchierata colloqui diciamolo chiacchierate parlarne parlarti parlarle parlarmi parlargli parlate parlami parlarci parliamone parlarvi parlaci parlagli parlane parlar parlale parliamoci parlatemi
 29 ricorda ricordare ricordate ricordati ricordato ricordarti ricordarmi ricordavo ricordano ricordata ricordatevi ricorderai ricordami ricordava ricordatelo ricorderò ricordiamo ricordarlo ricorderà ricordarsi ricordarvi ricordassi ricordarle ricorderete ricordando ricorderanno ricorderei ricordarci ricordalo ricorderemo ricordasse
-30 dimenticato dimenticare dimentichi dimenticavo dimenticate dimenticherò dimentichiamo dimenticando dimenticherai dimenticano dimenticheremo dimenticherà dimenticheranno scordato scordatelo dimenticarti dimenticarlo scordare scordata dimenticarmi scordati scordi dimentichiamoci scordarti dimenticarla dimenticatelo dimenticatevi dimenticarsi scorda dimenticarci
 31 aspetta aspettare aspettando aspettate aspettavo aspettiamo aspettato aspettano aspettava aspettavi attendere aspetterò attende aspettavamo aspetteremo aspettassi aspettavano aspetterà attendono aspetterai aspetterei aspettavate aspetteranno aspettasse aspetterebbe attendete attesa aspettami aspettarti aspettarmi atteso aspettatemi aspettarci aspettarlo aspettata aspettarla aspettarvi aspettati spero speravo speriamo sperare sperando spera speravamo speri sperato sperava speravi sperano sperate
 32 dare presente dia dando diamo darò presenti darà ricompensa daremo dar dava daranno diede darai darei darebbe dante dette dessi davano daresti davo desse diano diedero darete diedi davi darebbero diate dessero davamo regalino regalo dono doni
 33 tira tirato tirare tirate tirando tiriamo tirano tireremo tirerò tirava tirerà tirerai
@@ -38,7 +36,6 @@
 38 prometto prometti promettimi promettere promette promettermi prometta promise prometterti promettete promettiamo
 39 clessidra
 40 correre corri corre correte correndo corro corrono corriamo correva corra correrò correvo correvano maratona inseguendo inseguire inseguito inseguimento insegue inseguono inseguita inseguiva inseguo inseguiti insegui inseguiamo
-41 abbattuto discendente discendenti calo
 42 crescita germogli semi seme pianta
 43 rotto rotti
 44 costruire costruito costruita costruendo costruisce costruite costruiamo costruiremo costruiscono costruiti costruisci costruirci costruisco costruì
@@ -96,7 +93,7 @@
 99 fritto chef cuoco cuochi cucinare cucinato cucino cucinando cucini cucinava
 100 cameriere camerieri
 101 artista artisti
-102 bugiardo personaggio fingere bugiarda personaggi fingendo maschere performance fingi bugiardi finge fingiamo fingo simulare fingono fingeva finga simulato fingevo attore attrice attori interprete attrici interpreti maschera zero zeri
+102 personaggio fingere personaggi fingendo maschere performance fingi finge fingiamo fingo simulare fingono fingeva finga simulato fingevo attore attrice attori interprete attrici interpreti maschera
 103 canzone cantare canzoni canta cantante cantando cantano cantato cantava cantiamo cantate cantanti canterò cantavo cantarla canterà canterai canteremo
 104 ballo danza balli ballerino danze ballerini tango ballare balliamo ballando ballato danzare ballano ballate
 105 scritto scrittore autore scritti scrittori autori scrivere scrive scrivi scrivendo scrivo poeta scriva scrisse scrittrice scriverò scriveva scrivono scrivete scriviamo poeti scriverai scrivevo scrissi scriveremo scriverà scriverlo scrivimi scrivermi scrivilo scriverti scriverci scriverle scriverla scrivergli scrittura scritture
@@ -104,13 +101,13 @@
 107 ingegnere ingegneri
 108 riparare riparato ripara riparando aggiustare aggiustato aggiustarlo ripararlo aggiusta ripararla aggiusto aggiustarla aggiusti riparazione
 110 proteggere protezione proteggerti difendere protetto proteggendo proteggerla proteggermi protegge proteggerlo proteggerci protegga proteggi difendendo proteggono difende proteggerli proteggervi difendi proteggo proteggersi proteggerò proteggerà protezioni proteggete proteggiamo proteggeremo difendo proteggeva difeso difendersi difendermi difenderti difenderci difenderlo difenderla guerriero guerrieri
-111 rubato rubare ladro ladri rubando rubate ladra rubi rubo rubano rubava rubiamo ruberemo ninja ruba bandito banditi rapina rapinato rapine rapinare
+111 rubato rubare ladro ladri rubando rubate ladra rubi rubo rubano rubava rubiamo ruberemo ruba bandito banditi rapina rapinato rapine rapinare
 112 spia spie
 113 prete preti sacerdote sacerdoti
 114 assistente segretario segretaria assistenti segretarie receptionist
 115 eroe eroismo
 116 strega streghe
-117 stupida idioti stupide clown idiote pagliaccio pagliacci buffone buffoni
+117 clown pagliaccio pagliacci buffone buffoni
 118 fantasma fantasmi spettro spettri
 119 innocente innocenti benedica benedici benedire angelo angeli angel sacro sacra sacre sacri
 120 diavolo satana lucifero diavoli inferno demone demoni malvagio malvagia malvagi malvagità malvagie demonio
@@ -134,6 +131,7 @@
 138 pollice pollici
 139 pugno pugni
 140 cuore
+141 petto
 142 stomaco addome ventre pancia
 144 gamba gambe cosce coscia arto zampe zampa
 145 ginocchio ginocchia
@@ -159,9 +157,7 @@
 168 vergogna
 171 noioso noiosa noiosi noiose annoiato annoiata annoiati
 172 stanco stanca stanchi stanche
-173 matto matti pazzo pazzi folle folli
 174 confuso confusa confusi confuse frustrazione perplesso
-175 curioso curiosa curiosità curiosi interessante interessato interessata interessanti interessati
 176 eccitante eccitanti emozionante entusiasmante
 177 grazie ringrazio ringraziamento ringraziare ringraziarti ringrazia ringraziarmi ringraziarla ringraziarvi ringraziamo ringraziato ringrazi ringraziamenti ringraziarlo ringrazierai ringraziate ringraziando ringraziano
 178 dispiace scusa scusi scusami scusate scuse scusatemi scusarmi dispiaciuto spiacente scuso scusarti dispiaciuta scusare scusarsi scusarci scusato scusateci scusaci dispiaciuti scusati spiacenti scusata scusiamo scusando
@@ -174,7 +170,6 @@
 187 vittima vittime emorragia emorragie dolore dolori
 189 ferie vacanza vacanze rilassarsi
 190 timida
-191 carino carini
 192 urli gridare gridando gridato gridano gridava
 194 casa abitazione abitazioni ranch
 196 cucina cucine
@@ -187,7 +182,7 @@
 205 finestra finestre
 206 muro parete muri pareti blocco mattoni blocchi mattone mura
 210 giardino giardini
-212 specchio riflesso riflessi riflessione
+212 specchio riflesso riflessi
 214 vasca vasche bagno bagni
 215 water toilette
 216 sapone lavata
@@ -254,7 +249,7 @@
 287 noce
 288 fagioli
 289 farina
-290 olio oli petrolio
+290 olio oli
 291 albero alberi
 292 fiore fior margherita orchidea margherite tulipani
 293 foglie foglia acero
@@ -262,7 +257,7 @@
 298 edera erba erbe
 302 sol sole soli
 303 luna
-304 speciale speciali stelle stella astro
+304 stelle stella astro
 305 cielo cieli ciel
 306 nuvole nuvola nube nubi
 307 pioggia piogge piove piovere piovendo pioveva piovuto pioverà
@@ -281,7 +276,7 @@
 322 collina colline
 323 pietra roccia pietre sasso sassi masso
 324 sabbia arena sabbie
-325 mondo pianeta mondi pianeti globo america europa africa russia continente europea europeo europei continenti europee asia
+325 mondo pianeta mondi pianeti globo
 326 universo cosmo universi spazio spazi
 327 estate estati
 329 autunno
@@ -331,7 +326,7 @@
 376 boulevard viale vicolo vicoli strada
 377 strade autostrada autostrade
 378 angolo angoli
-379 edificio edifici
+379 edificio edifici grattacielo
 380 appartamento appartamenti
 381 scuola istituto scuole istituti aula campus classi
 382 università
@@ -346,7 +341,7 @@
 391 fabbrica fabbriche
 392 museo musei
 393 biblioteca biblioteche
-395 film cinema pellicola pellicole direttore azione azioni direttrice direttori
+395 film cinema pellicola pellicole direttore direttrice direttori
 396 aeroporto aeroporti
 397 stazione stazioni
 398 parco parchi habitat
@@ -373,7 +368,6 @@
 422 motore motori
 423 gas benzina pompa pompe combustibile
 428 tour turisti turista
-429 volare vola volato volando voliamo volava
 430 arrivare arrivo arriva arrivando arrivata arrivati arrivano arrivi arriviamo arriverà arriveranno arrivate arriveremo arrivarci arrivasse arrivò arrivino arriverai arrivassi arrivava arrivarono arrivai arriverò arrivavano arrivammo arrivassero arriverete arrivassimo arrivato
 432 ritornare ritorna ritornato ritornerà ritorniamo ritornerò ritornano ritornerai ritornando ritornate ritorneremo ritorno
 437 cavalcare cavalca cavalcata cavalcato cavalcando
@@ -383,7 +377,7 @@
 443 distanza distanze
 445 semaforo semafori traffico traffici
 446 telefono telefoni telefonato telefonare telefona
-447 messaggio messaggi testo testi
+447 messaggio messaggi testo testi cellulare smartphone
 448 computer laptop
 449 tipi tasti tastiera
 450 monitorare monitorando
@@ -401,6 +395,7 @@
 464 incollato
 465 corda fune cordone corde
 466 martello martelli
+468 cacciavite
 470 attrezzo
 471 scale scala scalini
 472 batteria batterie
@@ -438,17 +433,12 @@
 517 fattura fatture contabilità ricevimento ricezione ricevuta ricevute
 518 visto visione visioni vedere vediamo vedo vedi vede vedrai vedete vedremo vedono veda vedevo vedrà vidi vedrò vedendo vedrete vedeva vide vedranno vedesse vedessi vedano veder vedevamo vedevi vedevano vedessero vedrebbe videro vedemmo vedresti vedrei vedessimo vediate
 519 mostrato mostrare mostrarti mostrano mostrarmi mostrando mostrerò mostrarle mostrarvi mostrargli mostrate mostriamo mostrarci mostrerà mostreremo mostrarlo mostrava mostrata mostrati mostratemi mostrarsi
-520 trovare trova trovo trovi troveremo troviamo troverai trovano troverò trovava troveranno troverete troverà trovavo trovasse trovassi trovai trovino trovarono trovò trovassimo trovando trovavano trovavi troviate troverebbe trovammo troverei trovassero troveresti troveremmo trovavamo
-521 perdere perdendo perde perdi perdiamo perdo perderai perderemo perderti perda perderlo perderla perderò perdermi perderà perderei perdete perdessi perderete perderci perdeva perderanno perderebbe perderli perdesse perder perderemmo perderesti persero perdente
 522 aperto aperti aperta
 524 leggere leggendo leggo lettura legga leggete letture leggono leggeva leggevo leggerò leggiamo leggerai leggerà leggessi
 525 imparato imparare impara imparando imparerai imparo imparano imparate apprendimento impariamo imparerà imparerete imparerò
 526 studio studi studiare studiato studiando studia studiava studiavo studiamo studiano studiate
-528 sapere sapevo sappiamo conosco sapete conosci sapeva sanno sappia conosce conosciuto sapevi conoscere saprei conoscenza conosciamo conoscete sapessi conosceva sapesse conoscevo sapevamo conosciuta conoscono sapevano conosca sapendo sapremo saprai saprà sappi conoscevi sappiate sapranno sappiano conoscenze sapevate saper conoscessi saprebbe saprò sapessero sapresti conoscevano conoscesse saprete conoscevamo conoscendo conoscerai conobbi sapessimo sapeste conoscevate conosciate seppi conoscano sapremmo seppe conoscessimo conobbe conoscerà saprebbero conosceremo conosceste conoscessero conoscerete sapreste
 529 convinzione convinzioni credi credere credevo crede creduto credete creda credono crediamo credeva credevi crederai credevano credevamo crederà credessi crederanno crederesti crederebbe crederete crediate credendo credesse credano credevate crederei crederò
-531 lavoro occupazione lavorare lavora lavorando lavorava lavorano lavoriamo lavoravo lavoratori lavoreremo lavoratore lavoravano lavoravi vocazione lavorerò lavorerai lavoravamo lavorassi lavorasse lavorerà lavoratrice lavorerete lavorino
 532 tentato tentare tentando tenta tenti tentata tento tentano tentava tentiamo
-534 usare usato usando usata usano usiamo usate usarlo usarla usati usava useremo utilizzare userò utilizzato usarli usavano utilizzando userai utilizzate usarle useranno userei utilizza userà utilizzata usavo usarmi usavamo impiega usino userebbe usasse impiegare usassi utilizzati usarti usò utilizzano
 537 rispondere risposto rispondi risponde risponda rispondo rispondete rispondono rispose rispondendo rispondeva risponderò risponderà risponderai rispondiamo rispondevi risposta
 540 spiegare spiega spieghi spiegato spiego spiegherebbe spiegherò spiegando spiegate spiegherà spiegano
 541 invito inviti
@@ -456,7 +446,6 @@
 546 saltare salta saltato saltata saltiamo saltate saltano saltando saltati salterà saltar saltava salto ginnastica
 548 nuotare nuoto nuota nuotando nuotato
 555 muovere muove muova muovi muovendo muovono muovo muoviamo muovete muoveva muoveremo
-556 girata girare gira girato girando girano giriamo girava giravano gireremo
 559 mandare manda mando mandi mandata mandando mandate mandarmi mandano mandiamo manderò mandarlo mandami mandarti manderanno manderemo mandarla mandalo manderà mandarci mandava mandarli mandarle mandala manderai mandar mandargli mandò manderebbe mandali mandatemi mandarono mandarvi mandino manderei
 560 portare portando portiamo portano porterò portava porterà porteremo porterai porteranno portò portavo portassi portarono porterebbe portasse portavano portino porteresti porterei portai portavi porterete portiate portassero
 566 odore odori odora
@@ -467,28 +456,23 @@
 572 compleanno compleanni nascita nascite
 573 killer
 574 combattere battaglia lotta combattuto scontro conflitto combattendo combatti combatte battaglie combattiamo combattente combattono combattenti lotte combatto combatteremo conflitti scontri combattete battersi combatterlo combatterò combattuta combatterli combatta combatterai combatteva combatterla boxe pugilato
-575 vincere vince vincitore vincente vinceremo vincono vincitori vincendo vinciamo vinca vincerà vincerai vincitrice vinse vincerò vinceranno merito premio merita meriti premi vinci meritano meritava trofeo meritato meritiamo trofei meritare meritate campionessa meritavo meritavi meritavano meritarmi meritasse guadagnare guadagnato guadagna guadagnano guadagniamo guadagnando guadagnava guadagnerai guadagneremo guadagnate
 579 salvare salvato salvarti salvata salvarlo salvarla salvarmi salvati salvarci salvando salvate salvarsi salvarli salviamo salverà salvarvi salvarle salveremo salverai salvargli salverò salvò salveranno salvano salvagente
 580 fuggire fuggito fuggi fuggendo fugge fuggite fuggono
 581 imprigionato incarcerato
 584 numero numeri calcolatrice
 586 quadro dipinto dipinti dipingere dipinge dipinta dipingi dipingo dipingendo
-587 congratulazioni applauso applausi partito festeggiare partiti celebrare festeggiato festeggia celebrazione festeggiata celebrato celebriamo celebra celebrale festeggiamo
+587 congratulazioni applauso applausi festeggiare celebrare festeggiato festeggia celebrazione festeggiata celebrato celebriamo celebra celebrale festeggiamo
 588 pregare preghiera prega preghiere pregato preghiamo pregando pregate pregano pregherò pregavo rosario
+589 desidera desidero desiderato desiderare desideravo desiderano desiderava desideriamo desideravi desiderate desiderata
 590 tempo ore tempi
 591 giorno giornata giornate giorni
 592 mezzanotte sera sere lune notte
-593 domani mattina mattino mattinata aurora mattine
-594 pomeriggio pomeriggi
+593 mattina mattino mattinata aurora mattine
 596 oggi
-598 ieri
-599 settimana settimane
-600 mesi mese
 601 anni anno
 602 minuti attimo minuto istante istanti attimi cronometro
 603 sveglia sveglie
 608 storia passato storie passati passata
-609 futuro futura avviene futuri avvenire future avverrà avvenga avvenne avvengono
 610 primo primi prime
 611 terminato terminare terminata termina
 612 consiglio proposta inventato consigli suggerisco proposto suggerisce inventata inventare luminoso inventando suggerire luminosa lampadina suggerendo suggerisci ideato inventa inventi lampadine inventate suggerirei inventarsi luminosi inventarmi inventarti luminose invento inventarci inventeremo
@@ -497,33 +481,31 @@
 615 risolvere risolveremo risolviamo risolve risolvi risolverà risolvo risolva risolvono risolvendo risolverò soluzione soluzioni pezzo pezzi pedina pedine
 618 segreto segreti segreta silenzioso segrete silenziosa sussurra silenziosi sussurrando sussurro sussurrato sussurrare
 619 mistero misteri
-625 colpa errore fallo sbaglio errori sbagli falli colpe impossibile impossibili sbagliato sbagliata sbagliati
+623 dado dadi
+625 impossibile impossibili
 626 correggere correggo verità chiaramente
-627 fantastico fantastica meraviglioso meravigliosa fantastici tremendo fantastiche meravigliosi meravigliose tremendi medaglia medaglie legale legali
+627 fantastico fantastica meraviglioso meravigliosa fantastici fantastiche meravigliosi meravigliose medaglia medaglie
 628 peggio peggiore peggiori peggior terribile terribili disgrazia disgrazie
 629 migliore migliori
 630 nuovo nuovi nuove giovane giovani nuova
 631 grande grandi enorme enormi vasta vasto
 632 piccolo piccoli minuscolo minuscoli
 635 alto alti alte
-636 basso bassa bassi basse
 638 peso pesante pesanti pesi
-642 facile semplice semplici facili
-643 difficile difficili arduo
 644 pieno pieni
 647 sporco sporca sporchi sporche
 648 bagnato umido bagnati umida bagnata
-649 secco asciugare asciuga
-650 bello bel bellissima belli
+649 secco asciugare asciuga siccità
+650 bello bel bellissima belli pavone
 651 brutto brutta brutte brutti
 653 libertà libero libera liberi libere
 655 pronto pronta pronti preparato preparati pronte preparata vera
-656 sicurezza privato privata privati
+656 privato privata privati
 657 importante serio attento importanti attenta seria urgente seri urgenti attente pericolo pericoloso pericolosa pericolosi pericolose pericoli attenzione attenzioni
 658 malattia malattie morbo febbre malato malata malati
 659 salute sano sana sani sane
 661 proposito meta bersaglio mira precisamente bersagli target propositi perfetto perfetti
-662 elettricità energia energie urto
+662 energia energie
 663 magia magie
 664 musica musiche
 665 arte arti
@@ -537,6 +519,7 @@
 674 rumore rumori urlo altoparlante
 676 colore colori pittore pittura pittori disegno disegni
 678 colomba colombe
+681 cactus
 682 circolare circolano circolo
 683 altezza altezze
 684 metà divisione dividere diviso dividiamo divisi dividerci dividiamoci divide divideremo divisioni dividono dividetevi dividi
@@ -546,11 +529,9 @@
 688 guerra guerre
 689 detonazione detonare
 690 armi arma
-691 nemico nemici
 693 paradiso
 695 anima
 696 mostro mostri
-697 presidente governo governi presidenti
 698 pillole pillola farmaci farmaco tranquillanti tranquillante calmante
 699 ferita trauma lesioni lesione benda traumi bende fasciatura cicatrice cicatrici
 702 emergenza emergenze
@@ -563,7 +544,6 @@
 711 credito crediti debito debiti
 713 romantico romantica romantici romantiche bouquet
 714 memoria memorie
-717 fallimento fallimenti
 718 impresa imprese compagnia compagnie azienda aziende
 719 progetto progetti
 720 documentato documentare
@@ -571,19 +551,16 @@
 722 intervista interviste intervistare intervistato
 723 discorso discorsi
 724 linguaggio inglese inglesi
-725 traduzione
 726 parola parole
 727 educazione istruzione preparazione istruzioni
 729 lista documenti documento testare testata liste testate riassunto testato testando memo esame esami compito compiti
 730 matematica
-731 geografia
-732 chimico chimiche chimici test
-733 scoperta scoperte scoprire scopri scopre scopriremo scopriamo scopra scopro scoprirai scoprisse scoprono scopriranno scoprirà scoprirò scoprite scoprii scoprì scoprissi scoprissero scoprendo scoprano scoprirete scoprirono scoprimmo bussola cerchi
+731 geografia mappamondo
+732 chimico chimiche chimici test chimica
+733 bussola
 734 pazienza solitario solitari
 736 link
 738 divorzio divorzi
-739 connessione connessioni
-740 coprire copre copro coprendo copri coprono copra coprite copriamo copriva
 747 morso morde morse mordere mordo mordi mordono
 749 campana campane
 750 ciao
@@ -600,6 +577,7 @@
 778 rasoio
 780 mascara
 781 ferro ferri
+782 lavatrice
 783 ago aghi
 787 data sabato domenica weekend venerdì lunedì domeniche calendario
 789 bandiera bandiere
@@ -613,30 +591,27 @@
 798 piume piuma
 800 nido
 801 recinto recinzione
+803 mulino
 804 trattore
 805 telescopio
 806 ricetta ricette
 807 menu menù
 808 servizio servizi
 811 salario salari
-815 irritata irritato mosca mosche zanzare zanzara
 816 scherzo scherzi
 818 allarme allarmi
 819 discussione discussioni dibattito dibattiti
-820 perdonami perdonare perdoni perdonatemi perdonato perdonarmi perdona perdonate perdonarti perdonata perdonerò perdonerà perdonarlo perdonerai perdonarla perdonati perdono
 821 permise
 822 proibisco proibisce proibite proibito proibita proibiti
 826 dimensioni dimensione grandezza
-828 mescolare mescola
 829 barbiere parrucchiere
 830 famoso famosa famosi famose
 831 votare vota votate votato
 834 immaginazione
 835 concentrazione
-837 economia aumentare aumenta aumentato aumentando aumentano aumentata aumentate migliorare progressi progresso migliorando migliora migliorano miglioreranno migliorerà
+837 aumentare aumenta aumentato aumentando aumentano aumentata aumentate
 838 creare crea creando creata creatore creativo creati creano creativa crei creo creiamo create creativi creò creeremo crearti creative crearmi crearsi
 839 distruggere distruggendo distrugge distruggi distruggerà distrugga distruggono distruggeremo distruggo distruggerò distruggiamo distruggeranno distruggerebbe distruggete distruggerai distrusse
-840 sopravvivere resistere resisti sopravvive resiste resisto sopravvivono sopravviva resista resistete sopravvivi resistono
 844 yoga
 845 stadio stadi
 846 zoo
@@ -648,7 +623,7 @@
 854 cabina cabine
 857 confine confini
 858 nord direzione direzioni sud est
-859 vetta
+868 canoa
 881 zaino zaini
 882 portafoglio
 887 braccialetto braccialetti
@@ -664,9 +639,9 @@
 905 torcia
 907 ascia
 910 gabbia gabbie
-913 pesca pesche
+913 pesca pesche pescatore
+916 culla
 919 infanzia
-920 adolescente adolescenti teenager
 921 grado gradi accademia diplomato studioso studiosi
 923 funerale funerali
 925 dentista dentisti
@@ -688,8 +663,9 @@
 950 coppia coppie
 952 umano umani umana umane
 955 passare passate passando passiamo passano passerà passava passeremo passerai passavo passerò passarmi passeranno passarci
-960 caricare caricato caricate caricando carichiamo caricano
+960 caricato caricate caricando carichiamo caricano
 962 disordine disordini
+964 pulcino
 967 testimone testimoni
 968 pista piste
 969 video
@@ -829,6 +805,7 @@
 1124 gru costruzione costruzioni
 1126 mucchi pila pile
 1127 gassosa bibita bibite
+1128 spina
 1129 mento mentolo
 1130 gomito gomiti
 1131 polso polsi
@@ -854,7 +831,7 @@
 1151 cenere ceneri
 1152 cuoio
 1153 parata sfilata
-1154 vapori
+1154 vapori bollitore
 1155 perla
 1156 tata tate bambinaia
 1157 carretto
@@ -876,7 +853,7 @@
 1175 roulotte rimorchi
 1176 galleria gallerie
 1177 zenzero
-1178 certificato certificati
+1178 certificato certificati diploma
 1179 quadrante quadranti
 1180 carbone carboni
 1182 ruscello ruscelli
@@ -896,7 +873,6 @@
 1197 spuntino spuntini merenda
 1198 passeggero passeggeri passeggera
 1199 colonna colonne
-1200 corridoio corridoi biglietto biglietti
 1201 ottone
 1202 inchiostro
 1204 tosse tossire tossisce tossisci tossito
@@ -922,9 +898,446 @@
 1227 ninnananna
 1228 ghirlanda ghirlande
 1229 arco archi
-1230 tremare tremando tremila trema tremano tremo tremi tremava tremavano rabbrividire
+1230 tremare tremando trema tremano tremo tremi tremava tremavano rabbrividire
 1231 spremere spremuto spremi stringono stringetevi stringermi stringeva stringiamo stringete strinse stringerla
 1232 frusta fruste
 1233 vassoio vassoi
 1234 persona persone
 1235 ghigno
+1300 trovare trova trovo trovi troveremo troviamo troverai trovano troverò trovava troveranno troverete troverà trovavo trovasse trovassi trovai trovino trovarono trovò trovassimo trovando trovavano trovavi troviate troverebbe trovammo troverei trovassero troveresti troveremmo trovavamo
+1301 girata girare gira girato girando girano giriamo girava giravano gireremo
+1306 basso bassa bassi basse
+1309 migliorare progressi progresso migliorando migliora migliorano miglioreranno migliorerà
+1310 dimenticato dimenticare dimentichi dimenticavo dimenticate dimenticherò dimentichiamo dimenticando dimenticherai dimenticano dimenticheremo dimenticherà dimenticheranno scordato scordatelo dimenticarti dimenticarlo scordare scordata dimenticarmi scordati scordi dimentichiamoci scordarti dimenticarla dimenticatelo dimenticatevi dimenticarsi scorda dimenticarci
+1311 curioso curiosa curiosità curiosi
+1312 interessante interessato interessata interessanti interessati
+1313 sapere sapevo sappiamo conosco sapete conosci sapeva sanno sappia conosce conosciuto sapevi conoscere saprei conoscenza conosciamo conoscete sapessi conosceva sapesse conoscevo sapevamo conosciuta conoscono sapevano conosca sapendo sapremo saprai saprà sappi conoscevi sappiate sapranno sappiano conoscenze sapevate saper conoscessi saprebbe saprò sapessero sapresti conoscevano conoscesse saprete conoscevamo conoscendo conoscerai conobbi sapessimo sapeste conoscevate conosciate seppi conoscano sapremmo seppe conoscessimo conobbe conoscerà saprebbero conosceremo conosceste conoscessero conoscerete sapreste
+1314 settimana settimane
+1315 fondo
+1317 domani
+1318 futuro futura avviene futuri avvenire future avverrà avvenga avvenne avvengono
+1320 mesi mese
+1321 notare notato accorgersi
+1322 diverso diversa diversi differente
+1323 scuotere agitare
+1324 ieri
+1325 fila
+1326 occupato occupata impegnato
+1327 difficile difficili arduo schwierig
+1328 capire capisco capito capisce capisci
+1329 contro
+1330 irritata irritato
+1331 condividere condiviso
+1332 traduzione tradurre
+1333 cammino escursione
+1334 ritardo
+1335 sopravvivere resistere resisti sopravvive resiste resisto sopravvivono sopravviva resista resistete sopravvivi resistono überleben überlebt
+1336 einstellen eingestellt
+1337 trucco trucchi
+1338 matto matti pazzo pazzi folle folli verrückt
+1339 adolescente adolescenti teenager jugend
+1340 connessione connessioni collegare collegamento connettere
+1341 vetta cima
+1342 coprire copre copro coprendo copri coprono copra coprite copriamo copriva coperto
+1343 corridoio corridoi
+1344 mescolare mescola mescolando
+1345 perdere perdendo perde perdi perdiamo perdo perderai perderemo perderti perda perderlo perderla perderò perdermi perderà perderei perdete perdessi perderete perderci perdeva perderanno perderebbe perderli perdesse perder perderemmo perderesti persero perdente
+1346 lavoro occupazione lavorare lavora lavorando lavorava lavorano lavoriamo lavoravo lavoratori lavoreremo lavoratore lavoravano lavoravi vocazione lavorerò lavorerai lavoravamo lavorassi lavorasse lavorerà lavoratrice lavorerete lavorino
+1348 perdonami perdonare perdoni perdonatemi perdonato perdonarmi perdona perdonate perdonarti perdonata perdonerò perdonerà perdonarlo perdonerai perdonarla perdonati perdono verzeihen vergeben entschuldigen
+1349 presidente governo governi presidenti
+1350 vincere vince vincitore vincente vinceremo vincono vincitori vincendo vinciamo vinca vincerà vincerai vincitrice vinse vincerò vinceranno merito premio merita meriti premi vinci meritano meritava trofeo meritato meritiamo trofei meritare meritate campionessa meritavo meritavi meritavano meritarmi meritasse guadagnare guadagnato guadagna guadagnano guadagniamo guadagnando guadagnava guadagnerai guadagneremo guadagnate
+1351 attacco attaccare attacchi
+1352 nemico nemici feind feinde gegner
+1353 mancante manca
+1354 bisogno
+1355 speranza
+1356 volare vola volato volando voliamo volava fliegen fliegt flog flug
+1357 sparare mirare tiro
+1358 facile semplice semplici facili
+1359 restare rimanere resta
+1360 elettricità urto strom
+1361 sicurezza
+1362 discutere
+1363 colpa errore fallo sbaglio errori sbagli falli colpe sbagliato sbagliata sbagliati
+1364 separare separato
+1365 pomeriggio pomeriggi
+1366 fallimento fallimenti bocciato
+1367 deposito
+1368 fonte sorgente
+1369 impedire evitare prevenire prevenzione
+1370 stagione stagioni
+1371 stretto stretta attillato
+1372 bloccato bloccata incastrato
+1373 abitanti
+1374 personale dipendenti
+1375 stesso stessa stessi stesse uguale uguali identico
+1376 rispetto rispettare
+1377 raggiungere conquistare traguardo
+1378 sostituire sostituzione
+1379 scambio scambiare commercio
+1380 minore minori
+1381 liberare rilasciare rilascio
+1382 intorno attorno
+1383 copia copiare
+1384 motivo fantasia
+1385 generazione generazioni
+1386 clima
+1387 comitato commissione
+1388 femminile femmina
+1389 forma forme
+1390 professionista professionale
+1391 assolo
+1393 competizione gara competere
+1394 articolo articoli
+1395 punteggio
+1396 quadrato quadrata
+1397 struttura cantiere
+1398 regno
+1399 pubblico spettatori
+1400 materiale materiali
+1401 piatto sgonfio
+1402 grasso grassa
+1403 medio media
+1404 proprietà immobile
+1405 preparare
+1406 largo larga ampio
+1408 bordo orlo margine
+1409 trasporto trasporti
+1410 collezione raccolta
+1411 debole deboli
+1412 suolo
+1413 conto
+1414 opposto contrario
+1415 superiore
+1416 cancellare rimuovere togliere
+1417 volume
+1418 accusare incolpare
+1419 proprietario padrone
+1420 mazzo
+1421 macchia macchie
+1422 povero povera poveri povertà
+1423 lunghezza
+1424 temperatura termometro
+1425 industria industriale produzione
+1426 popolare
+1427 maggiore maggiori
+1428 cartella
+1429 adulto adulti
+1430 pubblicità annuncio
+1431 cliente clienti
+1432 unione
+1433 tifoso tifosi
+1434 dispositivo dispositivi
+1435 economico economica
+1436 attraversare
+1437 affittare affitto
+1438 corto
+1439 caricare
+1440 interruttore accendere
+1441 bancone
+1442 letteratura
+1443 sottile
+1444 spesso
+1445 positivo positiva
+1446 negativo negativa
+1448 ridurre riduzione perdita diminuire
+1449 dati
+1450 approvare approvato approvazione
+1451 consegnare consegna corriere
+1452 allargato
+1453 assicurazione
+1454 scaricare
+1455 calzare
+1456 rurale agricoltura
+1457 regione regioni zona territorio provincia
+1458 divario
+1459 ignorare
+1460 allegare allegato
+1461 riempire versare
+1462 superficie
+1463 condominio
+1464 allenatore
+1465 cellula cellule
+1466 nucleare
+1467 protesta manifestazione
+1468 giù
+1469 parcheggio
+1470 miniera minatore
+1471 identità identificazione
+1472 comunità quartiere
+1473 espandere espansione ampliare
+1474 ambiente ambientale
+1475 falso falsa
+1476 lato lati fianco
+1477 solare
+1478 barriera
+1494 percentuale percento
+1517 prossimo
+1518 dietro
+1519 baseball
+1520 cravatta
+1523 sconto
+1524 pipistrello pipistrelli
+1525 rubinetto
+1526 scivolare
+1528 amaro amara
+1530 inquinamento
+1531 soffitto
+1532 terremoto
+1534 sci sciare
+1535 fico
+1536 uragano
+1537 aspirapolvere
+1538 oliva olive
+1539 architetto
+1541 dizionario
+1542 rimbalzare
+1544 vaccino vaccini
+1545 cannuccia
+1546 pesare
+1548 sciogliere
+1549 triangolo
+1550 fieno
+1551 arachide
+1553 spirale
+1554 pallavolo
+1556 pattinaggio pattinare
+1557 bollire
+1558 cono
+1559 tornado
+1560 cubo
+1561 coperchio
+1562 falegname
+1564 armadio
+1566 sbucciare
+1567 piccante
+1569 supermercato
+1570 gattonare
+1571 riciclaggio riciclare
+1572 sopracciglio sopracciglia
+1573 macellaio
+1574 salutare
+1575 marciapiede
+1576 materasso
+1578 masticare
+1579 piselli
+1580 cometa
+1581 soffitta
+1582 yogurt
+1583 allergia
+1584 gorilla
+1585 sarto
+1586 alce
+1587 zanzara zanzare
+1589 astronauta astronauti
+1590 spugna
+1591 frittelle
+1592 leopardo
+1593 shampoo
+1594 monopattino
+1595 cassiere
+1596 rinoceronte
+1597 mango
+1598 prugna prugne
+1599 karate judo
+1600 mandorla mandorle
+1602 paracadute
+1603 broccoli
+1604 lampone
+1605 giardiniere
+1606 spinaci
+1607 valanga
+1608 guinzaglio
+1609 ciambella
+1610 frullatore
+1611 livido
+1613 arpa
+1615 camicetta
+1616 rastrello
+1617 dentifricio
+1618 prurito
+1619 scorpione
+1620 grembiule
+1621 idraulico
+1622 tostapane
+1623 kiwi
+1624 sedano
+1625 melone
+1627 criceto
+1628 brocca
+1630 mirtillo
+1631 cerniera
+1633 lavastoviglie
+1635 siringa
+1636 elettricista
+1637 pozzanghera
+1638 russare
+1639 medusa
+1640 gruccia
+1641 rettangolo
+1642 skateboard
+1643 detersivo
+1644 tovagliolo
+1645 lecca-lecca
+1646 sassofono
+1647 ciglia
+1648 deodorante
+1649 stampelle
+1650 postino
+1651 spaventapasseri
+1652 pastello
+1653 struzzo
+1655 melanzana
+1656 albicocca
+1657 zucchina
+cor:d9292b rosso rossa rossi rosse
+cor:2463d8 blu
+cor:2f9e44 verde verdi
+cor:f5c71e giallo gialla gialli
+cor:0c0c0e nero nera
+cor:ffffff bianco bianca
+cor:7a4a28 marrone marroni
+cor:7f3da9 viola
+cor:8c9096 grigio grigia grigi
+cor:28b5ae turchese
+cor:eadcc0 beige
+cor:7b1f2e bordeaux
+cor:d6288f ~magenta
+cor:1fb8d6 ~ciano
+cor:bfa0dd lilla
+cor:4336a3 indaco
+cor:4aa3ea azzurro azzurra azzurri azzurre
+cor:6db9ec ~celeste
+cor:1b2a5c blu-navy
+cor:f08c1d arancione arancioni
+cor:f17fb2 ~rosa
+mes:1 gennaio
+mes:2 febbraio
+mes:3 marzo
+mes:4 aprile
+mes:5 maggio
+mes:6 giugno
+mes:7 luglio
+mes:8 agosto
+mes:9 settembre
+mes:10 ottobre
+mes:11 novembre
+mes:12 dicembre
+numero:0 zero
+numero:2 due
+numero:3 tre
+numero:4 quattro
+numero:5 cinque
+numero:7 sette
+numero:8 otto
+numero:9 nove
+numero:10 dieci
+numero:11 undici
+numero:12 dodici
+numero:13 tredici
+numero:14 quattordici
+numero:15 quindici
+numero:16 sedici
+numero:17 diciassette
+numero:18 diciotto
+numero:19 diciannove
+numero:20 venti
+numero:21 ventuno
+numero:22 ventidue
+numero:23 ventitré
+numero:24 ventiquattro
+numero:25 venticinque
+numero:26 ventisei
+numero:27 ventisette
+numero:28 ventotto
+numero:29 ventinove
+numero:30 trenta
+numero:31 trentuno
+numero:32 trentadue
+numero:33 trentatré
+numero:34 trentaquattro
+numero:35 trentacinque
+numero:36 trentasei
+numero:37 trentasette
+numero:38 trentotto
+numero:39 trentanove
+numero:40 quaranta
+numero:41 quarantuno
+numero:42 quarantadue
+numero:43 quarantatré
+numero:44 quarantaquattro
+numero:45 quarantacinque
+numero:46 quarantasei
+numero:47 quarantasette
+numero:48 quarantotto
+numero:49 quarantanove
+numero:50 cinquanta
+numero:51 cinquantuno
+numero:52 cinquantadue
+numero:53 cinquantatré
+numero:54 cinquantaquattro
+numero:55 cinquantacinque
+numero:56 cinquantasei
+numero:57 cinquantasette
+numero:58 cinquantotto
+numero:59 cinquantanove
+numero:60 sessanta
+numero:61 sessantuno
+numero:62 sessantadue
+numero:63 sessantatré
+numero:64 sessantaquattro
+numero:65 sessantacinque
+numero:66 sessantasei
+numero:67 sessantasette
+numero:68 sessantotto
+numero:69 sessantanove
+numero:70 settanta
+numero:71 settantuno
+numero:72 settantadue
+numero:73 settantatré
+numero:74 settantaquattro
+numero:75 settantacinque
+numero:76 settantasei
+numero:77 settantasette
+numero:78 settantotto
+numero:79 settantanove
+numero:80 ottanta
+numero:81 ottantuno
+numero:82 ottantadue
+numero:83 ottantatré
+numero:84 ottantaquattro
+numero:85 ottantacinque
+numero:86 ottantasei
+numero:87 ottantasette
+numero:88 ottantotto
+numero:89 ottantanove
+numero:90 novanta
+numero:91 novantuno
+numero:92 novantadue
+numero:93 novantatré
+numero:94 novantaquattro
+numero:95 novantacinque
+numero:96 novantasei
+numero:97 novantasette
+numero:98 novantotto
+numero:99 novantanove
+numero:100 cento
+numero:200 duecento
+numero:300 trecento
+numero:400 quattrocento
+numero:500 cinquecento
+numero:600 seicento
+numero:700 settecento
+numero:800 ottocento
+numero:900 novecento
+numero:1000 mille mila
+numero:2000 duemila
+numero:3000 tremila
+numero:4000 quattromila
+numero:5000 cinquemila
+numero:6000 seimila
+numero:7000 settemila
+numero:8000 ottomila
+numero:9000 novemila
+numero:10000 diecimila
+numero:1000000 milione milioni

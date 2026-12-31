@@ -1,0 +1,29 @@
+{
+  "l0": {
+    "pecas": ["grifo", "asa", "cabeca", "tartaruga", "cara", "aba", "alice"]
+  },
+  "l1": {
+    "pecas": ["lagosta1", "lagosta2", "lagosta3", "foca", "tartaruga", "salmao"]
+  },
+  "l2": {
+    "pecas": ["lagosta", "lagosta2", "lagosta3", "respingo", "mar", "foca1", "tartaruga", "foca2"]
+  },
+  "l3": {
+    "pecas": ["merlao", "toninha", "olhos", "mar"]
+  },
+  "l4": {
+    "pecas": ["escova", "garra", "antenas", "cauda", "espelho"]
+  },
+  "l5": {
+    "pecas": ["coruja", "colher", "pantera", "lenco", "rabo"]
+  },
+  "l6": {
+    "pecas": ["sol", "braco", "alice", "grifo", "asa", "tartaruga", "rabo"]
+  },
+  "l7": {
+    "pecas": ["cabeca", "vapor", "lagrima", "colher", "rabo", "aba"]
+  },
+  "l8": {
+    "pecas": ["grifo", "asa", "rabo", "cabeca", "alice", "cabelo", "mato"]
+  }
+}

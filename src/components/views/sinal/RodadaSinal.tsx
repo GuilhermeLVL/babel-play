@@ -1,9 +1,22 @@
-import React, { type ComponentProps, useRef } from 'react';
+import '../../../styles/movimentoJogos.css';
+
+import React, { type ComponentProps, useEffect, useLayoutEffect, useRef } from 'react';
 
 import { useRevisaoEmCurso } from '../../../lib/anuncios/pausas';
 import { t, tp } from '../../../lib/i18n';
+import { subirNumeros } from '../../../lib/polimento/numeros';
+import { responderNaPeca } from '../../../lib/polimento/resposta';
+import {
+  armarDeslize,
+  assentarCarta,
+  chegarCarta,
+  revelarResposta,
+  sairComNota,
+  VOLTA_SE_NAO_TROCAR_MS,
+} from '../../../lib/polimento/rodadaSinal';
 import { sentir } from '../../../lib/polimento/sentidos';
 import { cabeNoPalco, reagirNoPalco } from '../../../lib/sinal/cenas';
+import { jeitoAgora } from '../../../lib/sinal/gosto';
 import { guia } from '../../../lib/sinal/guia';
 import FraseComLacuna from '../../FraseComLacuna';
 import CenaSinal from '../../sinal/CenaSinal';
@@ -12,9 +25,6 @@ import { FraseMarcada } from '../revisao/enxuta/pecas';
 import type { FimDaRodadaNoQuest, NotaDoQuest, RodadaDoQuest } from '../revisao/quest/RevisaoDoQuest';
 import CenaDaRodada from './CenaDaRodada';
 import { Numeros, Seg, TelaSinal } from './pecas';
-
-/** O quanto o dedo anda para o lado até valer uma nota. */
-const DESLIZE = 80;
 
 /**
  * A RODADA NO DESENHO DO SINAL (flag `visual_sinal`; protótipo "Frasy Sinal"): a barra com o progresso em forma de onda, a
@@ -26,6 +36,7 @@ export default function RodadaSinal({
   rotulo,
   indice,
   total,
+  direcao,
   cartao,
   frase,
   idioma,
@@ -71,28 +82,61 @@ export default function RodadaSinal({
   const noPalco = cabeNoPalco(verso && !escondida ? cartao.translation : cartao.word) || (escondida && !verso);
   const ouvir = aoOuvirOriginal ?? aoOuvir;
 
-  const darNota = (n: NotaDoQuest, origem: Element | null) => {
+  /* O MOVIMENTO DA RODADA (`lib/polimento/rodadaSinal.ts`). As duas metades da carta são sempre os mesmos elementos: o React
+     troca o que está escrito, e aqui se diz de onde o novo chega. */
+  const toque = useRef<HTMLDivElement>(null);
+  const pe = useRef<HTMLDivElement>(null);
+  const naTela = () => (toque.current && pe.current ? { toque: toque.current, pe: pe.current } : null);
+  const voltar = useRef(0);
+  const chave = `${indice}:${cartao.id}`;
+  const antes = useRef({ chave, verso });
+  useLayoutEffect(() => {
+    const era = antes.current;
+    antes.current = { chave, verso };
+    const c = naTela();
+    if (!c || (era.chave === chave && era.verso === verso)) return;
+    window.clearTimeout(voltar.current);
+    if (era.chave !== chave) chegarCarta(c, direcao === -1);
+    else if (verso) {
+      revelarResposta(c);
+      /* escrever ou escolher tem certo e errado, e o veredito responde no jeito do tema (em "lembrar", quem julga é a pessoa) */
+      if (verificado) responderNaPeca(c.pe.querySelector('.st-veredito b'), certo, jeitoAgora().resposta);
+    }
+  }, [chave, verso, direcao, verificado, certo]);
+  useEffect(() => () => window.clearTimeout(voltar.current), []);
+
+  const darNota = (n: NotaDoQuest, origem: Element | null, jaSaiu = false) => {
+    const c = naTela();
+    if (c && !jaSaiu) sairComNota(c, n.classe === 'e' ? -1 : 1, origem);
+    /* A nota não gravou e a carta é a mesma: ela volta ao lugar, sem ficar meio apagada na tela. */
+    window.clearTimeout(voltar.current);
+    voltar.current = window.setTimeout(() => {
+      const mesma = naTela();
+      if (mesma) assentarCarta(mesma);
+    }, VOLTA_SE_NAO_TROCAR_MS);
     reagirNoPalco(n.classe === 'e' ? 'errou' : 'lembrou');
     sentir(n.classe === 'e' ? 'desliga' : n.classe === 'd' ? 'aba' : 'liga');
     n.aoDar(origem);
   };
 
-  /* No toque: na frente, tocar mostra; no verso, deslizar para a direita é "lembrei" e para a esquerda, "errei". */
-  const dedo = useRef<{ x: number; y: number } | null>(null);
-  const soltar = (e: React.PointerEvent) => {
-    const d = dedo.current;
-    dedo.current = null;
-    if (!d || e.pointerType !== 'touch' || !lembrar) return;
-    const dx = e.clientX - d.x;
-    const dy = e.clientY - d.y;
-    if (!verso) {
-      if (Math.hypot(dx, dy) < 12) aoMostrarResposta();
-      return;
-    }
-    if (Math.abs(dx) < DESLIZE || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    const n = notas.find((x) => x.classe === (dx > 0 ? 'b' : 'e'));
-    if (n) darNota(n, null);
-  };
+  /* No toque: na frente, tocar mostra; no verso, a carta segue o dedo, e para a direita é "lembrei", para a esquerda, "errei". */
+  const gesto = useRef({ lembrar, verso, notas, aoMostrarResposta, darNota });
+  gesto.current = { lembrar, verso, notas, aoMostrarResposta, darNota };
+  const comExercicio = formato === 'active-production';
+  useEffect(() => {
+    const c = naTela();
+    if (!c) return;
+    return armarDeslize(c, {
+      pode: () => gesto.current.lembrar,
+      verso: () => gesto.current.verso,
+      aoMostrar: () => gesto.current.aoMostrarResposta(),
+      aoDarNota: (classe) => {
+        const n = gesto.current.notas.find((x) => x.classe === classe);
+        if (n) gesto.current.darNota(n, null, true);
+        else assentarCarta(c);
+      },
+    });
+  }, [comExercicio]);
 
   const linhaDaFrase = !frase ? null : formato === 'mc' ? (
     <p className="st-frase" lang={idioma}>
@@ -168,12 +212,7 @@ export default function RodadaSinal({
         <div className="st-exercicio">{producao}</div>
       ) : (
         <>
-          <div
-            className="st-toque"
-            onPointerDown={(e) => (dedo.current = { x: e.clientX, y: e.clientY })}
-            onPointerUp={soltar}
-            onPointerCancel={() => (dedo.current = null)}
-          >
+          <div ref={toque} className="st-toque">
             <CenaDaRodada className="st-cena-cheia" cartao={cartao} verso={verso} escondida={escondida} />
             {/* o que as partículas escrevem fica em letra só para o leitor de tela, e à vista quando não cabe no palco */}
             {!(escondida && !verso) && (
@@ -182,7 +221,7 @@ export default function RodadaSinal({
               </h2>
             )}
           </div>
-          <div className="st-pe-centro" data-ct-carta={cartao.id}>
+          <div ref={pe} className="st-pe-centro" data-ct-carta={cartao.id}>
             {verso && !escondida && (
               <p className="st-da-frente" lang={idioma}>
                 {cartao.word}
@@ -305,6 +344,9 @@ export default function RodadaSinal({
   );
 }
 
+/** As partículas levam 1,3 s para formar o troféu (`palcoDoApp.ts`): o pulo vem com ele de pé. */
+const TROFEU_PRONTO_MS = 1350;
+
 /** O FIM DA RODADA no desenho do Sinal: o troféu, três números, o que escapou e o próximo passo. */
 export function FimSinal({
   titulo,
@@ -325,6 +367,19 @@ export function FimSinal({
   semRede,
   children,
 }: ComponentProps<typeof FimDaRodadaNoQuest>) {
+  /* Os números sobem um depois do outro, e o troféu dá um pulo quando a rodada foi boa. Os botões já estão prontos desde o
+     primeiro quadro: comemorar não segura ninguém. */
+  const pe = useRef<HTMLDivElement>(null);
+  const boa = !escaparam;
+  useLayoutEffect(
+    () => (pe.current ? subirNumeros(pe.current.querySelectorAll<HTMLElement>('.st-nm dd')) : undefined),
+    [],
+  );
+  useEffect(() => {
+    if (!boa) return;
+    const pulo = window.setTimeout(() => reagirNoPalco('lembrou'), TROFEU_PRONTO_MS);
+    return () => window.clearTimeout(pulo);
+  }, [boa]);
   return (
     <TelaSinal
       nome="fim-da-rodada"
@@ -355,7 +410,7 @@ export function FimSinal({
         </p>
       )}
       <CenaSinal className="st-cena-cheia" cena={{ tipo: 'objeto', nome: 'trofeu' }} />
-      <div className="st-pe-centro">
+      <div ref={pe} className="st-pe-centro">
         <h1>{titulo}</h1>
         <p>
           {feitoEm} {proximo}

@@ -24,14 +24,14 @@
 24 geschickt brief briefes briefe briefen
 26 dachte denken denkst denkt denk dachten gedanke betrachten betrachtet betracht betrachte betrachtete betrachtest denke überlegen überlegt überlege überleg nachdenke überlegst nachdenkt nachdenkst überlegte nachdenken überlegung überlegungen meinung meinungen gedanken
 27 gehört hör hören hört höre hörst hörte zuhören hörten zugehört zuzuhören hingehört lauschen hörtest gelauscht zuhört zuhörst horch zuhöre
-28 sagen gesagt sagte sag sagt sagst sagten sagtest thema unterhaltung diskussion plaudern themen konversation dialog sagtet diskussionen unterhaltungen dialoge sage quatsch quatschen quatscht geplaudert gequatscht quatschst plaudert reden sprechen spricht gesprochen redest redet geredet sprichst sprecht redete redeten sprachst gespräch gespräche gesprächen gesprächs
+28 sagen gesagt sagte sag sagt sagst sagten sagtest thema unterhaltung plaudern themen konversation dialog sagtet diskussionen unterhaltungen dialoge sage quatsch quatschen quatscht geplaudert gequatscht quatschst plaudert reden sprechen spricht gesprochen redest redet geredet sprichst sprecht redete redeten sprachst gespräch gespräche gesprächen gesprächs
 29 erinnern erinnere erinnerst erinnert erinnerte erinner erinnerten
 31 erwarten erwartet erwarte erwartest erwartete erwarteten
 32 gibt geben gib gab gebe geschenk gibst gebt gäbe geschenke gabst geschenken gegeben geb
 34 helfen hilft hilf geholfen helfe helft hilfst helf halfen half unterstützung
 35 finden finde suche findet find ermittlungen prüfung ermittlung prüfungen recherche recherchen sucht nachforschungen gesucht suchen suchst suchte suchten
 36 wahl abstimmung wahlen urne ausgewählt auszuwählen bestimmung bestimmungen
-37 zustimmen zugestimmt zuzustimmen
+37 zustimmen zugestimmt zuzustimmen händedruck
 39 frist termin termine
 40 verfolgt verfolgen verfolge verfolgte verfolgst verfolgten eilt eilen eilte eile laufen
 45 tragen trägt trägst getragen trag trugen tragt
@@ -89,8 +89,8 @@
 106 labor labors labore wissenschaftler wissenschaftlern wissenschaft wissenschaften
 107 ingenieur ingenieure
 109 feuerwehrmann feuerwehrmänner feuerwehrleute
-110 sichere
-111 ninja ninjas raub
+110 sichere ritter
+111 raub
 114 assistent assistenten
 115 superheld superhelden
 116 hexe zauberin
@@ -112,6 +112,7 @@
 137 finger fingers
 138 daumen
 140 herz
+141 brust
 142 bauch unterleib bäuche
 144 beine bein beinen schenkel oberschenkel
 145 knie
@@ -133,9 +134,7 @@
 170 einsam einsame einsamen einsamer einsames
 171 langweilig langweilige langweiligen langweiliger langweiliges
 172 todmüde
-173 crazy
 174 verwirrung zweifelhaft
-175 neugierig neugierige neugierigen
 177 danke dank danken dankeschön dankt
 183 zufrieden
 184 lacht lachen lachst lachte lachten gelacht lache lach lachend gelächter
@@ -153,7 +152,7 @@
 206 wand mauer ziegel
 209 treppe treppen
 210 garten
-212 spiegel spiegelbild nachgedacht nachzudenken
+212 spiegel spiegelbild
 214 badewanne
 215 toilette toiletten
 216 seife
@@ -199,6 +198,7 @@
 265 bonbons bonbon marshmallows
 266 apfel äpfel
 267 banane bananen
+268 orange orangen
 269 trauben weintrauben
 270 sauer zitrone zitronen
 271 erdbeeren erdbeere
@@ -216,7 +216,6 @@
 286 vegetarier vegetarierin gemüse
 287 walnüsse
 288 bohnen bohne
-290 erdöl petroleum
 291 baum baumes tannenbaum
 292 blume blüte blüten orchideen orchidee tulpen blüht blühen blumen
 293 blättern blatt
@@ -225,22 +224,24 @@
 298 kräuter kraut kräutern krauts
 302 sonnig sonne sol sonnenschein sonnigen
 303 mond
-304 favorit favoriten sternschnuppe stern
+304 sternschnuppe stern
 305 himmel himmels klima luft
 306 wolken wolke
 307 regen regt regst
-308 winter schnee schneit schneien
+308 winter schnee schneit schneien schneemann
 309 furzen furzt
 311 blitz strahlen strahl blitze donner
 312 regenbogen
-313 feuer brand feuers brände abgebrannt feuerwerk
+313 feuer brand feuers brände abgebrannt feuerwerk lagerfeuer
+314 schornstein
 315 welle surfer meer meeres meere
 317 fluss flüssen
 319 strand strände
 320 insel inseln
 321 wüste
 323 stein steinen steine felsen
-325 welt welten planeten planet afrika weltweit global europäischen globale europäische globalen afrikas südamerika globus nordamerika
+324 sandburg
+325 welt welten planeten planet weltweit global globale globalen globus
 326 universum universums universen saturn
 327 sommer
 328 frühling frühjahr
@@ -284,7 +285,7 @@
 376 avenue boulevard gasse gassen städte städten straße
 377 autobahn straßen
 378 winkel
-379 gebäude gebäudes gebäuden
+379 gebäude gebäudes gebäuden wolkenkratzer
 380 wohnung wohnungen appartement suite
 381 schule campus klassenzimmer schulen
 382 uni universität universitäten
@@ -310,7 +311,7 @@
 405 land landes länder ländern
 406 fahrt fahrten
 409 irgendwo
-410 auto wagen autos wagt wage wagst wagens wag wagte automobil limo limousine parken parkt parke
+410 auto wagen autos wagt wage wagst wagens wag wagte automobil limo limousine parkt parke
 411 bus
 412 taxi taxis
 413 lkw lastwagen lkws laster lieferwagen
@@ -323,7 +324,6 @@
 421 reifen
 423 tankstelle tanken kerosin tankstellen benzin treibstoff
 424 ticket tickets
-429 fliege
 430 landen gelandet ankunft landet lande landete landest landeten angekommen ankommen anzukommen landung ankommt ankam ankamen ankommst ankomme
 432 zurück
 433 anhalten angehalten anzuhalten
@@ -334,6 +334,7 @@
 442 langsam langsamer langsame langsamen
 445 verkehr
 446 telefon telefone hörer
+447 handy smartphone
 448 computer computers laptop rechner
 449 tastatur
 450 bildschirm
@@ -350,6 +351,7 @@
 462 schere
 465 seil knoten
 466 hammer
+468 schraubenzieher
 469 sägen
 471 stufen
 472 batterie batterien
@@ -359,7 +361,7 @@
 477 ring ringe ringen
 478 halskette halsband
 479 dolly
-480 spielzeug spielzeuge
+480 spielzeug spielzeuge teddybär
 483 hemd shirt hemden shirts
 484 hose hosen jeans
 486 rock rocks röcke
@@ -381,19 +383,15 @@
 516 diamant edelsteine edelstein juwel klunker luxus
 517 rechnung rechnungen quittung quittungen empfang
 518 sehen gesehen sieht siehst sehe sieh sah seht seh sahen sahst siehe gesehene saht blick
-520 gefunden fand findest fanden fände fandest fänden fändest
 522 geöffnet
 523 schließen schließt schließ schlossen schloß geschlossen
 524 lesen
 526 lernen gelernt lernt lernte lerne lernst lernten lern studie studien
-528 kenne kenntnis kenntnisse wissen wusste wisst wussten wüsste gewusst wusstest wüssten wüsstest wusstet wissens wisse wüsstet verstehe verstehen verstanden verstehst versteht versteh
-531 arbeit job beruf beschäftigung tätigkeit arbeiten arbeitet arbeite gearbeitet arbeitest arbeitete arbeiter arbeiteten arbeitern arbeitskräfte
 536 fragen gefragt frag fragt fragte fragst fragten fragtest
 537 antwort
 540 erklären erkläre erklär erklärte erklärst erklärten
 542 kennen kennst kennt kannte kenn kannten gekannt kanntest kanntet
 546 springen spring springt gesprungen sprang springe springst sprangen hüpfen hüpft hüpf
-556 drehen dreht drehte drehst drehten
 557 austausch verändert verändern veränderte veränderten verändere
 559 schicken schickt schicke schickte senden schickten schickst sendet sende sandte
 565 anfassen anzufassen
@@ -404,26 +402,21 @@
 571 tod
 572 geburtstag geburtstage
 574 streiten schlacht streite fight boxen boxt
-575 verdienst sieger champion trophäe trophäen siegreich
 579 retten gerettet rette rettet rettete rettest retteten bergen birgt
 580 entkommen entgehen entkommt entkam entgangen entgeht entfliehen entwischen entkommst entkamen entrinnen
 581 verhaften festgenommen festnehmen verhafte festzunehmen verhafteten verhaftete
 586 gemälde
-587 feier partei parteien
+587 feier
 588 beten betet betete betest gebet
 590 zeit zeiten wetter
 591 tag tages
 592 mitternacht vollmond abend abende abenden nacht
 593 vormittag morgen
-594 nachmittag
 596 heute
-598 gestern
-600 monate monaten monat monats
 601 jahre jahren jahr jahres
 602 moment minuten augenblick minute sekunde momente momenten augenblicke augenblicken
 603 früh frühen frühes wecker frühe
 608 geschichte vergangenheit
-609 zukunft zukünftig
 610 zuerst erster
 612 idee erkennen ideen erkannt erkenne erkennt erkennst erkannte erkannten glühbirne glühbirnen intelligent intelligenter herausfinden herauszufinden herausgefunden bemerkt bemerken bemerkte bemerkten bemerke bemerkst
 613 frage befragung befragungen
@@ -432,7 +425,6 @@
 618 ruhig still leise stille leiser ruhiger stiller
 620 geschichten
 621 plan pläne plänen
-625 fehler fehlern
 626 vollständig
 627 wunderbar fantastisch wundervoll wunderbarer fantastische phantastisch fantastischen fantastischer sagenhaft fantastisches medaille medaillen
 628 schlecht schlechter schlechtesten
@@ -440,21 +432,21 @@
 630 neue neuen neues neu neuer neuem neusten
 631 großen groß großer großes größten großem grosse enorm gross enorme grosser enormen grosses grösser größer
 632 kleinen klein kleinste winzig kleinere kleinsten kleineren winziger kleinem kleineres kleine kleiner kleines
+637 tauchen
 638 schwer schwerer schwersten wiegt wiegen wiegst
 644 voll
 645 leer leerer
 646 glänzend
 648 nass
-649 trocken trockene trockener ausgetrocknet trocknen trocknet trockne getrocknet
-650 schön schöne schönen schönes schöner schönsten
+649 trocken trockene trockener ausgetrocknet trocknen trocknet trockne getrocknet dürre
+650 schön schöne schönen schönes schöner schönsten pfau
 652 jung jüngsten
 653 freiheit befreiung freiheiten frei freier
-656 schutz privat private privaten privates privater sicher sicherer sichersten sicherheit sicherheiten sicherheits
+656 privat private privaten privates privater
 657 ernst wichtig wichtiger ernstes wichtigsten ernster gefährlich gefährlicher
 658 fieber grippe
 659 gesundheit
 661 ziel zweck vollkommen vollkommener
-662 elektrizität
 663 magie
 664 musik
 665 kunst künste
@@ -467,8 +459,9 @@
 674 öffentlich lautsprecher lärm krach
 676 farben maler zeichnen gezeichnet zeichnungen zeichnung zeichnet zeichne zeichnete zeichnest
 678 taube tauben
+681 kaktus
 682 kreis
-684 hälfte hälften division geteilt
+684 hälfte hälften division
 685 gruppe
 686 gesetz gerechtigkeit gesetzes gesetzen gesetze gleichgewicht justiz balance gerichte waage gerichten gerecht gerechter
 687 verbrechen verbrechens straftat straftaten
@@ -477,26 +470,25 @@
 692 gott gottes götter göttern
 695 seele seelen
 696 ungeheuer
-697 regierung regierungen
 698 drogen pillen tabletten pille droge kapsel arznei medizin
 699 wunde trauma bandagen
 702 alarm
 703 schlaganfall crash zusammenstoß kollision
 706 passwort kodex codewort passwörter
 707 internet
-708 mail mails
+708 mail mails briefkasten
 709 adresse adressen
 711 kreditkarte kreditkarten kredit kredite
 713 blumenstrauß
 714 gedächtnis
-717 gescheitert frustriert versagt versagen scheitern scheitert versagte versage versagst scheiterte fehlschlag
+717 frustriert
 722 interview gastgeber interviewen interviewt
 723 rede
 727 ausbildung bildung erziehung
 729 liste testen getestet teste testet test tests zusammenfassung aufgabe beweis
 730 rechnen gerechnet mathe mathematik rechne rechnet rechnete
 732 chemie chemikalien chemiker chemikalie untersuchung untersuchungen
-733 entdeckt entdecken entdeckte entdeckten entdecke kompass
+733 kompass
 738 scheidung scheidungen
 749 glocke
 750 hallo
@@ -509,11 +501,13 @@
 771 aufzug fahrstuhl lift aufzüge
 773 korb körbe
 774 eimer
+775 haarbürste
 776 kamm kämmen
 777 zahnbürste bürste
 778 rasiermesser
 779 parfüm
 780 makeup
+782 waschmaschine
 787 freitag montag datum samstags kalender
 790 staaten
 791 tunnel tunnels
@@ -524,7 +518,7 @@
 797 anker
 798 feder
 800 nest
-803 mühle
+803 mühle windmühle
 804 traktor
 805 teleskop
 806 rezept rezepte
@@ -537,7 +531,6 @@
 823 annehmen anzunehmen angenommen
 827 vergleich vergleichen verglichen vergleiche vergleicht
 835 fokus konzentration
-837 verbessern verbessert verbesserte wirtschaft
 839 ruinieren ruinierst ruiniere ruinierte
 842 bäckerei
 844 yoga
@@ -553,6 +546,7 @@
 857 grenze
 858 westen westens
 861 zentrum mittelpunkt
+868 kanu
 870 zusammen
 881 rucksack
 882 portemonnaie
@@ -569,12 +563,12 @@
 907 axt
 910 käfig käfige
 915 zwillinge zwillingen
+916 wiege
 919 kindheit kindergarten
-920 teenager jugendliche teen teenagern
 921 stufe abschlussfeier
 925 zahnarzt
 927 burger hamburger
-929 spaghetti pasta
+929 spaghetti pasta nudeln
 930 sushi
 931 popcorn
 933 knoblauch
@@ -591,7 +585,7 @@
 954 sortieren sortiert sortiere
 961 richtung richtungen
 963 stark stärker starke starken starker starkes stärkste stärksten stärkere stärkeres starks stärkeren starkem
-964 süß niedlich niedliche niedlichen niedliches niedlicher
+964 süß niedlich niedliche niedlichen niedliches niedlicher küken
 966 genießen genossen genießt genieße genieß
 967 zeuge zeugin
 968 spur
@@ -689,7 +683,7 @@
 1071 tal
 1072 draht drähte drähten
 1073 tanks tank
-1074 hof
+1074 hof wäscheleine
 1075 mumie mumien
 1076 bucht
 1077 dienstmädchen zimmermädchen
@@ -734,7 +728,7 @@
 1125 motor motoren
 1126 haufen
 1127 limonade
-1128 kabel
+1128 kabel stecker
 1129 kinn
 1130 ellbogen
 1131 handgelenk handgelenke handgelenken
@@ -760,7 +754,7 @@
 1151 asche
 1152 leder
 1153 parade paraden umzug
-1154 dampf
+1154 dampf wasserkocher
 1155 perle
 1156 kindermädchen
 1157 karren karre
@@ -770,7 +764,7 @@
 1161 kleidung
 1162 teig
 1163 taschentuch taschentücher
-1164 gefäß gefäße
+1164 gefäß gefäße vase
 1165 baumwolle
 1166 seide
 1167 mülleimer
@@ -784,7 +778,7 @@
 1175 anhänger anhängern wohnwagen
 1176 galerie galerien
 1177 ingwer
-1178 urkunde zertifikat
+1178 urkunde zertifikat diplom
 1179 skala
 1180 kohle
 1181 villa villen
@@ -806,7 +800,6 @@
 1197 imbiss snack snacks
 1198 passagier passagiere passagieren fahrgast fahrgäste
 1199 säule säulen
-1200 flure fluren flur korridor flurs
 1201 messing
 1202 tinte
 1203 rasen rast rasend gerast rasenden
@@ -841,3 +834,444 @@
 1233 tablett tablette
 1234 person personen
 1235 grinsen grinst
+1300 gefunden fand findest fanden fände fandest fänden fändest
+1301 drehen dreht drehte drehst drehten
+1309 verbessern verbessert verbesserte
+1311 neugierig neugierige neugierigen
+1313 kenne kenntnis kenntnisse wissen wusste wisst wussten wüsste gewusst wusstest wüssten wüsstest wusstet wissens wisse wüsstet
+1314 woche wochen
+1315 unten
+1316 erreichbar
+1318 zukunft zukünftig
+1319 schulden schuldet
+1320 monate monaten monat monats
+1322 anders andere verschieden unterschiedlich
+1323 schütteln schüttelt
+1324 gestern
+1325 warteschlange
+1326 beschäftigt
+1327 難しい 困難
+1328 verstehe verstehen verstanden verstehst versteht versteh verstand
+1329 gegen
+1330 nerven nervt ärgern
+1331 teilen teilt geteilt
+1332 übersetzen übersetzung übersetzt
+1333 wanderung wandern
+1334 spät verspätet verspätung
+1335 生き残る 生存
+1336 雇う 採用
+1337 trick streich
+1338 crazy おかしい
+1339 teenager jugendliche teen teenagern
+1340 verbinden verbindung verbunden
+1341 gipfel
+1342 zudecken bedecken bedeckt
+1343 flure fluren flur korridor flurs
+1344 mischen rühren gemischt
+1345 verloren verlaufen verlieren
+1346 arbeit job beruf beschäftigung tätigkeit arbeiten arbeitet arbeite gearbeitet arbeitest arbeitete arbeiter arbeiteten arbeitern arbeitskräfte
+1347 fallenlassen
+1348 許す
+1349 regierung regierungen präsident präsidentin
+1350 verdienst sieger champion trophäe trophäen siegreich meister
+1351 angriff angreifen
+1353 fehlt fehlen fehlend
+1354 brauche brauchen braucht
+1355 hoffnung hoffen hoffe
+1356 fliege 飛ぶ 飛行
+1357 schießen zielen schuss
+1358 einfach leicht
+1359 bleiben bleib
+1360 elektrizität
+1361 schutz sicher sicherer sichersten sicherheit sicherheiten sicherheits
+1362 diskussion
+1363 fehler fehlern
+1364 trennen getrennt
+1365 nachmittag
+1366 gescheitert versagt versagen scheitern scheitert versagte versage versagst scheiterte fehlschlag durchgefallen
+1367 lagerung lagern
+1368 quelle quellen
+1369 verhindern vorbeugen verhindert vermeiden
+1370 jahreszeit jahreszeiten saison
+1371 eng enge knapp
+1372 festgefahren feststeckt feststecken steckt
+1373 bevölkerung einwohner
+1374 personal mitarbeiter belegschaft
+1375 gleich gleiche dasselbe gleichen identisch
+1376 respekt respektieren achtung
+1377 erreichen erreicht errungenschaft
+1378 ersetzen ersetzt ersatz austauschen
+1379 tausch tauschen handel
+1381 freilassen freigelassen loslassen
+1382 herum rundherum
+1383 kopie kopieren kopiert
+1384 muster
+1385 generation generationen
+1387 komitee ausschuss rat
+1388 weiblich weibliche
+1389 form formen
+1390 fachmann profi professionell
+1391 solo
+1392 profil
+1393 wettbewerb wettkampf konkurrieren
+1394 artikel
+1395 punktestand spielstand
+1396 quadrat quadratisch
+1397 struktur baustelle
+1398 königreich reich
+1399 publikum zuschauer
+1400 material materialien
+1401 platt flach
+1402 fett dick dicke
+1403 mittel mittlere
+1404 grundstück immobilie eigentum
+1405 vorbereiten vorbereitet vorbereitung
+1406 breit weit breite
+1407 tafel
+1408 kante rand
+1409 verkehrsmittel
+1410 sammlung
+1411 schwach schwache
+1414 gegenteil entgegengesetzt
+1415 obere oben
+1416 entfernen entfernt löschen radiergummi
+1417 lautstärke
+1418 beschuldigen schuld anklagen
+1419 besitzer eigentümer inhaber
+1420 strauß bund
+1421 fleck flecken
+1422 arm arme armut
+1423 länge
+1424 temperatur thermometer
+1425 industrie
+1426 beliebt berühmt berühmte
+1427 größere
+1428 datei ordner dokument akte
+1429 erwachsener erwachsene erwachsenen
+1430 werbung anzeige reklame
+1431 kunde kunden kundin
+1432 zusammenhalt union
+1433 fans
+1434 gerät geräte
+1435 billig günstig
+1436 überqueren zebrastreifen
+1437 mieten miete vermieten
+1438 kurz kurze
+1439 beladen
+1440 schalter einschalten
+1441 theke ladentheke
+1442 literatur
+1443 dünn dünne
+1444 dicht
+1445 positiv plus
+1446 negativ minus
+1448 reduzieren verlust verluste
+1449 daten
+1450 genehmigen genehmigt genehmigung
+1451 liefern lieferung geliefert
+1452 locker
+1453 versicherung
+1454 herunterladen download
+1455 passen passt
+1456 ländlich landwirtschaft
+1457 region zone gebiet provinz
+1458 lücke abstand
+1459 ignorieren ignoriert
+1460 anhängen anhang beigefügt büroklammer
+1461 füllen gießen gefüllt
+1462 oberfläche
+1464 trainer
+1465 zelle zellen
+1466 nuklear atomkraft
+1467 protest demonstration
+1468 runter hinunter
+1469 parkplatz parken
+1470 bergbau bergmann
+1471 identität ausweis
+1472 gemeinschaft nachbarschaft
+1473 erweitern ausdehnen
+1474 umwelt
+1476 seite seiten
+1477 solar solaranlage
+1478 barriere
+1494 prozent
+1518 hinter
+1519 baseball
+1520 krawatte
+1521 schmal
+1522 dehnen
+1523 rabatt
+1524 fledermaus fledermäuse
+1525 wasserhahn
+1526 ausrutschen
+1527 nagel nägel
+1528 bitter
+1529 wlan
+1530 verschmutzung
+1531 zimmerdecke
+1532 erdbeben
+1533 bücken
+1534 ski skifahren
+1535 feige
+1536 hurrikan
+1537 staubsauger
+1538 olive oliven
+1539 architekt
+1540 seicht
+1541 wörterbuch
+1543 wischen
+1544 impfstoff impfung
+1545 strohhalm
+1547 taille
+1548 schmelzen
+1549 dreieck
+1550 heu
+1551 erdnuss
+1552 rollstuhl
+1553 spirale
+1554 volleyball
+1555 verschütten
+1556 eislaufen
+1557 kochen
+1558 kegel
+1559 tornado
+1560 würfel
+1561 deckel
+1562 tischler
+1563 verfault
+1565 mikrowelle
+1566 schälen
+1567 scharf
+1568 matrose matrosen
+1569 supermarkt
+1570 krabbeln
+1571 recycling
+1572 augenbraue augenbrauen
+1573 metzger
+1574 begrüßen
+1575 bürgersteig
+1576 matratze
+1577 hautausschlag
+1578 kauen
+1579 erbsen
+1580 komet
+1581 dachboden
+1582 joghurt
+1583 allergie
+1584 gorilla
+1585 schneider
+1586 elch
+1587 mücke mücken
+1588 lockig
+1589 astronaut astronauten
+1590 schwamm
+1591 pfannkuchen
+1592 leopard
+1593 shampoo
+1594 roller
+1595 kassierer
+1596 nashorn
+1597 mango
+1598 pflaume pflaumen
+1599 karate judo
+1600 mandel mandeln
+1601 turnschuhe
+1602 fallschirm
+1603 brokkoli
+1604 himbeere
+1605 gärtner
+1606 spinat
+1607 lawine
+1608 leine
+1610 mixer
+1612 schnurrbart
+1613 harfe
+1614 mopp
+1615 bluse
+1616 rechen
+1617 zahnpasta
+1618 juckreiz
+1619 skorpion
+1620 schürze
+1621 klempner
+1622 toaster
+1623 kiwi
+1624 sellerie
+1625 melone
+1626 knien
+1627 hamster
+1628 krug
+1629 waffel
+1630 heidelbeere
+1631 reißverschluss
+1633 geschirrspüler
+1634 sonnencreme
+1635 spritze
+1636 elektriker
+1637 pfütze
+1638 schnarchen
+1639 qualle
+1640 kleiderbügel
+1641 rechteck
+1642 skateboard
+1644 serviette
+1645 lutscher
+1646 saxophon
+1647 wimper wimpern
+1648 deodorant
+1649 krücken
+1650 briefträger
+1651 vogelscheuche
+1652 wachsmalstift
+1654 rolltreppe
+1655 aubergine
+1656 aprikose
+1657 zucchini
+cor:d9292b rot rote roten roter rotes
+cor:2463d8 blau blaue blauen blauer blaues
+cor:2f9e44 grün grüne grünen grüner grünes
+cor:f5c71e gelb gelbe gelben gelber gelbes
+cor:0c0c0e schwarz schwarze schwarzen schwarzer schwarzes
+cor:ffffff weiß weiße weißen weißer weißes
+cor:7a4a28 braun braune braunen brauner
+cor:f17fb2 rosafarben pink ~rosa
+cor:7f3da9 lila violett
+cor:8c9096 grau graue grauen grauer
+cor:28b5ae türkis
+cor:eadcc0 beige
+cor:7b1f2e weinrot bordeauxrot
+cor:d6288f magenta
+cor:1fb8d6 cyan
+cor:1b2a5c marineblau dunkelblau
+cor:f08c1d ~orange orangefarben
+mes:1 januar
+mes:2 februar
+mes:3 märz
+mes:4 april
+mes:5 mai
+mes:6 juni
+mes:7 juli
+mes:8 august
+mes:9 september
+mes:10 oktober
+mes:11 november
+mes:12 dezember
+numero:0 null
+numero:2 zwei
+numero:3 drei
+numero:4 vier
+numero:5 fünf
+numero:6 sechs
+numero:7 sieben
+numero:8 acht
+numero:9 neun
+numero:10 zehn
+numero:11 elf
+numero:12 zwölf
+numero:13 dreizehn
+numero:14 vierzehn
+numero:15 fünfzehn
+numero:16 sechzehn
+numero:17 siebzehn
+numero:18 achtzehn
+numero:19 neunzehn
+numero:20 zwanzig
+numero:21 einundzwanzig
+numero:22 zweiundzwanzig
+numero:23 dreiundzwanzig
+numero:24 vierundzwanzig
+numero:25 fünfundzwanzig
+numero:26 sechsundzwanzig
+numero:27 siebenundzwanzig
+numero:28 achtundzwanzig
+numero:29 neunundzwanzig
+numero:30 dreißig
+numero:31 einunddreißig
+numero:32 zweiunddreißig
+numero:33 dreiunddreißig
+numero:34 vierunddreißig
+numero:35 fünfunddreißig
+numero:36 sechsunddreißig
+numero:37 siebenunddreißig
+numero:38 achtunddreißig
+numero:39 neununddreißig
+numero:40 vierzig
+numero:41 einundvierzig
+numero:42 zweiundvierzig
+numero:43 dreiundvierzig
+numero:44 vierundvierzig
+numero:45 fünfundvierzig
+numero:46 sechsundvierzig
+numero:47 siebenundvierzig
+numero:48 achtundvierzig
+numero:49 neunundvierzig
+numero:50 fünfzig
+numero:51 einundfünfzig
+numero:52 zweiundfünfzig
+numero:53 dreiundfünfzig
+numero:54 vierundfünfzig
+numero:55 fünfundfünfzig
+numero:56 sechsundfünfzig
+numero:57 siebenundfünfzig
+numero:58 achtundfünfzig
+numero:59 neunundfünfzig
+numero:60 sechzig
+numero:61 einundsechzig
+numero:62 zweiundsechzig
+numero:63 dreiundsechzig
+numero:64 vierundsechzig
+numero:65 fünfundsechzig
+numero:66 sechsundsechzig
+numero:67 siebenundsechzig
+numero:68 achtundsechzig
+numero:69 neunundsechzig
+numero:70 siebzig
+numero:71 einundsiebzig
+numero:72 zweiundsiebzig
+numero:73 dreiundsiebzig
+numero:74 vierundsiebzig
+numero:75 fünfundsiebzig
+numero:76 sechsundsiebzig
+numero:77 siebenundsiebzig
+numero:78 achtundsiebzig
+numero:79 neunundsiebzig
+numero:80 achtzig
+numero:81 einundachtzig
+numero:82 zweiundachtzig
+numero:83 dreiundachtzig
+numero:84 vierundachtzig
+numero:85 fünfundachtzig
+numero:86 sechsundachtzig
+numero:87 siebenundachtzig
+numero:88 achtundachtzig
+numero:89 neunundachtzig
+numero:90 neunzig
+numero:91 einundneunzig
+numero:92 zweiundneunzig
+numero:93 dreiundneunzig
+numero:94 vierundneunzig
+numero:95 fünfundneunzig
+numero:96 sechsundneunzig
+numero:97 siebenundneunzig
+numero:98 achtundneunzig
+numero:99 neunundneunzig
+numero:100 hundert
+numero:200 zweihundert
+numero:300 dreihundert
+numero:400 vierhundert
+numero:500 fünfhundert
+numero:600 sechshundert
+numero:700 siebenhundert
+numero:800 achthundert
+numero:900 neunhundert
+numero:1000 tausend
+numero:2000 zweitausend
+numero:3000 dreitausend
+numero:4000 viertausend
+numero:5000 fünftausend
+numero:6000 sechstausend
+numero:7000 siebentausend
+numero:8000 achttausend
+numero:9000 neuntausend
+numero:10000 zehntausend
+numero:1000000 million millionen

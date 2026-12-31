@@ -236,25 +236,25 @@ html[data-visual='sinal'] main .st-mesa .carta {
   padding: 6px;
   border: 0 !important;
   border-radius: var(--s-r2, 8px) !important;
-  background: color-mix(in srgb, var(--ink) 10%, var(--canvas)) !important;
-  box-shadow: none !important;
-  color: var(--ink) !important;
+  background: color-mix(in srgb, var(--ink) 10%, var(--canvas));
+  box-shadow: none;
+  color: var(--ink);
   font: 600 clamp(16px, 1.5vw, 21px) / 1.2 var(--font-body, inherit) !important;
   overflow-wrap: anywhere;
 }
 html[data-visual='sinal'] main .st-mesa .carta .verso {
   font: inherit !important;
-  color: inherit !important;
-  background: none !important;
+  color: inherit;
+  background: none;
 }
 html[data-visual='sinal'] main .st-mesa .carta.virada {
-  background: var(--ink) !important;
-  color: var(--canvas) !important;
+  background: var(--ink);
+  color: var(--canvas);
 }
 html[data-visual='sinal'] main .st-mesa .carta.par {
-  background: none !important;
-  color: var(--hot-t) !important;
-  box-shadow: inset 0 0 0 2px var(--hot) !important;
+  background: none;
+  color: var(--hot-t);
+  box-shadow: inset 0 0 0 2px var(--hot);
   opacity: 1;
 }
 

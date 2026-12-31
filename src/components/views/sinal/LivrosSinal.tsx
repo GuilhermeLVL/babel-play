@@ -1,6 +1,6 @@
 import '../../../styles/fontes/newsreader.css';
 
-import React, { type ReactNode, Suspense, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 
 import { assuntoDoLivro } from '../../../core/livros/assuntoDoLivro';
 import {
@@ -25,19 +25,13 @@ import { useLangConfig } from '../../../lib/langConfig';
 import { direcaoDoTexto } from '../../../lib/languages';
 import { lazyComRecarga } from '../../../lib/lazyComRecarga';
 import { useCapaLocal } from '../../../lib/livros/capasLocais';
-import {
-  guardarMeuLivro,
-  idNaEstante,
-  type MeuLivro,
-  mudarStatus,
-  removerMeuLivro,
-  type StatusDeLeitura,
-} from '../../../lib/livros/meusLivros';
+import { idNaEstante, type MeuLivro, mudarStatus, type StatusDeLeitura } from '../../../lib/livros/meusLivros';
 import { posicoes } from '../../../lib/livros/posicoesDoAparelho';
+import { useEntradaDaPagina } from '../../../lib/movimento/useEntradaDaPagina';
 import { desenhoDoAssunto } from '../../../lib/sinal/desenhos';
 import { guia } from '../../../lib/sinal/guia';
 import { autoresDe, rotuloDoTempo } from '../livros/CartaoDoLivro';
-import { rotuloDaCategoria, rotuloDaFonte, rotuloDoIdioma, rotuloDoTamanho } from '../livros/rotulos';
+import { rotuloDaCategoria, rotuloDoIdioma, rotuloDoTamanho } from '../livros/rotulos';
 import { Filtros, Item, Paginas, Painel, useQuantasCabem, VitrineSinal } from './pecas';
 
 const HistoriaDoLivro = lazyComRecarga(() => import('../livros/historia/HistoriaDoLivro'));
@@ -106,6 +100,7 @@ export default function LivrosSinal({
   aoOuvir,
   aoOrganizar,
   aoTrazer,
+  escolhido = null,
 }: {
   livros: readonly LivroDoCatalogo[];
   meus: readonly MeuLivro[];
@@ -122,6 +117,8 @@ export default function LivrosSinal({
   /** "Organizar seus livros": situação, etiquetas, cópia de segurança. */
   aoOrganizar: () => void;
   aoTrazer: () => void;
+  /** O livro que fica em vista ao abrir: o do endereço, ou o último que a pessoa leu. */
+  escolhido?: string | null;
 }) {
   const { mine } = useLangConfig();
   const comHistoria = useFlag(FLAG_LIVRO_EM_HISTORIA);
@@ -129,7 +126,10 @@ export default function LivrosSinal({
   const [texto, setTexto] = useState('');
   const [niveis, setNiveis] = useState<NivelDoLivro | null>(null);
   const [tamanho, setTamanho] = useState<Tamanho | null>(null);
-  const [vista, setVista] = useState<string | null>(null);
+  const [vista, setVista] = useState<string | null>(escolhido);
+  useEffect(() => {
+    if (escolhido) setVista(escolhido);
+  }, [escolhido]);
   const [vendo, setVendo] = useState(false);
   const [pagina, setPagina] = useState(0);
   /* Duas fileiras de capas 3:4, com quantas colunas for preciso para caberem inteiras. */
@@ -183,27 +183,32 @@ export default function LivrosSinal({
     return base.filter((l) => mostra.has(l.id)).map((l) => doCatalogo(l, porId));
   }, [texto, idioma, niveis, tamanho, prateleira, livros, doIdioma, meus, porId, nivel]);
 
-  useEffect(() => setPagina(0), [texto, idioma, niveis, tamanho, prateleira]);
+  /* Mexeu no filtro: volta à primeira página e ao primeiro livro dela. */
+  const filtro = JSON.stringify([texto, idioma, niveis, tamanho, prateleira]);
+  const filtroDeAntes = useRef(filtro);
+  useEffect(() => {
+    if (filtroDeAntes.current === filtro) return;
+    filtroDeAntes.current = filtro;
+    setPagina(0);
+    setVista(null);
+  }, [filtro]);
   const paginas = Math.max(1, Math.ceil(lista.length / porPagina));
   const p = Math.min(pagina, paginas - 1);
   const daPagina = lista.slice(p * porPagina, (p + 1) * porPagina);
-  const x = lista.find((y) => y.id === vista) ?? daPagina[0];
+  /* Digitar na busca não anima: a cada letra a estante inteira tremeria. */
+  const estante = useEntradaDaPagina(setLugar, JSON.stringify([idioma, niveis, tamanho, prateleira]), p, colunas);
+  /* O livro em vista pode não estar na prateleira aberta (chegou pelo endereço, ou é o que a pessoa está lendo). */
+  const x =
+    useMemo(() => {
+      if (!vista) return undefined;
+      const l = livros.find((y) => y.id === vista);
+      const m = porId.get(vista);
+      return l ? doCatalogo(l, porId) : m ? trazido(m) : undefined;
+    }, [vista, livros, porId]) ?? daPagina[0];
   const livro = x?.livro;
   const historia = livro && comHistoria ? capitulosDaHistoria(livro.id, mine) : null;
   const andou = x ? lido(x) : 0;
   const ler = (y: NaEstante) => (y.livro ? aoLer(y.livro) : y.meu && aoLerMeu(y.meu));
-
-  const guardar = (l: LivroDoCatalogo) =>
-    porId.has(l.id)
-      ? void removerMeuLivro(l.id)
-      : void guardarMeuLivro({
-          id: l.id,
-          titulo: l.titulo,
-          autor: autoresDe(l),
-          origem: 'catalogo',
-          formato: l.fonte === 'wikisource' ? 'web' : 'epub',
-          idioma: l.idioma,
-        });
 
   const situacao = x?.meu && (
     <>
@@ -278,35 +283,16 @@ export default function LivrosSinal({
             {t('Ver a história')}
           </button>
         )}
-        <Painel rotulo={t('Sobre o livro')} nome="sobre-o-livro">
-          {livro && (
-            <dl className="st-fic">
-              <Linha nome={t('Idioma')}>{rotuloDoIdioma(livro.idioma)}</Linha>
-              <Linha nome={t('Nível estimado')}>{livro.nivel ?? t('Sem estimativa')}</Linha>
-              <Linha nome={t('Tamanho')}>
-                {t('{n} palavras, cerca de {tempo}', {
-                  n: livro.palavras.toLocaleString(),
-                  tempo: rotuloDoTempo(livro.minutosEstimados),
-                })}
-              </Linha>
-              <Linha nome={t('Categorias')}>{livro.categorias.map(rotuloDaCategoria).join(', ')}</Linha>
-              <Linha nome={t('Por que é livre')}>{livro.licenca}</Linha>
-              <Linha nome={t('Fonte')}>{rotuloDaFonte(livro.fonte)}</Linha>
-            </dl>
-          )}
-          {situacao}
-          {livro && (
-            <Item aoClicar={() => guardar(livro)} nome="guardar-o-livro">
-              {x.meu ? t('Tirar dos seus livros') : t('Guardar nos seus livros')}
-            </Item>
-          )}
-          {livro && (
-            <Item aoClicar={() => aoAbrir(livro)} nome="ficha-do-livro">
-              {t('Ficha completa, capa e outras edições')}
-            </Item>
-          )}
-          {x.meu && <Item aoClicar={aoOrganizar}>{t('Organizar seus livros')}</Item>}
-        </Painel>
+        {livro ? (
+          <button type="button" className="st-lk" onClick={() => aoAbrir(livro)} data-testid="sobre-o-livro">
+            {t('Sobre o livro')}
+          </button>
+        ) : (
+          <Painel rotulo={t('Sobre o livro')} nome="sobre-o-livro">
+            {situacao}
+            <Item aoClicar={aoOrganizar}>{t('Organizar seus livros')}</Item>
+          </Painel>
+        )}
       </div>
     </>
   ) : (
@@ -328,6 +314,7 @@ export default function LivrosSinal({
   return (
     <VitrineSinal
       rotulo={t('Livro em vista')}
+      quem={x?.id}
       cena={
         x
           ? { tipo: 'desenho', nome: desenhoDoAssunto(assuntoDoLivro(livro ?? { id: x.id, titulo: x.titulo })) }
@@ -395,7 +382,7 @@ export default function LivrosSinal({
           ...ORDEM.filter((c) => categorias.includes(c)).map((id) => ({ id, rotulo: nomeCurto(id) })),
         ]}
       />
-      <ul ref={setLugar} className="st-lvc" style={{ '--k': colunas } as React.CSSProperties} aria-label={t('Livros')}>
+      <ul ref={estante} className="st-lvc" style={{ '--k': colunas } as React.CSSProperties} aria-label={t('Livros')}>
         {daPagina.map((y) => (
           <li key={y.id}>
             <button
@@ -428,13 +415,6 @@ export default function LivrosSinal({
     </VitrineSinal>
   );
 }
-
-const Linha = ({ nome, children }: { nome: string; children: ReactNode }) => (
-  <div>
-    <dt>{nome}</dt>
-    <dd>{children}</dd>
-  </div>
-);
 
 const trazido = (m: MeuLivro): NaEstante => ({
   id: m.id,

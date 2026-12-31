@@ -13,11 +13,23 @@ import type { CorDeAnotacao, TipoDeAnotacao } from '../../core/leitura/anotacao'
 import { PREFIXO_DA_GLOSA } from '../../core/leitura/glosaDoCapitulo';
 import { CORES_DOS_TEMAS, cssDoLivro, type PerfilDeLeitura } from '../../core/leitura/perfilDeLeitura';
 import { ErroDoLivro } from '../../core/livros/trazer';
+import { movimentoReduzido } from '../movimento/reduzido';
+import { jeitoAgora } from '../sinal/gosto';
+import {
+  contarPalavras,
+  desenharFraseNarrada,
+  desenharVoz,
+  type FraseDesenhada,
+  type OpcoesDaFrase,
+  palavrasDoTrecho,
+} from './destaqueDaVoz';
 import type { ItemDoSumario, LivroDoFoliate, Localizacao, View } from './foliate/view.js';
 import { facesDaFonte } from './fontes';
 import { limparCapitulo, limparCss, limparSvgDeImagem, tipoDeMarcacao } from './limparHtml';
+import { apagarDestaque, assentarPagina, entrarPagina } from './movimentoDoLeitor';
 import { indiceDoParagrafoNoRange, paragrafosDoDocumento } from './paragrafos';
 import { linkExternoSeguro, normalizarTipo, tipoPermitido } from './politicaDeRecursos';
+import { blocosAVista, entrarLinhaALinha, viraComFoto, virarComFoto } from './viradaDaPagina';
 
 /**
  * A cor de cada token no livro. Sólida: a transparência é do overlayer (`--overlayer-highlight-opacity`,
@@ -38,41 +50,18 @@ export const CHAVE_DA_NARRACAO = 'frasy:narracao';
 export const ehAnotacaoTocavel = (valor: string): boolean =>
   valor !== CHAVE_DA_NARRACAO && !valor.startsWith(PREFIXO_DA_GLOSA);
 
-const SVG = 'http://www.w3.org/2000/svg';
-
-/**
- * O DESENHO DA FRASE NARRADA: um fundo suave na cor de destaque do tema e um traço embaixo (não depende só da
- * cor). Aparece com um esmaecer curto — e sem ele com `prefers-reduced-motion`.
- */
-function desenharFraseNarrada(rects: DOMRectList | DOMRect[], o: { cor: string; opacidade: number; animar: boolean }) {
-  const g = document.createElementNS(SVG, 'g');
-  g.setAttribute('data-narracao', '');
-  for (const { left, top, height, width } of Array.from(rects)) {
-    if (!width || !height) continue;
-    const fundo = document.createElementNS(SVG, 'rect');
-    fundo.setAttribute('x', String(left - 1));
-    fundo.setAttribute('y', String(top));
-    fundo.setAttribute('width', String(width + 2));
-    fundo.setAttribute('height', String(height));
-    fundo.setAttribute('rx', '3');
-    fundo.setAttribute('fill', o.cor);
-    fundo.setAttribute('fill-opacity', String(o.opacidade));
-    const traco = document.createElementNS(SVG, 'rect');
-    traco.setAttribute('x', String(left));
-    traco.setAttribute('y', String(top + height - 2));
-    traco.setAttribute('width', String(width));
-    traco.setAttribute('height', '2');
-    traco.setAttribute('fill', o.cor);
-    g.append(fundo, traco);
-  }
-  if (o.animar)
-    requestAnimationFrame(() => g.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }));
-  return g;
+/** Quem lê conta por aqui onde a voz está. Só ajuda a seguir: sem isto, a frase inteira continua marcada. */
+export interface AcompanhaVoz {
+  /** A voz começou a frase, que deve durar `ms`. */
+  comecou: (ms: number) => void;
+  /** A voz avisou que está nesta letra da frase. */
+  naLetra: (letra: number) => void;
 }
 
 interface Overlayer {
   add(key: string, range: Range, draw: (rects: DOMRectList, o: never) => SVGElement, options: unknown): void;
   remove(key: string): void;
+  readonly element: SVGElement;
 }
 
 export interface AnotacaoDesenhada {
@@ -133,6 +122,26 @@ export class MotorDoLeitor {
     this.view = view;
   }
 
+  /**
+   * A área do livro mudou de tamanho com a janela parada: um painel, o palco ou a barra do narrador abriu ou fechou, e o
+   * texto inteiro muda de lugar. Sem isto ele saltava; agora a tinta some um pouco e volta já no lugar novo. Redimensionar
+   * a janela fica de fora (seriam dezenas de vezes por segundo).
+   */
+  private vigia: ResizeObserver | null = null;
+  private vigiarLargura(area: HTMLElement) {
+    if (typeof ResizeObserver === 'undefined') return;
+    let antes = '';
+    let janela = '';
+    this.vigia = new ResizeObserver(() => {
+      const agora = `${area.clientWidth}x${area.clientHeight}`;
+      const jan = `${window.innerWidth}x${window.innerHeight}`;
+      if (antes && agora !== antes && jan === janela) assentarPagina(this.view, 0.3);
+      antes = agora;
+      janela = jan;
+    });
+    this.vigia.observe(area);
+  }
+
   /** Cria o motor dentro de `hospedeiro` e abre o livro (arquivo EPUB/PDF ou livro de texto). */
   static async abrir(
     hospedeiro: HTMLElement,
@@ -150,6 +159,7 @@ export class MotorDoLeitor {
     view.addEventListener('relocate', (e) => eventos.aoMudarDePosicao?.((e as CustomEvent<Localizacao>).detail));
     view.addEventListener('load', (e) => {
       const { doc, index } = (e as CustomEvent<{ doc: Document; index: number }>).detail;
+      assentarPagina(view, 0);
       eventos.aoCarregarSecao?.(doc, index);
     });
     view.addEventListener('draw-annotation', (e) => motor.desenhar(e as CustomEvent));
@@ -172,6 +182,7 @@ export class MotorDoLeitor {
         if (r?.index === index) void motor.view.addAnnotation({ value: a.cfi });
       }
     });
+    motor.vigiarLargura(hospedeiro);
     await view.open(livro);
     MotorDoLeitor.blindar(view.book);
     const b = view.book;
@@ -288,6 +299,7 @@ export class MotorDoLeitor {
       r.setAttribute('max-inline-size', `${perfil.largura}px`);
       r.setAttribute('max-column-count', '2');
       /* A margem de cima e de baixo (cabeçalho e rodapé do paginador): menor no celular, onde a altura é curta. */
+      r.toggleAttribute('animated', !movimentoReduzido());
       r.setAttribute('margin', window.matchMedia?.('(max-width: 640px)').matches ? '20px' : '44px');
     }
   }
@@ -295,14 +307,45 @@ export class MotorDoLeitor {
   /* AS VIRADAS ENTRAM EM FILA: o paginador IGNORA a virada pedida durante a animação da anterior (`#locked`),
      e o toque rápido duas vezes virava uma página só — ou, voltando logo depois de avançar, nenhuma. */
   private fila: Promise<unknown> = Promise.resolve();
-  private virar(f: () => Promise<unknown>) {
-    this.fila = this.fila.then(f).catch(() => {});
+  private naFila = 0;
+  private virar(f: () => Promise<unknown>, sentido?: 1 | -1) {
+    /* Com `animated` a página desliza (e, no toque, assenta depois de o dedo soltar, em vez de saltar). Quem folheia
+       depressa, com outra virada ainda andando, não espera a animação: vai na hora. */
+    const comPressa = this.naFila > 0;
+    this.naFila++;
+    this.fila = this.fila
+      .then(() => {
+        const r = this.view.renderer;
+        const desliza = !this.view.isFixedLayout && !movimentoReduzido();
+        const jeito =
+          sentido && desliza && !comPressa && this.dentroDoCapitulo(sentido) ? jeitoAgora().pagina : 'desliza';
+        const comFoto = (jeito === 'folha' || jeito === 'pilha') && viraComFoto();
+        r?.toggleAttribute?.('animated', desliza && !comPressa && !comFoto && jeito !== 'linhas');
+        const virou =
+          comFoto && sentido
+            ? virarComFoto(this.view, jeito, sentido, f)
+            : f().then(() => {
+                if (jeito === 'linhas' && sentido) entrarLinhaALinha(blocosAVista(this.posicao?.range), sentido);
+              });
+        return virou.finally(() => r?.toggleAttribute?.('animated', desliza));
+      })
+      .catch(() => {})
+      .finally(() => this.naFila--);
     return this.fila;
   }
-  proxima = () => this.virar(() => this.view.next());
-  anterior = () => this.virar(() => this.view.prev());
-  esquerda = () => this.virar(() => this.view.goLeft());
-  direita = () => this.virar(() => this.view.goRight());
+  /** A virada fica no capítulo que já está na tela? No fim dele a página seguinte ainda vai carregar, e não há foto a tirar. */
+  private dentroDoCapitulo(sentido: 1 | -1): boolean {
+    const { scrolled, page, pages } = this.view.renderer;
+    if (scrolled || page === undefined || pages === undefined) return false;
+    return sentido > 0 ? page < pages - 2 : page > 1;
+  }
+  private get rtl() {
+    return this.view.book?.dir === 'rtl';
+  }
+  proxima = () => this.virar(() => this.view.next(), 1);
+  anterior = () => this.virar(() => this.view.prev(), -1);
+  esquerda = () => this.virar(() => this.view.goLeft(), this.rtl ? 1 : -1);
+  direita = () => this.virar(() => this.view.goRight(), this.rtl ? -1 : 1);
   ir = (alvo: string | number) => this.view.goTo(alvo);
   irParaFracao = (f: number) => this.view.goToFraction(f);
   get posicao(): Localizacao | null {
@@ -424,24 +467,58 @@ export class MotorDoLeitor {
    * Destaca a frase narrada (ou tira o destaque, com `null`). O desenho é do overlayer do foliate — o SVG no
    * documento do APP, sobre o iframe: o capítulo não tem script, quem desenha é o pai.
    */
-  destacarFrase(range: Range | null) {
+  private fraseDesenhada: (FraseDesenhada & { doc: Document }) | null = null;
+  private pararDeContar: (() => void) | null = null;
+  destacarFrase(range: Range | null): AcompanhaVoz | null {
+    const antes = this.fraseDesenhada;
+    this.fraseDesenhada = null;
+    this.pararDeContar?.();
+    this.pararDeContar = null;
+    /* Como o texto acompanha a voz é do jeito do tema; com menos movimento, o marca-texto de sempre, parado. */
+    const jeito = movimentoReduzido() ? 'desenrola' : jeitoAgora().narracao;
+    let acompanha: AcompanhaVoz | null = null;
     for (const { doc, overlayer } of this.documentos() as Array<{ doc: Document; overlayer?: Overlayer }>) {
       if (!overlayer) continue;
       overlayer.remove(CHAVE_DA_NARRACAO);
+      const anterior = antes?.doc === doc ? antes : null;
+      if (anterior) apagarDestaque(overlayer.element, anterior.g);
       if (!range || range.startContainer.ownerDocument !== doc) continue;
       const tema = this.perfil ? CORES_DOS_TEMAS[this.perfil.tema] : null;
       const escuro = tema?.esquema === 'dark';
-      const animar = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       try {
+        if (jeito !== 'desenrola') {
+          const cores = { cor: tema?.link ?? '#4a8dff', fundo: tema?.fundo ?? '#ffffff' };
+          /* A página que se refaz (outra letra, outra largura) manda desenhar de novo: as palavras são medidas outra vez. */
+          const desenhar = (rects: DOMRectList) => {
+            const linhas = [...rects].filter((r) => r.width && r.height);
+            const daVez = linhas.map((r) => ({ x: r.left, y: r.top, w: r.width, h: r.height }));
+            const voz = desenharVoz(daVez, { jeito, ...cores, palavras: palavrasDoTrecho(range) });
+            this.fraseDesenhada = { g: voz.g, linhas: daVez, voz, doc };
+            return voz.g;
+          };
+          overlayer.add(CHAVE_DA_NARRACAO, range, desenhar, undefined);
+          const conta = contarPalavras(palavrasDoTrecho(range), (i, ms) => this.fraseDesenhada?.voz?.palavra(i, ms));
+          this.pararDeContar = conta.parar;
+          acompanha = {
+            comecou: (ms) => {
+              this.fraseDesenhada?.voz?.comecou(ms);
+              conta.comecou(ms);
+            },
+            naLetra: conta.naLetra,
+          };
+          continue;
+        }
         overlayer.add(CHAVE_DA_NARRACAO, range, desenharFraseNarrada as never, {
           cor: tema?.link ?? '#4a8dff',
           opacidade: escuro ? 0.3 : 0.2,
-          animar,
-        });
+          antes: anterior?.linhas ?? [],
+          aoDesenhar: (f: FraseDesenhada) => (this.fraseDesenhada = { ...f, doc }),
+        } satisfies OpcoesDaFrase);
       } catch {
         /* o range saiu do documento (o capítulo mudou): sem destaque */
       }
     }
+    return acompanha;
   }
 
   /** O trecho começa na página (ou na janela de rolagem) visível agora? */
@@ -462,7 +539,14 @@ export class MotorDoLeitor {
   mostrarTrecho(range: Range) {
     const r = this.view.renderer;
     if (!r.mostrarTrecho) return Promise.resolve();
-    return this.virar(() => r.mostrarTrecho!(range));
+    return this.virar(async () => {
+      const antes = this.view.lastLocation;
+      await r.mostrarTrecho!(range);
+      const depois = this.view.lastLocation;
+      if (!antes || !depois || antes.section?.current !== depois.section?.current) return;
+      const andou = depois.fraction - antes.fraction;
+      if (andou) entrarPagina(this.view, andou > 0 ? 1 : -1, this.perfil?.modo === 'rolagem');
+    });
   }
 
   /**
@@ -535,6 +619,7 @@ export class MotorDoLeitor {
   }
 
   fechar() {
+    this.vigia?.disconnect();
     try {
       this.view.close();
       this.view.book?.destroy?.();

@@ -476,7 +476,7 @@ export default function ConversaSinal({
         </section>
       ) : pronta && emColunas ? (
         <>
-          <CenaSinal className="st-cena-cheia" nivel={nivelDoSom} cena={{ tipo: 'duo', quem: 0, meu: -1 }} />
+          <CenaSinal className="st-cena-cheia" sutil nivel={nivelDoSom} cena={{ tipo: 'duo', quem: 0, meu: -1 }} />
           <div className="st-pe-centro" data-testid={`interprete-${baixo.lado}`}>
             <h1>
               {ouvindo ? (falando?.dono === 'meu' ? t('Pode falar') : t('Podem falar')) : t('Pronto para conversar')}
@@ -503,6 +503,7 @@ export default function ConversaSinal({
         <div className="st-duo">
           <CenaSinal
             className="st-duo-onda"
+            sutil
             nivel={nivelDoSom}
             ms={FORMA_MS}
             cena={{

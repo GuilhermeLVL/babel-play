@@ -1,11 +1,14 @@
-import { Bell, Languages, Palette, Server, ShieldCheck, User } from 'lucide-react';
+import { Bell, Languages, Palette, Server, ShieldCheck, Smile, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { FLAG_AVATAR_3D, FLAG_VISUAL_SINAL } from '../../core/planos';
 import { fetchSettings, saveSettings } from '../../data/api';
 import { DEFAULT_PROFILE_ID } from '../../gateway/profiles';
 import type { ThemeType } from '../../lib/appearance';
 import { getEntitlements, onPlanChange } from '../../lib/entitlements';
+import { useFlag } from '../../lib/flags';
 import { t } from '../../lib/i18n';
+import { estaAnonimo } from '../../lib/identidade';
 import {
   DEFAULT_LANG_CONFIG,
   fetchLangConfig,
@@ -36,6 +39,8 @@ const ABAS = [
   { id: 'privacidade', rotulo: 'Privacidade', icone: <ShieldCheck aria-hidden /> },
   { id: 'conta', rotulo: 'Conta', icone: <User aria-hidden /> },
 ];
+
+const ABA_VOCE = { id: 'voce', rotulo: 'Você', icone: <Smile aria-hidden /> };
 
 const PROFILE_STORAGE_KEY = 'babel.activeProfileId';
 
@@ -122,6 +127,10 @@ export default function Settings({
   useEffect(() => {
     setAba(abaValida(abaInicial) ?? 'idiomas');
   }, [abaInicial]);
+  /* No desenho do Sinal, o que era o Perfil (meta, nível, gostos) mora aqui: um lugar só para tudo o que se ajusta, com busca. */
+  const sinal = useFlag(FLAG_VISUAL_SINAL);
+  const comAvatar = useFlag(FLAG_AVATAR_3D);
+  const comVoce = sinal && !comAvatar && !estaAnonimo();
   const trocarAba = (a: string) => {
     setAba(a);
     if (ehAbaDosAjustes(a)) aoTrocarAba?.(a);
@@ -206,7 +215,8 @@ export default function Settings({
     <AjustesDoQuest
       sobrancelha={sobrancelha}
       titulo={titulo}
-      abas={ABAS.map((a) => ({ ...a, rotulo: t(a.rotulo) }))}
+      abas={(comVoce ? [ABA_VOCE, ...ABAS] : ABAS).map((a) => ({ ...a, rotulo: t(a.rotulo) }))}
+      comBusca={sinal}
       aba={aba}
       aoTrocarAba={trocarAba}
       erro={saveError}

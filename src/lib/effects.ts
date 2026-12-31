@@ -83,6 +83,19 @@ export interface ParticlePreset {
   colorToken: '--accent' | '--good' | '--warn' | '--ink-muted';
 }
 
+/** Os temas em bolinhas (`temas-em-bolinhas`): o cenário já é de bolinhas, então o ar leva só umas poucas soltas. */
+const DE_BOLINHAS: ParticlePreset = {
+  ambientCount: 10,
+  size: [1, 2.2],
+  driftX: 0.04,
+  driftY: -0.05,
+  wobble: 0.6,
+  wobbleSpeed: 0.012,
+  alpha: [0.1, 0.3],
+  glow: false,
+  colorToken: '--accent',
+};
+
 /**
  * Uma leitura de cada tema, e o efeito que decorre dela.
  * A regra que me guiou: o efeito tem de parecer consequência do tema, não decoração colada nele.
@@ -281,6 +294,24 @@ export const PARTICLE_PRESETS: Record<ThemeType, ParticlePreset> = {
     glow: true,
     colorToken: '--accent',
   },
+  cordel: DE_BOLINHAS,
+  giz: DE_BOLINHAS,
+  neve: DE_BOLINHAS,
+  areia: DE_BOLINHAS,
+  vinil: DE_BOLINHAS,
+  vagalume: DE_BOLINHAS,
+  origami: DE_BOLINHAS,
+  cinema: DE_BOLINHAS,
+  noite: DE_BOLINHAS,
+  onda: DE_BOLINHAS,
+  ninfeia: DE_BOLINHAS,
+  klimt: DE_BOLINHAS,
+  aguaviva: DE_BOLINHAS,
+  saturno: DE_BOLINHAS,
+  brasa: DE_BOLINHAS,
+  chuva: DE_BOLINHAS,
+  vitral: DE_BOLINHAS,
+  borboleta: DE_BOLINHAS,
 };
 
 /**
@@ -298,6 +329,24 @@ export const FORMA_DO_TEMA: Partial<Record<ThemeType, FormaParticula>> = {
   observatorio: 'cometa',
   agua: 'circulo',
   sinal: 'circulo',
+  cordel: 'circulo',
+  giz: 'circulo',
+  neve: 'circulo',
+  areia: 'circulo',
+  vinil: 'circulo',
+  vagalume: 'circulo',
+  origami: 'circulo',
+  cinema: 'circulo',
+  noite: 'circulo',
+  onda: 'circulo',
+  ninfeia: 'circulo',
+  klimt: 'circulo',
+  aguaviva: 'circulo',
+  saturno: 'circulo',
+  brasa: 'circulo',
+  chuva: 'circulo',
+  vitral: 'circulo',
+  borboleta: 'circulo',
 };
 
 /** A forma do tema em vigor no documento, ou `undefined` (sem tema com forma, ou skin escolhida). */
@@ -533,6 +582,26 @@ export interface BurstEvent {
 type Listener = (e: BurstEvent) => void;
 const listeners = new Set<Listener>();
 
+/** O Sinal está no ar? Quem marca é o `App`, em `data-visual`. */
+const noSinal = () => typeof document !== 'undefined' && document.documentElement.dataset?.visual === 'sinal';
+
+/**
+ * No Sinal a comemoração sai na cor de destaque do tema: ali só existe a tinta e UMA cor, e o verde
+ * de "acerto" e o âmbar de "sequência" destoavam em todos os temas. O erro guarda a cor dele.
+ */
+export function corNoVisual(token: string): string {
+  return noSinal() && (token === '--good' || token === '--warn') ? '--accent' : token;
+}
+
+/**
+ * De onde a rajada sai num elemento. No Sinal, do pé dele: do centro ela cobria a palavra
+ * justamente na hora em que a pessoa confere a resposta.
+ */
+export function pontoDaRajada(el: Element): { x: number; y: number } {
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: noSinal() ? r.bottom : r.top + r.height / 2 };
+}
+
 export function onBurst(fn: Listener): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);
@@ -553,6 +622,6 @@ export function emitBurst(x: number, y: number, kind: BurstKind, sobrescrever?: 
 /** Atalho: rajada no centro de um elemento (o botão que o usuário acabou de clicar). */
 export function burstFromElement(el: Element | null | undefined, kind: BurstKind): void {
   if (!el) return;
-  const r = el.getBoundingClientRect();
-  emitBurst(r.left + r.width / 2, r.top + r.height / 2, kind);
+  const { x, y } = pontoDaRajada(el);
+  emitBurst(x, y, kind);
 }

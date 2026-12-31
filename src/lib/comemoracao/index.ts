@@ -9,6 +9,7 @@ import {
   type FormaParticula,
   type OrigemRajada,
   type ParticlePreset,
+  pontoDaRajada,
 } from '../effects';
 import {
   eventoRaroDoAcerto,
@@ -19,6 +20,7 @@ import {
   tremorDeTela,
   vibrar,
 } from '../juice';
+import { jeitoAgora } from '../sinal/gosto';
 import { play, somMudo, type SoundEvent } from '../soundFx';
 import { RECEITAS } from './efeitos';
 import { EVENTO_DA_JOGADA, type EventoDeComemoracao } from './intensidade';
@@ -247,8 +249,7 @@ function alvoDe(ev: EventoDeComemoracao): Element | null {
 
 function centro(el: Element | null): { x: number; y: number } {
   if (!el) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-  const r = el.getBoundingClientRect();
-  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  return pontoDaRajada(el);
 }
 
 function executar(ev: EventoDeComemoracao, plano: PlanoDeComemoracao): void {
@@ -302,6 +303,10 @@ export function celebrar(ev: EventoDeComemoracao): void {
       efeitos: efeitosEquipados(),
       formaDoTema: formaDoTemaEquipado(),
     });
+    /* Os temas que respondem de outro jeito (o anel, a tinta, o carimbo) não soltam gotas também; o efeito que a pessoa escolheu
+       em Estilo > Jogos continua valendo em todos. */
+    const semGotas = ev.tipo === 'acerto' && jeitoAgora().resposta !== 'respingo';
+    if (semGotas && efeitosEquipados().acerto === 'padrao') plano.rajadas = [];
     registrar(ev, plano);
     executar(ev, plano);
   } catch {

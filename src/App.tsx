@@ -48,6 +48,7 @@ import { usePedacoDoQuest } from './components/conta/quest/usePedacoDoQuest';
 import FloatingScoreLayer from './components/FloatingScoreLayer';
 import IndicadorDeSalvamento from './components/IndicadorDeSalvamento';
 import PracticeMenu from './components/PracticeMenu';
+import TelaMontada from './components/TelaMontada';
 import Toaster, { toast } from './components/Toast';
 import Vazio from './components/ui/Vazio';
 import PortaoDoDiario from './components/views/diario/PortaoDoDiario';
@@ -58,7 +59,7 @@ import { carregarProtecao, fetchSessions } from './data/api';
 import { lerTokenDoConvite } from './lib/conviteNaUrl';
 import { edicaoEstatica } from './lib/edicaoEstatica';
 import { carregarEntitlements } from './lib/entitlements';
-import { tirarEsqueleto } from './lib/esqueleto';
+import { largarEsqueleto, tirarEsqueleto } from './lib/esqueleto';
 import { useAcessoSemConta } from './lib/estado/useAcessoSemConta';
 import { useAparencia, useHidratacaoDeAjustes } from './lib/estado/useAparencia';
 import { useEmCheckout } from './lib/estado/useEmCheckout';
@@ -313,8 +314,11 @@ export default function App() {
     segundoFatorPendente ||
     (authRequired && processingCallback);
   useEffect(() => {
-    if (outraTela) tirarEsqueleto();
-  }, [outraTela]);
+    if (!outraTela) return;
+    /* A porta, a apresentação e afins já são a tela; as outras views avisam quando montam (`TelaMontada`). */
+    if (activeView === 'hub') tirarEsqueleto();
+    else largarEsqueleto();
+  }, [outraTela, activeView]);
 
   const selectedRecording = recordings.find((r) => r.id === selectedRecordingId) || recordings[0];
   const analiseAberta = sessaoAberta({
@@ -603,6 +607,7 @@ export default function App() {
               {conviteNaTela && (
                 <CartaoDeConvite view={activeView} onEntrar={setPedindoLogin} onVoltar={() => setActiveView('hub')} />
               )}
+              {activeView !== 'hub' && <TelaMontada key={`montada:${activeView}`} tela={activeView} />}
               {activeView === 'hub' && sinal && (
                 <InicioSinal
                   onChangeView={navigateTo}

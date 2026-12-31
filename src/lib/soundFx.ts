@@ -140,6 +140,26 @@ const THEME_VOICES: Record<ThemeType, ThemeVoice> = {
   agua: { wave: 'sine', root: 7, decay: 0.75, gain: 0.85, errorWave: 'sine' },
   // Sinal: um toque seco de papel, curto e grave.
   sinal: { wave: 'triangle', root: 2, decay: 0.55, gain: 0.8, errorWave: 'sine' },
+  /* ── Os temas em bolinhas. ── */
+  cordel: { wave: 'triangle', root: -7, decay: 0.8, gain: 0.9, errorWave: 'sawtooth' },
+  giz: { wave: 'sine', root: 1, decay: 0.45, gain: 0.8, errorWave: 'triangle' },
+  neve: { wave: 'sine', root: 8, decay: 1.7, gain: 0.8, errorWave: 'sine' },
+  areia: { wave: 'triangle', root: -4, decay: 1.2, gain: 0.85, errorWave: 'sine' },
+  vinil: { wave: 'triangle', root: -10, decay: 1.6, gain: 0.95, errorWave: 'triangle' },
+  vagalume: { wave: 'sine', root: 11, decay: 1.1, gain: 0.75, errorWave: 'triangle' },
+  origami: { wave: 'sine', root: 4, decay: 0.6, gain: 0.85, errorWave: 'triangle' },
+  cinema: { wave: 'sawtooth', root: -9, decay: 0.7, gain: 0.55, errorWave: 'square' },
+  /* ── Os temas em forma. ── */
+  noite: { wave: 'sine', root: 6, decay: 1.9, gain: 0.85, errorWave: 'triangle' },
+  onda: { wave: 'triangle', root: -6, decay: 1.5, gain: 0.9, errorWave: 'sine' },
+  ninfeia: { wave: 'sine', root: 5, decay: 1.3, gain: 0.8, errorWave: 'sine' },
+  klimt: { wave: 'triangle', root: 7, decay: 1.4, gain: 0.8, errorWave: 'triangle' },
+  aguaviva: { wave: 'sine', root: 10, decay: 1.6, gain: 0.75, errorWave: 'sine' },
+  saturno: { wave: 'triangle', root: -11, decay: 2.1, gain: 0.9, errorWave: 'sine' },
+  brasa: { wave: 'triangle', root: -5, decay: 0.6, gain: 0.9, errorWave: 'sawtooth' },
+  chuva: { wave: 'sine', root: 12, decay: 0.5, gain: 0.75, errorWave: 'sine' },
+  vitral: { wave: 'sine', root: 0, decay: 2.2, gain: 0.85, errorWave: 'triangle' },
+  borboleta: { wave: 'sine', root: 9, decay: 0.7, gain: 0.75, errorWave: 'triangle' },
 };
 
 /** O timbre de um tema (o pacote de sons que ele traz). Tema desconhecido cai no neutro. */

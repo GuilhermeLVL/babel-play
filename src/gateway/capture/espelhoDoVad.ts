@@ -27,8 +27,8 @@ export interface OpcoesDoEspelho {
   negativeSpeechThreshold: number;
   redemptionMs: number;
   preSpeechPadMs: number;
-  /** Silêncio (dentro da redenção) a partir do qual a janela especulativa é entregue. */
-  especulativoMs: number;
+  /** Silêncio (dentro da redenção) a partir do qual a janela especulativa é entregue. Função: lido a cada quadro (o aparelho decide). */
+  especulativoMs: number | (() => number);
   /**
    * FIM DE FALA INTELIGENTE: o silêncio candidato, em ms (o piso de `pisoDoSilencio.ts`). Função, não número:
    * o piso anda com a pessoa e é lido a cada pausa. Sem ela, o espelho não consulta ninguém.
@@ -95,7 +95,8 @@ export class EspelhoDoVad {
         this.reiniciar();
         return evento;
       }
-      if (!this.especulou && this.contador === this.quadros(especulativoMs, frame.length)) {
+      const esperar = typeof especulativoMs === 'function' ? especulativoMs() : especulativoMs;
+      if (!this.especulou && this.contador >= this.quadros(esperar, frame.length)) {
         this.especulou = true;
         evento = 'especular';
       }

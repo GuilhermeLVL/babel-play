@@ -13,6 +13,7 @@ import { traducaoIncremental } from '../../core/traducao/traducaoIncremental';
 import { ChromeTranslatorMt } from '../../gateway/adapters/chromeTranslator';
 import { capMetrics } from '../../gateway/capture/captureMetrics';
 import type { OrigemDaLegenda } from '../../gateway/marcasDeDesempenho';
+import { ehMotorLocalDePreTraducao } from '../../gateway/preTraducaoLocal';
 import { getEntitlements } from '../entitlements';
 import { baseLang, langLabel, mtCoverage } from '../languages';
 import { OrdemDasTraducoes } from '../ordemDaTraducao';
@@ -77,7 +78,7 @@ export function criarRelogioDaSessao({ sessionStartMsRef, shouldAnchorClockRef, 
 /** De onde veio a tradução do motor `engine` (a `origem` de `frasy:legenda:traduzida`): navegador, aparelho ou nuvem. */
 export function origemDoMotor(engine: string | undefined): OrigemDaLegenda {
   if (engine === 'chrome-translator') return 'nativo';
-  if (engine === 'opus-mt-local' || engine === 'bergamot-local') return 'local';
+  if (ehMotorLocalDePreTraducao(engine ?? '')) return 'local';
   return 'nuvem';
 }
 
@@ -129,6 +130,11 @@ export function traducaoNaLegenda(
 /** Opções de uma tradução de balão (as mesmas de antes). */
 export interface OpcoesDeTraducao {
   descartarSeOcupado?: boolean;
+  /**
+   * O texto do FIM da fala, antes de o silêncio a fechar (`legenda_antecipada`): local como o parcial, mas não desiste se houver um parcial em
+   * voo, e o final do MESMO texto aproveita o resultado em vez de traduzir de novo.
+   */
+  antecipada?: boolean;
   falada?: boolean;
   /** A pessoa PEDIU esta tradução ("Mostrar tradução"): a preferência sob demanda não se aplica. */
   pedida?: boolean;
@@ -319,6 +325,15 @@ export function criarTraducaoDaFala(deps: DepsDaTraducaoDaFala) {
    * Pede a tradução de um balão. A promessa resolve quando o pedido ACABA (traduziu, degradou, ficou
    * pendente ou nem precisou) — é o que deixa a retradução andar poucas por vez. Nunca rejeita.
    */
+  /* AS ADIANTADAS (`legenda_antecipada`): a tradução do fim da fala, pedida antes de o silêncio a fechar. O final do mesmo texto espera a que
+     está em voo em vez de pedir outra; vazia (falhou, sem motor local), ele traduz como sempre. */
+  type Adiantada = { texto: string; engine?: string } | null;
+  const adiantadas = new Map<string, Promise<Adiantada>>();
+  const guardarAdiantada = (chave: string, p: Promise<Adiantada>): void => {
+    adiantadas.set(chave, p);
+    if (adiantadas.size > 8) adiantadas.delete(adiantadas.keys().next().value as string);
+  };
+
   const translateSegment = (
     segId: string,
     text: string,
@@ -385,7 +400,7 @@ export function criarTraducaoDaFala(deps: DepsDaTraducaoDaFala) {
        inteira que era descartada segundos depois pelo refinamento seguinte. Com uma tradução já
        em voo para este balão, o parcial seguinte simplesmente não é pedido, o decode final
        sempre traduz, então nenhum balão fica sem legenda por causa disto. */
-    if (opts?.descartarSeOcupado && ordemMtRef.current.ocupado(segId)) return fim();
+    if (opts?.descartarSeOcupado && !opts.antecipada && ordemMtRef.current.ocupado(segId)) return fim();
     const selo = ordemMtRef.current.abrir(segId);
     /* O pedido é de um PARCIAL (quem pede descartar-se ocupado é só o parcial do Whisper). O gateway
        só o traduz com motor local e, sem nenhum pronto, devolve vazio; aqui ele não degrada, não
@@ -522,6 +537,20 @@ export function criarTraducaoDaFala(deps: DepsDaTraducaoDaFala) {
       !testeSemRede && direitos.managedCloudLlm && traducaoNaNuvemPrimeiro(politicaMt, direitos.managedCloudStt, false);
     const semNuvemPrimeiro = politicaMt && !traducaoNaNuvemPrimeiro(politicaMt, direitos.managedCloudStt, false);
 
+    let entregar: ((a: Adiantada) => void) | undefined;
+    if (opts?.antecipada && !nuvemPrimeiro) guardarAdiantada(cacheKey, new Promise((ok) => (entregar = ok)));
+
+    const guardarFinal = (translated: string, engine: string | undefined, aproximada: boolean) => {
+      translationCacheRef.current.set(cacheKey, translated);
+      if (translationCacheRef.current.size > 300) {
+        const firstKey = translationCacheRef.current.keys().next().value;
+        if (firstKey !== undefined) translationCacheRef.current.delete(firstKey);
+      }
+      // Entre sessões, só fala curta e tradução garantida (ver `memoriaDeTraducao.ts`).
+      if (memoria && !aproximada && deveGuardarNaMemoria(textoParaMt))
+        void memoria.gravar(cacheKey, translated, engine || 'mt');
+    };
+
     const traduzir = () => {
       const mtT0 = performance.now();
       /* Contexto para o LLM (só na fala): as últimas 3 falas comprometidas da conversa. FALA CURTA
@@ -586,6 +615,7 @@ export function criarTraducaoDaFala(deps: DepsDaTraducaoDaFala) {
       const timeout = setTimeout(() => {
         if (settled) return;
         settled = true;
+        entregar?.(null);
         if (ordemMtRef.current.encerrar(segId, selo)) degrade();
         fim();
       }, 8000);
@@ -618,13 +648,12 @@ export function criarTraducaoDaFala(deps: DepsDaTraducaoDaFala) {
           // tradução válida deste texto: entra no cache, e o próximo pedido igual chega instantâneo.
           const atual = ordemMtRef.current.encerrar(segId, selo);
           // Parcial sem tradutor local pronto: nada foi traduzido, nada a medir nem a avisar.
-          if (parcial && !translated) return;
+          if (parcial && !translated) return entregar?.(null);
           // O id do balão só vai com o FINAL: a tradução parcial não é a que o intérprete lê.
           capMetrics.mt(Math.round(performance.now() - mtT0), engine || 'mt', parcial ? undefined : segId);
           // O parcial nunca vai à nuvem: vir do motor local é o esperado, não degradação.
           if (!parcial) avisarSeDegradou(engine, opts?.falada === true || nuvemPrimeiro);
-          if (!parcial && translated && (engine === 'opus-mt-local' || engine === 'bergamot-local'))
-            deps.aoTraduzirNoAparelho?.();
+          if (!parcial && translated && ehMotorLocalDePreTraducao(engine ?? '')) deps.aoTraduzirNoAparelho?.();
           if (!translated) {
             if (atual) degrade();
             return;
@@ -632,19 +661,12 @@ export function criarTraducaoDaFala(deps: DepsDaTraducaoDaFala) {
           /* Só a tradução do FINAL entra no cache. A do parcial vem do motor local (literal) e de um
              texto que muda: se o final chegasse igual, quem paga receberia do cache a literal em vez
              da nuvem. */
-          if (!parcial) {
-            translationCacheRef.current.set(cacheKey, translated);
-            if (translationCacheRef.current.size > 300) {
-              const firstKey = translationCacheRef.current.keys().next().value;
-              if (firstKey !== undefined) translationCacheRef.current.delete(firstKey);
-            }
-            // Entre sessões, só fala curta e tradução garantida (ver `memoriaDeTraducao.ts`).
-            if (memoria && approximate !== true && deveGuardarNaMemoria(textoParaMt))
-              void memoria.gravar(cacheKey, translated, engine || 'mt');
-          }
+          if (!parcial) guardarFinal(translated, engine, approximate === true);
+          entregar?.(translated && approximate !== true ? { texto: translated, engine } : null);
           if (atual) applyTranslation(translated, origemDoMotor(engine), approximate === true);
         })
         .catch((err) => {
+          entregar?.(null);
           if (settled) return;
           settled = true;
           clearTimeout(timeout);
@@ -681,6 +703,27 @@ export function criarTraducaoDaFala(deps: DepsDaTraducaoDaFala) {
         });
     };
 
+    /* O FINAL APROVEITA A ADIANTADA: o mesmo texto, no mesmo par, já traduzido ou a caminho. */
+    const adiantada = parcial || nuvemPrimeiro ? undefined : adiantadas.get(cacheKey);
+    if (adiantada) {
+      const t0 = performance.now();
+      adiantadas.delete(cacheKey);
+      void adiantada.then((a) => {
+        if (!a) return traduzir();
+        guardarFinal(a.texto, a.engine, false);
+        capMetrics.mt(Math.round(performance.now() - t0), a.engine || 'mt', segId);
+        avisarSeDegradou(a.engine, opts?.falada === true);
+        if (ehMotorLocalDePreTraducao(a.engine ?? '')) deps.aoTraduzirNoAparelho?.();
+        if (ordemMtRef.current.encerrar(segId, selo)) applyTranslation(a.texto, origemDoMotor(a.engine));
+        fim();
+      });
+      return;
+    }
+    /* A adiantada também não: ela tem de sair já, e o final consulta a memória se ela falhar. */
+    if (opts?.antecipada) {
+      traduzir();
+      return;
+    }
     // O incremental nunca passa pela memória aproximada: a frase parecida de outro texto não é a do prefixo.
     if (!memoria || incremental) {
       traduzir();

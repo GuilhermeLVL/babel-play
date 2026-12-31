@@ -1,0 +1,100 @@
+{
+  "c0": {
+    "pecas": [
+      "ramoE",
+      "ramoD",
+      "galho",
+      "ponta",
+      "agua",
+      "capimE",
+      "capimD",
+      "irma",
+      "irmaC",
+      "pagina",
+      "cabeca",
+      "cabelo",
+      "pe"
+    ]
+  },
+  "c1": {
+    "pecas": [
+      "campoE",
+      "campoM",
+      "campoD",
+      "corpo",
+      "cabeca",
+      "orelhaE",
+      "orelhaD",
+      "bracoE",
+      "bracoD",
+      "corrente",
+      "tras",
+      "peT",
+      "frente",
+      "rabo"
+    ]
+  },
+  "c2": {
+    "pecas": [
+      "cabeca",
+      "cabelo",
+      "laco",
+      "pe",
+      "galho",
+      "topo",
+      "flor",
+      "fundo",
+      "capimE",
+      "capimD"
+    ]
+  },
+  "c3": {
+    "pecas": [
+      "risco",
+      "prat1",
+      "prat2",
+      "mapa",
+      "prat3",
+      "livro2",
+      "livro1",
+      "lamp",
+      "alice",
+      "cabeca",
+      "cabelo",
+      "bracoE",
+      "maoE",
+      "bracoD",
+      "maoD",
+      "saia",
+      "pernaD",
+      "pernaE",
+      "fita"
+    ]
+  },
+  "c4": {
+    "pecas": ["l1", "l2", "l3", "alice", "cabeca", "bE", "bD", "saia"]
+  },
+  "c5": {
+    "pecas": ["chave"]
+  },
+  "c6": {
+    "pecas": [
+      "perna",
+      "bota",
+      "cabeca",
+      "cabelo",
+      "laco",
+      "flores",
+      "resto",
+      "ramo",
+      "fonte",
+      "lago"
+    ]
+  },
+  "c7": {
+    "pecas": ["busto", "cabeca", "cabelo", "etiqueta", "liquido", "mao", "saia"]
+  },
+  "c8": {
+    "pecas": ["mesa", "chave", "alice", "cabeca", "bE", "bD", "saia"]
+  }
+}

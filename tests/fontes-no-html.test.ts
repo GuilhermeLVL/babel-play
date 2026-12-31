@@ -16,6 +16,8 @@ import { FONTES_POR_FONTE, FONTES_POR_TEMA } from '../src/lib/fontesDosTemas'
 const HTML = readFileSync('index.html', 'utf8')
 const CSS = readFileSync('src/index.css', 'utf8')
 const HEADERS = readFileSync('scripts/vite/_headers.base', 'utf8')
+/** As de base e as de tema (`fontes/temas/`). */
+const folhas = (dir: string) => (readdirSync(dir, { recursive: true }) as string[]).filter((a) => a.endsWith('.css'))
 const GOOGLE = /fonts\.(googleapis|gstatic)\.com/
 
 describe('sem Google Fonts', () => {
@@ -27,7 +29,7 @@ describe('sem Google Fonts', () => {
   it('nem o CSS do app, nem os @font-face próprios, usam @import de fora ou url https', () => {
     expect(CSS).not.toMatch(GOOGLE)
     const dir = 'src/styles/fontes'
-    for (const arq of readdirSync(dir)) {
+    for (const arq of folhas(dir)) {
       const css = readFileSync(`${dir}/${arq}`, 'utf8')
       expect(css, arq).not.toMatch(/https?:\/\//)
       expect(css, arq).toContain('font-display: swap')
@@ -49,7 +51,7 @@ describe('as fontes de base e as de tema existem no próprio site', () => {
   })
 
   it('todo @font-face aponta para um arquivo que existe no pacote instalado', () => {
-    for (const arq of readdirSync('src/styles/fontes')) {
+    for (const arq of folhas('src/styles/fontes')) {
       const css = readFileSync(`src/styles/fontes/${arq}`, 'utf8')
       for (const [, caminho] of css.matchAll(/url\(([^)]+)\)/g)) {
         expect(existsSync(`node_modules/${caminho}`), `${arq}: ${caminho}`).toBe(true)
@@ -59,6 +61,9 @@ describe('as fontes de base e as de tema existem no próprio site', () => {
 
   it('cada pacote de tema/skin tem o seu CSS, e as famílias de base não se repetem neles', () => {
     const usados = new Set([...Object.values(FONTES_POR_TEMA), ...Object.values(FONTES_POR_FONTE)].flat())
+    /* a folha dos temas em bolinhas usa o mesmo carregador e não é fonte */
+    usados.delete('bolinhas')
+    usados.delete('emForma')
     for (const p of usados) expect(existsSync(`src/styles/fontes/${p}.css`), p).toBe(true)
     for (const p of usados)
       expect(readFileSync(`src/styles/fontes/${p}.css`, 'utf8')).not.toContain("font-family: 'Inter'")
@@ -66,18 +71,18 @@ describe('as fontes de base e as de tema existem no próprio site', () => {
 })
 
 describe('preload das fontes críticas', () => {
-  /* Só a Inter (carga-rapida-no-celular): é a fonte do texto do LCP, e a Archivo disputava a banda com ele no 4G lento. */
-  it('acha só a Inter latin no bundle e ignora as demais (a Archivo inclusive)', async () => {
+  /* Só a Geist (28/12/2026): é a letra do visual de fábrica, logo a do texto do LCP; as outras disputavam a banda com ele no 4G lento. */
+  it('acha só a Geist latin no bundle e ignora as demais (a Inter e a Archivo inclusive)', async () => {
     const { fontesCriticas } = await import('../scripts/vite/preCarregarFontes')
     const asset = (fileName: string) => ({ type: 'asset' as const, fileName })
     const achados = fontesCriticas({
       a: asset('assets/archivo-latin-wght-normal-AbC123.woff2'),
-      b: asset('assets/inter-latin-ext-wght-normal-ZZZ.woff2'),
-      c: asset('assets/inter-latin-wght-normal-Dx4kXJAl.woff2'),
-      d: asset('assets/orbitron-latin-wght-normal-Q.woff2'),
-      e: { type: 'chunk' as const, fileName: 'assets/inter-latin-wght-normal-X.woff2' },
+      b: asset('assets/geist-latin-ext-wght-normal-ZZZ.woff2'),
+      c: asset('assets/geist-latin-wght-normal-BgDaEnEv.woff2'),
+      d: asset('assets/inter-latin-wght-normal-Q.woff2'),
+      e: { type: 'chunk' as const, fileName: 'assets/geist-latin-wght-normal-X.woff2' },
     })
-    expect(achados).toEqual(['assets/inter-latin-wght-normal-Dx4kXJAl.woff2'])
+    expect(achados).toEqual(['assets/geist-latin-wght-normal-BgDaEnEv.woff2'])
   })
 })
 

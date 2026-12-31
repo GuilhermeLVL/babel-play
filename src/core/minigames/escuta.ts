@@ -112,10 +112,20 @@ export function buildRodadasEscuta(
     .map((correta) => {
       const tamanho = tamanhoDe(correta);
       const chave = chaves.get(correta);
-      const outras = uteis
-        .filter((f) => f.id !== correta.id && chaves.get(f) !== chave)
-        .sort((a, b) => Math.abs(tamanhoDe(a) - tamanho) - Math.abs(tamanhoDe(b) - tamanho));
-      return { correta, opcoes: shuffle([correta, ...outras.slice(0, nAlt - 1)]) };
+      /* Só as mais parecidas interessam: uma passada que guarda as `nAlt - 1` melhores, na mesma ordem que a
+         ordenação estável daria. Ordenar o acervo inteiro por rodada era metade do tranco ao abrir o Jogar. */
+      const outras: Array<{ f: FalaComAudio; longe: number }> = [];
+      for (const f of uteis) {
+        const longe = Math.abs(tamanhoDe(f) - tamanho);
+        const cheia = outras.length >= nAlt - 1;
+        if (cheia && longe >= (outras.at(-1)?.longe ?? -1)) continue;
+        if (f.id === correta.id || chaves.get(f) === chave) continue;
+        if (cheia) outras.pop();
+        let i = outras.length;
+        while (i > 0 && outras[i - 1].longe > longe) i--;
+        outras.splice(i, 0, { f, longe });
+      }
+      return { correta, opcoes: shuffle([correta, ...outras.map((o) => o.f)]) };
     })
     .filter((r) => r.opcoes.length >= 2);
 }

@@ -1,0 +1,27 @@
+/* OS JOGOS EM BOLINHAS (`public/jogos-tinta/`): a prateleira rola, e o jogo aberto cobre o app inteiro. */
+/* `!important`: as janelas do app têm largura, canto e borda por regra geral, e esta é a tela inteira */
+.jn-aberto {
+  inset: 0 !important;
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100dvh !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: hidden;
+  background: var(--canvas);
+}
+.jn-aberto iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.jn-grade.st-grade {
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  grid-template-rows: none;
+  grid-auto-rows: 176px;
+  overflow-y: auto;
+}

@@ -7,6 +7,7 @@
 import { env, pipeline, Tensor } from '@huggingface/transformers';
 
 import { juntarFrases, separarEmFrases } from '../../core/texto/frases';
+import { MODELO_MULTILINGUE } from '../../core/traducao/multilingue';
 import { modeloParaOIngles } from '../../core/traducao/viaIngles';
 import { carregarComCura } from '../cacheDePesos';
 import { registrarModeloBaixado } from '../modelManifest';
@@ -14,6 +15,7 @@ import { FilaSerial, processadorDeCancelamento, type SinalDeCancelamento } from 
 import { LruDePipes, type ReservaDePipe } from './lruDePipes';
 import { criarRastreadorDeProgresso, rotuloDeBytes } from './modelProgress';
 import { configureModelDelivery } from './transformersEnv';
+import { abrirVersorMT, traduzirComVersorMT } from './versorMT';
 
 // Entrega dos pesos: cache do navegador (padrão) ou self-host same-origin (VITE_SELF_HOST_MODELS).
 configureModelDelivery();
@@ -88,7 +90,8 @@ interface DirCfg {
  */
 const DEDICADOS = new Set(['es', 'fr', 'it', 'de']);
 const ROMANCE = new Set(['pt', 'es', 'fr', 'it', 'ro', 'ca', 'gl']);
-function dirConfig(src: string, tgt: string): DirCfg | null {
+function dirConfig(src: string, tgt: string, multilingue?: unknown): DirCfg | null {
+  if (multilingue === true) return { model: MODELO_MULTILINGUE };
   const s = src.toLowerCase().split('-')[0];
   const t = tgt.toLowerCase().split('-')[0];
   if (s === t) return null;
@@ -195,18 +198,21 @@ async function carregarPipe(model: string): Promise<any> {
   // Despeja ANTES de carregar: a memória solta pelo menos usado é reusada por este (pico de 2, não 3).
   await pipes.abrirEspaco();
   let lastErr: unknown = null;
-  for (const dtype of (diag.dtypes ?? MT_DTYPES) as readonly string[]) {
+  const multilingue = model === MODELO_MULTILINGUE;
+  for (const dtype of (diag.dtypes ?? (multilingue ? ['q8'] : MT_DTYPES)) as readonly string[]) {
     try {
       const progresso = novoProgresso('Tradutor (opus-mt)', model);
       // A cura do cache (`cacheDePesos.ts`): sessão que não abre apaga o modelo e baixa de novo, uma vez.
-      const p = await carregarComCura(model, () =>
-        pipeline('translation', model, {
+      const p = await carregarComCura(model, () => {
+        const graphOptimizationLevel = diag.graphOpt ?? ORT_GRAPH_OPT;
+        if (multilingue) return abrirVersorMT({ dtype, progress_callback: progresso, graphOptimizationLevel });
+        return pipeline('translation', model, {
           device: 'wasm',
           dtype: dtype as any,
           progress_callback: progresso,
-          session_options: { graphOptimizationLevel: diag.graphOpt ?? ORT_GRAPH_OPT },
-        } as any),
-      );
+          session_options: { graphOptimizationLevel },
+        } as any);
+      });
       // Sem aquecimento neste worker: a fase fecha com duração zero (`iniciarFasesDeCarga`); a 1ª tradução real a paga.
       self.postMessage({ type: 'fase', model, fase: 'compilacao' });
       await pipes.guardar(model, p);
@@ -243,7 +249,7 @@ async function traduzir(dados: any, sinal: SinalDeCancelamento): Promise<void> {
   // O pipe fica RESERVADO do começo ao fim desta tradução: o cache de dois não o descarta no meio.
   let reserva: ReservaDePipe<any> | null = null;
   try {
-    const cfg = dirConfig(src, tgt);
+    const cfg = dirConfig(src, tgt, dados.multilingue);
     if (!cfg) {
       self.postMessage({ type: 'error', id, message: `par ${src}->${tgt} não suportado pelo opus-mt` });
       return;
@@ -272,6 +278,8 @@ async function traduzir(dados: any, sinal: SinalDeCancelamento): Promise<void> {
     const geracao = proc ? { ...base, logits_processor: [proc] } : base;
     /** Traduz UMA frase. Extraído do laço porque o opus-mt só sabe traduzir uma (ver abaixo). */
     const traduzirFrase = async (trecho: string): Promise<string> => {
+      if (cfg.model === MODELO_MULTILINGUE)
+        return traduzirComVersorMT(pipe, trecho, src, tgt, proc ? { logits_processor: [proc] } : undefined);
       if (cfg.langToken && typeof tokenId === 'number') {
         // Token de idioma-alvo pelo ID (o texto seria partido pelo pré-tokenizador — ver dirConfig).
         const enc = pipe.tokenizer(trecho);
@@ -328,7 +336,7 @@ self.onmessage = (e: MessageEvent): Promise<void> => {
   // PRELOAD: carrega o modelo da direção em background (o adapter só roteia p/ cá quando 'ready').
   if (type === 'preload') {
     return (async () => {
-      const cfg = dirConfig(src, tgt);
+      const cfg = dirConfig(src, tgt, e.data.multilingue);
       if (!cfg) {
         self.postMessage({ type: 'loadError', model: `${src}->${tgt}` });
         return;

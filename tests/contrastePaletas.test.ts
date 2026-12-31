@@ -29,9 +29,10 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /* Os 6 temas completos das recompensas v2 moram em `src/styles/temas-v2.css`: a matriz lê os dois. */
-const css = ['src/index.css', 'src/styles/temas-v2.css']
+const css = ['src/index.css', 'src/styles/temas-v2.css', 'src/styles/temas-v3.css']
   .map((f) => readFileSync(path.join(process.cwd(), f), 'utf8'))
   .join('\n')
+  .replaceAll("'", '"')
 
 /** Mínimo WCAG 2.1 AA para texto normal (1.4.3). */
 const MINIMO_AA = 4.5

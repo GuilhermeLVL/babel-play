@@ -18,6 +18,7 @@ import {
   type MedidaDoBloco,
   toposDosBlocos,
 } from '../../../../lib/captura/janelaDasFalas';
+import { marcaDe, useMarcasDaSessao } from '../../../../lib/captura/marcasDaSessao';
 import { useParcialVivo } from '../../../../lib/captura/parcialVivo';
 import { ehMotivoSemTraducao, type MotivoSemTraducao, type SpeechSegment } from '../../../../lib/captura/tiposDaFala';
 import { traducaoNaLegenda } from '../../../../lib/captura/traducaoDaFala';
@@ -149,7 +150,10 @@ const Linha = memo(function Linha({
   etiquetador,
   semTraducao,
   aoTentarDeNovo,
+  grifada = false,
 }: {
+  /** A pessoa grifou a frase (aqui ou na janela). */
+  grifada?: boolean;
   id: string;
   hora: string;
   original: string;
@@ -288,6 +292,7 @@ const Linha = memo(function Linha({
       className={atual ? 'q-linha-da-fala atual' : 'q-linha-da-fala'}
       data-fala={id}
       data-ouvindo={ouvindo ? '' : undefined}
+      data-grifada={grifada ? '' : undefined}
     >
       <button
         type="button"
@@ -500,6 +505,7 @@ export default function HistoricoDoPrototipo({
   /** "Tentar de novo" na fala cuja tradução falhou (pelo id). Ausente = sem o botão. */
   aoTentarTraducaoDeNovo?: (id: string) => void;
 }) {
+  const grifos = useMarcasDaSessao();
   /* "…" é só o marcador de tradução a caminho: sozinho, não é texto para mostrar (e enquanto a do
      final não chega, fica a parcial que a linha já tinha: `traducaoNaLegenda`). */
   const temTexto = (f: SpeechSegment) => !!(f.originalText.trim() || traducaoNaLegenda(f).texto);
@@ -894,6 +900,7 @@ export default function HistoricoDoPrototipo({
                     langDaTraducao={idiomaDaTraducao?.(lang)}
                     atual={fala === atual}
                     escolhida={fala.id === escolhida}
+                    grifada={marcaDe(grifos, { falaId: fala.id })?.grifada}
                     nova={!deAntes.has(fala.id) && !calados.current.has(grupo.bloco)}
                     tocando={tocando === fala.id}
                     aoTocar={fixos.tocar}

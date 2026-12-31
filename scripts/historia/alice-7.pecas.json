@@ -1,0 +1,39 @@
+{
+  "i0": {
+    "pecas": ["chapeleiro", "lebre", "orelhas", "leirao", "folhas"]
+  },
+  "i1": {
+    "pecas": ["alice", "lebre", "orelhas", "chapeleiro", "leirao"]
+  },
+  "i2": {
+    "pecas": ["relogio", "chapeleiro", "pao", "lebre", "orelhas"]
+  },
+  "i3": {
+    "pecas": [
+      "morcego",
+      "asa1",
+      "asa2",
+      "chapeleiro",
+      "cabeca",
+      "chapeu",
+      "punho",
+      "rainha",
+      "cortina"
+    ]
+  },
+  "i4": {
+    "pecas": ["leirao", "chapeleiro", "lebre", "orelhas", "riscos"]
+  },
+  "i5": {
+    "pecas": ["lampiao", "melado1", "melado2", "irma1", "irma2", "irma3", "poca"]
+  },
+  "i6": {
+    "pecas": ["jarra", "leite", "bule", "chapeleiro", "lebre", "orelhas", "alice", "xicaras"]
+  },
+  "i7": {
+    "pecas": ["leirao", "rabo", "chapeleiro", "lebre", "orelhas", "bule"]
+  },
+  "i8": {
+    "pecas": ["alice", "cabeca", "fonte", "flores1", "flores2", "flores3", "hera", "folhas"]
+  }
+}

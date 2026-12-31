@@ -64,6 +64,15 @@ export interface Motor {
   vozT: number;
   /** Ninguém mexe há um tempo: desenha a metade dos quadros. */
   calma?: boolean;
+  /** A velocidade do tempo do mundo (0 parado, 1 normal): as ondas e a poeira desaceleram na pausa. */
+  fluxo: number;
+  /** Parado de vez: o laço não pede mais quadros até `acorda()` (ou até o ponteiro mexer). */
+  dorme?: boolean;
+  acorda(): void;
+  /** Quando o ponteiro mexeu pela última vez (`performance.now()`). */
+  mexeu: number;
+  /** O salto em curso (`null` = nenhum). */
+  sl?: unknown;
   /** A pessoa pode bagunçar o desenho com o ponteiro. */
   solta1: boolean;
   solto: number;

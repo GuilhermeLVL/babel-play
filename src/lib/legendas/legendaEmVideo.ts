@@ -22,6 +22,8 @@ export interface FalaDoQuadro {
   original: string;
   traducao?: string;
   quem?: string;
+  /** Mostra quem falou também na faixa (a vez da pessoa: "Diga assim"). */
+  destaque?: boolean;
 }
 
 export interface QuadroDaLegenda {
@@ -47,8 +49,18 @@ export interface QuadroDaLegenda {
    * quadro ("Demonstração · não é tradução"). Ausente = o quadro é o de sempre.
    */
   avisoDaSoletracao?: string;
+  /** As cores e a letra do TEMA do app (`cena_viva`). Ausentes, as da aparência da legenda. */
+  tema?: TemaDoQuadro;
   /** Os textos da moldura, já traduzidos para a interface (`t()` fica com quem chama). */
   textos: { vazio: string; pausada: string };
+}
+
+export interface TemaDoQuadro {
+  fundo: string;
+  texto: string;
+  traducao: string;
+  apagado: string;
+  fonte: string;
 }
 
 /** As dimensões do quadro por formato: o PiP do sistema usa a proporção do vídeo. */
@@ -131,7 +143,18 @@ export function chaveDoQuadro(q: QuadroDaLegenda): string {
  */
 export function desenharQuadro(ctx: CanvasRenderingContext2D, q: QuadroDaLegenda): void {
   const { largura: W, altura: H } = DIMENSOES_DO_QUADRO[q.formato];
-  const cor = CORES[q.fundo];
+  const cor = q.tema
+    ? {
+        fundo: q.tema.fundo,
+        texto: q.tema.texto,
+        traducao: q.tema.traducao,
+        quem: q.tema.apagado,
+        selo: q.tema.traducao,
+        glosa: q.tema.apagado,
+      }
+    : CORES[q.fundo];
+  /* A frase leva a letra do tema; a moldura e a tradução, a de sempre. */
+  const FONTE_DA_FRASE = q.tema ? `${q.tema.fonte}, ${FONTE}` : FONTE;
   ctx.fillStyle = cor.fundo;
   ctx.fillRect(0, 0, W, H);
   if (retanguloDoAvatar(q).lado > 0) {
@@ -166,21 +189,21 @@ export function desenharQuadro(ctx: CanvasRenderingContext2D, q: QuadroDaLegenda
     const blocos: Linha[][] = q.falas.map((f) => {
       const linhas: Linha[] = [];
       const soTraducao = q.mostrar === 'traducao' && !!f.traducao;
-      if (q.formato === 'conversa' && f.quem) {
+      if (f.quem && (q.formato === 'conversa' || f.destaque)) {
         linhas.push({
-          texto: f.quem.toUpperCase(),
+          texto: q.tema ? f.quem : f.quem.toUpperCase(),
           fonte: `700 ${tamQ}px ${FONTE}`,
           cor: cor.quem,
           altura: tamQ * 1.5,
         });
       }
       const principal = soTraducao ? f.traducao! : f.original;
-      ctx.font = `700 ${tamO}px ${FONTE}`;
+      ctx.font = `700 ${tamO}px ${FONTE_DA_FRASE}`;
       const maxO = q.formato === 'faixa' ? 2 : 3;
       for (const l of quebrarLinhas(principal, larguraUtil, (s) => ctx.measureText(s).width, maxO)) {
         linhas.push({
           texto: l,
-          fonte: `700 ${tamO}px ${FONTE}`,
+          fonte: `700 ${tamO}px ${FONTE_DA_FRASE}`,
           cor: soTraducao ? cor.traducao : cor.texto,
           altura: tamO * 1.22,
         });

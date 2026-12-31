@@ -27,11 +27,13 @@ import LangAudit from '../../LangAudit';
 import AbaConta from '../AbaConta';
 import AbaNotificacoes from '../AbaNotificacoes';
 import AbaPrivacidade from '../AbaPrivacidade';
+import BuscaNosAjustes from '../BuscaNosAjustes';
 import PainelDaVoz from '../PainelDaVoz';
 import AbasDoQuest, { type AbaDoQuest } from './AbasDoQuest';
 import { provarComSom, rotuloDaVibracao, textoDaProva } from './vibracao';
 
 const PainelDaNuance = lazyComRecarga(() => import('../PainelDaNuance'));
+const AbaVoce = lazyComRecarga(() => import('../../perfil/AbaVoce'));
 const ModelosNoAparelho = lazyComRecarga(() => import('../ModelosNoAparelho'));
 
 /**
@@ -76,6 +78,7 @@ export default function AjustesDoQuest({
   aoMudarPerfilDeIa,
   perfisBloqueados,
   onReplayTour,
+  comBusca = false,
 }: {
   sobrancelha: string;
   titulo: string;
@@ -101,6 +104,8 @@ export default function AjustesDoQuest({
   aoMudarPerfilDeIa: (id: string) => void;
   perfisBloqueados: string[];
   onReplayTour: () => void;
+  /** A caixa de busca dos ajustes (desenho do Sinal). */
+  comBusca?: boolean;
 }) {
   const vibracao = useVibracaoDoQuest();
   const [prova, setProva] = useState<ProvaDeVibracao | null>(null);
@@ -120,6 +125,7 @@ export default function AjustesDoQuest({
           <p className="q-sobre">{sobrancelha}</p>
           <h1>{titulo}</h1>
         </div>
+        {comBusca && <BuscaNosAjustes abas={abas} aoAbrir={aoTrocarAba} />}
       </header>
 
       <AbasDoQuest itens={abas} ativo={aba} aoTrocar={aoTrocarAba} rotuloDoGrupo={t('Seções dos ajustes')} />
@@ -146,6 +152,15 @@ export default function AjustesDoQuest({
           </span>
         </div>
       )}
+
+      {/* ═════════════ VOCÊ (o antigo Perfil, no desenho do Sinal) ═════════════ */}
+      <PainelDeAba id="voce" ativo={aba} className="q-aju-painel">
+        <Suspense fallback={<div className="q-aju-espera" aria-hidden />}>
+          <div className="qc">
+            <AbaVoce />
+          </div>
+        </Suspense>
+      </PainelDeAba>
 
       {/* ═════════════ IDIOMAS ═════════════ */}
       <PainelDeAba id="idiomas" ativo={aba} className="q-aju-painel">

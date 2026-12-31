@@ -5,7 +5,7 @@
  * Storage e um `fetch` de mentira: precache sem `/api` e sem pesos; navegação do app com reserva no cache;
  * `/api`, outras origens e o site público passam direto; o interruptor gera o SW que se desregistra.
  */
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { gerarServiceWorker, listaDePrecache, PREFIXO_DO_CACHE } from '../scripts/vite/serviceWorker'
 import { decidirRotaDoSite } from '../server/http/siteNoWorker'
@@ -52,7 +52,12 @@ const basica = (corpo: string) => Object.defineProperty(new Response(corpo), 'ty
 /** Roda o `sw.js` gerado num escopo falso e devolve os ganchos. */
 function rodarSw(
   fonte: string,
-  opcoes: { base?: string; cachesIniciais?: string[]; rede?: (url: string) => Promise<Response> } = {},
+  opcoes: {
+    base?: string
+    cachesIniciais?: string[]
+    versaoNaFila?: boolean
+    rede?: (url: string) => Promise<Response>
+  } = {},
 ) {
   const ouvintes: Record<string, (e: any) => void> = {}
   const lojas = new Map<string, Map<string, Response>>()
@@ -91,7 +96,7 @@ function rodarSw(
     },
     addEventListener: (tipo: string, f: (e: any) => void) => (ouvintes[tipo] = f),
     clients: { claim },
-    registration: { unregister },
+    registration: { unregister, waiting: opcoes.versaoNaFila ? {} : null },
     skipWaiting: vi.fn(),
   }
   const fetch = vi.fn(opcoes.rede ?? (async (u: string) => new Response(`rede ${u}`, { status: 200 })))
@@ -102,20 +107,31 @@ function rodarSw(
   const esperar = async (tipo: string) => {
     let p: Promise<unknown> = Promise.resolve()
     ouvintes[tipo]({ waitUntil: (x: Promise<unknown>) => (p = x) })
+    await vi.advanceTimersByTimeAsync(10_000)
     await p
   }
   /** Um `fetch` do navegador: devolve a resposta do SW, ou `null` se ele deixou passar. */
   const pedir = async (url: string, modo: 'navigate' | 'no-cors' = 'no-cors', method = 'GET') => {
     let resposta = null as Promise<Response> | null
-    ouvintes.fetch({ request: { url, method, mode: modo }, respondWith: (r: Promise<Response>) => (resposta = r) })
+    ouvintes.fetch({
+      request: { url, method, mode: modo },
+      respondWith: (r: Promise<Response>) => (resposta = r),
+      waitUntil: (p: Promise<unknown>) => (depois = p),
+    })
     return resposta ? await resposta : null
+  }
+  /** O que o SW deixou para depois de responder (guardar no cache). */
+  let depois: Promise<unknown> = Promise.resolve()
+  const sossegar = async () => {
+    await vi.advanceTimersByTimeAsync(5000)
+    await depois
   }
   const mensagem = async (data: unknown) => {
     let p: Promise<unknown> = Promise.resolve()
     ouvintes.message({ data, waitUntil: (x: Promise<unknown>) => (p = x) })
     await p
   }
-  return { esperar, mensagem, pedir, lojas, fetch, claim, unregister }
+  return { esperar, mensagem, pedir, sossegar, lojas, fetch, claim, unregister }
 }
 
 const fonte = gerarServiceWorker({
@@ -125,6 +141,9 @@ const fonte = gerarServiceWorker({
 })
 
 describe('sw.js', () => {
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => void vi.useRealTimers())
+
   it('instala com a base do app e o precache, e assume a página na primeira instalação', async () => {
     const sw = rodarSw(fonte)
     await sw.esperar('install')
@@ -197,8 +216,18 @@ describe('sw.js', () => {
     })
     await sw.esperar('install')
     expect(await (await sw.pedir('https://frasy.test/assets/vadWorker-x.js'))!.text()).toMatch(/^rede/)
+    expect(sw.lojas.get(`${PREFIXO_DO_CACHE}v2`)!.has('/assets/vadWorker-x.js')).toBe(false) // a tela primeiro
+    await sw.sossegar()
     online = false
     expect(await (await sw.pedir('https://frasy.test/assets/vadWorker-x.js'))!.text()).toMatch(/vadWorker-x\.js/)
+  })
+
+  it('com uma versão nova na fila, o cache de saída não guarda mais nada', async () => {
+    const sw = rodarSw(fonte, { versaoNaFila: true, rede: async (u) => basica(`rede ${u}`) })
+    await sw.esperar('install')
+    await sw.pedir('https://frasy.test/assets/vadWorker-x.js')
+    await sw.sossegar()
+    expect(sw.lojas.get(`${PREFIXO_DO_CACHE}v2`)!.has('/assets/vadWorker-x.js')).toBe(false)
   })
 
   it('a saída de emergência: a página avisa "desligar", o SW apaga os caches dele e para de responder', async () => {

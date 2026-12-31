@@ -32,12 +32,18 @@ export interface AppearanceSnapshot {
   fontSize: string;
   /** `data-visual` da raiz: o desenho do Sinal veste também a janela flutuante. */
   visual: string | null;
+  /** Os outros `data-*` da raiz de que o CSS dos temas depende (`QUE_ATRAVESSAM`); `null` = a raiz não tem. */
+  marcas: Record<string, string | null>;
 }
+
+/** A letra escolhida em Acessibilidade, a letra e os cantos do tema, e o jeito de as partes chegarem. */
+const QUE_ATRAVESSAM = ['data-fonte', 'data-em-forma', 'data-chega'] as const;
 
 /** Interface mínima que `readAppearance`/`applyAppearance` precisam — facilita o teste. */
 export interface StyledElement {
   getAttribute(name: string): string | null;
   setAttribute(name: string, value: string): void;
+  removeAttribute?(name: string): void;
   className: string;
   style: {
     length?: number;
@@ -82,6 +88,7 @@ export function readAppearance(root: StyledElement, body: StyledElement): Appear
     inlineVars,
     fontSize: root.style.fontSize || '',
     visual: root.getAttribute('data-visual'),
+    marcas: Object.fromEntries(QUE_ATRAVESSAM.map((n) => [n, root.getAttribute(n)])),
   };
 }
 
@@ -95,6 +102,9 @@ export function applyAppearance(root: StyledElement, body: StyledElement, snap: 
   }
   if (snap.fontSize) root.style.fontSize = snap.fontSize;
   if (snap.visual) root.setAttribute('data-visual', snap.visual);
+  for (const [nome, valor] of Object.entries(snap.marcas))
+    if (valor === null) root.removeAttribute?.(nome);
+    else root.setAttribute(nome, valor);
 }
 
 /** Atributos que o observador precisa vigiar para não perder nenhuma das mudanças acima. */
@@ -103,6 +113,8 @@ export const APPEARANCE_ATTRS = [
   'data-theme',
   'data-visual',
   'data-fonte',
+  'data-em-forma',
+  'data-chega',
   'data-particulas',
   'style',
 ] as const;

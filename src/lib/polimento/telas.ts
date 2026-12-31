@@ -7,10 +7,24 @@
  *
  * Itens da lista `fidelidade/casca-e-telas.md`: B5–B19.
  */
-import { anima, EVENTO_DOS_ESTILOS, limpar, MOLA, polido, reduz, semMovimentoDeTela } from './base';
+import type { Chegada } from '../movimento/entradaDaTela';
+import { levarMarca } from '../movimento/marcaDoMenu';
+import { CURVA, TEMPO } from '../movimento/tempos';
+import { anima, EVENTO_DOS_ESTILOS, limpar, MOLA, noSinal, polido, reduz, semMovimentoDeTela } from './base';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
+
+/**
+ * O jeito de cada tema (a entrada da tela e a viagem da marca do menu) desce logo depois da primeira pintura. Quem trocar de tela
+ * antes disso vê o passo da casa; a marca muda de nome no toque de qualquer forma.
+ */
+let doTema: typeof import('../movimento/jeitoNaTroca') | null = null;
+const buscarJeito = () =>
+  import('../movimento/jeitoNaTroca').then(
+    (m) => void (doTema = m),
+    () => undefined,
+  );
 
 const telaAtual = () => $('.px-tela');
 const trilhoAtual = () => $('.q-trilho');
@@ -27,7 +41,9 @@ interface Caixa {
 const ativaDe = (g: HTMLElement) =>
   g.matches('.q-trilho')
     ? $('.q-item[aria-current="page"]', g)
-    : $('.q-aba[aria-selected="true"], .q-aba[aria-checked="true"]', g);
+    : g.matches('.st-seg')
+      ? $(':scope > [aria-pressed="true"]', g)
+      : $('.q-aba[aria-selected="true"], .q-aba[aria-checked="true"]', g);
 
 function medir(g: HTMLElement): Caixa | null {
   const a = ativaDe(g);
@@ -53,12 +69,73 @@ function medir(g: HTMLElement): Caixa | null {
   };
 }
 
+/** O pedaço da barra que a marca mostra. */
+export const recorte = (r: Caixa, w: number, h: number): string =>
+  `inset(${r.y}px ${Math.max(0, w - r.x - r.w)}px ${Math.max(0, h - r.y - r.h)}px ${r.x}px round var(--s-r, 6px))`;
+
+/** Onde cada marca do Sinal está PARADA. Enquanto anda, ela não está aqui. */
+const parada = new WeakMap<HTMLElement, Caixa>();
+const mesmaCaixa = (a: Caixa, b: Caixa) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+
+/**
+ * EM MOVIMENTO, a marca cobre a barra inteira e o que anda é o RECORTE: a largura muda de um item para o outro sem layout por
+ * quadro e sem esticar os cantos.
+ */
+function vestirDeRecorte(p: HTMLElement, g: HTMLElement, r: Caixa): void {
+  const fim = g.lastElementChild instanceof HTMLElement ? g.lastElementChild : p;
+  /* Fileira que rola: a marca vai de ponta a ponta dela (da direita para a esquerda, a ponta é negativa). */
+  const x0 = Math.min(0, r.x);
+  const w = Math.max(g.clientWidth, fim.offsetLeft + fim.offsetWidth, r.x + r.w) - x0;
+  const h = Math.max(g.clientHeight, r.y + r.h);
+  Object.assign(p.style, { left: x0 + 'px', top: '0px', width: w + 'px', height: h + 'px', transform: '' });
+  p.style.borderRadius = '';
+  p.style.clipPath = recorte({ ...r, x: r.x - x0 }, w, h);
+}
+
+/**
+ * PARADA, ela é uma caixa do tamanho do item. Com o recorte, quem lê a página pelas caixas (o verificador de contraste, por
+ * exemplo) via a tinta debaixo de TODAS as opções, e não só da escolhida.
+ */
+function assentarMarca(p: HTMLElement, r: Caixa): void {
+  parada.set(p, r);
+  const antes = p.style.transition;
+  p.style.transition = 'none';
+  Object.assign(p.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', transform: '' });
+  p.style.borderRadius = 'var(--s-r, 6px)';
+  p.style.clipPath = 'none';
+  void p.offsetWidth;
+  p.style.transition = antes;
+}
+
+function levarMarcaDoSeletor(p: HTMLElement, g: HTMLElement, r: Caixa): void {
+  const de = parada.get(p);
+  if (p.style.transition === 'none' || reduz()) return assentarMarca(p, r);
+  if (de && mesmaCaixa(de, r)) return;
+  if (de) {
+    p.style.transition = 'none';
+    vestirDeRecorte(p, g, de);
+    void p.offsetWidth;
+    p.style.transition = '';
+    parada.delete(p);
+  }
+  vestirDeRecorte(p, g, r);
+  const vez = (p.dataset.vez = String(Number(p.dataset.vez ?? 0) + 1));
+  /* Pelo relógio e não por `transitionend`: a transição que não chega a rodar (aba escondida, peça fora da tela) não avisa. */
+  setTimeout(() => {
+    if (p.dataset.vez === vez && p.isConnected && !parada.has(p)) assentarMarca(p, medir(g) ?? r);
+  }, TEMPO.medio + 40);
+}
+
 function aplicar(p: HTMLElement, r: Caixa | null): void {
   if (!r) {
     p.style.opacity = '0';
     return;
   }
   p.style.opacity = '1';
+  const g = p.parentElement;
+  if (noSinal() && g) return levarMarcaDoSeletor(p, g, r);
+  parada.delete(p);
+  p.style.clipPath = p.style.left = p.style.top = p.style.borderRadius = '';
   p.style.width = r.w + 'px';
   p.style.height = r.h + 'px';
   p.style.transform = `translate(${r.x}px, ${r.y}px)`;
@@ -83,6 +160,23 @@ function seguirRolagem(g: HTMLElement, p: HTMLElement): void {
   );
 }
 
+/**
+ * O SELETOR QUE TROCA DE TELA CONSIGO (Hoje | Palavras, em Cartões): cada lado é uma tela inteira, com a sua barra e o seu
+ * seletor, iguais no mesmo lugar. A tinta do novo parte de onde estava a do antigo, e a barra não esmaece: para quem olha, ela
+ * nunca saiu. Vale só dentro da mesma tela do menu (`vez`); vindo de outra, não há o que continuar.
+ */
+const ultimaDoSeletor = new Map<string, { p: HTMLElement; r: Caixa; vez: number }>();
+const nomeDoSeletor = (g: HTMLElement) =>
+  noSinal() && g.matches('.st-bar > .st-seg') ? g.getAttribute('aria-label') : null;
+
+function continuarSeletor(g: HTMLElement): Caixa | null {
+  const antes = ultimaDoSeletor.get(nomeDoSeletor(g) ?? '');
+  if (!antes || antes.p.isConnected || antes.vez !== vezDaTela) return null;
+  const barra = g.parentElement;
+  if (barra) barra.style.animation = 'none';
+  return antes.r;
+}
+
 function porPilula(g: HTMLElement): void {
   if (!polido()) return;
   let p = $(':scope > .px-pilula', g);
@@ -93,11 +187,14 @@ function porPilula(g: HTMLElement): void {
     g.prepend(p);
     g.classList.add('px-com-pilula');
     p.style.transition = 'none';
-    aplicar(p, medir(g));
+    aplicar(p, continuarSeletor(g) ?? medir(g));
     void p.offsetWidth;
     p.style.transition = '';
   }
-  aplicar(p, medir(g));
+  const r = medir(g);
+  aplicar(p, r);
+  const nome = nomeDoSeletor(g);
+  if (nome && r) ultimaDoSeletor.set(nome, { p, r, vez: vezDaTela });
   seguirRolagem(g, p);
 }
 
@@ -141,8 +238,19 @@ function saltarIcone(alvo: Element | null): void {
 const itemDaRota = (trilho: ParentNode, rota: string): HTMLElement | null =>
   $(`.q-item[data-px-rota="${CSS.escape(rota)}"], .q-item[data-px-tambem="${CSS.escape(rota)}"]`, trilho);
 
+/** O nome do menu do Sinal que responde por uma rota (`NOMES`, em `CabecalhoSimples`). */
+const nomeNoMenu = (rota: string): string =>
+  rota === 'interprete' ? 'capture' : rota === 'analysis' ? 'library' : rota === 'leituraAtiva' ? 'livros' : rota;
+
 /** Marca o destino no trilho já no toque, antes de a tela trocar (`prototipo.js:240`). */
 function marcarTrilho(rota: string): void {
+  if (noSinal()) {
+    const nav = $('.s-nav');
+    const nome = nav && $(`[data-px-rota="${CSS.escape(nomeNoMenu(rota))}"]`, nav);
+    const m = doTema;
+    if (nome) levarMarca(nav, nome, !reduz(), m ? (...a) => m.viajarMarca(m.jeitoAgora().marca, ...a) : undefined);
+    return;
+  }
   const trilho = trilhoAtual();
   if (!trilho) return;
   const alvo = itemDaRota(trilho, rota) ?? $('.q-mais-botao', trilho);
@@ -158,6 +266,7 @@ const FORA_DA_BARRA = { library: 3 } as const;
 
 /** A ordem do menu decide o lado: quem vem antes sai para baixo (`prototipo.js:232, 236`). */
 function ordem(rota: string): number {
+  if (noSinal()) return ordemNoSinal(rota);
   const trilho = trilhoAtual();
   const i = trilho
     ? $$('.q-item[data-px-rota]', trilho).findIndex((b) => b.dataset.pxRota === rota || b.dataset.pxTambem === rota)
@@ -165,6 +274,21 @@ function ordem(rota: string): number {
   /* No celular a Biblioteca sai da barra e vai para o "Mais", mas continua na ordem do menu. */
   if (i < 0 && rota in FORA_DA_BARRA) return FORA_DA_BARRA[rota as keyof typeof FORA_DA_BARRA];
   return i < 0 ? 7 : i;
+}
+
+/** No Sinal o menu é a fileira de nomes do alto (`.s-nav`); -1 para quem não está nela (Ajustes, Ajuda, um livro aberto). */
+function ordemNoSinal(rota: string): number {
+  return $$('.s-nav [data-px-rota]').findIndex((b) => b.dataset.pxRota === nomeNoMenu(rota));
+}
+
+/**
+ * O PASSO DA TROCA NO SINAL. Os nomes do menu ficam lado a lado, então a tela anda para o lado do nome tocado; quem não está
+ * no menu sobe. É o mesmo sentido na saída (`px` negativo) e na entrada: as duas leem como um movimento só.
+ */
+export function passoDaTroca(de: number, para: number, px: number): string {
+  if (de < 0 || para < 0 || de === para) return `translateY(${px}px)`;
+  const rtl = document.documentElement.dir === 'rtl';
+  return `translateX(${para < de !== rtl ? -px : px}px)`;
 }
 
 /* ---- Entrada (`prototipo.js:278-360`) ------------------------------------------------------------ */
@@ -254,12 +378,6 @@ function revelarTitulo(tela: HTMLElement): void {
     );
 }
 
-/**
- * No desenho do Sinal a tela chega inteira e de uma vez. A cascata de blocos do desenho antigo (700 ms por bloco, 60 ms entre
- * um e outro) fazia toda troca de tela levar perto de 1 s, mesmo com os dados já na mão (28/12/2026).
- */
-const noSinal = () => document.documentElement.dataset.visual === 'sinal';
-
 /** Os blocos que entram em cascata (`prototipo.js:317-326`). */
 function pecas(tela: HTMLElement): HTMLElement[] {
   const out: HTMLElement[] = [];
@@ -273,13 +391,35 @@ function pecas(tela: HTMLElement): HTMLElement[] {
 }
 
 /** A tela entra: título, depois os blocos, 60 ms um do outro (`prototipo.js:328-344`). */
-function entrar(tela: HTMLElement, dir: number): void {
+function entrar(tela: HTMLElement, dir: number, passo: string, chegada?: Omit<Chegada, 'passo'>): void {
   /* Menos movimento: a tela aparece de uma vez (antes havia um esmaecer de 160 ms). */
   if (semMovimentoDeTela()) return;
   /* Uma entrada só: a conversa do Intérprete entra pelas metades; animar a raiz junto eram duas
      animações desencontradas (B2). */
   if (temEntradaPropria(tela)) return;
-  if (noSinal()) return void anima(tela, ENTRA_A_TELA(8 * dir), { d: 170 });
+  /* No Sinal a tela chega inteira e de uma vez: a cascata do desenho antigo (700 ms por bloco, 60 ms entre um e outro) fazia
+     toda troca levar perto de 1 s, mesmo com os dados já na mão (28/12/2026). */
+  if (noSinal()) {
+    if (doTema && chegada) {
+      const { tela: pedido, passo: ritmo } = doTema.jeitoAgora();
+      /* com os temas em forma quem faz a troca são os grãos: a faixa de tinta por cima deles sobra */
+      const jeito = pedido === 'faixa' && 'emForma' in document.documentElement.dataset ? 'sobe' : pedido;
+      if (jeito !== 'sobe' || ritmo !== 'firme') return doTema.chegarTela(tela, jeito, ritmo, { passo, ...chegada });
+    }
+    /* Nas telas de `.st` cada parte já esmaece ao montar (`mv-esmaece`, em `movimentoCasca.css`), inclusive a que chega depois com os dados: aqui só o
+       passo. Com a opacidade nas duas camadas a tela entrava duas vezes. */
+    const some = $('.st', tela) ? {} : { opacity: 0 };
+    const fica = $('.st', tela) ? {} : { opacity: 1 };
+    anima(
+      tela,
+      [
+        { ...some, transform: passo },
+        { ...fica, transform: 'none' },
+      ],
+      { d: TEMPO.curto + 20, e: CURVA.entra },
+    );
+    return;
+  }
   revelarTitulo(tela);
   const lista = pecas(tela);
   if (!lista.length) anima(tela, ENTRA_A_TELA(10 * dir), { d: 240 });
@@ -298,7 +438,15 @@ function entrar(tela: HTMLElement, dir: number): void {
 
 let vezDaTela = 0;
 /** Uma navegação está no ar: a próxima tela que montar é a dela. */
-let chegando: { dir: number; tipo: 'clique' | 'teclado'; solta: number } | null = null;
+let chegando: {
+  dir: number;
+  tipo: 'clique' | 'teclado';
+  solta: number;
+  passo?: string;
+  lado?: Chegada['lado'];
+} | null = null;
+/** O último toque: é dele que a tela nova nasce nos temas em que ela se abre. */
+let toque: Chegada['toque'];
 let ultimaTecla = 0;
 let ultimoPonteiro = 0;
 
@@ -313,7 +461,9 @@ let ultimoPonteiro = 0;
    mais lenta: ~170 ms). Então a troca começa `SAIDA - montagem` ms depois do toque: a tela nova monta
    enquanto a antiga termina de sumir. Começa em 100 (máquina média) e se ajusta pelas medidas reais. */
 const SAIDA_MS = 150;
-const SAIDA_NO_SINAL_MS = 70;
+/* No Sinal a troca não espera a saída: a tela nova monta por baixo, e a de antes leva para sumir o tempo que a montagem
+   costuma levar neste aparelho, entre estes dois. Com os 70 ms fixos de antes ela sumia cedo e a tela ficava vazia. */
+const SAIDA_NO_SINAL_MS = [90, 170] as const;
 let montagemMs = 100;
 let trocaEm: number | null = null;
 
@@ -333,9 +483,16 @@ export function trocarDeTela(proxima: string, atual: string, trocar: () => void)
     limpar(tela);
   }, 4000);
   chegando = { dir, tipo, solta };
+  const [i, j] = [ordem(atual), ordem(proxima)];
+  if (noSinal()) {
+    chegando.passo = passoDaTroca(i, j, 10);
+    const rtl = document.documentElement.dir === 'rtl';
+    chegando.lado = i < 0 || j < 0 || i === j ? 0 : j < i !== rtl ? -1 : 1;
+  }
   const sair = !semMovimentoDeTela() && tipo === 'clique' && !!tela.firstElementChild;
   if (!sair) return trocar();
-  marcarTrilho(proxima);
+  /* `livros:lendo`: a leitura é outra tela, com o mesmo item do menu. */
+  marcarTrilho(proxima.split(':')[0]);
   limpar(tela);
   let feito = false;
   const fim = () => {
@@ -344,12 +501,24 @@ export function trocarDeTela(proxima: string, atual: string, trocar: () => void)
     trocaEm = performance.now();
     trocar();
   };
+  if (noSinal()) {
+    /* Um quadro antes de montar: a saída, o fio do menu e o botão que afunda já estão na placa de vídeo quando a montagem
+       ocupa a linha principal. O relógio garante a troca com a aba em segundo plano, que não pinta quadros. */
+    requestAnimationFrame(() => window.setTimeout(fim, 0));
+    window.setTimeout(fim, 60);
+    const [min, max] = SAIDA_NO_SINAL_MS;
+    anima(tela, [{ opacity: 0, transform: passoDaTroca(i, j, -6) }], {
+      d: Math.min(max, Math.max(min, montagemMs)),
+      e: 'ease-out',
+      fill: 'forwards',
+    }).finished.catch(() => undefined);
+    return;
+  }
   /* A navegação nunca fica presa à animação: numa aba em segundo plano o navegador congela as
      animações e a promessa não chega. O relógio garante a troca. */
-  const saida = noSinal() ? SAIDA_NO_SINAL_MS : SAIDA_MS;
-  window.setTimeout(fim, Math.min(400, Math.max(0, saida - montagemMs)));
+  window.setTimeout(fim, Math.min(400, Math.max(0, SAIDA_MS - montagemMs)));
   anima(tela, [{ opacity: 0, transform: `translateY(${-18 * dir}px) scale(0.985)` }], {
-    d: saida,
+    d: SAIDA_MS,
     e: 'ease-out',
     fill: 'forwards',
   }).finished.then(fim, fim);
@@ -385,7 +554,8 @@ function chegou(tela: HTMLElement): void {
   }
   /* O app carrega dados e o protótipo não: enquanto a tela é só o esqueleto de carregamento, ela aparece
      sem cerimônia, e a entrada fica guardada para o conteúdo de verdade. */
-  if ($('.q-esqueleto', tela)) {
+  /* No Sinal a moldura da tela (`.st`) é a mesma antes e depois dos dados: ela entra já, e o que chega depois só esmaece. */
+  if ($('.q-esqueleto', tela) && !(noSinal() && $('.st', tela))) {
     limpar(tela);
     esperarOConteudo(tela);
     return;
@@ -399,7 +569,8 @@ function chegou(tela: HTMLElement): void {
   limpar(tela);
   if (!polido() || de?.tipo === 'teclado') return;
   /* Só a tela `jogo` antiga do protótipo ficava no título (`prototipo.js:273`); a partida entra inteira. */
-  entrar(tela, de?.dir ?? 1);
+  const passo = de?.passo ?? passoDaTroca(-1, -1, 8 * (de?.dir ?? 1));
+  entrar(tela, de?.dir ?? 1, passo, de ? { lado: de.lado ?? 0, toque } : undefined);
 }
 
 /**
@@ -431,6 +602,17 @@ function entrarAba(g: HTMLElement): void {
   while (topo.parentElement && !topo.parentElement.matches('.q-palco, .tela, .px-tela')) topo = topo.parentElement;
   let i = 0;
   for (let n = topo.nextElementSibling; n; n = n.nextElementSibling) {
+    if (noSinal()) {
+      /* A aba é troca de todo dia: um passo curto para o lado dela, tudo junto, sem desfoque. */
+      const quadros = reduz()
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [
+            { opacity: 0, transform: `translateX(${12 * dirAba}px)` },
+            { opacity: 1, transform: 'none' },
+          ];
+      anima(n, quadros, { d: reduz() ? 150 : TEMPO.curto + 20, e: CURVA.entra });
+      continue;
+    }
     anima(
       n,
       reduz()
@@ -448,7 +630,7 @@ function entrarAba(g: HTMLElement): void {
 
 const ehDaPilula = (n: Node) => n instanceof Element && n.classList.contains('px-pilula');
 /* Quem tem pílula (as barras de abas e o trilho) e as abas primárias, que nem sempre são `.q-abas`. */
-const COM_PILULA = `.q-abas, .q-trilho, ${PRIMARIA}`;
+const COM_PILULA = `.q-abas, .st-seg, .q-trilho, ${PRIMARIA}`;
 /* O que a camada pendura num botão sem mexer no tamanho dele (a luz, a onda do toque: `ponteiro.ts`). */
 const semCaixa = (n: Node) => n instanceof Element && n.matches('.px-pilula, .px-luz, .px-onda-caixa');
 /** A mutação pode ter mudado o lugar ou o tamanho de uma pílula: mexeu dentro de uma barra, ou trouxe uma. */
@@ -469,6 +651,7 @@ const ehTelaNova = (n: Node): n is HTMLElement =>
  * desligar.
  */
 export function instalarTelas(): () => void {
+  window.setTimeout(() => void buscarJeito(), 1200);
   let pedido = 0;
   let telaNova = false;
   let abasMexidas = new Set<HTMLElement>();
@@ -509,7 +692,7 @@ export function instalarTelas(): () => void {
         saltarIcone(ativaDe(trilho));
         vigiar(trilho);
       }
-      for (const g of $$('.q-abas')) {
+      for (const g of $$('.q-abas, .st-seg')) {
         porPilula(g);
         vigiar(g);
       }
@@ -534,6 +717,8 @@ export function instalarTelas(): () => void {
     const tela = telaAtual();
     for (const m of mudancas) {
       if (m.type === 'attributes') {
+        /* `aria-pressed` está em todo botão de ligar do app: só interessa o do seletor. */
+        if (m.attributeName === 'aria-pressed' && !(m.target as Element).parentElement?.matches('.st-seg')) continue;
         pilulasSujas = true;
         const g = (m.target as Element).closest<HTMLElement>(PRIMARIA);
         if (g && m.attributeName !== 'aria-current') abasMexidas.add(g);
@@ -555,7 +740,7 @@ export function instalarTelas(): () => void {
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ['aria-selected', 'aria-checked', 'aria-current', 'data-px'],
+    attributeFilter: ['aria-selected', 'aria-checked', 'aria-current', 'aria-pressed', 'data-px'],
   });
   const daMarca = new MutationObserver(() => {
     pilulasSujas = true;
@@ -573,7 +758,11 @@ export function instalarTelas(): () => void {
   };
   const aoRedimensionar = () => requestAnimationFrame(reposicionar);
   const aoTeclar = () => (ultimaTecla = performance.now());
-  const aoApontar = () => (ultimoPonteiro = performance.now());
+  const aoApontar = (e: PointerEvent) => {
+    ultimoPonteiro = performance.now();
+    const peca = (e.target as Element | null)?.closest?.('button, a, li, [role="button"]');
+    toque = { x: e.clientX, y: e.clientY, caixa: peca?.getBoundingClientRect() ?? null };
+  };
 
   document.addEventListener('scroll', aoRolar, { capture: true, passive: true });
   window.addEventListener('resize', aoRedimensionar);

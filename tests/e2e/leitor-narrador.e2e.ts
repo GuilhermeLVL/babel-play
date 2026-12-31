@@ -149,7 +149,8 @@ test.describe('Leitor — narração', () => {
     // ── a frase termina: a seguinte é falada e destacada ──
     await terminar(page)
     await expect(barra).toHaveAttribute('data-indice', '1')
-    await expect.poll(() => falando(page)).not.toBe(primeira)
+    /* Entre uma frase e outra há um instante sem nada sendo falado: esperar só por "não é a primeira" aceitava esse vazio. */
+    await expect.poll(async () => [null, primeira].includes(await falando(page))).toBe(false)
     const segunda = (await falando(page))!
     expect(segunda).not.toBeNull()
     await expect(barra).toHaveAttribute('data-frase', segunda)

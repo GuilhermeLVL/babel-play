@@ -11,6 +11,7 @@
  * A LISTA DE MODELOS é uma só (`modelosDoParNoAparelho`): a mesma que a preparação baixa e o cache confere
  * (`gateway/modelCache.ts`) e a que o tradutor local carrega (`opusMtLocal.ts`, `bergamotLocal.ts`).
  */
+import { MODELO_MULTILINGUE, parMultilingue } from './multilingue';
 import { modeloDaPernaParaOIngles, modeloDoInglesPara, ORIGENS_DO_BERGAMOT_NO_CDN, passaPeloIngles } from './viaIngles';
 
 export type RotaNoAparelho = 'mesmo-idioma' | 'nativo' | 'direta' | 'nuvem' | 'pelo-ingles' | 'sem-rota';
@@ -24,6 +25,8 @@ export interface ContextoDaCobertura {
   bergamotNoCdn: boolean;
   /** O Bergamot `pt→en` embutido no build roda neste aparelho? (padrão: não) */
   bergamotPtEn?: boolean;
+  /** O tradutor multilíngue atende o par neste aparelho (flag e `parMultilingue`)? */
+  multilingue?: boolean;
   /** MB que cada modelo baixa. Padrão: 113 por opus-mt (q8) e 32 por par do Bergamot. */
   mbDoModelo?: (id: string) => number | null;
 }
@@ -38,22 +41,30 @@ export interface CoberturaNoAparelho {
 
 /** MB de um opus-mt em q8: o maior par medido (`sttRouter.MT_DOWNLOAD_MB`), para nunca prometer menos. */
 export const MB_DO_OPUS_MT = 113;
+/** MB do multilíngue em q8: 34,2 + 35,0 dos pesos e 4,0 do vocabulário (Hub, 30/12/2026). Serve a todos os pares dele. */
+export const MB_DO_MULTILINGUE = 73;
 /** MB de um par do Bergamot com o motor (31–32 nos europeus; `bergamotModelo.mbDoDownload` dá o exato). */
 const MB_DO_BERGAMOT = 32;
 
 const base = (l: string): string => (l || '').trim().toLowerCase().split(/[-_]/)[0] ?? '';
 
-const mbPadrao = (id: string): number => (id.startsWith('bergamot/') ? MB_DO_BERGAMOT : MB_DO_OPUS_MT);
+const mbPadrao = (id: string): number =>
+  id === MODELO_MULTILINGUE ? MB_DO_MULTILINGUE : id.startsWith('bergamot/') ? MB_DO_BERGAMOT : MB_DO_OPUS_MT;
 
 /**
  * Os modelos locais do par, na ordem em que carregam (`X→en` e, se o alvo não é o inglês, `en→alvo`). `bergamot(par)`
  * diz se o Bergamot daquele par (`es-en`…) é oferecido neste aparelho: aí ele toma a perna `X→en`. Vazio = sem modelo
  * local para o par.
  */
-export function modelosDoParNoAparelho(de: string, para: string, o: { bergamot?: (par: string) => boolean }): string[] {
+export function modelosDoParNoAparelho(
+  de: string,
+  para: string,
+  o: { bergamot?: (par: string) => boolean; multilingue?: boolean },
+): string[] {
   const s = base(de);
   const t = base(para);
   if (!s || !t || s === t) return [];
+  if (o.multilingue && parMultilingue(s, t)) return [MODELO_MULTILINGUE];
   const pernaParaOIngles = (): string | null => {
     const par = `${s}-en`;
     if (o.bergamot?.(par)) return `bergamot/${par}`;
@@ -80,14 +91,14 @@ export function coberturaNoAparelho(de: string, para: string, ctx: ContextoDaCob
   if (ctx.nativo) return nada('nativo');
   const bergamot = (par: string): boolean =>
     par === 'pt-en' ? !!ctx.bergamotPtEn : ctx.bergamotNoCdn && ORIGENS_DO_BERGAMOT_NO_CDN.has(par.split('-')[0]);
-  const modelos = modelosDoParNoAparelho(s, t, { bergamot });
+  const modelos = modelosDoParNoAparelho(s, t, { bergamot, multilingue: ctx.multilingue });
   const mbDe = (id: string): number => ctx.mbDoModelo?.(id) ?? mbPadrao(id);
   const comModelos = (rota: RotaNoAparelho): CoberturaNoAparelho => ({
     rota,
     modelos,
     mb: modelos.reduce((soma, id) => soma + mbDe(id), 0),
   });
-  if (modelos.length && !passaPeloIngles(s, t)) return comModelos('direta');
+  if (modelos.length && (modelos[0] === MODELO_MULTILINGUE || !passaPeloIngles(s, t))) return comModelos('direta');
   if (ctx.nuvemAutorizada) return nada('nuvem');
   if (modelos.length) return comModelos('pelo-ingles');
   return nada('sem-rota');

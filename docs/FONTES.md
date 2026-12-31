@@ -117,6 +117,8 @@ de cada uma).
 
 ## História animada — `public/historias/alice-1/`
 
+- **Cor dos capítulos 2 a 12:** as gravuras do próprio Frasy, coloridas com IA em 29/12/2026 (Higgsfield, Nano Banana Pro, conta do dono);
+  as folhas pintadas estão em `scripts/historia/arte/pintadas/` e viram bolinhas pelos scripts de lá.
 - **Texto:** _Alice's Adventures in Wonderland_, Lewis Carroll (†1898), capítulo 1, em domínio público. A divisão em
   episódios e a tradução para o português são do Frasy.
 - **Imagens** (`cenas.webp`, `porta.webp`, `desenhos.webp`): feitas para o Frasy com IA (Higgsfield, conta do dono).
@@ -151,13 +153,27 @@ em 26/12/2026 (Higgsfield, Nano Banana 3, conta do dono), sem marca nem produto 
 
 ## Desenhos das palavras: `public/sinal/desenhos/*.webp` e `public/sinal/palavras/*.txt`
 
-- **Desenhos (1207):** o mesmo conjunto próprio em linóleo, feito para o Frasy com IA (Higgsfield, conta do dono). Um arquivo por desenho,
-  carregado só quando a palavra aparece.
+- **Desenhos (1504):** o mesmo conjunto próprio em linóleo, feito para o Frasy com IA (Higgsfield, conta do dono). Um arquivo por desenho,
+  carregado só quando a palavra aparece. Os de número 1300 em diante são de 29/12/2026 (Higgsfield, Nano Banana Pro), refeitos depois do
+  teste cego, e os de 1517 a 1657 de 30/12/2026 (mesmo modelo, com a folha do próprio Frasy como referência); o 1306 ("low") e a semana foram desenhados por script. Números, meses e cores não são arquivo: o app pinta na hora
+  (`src/lib/sinal/pintarNaHora.ts`), com a letra do próprio app. O "%" é um algarismo da **Baloo 2**, SIL OFL 1.1. Os números por
+  extenso das listas saíram da biblioteca `num2words` (LGPL, usada só para gerar as palavras).
 - **Listas (dez idiomas):** qual palavra usa qual desenho. Os nomes saem das anotações do **Unicode CLDR** (Unicode License v3,
   <https://www.unicode.org/license.txt>), que servem a busca de emoji e não o ensino. Em 26/12/2026 as listas foram revistas: inglês e português
   à mão, desenho por desenho; espanhol, francês, italiano e alemão cruzados com os dicionários do app (só ficou a palavra confirmada); nos outros
-  quatro saiu o que contradizia essa revisão. Cor não se desenha (a arte tem duas). Palavra sem desenho aparece escrita.
+  quatro saiu o que contradizia essa revisão. As cores são a exceção das duas tintas: a mancha (`public/sinal/mancha.webp`) sai na cor de
+  verdade (`src/core/sinal/desenhosNaHora.ts`). Palavra sem desenho aparece escrita.
 - **Traduções do inglês** (`public/trilha/en.json`): na mesma revisão, 280 glosas trocadas à mão (o sentido errado: "wake = esteira").
+
+## Cenas dos temas: `public/sinal/cenas/*.webp`
+
+As ilustrações que os grãos desenham em 20 temas (duas por tema: a do escuro, em que o grão é luz, e a do papel, em que ele é tinta).
+
+- **Grande Onda** e **Noite Estrelada**: fotografias da gravura de Katsushika Hokusai (c. 1831) e do quadro de Vincent van Gogh (1889), as duas
+  obras em domínio público.
+- **As outras 18** (água, areia, ateliê, carvão, chuva, cinema, fliperama, fogueira, jardim, mochi, monocromo, neon, ninfeias, origami, papel e
+  tinta, rádio, vaga-lume, vinil): feitas para o Frasy com IA em 31/12/2026 (Higgsfield, Nano Banana Pro, conta do dono, 12 créditos), sem marca,
+  personagem nem obra protegida como referência. Os originais estão em `scripts/sinal/cenas/fontes/`, e os scripts da pasta refazem os arquivos.
 
 ## Letra das capas dos livros: Newsreader
 

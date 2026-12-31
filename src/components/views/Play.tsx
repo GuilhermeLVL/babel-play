@@ -1624,8 +1624,11 @@ export default function Play({
   const entradaDaTrilha = useMemo(() => indiceDaTrilha()[baseLang(fonte.lang)] ?? null, [fonte.lang]);
   const [trilha, setTrilha] = useState<DadoTrilha | null>(() => trilhaEmCache(fonte.lang, idiomaNativo));
   const [carregandoTrilha, setCarregandoTrilha] = useState(false);
+  /* SÓ QUANDO ELA É O CONTEÚDO (28/12/2026): são 76 KB que só a Trilha usa, e baixá-los sempre segurava a grade de quem joga com
+     as próprias palavras. A sala de escolha adianta o pedido ao selecioná-la (`prefetchTrilha`). */
+  const aTrilhaEhOConteudo = fonte.id === 'trilha';
   useEffect(() => {
-    if (!entradaDaTrilha) {
+    if (!entradaDaTrilha || !aTrilhaEhOConteudo) {
       setTrilha(null);
       return;
     }
@@ -1647,7 +1650,7 @@ export default function Play({
     return () => {
       vivo = false;
     };
-  }, [fonte.lang, idiomaNativo, entradaDaTrilha]);
+  }, [fonte.lang, idiomaNativo, entradaDaTrilha, aTrilhaEhOConteudo]);
 
   /* SELEÇÃO v2 — as frases da trilha (Tatoeba) no formato que os jogos de frase consomem. */
   /**
@@ -1662,7 +1665,7 @@ export default function Play({
   /* A TRILHA DO APP ENTRA NA RODADA QUANDO ELA É O CONTEÚDO. "Tudo" também traz 'trilha' entre as origens
      (os cartões da Trilha que a pessoa já ativou, que a contagem de "Tudo" conta), mas sem as palavras
      prontas que ela ainda não viu: com elas "Tudo" jogaria milhares de palavras que não são dela. */
-  const comTrilha = fonte.id === 'trilha';
+  const comTrilha = aTrilhaEhOConteudo;
   const niveisDaRodada = useMemo<CefrLevel[]>(
     /* Os mesmos níveis, a mesma lista: `filtro.fontes` é um array novo a cada filtro restaurado, e uma
        lista nova aqui sorteava a Trilha de novo e refazia o gate. */

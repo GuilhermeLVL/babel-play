@@ -28,6 +28,7 @@ import { toast } from '../../../Toast';
 import AbaDoAssistente from '../assistente/AbaDoAssistente';
 import type { AssistenteAoVivo } from '../assistente/useAssistenteAoVivo';
 import LegendasFlutuantes, { type AbaDaJanela } from '../LegendasFlutuantes';
+import type { ConfigDaMinhaVez } from '../minhaVez/MinhaVez';
 import LegendaEmVideo from './LegendaEmVideo';
 import LegendaFlutuanteDoPrototipo from './LegendaFlutuanteDoPrototipo';
 import type { LegendaAoVivo } from './LinhaDaLegenda';
@@ -35,6 +36,10 @@ import type { LegendaAoVivo } from './LinhaDaLegenda';
 /* A LEGENDA V2 ("Modo estudo", flag `legenda_flutuante_v2`): o código só baixa com a flag ligada. */
 const carregarLegendaEstudo = () => import('./LegendaEstudo');
 const LegendaEstudo = lazy(carregarLegendaEstudo);
+/* A JANELA COM A CARA DO TEMA (flag `cena_viva`): no lugar da v2 no computador; no celular e no Quest segue a v2. */
+const carregarLegendaViva = () => import('./LegendaViva');
+const LegendaViva = lazy(carregarLegendaViva);
+const LegendaVivaNoApp = lazy(() => carregarLegendaViva().then((m) => ({ default: m.LegendaVivaNoApp })));
 const LegendaEstudoNoApp = lazy(() => carregarLegendaEstudo().then((m) => ({ default: m.LegendaEstudoNoApp })));
 
 /** A janela é estreita (tablet em pé, janela pequena)? Abaixo de 720 px a captura não tem o botão de hoje. */
@@ -107,6 +112,8 @@ interface Opcoes {
    * hoje.
    */
   v2?: boolean;
+  /** A JANELA COM A CARA DO TEMA (flag `cena_viva`), com o que ela precisa saber do par e das vozes. Pede `v2`. */
+  viva?: { config: ConfigDaMinhaVez; vozesSeparadas: boolean };
   /** No headset (Quest). Só conta com `v2`: lá a legenda fica dentro do app. */
   quest?: boolean;
   /**
@@ -137,9 +144,10 @@ export function useJanelaFlutuante(o: Opcoes) {
   /* Aberta, a v2 fica no caminho em que abriu: estreitar a janela do app com a PiP aberta não a desmonta sem aviso. */
   const caminho: CaminhoDaJanela = v2 && ativo ? ativo : caminhoVivo;
   /* Com a flag, o código da v2 baixa logo (a janela abre sem esperar a rede no gesto). */
+  const comViva = v2 && !!o.viva;
   useEffect(() => {
-    if (v2) void carregarLegendaEstudo().catch(() => undefined);
-  }, [v2]);
+    if (v2) void (comViva ? carregarLegendaViva() : carregarLegendaEstudo()).catch(() => undefined);
+  }, [v2, comViva]);
   /* O HISTÓRICO DA SESSÃO (v2): cada fala que fecha entra; a captura COMEÇAR ou TERMINAR e sair da tela da captura apagam
      (é da sessão, e só no aparelho). Fora da captura, nada entra; as falas que já estavam na tela quando a captura começou
      (a sessão RETOMADA mantém as anteriores) também não: o histórico é desta captura. A limpeza roda ANTES do registro. */
@@ -456,18 +464,33 @@ export function useJanelaFlutuante(o: Opcoes) {
         <DocumentPiP janela={janela} aoFechar={fechar} backgroundColor="var(--canvas)" titulo={tituloDaJanela}>
           <ComAvatarNoPip janela={janela}>
             <Suspense fallback={null}>
-              <LegendaEstudo
-                encaixe="janela"
-                falas={o.falas}
-                etiquetador={o.etiquetador}
-                aoConsultarPalavra={o.aoConsultarPalavra}
-                aoOuvir={o.aoOuvir}
-                aoSalvarPalavra={o.aoSalvarPalavra}
-                aoFechar={fechar}
-                aoMudarPausa={setPausaDaJanela}
-                escuta={escuta}
-                aoVoltarAoApp={voltarAoApp}
-              />
+              {o.viva ? (
+                <LegendaViva
+                  encaixe="janela"
+                  falas={o.falas}
+                  {...o.viva}
+                  aoConsultarPalavra={o.aoConsultarPalavra}
+                  aoOuvir={o.aoOuvir}
+                  aoSalvarPalavra={o.aoSalvarPalavra}
+                  aoFechar={fechar}
+                  aoMudarPausa={setPausaDaJanela}
+                  escuta={escuta}
+                  aoVoltarAoApp={voltarAoApp}
+                />
+              ) : (
+                <LegendaEstudo
+                  encaixe="janela"
+                  falas={o.falas}
+                  etiquetador={o.etiquetador}
+                  aoConsultarPalavra={o.aoConsultarPalavra}
+                  aoOuvir={o.aoOuvir}
+                  aoSalvarPalavra={o.aoSalvarPalavra}
+                  aoFechar={fechar}
+                  aoMudarPausa={setPausaDaJanela}
+                  escuta={escuta}
+                  aoVoltarAoApp={voltarAoApp}
+                />
+              )}
             </Suspense>
           </ComAvatarNoPip>
         </DocumentPiP>
@@ -505,6 +528,7 @@ export function useJanelaFlutuante(o: Opcoes) {
           pausado={pausaDoVideo.pausado}
           seloDePausa={pausaDoVideo.pausado && !pausaDoVideo.pelaJanela}
           glosas={assistente?.glosasDoVideo}
+          viva={o.viva}
         />
       )}
       {/* O último recurso: a janelinha do protótipo, que se arrasta e se joga dentro da página. Com a v2, o MESMO
@@ -512,16 +536,29 @@ export function useJanelaFlutuante(o: Opcoes) {
       {v2 ? (
         ativo === 'painel' && (
           <Suspense fallback={null}>
-            <LegendaEstudoNoApp
-              celular={!!o.celular || !!o.quest || estreita}
-              falas={o.falas}
-              etiquetador={o.etiquetador}
-              aoConsultarPalavra={o.aoConsultarPalavra}
-              aoOuvir={o.aoOuvir}
-              aoSalvarPalavra={o.aoSalvarPalavra}
-              aoFechar={fechar}
-              escuta={escuta}
-            />
+            {o.viva && !(o.celular || o.quest || estreita) ? (
+              <LegendaVivaNoApp
+                {...o.viva}
+                falas={o.falas}
+                aoConsultarPalavra={o.aoConsultarPalavra}
+                aoOuvir={o.aoOuvir}
+                aoSalvarPalavra={o.aoSalvarPalavra}
+                aoFechar={fechar}
+                aoMudarPausa={setPausaDaJanela}
+                escuta={escuta}
+              />
+            ) : (
+              <LegendaEstudoNoApp
+                celular={!!o.celular || !!o.quest || estreita}
+                falas={o.falas}
+                etiquetador={o.etiquetador}
+                aoConsultarPalavra={o.aoConsultarPalavra}
+                aoOuvir={o.aoOuvir}
+                aoSalvarPalavra={o.aoSalvarPalavra}
+                aoFechar={fechar}
+                escuta={escuta}
+              />
+            )}
           </Suspense>
         )
       ) : (

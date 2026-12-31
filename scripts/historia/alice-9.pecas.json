@@ -1,0 +1,43 @@
+{
+  "k0": {
+    "pecas": ["duquesa", "veu", "alice", "pescoco", "pernas"]
+  },
+  "k1": {
+    "pecas": ["dedo", "duquesa", "veu", "alice", "mato"]
+  },
+  "k2": {
+    "pecas": ["rainha", "cara", "alice", "duquesa"]
+  },
+  "k3": {
+    "pecas": ["flamingo", "pescoco", "soldados", "rei", "rainha", "alice"]
+  },
+  "k4": {
+    "pecas": ["corpo", "asa", "sol", "cabeca", "rabo", "mato"]
+  },
+  "k5": {
+    "pecas": ["asa", "cabeca", "rabo", "alice", "cara", "mato"]
+  },
+  "k6": {
+    "pecas": ["cabeca", "lagrimas", "mar", "rabo", "corpo"]
+  },
+  "k7": {
+    "pecas": [
+      "mestre",
+      "mao",
+      "peixe1",
+      "peixe2",
+      "peixinhos",
+      "alga1",
+      "alga2",
+      "onda",
+      "bolhas1",
+      "bolhas2",
+      "aluno1",
+      "aluno2",
+      "aluno3"
+    ]
+  },
+  "k8": {
+    "pecas": ["lenco", "tartaruga", "pata", "grifo", "asa", "alice", "rabo"]
+  }
+}

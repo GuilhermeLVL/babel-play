@@ -1,6 +1,5 @@
 import { MousePointer2 } from 'lucide-react';
 
-import { THEME_OPTIONS } from '../lib/appearance';
 import { RECEITAS } from '../lib/comemoracao/efeitos';
 import { corDoCromaEquipado } from '../lib/galeria/cromas';
 import type { ItemDaLoja } from '../lib/loja';
@@ -113,12 +112,7 @@ export default function MiniaturaDoItem({ item, tam = 'grade' }: { item: ItemDaL
 
   /* ── TEMA: as quatro cores dele ──────────────────────────────────────────── */
   if (item.tipo === 'tema') {
-    const cores =
-      item.previa ??
-      (() => {
-        const t = THEME_OPTIONS.find((o) => o.id === item.alvo);
-        return t ? [t.swatches.canvas, t.swatches.surface, t.swatches.accent, t.swatches.ink] : null;
-      })();
+    const cores = item.previa;
     if (cores) {
       return (
         <span className={`flex ${m.gap}`} aria-hidden>

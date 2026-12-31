@@ -4,6 +4,7 @@ import path from 'node:path'
 
 import { expect, type Frame, type Page, test } from '@playwright/test'
 
+import { esperarParar } from './_helpers'
 import { comFlags } from './_interprete'
 
 /**
@@ -92,6 +93,7 @@ test.describe('Leitor: destaque por vocabulário', () => {
     // Nasce desligado, e a opção de marcar ao paginar nasce desligada também.
     const interruptor = legenda.getByRole('checkbox', { name: /Destacar as palavras pelo seu vocabulário/ })
     await expect(interruptor).not.toBeChecked()
+    await esperarParar(legenda)
     await interruptor.check({ force: true })
     await expect(legenda.getByRole('list', { name: 'Legenda do destaque' })).toBeVisible()
     await expect(legenda.getByRole('checkbox', { name: /Virar a página marca como conhecidas/ })).not.toBeChecked()

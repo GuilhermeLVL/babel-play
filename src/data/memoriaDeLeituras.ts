@@ -39,6 +39,9 @@ const SEM_EFEITO = [
   /^\/api\/metricas\//,
   /^\/api\/erros-do-cliente$/,
   /^\/api\/me\/medicao-do-dia$/,
+  /* A carteira de Seeds e a presença do dia não estão em `LEMBRADAS`; saem em todo arranque e jogavam fora o que a tela já tinha
+     pedido. */
+  /^\/api\/metrics\/(seeds\/|presenca$)/,
 ];
 
 interface Corpo {
@@ -163,7 +166,8 @@ const DA_TELA: Record<string, readonly string[]> = {
     '/api/exercises/recordes',
   ],
   estatisticas: ['/api/vocab', '/api/exercises/results'],
-  cartoes: ['/api/vocab', '/api/settings', '/api/vocab/opcoes-da-revisao', '/api/vocab/resumo', '/api/vocab/conteudo'],
+  /* Sem `/api/vocab`: a aba Hoje vive do resumo, e o baralho inteiro só desce em Palavras. */
+  cartoes: ['/api/settings', '/api/vocab/opcoes-da-revisao', '/api/vocab/resumo', '/api/vocab/conteudo'],
 };
 const SEM_PARAMETRO = new Set([
   '/api/sessions',

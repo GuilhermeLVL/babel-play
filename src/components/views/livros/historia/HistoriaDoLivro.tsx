@@ -26,7 +26,8 @@ import {
 import { empilharCamada } from '../../../../lib/camadasDeEscape';
 import { criarNarrador, type Narrador } from '../../../../lib/historia/narrador';
 import { carregarHistoria } from '../../../../lib/historia/pacotes';
-import type { EspacoLivre, Palco } from '../../../../lib/historia/palco';
+import type { AlvoNaTela, EspacoLivre, Palco } from '../../../../lib/historia/palco';
+import type { TomDoPalco } from '../../../../lib/historia/palcoEmBolinhas';
 import {
   capituloAtual,
   chaveDoCapitulo,
@@ -70,6 +71,24 @@ function espacoAcimaDaFolha(caixa: HTMLElement | null): EspacoLivre | null {
 }
 
 /**
+ * A SAÍDA: o canvas não se copia, então fica só o papel da história, que se apaga e devolve o livro. Se a tela não fechou
+ * de verdade (o `StrictMode` monta duas vezes), ela ainda está na página e nada acontece.
+ */
+function descerOPano() {
+  const tela = document.querySelector<HTMLElement>('.hq');
+  if (!tela || movimentoReduzido()) return;
+  const pano = document.createElement('div');
+  pano.className = 'hq-pano';
+  pano.style.background = getComputedStyle(tela).backgroundColor;
+  queueMicrotask(() => {
+    if (tela.isConnected) return;
+    document.body.append(pano);
+    pano.addEventListener('animationend', () => pano.remove());
+    setTimeout(() => pano.remove(), 600);
+  });
+}
+
+/**
  * O LIVRO EM HISTÓRIA ANIMADA (openspec `livro-em-historia`; flag `livro_em_historia`): o capítulo inteiro, palavra por
  * palavra, contado em episódios de poucos minutos, com partículas que formam cada cena no ritmo da voz e um jogo curto no
  * fim. Tela cheia por cima do app. O desenho é apoio: sem WebGL 2 a cena vira imagem parada, e sem imagem o texto, a voz e
@@ -88,6 +107,9 @@ export default function HistoriaDoLivro({
   aoLer: () => void;
 }) {
   const [capitulo, setCapitulo] = useState(() => capituloAtual(livroId, capitulos.length));
+  /* Trocar de capítulo refaz a tela inteira: só a primeira chega esmaecendo, senão o livro piscaria por trás. */
+  const [chegando, setChegando] = useState(true);
+  useLayoutEffect(() => () => descerOPano(), []);
   return (
     <CapituloDaHistoria
       key={capitulo}
@@ -95,7 +117,11 @@ export default function HistoriaDoLivro({
       pasta={capitulos[capitulo]}
       capitulo={capitulo}
       quantos={capitulos.length}
-      aoTrocarDeCapitulo={setCapitulo}
+      chegando={chegando}
+      aoTrocarDeCapitulo={(c) => {
+        setChegando(false);
+        setCapitulo(c);
+      }}
       aoFechar={aoFechar}
       aoLer={aoLer}
     />
@@ -107,6 +133,7 @@ function CapituloDaHistoria({
   pasta,
   capitulo,
   quantos,
+  chegando,
   aoTrocarDeCapitulo,
   aoFechar,
   aoLer,
@@ -115,6 +142,8 @@ function CapituloDaHistoria({
   pasta: string;
   capitulo: number;
   quantos: number;
+  /** A tela acabou de abrir por cima do app. */
+  chegando: boolean;
   aoTrocarDeCapitulo: (capitulo: number) => void;
   aoFechar: () => void;
   aoLer: () => void;
@@ -185,25 +214,39 @@ function CapituloDaHistoria({
     let vivo = true;
     const voz = criarNarrador();
     narrador.current = voz;
-    const ligarPalco = import('../../../../lib/historia/palco')
-      .then(({ criarPalco }) =>
-        vivo && tela.current && caixa.current
-          ? criarPalco(tela.current, {
-              pasta,
-              cores: () => coresDoTema(caixa.current ?? document.body),
-              parado: movimentoReduzido(),
-              volume: voz.volume,
-              aoMoverAlvos: (a) => moverAlvos(alvos.current, a),
-            })
-          : null,
-      )
+    const baixando = carregarHistoria(pasta, corta.signal);
+    const opcoes = {
+      pasta,
+      cores: () => coresDoTema(caixa.current ?? document.body),
+      parado: movimentoReduzido(),
+      volume: voz.volume,
+      aoMoverAlvos: (a: AlvoNaTela[]) => moverAlvos(alvos.current, a),
+      /* o texto e os botões acompanham o papel da cena: claro de dia, azul-noite de noite */
+      aoMudarOTom: ({ noite, papel }: TomDoPalco) => {
+        if (!caixa.current) return;
+        caixa.current.dataset.luz = noite ? 'noite' : 'dia';
+        caixa.current.style.setProperty('--hq-papel', papel);
+      },
+    };
+    const ligarPalco = baixando
+      .then(async (p) => {
+        if (!p.bolinhas || !tela.current) return null;
+        const { criarPalcoEmBolinhas } = await import('../../../../lib/historia/palcoEmBolinhas');
+        return vivo && tela.current ? criarPalcoEmBolinhas(tela.current, opcoes) : null;
+      })
+      .catch(() => null)
+      .then(async (p) => {
+        if (p || !vivo) return p;
+        const { criarPalco } = await import('../../../../lib/historia/palco');
+        return vivo && tela.current ? criarPalco(tela.current, opcoes) : null;
+      })
       .catch(() => null)
       .then((p) => {
         if (!vivo) p?.encerrar();
         else palco.current = p;
         if (vivo && !p) setSemDesenho(true);
       });
-    Promise.all([carregarHistoria(pasta, corta.signal), ligarPalco])
+    Promise.all([baixando, ligarPalco])
       .then(([p]) => {
         if (!vivo) return;
         setPacote(p);
@@ -401,6 +444,7 @@ function CapituloDaHistoria({
       aria-label={pacote?.titulo ?? t('História animada')}
       tabIndex={-1}
       data-modo={modo}
+      data-chegando={chegando ? '' : undefined}
       data-testid="historia"
       onKeyDown={teclas}
     >
@@ -486,7 +530,7 @@ function CapituloDaHistoria({
           />
           <div className="hq-controles">
             <div className="hq-linha" aria-hidden>
-              <i style={{ width: `${((estado.trecho + 1) / episodio.trechos.length) * 100}%` }} />
+              <i style={{ scale: `${(estado.trecho + 1) / episodio.trechos.length} 1` }} />
             </div>
             <div className="hq-botoes">
               <button

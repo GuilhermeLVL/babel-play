@@ -17,14 +17,24 @@ import type { Dispatch, SetStateAction } from 'react';
 /** Sem `requestAnimationFrame` (teste em node, ambiente sem pintura): um quadro de 60 Hz. */
 const QUADRO_MS = 16;
 /**
- * Aba escondida não tem quadro (o `requestAnimationFrame` só volta quando ela aparece), e a captura
- * segue ouvindo com a aba escondida — o "só ouvir". Esta rede de segurança aplica mesmo assim; em
- * segundo plano o navegador a espaça para ~1 s, o que também serve.
+ * A aba pode ser escondida ENTRE o pedido e o quadro (o `requestAnimationFrame` só volta quando ela aparece): esta rede de segurança
+ * aplica mesmo assim.
  */
 const REDE_DE_SEGURANCA_MS = 100;
 
 /** Chama `fn` uma vez: no próximo quadro ou na rede de segurança, o que vier antes. */
 function noProximoQuadro(fn: () => void): void {
+  /* Escondida, nem o quadro nem o relógio servem (o relógio vai a 1 s): a mensagem não espera, e ainda junta o que chegou nesta volta. A janela
+     flutuante está à vista nessa hora, e é nela que a legenda aparece. */
+  if (typeof document !== 'undefined' && document.hidden && typeof MessageChannel === 'function') {
+    const canal = new MessageChannel();
+    canal.port1.onmessage = () => {
+      canal.port1.close();
+      fn();
+    };
+    canal.port2.postMessage(0);
+    return;
+  }
   let feito = false;
   let quadro: number | null = null;
   const rodar = () => {

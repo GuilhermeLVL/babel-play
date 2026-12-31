@@ -10,6 +10,7 @@ import { avaliarTrechoStt, razaoDeCompressaoAproximada } from '@core/harness/por
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 
 import type { ModelPrepState } from '../../components/ModelPrepPanel';
+import { criarMedidaRecente, ritmoDosParciais, silencioParaAntecipar } from '../../core/legendas/antecipacao';
 import { criarMedidorDeParcial, decidirParcial } from '../../core/legendas/cadenciaDoParcial';
 import { criarLimitadorDeParcial, type LimitadorDeParcial } from '../../core/legendas/limitadorDeParcial';
 import { avancar, type EstadoLocalAgreement, novoLocalAgreement, visualizar } from '../../core/legendas/localAgreement';
@@ -30,6 +31,7 @@ import {
   type SinaisDoAparelhoParaAlivio,
 } from '../../core/nuvemDeAlivio';
 import {
+  FLAG_LEGENDA_ANTECIPADA,
   FLAG_PARCIAIS_PARAKEET,
   FLAG_PARCIAIS_VIVOS,
   FLAG_STT_NUVEM_NORMALIZAR,
@@ -464,6 +466,10 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
   let quest: boolean | undefined;
   const noQuest = (): boolean => (quest ??= perfilDoDispositivo().tipo === 'quest');
 
+  /* Quanto o decode leva NESTE aparelho: é o que decide o ritmo da `legenda_antecipada`. */
+  const decodeDosFinais = criarMedidaRecente();
+  const decodeDosParciais = criarMedidaRecente();
+
   /** Os efeitos das ações do regulador, com o gateway/setters deste render. */
   const efeitosDoRegulador: EfeitosDoRegulador = {
     trocarModelo: (modelo, opcoes) => {
@@ -646,7 +652,13 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
       const entrada = e;
       const r = entrada.lim.oferecer(v, performance.now());
       if (r.tipo === 'aplicar') pintarParcialVivo(seq, uttId, r.valor);
-      else if (r.tipo === 'agendar')
+      /* Aba escondida: o relógio dela vai a 1 s, e a janela flutuante está à vista. Não segura. */ else if (
+        typeof document !== 'undefined' &&
+        document.hidden
+      ) {
+        const ultimo = entrada.lim.liberar(performance.now()) ?? v;
+        pintarParcialVivo(seq, uttId, ultimo);
+      } else if (r.tipo === 'agendar')
         entrada.timer = setTimeout(() => {
           entrada.timer = undefined;
           const ultimo = entrada.lim.liberar(performance.now());
@@ -846,7 +858,14 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
      */
     const intervaloDosParciais = (): number => {
       if (perfModeAutomatico()) return Infinity;
-      return aparelhoLeve() ? INTERVALO_DOS_PARCIAIS_LEVE_MS : INTERVALO_DOS_PARCIAIS_MS;
+      return aparelhoLeve() ? INTERVALO_DOS_PARCIAIS_LEVE_MS : ritmo().intervaloMs;
+    };
+    /** O ritmo do texto durante a fala: o de sempre, ou mais curto onde o decode medido é rápido (`legenda_antecipada`). */
+    const ritmo = () => {
+      const deSempre = { intervaloMs: INTERVALO_DOS_PARCIAIS_MS, porFala: MAX_PARCIAIS_POR_FALA_ISOLADO };
+      return flagLigada(FLAG_LEGENDA_ANTECIPADA)
+        ? ritmoDosParciais(decodeDosParciais.mediana(), perfilDoDispositivo().sinais.nucleos ?? 4, deSempre)
+        : deSempre;
     };
     /** Quanto de fala o 1º parcial espera: 1,5 s no automático; 0 = o mínimo da própria captura (0,6 s). */
     const primeiroParcialComMs = (): number => (perfModeAutomatico() ? PRIMEIRO_PARCIAL_DO_AUTOMATICO_MS : 0);
@@ -901,7 +920,7 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
     const maxParciaisPorFala = (): number => {
       const p = perfilDoDispositivo();
       if (!p.sinais.isolado) return MAX_PARCIAIS_POR_FALA_SEM_ISOLAMENTO;
-      return p.leve ? MAX_PARCIAIS_POR_FALA_LEVE : MAX_PARCIAIS_POR_FALA_ISOLADO;
+      return p.leve ? MAX_PARCIAIS_POR_FALA_LEVE : ritmo().porFala;
     };
 
     // PARCIAL: transcreve o buffer-até-agora SÓ SE o Whisper estiver ocioso (idle-gating →
@@ -994,6 +1013,7 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
             return false;
           } // worker ocupado → parcial descartado
           if (vivos) medidorDeParcial.registrar(performance.now() - t0Parcial, audioMs);
+          decodeDosParciais.registrar(performance.now() - t0Parcial);
           // Regulador: o parcial chega bem mais vezes que o final — a latência dele avisa antes.
           reguladorRef?.current.aoParcial(Math.round(performance.now() - t0Parcial), efeitosDoRegulador);
           if (!seqToSegmentRef.current.has(seq)) return; // já finalizou → o final é autoritativo
@@ -1074,12 +1094,21 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
      * FINAL ESPECULATIVO (~450 ms de silêncio, VAD ainda aberto): o decode do final começa já, sobre a
      * janela que o VAD vai entregar. Só no STT LOCAL — na nuvem cada pedido custa (mínimo de 10 s), e
      * uma respiração no meio da frase viraria uma cobrança. Sem streaming na tela: a pessoa pode ainda
-     * estar falando; o texto aparece quando o VAD confirmar o fim.
+     * estar falando; o texto aparece quando o VAD confirmar o fim, ou, com `legenda_antecipada`, assim que o decode acaba
+     * (`mostrarAntecipado`).
      */
     const onFinalEspeculativo = (pcm: Float32Array, sr: number, rawSeq: number): FinalEspeculativo | null => {
       const seq = rawSeq + offset;
       if (!modelReadyRef.current || suppressedSeqsRef.current.has(seq)) return null;
-      if (gateway.stt.finalNaNuvem()) return null;
+      if (gateway.stt.finalNaNuvem()) {
+        /* O final é da nuvem, e ela só ouve a fala inteira. O aparelho mostra a leitura dele enquanto ela não responde. */
+        if (flagLigada(FLAG_LEGENDA_ANTECIPADA) && querParcial() && !perfModeRef.current && !aparelhoLeve())
+          void gateway.stt
+            .transcribePartial(pcm, sr, { languageHint: dicaDoParcial(seq) })
+            .then((r) => r && mostrarAntecipado(seq, r))
+            .catch(() => {});
+        return null;
+      }
       /* ONDE O APARELHO NÃO ACOMPANHA, NÃO ESPECULA ("Grátis sem travar", A5). A especulação é um decode
          a mais toda vez que a pessoa só respirou (a fala volta e ele vai fora). No aparelho leve, com os
          parciais cortados pelo regulador ou no modo desempenho, esse decode é o que falta para o final
@@ -1087,15 +1116,58 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
       if (perfModeRef.current || reguladorRef?.current.parciaisCortados || aparelhoLeve()) return null;
       const { hint } = langs(seq);
       const ctl = new AbortController();
+      const t0 = performance.now();
       const promessa = gateway.stt.transcribePcm(pcm, sr, {
         languageHint: hint,
         signal: ctl.signal,
         ...(confereOIdioma(seq) ? { conferirIdioma: true } : {}),
       });
+      void promessa.then(
+        (r) => {
+          decodeDosFinais.registrar(performance.now() - t0);
+          if (!ctl.signal.aborted) mostrarAntecipado(seq, r);
+        },
+        () => {},
+      );
       promessa.catch(() => {
         /* cancelado (a fala continuou) ou falhou: quem usar a promessa trata */
       });
       return { promessa, cancelar: () => ctl.abort() };
+    };
+
+    /**
+     * O TEXTO DO FIM VAI À TELA JÁ (flag `legenda_antecipada`): é o mesmo decode que o final vai usar, então, se a pessoa parou mesmo, nada muda
+     * quando o VAD fecha a fala; se ela voltou a falar, foi só mais um parcial. A tradução também começa agora, só no aparelho, e o final a
+     * aproveita (`adiantadas`, em `traducaoDaFala`). O que o final pode recusar fica de fora: turno do intérprete (confere o idioma do lado),
+     * idioma ainda desconhecido e texto que parece laço de repetição.
+     */
+    const mostrarAntecipado = (seq: number, r: SttFinal): void => {
+      if (!flagLigada(FLAG_LEGENDA_ANTECIPADA)) return;
+      const uttId = seqToSegmentRef.current.get(seq);
+      if (!uttId || lastPartialTextRef.current.get(seq) === FALA_FECHADA || suppressedSeqsRef.current.has(seq)) return;
+      if (confereOIdioma(seq) || automaticoDoInterprete() || (virtual() && virtualDetecta())) return;
+      const { hint, from, to } = langs(seq);
+      const texto = textoDoFinal(r, hint);
+      if (!texto) return;
+      if (avaliarTrechoStt({ compressionRatio: razaoDeCompressaoAproximada(texto) }).veredicto !== 'ok') return;
+      soltarLimitador(seq);
+      const vivos = parcialVivoNaRota(hint);
+      const naTela: ParcialNaTela = { originalText: texto, ...(vivos ? { textoConfirmado: texto } : {}) };
+      if (vivos) pintarParcialVivo(seq, uttId, naTela);
+      else pintarParcial(uttId, naTela);
+      lastPartialTextRef.current.set(seq, texto);
+      const origem = from || baseLang(r.language || '') || idiomaObservadoRef.current || hint;
+      if (origem)
+        translateSegment(uttId, texto, origem, to, {
+          descartarSeOcupado: true,
+          antecipada: true,
+          falada: faladaDaFonte(),
+        });
+    };
+    /** O texto de um decode final como ele vai à tela: a escrita escolhida e, na rota inteligente, os nomes da conversa. */
+    const textoDoFinal = ({ text, language }: Pick<SttFinal, 'text' | 'language'>, hint: string): string => {
+      const dita = naEscritaEscolhida((text ?? '').trim(), language, hint);
+      return rotaInteligenteLigada() ? nomesDaConversa.corrigir(dita) : dita;
     };
 
     /** O turno por toque do Intérprete: o idioma do lado é conferido no áudio (conversa-de-verdade, 3.1). */
@@ -1175,6 +1247,8 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
       const falaAutomatica = !doLado && automaticoDoInterprete() && !!ladoDaFalaAutomatica;
       direcoesPorSeq.delete(seq);
       capMetrics.speechEnd(seq);
+      /** O que a tela já mostra desta fala: o decode do final não a encolhe para crescer de novo. */
+      const jaNaTela = lastPartialTextRef.current.get(seq) ?? '';
       // Daqui até o resultado do final, nenhum parcial desta fala decodifica nem traduz.
       lastPartialTextRef.current.set(seq, FALA_FECHADA);
       soltarLimitador(seq);
@@ -1310,7 +1384,7 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
           // setState por quadro, não um por token (ver `falasNoQuadro`); o final vem por `agora`.
           onUpdate: (streamed) => {
             const partial = (streamed ?? '').trim();
-            if (!partial || !seqToSegmentRef.current.has(seq)) return;
+            if (!partial || partial.length < jaNaTela.length || !seqToSegmentRef.current.has(seq)) return;
             /* O decode final passa a mandar no texto: o parcial vivo (V6) sai do armazém para não cobri-lo. */
             limparParcialVivo(uttId);
             falasNoQuadro((prev) =>
@@ -1347,8 +1421,7 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
           return nuvem;
         })
         .then(({ text, engine, language, confiancaDoIdioma, alucinacaoDescartada, idiomaConferido }) => {
-          const dita = naEscritaEscolhida((text ?? '').trim(), language, hint);
-          const clean = rotaInteligenteLigada() ? nomesDaConversa.corrigir(dita) : dita;
+          const clean = textoDoFinal({ text, language }, hint);
           if (!clean && alucinacaoDescartada) {
             capMetrics.alucinacao();
             capMetrics.falhaDaLegenda(uttId); // descartada pelo filtro: fora do percentil, conta em `falhas`
@@ -1740,6 +1813,8 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
       onPartialAudio,
       onUtterance,
       onFinalEspeculativo,
+      silencioParaAntecipar: () =>
+        flagLigada(FLAG_LEGENDA_ANTECIPADA) ? silencioParaAntecipar(decodeDosFinais.mediana()) : undefined,
       querParcial,
       cadenciaDoParcial,
       intervaloDosParciais,

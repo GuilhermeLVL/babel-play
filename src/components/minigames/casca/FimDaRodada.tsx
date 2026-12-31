@@ -1,24 +1,28 @@
 import type { MinigameId, RoundReport } from '@core';
 import { estrelasDaRodada, multiplicador, pontuarRodada, summarize } from '@core';
 import { ArrowRight, Check, ChevronLeft, Flame, Heart, RotateCcw, Star } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { type NivelDoJogo, nivelSugerido, pontosComBonus } from '../../../core/minigames/regras';
 import { celebrar } from '../../../lib/comemoracao';
 import { numero, t } from '../../../lib/i18n';
 import { ajudaEsgotadaNaRodada } from '../../../lib/jogos/ajudaEsgotada';
 import { guardarNivelDoJogo, lerNivelDoJogo } from '../../../lib/jogos/nivelDoJogo';
+import { subirNumeros } from '../../../lib/polimento/numeros';
 import type { DerivedProgress } from '../../../lib/progress';
+import { reagirNoPalco } from '../../../lib/sinal/cenas';
 import EspacoDeAnuncio from '../../anuncios/EspacoDeAnuncio';
 import { useIntersticial } from '../../anuncios/Intersticial';
 import { useMesa } from '../../views/sinal/MesaSinal';
-import { Fio, Numeros } from '../../views/sinal/pecas';
+import { Numeros } from '../../views/sinal/pecas';
 import { contagemDoPlacar, nomeCurtoDoJogo, textosDoJogo, unidadeDoPlacar } from '../polimento/textos';
 import HudDaRodada from './HudDaRodada';
 import { nomeDoNivel } from './SeletorDeNivel';
 
 /** A sugestão de nível entra 60 ms depois da tela de fim (`jogos4.js:143`). */
 const ATRASO_DA_SUGESTAO = 60;
+/** As partículas levam 1,3 s para formar o troféu (`palcoDoApp.ts`): o pulo vem com ele de pé. */
+const TROFEU_PRONTO_MS = 1350;
 
 /** O título pelas estrelas (`jogos.js:313`). Função, e não tabela, para o `t()` ver cada frase. */
 function tituloDoFim(estrelas: 0 | 1 | 2 | 3): string {
@@ -103,6 +107,20 @@ export default function FimDaRodada({
       : Math.max(0, progress.levelPct - fatiaDaRodada)
     : 0;
 
+  /* No Sinal os números da rodada sobem um depois do outro, e o troféu dá um pulo quando fica de pé, nas rodadas de duas e três
+     estrelas. Os botões estão prontos desde o primeiro quadro. */
+  const noSinal = !!mesa;
+  useLayoutEffect(
+    () =>
+      noSinal && fimRef.current ? subirNumeros(fimRef.current.querySelectorAll<HTMLElement>('.st-nm dd')) : undefined,
+    [noSinal],
+  );
+  useEffect(() => {
+    if (!noSinal || estrelas < 2) return;
+    const pulo = window.setTimeout(() => reagirNoPalco('lembrou'), TROFEU_PRONTO_MS);
+    return () => window.clearTimeout(pulo);
+  }, [noSinal, estrelas]);
+
   /* A SUGESTÃO DE NÍVEL: desce quem acertou menos da metade, sobe quem não errou (`jogos4.js:146-151`). */
   const para = nivelSugerido(jogo, nivel, resumo.acertos, erros);
   const [comSugestao, setComSugestao] = useState(false);
@@ -154,7 +172,17 @@ export default function FimDaRodada({
                   a: numero(progress.xpIntoLevel),
                   b: numero(progress.xpForLevel),
                 })}`}
-              <Fio fracao={larguraDoXp / 100} rotulo={t('XP do nível')} />
+              {/* A barra cheia encolhida por `scaleX`: encher não refaz a pintura do degradê a cada quadro. */}
+              <span
+                className="mj-xp"
+                role="progressbar"
+                aria-label={t('XP do nível')}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(larguraDoXp)}
+              >
+                <i style={{ transform: `scaleX(${Math.max(0, Math.min(1, larguraDoXp / 100))})` }} />
+              </span>
             </p>
           )}
           {ajudaAcabou && <EspacoDeAnuncio espaco="ajuda-premiada" formato="premiado" />}

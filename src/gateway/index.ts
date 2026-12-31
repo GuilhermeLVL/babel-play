@@ -12,6 +12,7 @@ import { AiGateway, BreakerRegistry, BudgetLedger, MotorAindaCarregando, NoRoute
 import { avaliarTraducaoLocal } from '@core/harness/portasDeQualidade';
 import { bindingExigeConsentimento } from '@core/harness/registroDeMotores';
 
+import { falaParaTraduzir } from '../core/legendas/outrosJeitos';
 import { pivoEntreDiretos } from '../core/traducao/viaIngles';
 import { getEntitlements } from '../lib/entitlements';
 import { detectLanguage } from '../lib/langDetect';
@@ -64,7 +65,7 @@ const exigeConsentimento = (b: CapabilityBinding): boolean => bindingExigeConsen
 const ehLocal = (b: CapabilityBinding): boolean => !isCloud(b) && !exigeConsentimento(b);
 
 /** Motores de MT que traduzem no aparelho — os que a porta de qualidade do final avalia. */
-const MOTORES_LOCAIS_DE_MT = new Set(['chrome-translator', 'opus-mt-local', 'bergamot-local']);
+const MOTORES_LOCAIS_DE_MT = new Set(['chrome-translator', 'opus-mt-local', 'bergamot-local', 'versormt-local']);
 
 /** `engine` da resposta VAZIA de um parcial sem tradutor local pronto — nada foi traduzido. */
 export const PARCIAL_SEM_MOTOR_LOCAL = 'parcial-sem-motor-local';
@@ -217,7 +218,14 @@ export function buildGateway({ profile, cloudConsent }: GatewayDeps) {
    * consentimento (o visitante protegido no celular) é a única rota, e atende.
    */
   const localAtende = (b: CapabilityBinding, a: TranslationProvider, src: string | null, tgt: string): boolean =>
-    a.supports(src, tgt) && !(b.adapterId === 'opus-mt-local' && !!src && pivoEntreDiretos(src, tgt) && consentiu());
+    a.supports(src, tgt) &&
+    !(
+      b.adapterId === 'opus-mt-local' &&
+      !!src &&
+      pivoEntreDiretos(src, tgt) &&
+      !tradutorLocalCompartilhado().opus.multilingue(src, tgt) && // o multilíngue é direto: não é pivô
+      consentiu()
+    );
   // Rota ativa do sttRouter (nuvem-primeiro?) — mutável via stt.setRoute sem recriar o gateway.
   const sttPreferCloudRef = { value: false };
 
@@ -411,7 +419,10 @@ export function buildGateway({ profile, cloudConsent }: GatewayDeps) {
                   throw new MotorAindaCarregando(adapter.id, `${adapter.id} ainda carregando ${src}→${tgt}`);
                 throw new Error(`${adapter.id} não suporta ${src}→${tgt}`);
               }
-              const r = await adapter.translate(text, src, tgt, opts);
+              /* FALA NO TRADUTOR COMUM: sem hesitação e sem gíria, senão "é então tipo a gente…" sai sem sentido. O modelo de linguagem do
+                 servidor entende a fala como ela é e recebe o texto cru. */
+              const dito = opts?.falada && src && b.adapterId !== 'server-llm-mt' ? falaParaTraduzir(text, src) : text;
+              const r = await adapter.translate(dito, src, tgt, opts);
 
               /* A RESPOSTA VEIO NO IDIOMA QUE PEDIMOS?
                Ninguém perguntava isso, e o resultado chegou à tela de um usuário: um vídeo em
@@ -914,7 +925,16 @@ export function buildGateway({ profile, cloudConsent }: GatewayDeps) {
         return (
           sttPreferCloudRef.value &&
           consentiu() &&
-          (core.getProfile().bindings.stt ?? []).some((b) => b.adapterId === 'groq-whisper')
+          /* EM PAUSA (recusou, caiu, cota do dia) ela não transcreve nada: quem atende é o aparelho, e valem as regras dele. Sem isto a
+             legenda seguia no passo da nuvem (falas de até 12 s, sem o final especulativo) com o modelo local fazendo o trabalho. */
+          (core.getProfile().bindings.stt ?? []).some((b) => {
+            if (b.adapterId !== 'groq-whisper') return false;
+            try {
+              return resolveStt(b).isAvailable();
+            } catch {
+              return false;
+            }
+          })
         );
       },
 

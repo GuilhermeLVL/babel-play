@@ -41,6 +41,9 @@ export default function ProgressoSinal({
   aoExportarCsv,
   aoImprimir,
   anuncio,
+  comecando = null,
+  aoLer,
+  aoJogar,
 }: {
   dias: readonly DiaDoProgresso[];
   meta: number;
@@ -55,10 +58,21 @@ export default function ProgressoSinal({
   aoExportarCsv: () => void;
   aoImprimir: () => void;
   anuncio?: ReactNode;
+  /** Quem ainda não estudou nada: quantas gravações e quantas palavras já tem. */
+  comecando?: { sessoes: number; palavras: number } | null;
+  aoLer: () => void;
+  aoJogar: () => void;
 }) {
   const [grafico, setGrafico] = useState<Grafico>('minutos');
   const [outro, setOutro] = useState<string | null>(null);
   const extra = outros.find((o) => o.id === outro);
+  if (comecando)
+    return (
+      <TelaSinal nome="progresso" data-testid="progresso-do-sinal" barra={null}>
+        <PrimeirosPassos {...comecando} aoCapturar={aoCapturar} aoLer={aoLer} aoJogar={aoJogar} />
+        {anuncio}
+      </TelaSinal>
+    );
   return (
     <TelaSinal
       nome="progresso"
@@ -113,6 +127,78 @@ export default function ProgressoSinal({
       )}
       {anuncio}
     </TelaSinal>
+  );
+}
+
+/** Quantas palavras fazem a primeira rodada: o mínimo dos jogos. */
+const PALAVRAS_PARA_COMECAR = 5;
+
+/**
+ * O PRIMEIRO DIA. Um gráfico sem dado não ajuda ninguém: aqui estão os três passos que o enchem, o que já foi feito e um botão, o do
+ * passo que falta. Some sozinho na primeira resposta.
+ */
+function PrimeirosPassos({
+  sessoes,
+  palavras,
+  aoCapturar,
+  aoLer,
+  aoJogar,
+}: {
+  sessoes: number;
+  palavras: number;
+  aoCapturar: () => void;
+  aoLer: () => void;
+  aoJogar: () => void;
+}) {
+  const passos = [
+    { nome: t('Ouvir ou ler algo no idioma'), atual: Math.min(1, sessoes || palavras), alvo: 1 },
+    {
+      nome: t('Guardar {n} palavras: toque nelas na legenda ou no livro', { n: PALAVRAS_PARA_COMECAR }),
+      atual: Math.min(PALAVRAS_PARA_COMECAR, palavras),
+      alvo: PALAVRAS_PARA_COMECAR,
+    },
+    { nome: t('Jogar uma rodada com elas'), atual: 0, alvo: 1 },
+  ];
+  const prontas = palavras >= PALAVRAS_PARA_COMECAR;
+  return (
+    <div className="st-grafico-e-pe">
+      <CenaSinal
+        className="st-cena-cheia"
+        cena={prontas ? { tipo: 'objeto', nome: 'controle' } : { tipo: 'objeto', nome: 'fone', momento: 'vazio' }}
+      />
+      <div className="st-pe st-comeco" data-testid="progresso-primeiros-passos">
+        <div>
+          <h1>{prontas ? t('Falta só uma rodada.') : t('O seu progresso começa aqui.')}</h1>
+          <div className="st-ac">
+            {prontas ? (
+              <button type="button" className="st-b" onClick={aoJogar}>
+                {t('Jogar agora')}
+              </button>
+            ) : (
+              <>
+                <button type="button" className="st-b" onClick={aoCapturar}>
+                  {t('Ouvir 5 minutos agora')}
+                </button>
+                <button type="button" className="st-b o" onClick={aoLer}>
+                  {t('Ler um livro')}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+        <ol className="s-missoes">
+          {passos.map((p) => (
+            <li key={p.nome} data-feita={p.atual >= p.alvo || undefined}>
+              <b>{p.nome}</b>
+              <span>
+                {p.atual}/{p.alvo}
+              </span>
+              <i style={{ '--feito': p.atual / p.alvo } as React.CSSProperties} aria-hidden="true" />
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
   );
 }
 
@@ -238,7 +324,7 @@ function Mapa({ cartoes, aoRevisar }: { cartoes: readonly VocabCard[]; aoRevisar
   if (!todas.length)
     return (
       <>
-        <CenaSinal className="st-cena-cheia" cena={{ tipo: 'objeto', nome: 'fone' }} />
+        <CenaSinal className="st-cena-cheia" cena={{ tipo: 'objeto', nome: 'fone', momento: 'vazio' }} />
         <div className="st-pe">
           <h1>{t('As palavras que você guardar aparecem neste mapa.')}</h1>
         </div>

@@ -1,3 +1,5 @@
+import '../../../styles/questConta.css';
+
 import { INTERESSES, MAX_INTERESSES } from '@core';
 import { Camera, Check, CircleDot, Heart, Loader2, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';

@@ -7,6 +7,7 @@ import { type DictionaryResult, forvoUrl, lookup, wiktionaryUrl } from '../../..
 import { idiomaDaInterface, t } from '../../../lib/i18n';
 import type { ImagemDaPalavra } from '../../../lib/imagens/criterios';
 import { baseLang, langLabel, langLabelNaUI } from '../../../lib/languages';
+import { type JeitoDeSair, renascer, sairDeCena } from '../../../lib/leitor/movimentoDoLeitor';
 import { linkExternoSeguro } from '../../../lib/leitor/politicaDeRecursos';
 import { useDesenhoDaPalavra } from '../../../lib/sinal/palavras';
 import { DE_DICIONARIO, MT_ENGINE_LABELS } from '../../../lib/traducao/motoresNaTela';
@@ -152,6 +153,19 @@ export default function CartaoDaPalavra(props: CartaoDaPalavraProps) {
       setArea({ topo, base, esquerda, direita });
   });
 
+  /* Fechado, ele volta para a palavra (ou desce, na folha do celular). Aberto e chamado por outra palavra, nasce dela. */
+  const modoRef = useRef<JeitoDeSair>('balao');
+  useLayoutEffect(() => {
+    const el = raiz.current;
+    return () => sairDeCena(el, modoRef.current);
+  }, []);
+  const palavraAnterior = useRef(vocab.word);
+  useLayoutEffect(() => {
+    if (palavraAnterior.current === vocab.word) return;
+    palavraAnterior.current = vocab.word;
+    renascer(raiz.current);
+  }, [vocab.word]);
+
   /* A conta é feita dentro da faixa do leitor e devolvida para a janela. */
   const a = props.ancora;
   const posicao: PosicaoDoCartao = posicaoDoCartao({
@@ -160,6 +174,8 @@ export default function CartaoDaPalavra(props: CartaoDaPalavraProps) {
     cartao: tamanho,
     faixa: { esquerda: area.esquerda, direita: area.direita },
   });
+
+  modoRef.current = posicao.modo === 'ancorado' ? 'balao' : posicao.borda === 'topo' ? 'folha-de-cima' : 'folha';
 
   const achado = entrada?.status === 'found' ? entrada.entry : null;
   const sentidos = useMemo(() => (achado ? ordenarSentidos(contexto, achado.senses) : []), [achado, contexto]);
@@ -173,7 +189,7 @@ export default function CartaoDaPalavra(props: CartaoDaPalavraProps) {
   const traducao = glosaNoContexto || vocab.translation;
   const deDicionario = !!glosaNoContexto || DE_DICIONARIO.has(vocab.mtEngine ?? '');
   const ipa = achado?.ipa ?? vocab.phonetics;
-  const desenho = useDesenhoDaPalavra(props.comDesenho ? vocab.word : undefined, idioma);
+  const desenho = useDesenhoDaPalavra(props.comDesenho ? vocab.word : undefined, idioma, contexto.frase);
   const imagem = desenho ? undefined : props.imagens?.lista[0];
 
   const pedirFrase = async () => {
@@ -186,7 +202,13 @@ export default function CartaoDaPalavra(props: CartaoDaPalavraProps) {
 
   const estilo =
     posicao.modo === 'ancorado'
-      ? { top: posicao.top + area.topo, left: posicao.left, maxHeight: posicao.maxAltura }
+      ? {
+          top: posicao.top + area.topo,
+          left: posicao.left,
+          maxHeight: posicao.maxAltura,
+          /* Nasce da palavra tocada: o meio dela, na borda do cartão que encosta nela. */
+          transformOrigin: `${a ? Math.round((a.left + a.right) / 2 - posicao.left) : 0}px ${posicao.lado === 'abaixo' ? '0' : '100%'}`,
+        }
       : posicao.borda === 'topo'
         ? { top: area.topo, maxHeight: posicao.maxAltura }
         : { bottom: janela.altura - area.base, maxHeight: posicao.maxAltura };

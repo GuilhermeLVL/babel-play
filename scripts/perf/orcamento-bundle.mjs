@@ -16,6 +16,8 @@
  *   - CSS inicial gzip ≤ `cssInicialGzipMaxKB`;
  *   - nenhum arquivo de `proibidosNoDist` no `dist` (protótipos e scripts de bancada que moram em
  *     `public/` para desenvolvimento e não podem ir para produção).
+ *   - cada tela de `frontend.telas`: o JS que ela precisa para abrir (a entrada, a tela e tudo o que elas importam),
+ *     em KB gzip e em NÚMERO DE ARQUIVOS, não passa do anotado + 20 %. É o alarme de "uma mudança deixou o Jogar pesado".
  * Sai 0 dentro do orçamento, 1 fora (dizendo o quê), 2 sem `dist`.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
@@ -47,9 +49,36 @@ export function casaCuringa(padrao, nome) {
   return re.test(nome)
 }
 
+/** Folga de cada tela sobre o anotado em `slo.json` → `frontend.telas`. */
+export const FOLGA_DA_TELA = 1.2
+
+/** Os chunks que `nome` importa sem condição, ele incluído. `lerChunk(nome)` devolve o texto do arquivo. Pura, para o teste. */
+export function fechoEstatico(nome, lerChunk) {
+  const vistos = new Set()
+  const fila = [nome]
+  while (fila.length) {
+    const f = fila.pop()
+    if (vistos.has(f)) continue
+    vistos.add(f)
+    for (const m of lerChunk(f).matchAll(/(?:from|import)\s*"\.\/([\w.-]+\.js)"/g)) fila.push(m[1])
+  }
+  return vistos
+}
+
 /** O veredito. Pura, para o teste. */
-export function avaliarOrcamento({ jsGzipKB, cssGzipKB, proibidosEncontrados }, frontend) {
+export function avaliarOrcamento({ jsGzipKB, cssGzipKB, proibidosEncontrados, telas = {} }, frontend) {
   const falhas = []
+  for (const [tela, anotado] of Object.entries(frontend.telas ?? {})) {
+    const m = telas[tela]
+    if (!m) {
+      falhas.push(`a tela ${tela} (frontend.telas) não tem chunk no dist: renomeou? atualize o slo.json`)
+      continue
+    }
+    if (m.gzipKB > anotado.gzipKB * FOLGA_DA_TELA)
+      falhas.push(`a tela ${tela} precisa de ${m.gzipKB} KB gzip para abrir; o anotado é ${anotado.gzipKB} KB (+20 %)`)
+    if (m.arquivos > anotado.arquivos * FOLGA_DA_TELA)
+      falhas.push(`a tela ${tela} abre com ${m.arquivos} arquivos de JS; o anotado é ${anotado.arquivos} (+20 %)`)
+  }
   if (jsGzipKB > frontend.jsInicialGzipMaxKB)
     falhas.push(`JS inicial ${jsGzipKB} KB gzip > teto de ${frontend.jsInicialGzipMaxKB} KB`)
   if (cssGzipKB > frontend.cssInicialGzipMaxKB)
@@ -106,7 +135,22 @@ function principal() {
     .map((f) => ({ f, ...medir(path.join(dist, f)) }))
     .sort((a, b) => b.gzip - a.gzip)
     .slice(0, 12)
+  const ativos = path.join(dist, 'assets')
+  const nomes = todos.filter((f) => /^assets\/[^/]+\.js$/.test(f)).map((f) => f.slice('assets/'.length))
+  const memoria = new Map()
+  const texto = (n) => memoria.get(n) ?? memoria.set(n, readFileSync(path.join(ativos, n), 'utf8')).get(n)
+  const daEntrada = js.map((u) => u.slice(u.lastIndexOf('/') + 1))
+  const telas = {}
+  for (const tela of Object.keys(frontend.telas ?? {})) {
+    /* O hash do Rollup tem 8 caracteres e pode ter `-`: sem o tamanho, `Play` casaria com `Play-em-x-HASH`. */
+    const chunk = nomes.find((n) => new RegExp(`^${tela}-[\\w-]{8}\\.js$`).test(n))
+    if (!chunk) continue
+    const lista = new Set([...daEntrada, ...fechoEstatico(chunk, texto)])
+    const gz = [...lista].reduce((a, n) => a + gzipSync(texto(n), { level: 6 }).length, 0)
+    telas[tela] = { gzipKB: kb(gz), arquivos: lista.size }
+  }
   const resultado = {
+    telas,
     jsInicial: {
       arquivos: j.itens.map((x) => ({ arquivo: x.u, brutoKB: kb(x.bruto), gzipKB: kb(x.gzip), brKB: kb(x.br) })),
       brutoKB: kb(j.bruto),
@@ -118,7 +162,10 @@ function principal() {
     proibidosEncontrados,
     tetos: { jsInicialGzipMaxKB: frontend.jsInicialGzipMaxKB, cssInicialGzipMaxKB: frontend.cssInicialGzipMaxKB },
   }
-  const falhas = avaliarOrcamento({ jsGzipKB: kb(j.gzip), cssGzipKB: kb(c.gzip), proibidosEncontrados }, frontend)
+  const falhas = avaliarOrcamento(
+    { jsGzipKB: kb(j.gzip), cssGzipKB: kb(c.gzip), proibidosEncontrados, telas },
+    frontend,
+  )
   if (process.argv.includes('--json')) console.log(JSON.stringify({ ...resultado, falhas }, null, 2))
   else {
     console.log(
@@ -128,6 +175,8 @@ function principal() {
     console.log(
       `CSS inicial: ${kb(c.bruto)} KB bruto · ${kb(c.gzip)} KB gzip · ${kb(c.br)} KB brotli (teto ${frontend.cssInicialGzipMaxKB} KB gzip)`,
     )
+    console.log('Para abrir cada tela (JS da entrada + o dela):')
+    for (const [t, x] of Object.entries(telas)) console.log(`  ${t}  ${x.gzipKB} KB gzip · ${x.arquivos} arquivos`)
     console.log('Maiores chunks sob demanda (gzip):')
     for (const x of maiores) console.log(`  ${x.f}  ${kb(x.bruto)} KB · ${kb(x.gzip)} KB gzip`)
   }

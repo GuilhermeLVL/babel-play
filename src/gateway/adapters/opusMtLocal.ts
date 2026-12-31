@@ -1,8 +1,11 @@
 import { ChamadaCancelada, MotorAindaCarregando } from '@core';
 
+import { FLAG_TRADUTOR_MULTILINGUE } from '../../core/planos';
+import { MODELO_MULTILINGUE, parMultilingue } from '../../core/traducao/multilingue';
 import { modeloParaOIngles, passaPeloIngles } from '../../core/traducao/viaIngles';
 import { distribuirThreads } from '../../lib/dispositivo/orcamentoDeThreads';
 import { perfilDoDispositivo } from '../../lib/dispositivo/perfil';
+import { flagLigada } from '../../lib/flagsCache';
 import type { MtOptions, MtResult, TranslationProvider } from '../capabilities';
 import { iniciarFasesDeCarga, marcar } from '../marcasDeDesempenho';
 import { gravarManifesto, MENSAGEM_DO_MANIFESTO } from '../modelManifest';
@@ -44,10 +47,22 @@ export class OpusMtLocal implements TranslationProvider {
    */
   private threads = 1;
 
+  /** O último par pedido ao multilíngue: quem a reserva atende se ele não abrir. */
+  private parDoMultilingue: [string, string] | null = null;
+
   private readonly ROMANCE = new Set(['pt', 'es', 'fr', 'it', 'ro', 'ca', 'gl']);
   private readonly DEDICADOS = new Set(['es', 'fr', 'it', 'de']);
 
+  /**
+   * O par é do tradutor multilíngue (um modelo só, sem passar pelo inglês)? Depende da flag e de ele ter aberto aqui: se não abriu, o par volta ao
+   * opus-mt de sempre, sozinho.
+   */
+  multilingue(src: string, tgt: string): boolean {
+    return parMultilingue(src, tgt) && flagLigada(FLAG_TRADUTOR_MULTILINGUE) && !this.failed.has(MODELO_MULTILINGUE);
+  }
+
   private modelFor(src: string, tgt: string): string | null {
+    if (this.multilingue(src, tgt)) return MODELO_MULTILINGUE;
     const s = src.toLowerCase().split('-')[0];
     const t = tgt.toLowerCase().split('-')[0];
     if (s === t) return null;
@@ -70,7 +85,12 @@ export class OpusMtLocal implements TranslationProvider {
    * cascata põe este tradutor depois do nativo e da nuvem autorizada, então o pivô só atende quando nada melhor atende.
    */
   private viaIngles(src: string, tgt: string): boolean {
-    return passaPeloIngles(src, tgt) && this.modelFor(src, 'en') !== null && this.modelFor('en', tgt) !== null;
+    return (
+      !this.multilingue(src, tgt) &&
+      passaPeloIngles(src, tgt) &&
+      this.modelFor(src, 'en') !== null &&
+      this.modelFor('en', tgt) !== null
+    );
   }
 
   /** Os dois modelos de um par que passa pelo inglês (X→en e en→alvo). */
@@ -167,6 +187,13 @@ export class OpusMtLocal implements TranslationProvider {
         this.loading.delete(model);
         this.fases.delete(model);
         this.failed.add(model);
+        /* O multilíngue não abriu: o opus-mt do mesmo par assume já, com a mesma barra; ninguém fica sem tradução. */
+        const par = model === MODELO_MULTILINGUE ? this.parDoMultilingue : null;
+        this.parDoMultilingue = null;
+        if (par && this.supports(...par)) {
+          this.preload(...par);
+          return;
+        }
         // Quem esperava a tradução "a caminho" (a captura) precisa saber que ela não vem daqui.
         for (const fn of this.falhasDeCarga) {
           try {
@@ -235,7 +262,13 @@ export class OpusMtLocal implements TranslationProvider {
     this.loading.add(model);
     marcar('mt:carga:inicio', { modelo: model });
     this.fases.set(model, iniciarFasesDeCarga(model));
-    this.worker!.postMessage({ type: 'preload', src, tgt, threads: this.threads });
+    this.pedirCarga(model, src, tgt);
+  }
+
+  private pedirCarga(model: string, src: string, tgt: string): void {
+    const multilingue = model === MODELO_MULTILINGUE;
+    if (multilingue) this.parDoMultilingue = [src, tgt];
+    this.worker!.postMessage({ type: 'preload', src, tgt, threads: this.threads, multilingue });
   }
 
   async translate(text: string, src: string | null, tgt: string, opts?: MtOptions): Promise<MtResult> {
@@ -258,7 +291,7 @@ export class OpusMtLocal implements TranslationProvider {
         this.loading.add(model);
         marcar('mt:carga:inicio', { modelo: model });
         this.fases.set(model, iniciarFasesDeCarga(model));
-        this.worker!.postMessage({ type: 'preload', src, tgt, threads: this.threads });
+        this.pedirCarga(model, src, tgt);
       }
       throw new MotorAindaCarregando(this.id, 'opus-mt ainda carregando (usando fallback)');
     }
@@ -278,11 +311,16 @@ export class OpusMtLocal implements TranslationProvider {
         tgt,
         prioridade: opts?.parcial ? 'parcial' : 'final',
         threads: this.threads,
+        multilingue: model === MODELO_MULTILINGUE,
       });
     });
     if (!opts?.parcial) marcar('mt:resposta', { id, modelo: model });
     if (!translated) throw new Error('opus-mt devolveu vazio');
-    return { text: translated, detectedSourceLang: src, engine: 'opus-mt-local' };
+    return {
+      text: translated,
+      detectedSourceLang: src,
+      engine: model === MODELO_MULTILINGUE ? 'versormt-local' : 'opus-mt-local',
+    };
   }
 
   /** X→en e, com o texto em inglês, en→alvo. Sem os DOIS modelos prontos, falha rápido e pede a carga dos dois. */

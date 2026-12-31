@@ -49,6 +49,8 @@ export const REVISOES_DOS_MODELOS: Readonly<Record<string, string>> = {
   'Xenova/opus-mt-hu-en': 'c9e8a7617fb4cb4fca3785c5bb22cfe457cde00b',
   'Xenova/opus-mt-id-en': 'c38ef36c843b71177da903442835c3c870975fd6',
   'Xenova/opus-mt-th-en': '7f0406b972f742985cfbe3be8f61dead9f1bc0e3',
+  // Multilíngue (`core/traducao/multilingue.ts`), `main` conferido em 2026-12-30.
+  'onnx-community/versorMT-EU10-ONNX': '255a0584d60ce9770a226b38dd9f52330996c51b',
   'onnx-community/wespeaker-voxceleb-resnet34-LM': '6a61a1833ff2583aabeba044f5c8221f00b67ceb',
 };
 

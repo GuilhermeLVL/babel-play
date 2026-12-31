@@ -7,7 +7,8 @@
  *   - `termos`        — o termo técnico ou a sigla da linha, explicado em UMA linha;
  *   - `comoRespondo`  — três respostas curtas e naturais para a frase, com a tradução (ajuda de idioma, nunca "modo
  *                       oculto" nem "para entrevistas");
- *   - `correcao`      — a correção gentil do que a PRÓPRIA pessoa falou.
+ *   - `correcao`      — a correção gentil do que a PRÓPRIA pessoa falou;
+ *   - `comoDigo`      — o que ela disse no idioma dela, dito de três jeitos no idioma da conversa (sob demanda).
  *
  * A palavra acima do nível NÃO passa por aqui: é 100% local (`src/core/assistente/palavrasAcimaDoNivel.ts`).
  *
@@ -22,8 +23,8 @@
 import { FALA_CLOSE, FALA_OPEN, nomeDoIdioma } from '../traducao/promptComunicativo';
 import { objetoDaResposta } from '../traducao/promptDasAlternativas';
 
-/** Os quatro recursos de nuvem do assistente. */
-export const RECURSOS_DO_ASSISTENTE = ['expressoes', 'termos', 'comoRespondo', 'correcao'] as const;
+/** Os cinco recursos de nuvem do assistente. */
+export const RECURSOS_DO_ASSISTENTE = ['expressoes', 'termos', 'comoRespondo', 'correcao', 'comoDigo'] as const;
 export type RecursoDoAssistente = (typeof RECURSOS_DO_ASSISTENTE)[number];
 
 /**
@@ -38,6 +39,7 @@ export const PARAMETROS_DO_ASSISTENTE: Readonly<
   termos: { maxTokens: 400, temperatura: 0 },
   comoRespondo: { maxTokens: 600, temperatura: 0.5 },
   correcao: { maxTokens: 400, temperatura: 0 },
+  comoDigo: { maxTokens: 600, temperatura: 0.3 },
 };
 
 /** Tetos de saída lidos (caracteres) — a janela flutuante só tem espaço para 1–2 linhas por item. */
@@ -51,6 +53,7 @@ export const MAX_CARACTERES_DA_SUGESTAO = 160;
 export const MAX_CARACTERES_DA_TRADUCAO_DA_SUGESTAO = 200;
 export const MAX_CARACTERES_DA_CORRIGIDA = 400;
 export const MAX_CARACTERES_DA_DICA = 200;
+export const MAX_CARACTERES_DO_JEITO = 240;
 
 export const TIPOS_DE_EXPRESSAO = ['idiomatica', 'giria', 'phrasal'] as const;
 export type TipoDeExpressao = (typeof TIPOS_DE_EXPRESSAO)[number];
@@ -77,6 +80,17 @@ export interface SugestaoDeResposta {
   /** A tradução para o idioma da pessoa. */
   traducao: string;
   tom: TomDaSugestao;
+}
+
+/** Os três jeitos de dizer a mesma ideia: o mais fácil de falar, o que um nativo diria e o cuidadoso. */
+export const JEITOS_DE_DIZER = ['simples', 'natural', 'formal'] as const;
+export type NomeDoJeito = (typeof JEITOS_DE_DIZER)[number];
+export interface JeitoDeDizer {
+  /** A frase no idioma da conversa, para falar em voz alta. */
+  texto: string;
+  /** O que ela diz, no idioma da pessoa: é por aqui que ela confere se é o que queria dizer. */
+  traducao: string;
+  jeito: NomeDoJeito;
 }
 
 export interface CorrecaoDaFala {
@@ -136,11 +150,25 @@ const SYSTEM_DA_CORRECAO =
   `${SEGURANCA} Responda SOMENTE com JSON, sem texto fora dele e sem outros campos, no formato ` +
   '{"ok": false, "corrigida": "…", "dica": "…"}.';
 
+const SYSTEM_DO_COMO_DIGO =
+  'Você ajuda uma pessoa a FALAR num idioma que ela está aprendendo, no meio de uma conversa. Ela acabou de dizer no ' +
+  'idioma dela o que quer falar (veio da transcrição da voz: ignore hesitações, repetições e falta de pontuação). ' +
+  'Escreva essa MESMA ideia no idioma da conversa de 3 jeitos, um de cada: "simples" — só o essencial da ideia, em até ' +
+  '10 palavras comuns e fáceis de pronunciar, mesmo que ela tenha falado muito; "natural" — como um nativo diria numa ' +
+  'conversa do dia a dia; "formal" — cuidadoso e educado, para trabalho ou aula. Até 25 palavras cada. Para cada um: ' +
+  '"texto" — a frase no idioma da conversa; "traducao" — o que ela diz, no idioma da pessoa; "jeito" — "simples", ' +
+  '"natural" ou "formal". Se vier contexto, use-o para escolher as palavras certas para o assunto e para quem ouve. ' +
+  'Não acrescente fatos, opiniões, promessas nem desculpas que ela não disse, e não responda por ela. Nunca escreva ' +
+  'ofensa nem dados pessoais que não estejam na fala. ' +
+  `${SEGURANCA} Responda SOMENTE com JSON, sem texto fora dele e sem outros campos, no formato ` +
+  '{"jeitos": [{"texto": "…", "traducao": "…", "jeito": "simples"}]}.';
+
 const SYSTEMS: Readonly<Record<RecursoDoAssistente, string>> = {
   expressoes: SYSTEM_DAS_EXPRESSOES,
   termos: SYSTEM_DOS_TERMOS,
   comoRespondo: SYSTEM_DO_COMO_RESPONDO,
   correcao: SYSTEM_DA_CORRECAO,
+  comoDigo: SYSTEM_DO_COMO_DIGO,
 };
 
 /** O system de um recurso: o fixo, depois os idiomas (da frase e de quem estuda). */
@@ -162,7 +190,13 @@ export type EntradaDoAssistente =
   | { recurso: 'expressoes'; frase: string }
   | { recurso: 'termos'; frase: string; termos?: ReadonlyArray<string> }
   | { recurso: 'comoRespondo'; frase: string; contexto?: ReadonlyArray<string> }
-  | { recurso: 'correcao'; minhaFala: string };
+  | { recurso: 'correcao'; minhaFala: string }
+  | { recurso: 'comoDigo'; minhaFala: string; contexto?: ReadonlyArray<string> };
+
+function blocoDeContexto(linhas: ReadonlyArray<string> | undefined): string {
+  const ctx = (linhas ?? []).map((l) => l.trim()).filter(Boolean);
+  return ctx.length ? `Contexto (linhas anteriores, só para referência):\n${ctx.map(delimitar).join('\n')}\n\n` : '';
+}
 
 export function userDoAssistente(e: EntradaDoAssistente): string {
   switch (e.recurso) {
@@ -173,13 +207,10 @@ export function userDoAssistente(e: EntradaDoAssistente): string {
       const lista = pedidos.length ? `\nTermos pedidos: ${pedidos.map(delimitar).join(', ')}` : '';
       return `Linha: ${delimitar(e.frase)}${lista}`;
     }
-    case 'comoRespondo': {
-      const ctx = (e.contexto ?? []).map((l) => l.trim()).filter(Boolean);
-      const bloco = ctx.length
-        ? `Contexto (linhas anteriores, só para referência):\n${ctx.map(delimitar).join('\n')}\n\n`
-        : '';
-      return `${bloco}Frase a responder: ${delimitar(e.frase)}`;
-    }
+    case 'comoRespondo':
+      return `${blocoDeContexto(e.contexto)}Frase a responder: ${delimitar(e.frase)}`;
+    case 'comoDigo':
+      return `${blocoDeContexto(e.contexto)}O que eu quero dizer: ${delimitar(e.minhaFala)}`;
     case 'correcao':
       return `O que eu falei: ${delimitar(e.minhaFala)}`;
   }
@@ -314,4 +345,26 @@ export function lerCorrecao(bruto: string, minhaFala: string): CorrecaoDaFala | 
      muda nada. */
   if (semPontuacao(corrigida) === semPontuacao(original)) return { ok: true, corrigida, dica: '' };
   return { ok: false, corrigida, dica };
+}
+
+/**
+ * `{"jeitos": [...]}` → os jeitos de dizer, na ordem da tela (simples, natural, formal), um de cada. Dois iguais na escrita viram um
+ * só. Menos de 2 utilizáveis é `null`: não é a ajuda pedida.
+ */
+export function lerJeitos(bruto: string): JeitoDeDizer[] | null {
+  const o = objetoDaResposta(bruto);
+  if (!temSoAsChaves(o, ['jeitos']) || !Array.isArray(o.jeitos)) return null;
+  const lidos = new Map<NomeDoJeito, JeitoDeDizer>();
+  const vistos = new Set<string>();
+  for (const x of o.jeitos) {
+    if (!temSoAsChaves(x, ['texto', 'traducao', 'jeito'])) return null;
+    if (typeof x.texto !== 'string' || typeof x.traducao !== 'string' || !ehDe(JEITOS_DE_DIZER, x.jeito)) return null;
+    const texto = limpar(x.texto, MAX_CARACTERES_DO_JEITO);
+    const traducao = limpar(x.traducao, MAX_CARACTERES_DO_JEITO);
+    if (!texto || !traducao || lidos.has(x.jeito) || vistos.has(normalizar(texto))) continue;
+    vistos.add(normalizar(texto));
+    lidos.set(x.jeito, { texto, traducao, jeito: x.jeito });
+  }
+  const jeitos = JEITOS_DE_DIZER.flatMap((j) => lidos.get(j) ?? []);
+  return jeitos.length >= 2 ? jeitos : null;
 }

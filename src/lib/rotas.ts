@@ -96,7 +96,15 @@ export interface EstadoDeRota {
  * "contas" é a aba "Processamento", então o endereço é `/ajustes/processamento`. Aba desconhecida
  * degrada para `/ajustes`, nunca para o 404.
  */
-export const ABAS_DOS_AJUSTES = ['idiomas', 'aparencia', 'notificacoes', 'contas', 'privacidade', 'conta'] as const;
+export const ABAS_DOS_AJUSTES = [
+  'idiomas',
+  'aparencia',
+  'notificacoes',
+  'contas',
+  'privacidade',
+  'conta',
+  'voce',
+] as const;
 export type AbaDosAjustes = (typeof ABAS_DOS_AJUSTES)[number];
 const SEGMENTO_DA_ABA_DOS_AJUSTES: Record<AbaDosAjustes, string> = {
   idiomas: 'idiomas',
@@ -105,6 +113,7 @@ const SEGMENTO_DA_ABA_DOS_AJUSTES: Record<AbaDosAjustes, string> = {
   contas: 'processamento',
   privacidade: 'privacidade',
   conta: 'conta',
+  voce: 'voce',
 };
 const ABA_DOS_AJUSTES_DE_SEGMENTO = Object.fromEntries(
   Object.entries(SEGMENTO_DA_ABA_DOS_AJUSTES).map(([aba, seg]) => [seg, aba as AbaDosAjustes]),

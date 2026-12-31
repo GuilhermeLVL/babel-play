@@ -25,7 +25,27 @@ export type ThemeType =
   | 'jardim'
   | 'observatorio'
   | 'agua'
-  | 'sinal';
+  | 'sinal'
+  /* Os temas em bolinhas (openspec `temas-em-bolinhas`). */
+  | 'cordel'
+  | 'giz'
+  | 'neve'
+  | 'areia'
+  | 'vinil'
+  | 'vagalume'
+  | 'origami'
+  | 'cinema'
+  /* Os temas em forma (openspec `temas-em-forma`). */
+  | 'noite'
+  | 'onda'
+  | 'ninfeia'
+  | 'klimt'
+  | 'aguaviva'
+  | 'saturno'
+  | 'brasa'
+  | 'chuva'
+  | 'vitral'
+  | 'borboleta';
 
 export interface CustomColors {
   canvas: string;
@@ -49,14 +69,6 @@ export const DEFAULT_CUSTOM_COLORS: CustomColors = {
   ink: '#26241F',
   accent: '#F04E23',
 };
-
-export interface ThemeOption {
-  id: ThemeType;
-  name: string;
-  desc: string;
-  // Representative swatches (light variant) for visual previews in the picker.
-  swatches: { canvas: string; surface: string; accent: string; ink: string };
-}
 
 // Swatch values mirror the light-mode theme tokens defined in src/index.css.
 /**
@@ -128,105 +140,6 @@ export const FONTE_OPTIONS: FonteOption[] = [
     name: 'Impacto (display)',
     desc: 'Títulos em caixa alta, no peso máximo — cara de pôster. O corpo do texto continua Inter.',
     previewText: 'MAESTRIA MÁXIMA',
-  },
-];
-
-export const THEME_OPTIONS: ThemeOption[] = [
-  {
-    id: 'babel',
-    name: 'Ateliê',
-    desc: 'Cinza quente com acentos terracotta.',
-    swatches: { canvas: '#E6E2D6', surface: '#F5F2EA', accent: '#F04E23', ink: '#26241F' },
-  },
-  {
-    id: 'linear',
-    name: 'Índigo',
-    desc: 'Índigo elegante, claro ou escuro.',
-    swatches: { canvas: '#f9f9fb', surface: '#ffffff', accent: '#5e6ad2', ink: '#1c1d21' },
-  },
-  {
-    id: 'vercel',
-    name: 'Monocromo',
-    desc: 'Monocromático, cantos retos e contraste.',
-    swatches: { canvas: '#ffffff', surface: '#fafafa', accent: '#000000', ink: '#000000' },
-  },
-  {
-    id: 'mochi',
-    name: 'Mochi',
-    desc: 'Orgânico everforest, cantos arredondados.',
-    swatches: { canvas: '#f3efdf', surface: '#fdf6e3', accent: '#87c095', ink: '#2b3339' },
-  },
-  {
-    id: 'notion',
-    name: 'Carvão',
-    desc: 'Minimalismo corporativo cinza e azul.',
-    swatches: { canvas: '#ffffff', surface: '#f7f7f5', accent: '#2383e2', ink: '#37352f' },
-  },
-  {
-    id: 'premium',
-    name: 'Instrumento',
-    desc: 'O mostrador de um relógio: ouro velho gravado linha a linha.',
-    swatches: { canvas: '#F3F0E8', surface: '#FDFCF8', accent: '#85631F', ink: '#17150F' },
-  },
-  {
-    id: 'aurora',
-    name: 'Aurora',
-    desc: 'Noite polar com verde-aurora e violeta.',
-    swatches: { canvas: '#070B14', surface: '#0E1626', accent: '#4ADE80', ink: '#E6EDF7' },
-  },
-  {
-    id: 'radio',
-    name: 'Rádio',
-    desc: 'Madeira e mostrador âmbar, grade de alto-falante ao fundo.',
-    swatches: { canvas: '#EDE3D1', surface: '#FBF6EC', accent: '#B8501A', ink: '#2A1F16' },
-  },
-  {
-    id: 'papel',
-    name: 'Papel e tinta',
-    desc: 'Folha pautada, tinta azul-escura e títulos em serifa.',
-    swatches: { canvas: '#F1EDE3', surface: '#FFFDF7', accent: '#1F4F8C', ink: '#1C2230' },
-  },
-  {
-    id: 'neon',
-    name: 'Neon noturno',
-    desc: 'Magenta e verde elétrico sobre a noite da cidade.',
-    swatches: { canvas: '#F3F0FA', surface: '#FFFFFF', accent: '#B5157F', ink: '#17122B' },
-  },
-  {
-    id: 'fliperama',
-    name: 'Fliperama',
-    desc: 'Linhas de varredura, títulos em pixel, som de onda quadrada.',
-    swatches: { canvas: '#E6ECF6', surface: '#FFFFFF', accent: '#D1143A', ink: '#0F1526' },
-  },
-  {
-    id: 'jardim',
-    name: 'Jardim',
-    desc: 'Verde de folha e lavanda, cantos macios.',
-    swatches: { canvas: '#E8F0E1', surface: '#F9FCF4', accent: '#2E7D4F', ink: '#1C291D' },
-  },
-  {
-    id: 'observatorio',
-    name: 'Observatório',
-    desc: 'Céu de estrelas, azul profundo e títulos finos.',
-    swatches: { canvas: '#E7EBF3', surface: '#F8FAFD', accent: '#3543A8', ink: '#131A2C' },
-  },
-  {
-    id: 'agua',
-    name: 'Água',
-    desc: 'A tela vista de dentro d’água: a superfície balança quando você inclina o aparelho.',
-    swatches: { canvas: '#D3EDF3', surface: '#F2FBFD', accent: '#0A7EA4', ink: '#0B2A3B' },
-  },
-  {
-    id: 'sinal',
-    name: 'Sinal',
-    desc: 'Papel cru e tinta preta, com uma cor só para o que é seu.',
-    swatches: { canvas: '#F1EFE9', surface: '#FAF9F5', accent: '#BF3A0D', ink: '#161512' },
-  },
-  {
-    id: 'custom',
-    name: 'Cores próprias',
-    desc: 'Crie sua própria paleta de cores.',
-    swatches: { canvas: '#E6E2D6', surface: '#F5F2EA', accent: '#F04E23', ink: '#26241F' },
   },
 ];
 

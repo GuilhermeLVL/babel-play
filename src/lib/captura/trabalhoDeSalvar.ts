@@ -42,6 +42,7 @@ import { pedirConta } from '../ofertas/eventos';
 import { navegarPara } from '../rotas';
 import { explicarParada, traduzirVersos } from '../versosDoVocabulario';
 import { definirSalvamento, type FalhaDoSalvamento, lerSalvamento } from './estadoDoSalvamento';
+import { guardarMarcasNaSessao } from './marcasDaSessao';
 import { apagarRascunho, guardarRascunho, type RascunhoDaCaptura } from './rascunhoDaCaptura';
 import type { SpeechSegment } from './tiposDaFala';
 import { palavrasDasFalas } from './vocabularioDaSessao';
@@ -242,6 +243,12 @@ async function executar(e: EntradaDoSalvamento): Promise<ResultadoDoSalvamento> 
     return { ok: false, falha };
   }
   apagarRascunho(origemLocalId);
+  /* Os grifos e as notas da captura seguem com a sessão (só neste aparelho). Antes de navegar: a tela seguinte já os lê. */
+  if (segmentos)
+    guardarMarcasNaSessao(
+      recording.id,
+      segmentos.map((s) => s.id),
+    );
   e.aoSalvar(recording);
   definirSalvamento({ fase: 'salvo', origemLocalId, titulo, sessaoId: recording.id, palavras: null });
 

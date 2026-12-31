@@ -312,6 +312,8 @@ class View {
         this.#size = vertical ? height : width
 
         const doc = this.document
+        /* FRASY: o capítulo pode ter saído da tela entre a medida e a coluna (fechar o leitor, trocar de livro). */
+        if (!doc?.documentElement) return
         setStylesImportant(doc.documentElement, {
             'box-sizing': 'border-box',
             'column-width': `${Math.trunc(columnWidth)}px`,

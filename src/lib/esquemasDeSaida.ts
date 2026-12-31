@@ -98,6 +98,17 @@ export const SAIDA_DO_COMO_RESPONDO: FormatoDeSaida = {
   }),
 };
 
+/** `{"jeitos": [{"texto", "traducao", "jeito"}]}` — `lerJeitos`. */
+export const SAIDA_DO_COMO_DIGO: FormatoDeSaida = {
+  nome: 'assistente_como_digo',
+  esquema: objeto({
+    jeitos: {
+      type: 'array',
+      items: objeto({ texto, traducao: texto, jeito: { type: 'string', enum: ['simples', 'natural', 'formal'] } }),
+    },
+  }),
+};
+
 /** `{"ok", "corrigida", "dica"}` — `lerCorrecao`. */
 export const SAIDA_DA_CORRECAO: FormatoDeSaida = {
   nome: 'assistente_correcao',

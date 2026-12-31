@@ -182,7 +182,6 @@ describe('Planos: só aparece o que está à venda', () => {
       'Legenda bilíngue no aparelho, sem limite',
       'Tradução rápida ao vivo',
       'Jogos, vocabulário e revisão',
-      `Nuvem: até ${String(horasDoAlivio()).replace('.', ',')} h por mês, para aparelho fraco, quando disponível`,
     ])
     fireEvent.click(botao('Continuar grátis'))
     expect(nav.navegarPara).toHaveBeenCalledWith({ view: 'hub' })
@@ -239,7 +238,8 @@ describe('Planos: os números vêm da matriz', () => {
     /* No computador com placa o recomendado é o Essencial: o Premium mostra o rótulo dele. */
     aparelho.tipo = 'desktop-com-gpu'
     servidor.rotas['/api/billing/status'] = TODOS_A_VENDA
-    definirEstadoDasFlags({ voz_natural: { ligada: true } })
+    /* A nuvem de alívio só aparece com a flag dela. */
+    definirEstadoDasFlags({ voz_natural: { ligada: true }, nuvem_gratuita_alivio: { ligada: true } })
     await abrir()
     for (const id of ['essencial', 'premium', 'aovivo'] as const)
       expect(cartaoDe(id).querySelector('.px-preco b')!.textContent, id).toBe(mensal(id))

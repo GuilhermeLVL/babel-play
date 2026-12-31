@@ -106,6 +106,9 @@ export default function JogarSinal<J extends JogoDoLobby>({
     30,
   );
 
+  /* O catálogo inteiro vazio só existe enquanto as palavras chegam: a tela diz isso, e não "nenhum jogo". */
+  const chegando = tiles.length === 0 && !filtrado;
+
   const daVez = filtrado
     ? tiles
     : jeito === 'todos'
@@ -251,8 +254,8 @@ export default function JogarSinal<J extends JogoDoLobby>({
               </>
             ) : (
               <>
-                <h2>{t('Nenhum jogo aqui')}</h2>
-                <p className="st-hj">{t('Troque o filtro ou busque por outra mecânica.')}</p>
+                <h2>{chegando ? t('Carregando as palavras…') : t('Nenhum jogo aqui')}</h2>
+                {!chegando && <p className="st-hj">{t('Troque o filtro ou busque por outra mecânica.')}</p>}
               </>
             )
           }
@@ -294,7 +297,7 @@ export default function JogarSinal<J extends JogoDoLobby>({
                 </button>
               </li>
             ))}
-            {!daPagina.length && <li className="st-vz">{t('Nenhum jogo com esse filtro.')}</li>}
+            {!daPagina.length && !chegando && <li className="st-vz">{t('Nenhum jogo com esse filtro.')}</li>}
           </ul>
           <Paginas
             pagina={p}

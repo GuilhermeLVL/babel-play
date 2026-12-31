@@ -133,8 +133,11 @@ describe('páginas públicas', () => {
       'Explicação da frase no contexto (por que essa tradução, gramática, formal ou informal, gíria) · em breve',
     )
     expect(html).toContain('Para quem quer transformar o que assiste em estudo')
-    /* O Grátis mostra a nuvem de alívio, como no app. */
-    expect(html).toContain('Nuvem: até 0,75 h por mês, para aparelho fraco, quando disponível')
+    /* A nuvem de alívio só se promete com a flag dela na lista do build. */
+    expect(html).not.toContain('para aparelho fraco')
+    const comAlivio = site({ SITE_FLAGS_DE_VENDA: 'venda_planos_v4,nuvem_gratuita_alivio' }).get('planos.html')!
+    expect(comAlivio).toContain('Nuvem: até 0,75 h por mês, para aparelho fraco, quando disponível')
+    expect(site({}).get('planos.html')!).not.toContain('para aparelho fraco')
   })
 
   it('v4 com `voz_natural` e `ia_de_estudo` na lista do build: os itens deixam de ser "em breve"', () => {

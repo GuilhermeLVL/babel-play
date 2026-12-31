@@ -28,6 +28,7 @@ import {
   useState,
 } from 'react';
 
+import { FLAG_NUVEM_GRATUITA_ALIVIO } from '../../core/nuvemDeAlivio';
 import {
   DIAS_DO_TESTE_PREMIUM,
   ehPlanoPago,
@@ -295,6 +296,7 @@ export default function Planos({ onEntrar }: { onEntrar?: () => void } = {}) {
   const vozNatural = useFlag(FLAG_VOZ_NATURAL);
   const iaDeEstudo = useFlag(FLAG_IA_DE_ESTUDO);
   const anunciosLigados = useFlag('anuncios');
+  const comAlivio = useFlag(FLAG_NUVEM_GRATUITA_ALIVIO);
   const comAnuncios = anunciosLigados || prova.anuncios;
   const aVenda: readonly PlanoPago[] =
     prova.aVenda ??
@@ -551,6 +553,7 @@ export default function Planos({ onEntrar }: { onEntrar?: () => void } = {}) {
   const contexto: ContextoDosPlanos = {
     visiveis,
     comAnuncios,
+    comAlivio,
     vozNatural,
     iaDeEstudo,
     preciso,

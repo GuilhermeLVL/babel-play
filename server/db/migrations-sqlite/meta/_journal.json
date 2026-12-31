@@ -771,6 +771,13 @@
       "when": 1794800036018,
       "tag": "0111_flag_tradutor_multilingue",
       "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "6",
+      "when": 1794800037018,
+      "tag": "0112_flag_legenda_antecipada",
+      "breakpoints": true
     }
   ]
 }

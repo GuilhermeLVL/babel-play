@@ -540,6 +540,13 @@
       "when": 1796007404878,
       "tag": "0082_flag_tradutor_multilingue",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1796007405878,
+      "tag": "0083_flag_legenda_antecipada",
+      "breakpoints": true
     }
   ]
 }

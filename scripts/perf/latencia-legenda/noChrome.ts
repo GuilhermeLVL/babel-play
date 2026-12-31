@@ -51,9 +51,12 @@ export function preparar(): void {
       if (s.original && f.original.at(-1)?.[1] !== s.original) f.original.push([t, s.original]);
       if (s.traducao && s.traducao !== '…' && f.traducao.at(-1)?.[1] !== s.traducao) f.traducao.push([t, s.traducao]);
     }
-    requestAnimationFrame(olhar);
   };
-  olhar();
+  /* Relógio num worker: com a aba escondida (a janela flutuante por cima de outro site) o da página para. */
+  const relogio = new Worker(
+    URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)'], { type: 'text/javascript' })),
+  );
+  relogio.onmessage = olhar;
 }
 
 export async function tocar(o: { capitulo: number; voz: string; falas: number; pausaMs?: number }): Promise<void> {
@@ -76,6 +79,8 @@ export async function tocar(o: { capitulo: number; voz: string; falas: number; p
     }
 }
 
+/** Quantas vezes o texto da tela ENCOLHEU (o que se vê como tremida). */
+const encolheu = (l: [number, string][]) => l.filter(([, s], i) => i > 0 && s.length < l[i - 1][1].length * 0.7).length;
 const quantil = (v: number[], q: number) =>
   v.length ? Math.round([...v].sort((a, b) => a - b)[Math.min(v.length - 1, Math.floor(v.length * q))]) : null;
 
@@ -91,6 +96,8 @@ export function resumo() {
     originalMs: { p50: quantil(o, 0.5), p75: quantil(o, 0.75), p95: quantil(o, 0.95) },
     traducaoMs: { p50: quantil(t, 0.5), p75: quantil(t, 0.75), p95: quantil(t, 0.95) },
     textosPorFala: quantil(trocas, 0.5),
+    encolheuPorFala:
+      Math.round((prontas.reduce((s, f) => s + encolheu(f.original), 0) / (prontas.length || 1)) * 100) / 100,
     tarefasLongas: { n: longos.length, maiorMs: Math.round(Math.max(0, ...longos)) },
   };
 }

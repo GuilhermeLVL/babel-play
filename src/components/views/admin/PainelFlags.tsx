@@ -71,6 +71,7 @@ const FLAGS_SENSIVEIS = new Set([
   'visual_sinal',
   'cena_viva',
   'tradutor_multilingue',
+  'legenda_antecipada',
 ]);
 
 /** As regras da flag em palavras curtas, para ver de relance quem ela alcança. */

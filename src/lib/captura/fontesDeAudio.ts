@@ -393,6 +393,7 @@ export function criarFontesDeAudio(deps: DepsDasFontesDeAudio) {
         cadenciaDoParcial: sysHandlers.cadenciaDoParcial,
         primeiroParcialComMs: sysHandlers.primeiroParcialComMs,
         maxParciaisPorFala: sysHandlers.maxParciaisPorFala,
+        silencioParaAntecipar: sysHandlers.silencioParaAntecipar,
         onFinalEspeculativo: (pcm: Float32Array, sr: number, seq: number) =>
           rota === 'pipeline' ? sysHandlers.onFinalEspeculativo(pcm, sr, seq) : null,
         onFimDaVoz: (seq: number, t: number) => {
@@ -547,6 +548,7 @@ export function criarFontesDeAudio(deps: DepsDasFontesDeAudio) {
           cadenciaDoParcial: micHandlers.cadenciaDoParcial,
           primeiroParcialComMs: micHandlers.primeiroParcialComMs,
           maxParciaisPorFala: micHandlers.maxParciaisPorFala,
+          silencioParaAntecipar: micHandlers.silencioParaAntecipar,
           onFinalEspeculativo: micHandlers.onFinalEspeculativo,
           onFimDaVoz: micHandlers.onFimDaVoz,
           onMisfire: (seq) => micHandlers.onMisfire(seq),

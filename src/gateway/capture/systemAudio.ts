@@ -368,6 +368,8 @@ export interface SystemAudioCallbacks {
    * decode, ou `null` para não especular (nuvem, modelo carregando). Se a fala voltar, `cancelar()`.
    */
   onFinalEspeculativo?: (pcm: Float32Array, sampleRate: number, seq: number) => EspeculacaoDoFinal | null;
+  /** Silêncio (ms) a partir do qual pedir o final especulativo. `undefined` = o padrão (`ESPECULATIVO_MS`). */
+  silencioParaAntecipar?: () => number | undefined;
   /**
    * O último quadro de voz da fala `seq` foi visto em `t` (ms de `performance.now()`), avisado no fim da fala, ANTES
    * de `onUtterance`: o tempo que a fala custa ao ouvinte conta daqui, e não da decisão do VAD (a redenção de 800 ms é
@@ -582,7 +584,7 @@ async function startCaptureFromStream(
     negativeSpeechThreshold: LIMIAR_DE_SILENCIO,
     redemptionMs: opcoes.redencaoMs ?? REDENCAO_MS,
     preSpeechPadMs: PRE_FALA_MS,
-    especulativoMs: ESPECULATIVO_MS,
+    especulativoMs: () => cb.silencioParaAntecipar?.() ?? ESPECULATIVO_MS,
     ...(opcoes.fimDeFala
       ? {
           consultaMs: () => piso.valor(),

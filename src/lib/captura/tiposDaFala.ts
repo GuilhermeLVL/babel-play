@@ -225,6 +225,8 @@ export interface HandlersDaFonte {
   onUtterance: (pcm: Float32Array, sr: number, rawSeq: number, especulacao?: EspeculacaoDoFinal) => void;
   /** ~450 ms de silêncio: começa o decode final já (ver `SystemAudioCallbacks.onFinalEspeculativo`). */
   onFinalEspeculativo: (pcm: Float32Array, sr: number, rawSeq: number) => EspeculacaoDoFinal | null;
+  /** Quanto silêncio esperar para pedir o final especulativo (ms); `undefined` = o padrão da captura. */
+  silencioParaAntecipar?: () => number | undefined;
   /** O pipeline quer o parcial agora? A captura pergunta antes de copiar o áudio (ver `SystemAudioCallbacks`). */
   querParcial?: () => boolean;
   /** O último quadro de voz da fala foi visto em `t` (ver `SystemAudioCallbacks.onFimDaVoz`): vira a marca `frasy:fala:fim`. */

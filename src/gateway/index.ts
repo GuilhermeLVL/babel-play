@@ -925,7 +925,16 @@ export function buildGateway({ profile, cloudConsent }: GatewayDeps) {
         return (
           sttPreferCloudRef.value &&
           consentiu() &&
-          (core.getProfile().bindings.stt ?? []).some((b) => b.adapterId === 'groq-whisper')
+          /* EM PAUSA (recusou, caiu, cota do dia) ela não transcreve nada: quem atende é o aparelho, e valem as regras dele. Sem isto a
+             legenda seguia no passo da nuvem (falas de até 12 s, sem o final especulativo) com o modelo local fazendo o trabalho. */
+          (core.getProfile().bindings.stt ?? []).some((b) => {
+            if (b.adapterId !== 'groq-whisper') return false;
+            try {
+              return resolveStt(b).isAvailable();
+            } catch {
+              return false;
+            }
+          })
         );
       },
 

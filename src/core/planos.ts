@@ -1837,3 +1837,5 @@ export const FLAG_VISUAL_SINAL = 'visual_sinal';
 export const FLAG_CENA_VIVA = 'cena_viva';
 /** O tradutor multilíngue no aparelho: um modelo no lugar de um por direção (`core/traducao/multilingue.ts`, openspec `tradutor-multilingue`). */
 export const FLAG_TRADUTOR_MULTILINGUE = 'tradutor_multilingue';
+/** O texto do fim da fala vai à tela assim que existe, sem esperar o silêncio fechar (`core/legendas/antecipacao.ts`, openspec `legenda-antecipada`). */
+export const FLAG_LEGENDA_ANTECIPADA = 'legenda_antecipada';

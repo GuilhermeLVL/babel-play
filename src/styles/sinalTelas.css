@@ -157,6 +157,17 @@
   font-size: 15px;
   font-weight: 500;
 }
+/* com o painel da frase aberto a barra estreita: o par de idiomas encurta em vez de cair por cima do estado */
+.st-vivo .st-bar > * {
+  flex: none;
+}
+.st-vivo .st-bar > .st-lk:first-of-type {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .st-nome {
   margin: 0;
   font: 500 clamp(22px, 2vw, 28px) / 1.15 var(--font-display, inherit);

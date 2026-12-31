@@ -1,0 +1,5 @@
+- [x] Sequência de imagens na janela e no painel da frase
+- [x] Ouvir, grifar, anotar e guardar, por palavra e por frase
+- [x] Marcas na sessão salva
+- [x] Fôlego da cena; `three` e telas de toque fora da abertura
+- [ ] Os grifos na tela da gravação aberta

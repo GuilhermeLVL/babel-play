@@ -1,0 +1,5 @@
+- [x] Antecipar texto e tradução no aparelho; ritmo pelo decode medido
+- [x] Corte na respiração; nuvem em pausa; aba escondida
+- [x] Medir antes e depois no Chrome, com a mesma narração
+- [ ] Medir com a aba escondida, em computador fraco e com voz humana
+- [ ] Ligar em produção (ato do dono)

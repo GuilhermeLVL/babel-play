@@ -33,6 +33,47 @@ describe('a fala limpa, com o mesmo sentido', () => {
   ])('%s: %s', (lang, fala, limpa) => expect(falaParaTraduzir(fala, lang)).toBe(limpa))
 })
 
+/* Isto passa em toda legenda traduzida no aparelho. Em 31/12/2026 "bom dia a todos" ia ao tradutor como "dia a todos". */
+describe('frase de verdade não perde palavra nem muda de sentido', () => {
+  const nua = (s: string) => s.replace(/[.!?]+$/, '').toLowerCase()
+  it.each([
+    ['pt', 'bom dia a todos'],
+    ['pt', 'bom trabalho, pessoal'],
+    ['pt', 'assim que eu chegar te ligo'],
+    ['pt', 'olha o carro!'],
+    ['pt', 'gente boa demais'],
+    ['pt', 'cara ou coroa?'],
+    ['pt', 'valeu a pena'],
+    ['pt', 'ele foi mal na prova'],
+    ['pt', 'o que isso quer dizer?'],
+    ['pt', 'isso não quer dizer nada'],
+    ['pt', 'a primeira coisa é que eu preciso de água'],
+    ['pt', 'ele queria comer'],
+    ['pt', 'você queria sair?'],
+    ['pt', 'que tipo o cachorro é?'],
+    ['pt', 'o rádio está ligado'],
+    ['pt', 'aí está ele'],
+    ['pt', 'muito muito bom'],
+    ['pt', 'tchau tchau'],
+    ['en', 'well done'],
+    ['en', 'so much fun'],
+    ['en', 'look at this'],
+    ['en', 'you know what I mean'],
+    ['en', 'I mean it'],
+    ['en', 'I kind of like it'],
+    ['en', 'What a mess!'],
+    ['en', 'he is like the wind'],
+    ['en', 'it was my bad idea'],
+    ['en', 'oh my god'],
+    ['en', 'no no no'],
+    ['es', 'mira el perro'],
+    ['es', 'a ver la película'],
+    ['es', 'quiero decir algo'],
+    ['es', 'él quería comer'],
+    ['es', 'no me da tiempo'],
+  ])('%s: %s', (lang, fala) => expect(nua(falaParaTraduzir(fala, lang))).toBe(nua(fala)))
+})
+
 describe('as versões', () => {
   it('frases curtas não deixam um "e" pendurado', () => {
     expect(

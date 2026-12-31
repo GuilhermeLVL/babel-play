@@ -1,14 +1,21 @@
-import type { RegrasDaFala } from './regras';
+import { COMECO, FIM, type RegrasDaFala } from './regras';
 
 /** INGLÊS (de quem fala inglês e aprende outro idioma). */
+const SO_ABRE =
+  "(?=\\s*,|\\s+(?:I|I'm|I'll|you|we|we're|he|she|they|it|it's|let's|but|okay|ok|yeah|anyway)(?![\\p{L}]))";
+
 export const en: RegrasDaFala = {
   hesitacoes: [
-    ['(?:what I (?:mean|meant) is(?: that)?|I mean|the first thing is(?: that)?)\\s*,?', ''],
-    ['(?:u+h+|u+m+|e+r+m*|h+m+|kind of like|and stuff)\\s*,?', ''],
+    [`${COMECO}what I (?:mean|meant) is(?: that)?\\s*,?`, ''],
+    [`${COMECO}I mean\\s*,`, ''],
+    ['(?:u+h+|u+m+|e+r+m*|h+m+)\\s*,?', ''],
+    [`and stuff${FIM}\\s*,?`, ''],
     ['(?<=, )(?:like|you know)\\s*,', ''],
-    ['like(?= (?:the|I|he|she|they|we|a|really|totally)(?:$|\\W))(?<=\\b(?:was|is|and|but|so) like)', ''],
+    ['like(?= (?:I|he|she|they|we|really|totally)(?:$|\\W))(?<=\\b(?:was|and|but|so) like)', ''],
   ],
-  aberturas: '(?:so|well|okay|ok|look|oh|like(?=\\s*,)|yeah|right(?=\\s*,)|anyway|hey(?=\\s*,))',
+  /* "So much", "well done" e "look at this" são frase de verdade: só saem antes de vírgula ou de quem começa outra frase. */
+  aberturas: `(?:(?:so|well|look|okay|ok|oh|yeah|anyway)${SO_ABRE}|like(?=\\s*,)|right(?=\\s*,)|hey(?=\\s*,))`,
+  gagueira: 'I|the|a|an|to|of|and|he|she|we|they|you|it|my|in|on|for|but',
   muletasDoFim: 'you know what I mean|you know',
   girias: [
     ['gonna', 'going to'],
@@ -20,10 +27,9 @@ export const en: RegrasDaFala = {
     ['kinda', 'a little'],
     ["y'all", 'you all'],
     ["ain't", 'is not'],
-    ['my bad(?: (?:for|about))(?: the)?', 'sorry for the'],
-    ['my bad', 'sorry'],
+    [`${COMECO}my bad(?: (?:for|about))(?: the)?`, 'sorry for the'],
+    [`${COMECO}my bad${FIM}`, 'sorry'],
     ['no worries', "don't worry"],
-    ['a mess', 'very bad'],
     ["(deadline|time|money|space) won't work", '$1 is not enough'],
   ],
   formais: [

@@ -110,7 +110,7 @@ describe('outros jeitos de dizer, sem modelo de linguagem', () => {
       'Pedi o prato, o suco e a conta.',
       'Então é isso.',
     ])
-      expect(falaParaTraduzir(f, 'pt-BR'), f).toBe(f === 'Então é isso.' ? 'É isso.' : f)
+      expect(falaParaTraduzir(f, 'pt-BR'), f).toBe(f === 'Então é isso.' ? 'Então é isso.' : f)
   })
 
   it('separa a pergunta que a transcrição colou', () => {

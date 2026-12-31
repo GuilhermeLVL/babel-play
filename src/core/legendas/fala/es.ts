@@ -1,28 +1,35 @@
-import type { RegrasDaFala } from './regras';
+import { COMECO, FIM, type RegrasDaFala } from './regras';
 
 /** ESPANHOL (neutro, com o que se ouve na América Latina e na Espanha). */
+const SO_ABRE =
+  '(?=\\s*,|\\s+(?:yo|tú|usted|ustedes|nosotros|él|ella|ellos|ellas|creo|entonces|pues|pero|vamos|ahora)(?![\\p{L}]))';
+
 export const es: RegrasDaFala = {
   hesitacoes: [
-    ['(?:lo que (?:quería|quiero) decir es que|quiero decir|lo primero es que)\\s*,?', ''],
-    ['(?:e+h+|e+m+|m+h*m+|a+h+|o sea|es que como que|y tal)\\s*,?', ''],
-    ['(?:como que|tipo)(?= (?:el|la|yo|él|ella|que|así|tú)(?:$|\\W))', ''],
+    ['lo que (?:quería|quiero) decir es que\\s*,?', ''],
+    [`${COMECO}quiero decir\\s*,`, ''],
+    ['(?:e+h+|e+m+|m+h*m+|es que como que)\\s*,?', ''],
+    ['(?:a+h+|o sea)\\s*,', ''],
+    [`y tal${FIM}\\s*,?`, ''],
+    [`${COMECO}(?:como que|tipo)(?= (?:el|la|yo|él|ella|que|así|tú)(?:$|\\W))`, ''],
   ],
-  /* "Este libro" é palavra de verdade: "este" só sai antes de vírgula. */
-  aberturas: '(?:este(?=\\s*,)|pues|bueno|entonces|mira|oye|a ver|nada(?=\\s*,)|y nada)',
+  /* "Este libro" é palavra de verdade: "este" só sai antes de vírgula. "Mira el perro" e "a ver la película" também são frase. */
+  aberturas: `(?:este(?=\\s*,)|(?:pues|entonces|bueno|mira|oye|a ver)${SO_ABRE}|nada(?=\\s*,)|y nada)`,
+  gagueira: 'yo|el|la|los|las|de|un|una|él|ella|tú|para|con|en|se|que|pero',
   muletasDoFim: 'sabes|entiendes|me entiendes|viste',
   girias: [
     ['pa', 'para'],
     ["pa'", 'para'],
     ['porfa', 'por favor'],
     ['finde', 'fin de semana'],
-    ['vale(?=\\s*[,.!])', 'de acuerdo'],
-    ['me late', 'me gusta'],
-    ['qué onda', 'cómo estás'],
-    ['(?:yo )?quería (\\p{L}+[aei]r)', 'me gustaría $1'],
-    ['no me da tiempo(?: a| de)?', 'no tengo tiempo para'],
+    [`${COMECO}vale(?=\\s*[,.!])`, 'de acuerdo'],
+    [`me late${FIM}`, 'me gusta'],
+    [`qué onda${FIM}`, 'cómo estás'],
+    ['yo quería (\\p{L}+[aei]r)', 'me gustaría $1'],
+    ['no me da tiempo (?:a|de)', 'no tengo tiempo para'],
     ['(plazo|tiempo|dinero|espacio) no (?:da|alcanza)', '$1 no es suficiente'],
-    ['un caos', 'muy malo'],
-    ['(?:puedes )?déjamelo a mí', 'yo me encargo de eso'],
+    ['un caos', 'un desastre'],
+    [`${COMECO}(?:puedes )?déjamelo a mí`, 'yo me encargo de eso'],
   ],
   formais: [
     ['perdón|perdona', 'le pido disculpas'],

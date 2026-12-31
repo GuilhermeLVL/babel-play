@@ -26,6 +26,7 @@ interface Prontas {
   muletaSemVirgula: RegExp;
   aberturas: RegExp;
   naoEAbertura?: RegExp;
+  gagueira: RegExp;
   novaIdeia: RegExp;
   ligacao: RegExp;
   perguntaColada: RegExp;
@@ -45,6 +46,7 @@ const montar = (r: RegrasDaFala): Prontas => ({
   muletaSemVirgula: new RegExp(`(?<=(?:\\S+\\s+){3}\\S+)\\s+(?:${r.muletasDoFim})(?=[.!?]*\\s*$)`, 'iu'),
   aberturas: new RegExp(`^\\s*(?:${r.aberturas}(?=[\\s,]+)[\\s,]*)+(?=[¿¡\\p{L}])`, 'iu'),
   naoEAbertura: r.naoEAbertura,
+  gagueira: new RegExp(`(?<![\\p{L}])(${r.gagueira})(?:,?\\s+\\1)+(?![\\p{L}])`, 'giu'),
   novaIdeia: new RegExp(
     `(?:,\\s*|(?<!\\s${r.e})\\s+)(?=(?:${r.conectivos})(?![\\p{L}]))|,\\s*(?=(?:${r.sujeitos})\\s)`,
     'iu',
@@ -90,7 +92,7 @@ export function semHesitacao(fala: string, lang = 'pt'): string {
   if (!r.naoEAbertura?.test(s)) s = s.replace(r.aberturas, '');
   /* "…testar antes sabe", sem vírgula: só em fala que já vinha hesitando. Em "meu irmão mais velho sabe" é o verbo, e fica. */
   if (s !== inteira) s = s.replace(r.muletaSemVirgula, '');
-  return arrumar(s.replace(/(?<![\p{L}])(\p{L}+)(?:,?\s+\1)+(?![\p{L}])/giu, '$1'));
+  return arrumar(s.replace(r.gagueira, '$1'));
 }
 
 /** A fala em frases curtas. Com uma ideia só, devolve uma. */

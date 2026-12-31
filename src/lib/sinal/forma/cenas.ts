@@ -27,13 +27,21 @@ export const PINTADAS: ReadonlySet<string> = new Set([
 ]);
 export const temCena = (tema: string): boolean => PINTADAS.has(tema);
 
+const endereco = (tema: string, claro: boolean) =>
+  `${import.meta.env.BASE_URL}sinal/cenas/${tema}-${claro ? 'claro' : 'escuro'}.webp`;
+
+/** Começa a baixar a cena, para ela já estar aqui na hora de pintar. */
+export const buscarCena = (tema: string, claro: boolean): void => {
+  if (temCena(tema)) new Image().src = endereco(tema, claro);
+};
+
 /** A imagem em pixels. `h` é só a altura do desenho: embaixo dela vêm os dois mapas de meio tamanho. */
 export async function cenaPintada(
   tema: string,
   claro: boolean,
 ): Promise<{ d: Uint8ClampedArray<ArrayBuffer>; w: number; h: number }> {
   const m = new Image();
-  m.src = `${import.meta.env.BASE_URL}sinal/cenas/${tema}-${claro ? 'claro' : 'escuro'}.webp`;
+  m.src = endereco(tema, claro);
   await m.decode();
   const c = document.createElement('canvas');
   c.width = m.naturalWidth;

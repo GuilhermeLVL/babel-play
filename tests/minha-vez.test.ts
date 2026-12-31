@@ -9,6 +9,7 @@ import {
   paraDizer,
   separarVozes,
 } from '../src/core/legendas/minhaVez'
+import { falaParaTraduzir, versoesDaFala } from '../src/core/legendas/outrosJeitos'
 
 const f = (id: string, lado: 'eles' | 'voce', original: string, lang = 'en', traducao = '') => ({
   id,
@@ -81,5 +82,57 @@ describe('a forma da janela', () => {
     )
     expect(encolhe(40)).toBe(1)
     expect(encolhe(200)).toBeLessThan(encolhe(90))
+  })
+})
+
+describe('outros jeitos de dizer, sem modelo de linguagem', () => {
+  const versao = (fala: string, jeito: string) => versoesDaFala(fala, 'pt-BR').find((v) => v.jeito === jeito)?.frases
+
+  it('tira a hesitação e a gíria antes de traduzir, sem mudar a ideia', () => {
+    expect(
+      falaParaTraduzir('é então o que eu queria dizer é que tipo a gente precisa testar antes sabe', 'pt-BR'),
+    ).toBe('A gente precisa testar antes.')
+    expect(falaParaTraduzir('Tô com fome, bora comer?', 'pt')).toBe('Estou com fome, vamos comer?')
+    expect(falaParaTraduzir('Foi mal o atraso, o trânsito parou.', 'pt')).toBe('Desculpe pelo atraso, o trânsito parou.')
+    expect(falaParaTraduzir('eu queria é remarcar', 'pt')).toBe('Eu gostaria de remarcar.')
+  })
+
+  it('não estraga o que não é hesitação', () => {
+    for (const f of [
+      'É caro demais.',
+      'Você sabe onde fica o banco?',
+      'Que tipo de carro é esse?',
+      'Acho que você pode entrar.',
+      'Pedi o prato, o suco e a conta.',
+      'Então é isso.',
+    ])
+      expect(falaParaTraduzir(f, 'pt-BR'), f).toBe(f === 'Então é isso.' ? 'É isso.' : f)
+  })
+
+  it('separa a pergunta que a transcrição colou', () => {
+    expect(falaParaTraduzir('acho que não entendi direito você pode explicar de novo', 'pt')).toBe(
+      'Acho que não entendi direito. Você pode explicar de novo?',
+    )
+  })
+
+  it('fala comprida vira frases curtas, com tudo o que ela disse', () => {
+    expect(versao('O sistema caiu ontem, aí a equipe ficou até tarde e por isso eu queria pedir mais um dia.', 'partes')).toEqual([
+      'O sistema caiu ontem.',
+      'A equipe ficou até tarde.',
+      'Eu gostaria de pedir mais um dia.',
+    ])
+    expect(versao('Bom dia.', 'partes')).toBeUndefined()
+  })
+
+  it('o formal troca o registro', () => {
+    expect(versao('Posso entrar?', 'formal')).toEqual(['Eu poderia entrar?'])
+    expect(versao('Você pode repetir?', 'formal')).toEqual(['Você poderia, por favor, repetir?'])
+  })
+
+  it('em outro idioma a fala vai como veio', () => {
+    expect(falaParaTraduzir('Hey, you know, let us go', 'en')).toBe('Hey, you know, let us go')
+    expect(versoesDaFala('It is late. We should go.', 'en')).toEqual([
+      { jeito: 'partes', frases: ['It is late.', 'We should go.'] },
+    ])
   })
 })

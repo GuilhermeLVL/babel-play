@@ -1072,6 +1072,124 @@
 1477 solare
 1478 barriera
 1494 percentuale percento
+1517 prossimo
+1518 dietro
+1519 baseball
+1520 cravatta
+1523 sconto
+1524 pipistrello pipistrelli
+1525 rubinetto
+1526 scivolare
+1528 amaro amara
+1530 inquinamento
+1531 soffitto
+1532 terremoto
+1534 sci sciare
+1535 fico
+1536 uragano
+1537 aspirapolvere
+1538 oliva olive
+1539 architetto
+1541 dizionario
+1542 rimbalzare
+1544 vaccino vaccini
+1545 cannuccia
+1546 pesare
+1548 sciogliere
+1549 triangolo
+1550 fieno
+1551 arachide
+1553 spirale
+1554 pallavolo
+1556 pattinaggio pattinare
+1557 bollire
+1558 cono
+1559 tornado
+1560 cubo
+1561 coperchio
+1562 falegname
+1564 armadio
+1566 sbucciare
+1567 piccante
+1569 supermercato
+1570 gattonare
+1571 riciclaggio riciclare
+1572 sopracciglio sopracciglia
+1573 macellaio
+1574 salutare
+1575 marciapiede
+1576 materasso
+1578 masticare
+1579 piselli
+1580 cometa
+1581 soffitta
+1582 yogurt
+1583 allergia
+1584 gorilla
+1585 sarto
+1586 alce
+1587 zanzara zanzare
+1589 astronauta astronauti
+1590 spugna
+1591 frittelle
+1592 leopardo
+1593 shampoo
+1594 monopattino
+1595 cassiere
+1596 rinoceronte
+1597 mango
+1598 prugna prugne
+1599 karate judo
+1600 mandorla mandorle
+1602 paracadute
+1603 broccoli
+1604 lampone
+1605 giardiniere
+1606 spinaci
+1607 valanga
+1608 guinzaglio
+1609 ciambella
+1610 frullatore
+1611 livido
+1613 arpa
+1615 camicetta
+1616 rastrello
+1617 dentifricio
+1618 prurito
+1619 scorpione
+1620 grembiule
+1621 idraulico
+1622 tostapane
+1623 kiwi
+1624 sedano
+1625 melone
+1627 criceto
+1628 brocca
+1630 mirtillo
+1631 cerniera
+1633 lavastoviglie
+1635 siringa
+1636 elettricista
+1637 pozzanghera
+1638 russare
+1639 medusa
+1640 gruccia
+1641 rettangolo
+1642 skateboard
+1643 detersivo
+1644 tovagliolo
+1645 lecca-lecca
+1646 sassofono
+1647 ciglia
+1648 deodorante
+1649 stampelle
+1650 postino
+1651 spaventapasseri
+1652 pastello
+1653 struzzo
+1655 melanzana
+1656 albicocca
+1657 zucchina
 cor:d9292b rosso rossa rossi rosse
 cor:2463d8 blu
 cor:2f9e44 verde verdi

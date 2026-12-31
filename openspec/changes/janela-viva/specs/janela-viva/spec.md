@@ -41,9 +41,15 @@ A fala da pessoa SHALL aparecer num lugar próprio, com a frase a dizer em desta
 
 ### Requirement: Outros jeitos de dizer
 
-A pessoa SHALL poder pedir a mesma ideia mais simples, natural e formal. A chamada MUST sair só com o toque dela, com consentimento de nuvem.
+A pessoa SHALL poder ver a mesma ideia em frases curtas e no registro formal, traduzida no próprio aparelho, sem custo e sem rede. A versão com IA MUST
+sair só com o toque dela, com consentimento de nuvem.
 
-#### Scenario: conta sem o assistente
+#### Scenario: conta grátis, sem internet
 
-- **WHEN** o plano ou a flag não dão o assistente
-- **THEN** o botão não aparece, e a tradução e as vozes continuam
+- **WHEN** o tradutor do par já está no aparelho e a pessoa toca em "Outros jeitos de dizer"
+- **THEN** as versões aparecem sem nenhuma chamada de rede
+
+#### Scenario: a fala não tem outro jeito que valha
+
+- **WHEN** as regras não mudam nada na fala ("Bom dia.")
+- **THEN** o botão não aparece

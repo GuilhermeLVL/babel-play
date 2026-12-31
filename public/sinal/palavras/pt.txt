@@ -1196,6 +1196,124 @@
 1477 solar
 1478 cancela
 1494 porcento porcentagem
+1518 atrás
+1519 beisebol
+1521 estreito estreita
+1522 alongar
+1523 desconto
+1524 morcego morcegos
+1525 torneira
+1528 amargo amarga
+1530 poluição
+1532 terremoto
+1534 esqui esquiar
+1535 figo
+1536 furacão
+1537 aspirador
+1538 azeitona azeitonas
+1539 arquiteto
+1540 raso rasa
+1541 dicionário
+1542 quicar
+1544 vacina vacinas
+1545 canudo
+1546 pesar
+1547 cintura
+1548 derreter derretendo
+1549 triângulo
+1550 feno
+1551 amendoim
+1553 espiral
+1554 vôlei voleibol
+1555 derramar derramou
+1556 patinação
+1557 ferver fervendo
+1558 cone
+1559 tornado
+1560 cubo
+1561 tampa
+1562 carpinteiro
+1563 podre
+1564 guarda-roupa
+1565 micro-ondas
+1566 descascar
+1567 picante
+1568 marinheiros
+1569 supermercado
+1570 engatinhar
+1571 reciclagem reciclar
+1572 sobrancelha sobrancelhas
+1573 açougueiro
+1574 cumprimentar
+1576 colchão
+1578 mastigar
+1579 ervilha ervilhas
+1580 cometa
+1581 sótão
+1582 iogurte
+1583 alergia alergias
+1584 gorila
+1585 alfaiate
+1586 alce
+1588 cacheado
+1589 astronauta astronautas
+1590 esponja
+1591 panqueca panquecas
+1592 leopardo
+1593 xampu shampoo
+1594 patinete
+1596 rinoceronte
+1597 manga
+1598 ameixa ameixas
+1599 karatê judô
+1600 amêndoa amêndoas
+1602 paraquedas
+1603 brócolis
+1604 framboesa
+1606 espinafre
+1607 avalanche
+1608 coleira
+1609 rosquinha
+1610 liquidificador
+1611 hematoma
+1612 bigode
+1613 harpa
+1614 esfregão
+1616 ancinho
+1618 coceira
+1619 escorpião
+1620 avental
+1621 encanador
+1622 torradeira
+1623 kiwi
+1624 aipo
+1625 melão
+1626 ajoelhar
+1627 hamster
+1628 jarra
+1629 waffle
+1630 mirtilo
+1631 zíper
+1635 seringa
+1636 eletricista
+1637 poça
+1638 roncar roncando
+1639 água-viva
+1640 cabide
+1641 retângulo
+1642 skate
+1643 detergente
+1644 guardanapo
+1645 pirulito
+1646 saxofone
+1647 cílio cílios
+1648 desodorante
+1649 muleta muletas
+1651 espantalho
+1653 avestruz
+1655 berinjela
+1656 damasco
+1657 abobrinha
 cor:d9292b vermelho vermelha vermelhos vermelhas
 cor:2463d8 azul azuis
 cor:2f9e44 verde verdes

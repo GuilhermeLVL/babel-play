@@ -1,32 +1,80 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { FalhaDoAssistente, JeitoDeDizer, NomeDoJeito } from '../../../../data/apiDoAssistente';
+import { versoesDaFala } from '../../../../core/legendas/outrosJeitos';
+import { baseLang } from '../../../../core/texto/idioma';
+import type { FalhaDoAssistente, NomeDoJeito } from '../../../../data/apiDoAssistente';
 
+export type NomeDoJeitoNaTela = NomeDoJeito | 'partes';
+export interface JeitoNaTela {
+  jeito: NomeDoJeitoNaTela;
+  /** Em `partes`, uma frase curta por linha. */
+  texto: string;
+  traducao: string;
+}
 export type EstadoDosJeitos =
-  | { estado: 'nenhum' }
-  | { estado: 'pensando' }
-  | { estado: 'ok'; jeitos: JeitoDeDizer[] }
-  | { estado: 'erro'; motivo: FalhaDoAssistente };
+  | 'nenhum'
+  | 'preparando'
+  | 'pensando'
+  | 'ok'
+  | { erro: FalhaDoAssistente | 'sem_tradutor' };
 
-/** Os jeitos já pedidos nesta aba, por fala: a janela e a página mostram os mesmos, sem pedir duas vezes. Só memória. */
-const prontos = new Map<string, JeitoDeDizer[]>();
-const GUARDADOS = 40;
-/** O jeito escolhido por fala: a janela muda de forma e o painel nasce de novo, mas a escolha fica. */
-const escolhas = new Map<string, NomeDoJeito | null>();
+export interface PedidoDeJeitos {
+  minhaFala: string;
+  lang: string;
+  langDaPessoa: string;
+  contexto: string[];
+}
+
+/** O que já se pediu nesta aba, por fala: a janela muda de forma, e a página mostra os mesmos. Só memória. */
+interface Guardado {
+  jeitos: JeitoNaTela[];
+  escolhido: NomeDoJeitoNaTela | null;
+  comIa: boolean;
+}
+const guardados = new Map<string, Guardado>();
+const TETO = 40;
+const guardar = (id: string, g: Guardado) => {
+  guardados.set(id, g);
+  if (guardados.size > TETO) guardados.delete(guardados.keys().next().value as string);
+};
+
+const ESPERA_DO_TRADUTOR_MS = 90_000;
 
 /**
- * "COMO EU DIGO ISSO?": três jeitos de dizer o que a pessoa falou no idioma dela. Só sai com um toque (custa uma chamada do
- * assistente), e trocar de fala no meio descarta a resposta atrasada.
+ * No aparelho, com o tradutor que já está nele: regras mudam a fala no idioma da pessoa, e cada versão é traduzida. Sem custo, sem rede e
+ * em décimos de segundo. O tradutor que ainda não foi baixado vem no primeiro toque, e só nele.
  */
-export function useComoDigo(falaId: string | undefined) {
-  const [estado, setEstado] = useState<EstadoDosJeitos>({ estado: 'nenhum' });
-  const [escolhido, setEscolhido] = useState<NomeDoJeito | null>(() => (falaId && escolhas.get(falaId)) || null);
+async function noAparelho(p: PedidoDeJeitos, preparando: () => void): Promise<JeitoNaTela[]> {
+  const { tradutorLocalDaPreTraducaoDeLegendas } = await import('../../../../gateway');
+  const tradutor = tradutorLocalDaPreTraducaoDeLegendas(baseLang(p.langDaPessoa), p.lang);
+  const ate = Date.now() + ESPERA_DO_TRADUTOR_MS;
+  if (!tradutor.pronto()) {
+    preparando();
+    tradutor.aquecer();
+    while (!tradutor.pronto()) {
+      if (Date.now() > ate) throw new Error('o tradutor não ficou pronto');
+      await new Promise((r) => setTimeout(r, 300));
+    }
+  }
+  const saida: JeitoNaTela[] = [];
+  for (const v of versoesDaFala(p.minhaFala, p.langDaPessoa)) {
+    const frases = [];
+    for (const f of v.frases) frases.push(await tradutor.traduzir(f));
+    saida.push({ jeito: v.jeito, texto: frases.join('\n'), traducao: v.frases.join(' ') });
+  }
+  return saida;
+}
+
+/** OUTROS JEITOS DE DIZER: primeiro no aparelho; com IA, só quando a pessoa pede. Trocar de fala descarta a resposta atrasada. */
+export function useComoDigo(falaId: string) {
+  const [estado, setEstado] = useState<EstadoDosJeitos>('nenhum');
+  const [g, setG] = useState<Guardado | undefined>(() => guardados.get(falaId));
   const vez = useRef(0);
   useEffect(() => {
     vez.current++;
-    setEscolhido((falaId && escolhas.get(falaId)) || null);
-    const jeitos = falaId ? prontos.get(falaId) : undefined;
-    setEstado(jeitos ? { estado: 'ok', jeitos } : { estado: 'nenhum' });
+    const pronto = guardados.get(falaId);
+    setG(pronto);
+    setEstado(pronto ? 'ok' : 'nenhum');
   }, [falaId]);
   useEffect(
     () => () => {
@@ -34,31 +82,52 @@ export function useComoDigo(falaId: string | undefined) {
     },
     [],
   );
-  const pedir = useCallback(
-    async (p: { minhaFala: string; lang: string; langDaPessoa: string; contexto: string[] }) => {
-      if (!falaId) return;
-      const eu = ++vez.current;
-      setEstado({ estado: 'pensando' });
-      const r = await import('../../../../data/apiDoAssistente')
-        .then((m) => m.comoDigo(p))
-        .catch(() => ({ ok: false as const, motivo: 'indisponivel' as const, status: 0 }));
-      if (r.ok === true) {
-        prontos.set(falaId, r.valor.jeitos);
-        if (prontos.size > GUARDADOS) {
-          const velha = prontos.keys().next().value as string;
-          prontos.delete(velha);
-          escolhas.delete(velha);
-        }
-      }
-      if (vez.current !== eu) return;
-      if (r.ok === true) setEstado({ estado: 'ok', jeitos: r.valor.jeitos });
-      else setEstado({ estado: 'erro', motivo: r.motivo });
+  const mudar = useCallback(
+    (novo: Guardado) => {
+      guardar(falaId, novo);
+      setG(novo);
     },
     [falaId],
   );
-  const escolher = (j: NomeDoJeito | null) => {
-    if (falaId) escolhas.set(falaId, j);
-    setEscolhido(j);
+  const pedirNoAparelho = useCallback(
+    async (p: PedidoDeJeitos) => {
+      const eu = ++vez.current;
+      const valendo = () => vez.current === eu;
+      setEstado('pensando');
+      try {
+        const jeitos = await noAparelho(p, () => valendo() && setEstado('preparando'));
+        if (!valendo()) return;
+        mudar({ jeitos, escolhido: jeitos[0]?.jeito ?? null, comIa: false });
+        setEstado('ok');
+      } catch {
+        if (valendo()) setEstado({ erro: 'sem_tradutor' });
+      }
+    },
+    [mudar],
+  );
+  const pedirComIa = useCallback(
+    async (p: PedidoDeJeitos) => {
+      const eu = ++vez.current;
+      setEstado('pensando');
+      const r = await import('../../../../data/apiDoAssistente')
+        .then((m) => m.comoDigo(p))
+        .catch(() => ({ ok: false as const, motivo: 'indisponivel' as const, status: 0 }));
+      if (vez.current !== eu) return;
+      if (r.ok === true) {
+        const partes = (guardados.get(falaId)?.jeitos ?? []).filter((j) => j.jeito === 'partes');
+        mudar({ jeitos: [...partes, ...r.valor.jeitos], escolhido: 'natural', comIa: true });
+        setEstado('ok');
+      } else setEstado({ erro: r.motivo });
+    },
+    [falaId, mudar],
+  );
+  return {
+    estado,
+    jeitos: g?.jeitos ?? [],
+    escolhido: g?.escolhido ?? null,
+    comIa: !!g?.comIa,
+    escolher: (escolhido: NomeDoJeitoNaTela | null) => g && mudar({ ...g, escolhido }),
+    pedirNoAparelho,
+    pedirComIa,
   };
-  return { estado, pedir, escolhido, escolher };
 }

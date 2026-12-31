@@ -1075,6 +1075,121 @@
 1477 solaire
 1478 barrière
 1494 pourcentage pourcent
+1518 derrière
+1519 baseball
+1521 étroite
+1524 chauve-souris
+1525 robinet
+1528 amer amère
+1530 pollution
+1531 plafond
+1532 séisme
+1534 ski skier
+1535 figue
+1536 ouragan
+1537 aspirateur
+1538 olive olives
+1539 architecte
+1540 peu-profond
+1541 dictionnaire
+1542 rebondir
+1543 essuyer
+1544 vaccin vaccins
+1545 paille
+1546 peser
+1547 taille
+1548 fondre
+1549 triangle
+1550 foin
+1551 cacahuète
+1553 spirale
+1554 volley
+1555 renverser
+1556 patinage patiner
+1557 bouillir
+1558 cône
+1559 tornade
+1560 cube
+1561 couvercle
+1562 charpentier
+1563 pourri pourrie
+1566 éplucher
+1567 épicé
+1568 marin marins
+1569 supermarché
+1570 ramper
+1571 recyclage recycler
+1572 sourcil sourcils
+1573 boucher
+1574 saluer
+1575 trottoir
+1576 matelas
+1578 mâcher
+1579 petits-pois
+1580 comète
+1581 grenier
+1582 yaourt
+1583 allergie allergies
+1584 gorille
+1585 tailleur
+1586 élan
+1587 moustique moustiques
+1588 bouclé
+1589 astronaute astronautes
+1590 éponge
+1591 crêpe
+1592 léopard
+1593 shampooing
+1594 trottinette
+1595 caissier
+1596 rhinocéros
+1597 mangue
+1598 prune prunes
+1599 karaté judo
+1600 amande amandes
+1602 parachute
+1603 brocoli
+1604 framboise
+1606 épinards
+1607 avalanche
+1608 laisse
+1609 beignet
+1610 mixeur
+1613 harpe
+1615 chemisier
+1616 râteau
+1617 dentifrice
+1619 scorpion
+1620 tablier
+1621 plombier
+1622 grille-pain
+1623 kiwi
+1624 céleri
+1625 melon
+1627 hamster
+1628 cruche
+1629 gaufre
+1630 myrtille
+1633 lave-vaisselle
+1635 seringue
+1636 électricien
+1637 flaque
+1639 méduse
+1640 cintre
+1641 rectangle
+1643 détergent
+1645 sucette
+1646 saxophone
+1647 cil cils
+1648 déodorant
+1649 béquilles
+1650 facteur
+1651 épouvantail
+1653 autruche
+1654 escalator
+1655 aubergine
+1656 abricot
+1657 courgette
 cor:d9292b rouge rouges
 cor:2463d8 bleu bleue bleus bleues
 cor:2f9e44 vert verte verts vertes

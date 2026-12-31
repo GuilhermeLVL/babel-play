@@ -153,9 +153,9 @@ em 26/12/2026 (Higgsfield, Nano Banana 3, conta do dono), sem marca nem produto 
 
 ## Desenhos das palavras: `public/sinal/desenhos/*.webp` e `public/sinal/palavras/*.txt`
 
-- **Desenhos (1363):** o mesmo conjunto próprio em linóleo, feito para o Frasy com IA (Higgsfield, conta do dono). Um arquivo por desenho,
+- **Desenhos (1504):** o mesmo conjunto próprio em linóleo, feito para o Frasy com IA (Higgsfield, conta do dono). Um arquivo por desenho,
   carregado só quando a palavra aparece. Os de número 1300 em diante são de 29/12/2026 (Higgsfield, Nano Banana Pro), refeitos depois do
-  teste cego; o 1306 ("low") e a semana foram desenhados por script. Números, meses e cores não são arquivo: o app pinta na hora
+  teste cego, e os de 1517 a 1657 de 30/12/2026 (mesmo modelo, com a folha do próprio Frasy como referência); o 1306 ("low") e a semana foram desenhados por script. Números, meses e cores não são arquivo: o app pinta na hora
   (`src/lib/sinal/pintarNaHora.ts`), com a letra do próprio app. O "%" é um algarismo da **Baloo 2**, SIL OFL 1.1. Os números por
   extenso das listas saíram da biblioteca `num2words` (LGPL, usada só para gerar as palavras).
 - **Listas (dez idiomas):** qual palavra usa qual desenho. Os nomes saem das anotações do **Unicode CLDR** (Unicode License v3,

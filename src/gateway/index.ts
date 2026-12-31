@@ -12,6 +12,7 @@ import { AiGateway, BreakerRegistry, BudgetLedger, MotorAindaCarregando, NoRoute
 import { avaliarTraducaoLocal } from '@core/harness/portasDeQualidade';
 import { bindingExigeConsentimento } from '@core/harness/registroDeMotores';
 
+import { falaParaTraduzir } from '../core/legendas/outrosJeitos';
 import { pivoEntreDiretos } from '../core/traducao/viaIngles';
 import { getEntitlements } from '../lib/entitlements';
 import { detectLanguage } from '../lib/langDetect';
@@ -411,7 +412,10 @@ export function buildGateway({ profile, cloudConsent }: GatewayDeps) {
                   throw new MotorAindaCarregando(adapter.id, `${adapter.id} ainda carregando ${src}→${tgt}`);
                 throw new Error(`${adapter.id} não suporta ${src}→${tgt}`);
               }
-              const r = await adapter.translate(text, src, tgt, opts);
+              /* FALA NO TRADUTOR COMUM: sem hesitação e sem gíria, senão "é então tipo a gente…" sai sem sentido. O modelo de linguagem do
+                 servidor entende a fala como ela é e recebe o texto cru. */
+              const dito = opts?.falada && src && b.adapterId !== 'server-llm-mt' ? falaParaTraduzir(text, src) : text;
+              const r = await adapter.translate(dito, src, tgt, opts);
 
               /* A RESPOSTA VEIO NO IDIOMA QUE PEDIMOS?
                Ninguém perguntava isso, e o resultado chegou à tela de um usuário: um vídeo em

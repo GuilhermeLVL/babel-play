@@ -1316,6 +1316,147 @@
 1477 solar
 1478 barrier
 1494 percent percentage rate rates
+1517 next
+1518 behind
+1519 baseball
+1520 tie
+1521 narrow
+1522 stretch stretching
+1523 discount
+1524 bat bats
+1525 faucet tap
+1526 slip slipped
+1527 nail nails
+1528 bitter
+1529 wifi wireless
+1530 pollution
+1531 ceiling
+1532 earthquake
+1533 bend bending
+1534 skiing ski
+1535 fig
+1536 hurricane
+1537 vacuum
+1538 olive olives
+1539 architect
+1540 shallow
+1541 dictionary
+1542 bounce bouncing
+1543 wipe wiping
+1544 vaccine vaccination
+1545 straw
+1546 weigh weighing
+1547 waist
+1548 melt melting melted
+1549 triangle
+1550 hay
+1551 peanut peanuts
+1552 wheelchair
+1553 spiral
+1554 volleyball
+1555 spill spilled spilling
+1556 skating
+1557 boil boiling boiled
+1558 cone
+1559 tornado
+1560 cube
+1561 lid
+1562 carpenter
+1563 rotten
+1564 wardrobe
+1565 microwave
+1566 peel peeling
+1567 spicy
+1568 sailor sailors
+1569 supermarket
+1570 crawl crawling
+1571 recycling recycle
+1572 eyebrow eyebrows
+1573 butcher
+1574 greet greeting
+1575 sidewalk
+1576 mattress
+1577 rash
+1578 chew chewing
+1579 peas pea
+1580 comet
+1581 attic
+1582 yogurt
+1583 allergy allergies
+1584 gorilla
+1585 tailor
+1586 moose
+1587 mosquito mosquitoes
+1588 curly
+1589 astronaut astronauts
+1590 sponge
+1591 pancake pancakes
+1592 leopard
+1593 shampoo
+1594 scooter
+1595 cashier
+1596 rhino rhinoceros
+1597 mango
+1598 plum plums
+1599 karate judo
+1600 almond almonds
+1601 sneakers
+1602 parachute
+1603 broccoli
+1604 raspberry
+1605 gardener
+1606 spinach
+1607 avalanche
+1608 leash
+1609 donut doughnut donuts
+1610 blender
+1611 bruise bruises
+1612 mustache
+1613 harp
+1614 mop mopping
+1615 blouse
+1616 rake
+1617 toothpaste
+1618 itch itching itchy
+1619 scorpion
+1620 apron
+1621 plumber
+1622 toaster
+1623 kiwi
+1624 celery
+1625 melon
+1626 kneel kneeling
+1627 hamster
+1628 jug
+1629 waffle
+1630 blueberry blueberries
+1631 zipper
+1632 shrug
+1633 dishwasher
+1634 sunscreen
+1635 syringe
+1636 electrician
+1637 puddle
+1638 snore snoring
+1639 jellyfish
+1640 hanger
+1641 rectangle
+1642 skateboard skateboarding
+1643 detergent
+1644 napkin
+1645 lollipop
+1646 saxophone
+1647 eyelash eyelashes
+1648 deodorant
+1649 crutches crutch
+1650 postman mailman
+1651 scarecrow
+1652 crayon crayons
+1653 ostrich
+1654 escalator
+1655 eggplant
+1656 apricot
+1657 zucchini
 cor:d9292b red
 cor:2463d8 blue
 cor:2f9e44 green

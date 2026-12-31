@@ -59,6 +59,7 @@
   letter-spacing: var(--s-esp, -0.01em);
   text-wrap: pretty;
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 .mv-dizer[data-espera] {
   opacity: 0.5;

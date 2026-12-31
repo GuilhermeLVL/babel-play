@@ -995,6 +995,138 @@
 1477 solar solaranlage
 1478 barriere
 1494 prozent
+1518 hinter
+1519 baseball
+1520 krawatte
+1521 schmal
+1522 dehnen
+1523 rabatt
+1524 fledermaus fledermäuse
+1525 wasserhahn
+1526 ausrutschen
+1527 nagel nägel
+1528 bitter
+1529 wlan
+1530 verschmutzung
+1531 zimmerdecke
+1532 erdbeben
+1533 bücken
+1534 ski skifahren
+1535 feige
+1536 hurrikan
+1537 staubsauger
+1538 olive oliven
+1539 architekt
+1540 seicht
+1541 wörterbuch
+1543 wischen
+1544 impfstoff impfung
+1545 strohhalm
+1547 taille
+1548 schmelzen
+1549 dreieck
+1550 heu
+1551 erdnuss
+1552 rollstuhl
+1553 spirale
+1554 volleyball
+1555 verschütten
+1556 eislaufen
+1557 kochen
+1558 kegel
+1559 tornado
+1560 würfel
+1561 deckel
+1562 tischler
+1563 verfault
+1565 mikrowelle
+1566 schälen
+1567 scharf
+1568 matrose matrosen
+1569 supermarkt
+1570 krabbeln
+1571 recycling
+1572 augenbraue augenbrauen
+1573 metzger
+1574 begrüßen
+1575 bürgersteig
+1576 matratze
+1577 hautausschlag
+1578 kauen
+1579 erbsen
+1580 komet
+1581 dachboden
+1582 joghurt
+1583 allergie
+1584 gorilla
+1585 schneider
+1586 elch
+1587 mücke mücken
+1588 lockig
+1589 astronaut astronauten
+1590 schwamm
+1591 pfannkuchen
+1592 leopard
+1593 shampoo
+1594 roller
+1595 kassierer
+1596 nashorn
+1597 mango
+1598 pflaume pflaumen
+1599 karate judo
+1600 mandel mandeln
+1601 turnschuhe
+1602 fallschirm
+1603 brokkoli
+1604 himbeere
+1605 gärtner
+1606 spinat
+1607 lawine
+1608 leine
+1610 mixer
+1612 schnurrbart
+1613 harfe
+1614 mopp
+1615 bluse
+1616 rechen
+1617 zahnpasta
+1618 juckreiz
+1619 skorpion
+1620 schürze
+1621 klempner
+1622 toaster
+1623 kiwi
+1624 sellerie
+1625 melone
+1626 knien
+1627 hamster
+1628 krug
+1629 waffel
+1630 heidelbeere
+1631 reißverschluss
+1633 geschirrspüler
+1634 sonnencreme
+1635 spritze
+1636 elektriker
+1637 pfütze
+1638 schnarchen
+1639 qualle
+1640 kleiderbügel
+1641 rechteck
+1642 skateboard
+1644 serviette
+1645 lutscher
+1646 saxophon
+1647 wimper wimpern
+1648 deodorant
+1649 krücken
+1650 briefträger
+1651 vogelscheuche
+1652 wachsmalstift
+1654 rolltreppe
+1655 aubergine
+1656 aprikose
+1657 zucchini
 cor:d9292b rot rote roten roter rotes
 cor:2463d8 blau blaue blauen blauer blaues
 cor:2f9e44 grün grüne grünen grüner grünes

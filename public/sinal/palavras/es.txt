@@ -1081,6 +1081,131 @@
 1477 solar
 1478 barrera
 1494 porcentaje
+1518 detrás
+1519 béisbol
+1521 estrecho estrecha
+1523 descuento
+1524 murciélago murciélagos
+1525 grifo
+1526 resbalar
+1528 amargo amarga
+1530 contaminación
+1531 techo
+1532 terremoto
+1533 agacharse
+1534 esquí esquiar
+1535 higo
+1536 huracán
+1537 aspiradora
+1538 aceituna aceitunas
+1539 arquitecto
+1541 diccionario
+1542 rebotar
+1544 vacuna vacunas
+1545 pajita
+1546 pesar
+1547 cintura
+1548 derretir
+1549 triángulo
+1550 heno
+1551 cacahuete
+1553 espiral
+1554 voleibol
+1555 derramar
+1556 patinaje patinar
+1557 hervir
+1558 cono
+1559 tornado
+1560 cubo
+1561 tapa
+1562 carpintero
+1563 podrido podrida
+1565 microondas
+1566 pelar
+1567 picante
+1568 marinero marineros
+1569 supermercado
+1570 gatear
+1571 reciclaje reciclar
+1572 ceja cejas
+1573 carnicero
+1574 saludar
+1575 acera
+1576 colchón
+1577 sarpullido
+1578 masticar
+1579 guisante guisantes
+1580 cometa
+1581 ático desván
+1582 yogur
+1583 alergia
+1584 gorila
+1585 sastre
+1586 alce
+1587 mosquito mosquitos
+1588 rizado
+1589 astronauta astronautas
+1590 esponja
+1591 tortitas
+1592 leopardo
+1593 champú
+1594 patinete
+1595 cajero
+1596 rinoceronte
+1597 mango
+1598 ciruela ciruelas
+1599 kárate
+1600 almendra almendras
+1602 paracaídas
+1603 brócoli
+1604 frambuesa
+1605 jardinero
+1606 espinaca
+1607 avalancha
+1608 correa
+1609 rosquilla
+1610 licuadora
+1611 moretón
+1612 bigote
+1613 arpa
+1614 fregona
+1615 blusa
+1616 rastrillo
+1618 picazón
+1619 escorpión
+1620 delantal
+1621 fontanero
+1622 tostadora
+1623 kiwi
+1624 apio
+1625 melón
+1626 arrodillarse
+1627 hámster
+1629 gofre
+1630 arándano
+1631 cremallera
+1633 lavavajillas
+1635 jeringa
+1636 electricista
+1637 charco
+1638 roncar
+1639 medusa
+1640 percha
+1641 rectángulo
+1642 monopatín
+1643 detergente
+1644 servilleta
+1645 piruleta
+1646 saxofón
+1647 pestaña pestañas
+1648 desodorante
+1649 muleta muletas
+1650 cartero
+1651 espantapájaros
+1653 avestruz
+1655 berenjena
+1656 albaricoque
+1657 calabacín
 cor:d9292b rojo roja rojos rojas
 cor:2463d8 azul azules
 cor:2f9e44 verde verdes

@@ -26,6 +26,10 @@ export interface PreferenciasDaLegendaEstudo {
   tema: TemaDaLegenda;
   /** A opacidade do fundo dentro do app (por cima da página). */
   fundo: number;
+  /** Os desenhos e as partículas da janela com a cara do tema (`LegendaViva`). Desligados, nem o motor deles liga. */
+  desenhos: boolean;
+  /** Só a frase: sem partículas, sem lista e sem botões à vista. */
+  cinema: boolean;
 }
 
 export const PREFERENCIAS_PADRAO: Readonly<PreferenciasDaLegendaEstudo> = Object.freeze({
@@ -34,6 +38,8 @@ export const PREFERENCIAS_PADRAO: Readonly<PreferenciasDaLegendaEstudo> = Object
   mostrar: 'os-dois',
   tema: 'sistema',
   fundo: FUNDO.padrao,
+  desenhos: true,
+  cinema: false,
 });
 
 function normalizar(
@@ -45,6 +51,8 @@ function normalizar(
     mostrar: normalizarMostrar(bruto?.mostrar),
     tema: normalizarTema(bruto?.tema),
     fundo: normalizarFundo(bruto?.fundo),
+    desenhos: bruto?.desenhos !== false,
+    cinema: bruto?.cinema === true,
   };
 }
 

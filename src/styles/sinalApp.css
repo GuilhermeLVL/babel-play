@@ -97,7 +97,7 @@ html[data-visual='sinal'] .q-casca > main::before {
   padding: 0;
   font:
     750 21px/1 Archivo,
-    var(--font-display-val, inherit);
+    var(--font-display, inherit);
   font-stretch: 112%;
   letter-spacing: -0.02em;
   color: inherit;

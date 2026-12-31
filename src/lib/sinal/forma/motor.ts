@@ -1,6 +1,6 @@
 import { corDeVerdade } from '../../../core/sinal/desenhosNaHora';
 import { OPCOES_DO_JEITO } from '../../../core/sinal/jeitoDoTema';
-import { assinarCenas, assinarReacoes, cenaPedida, type Pedido } from '../cenas';
+import { CENAS_DO_APP, type FonteDeCenas, type Pedido } from '../cenas';
 import { aoMudarOTema, coresDoCenario } from '../coresDoTema';
 import { desenho } from '../desenhos';
 import { assinarGosto, gosto, jeitoAgora } from '../gosto';
@@ -59,8 +59,24 @@ interface EmCena {
  * uma cena (`cenas.ts`), `alvo.ts` a traduz para o tema, e a placa de vídeo leva cada grão da forma de agora até a próxima. Sem cena,
  * com a aba escondida ou depois de um minuto e meio sem ninguém, nada é desenhado. `null` = sem WebGL 2.
  */
-export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; leve: boolean }) {
-  const pequeno = matchMedia('(max-width: 760px)').matches;
+export function criarMotorEmForma(
+  cv: HTMLCanvasElement,
+  o: {
+    parado: boolean;
+    leve: boolean;
+    /** Quem diz o que mostrar. Sem isto, as telas do app. */
+    cenas?: FonteDeCenas;
+    /** O palco é só este pedaço (a janela flutuante, o painel dentro do app), e não a tela inteira. */
+    caixa?: HTMLElement;
+  },
+) {
+  const cenas = o.cenas ?? CENAS_DO_APP;
+  /* A janela em que o canvas MORA: na flutuante, os quadros, o ponteiro e o tamanho são os dela, e ela segue viva com a aba do app escondida. */
+  const doc = cv.ownerDocument;
+  const win = doc.defaultView ?? window;
+  const area = () =>
+    o.caixa?.getBoundingClientRect() ?? { left: 0, top: 0, width: win.innerWidth, height: win.innerHeight };
+  const pequeno = !!o.caixa || win.matchMedia('(max-width: 760px)').matches;
   const graos = o.leve ? 36_000 : pequeno ? 60_000 : 130_000;
   const pincel = criarPincel(cv, graos);
   /* começa um degrau acima de onde este aparelho parou da outra vez: se foi só um dia ruim, ele volta */
@@ -175,7 +191,7 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
 
   /** Lê o que a tela pede e, se for outra coisa, põe a caminho. */
   const conferir = () => {
-    pedido = cenaPedida();
+    pedido = cenas.pedida();
     acordar();
     if (!pedido) return void (quer = null);
     const caixa = pedido.lugar.getBoundingClientRect();
@@ -249,9 +265,11 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
     if (proximo && (e === 1 || o.parado)) partir();
     if (!para || !de) return;
     const r = pedido?.lugar.getBoundingClientRect();
-    const naTela = !!r && r.width >= 8 && r.height >= 8 && r.bottom > 0 && r.top < innerHeight;
+    const naTela = !!r && r.width >= 8 && r.height >= 8 && r.bottom > 0 && r.top < win.innerHeight;
     if (r && naTela) {
-      const m = medidaDoAlvo(para.alvo, r, para.nuvem, pedido?.sutil);
+      const { left, top } = area();
+      const lugar = { left: r.left - left, top: r.top - top, width: r.width, height: r.height };
+      const m = medidaDoAlvo(para.alvo, lugar, para.nuvem, pedido?.sutil);
       const chave = [pedido?.lugar === lugarDeAntes, para.chave, para.alvo.lado].join();
       /* trocou o lugar ou o que está nele: parte de onde estava. A página rolou: vai junto, sem atraso */
       if (ultima && chave !== medidaDe && !o.parado && forca > 0.02)
@@ -302,17 +320,18 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
     if (toque.v > 0) toque.v = toque.v + dt >= TOQUE_S ? 0 : toque.v + dt;
     sentir(dt);
     atuar(dt, nivel);
-    const querX = ponteiro.z > 0 ? (ponteiro.x / innerWidth) * 2 - 1 : Math.sin(t * 0.23) * 0.5;
-    const querY = ponteiro.z > 0 ? (ponteiro.y / innerHeight) * 2 - 1 : Math.cos(t * 0.19) * 0.4;
+    const a = area();
+    const querX = ponteiro.z > 0 ? (ponteiro.x / a.width) * 2 - 1 : Math.sin(t * 0.23) * 0.5;
+    const querY = ponteiro.z > 0 ? (ponteiro.y / a.height) * 2 - 1 : Math.cos(t * 0.19) * 0.4;
     inclina[0] += (querX - inclina[0]) * Math.min(1, dt * 2.2);
     inclina[1] += (querY - inclina[1]) * Math.min(1, dt * 2.2);
     ponteiro.forca += ((o.parado ? 0 : ponteiro.z) - ponteiro.forca) * Math.min(1, dt * 5);
     const { transformacao } = jeitoAgora();
     const aumento = corte(para)[2];
     pincel.pintar({
-      w: innerWidth,
-      h: innerHeight,
-      dpr: Math.min(o.leve ? 1.25 : folego.agora.dpr, devicePixelRatio || 1),
+      w: Math.max(1, a.width),
+      h: Math.max(1, a.height),
+      dpr: Math.min(o.leve ? 1.25 : folego.agora.dpr, win.devicePixelRatio || 1),
       t,
       e,
       voz,
@@ -404,9 +423,12 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
   const viva = (chave: '0' | '1') =>
     [de, para].some((c) => c?.parte.chave === chave && c.alvo.tipo === 'grafico') ? 0 : 1;
 
-  const passo = (agora: number) => {
+  /* Cada janela conta o tempo desde que ELA abriu: o relógio da flutuante é trazido para o do app, com que tudo aqui é comparado. */
+  const adianto = (win.performance?.timeOrigin ?? performance.timeOrigin) - performance.timeOrigin;
+  const passo = (doRelogio: number) => {
+    const agora = doRelogio + adianto;
     quadro = 0;
-    if (!vivo || document.hidden) return;
+    if (!vivo || doc.hidden) return;
     if (!o.parado && e === 1) folego.contar(agora - quadroDeAntes);
     quadroDeAntes = agora;
     if (agora - antes >= QUADRO_MS) {
@@ -427,17 +449,21 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
     acordar();
   };
   function acordar() {
-    if (vivo) quadro ||= requestAnimationFrame(passo);
+    if (vivo) quadro ||= win.requestAnimationFrame(passo);
   }
 
   const aoMexer = (ev: Event) => {
     mexeuEm = performance.now();
     parados = 0;
-    if (ev instanceof PointerEvent && !o.parado) sentirPonteiro(ev);
+    /* sem `instanceof`: o evento da janela flutuante é da classe de lá */
+    if ('pointerType' in ev && !o.parado) sentirPonteiro(ev as PointerEvent);
     acordar();
   };
   const sentirPonteiro = (ev: PointerEvent) => {
-    const { clientX: x, clientY: y, type } = ev;
+    const { type } = ev;
+    const { left, top } = area();
+    const x = ev.clientX - left;
+    const y = ev.clientY - top;
     const naCena = !!(ev.target as Element | null)?.closest?.('[data-cena-sinal]');
     const mouse = ev.pointerType === 'mouse';
     if (type === 'pointerdown') {
@@ -464,15 +490,15 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
   };
   const aoSair = () => void (ponteiro.z = 0);
   const aoVoltar = () => {
-    if (document.hidden) return;
+    if (doc.hidden) return;
     mexeuEm = antes = performance.now();
     acordar();
   };
   const SINAIS = ['pointermove', 'pointerdown', 'pointerup', 'keydown', 'wheel', 'touchmove', 'scroll'] as const;
-  for (const s of SINAIS) addEventListener(s, aoMexer, { capture: true, passive: true });
-  document.addEventListener('pointerleave', aoSair);
-  document.addEventListener('visibilitychange', aoVoltar);
-  addEventListener('resize', aoMexer);
+  for (const s of SINAIS) win.addEventListener(s, aoMexer, { capture: true, passive: true });
+  doc.addEventListener('pointerleave', aoSair);
+  doc.addEventListener('visibilitychange', aoVoltar);
+  win.addEventListener('resize', aoMexer);
   const tentar = () => {
     parados = 0;
     mexeuEm = performance.now();
@@ -480,10 +506,10 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
     pintarCores();
   };
   const largar = [
-    assinarCenas(tentar),
+    cenas.assinar(tentar),
     aoMudarOTema(tentar),
     assinarGosto(tentar),
-    assinarReacoes((r) => {
+    cenas.assinarReacoes((r) => {
       if (o.parado || !para) return;
       qual = r === 'lembrou' ? OPCOES_DO_JEITO.resposta.indexOf(jeitoAgora().resposta) + 1 : GESTO[r];
       gesto = 0.001;
@@ -496,11 +522,11 @@ export function criarMotorEmForma(cv: HTMLCanvasElement, o: { parado: boolean; l
   return {
     encerrar() {
       vivo = false;
-      cancelAnimationFrame(quadro);
-      for (const s of SINAIS) removeEventListener(s, aoMexer, { capture: true });
-      document.removeEventListener('pointerleave', aoSair);
-      document.removeEventListener('visibilitychange', aoVoltar);
-      removeEventListener('resize', aoMexer);
+      win.cancelAnimationFrame(quadro);
+      for (const s of SINAIS) win.removeEventListener(s, aoMexer, { capture: true });
+      doc.removeEventListener('pointerleave', aoSair);
+      doc.removeEventListener('visibilitychange', aoVoltar);
+      win.removeEventListener('resize', aoMexer);
       for (const l of largar) l();
       pincel.encerrar();
     },

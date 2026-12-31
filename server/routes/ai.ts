@@ -68,6 +68,7 @@ aiRouter.post('/assistente/expressoes', exigirFlagDoAssistente, tetoDoAssistente
 aiRouter.post('/assistente/termos', exigirFlagDoAssistente, tetoDoAssistente, rotaDoAssistente('termos'))
 aiRouter.post('/assistente/como-respondo', exigirFlagDoAssistente, tetoDoAssistente, rotaDoAssistente('comoRespondo'))
 aiRouter.post('/assistente/correcao', exigirFlagDoAssistente, tetoDoAssistente, rotaDoAssistente('correcao'))
+aiRouter.post('/assistente/como-digo', exigirFlagDoAssistente, tetoDoAssistente, rotaDoAssistente('comoDigo'))
 /* O PARCEIRO DE LEITURA (L4 de Livros & Leitura): explicar o trecho, analogia, pergunta com citação do capítulo,
    curiosidade da ficha, ideia para discutir e o que observar. Atrás da flag `parceiro_de_leitura` (404
    `recurso_indisponivel`), só nos pagos e no teste (`parceiroDia`; Grátis 402 `sem_plano`, teto do dia 429

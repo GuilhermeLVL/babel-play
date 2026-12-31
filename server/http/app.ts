@@ -323,7 +323,7 @@ export function criarApp(opcoes: OpcoesDoApp = {}): express.Express {
     skip: (req) =>
       req.method === 'POST' &&
       (/^\/api\/ai\/feedback\/?(\?|$)/.test(req.originalUrl) ||
-        /^\/api\/ai\/assistente\/(expressoes|termos|como-respondo|correcao)\/?(\?|$)/.test(req.originalUrl)),
+        /^\/api\/ai\/assistente\/(expressoes|termos|como-respondo|correcao|como-digo)\/?(\?|$)/.test(req.originalUrl)),
   })
 
   /**

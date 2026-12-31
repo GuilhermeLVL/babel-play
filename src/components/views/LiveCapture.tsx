@@ -247,6 +247,7 @@ import {
   FLAG_ASSISTENTE_AO_VIVO,
   FLAG_CARTAO_COM_AUDIO,
   FLAG_CARTAO_COM_CENA,
+  FLAG_CENA_VIVA,
   FLAG_LEGENDA_FLUTUANTE_V2,
   FLAG_VISUAL_SINAL,
 } from '../../core/planos';
@@ -296,6 +297,7 @@ import GuiaDoAudioDaTela from './captura/GuiaDoAudioDaTela';
 import IdiomasDaSessao, { type Lado } from './captura/IdiomasDaSessao';
 import { JANELA_FECHADA, useJanelaFlutuante, type VistaDaJanela } from './captura/legendas/useJanelaFlutuante';
 import type { LegendaAoVivo } from './captura/LegendasFlutuantes';
+import MinhaVezNaPagina, { useVezNaPagina } from './captura/minhaVez/MinhaVezNaPagina';
 import ModeloNoDispositivo, { type ModeloDaCaptura } from './captura/ModeloNoDispositivo';
 import { modelosDaCaptura as listarModelosDaCaptura } from './captura/modelosDaCaptura';
 import ModoDesempenho from './captura/ModoDesempenho';
@@ -3331,11 +3333,31 @@ export default function LiveCapture({
   });
   /* A LEGENDA FLUTUANTE (PiP inteligente): um botão, Alt+L, e a melhor janela deste navegador. Com a v2 ("Modo estudo",
      flag `legenda_flutuante_v2`), também no celular, no tablet estreito e no Quest, dentro do app. */
-  const legendaV2 = useFlag(FLAG_LEGENDA_FLUTUANTE_V2);
+  const cenaViva = useFlag(FLAG_CENA_VIVA);
+  const legendaV2 = useFlag(FLAG_LEGENDA_FLUTUANTE_V2) || cenaViva;
+  /* A SUA VEZ (`MinhaVez`): o que a pessoa fala no idioma dela vira a frase para dizer, separada da legenda dos outros. */
+  const minhaLang = langConfigRef.current.mine;
+  const langDaConversa = toBcp47(destinoDaFala(minhaLang)) || destinoDaFala(minhaLang);
+  const comJeitos = assistente.recursos.nuvem;
+  const configDaMinhaVez = useMemo(
+    () => ({ langDaPessoa: minhaLang, langDaConversa, comJeitos, aoOuvir: ouvirNaLegenda }),
+    [minhaLang, langDaConversa, comJeitos, ouvirNaLegenda],
+  );
   const comOndaDoSinal = useFlag(FLAG_VISUAL_SINAL);
+  const vezNaPagina = useVezNaPagina(
+    legendasAoVivo,
+    systemEnabled,
+    minhaLang,
+    comOndaDoSinal && !noQuest && !interpreteAberto,
+  );
+  const falasDosOutros = useMemo(
+    () => (vezNaPagina.id ? speechSegments.filter((f) => f.id !== vezNaPagina.id) : speechSegments),
+    [speechSegments, vezNaPagina.id],
+  );
   const flutuante = useJanelaFlutuante({
     ativo: !noQuest || legendaV2,
     v2: legendaV2,
+    viva: cenaViva ? { config: configDaMinhaVez, vozesSeparadas: systemEnabled } : undefined,
     quest: noQuest,
     celular: perfilDoAparelho.tipo.startsWith('celular'),
     gravando: isRecording,
@@ -3723,22 +3745,32 @@ export default function LiveCapture({
           </>
         }
         legenda={
-          <HistoricoDoPrototipo
-            falas={speechSegments}
-            escala={escalaDaLegenda}
-            idiomaPadrao={captureScenario === 'mic' ? sourceLang : targetLang}
-            idiomaDaTraducao={(lang) => toBcp47(destinoDaFala(lang)) || destinoDaFala(lang)}
-            aoTocar={tocarFala}
-            escolhida={falaTocada?.id ?? null}
-            assistente={legendaDoAssistente}
-            etiquetador={etiquetador}
-            aoOuvir={(fala, lang) =>
-              temAudioDaFala(fala.id) ? tocarAudioDaFala(fala.id) : ouvirNaLegenda(fala.originalText, lang, false)
-            }
-            aoPararAudio={pararAudioDasFalas}
-            espera={esperaDaLegenda(estadoDoPreparo)}
-            aoTentarTraducaoDeNovo={tentarTraducaoDeNovo}
-          />
+          <>
+            <HistoricoDoPrototipo
+              falas={falasDosOutros}
+              escala={escalaDaLegenda}
+              idiomaPadrao={captureScenario === 'mic' ? sourceLang : targetLang}
+              idiomaDaTraducao={(lang) => toBcp47(destinoDaFala(lang)) || destinoDaFala(lang)}
+              aoTocar={tocarFala}
+              escolhida={falaTocada?.id ?? null}
+              assistente={legendaDoAssistente}
+              etiquetador={etiquetador}
+              aoOuvir={(fala, lang) =>
+                temAudioDaFala(fala.id) ? tocarAudioDaFala(fala.id) : ouvirNaLegenda(fala.originalText, lang, false)
+              }
+              aoPararAudio={pararAudioDasFalas}
+              espera={esperaDaLegenda(estadoDoPreparo)}
+              aoTentarTraducaoDeNovo={tentarTraducaoDeNovo}
+            />
+            {vezNaPagina.id && (
+              <MinhaVezNaPagina
+                falas={legendasAoVivo}
+                id={vezNaPagina.id}
+                config={configDaMinhaVez}
+                aoFechar={vezNaPagina.fechar}
+              />
+            )}
+          </>
         }
       />
       {(falaTocada || palavraTocada) && (

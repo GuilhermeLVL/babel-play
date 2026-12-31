@@ -23,7 +23,6 @@ import {
 import {
   type CSSProperties,
   type KeyboardEvent as KeyboardEventDoReact,
-  memo,
   type MouseEvent,
   useCallback,
   useEffect,
@@ -34,7 +33,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
-import { NIVEL_DE_SOM, type Tamanho } from '../../../../core/legendas/janelaFlutuante';
+import { type Tamanho } from '../../../../core/legendas/janelaFlutuante';
 import {
   chaveDaPalavraDaSessao,
   controlesDoTopo,
@@ -55,7 +54,6 @@ import {
   type PalavraDaSessao,
   palavrasEmColuna,
   proximaEscala,
-  segundosSemSom,
   tamanhoDoModo,
   type TemaDaLegenda,
   TEMAS,
@@ -79,6 +77,7 @@ import EstadoVazio, { type EscutaDaJanela } from './EstadoVazio';
 import FaixaDaLegenda, { type ControleDaFaixa, type FalaDaFaixa, type NavegacaoDaFaixa } from './FaixaDaLegenda';
 import HistoricoDaLegenda, { type FalaNoHistorico } from './HistoricoDaLegenda';
 import type { LegendaAoVivo } from './LinhaDaLegenda';
+import { confirmadosDa, limparPalavra, type MarcaDe, PalavrasDaFala, useSemSom } from './pecasDaLegenda';
 import { TextoComOcultas } from './TextoComOcultas';
 
 /** Sem resposta da glosa nisto (MT fora, rede lenta), a palavra diz "sem tradução" em vez de esperar para sempre. */
@@ -89,102 +88,6 @@ const INTENCAO_MS = 1500;
 const PILULA_MS = 2600;
 /** O espaço que a faixa pede para mostrar o histórico, o menu ou a ajuda (e devolve ao fechar). */
 const ESPACO_DA_SOBREPOSICAO: Tamanho = { largura: 440, altura: 360 };
-
-/** A palavra de um pedaço do texto, sem a pontuação colada ("today?" → "today"). */
-function limparPalavra(pedaco: string): string {
-  return pedaco.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-}
-
-type MarcaDe = (palavra: string, lang: string) => MarcaDaPalavra | undefined;
-
-/**
- * O TEXTO DE UMA FALA EM PALAVRAS TOCÁVEIS, sem recriar nada que não mudou: cada pedaço mantém a POSIÇÃO dele na lista (o
- * React reconcilia pelo índice), então a fala que cresce só ACRESCENTA spans, a palavra corrigida troca só o próprio texto e
- * a cauda provisória troca só de classe (`le-prov`). É o que impede o "pisca" do parcial. A marca da força (`data-marca`,
- * e `data-forca` com a flag `forca_na_legenda`) só vale para o que já foi confirmado. O `•••` da legenda segura nunca é
- * palavra: não se toca nem se salva.
- */
-const PalavrasDaFala = memo(function PalavrasDaFala({
-  texto,
-  confirmados,
-  lang,
-  marcaDe,
-  forcaDe,
-  foco,
-}: {
-  texto: string;
-  /** Quantos caracteres do começo já estão confirmados (o resto é a cauda provisória). */
-  confirmados: number;
-  lang: string;
-  marcaDe: MarcaDe;
-  forcaDe?: (palavra: string, lang: string) => number | undefined;
-  foco: string;
-}) {
-  const pedacos = texto.split(/(\s+)/).flatMap((p) => palavrasDoPedaco(p, lang));
-  let pos = 0;
-  return (
-    <>
-      {pedacos.map((p, i) => {
-        const ini = pos;
-        pos += p.length;
-        if (!p.trim()) return p;
-        if (p.includes(MARCADOR)) return <TextoComOcultas key={i} texto={p} />;
-        const palavra = limparPalavra(p);
-        if (!palavra) return p;
-        const provisoria = ini >= confirmados;
-        const marca = provisoria ? undefined : marcaDe(palavra, lang);
-        const forca = provisoria ? undefined : forcaDe?.(palavra, lang);
-        const chave = chaveDaPalavraDaSessao(palavra);
-        const classes = [provisoria ? 'le-prov' : '', foco && chave === foco ? 'le-foco' : '']
-          .filter(Boolean)
-          .join(' ');
-        return (
-          <span
-            key={i}
-            data-palavra={palavra}
-            data-marca={marca}
-            data-forca={forca}
-            data-provisorio={provisoria ? '' : undefined}
-            className={classes || undefined}
-          >
-            {p}
-          </span>
-        );
-      })}
-    </>
-  );
-});
-
-/** Quantos caracteres do começo da fala estão confirmados. Sem parcial vivo (ou já final), todos. */
-function confirmadosDa(f: LegendaAoVivo): number {
-  if (!f.parcial || !f.confirmado || !f.original.startsWith(f.confirmado)) return f.original.length;
-  return f.confirmado.length;
-}
-
-/**
- * HÁ QUANTO TEMPO SEM SOM (em s, de 10 em 10, a partir de 30 s), enquanto há falas na tela. Antes da primeira fala quem lê o
- * nível é o estado vazio (o nível é um pico que o leitor zera: dois leitores ao mesmo tempo brigariam).
- */
-function useSemSom(escuta: EscutaDaJanela | undefined, ativo: boolean, dono: () => Window): number | null {
-  const [segundos, setSegundos] = useState<number | null>(null);
-  const gravando = escuta?.gravando ?? false;
-  const nivelRef = escuta?.nivelRef;
-  useEffect(() => {
-    setSegundos(null);
-    if (!ativo || !gravando || !nivelRef) return;
-    const win = dono();
-    let ultimoSom = Date.now();
-    const id = win.setInterval(() => {
-      const bruto = nivelRef.current;
-      nivelRef.current = 0;
-      if (bruto >= NIVEL_DE_SOM) ultimoSom = Date.now();
-      const s = segundosSemSom(Date.now() - ultimoSom);
-      setSegundos((x) => (x === s ? x : s));
-    }, 1000);
-    return () => win.clearInterval(id);
-  }, [ativo, gravando, nivelRef, dono]);
-  return segundos;
-}
 
 export type EncaixeDaLegendaEstudo = 'janela' | 'painel' | 'celular';
 

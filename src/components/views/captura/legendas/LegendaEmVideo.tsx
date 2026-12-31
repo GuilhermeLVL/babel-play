@@ -1,16 +1,35 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { type Formato, ladoDoAvatarNoQuadro } from '../../../../core/legendas/janelaFlutuante';
+import { comVozCerta, paraDizer } from '../../../../core/legendas/minhaVez';
 import { FLAG_AVATAR_3D } from '../../../../core/planos';
 import { useAvatarDoPip } from '../../../../lib/avatar/avatarDoPip';
 import { useFalasComParcialVivo } from '../../../../lib/captura/parcialVivo';
 import { avancar, type EstadoDoRitmo, RITMO_VAZIO, saltarParaOFim } from '../../../../lib/captura/ritmoDaLegenda';
 import { useFlag } from '../../../../lib/flags';
 import { t } from '../../../../lib/i18n';
-import { DIMENSOES_DO_QUADRO, type LegendaEmVideo as Controlador } from '../../../../lib/legendas/legendaEmVideo';
+import {
+  DIMENSOES_DO_QUADRO,
+  type LegendaEmVideo as Controlador,
+  type TemaDoQuadro,
+} from '../../../../lib/legendas/legendaEmVideo';
 import PonteDoAvatarNoVideo from '../../../avatar/PonteDoAvatarNoVideo';
+import type { ConfigDaMinhaVez } from '../minhaVez/MinhaVez';
 import { fundoResolvido, lerAparencia } from './aparenciaDaLegenda';
 import type { LegendaAoVivo } from './LinhaDaLegenda';
+
+/** As cores e a letra do tema em que o app está agora (o canvas não lê variáveis de CSS). */
+function lerTemaDoQuadro(): TemaDoQuadro {
+  const v = getComputedStyle(document.body);
+  const de = (nome: string, senao: string) => v.getPropertyValue(nome).trim() || senao;
+  return {
+    fundo: de('--canvas', '#0c0c0b'),
+    texto: de('--ink', '#efece4'),
+    traducao: de('--accent-ink', '#ff8558'),
+    apagado: de('--ink-muted', '#a8a498'),
+    fonte: de('--font-display', 'system-ui'),
+  };
+}
 
 /** Quantas falas cada formato desenha no quadro do vídeo. */
 const FALAS_NO_QUADRO: Readonly<Record<Formato, number>> = { faixa: 1, legenda: 2, conversa: 4, estudo: 1 };
@@ -30,6 +49,7 @@ export default function LegendaEmVideo({
   pausado,
   seloDePausa = pausado,
   glosas,
+  viva,
 }: {
   aberta: boolean;
   controlador: Controlador | null;
@@ -46,6 +66,8 @@ export default function LegendaEmVideo({
    * à vista. Na faixa (jogo), nenhuma: lá fica só o texto.
    */
   glosas?: ReadonlyMap<string, string>;
+  /** Com a cara do tema (`cena_viva`): cores e letra do app, e a fala da pessoa como "Diga assim". */
+  viva?: { config: Pick<ConfigDaMinhaVez, 'langDaPessoa' | 'langDaConversa'>; vozesSeparadas: boolean };
 }) {
   /* Parciais vivos (V6): o texto vivo do parcial vem do armazém e re-renderiza só esta janela, não a tela de captura. */
   const falas = useFalasComParcialVivo(falasDoEstado);
@@ -55,12 +77,16 @@ export default function LegendaEmVideo({
     if (aberta) setAp(lerAparencia());
   }, [aberta]);
   const [temaEscuro, setTemaEscuro] = useState(() => document.documentElement.classList.contains('dark'));
+  const [doTema, setDoTema] = useState(lerTemaDoQuadro);
   useEffect(() => {
     if (!aberta) return;
-    const ler = () => setTemaEscuro(document.documentElement.classList.contains('dark'));
+    const ler = () => {
+      setTemaEscuro(document.documentElement.classList.contains('dark'));
+      setDoTema(lerTemaDoQuadro());
+    };
     ler(); // o tema pode ter mudado com a janela fechada
     const obs = new MutationObserver(ler);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-fonte'] });
     return () => obs.disconnect();
   }, [aberta]);
 
@@ -111,9 +137,19 @@ export default function LegendaEmVideo({
   const ladoDoAvatar = ladoDoAvatarNoQuadro(formato, DIMENSOES_DO_QUADRO[formato]);
 
   const quadro = {
-    falas: desenhadas.map((f) => ({ original: f.original, traducao: f.traducao || undefined, quem: f.quem })),
+    falas: (viva ? comVozCerta(desenhadas, viva.vozesSeparadas, viva.config.langDaPessoa) : desenhadas).map((f) => {
+      if (!viva || f.lado !== 'voce') return { original: f.original, traducao: f.traducao || undefined, quem: f.quem };
+      const d = paraDizer(f, viva.config.langDaPessoa, viva.config.langDaConversa);
+      return {
+        original: d.dizer || d.pensei,
+        traducao: d.dizer ? d.pensei || undefined : undefined,
+        quem: d.jaFalou ? t('Você disse') : t('Diga assim'),
+        destaque: true,
+      };
+    }),
+    ...(viva ? { tema: doTema } : {}),
     formato,
-    fundo: fundoResolvido(ap.fundo, temaEscuro),
+    fundo: viva ? (temaEscuro ? ('escuro' as const) : ('claro' as const)) : fundoResolvido(ap.fundo, temaEscuro),
     mostrar: ap.mostrar,
     escala: ap.tam / 100,
     pausado: seloDePausa,

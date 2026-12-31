@@ -354,3 +354,9 @@ menos. Detalhes e números: `docs/auditoria/eval-assistente-v1.md`.
 2. ~~Subcota de tokens~~ — decidido: 25% da `tokensMes`, contando nas duas cotas.
 3. A palavra acima do nível vai ao Grátis como isca (custo zero) — confirmado; mostrar a contagem de "palavras novas"
    no fim da sessão é próxima fase?
+
+## "Como eu digo isso?" (30/12/2026)
+
+`POST /api/ai/assistente/como-digo`, corpo `{ minhaFala, contexto?, lang, langDaPessoa }`, resposta `{ jeitos: [{ jeito, texto, traducao }] }`
+com `jeito` em `simples`, `natural`, `formal`. Mesmas travas, cotas e provedores dos outros recursos; menor vai sem `contexto`. A tela é
+`MinhaVez` (openspec `janela-viva`).

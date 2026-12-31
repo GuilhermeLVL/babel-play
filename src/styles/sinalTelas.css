@@ -2741,7 +2741,7 @@ html[data-visual='sinal'] main .st-gosto-palco input[type='text'] {
   position: absolute;
   left: 12px;
   top: 10px;
-  font: var(--s-peso, 500) 25px/1.1 var(--font-display-val, inherit);
+  font: var(--s-peso, 500) 25px/1.1 var(--font-display, inherit);
   letter-spacing: var(--s-esp, -0.038em);
 }
 .st-tema u {
@@ -3156,7 +3156,7 @@ html[data-visual='sinal'] .st-ficha .q-cab {
   margin-bottom: 14px;
 }
 html[data-visual='sinal'] .st-ficha .q-cab h1 {
-  font: 500 clamp(24px, 2.6vw, 34px) / 1.12 var(--font-display-val, inherit);
+  font: 500 clamp(24px, 2.6vw, 34px) / 1.12 var(--font-display, inherit);
   letter-spacing: -0.02em;
 }
 /* Ler e Ouvir são os botões; o resto é uma lista de links, sem caixa. */

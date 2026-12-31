@@ -112,7 +112,7 @@
   padding: 8px 20px;
   border-radius: var(--s-r, 6px);
   background: var(--canvas);
-  font: var(--s-peso, 600) 26px/1.25 var(--font-display-val, inherit);
+  font: var(--s-peso, 600) 26px/1.25 var(--font-display, inherit);
 }
 
 /* a carta e a pilha embaixo dela */
@@ -129,7 +129,7 @@
   border: 1px solid var(--s-contorno);
   border-radius: var(--s-rb, 10px);
   background: var(--canvas);
-  font: var(--s-peso, 600) 22px/1.2 var(--font-display-val, inherit);
+  font: var(--s-peso, 600) 22px/1.2 var(--font-display, inherit);
 }
 .st-monte-mesa > u {
   transform: translateY(9px) scale(0.94);

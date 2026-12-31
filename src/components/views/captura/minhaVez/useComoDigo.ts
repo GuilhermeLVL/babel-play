@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { frasePronta } from '../../../../core/legendas/fala/frasesProntas';
 import { versoesDaFala } from '../../../../core/legendas/outrosJeitos';
 import { baseLang } from '../../../../core/texto/idioma';
 import type { FalhaDoAssistente, NomeDoJeito } from '../../../../data/apiDoAssistente';
@@ -54,6 +55,12 @@ const ESPERA_DO_TRADUTOR_MS = 90_000;
  * em décimos de segundo. O tradutor que ainda não foi baixado vem no primeiro toque, e só nele.
  */
 async function noAparelho(p: PedidoDeJeitos, preparando: () => void): Promise<JeitoNaTela[]> {
+  /* A frase de todo dia já vem escrita: não precisa do tradutor, nem de esperar o download dele. */
+  const pronta = frasePronta(p.minhaFala, p.langDaPessoa, p.lang);
+  if (pronta)
+    return (['natural', 'formal'] as const)
+      .map((jeito) => ({ jeito, texto: pronta.dizer[jeito], traducao: pronta.pensei[jeito] }))
+      .filter((j) => !igual(j.texto, p.naTela ?? ''));
   const { tradutorLocalDaPreTraducaoDeLegendas } = await import('../../../../gateway');
   const tradutor = tradutorLocalDaPreTraducaoDeLegendas(baseLang(p.langDaPessoa), p.lang);
   const ate = Date.now() + ESPERA_DO_TRADUTOR_MS;

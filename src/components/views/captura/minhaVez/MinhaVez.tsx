@@ -3,6 +3,7 @@ import '../../../../styles/minhaVez.css';
 import { Shapes, Snail, Sparkles, Volume2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
+import { frasePronta } from '../../../../core/legendas/fala/frasesProntas';
 import { type FalaMinha, paraDizer } from '../../../../core/legendas/minhaVez';
 import { versoesDaFala } from '../../../../core/legendas/outrosJeitos';
 import { useConsentimentoDeNuvem } from '../../../../lib/consentimentoDeNuvem';
@@ -34,7 +35,7 @@ export interface ConfigDaMinhaVez {
 /**
  * A SUA VEZ (pedido do dono, 30/12/2026): a pessoa fala no idioma dela e lê, grande, a frase para dizer no idioma da conversa. Fica
  * separada da legenda do que os outros falam. Ouvir no ritmo normal e devagar ajuda na pronúncia; "Outros jeitos de dizer" traz a mesma
- * ideia em frases curtas e no registro formal, no próprio aparelho; com IA, só para quem pede. Serve à janela flutuante e à tela do Ao vivo.
+ * ideia em frases curtas, no jeito natural e no formal, no próprio aparelho; com IA, só para quem pede. Serve à janela flutuante e à tela do Ao vivo.
  */
 export default function MinhaVez({
   fala,
@@ -61,8 +62,12 @@ export default function MinhaVez({
   const ocupado = estado === 'pensando' || estado === 'preparando';
   /* Só oferece o que muda alguma coisa: "Bom dia" não tem outro jeito que valha um botão. */
   const temNoAparelho = useMemo(
-    () => !base.jaFalou && !fala.parcial && versoesDaFala(fala.original, langDaPessoa).length > 0,
-    [base.jaFalou, fala.parcial, fala.original, langDaPessoa],
+    () =>
+      !base.jaFalou &&
+      !fala.parcial &&
+      (versoesDaFala(fala.original, langDaPessoa).length > 0 ||
+        !!frasePronta(fala.original, langDaPessoa, langDaConversa)),
+    [base.jaFalou, fala.parcial, fala.original, langDaPessoa, langDaConversa],
   );
 
   const pedido = { minhaFala: fala.original, lang: langDaConversa, langDaPessoa, contexto, naTela: base.dizer };

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { CATALOGO_DA_LOJA } from '../src/core/loja'
 import type { CenaDoSinal } from '../src/lib/sinal/cenas'
 import { type Alvo, alvoDe, medidaDoAlvo, momentoDe } from '../src/lib/sinal/forma/alvo'
-import { criarFolego, DEGRAUS } from '../src/lib/sinal/forma/folego'
+import { criarFolego, DEGRAUS, PARADA } from '../src/lib/sinal/forma/folego'
 import { nuvemDaEscrita, nuvemDaGravura, nuvemDoGrafico } from '../src/lib/sinal/forma/nuvem'
 import { FORMAS, sombraDoPar, TOQUES } from '../src/lib/sinal/forma/sombra'
 import { numeroDoRepouso, TEMAS_EM_FORMA } from '../src/lib/sinal/forma/temas'
@@ -174,6 +174,20 @@ describe('o fôlego do aparelho', () => {
     const f = criarFolego()
     correr(f, () => 33.3)
     expect(f.agora).toBe(DEGRAUS[0])
+  })
+  it('sem fôlego nem para o menor degrau, a cena para e não volta a gastar', () => {
+    const f = criarFolego()
+    correr(f, () => 55)
+    expect(f.agora).toBe(DEGRAUS[PARADA])
+  })
+  it('travado de vez (menos de 12 quadros por segundo), para em poucos segundos', () => {
+    const f = criarFolego()
+    let passou = 0
+    while (!f.agora.parada && passou < 60_000) {
+      f.contar(300)
+      passou += 300
+    }
+    expect(passou).toBeLessThanOrEqual(3600)
   })
   it('uma pausa não é lentidão, e o começo guardado é respeitado', () => {
     const f = criarFolego(2)

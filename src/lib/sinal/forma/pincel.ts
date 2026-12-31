@@ -103,6 +103,11 @@ export function criarPincel(cv: HTMLCanvasElement, graos: number) {
     powerPreference: 'low-power',
   });
   if (!gl) return null;
+  /* Sem placa de vídeo o navegador desenha com o processador: cada quadro sai do tempo de ouvir e traduzir. */
+  const quem = gl.getExtension('WEBGL_debug_renderer_info');
+  const semPlaca = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(
+    String(quem ? gl.getParameter(quem.UNMASKED_RENDERER_WEBGL) : ''),
+  );
   const sombra = (tipo: number, texto: string) => {
     const s = gl.createShader(tipo) as WebGLShader;
     gl.shaderSource(s, texto);
@@ -130,6 +135,7 @@ export function criarPincel(cv: HTMLCanvasElement, graos: number) {
   const nuvens = [memoria(1, vazia, gl.DYNAMIC_DRAW), memoria(2, vazia, gl.DYNAMIC_DRAW)] as const;
 
   return {
+    semPlaca,
     guardar(qual: 0 | 1, pontos: Float32Array) {
       gl.bindBuffer(gl.ARRAY_BUFFER, nuvens[qual]);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, pontos);

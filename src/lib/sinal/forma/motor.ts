@@ -5,7 +5,7 @@ import { aoMudarOTema, coresDoCenario } from '../coresDoTema';
 import { desenho } from '../desenhos';
 import { assinarGosto, gosto, jeitoAgora } from '../gosto';
 import { type Alvo, alvoDe, medidaDoAlvo } from './alvo';
-import { criarFolego } from './folego';
+import { criarFolego, PARADA } from './folego';
 import { type Escrita, type Nuvem, pintarEscrita } from './nuvem';
 import { criarPincel, type Rgb } from './pincel';
 import { nuvemEmSegundoPlano } from './segundoPlano';
@@ -28,6 +28,7 @@ const RASTRO_S = 2.6;
 /** Quantos desenhos já pontilhados ficam à mão (2 MB cada um). */
 const GRAVURAS = 8;
 const CHAVE_DO_FOLEGO = 'frasy.cena_folego';
+const TENTA_DE_NOVO_MS = 3 * 24 * 3600_000;
 const ENTRE_ATOS = [2.6, 2.6] as const;
 const GESTO = { errou: 5, balancou: 6 } as const;
 const hex = (c: string): Rgb => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as unknown as Rgb;
@@ -79,21 +80,26 @@ export function criarMotorEmForma(
   const pequeno = !!o.caixa || win.matchMedia('(max-width: 760px)').matches;
   const graos = o.leve ? 36_000 : pequeno ? 60_000 : 130_000;
   const pincel = criarPincel(cv, graos);
-  /* começa um degrau acima de onde este aparelho parou da outra vez: se foi só um dia ruim, ele volta */
+  /* Começa um degrau acima de onde este aparelho parou da outra vez: se foi só um dia ruim, ele volta. Quem nem no menor andou só tenta de novo
+     depois de uns dias, e placa de vídeo que é só o processador (`pincel.semPlaca`) nem tenta: ele é da legenda. */
   const guardado = () => {
     try {
-      return Number(localStorage.getItem(CHAVE_DO_FOLEGO)) || 0;
+      const [d, em] = (localStorage.getItem(CHAVE_DO_FOLEGO) ?? '').split('@').map(Number);
+      return d === PARADA && Date.now() - (em || 0) < TENTA_DE_NOVO_MS ? PARADA : (d || 0) - 1;
     } catch {
       return 0;
     }
   };
-  const folego = criarFolego(guardado() - 1, (d) => {
+  const folego = criarFolego(pincel?.semPlaca ? PARADA : guardado(), (d) => {
+    parados = 0;
     try {
-      localStorage.setItem(CHAVE_DO_FOLEGO, String(d));
+      localStorage.setItem(CHAVE_DO_FOLEGO, `${d}@${Date.now()}`);
     } catch {
       /* sem onde guardar, descobre de novo */
     }
   });
+  /** A cena não se mexe: a pessoa desligou as animações, ou o aparelho não dá conta delas. */
+  const parado = () => o.parado || folego.agora.parada;
   const gravuras = new Map<string, Nuvem>();
   if (!pincel) return null;
   const raiz = document.documentElement;
@@ -132,7 +138,7 @@ export function criarMotorEmForma(
   let embalo = 0;
   let brincouEm = -9999;
   let toque = { x: 0, y: 0, v: 0 };
-  let nasce = o.parado ? 1 : 0;
+  let nasce = parado() ? 1 : 0;
   let ato: { qual: Ato; v: number; lado: 1 | -1; forca: number } | null = null;
   let ateOAto = 3.4;
   let vezDoAto = 0;
@@ -155,7 +161,7 @@ export function criarMotorEmForma(
     const propria = alvo?.tipo === 'gravura' ? corDeVerdade(alvo.nome) : undefined;
     alvoDasCores = [hex(c.traco), hex(propria ?? c.destaque), hex(c.raro)];
     claro = claroOuNao(c.fundo);
-    if (!ultima || o.parado) cores = alvoDasCores;
+    if (!ultima || parado()) cores = alvoDasCores;
     acordar();
   };
 
@@ -242,7 +248,7 @@ export function criarMotorEmForma(
           chave: alvo.tipo === 'forma' ? alvo.tema : 'sinal',
           corpo: corpo ?? { forma: 'return vec4(0.);', toque: '' },
         };
-    const sai = para && forca > 0.02 && !o.parado && !proximo.direto ? para : null;
+    const sai = para && forca > 0.02 && !parado() && !proximo.direto ? para : null;
     const como = pincel.preparar(sai?.parte ?? parte, parte);
     if (como === 'espera') return;
     /* a viagem não coube nesta placa: aparece direto no lugar */
@@ -262,7 +268,7 @@ export function criarMotorEmForma(
   };
 
   const desenhar = (dt: number) => {
-    if (proximo && (e === 1 || o.parado)) partir();
+    if (proximo && (e === 1 || parado())) partir();
     if (!para || !de) return;
     const r = pedido?.lugar.getBoundingClientRect();
     const naTela = !!r && r.width >= 8 && r.height >= 8 && r.bottom > 0 && r.top < win.innerHeight;
@@ -272,7 +278,7 @@ export function criarMotorEmForma(
       const m = medidaDoAlvo(para.alvo, lugar, para.nuvem, pedido?.sutil);
       const chave = [pedido?.lugar === lugarDeAntes, para.chave, para.alvo.lado].join();
       /* trocou o lugar ou o que está nele: parte de onde estava. A página rolou: vai junto, sem atraso */
-      if (ultima && chave !== medidaDe && !o.parado && forca > 0.02)
+      if (ultima && chave !== medidaDe && !parado() && forca > 0.02)
         desvio = {
           x: ultima.x - m.x,
           y: ultima.y - m.y,
@@ -287,7 +293,7 @@ export function criarMotorEmForma(
       }
       medidaDe = [true, para.chave, para.alvo.lado].join();
       lugarDeAntes = pedido?.lugar ?? null;
-      const k = o.parado ? 0 : Math.exp(-dt * 5.2);
+      const k = parado() ? 0 : Math.exp(-dt * 5.2);
       for (const c of ['x', 'y', 'escala', 'mw', 'mh'] as const) desvio[c] *= k;
       ultima = {
         x: m.x + desvio.x,
@@ -299,12 +305,12 @@ export function criarMotorEmForma(
     }
     if (!ultima) return;
     const querSutil = pedido?.sutil ? 1 : 0;
-    sutil = o.parado || forca < 0.03 ? querSutil : sutil + (querSutil - sutil) * Math.min(1, dt * 3.4);
-    luz = luz && !o.parado ? luz + (ultima.escala - luz) * Math.min(1, dt * 3) : ultima.escala;
+    sutil = parado() || forca < 0.03 ? querSutil : sutil + (querSutil - sutil) * Math.min(1, dt * 3.4);
+    luz = luz && !parado() ? luz + (ultima.escala - luz) * Math.min(1, dt * 3) : ultima.escala;
     const ha = naTela ? 1 : 0;
-    forca = o.parado ? ha : forca + Math.max(-dt / 0.35, Math.min(dt / 0.5, ha - forca));
+    forca = parado() ? ha : forca + Math.max(-dt / 0.35, Math.min(dt / 0.5, ha - forca));
     if (e < 1) {
-      e = Math.min(1, e + dt / (proximo || quer ? duracao * 0.45 : duracao));
+      e = parado() ? 1 : Math.min(1, e + dt / (proximo || quer ? duracao * 0.45 : duracao));
     }
     /* pousou: passa para o programa de uma forma só, que custa a metade, assim que ele estiver pronto */
     if (de !== para && e > 0.5 && pincel.preparar(para.parte, para.parte) === 'pronto' && e === 1) {
@@ -314,7 +320,7 @@ export function criarMotorEmForma(
     if (gesto > 0) gesto = gesto + dt / GESTO_S >= 1 ? 0 : gesto + dt / GESTO_S;
     const nivel = pedido?.nivel?.() ?? 0;
     voz += (nivel - voz) * Math.min(1, dt * (nivel > voz ? 14 : 4));
-    const kc = o.parado ? 1 : Math.min(1, dt * 3.4);
+    const kc = parado() ? 1 : Math.min(1, dt * 3.4);
     cores = cores.map((c, i) => c.map((v, j) => v + (alvoDasCores[i][j] - v) * kc)) as unknown as typeof cores;
     nasce = Math.min(1, nasce + dt / CHEGADA_S);
     if (toque.v > 0) toque.v = toque.v + dt >= TOQUE_S ? 0 : toque.v + dt;
@@ -325,7 +331,7 @@ export function criarMotorEmForma(
     const querY = ponteiro.z > 0 ? (ponteiro.y / a.height) * 2 - 1 : Math.cos(t * 0.19) * 0.4;
     inclina[0] += (querX - inclina[0]) * Math.min(1, dt * 2.2);
     inclina[1] += (querY - inclina[1]) * Math.min(1, dt * 2.2);
-    ponteiro.forca += ((o.parado ? 0 : ponteiro.z) - ponteiro.forca) * Math.min(1, dt * 5);
+    ponteiro.forca += ((parado() ? 0 : ponteiro.z) - ponteiro.forca) * Math.min(1, dt * 5);
     const { transformacao } = jeitoAgora();
     const aumento = corte(para)[2];
     pincel.pintar({
@@ -353,7 +359,7 @@ export function criarMotorEmForma(
       toque: [toque.x, toque.y, toque.v],
       ato: ato ? [numeroDoAto(ato.qual), ato.v, ato.lado, ato.forca] : [0, 0, 1, 0],
       /* gráfico fica de frente: as marcas em volta dele são da página */
-      inclina: o.parado || para.alvo.tipo === 'grafico' ? [0, 0] : inclina,
+      inclina: parado() || para.alvo.tipo === 'grafico' ? [0, 0] : inclina,
       nasce,
       grao: gosto().tamanho,
       vivas: [viva('0'), viva('1')],
@@ -388,7 +394,7 @@ export function criarMotorEmForma(
   };
   /** Escolhe, conduz e encerra os atos. A forma e o desenho fazem de tudo; a palavra só o que não atrapalha a leitura. */
   const atuar = (dt: number, nivel: number) => {
-    if (o.parado || !para) return;
+    if (parado() || !para) return;
     if (ato) {
       ato.v += dt / DURA[ato.qual];
       if (ato.v >= 1) ato = null;
@@ -429,19 +435,20 @@ export function criarMotorEmForma(
     const agora = doRelogio + adianto;
     quadro = 0;
     if (!vivo || doc.hidden) return;
-    if (!o.parado && e === 1) folego.contar(agora - quadroDeAntes);
+    /* a viagem custa o dobro e não diz do aparelho; travando nela, diz */
+    if (!parado() && (e === 1 || agora - quadroDeAntes > 60)) folego.contar(agora - quadroDeAntes);
     quadroDeAntes = agora;
     if (agora - antes >= QUADRO_MS) {
       const dt = Math.min(0.05, (agora - antes) / 1000);
       antes = agora;
       agito *= Math.exp(-dt * 1.6);
-      if (!o.parado) t += dt * Math.max(0.35, gosto().fluidez) * (1 + agito);
+      if (!parado()) t += dt * Math.max(0.35, gosto().fluidez) * (1 + agito);
       /* o lugar pode ganhar tamanho depois de pedido, e o gráfico muda de forma com a janela */
       if (pedido && (semTamanho || !para || para.alvo.tipo === 'grafico') && !proximo) conferir();
       desenhar(dt);
     }
-    if (o.parado) {
-      if (++parados < 24 || proximo) acordar();
+    if (parado()) {
+      if (++parados < (o.parado ? 24 : 6) || proximo) acordar();
       return;
     }
     if (!pedido && forca <= 0) return void pincel.limpar();
@@ -454,9 +461,11 @@ export function criarMotorEmForma(
 
   const aoMexer = (ev: Event) => {
     mexeuEm = performance.now();
+    /* cena parada não responde à mão: redesenhar a cada movimento dela seria o custo sem a graça */
+    if (parado() && ('pointerType' in ev || ev.type === 'keydown')) return;
     parados = 0;
     /* sem `instanceof`: o evento da janela flutuante é da classe de lá */
-    if ('pointerType' in ev && !o.parado) sentirPonteiro(ev as PointerEvent);
+    if ('pointerType' in ev && !parado()) sentirPonteiro(ev as PointerEvent);
     acordar();
   };
   const sentirPonteiro = (ev: PointerEvent) => {
@@ -510,7 +519,7 @@ export function criarMotorEmForma(
     aoMudarOTema(tentar),
     assinarGosto(tentar),
     cenas.assinarReacoes((r) => {
-      if (o.parado || !para) return;
+      if (parado() || !para) return;
       qual = r === 'lembrou' ? OPCOES_DO_JEITO.resposta.indexOf(jeitoAgora().resposta) + 1 : GESTO[r];
       gesto = 0.001;
       acordar();

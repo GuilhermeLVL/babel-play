@@ -396,6 +396,11 @@ html[data-chega='faixa'] .jv-o [data-palavra] {
   }
 }
 
+/* as ações do que a pessoa escolheu ficam à vista, com ou sem o ponteiro em cima */
+.jv:has(.jv-linha[data-foco]) .jv-pe [role='toolbar'] {
+  opacity: 1 !important;
+}
+
 /* ── TIRA: baixa e larga ── */
 .jv[data-forma='tira'] {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;

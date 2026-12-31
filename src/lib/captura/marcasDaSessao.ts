@@ -83,12 +83,13 @@ export function comoAnotacoes(idsNaOrdem: readonly string[]): Anotacao[] {
 
 function gravar(sessaoId: string, idsNaOrdem: readonly string[]): void {
   try {
-    const chave = `readingAnnotations:${sessaoId}`;
     const trocadas = new Set([...mexidas].flatMap((k) => [`cap-g-${k}`, `cap-n-${k}`]));
-    const antes = lerAnotacoes(localStorage.getItem(chave)).filter((a) => !trocadas.has(a.id));
+    const antes = lerAnotacoes(localStorage.getItem(`readingAnnotations:${sessaoId}`)).filter(
+      (a) => !trocadas.has(a.id),
+    );
     const todas = [...antes, ...comoAnotacoes(idsNaOrdem)];
-    if (todas.length) localStorage.setItem(chave, JSON.stringify(todas));
-    else localStorage.removeItem(chave);
+    if (todas.length) localStorage.setItem(`readingAnnotations:${sessaoId}`, JSON.stringify(todas));
+    else localStorage.removeItem(`readingAnnotations:${sessaoId}`);
   } catch {
     /* sem armazenamento neste navegador: a sessão está salva, só as marcas não ficam */
   }

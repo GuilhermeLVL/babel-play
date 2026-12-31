@@ -50,7 +50,12 @@ const FOLGA_DO_CORTE = 1.6;
  * A FALA SEM PAUSA PASSOU DO TETO: corta agora? O corte cego partia a frase no meio da palavra ("beginning to get ve|ry tired"), e cada pedaço era
  * transcrito e traduzido sozinho. Na respiração, ele espera o próximo respiro, até um limite; o texto da fala segue crescendo na tela enquanto isso.
  */
-export function deveCortar(e: { decorridoMs: number; tetoMs: number; silencioMs: number; naRespiracao: boolean }): boolean {
+export function deveCortar(e: {
+  decorridoMs: number;
+  tetoMs: number;
+  silencioMs: number;
+  naRespiracao: boolean;
+}): boolean {
   if (e.decorridoMs < e.tetoMs) return false;
   return !e.naRespiracao || e.silencioMs >= RESPIRO_MS || e.decorridoMs >= e.tetoMs * FOLGA_DO_CORTE;
 }

@@ -43,7 +43,7 @@ Medido em 28/11/2026 com as migrações PG reais e o usuário pesado do semeador
 | CLS                                                            | < 0,1                                                 | idem                                                                                        |
 | INP                                                            | < 200 ms                                              | `scripts/perf/telas/medir-telas.mjs` (Event Timing por interação, celular médio, CPU 4×/6×) |
 
-Nota do teto de JS inicial (28/12/2026): subiu de 188 para 245 KB gzip sem código novo. O menu, o Início e os ícones já desciam em toda primeira visita, numa segunda rodada de rede; agora o HTML os pede com `modulepreload` (`scripts/vite/preCarregarCasca.ts`) e por isso entram na conta. A guarda que importa para uma tela ficar pesada passou a ser `frontend.telas`.
+Nota do teto de JS inicial (28/12/2026): subiu de 188 para 245 KB gzip sem código novo. O menu, o Início e os ícones já desciam em toda primeira visita, numa segunda rodada de rede; agora o HTML os pede com `modulepreload` (`scripts/vite/preCarregarCasca.ts`) e por isso entram na conta. A guarda que importa para uma tela ficar pesada passou a ser `frontend.telas`. Em 31/12/2026 foi a 248: o movimento do app e os temas em forma somaram 0,3 KB acima do teto na entrada, com o motor e as cenas sob demanda.
 
 Nota do teto de JS inicial (25/11/2026): subiu de 181 para 184 KB gzip porque a onda 3 do backlog deixou o medido em 182,3 KB (flags novas em `planos.ts`, armazém do áudio do cartão e medidor da conversa virtual na captura). Se a próxima mudança passar de 184, antes de subir o teto procure o que pode descer para um chunk sob demanda.
 

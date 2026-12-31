@@ -1,41 +1,1151 @@
 [
-  {"id": "atraso", "pt": {"fala": ["desculpe o atraso", "desculpe pelo atraso", "desculpa a demora", "desculpe a demora", "desculpe eu me atrasei"], "natural": "Desculpa a demora!", "formal": "Peço desculpas pelo atraso."}, "en": {"fala": ["sorry i'm late", "sorry for the delay", "sorry i'm running late"], "natural": "Sorry I'm late!", "formal": "I apologize for being late."}, "es": {"fala": ["perdón por el retraso", "perdón por la demora", "perdón llegué tarde", "disculpa la demora"], "natural": "¡Perdón por la demora!", "formal": "Le pido disculpas por el retraso."}, "fr": {"natural": "Pardon pour le retard !", "formal": "Je vous prie d'excuser mon retard."}, "de": {"natural": "Sorry für die Verspätung!", "formal": "Ich bitte um Entschuldigung für die Verspätung."}, "it": {"natural": "Scusa il ritardo!", "formal": "Mi scuso per il ritardo."}},
-  {"id": "vou_atrasar", "pt": {"fala": ["vou me atrasar", "vou chegar atrasado", "vou chegar atrasada", "vou atrasar um pouco", "vou me atrasar um pouco"], "natural": "Vou me atrasar um pouquinho.", "formal": "Informo que vou me atrasar um pouco."}, "en": {"fala": ["i'm going to be late", "i'll be late", "i'm running late"], "natural": "I'm running a bit late.", "formal": "I'm afraid I will be slightly late."}, "es": {"fala": ["voy a llegar tarde", "voy a tardar un poco", "llego tarde"], "natural": "Voy a llegar un poquito tarde.", "formal": "Lamento informarle que llegaré un poco tarde."}, "fr": {"natural": "Je vais avoir un peu de retard.", "formal": "Je suis au regret de vous dire que j'aurai un peu de retard."}, "de": {"natural": "Ich verspäte mich ein bisschen.", "formal": "Leider werde ich mich etwas verspäten."}, "it": {"natural": "Arrivo con un po' di ritardo.", "formal": "Purtroppo arriverò con un leggero ritardo."}},
-  {"id": "nao_entendi", "pt": {"fala": ["não entendi", "não entendi direito", "não entendi bem", "desculpe não entendi", "não entendi nada"], "natural": "Desculpa, não peguei essa.", "formal": "Desculpe, não compreendi bem."}, "en": {"fala": ["i didn't understand", "i don't understand", "i didn't get that", "sorry i didn't understand"], "natural": "Sorry, I didn't catch that.", "formal": "I'm sorry, I didn't quite understand."}, "es": {"fala": ["no entendí", "no entendí bien", "no entiendo", "perdón no entendí"], "natural": "Perdón, no te entendí.", "formal": "Disculpe, no le entendí bien."}, "fr": {"natural": "Pardon, je n'ai pas compris.", "formal": "Excusez-moi, je n'ai pas bien compris."}, "de": {"natural": "Sorry, das habe ich nicht verstanden.", "formal": "Entschuldigen Sie, das habe ich nicht ganz verstanden."}, "it": {"natural": "Scusa, non ho capito.", "formal": "Mi scusi, non ho capito bene."}},
-  {"id": "repetir", "pt": {"fala": ["você pode repetir", "pode repetir", "repete", "pode falar de novo", "você pode falar de novo"], "natural": "Pode repetir?", "formal": "Poderia repetir, por favor?"}, "en": {"fala": ["can you repeat", "can you repeat that", "could you repeat that", "can you say that again"], "natural": "Can you say that again?", "formal": "Could you please repeat that?"}, "es": {"fala": ["puedes repetir", "puede repetir", "me lo repites", "puedes repetirlo"], "natural": "¿Me lo repites?", "formal": "¿Podría repetirlo, por favor?"}, "fr": {"natural": "Tu peux répéter ?", "formal": "Pourriez-vous répéter, s'il vous plaît ?"}, "de": {"natural": "Kannst du das nochmal sagen?", "formal": "Könnten Sie das bitte wiederholen?"}, "it": {"natural": "Puoi ripetere?", "formal": "Potrebbe ripetere, per favore?"}},
-  {"id": "mais_devagar", "pt": {"fala": ["você pode falar mais devagar", "pode falar mais devagar", "fala mais devagar", "pode repetir mais devagar", "você pode repetir mais devagar"], "natural": "Pode falar mais devagar?", "formal": "Poderia falar um pouco mais devagar, por favor?"}, "en": {"fala": ["can you speak more slowly", "can you speak slower", "can you slow down", "can you repeat that more slowly"], "natural": "Can you slow down a bit?", "formal": "Could you speak a little more slowly, please?"}, "es": {"fala": ["puedes hablar más despacio", "puedes hablar más lento", "habla más despacio", "puedes repetirlo más despacio"], "natural": "¿Puedes hablar más despacio?", "formal": "¿Podría hablar un poco más despacio, por favor?"}, "fr": {"natural": "Tu peux parler plus lentement ?", "formal": "Pourriez-vous parler un peu plus lentement, s'il vous plaît ?"}, "de": {"natural": "Kannst du langsamer sprechen?", "formal": "Könnten Sie bitte etwas langsamer sprechen?"}, "it": {"natural": "Puoi parlare più piano?", "formal": "Potrebbe parlare un po' più lentamente, per favore?"}},
-  {"id": "o_que_significa", "pt": {"fala": ["o que isso significa", "o que significa isso", "o que isso quer dizer", "o que quer dizer isso"], "natural": "O que isso quer dizer?", "formal": "Poderia me explicar o que isso significa?"}, "en": {"fala": ["what does that mean", "what does this mean", "what do you mean"], "natural": "What does that mean?", "formal": "Could you explain what that means?"}, "es": {"fala": ["qué significa eso", "qué quiere decir eso", "qué significa esto"], "natural": "¿Qué quiere decir eso?", "formal": "¿Podría explicarme qué significa eso?"}, "fr": {"natural": "Ça veut dire quoi ?", "formal": "Pourriez-vous m'expliquer ce que cela signifie ?"}, "de": {"natural": "Was heißt das?", "formal": "Könnten Sie mir erklären, was das bedeutet?"}, "it": {"natural": "Che vuol dire?", "formal": "Potrebbe spiegarmi che cosa significa?"}},
-  {"id": "como_se_diz", "pt": {"fala": ["como se diz isso", "como eu digo isso", "como se fala isso"], "natural": "Como se fala isso?", "formal": "Como se diz isto, por favor?"}, "en": {"fala": ["how do you say that", "how do you say this"], "natural": "How do you say this?", "formal": "Could you tell me how to say this?"}, "es": {"fala": ["cómo se dice eso", "cómo se dice esto"], "natural": "¿Cómo se dice esto?", "formal": "¿Podría decirme cómo se dice esto?"}, "fr": {"natural": "Comment on dit ça ?", "formal": "Pourriez-vous me dire comment on dit cela ?"}, "de": {"natural": "Wie sagt man das?", "formal": "Könnten Sie mir sagen, wie man das sagt?"}, "it": {"natural": "Come si dice questo?", "formal": "Potrebbe dirmi come si dice?"}},
-  {"id": "fome", "pt": {"fala": ["estou com fome", "estou com muita fome", "estou morrendo de fome"], "natural": "Tô morrendo de fome.", "formal": "Estou com bastante fome."}, "en": {"fala": ["i'm hungry", "i'm very hungry", "i'm starving"], "natural": "I'm starving.", "formal": "I'm rather hungry."}, "es": {"fala": ["tengo hambre", "tengo mucha hambre", "me muero de hambre"], "natural": "Me muero de hambre.", "formal": "Tengo bastante hambre."}, "fr": {"natural": "Je meurs de faim.", "formal": "J'ai très faim."}, "de": {"natural": "Ich hab einen Riesenhunger.", "formal": "Ich habe großen Hunger."}, "it": {"natural": "Sto morendo di fame.", "formal": "Ho molta fame."}},
-  {"id": "vamos_comer", "pt": {"fala": ["vamos comer", "vamos comer alguma coisa", "vamos comer algo"], "natural": "Bora comer alguma coisa?", "formal": "Você gostaria de comer alguma coisa?"}, "en": {"fala": ["let's eat", "let's eat something", "do you want to eat something", "shall we eat something"], "natural": "Want to grab a bite?", "formal": "Would you like to have something to eat?"}, "es": {"fala": ["vamos a comer", "vamos a comer algo", "comemos algo"], "natural": "¿Comemos algo?", "formal": "¿Le gustaría comer algo?"}, "fr": {"natural": "On mange quelque chose ?", "formal": "Aimeriez-vous manger quelque chose ?"}, "de": {"natural": "Wollen wir was essen?", "formal": "Möchten Sie etwas essen?"}, "it": {"natural": "Mangiamo qualcosa?", "formal": "Le andrebbe di mangiare qualcosa?"}},
-  {"id": "cafe", "pt": {"fala": ["um café", "me vê um café", "eu gostaria de um café", "quero um café", "eu quero um café"], "natural": "Um café, por favor.", "formal": "Eu gostaria de um café, por favor."}, "en": {"fala": ["a coffee", "i want a coffee", "i'd like a coffee", "can i get a coffee"], "natural": "Can I get a coffee?", "formal": "I would like a coffee, please."}, "es": {"fala": ["un café", "quiero un café", "me das un café", "me gustaría un café"], "natural": "¿Me das un café?", "formal": "Quisiera un café, por favor."}, "fr": {"natural": "Un café, s'il vous plaît.", "formal": "Je voudrais un café, s'il vous plaît."}, "de": {"natural": "Einen Kaffee, bitte.", "formal": "Ich hätte gern einen Kaffee, bitte."}, "it": {"natural": "Un caffè, per favore.", "formal": "Vorrei un caffè, per favore."}},
-  {"id": "conta", "pt": {"fala": ["a conta", "me traz a conta", "você pode trazer a conta", "pode trazer a conta", "pode fechar a conta"], "natural": "A conta, por favor.", "formal": "Poderia trazer a conta, por favor?"}, "en": {"fala": ["the check", "the bill", "can we get the check", "can i get the check", "can you bring the check"], "natural": "Can we get the check?", "formal": "Could you bring us the check, please?"}, "es": {"fala": ["la cuenta", "me traes la cuenta", "puede traer la cuenta", "nos trae la cuenta"], "natural": "La cuenta, por favor.", "formal": "¿Podría traernos la cuenta, por favor?"}, "fr": {"natural": "L'addition, s'il vous plaît.", "formal": "Pourriez-vous nous apporter l'addition, s'il vous plaît ?"}, "de": {"natural": "Zahlen, bitte.", "formal": "Könnten Sie uns bitte die Rechnung bringen?"}, "it": {"natural": "Il conto, per favore.", "formal": "Potrebbe portarci il conto, per favore?"}},
-  {"id": "cartao", "pt": {"fala": ["posso pagar com cartão", "aceita cartão", "vocês aceitam cartão", "você aceita cartão"], "natural": "Aceita cartão?", "formal": "Eu poderia pagar com cartão?"}, "en": {"fala": ["can i pay by card", "can i pay with a card", "do you take cards", "do you accept cards"], "natural": "Do you take cards?", "formal": "May I pay by card?"}, "es": {"fala": ["puedo pagar con tarjeta", "aceptan tarjeta", "acepta tarjeta"], "natural": "¿Aceptan tarjeta?", "formal": "¿Podría pagar con tarjeta?"}, "fr": {"natural": "Vous prenez la carte ?", "formal": "Puis-je payer par carte ?"}, "de": {"natural": "Geht auch Karte?", "formal": "Könnte ich mit Karte bezahlen?"}, "it": {"natural": "Prendete la carta?", "formal": "Potrei pagare con la carta?"}},
-  {"id": "quanto_custa", "pt": {"fala": ["quanto custa", "quanto custa isso", "quanto é", "quanto está", "quanto que é"], "natural": "Quanto é?", "formal": "Poderia me dizer quanto custa?"}, "en": {"fala": ["how much is it", "how much does it cost", "how much is this", "how much"], "natural": "How much is this?", "formal": "Could you tell me how much this costs?"}, "es": {"fala": ["cuánto cuesta", "cuánto cuesta esto", "cuánto es", "cuánto vale"], "natural": "¿Cuánto es?", "formal": "¿Podría decirme cuánto cuesta?"}, "fr": {"natural": "C'est combien ?", "formal": "Pourriez-vous me dire combien cela coûte ?"}, "de": {"natural": "Was kostet das?", "formal": "Könnten Sie mir sagen, wie viel das kostet?"}, "it": {"natural": "Quanto costa?", "formal": "Potrebbe dirmi quanto costa?"}},
-  {"id": "banheiro", "pt": {"fala": ["onde fica o banheiro", "onde é o banheiro", "onde tem banheiro"], "natural": "Onde é o banheiro?", "formal": "Com licença, poderia me dizer onde fica o banheiro?"}, "en": {"fala": ["where is the bathroom", "where's the bathroom", "where is the restroom", "where is the toilet"], "natural": "Where's the bathroom?", "formal": "Excuse me, could you tell me where the restroom is?"}, "es": {"fala": ["dónde está el baño", "dónde queda el baño"], "natural": "¿Dónde está el baño?", "formal": "Disculpe, ¿podría decirme dónde está el baño?"}, "fr": {"natural": "Où sont les toilettes ?", "formal": "Excusez-moi, pourriez-vous me dire où sont les toilettes ?"}, "de": {"natural": "Wo ist die Toilette?", "formal": "Entschuldigung, könnten Sie mir sagen, wo die Toilette ist?"}, "it": {"natural": "Dov'è il bagno?", "formal": "Mi scusi, potrebbe dirmi dov'è il bagno?"}},
-  {"id": "ajuda", "pt": {"fala": ["você pode me ajudar", "pode me ajudar", "me ajuda", "preciso de ajuda"], "natural": "Me dá uma mãozinha?", "formal": "Você poderia me ajudar, por favor?"}, "en": {"fala": ["can you help me", "help me", "i need help", "could you help me"], "natural": "Can you give me a hand?", "formal": "Could you please help me?"}, "es": {"fala": ["puedes ayudarme", "me puedes ayudar", "me ayudas", "necesito ayuda"], "natural": "¿Me echas una mano?", "formal": "¿Podría ayudarme, por favor?"}, "fr": {"natural": "Tu peux me donner un coup de main ?", "formal": "Pourriez-vous m'aider, s'il vous plaît ?"}, "de": {"natural": "Kannst du mir kurz helfen?", "formal": "Könnten Sie mir bitte helfen?"}, "it": {"natural": "Mi dai una mano?", "formal": "Potrebbe aiutarmi, per favore?"}},
-  {"id": "obrigado", "pt": {"fala": ["obrigado", "obrigada", "muito obrigado", "muito obrigada"], "natural": "Valeu!", "formal": "Agradeço muito."}, "en": {"fala": ["thanks", "thank you", "thank you very much", "thanks a lot"], "natural": "Thanks a lot!", "formal": "Thank you very much."}, "es": {"fala": ["gracias", "muchas gracias"], "natural": "¡Mil gracias!", "formal": "Le agradezco mucho."}, "fr": {"natural": "Merci beaucoup !", "formal": "Je vous remercie beaucoup."}, "de": {"natural": "Danke dir!", "formal": "Ich danke Ihnen vielmals."}, "it": {"natural": "Grazie mille!", "formal": "La ringrazio molto."}},
-  {"id": "de_nada", "pt": {"fala": ["de nada", "imagina", "não foi nada"], "natural": "Imagina!", "formal": "Não há de quê."}, "en": {"fala": ["you're welcome", "no problem", "don't mention it"], "natural": "No problem!", "formal": "You're very welcome."}, "es": {"fala": ["de nada", "no hay de qué"], "natural": "¡De nada!", "formal": "No hay de qué."}, "fr": {"natural": "De rien !", "formal": "Je vous en prie."}, "de": {"natural": "Kein Problem!", "formal": "Gern geschehen."}, "it": {"natural": "Figurati!", "formal": "Si figuri."}},
-  {"id": "prazer", "pt": {"fala": ["prazer em conhecer você", "prazer em te conhecer", "muito prazer", "prazer"], "natural": "Prazer em te conhecer!", "formal": "É um prazer conhecer você."}, "en": {"fala": ["nice to meet you", "pleased to meet you"], "natural": "Nice to meet you!", "formal": "It is a pleasure to meet you."}, "es": {"fala": ["mucho gusto", "encantado de conocerte", "encantada de conocerte", "un placer conocerte"], "natural": "¡Mucho gusto!", "formal": "Es un placer conocerle."}, "fr": {"natural": "Ravi de te rencontrer !", "formal": "C'est un plaisir de vous rencontrer."}, "de": {"natural": "Freut mich!", "formal": "Es freut mich sehr, Sie kennenzulernen."}, "it": {"natural": "Piacere di conoscerti!", "formal": "È un piacere conoscerla."}},
-  {"id": "tudo_bem", "pt": {"fala": ["tudo bem", "tudo bem com você", "como você está", "como vai", "como vai você", "oi tudo bem"], "natural": "E aí, tudo bem?", "formal": "Como tem passado?"}, "en": {"fala": ["how are you", "how are you doing", "how's it going"], "natural": "How's it going?", "formal": "How are you today?"}, "es": {"fala": ["cómo estás", "qué tal", "cómo te va", "hola qué tal"], "natural": "¿Qué tal?", "formal": "¿Cómo está usted?"}, "fr": {"natural": "Ça va ?", "formal": "Comment allez-vous ?"}, "de": {"natural": "Wie geht's?", "formal": "Wie geht es Ihnen?"}, "it": {"natural": "Come va?", "formal": "Come sta?"}},
-  {"id": "ate_amanha", "pt": {"fala": ["até amanhã", "te vejo amanhã", "a gente se vê amanhã"], "natural": "Até amanhã!", "formal": "Então nos vemos amanhã."}, "en": {"fala": ["see you tomorrow"], "natural": "See you tomorrow!", "formal": "I will see you tomorrow."}, "es": {"fala": ["hasta mañana", "nos vemos mañana"], "natural": "¡Nos vemos mañana!", "formal": "Entonces, hasta mañana."}, "fr": {"natural": "À demain !", "formal": "Alors, à demain."}, "de": {"natural": "Bis morgen!", "formal": "Dann sehen wir uns morgen."}, "it": {"natural": "A domani!", "formal": "Allora ci vediamo domani."}},
-  {"id": "preciso_ir", "pt": {"fala": ["preciso ir", "eu preciso ir", "tenho que ir", "tenho que ir embora", "preciso ir embora"], "natural": "Tenho que ir, tá?", "formal": "Infelizmente, preciso me retirar."}, "en": {"fala": ["i have to go", "i need to go", "i must go"], "natural": "I've got to go.", "formal": "I'm afraid I have to leave now."}, "es": {"fala": ["me tengo que ir", "tengo que irme", "me voy"], "natural": "Me tengo que ir.", "formal": "Lamentablemente, debo retirarme."}, "fr": {"natural": "Il faut que j'y aille.", "formal": "Je suis désolé, je dois partir maintenant."}, "de": {"natural": "Ich muss los.", "formal": "Leider muss ich jetzt gehen."}, "it": {"natural": "Devo scappare.", "formal": "Purtroppo ora devo andare."}},
-  {"id": "deixa_comigo", "pt": {"fala": ["pode deixar comigo", "deixa comigo", "eu cuido disso", "eu resolvo isso", "eu faço isso"], "natural": "Deixa comigo!", "formal": "Eu me encarrego disso."}, "en": {"fala": ["leave it to me", "i'll take care of it", "i've got this", "i'll handle it"], "natural": "I've got this.", "formal": "I will take care of it."}, "es": {"fala": ["déjamelo a mí", "yo me encargo", "yo me encargo de eso"], "natural": "¡Yo me encargo!", "formal": "Me ocuparé de ello."}, "fr": {"natural": "Je m'en occupe !", "formal": "Je me charge de cela."}, "de": {"natural": "Ich kümmere mich drum.", "formal": "Ich werde mich darum kümmern."}, "it": {"natural": "Ci penso io!", "formal": "Me ne occuperò io."}},
-  {"id": "concordo", "pt": {"fala": ["concordo", "eu concordo", "concordo com você", "estou de acordo"], "natural": "Concordo total.", "formal": "Estou plenamente de acordo."}, "en": {"fala": ["i agree", "i agree with you"], "natural": "Totally agree.", "formal": "I fully agree with you."}, "es": {"fala": ["estoy de acuerdo", "estoy de acuerdo contigo"], "natural": "Totalmente de acuerdo.", "formal": "Estoy plenamente de acuerdo con usted."}, "fr": {"natural": "Je suis tout à fait d'accord.", "formal": "Je partage entièrement votre avis."}, "de": {"natural": "Sehe ich auch so.", "formal": "Ich stimme Ihnen vollkommen zu."}, "it": {"natural": "Sono d'accordissimo.", "formal": "Sono pienamente d'accordo con lei."}},
-  {"id": "nao_concordo", "pt": {"fala": ["não concordo", "eu não concordo", "discordo", "não concordo com isso", "não concordo com você"], "natural": "Acho que não é bem assim.", "formal": "Com todo o respeito, discordo."}, "en": {"fala": ["i don't agree", "i disagree", "i don't agree with that", "i don't agree with you"], "natural": "I'm not so sure about that.", "formal": "With all due respect, I disagree."}, "es": {"fala": ["no estoy de acuerdo", "no estoy de acuerdo contigo", "no estoy de acuerdo con eso"], "natural": "No lo veo así.", "formal": "Con todo respeto, no estoy de acuerdo."}, "fr": {"natural": "Je ne vois pas ça comme ça.", "formal": "Avec tout le respect que je vous dois, je ne suis pas d'accord."}, "de": {"natural": "Das sehe ich anders.", "formal": "Bei allem Respekt, da bin ich anderer Meinung."}, "it": {"natural": "Io non la vedo così.", "formal": "Con tutto il rispetto, non sono d'accordo."}},
-  {"id": "nao_sei", "pt": {"fala": ["não sei", "eu não sei", "não faço ideia", "não tenho certeza", "sei lá"], "natural": "Não faço ideia.", "formal": "Lamento, não sei."}, "en": {"fala": ["i don't know", "i have no idea", "i'm not sure"], "natural": "I have no idea.", "formal": "I'm afraid I don't know."}, "es": {"fala": ["no sé", "no lo sé", "no tengo idea", "no estoy seguro", "no estoy segura"], "natural": "Ni idea.", "formal": "Lo siento, no lo sé."}, "fr": {"natural": "Aucune idée.", "formal": "Je suis désolé, je ne sais pas."}, "de": {"natural": "Keine Ahnung.", "formal": "Das weiß ich leider nicht."}, "it": {"natural": "Non ne ho idea.", "formal": "Mi dispiace, non lo so."}},
-  {"id": "um_momento", "pt": {"fala": ["um momento", "só um momento", "espera um pouco", "espera um momento", "só um minuto", "um minuto", "espera aí"], "natural": "Só um minutinho.", "formal": "Um momento, por favor."}, "en": {"fala": ["one moment", "just a moment", "wait a moment", "wait a minute", "just a minute", "hold on"], "natural": "Hang on a sec.", "formal": "One moment, please."}, "es": {"fala": ["un momento", "espera un momento", "espera un poco", "un minuto"], "natural": "Dame un segundo.", "formal": "Un momento, por favor."}, "fr": {"natural": "Une petite seconde.", "formal": "Un instant, s'il vous plaît."}, "de": {"natural": "Kleinen Moment.", "formal": "Einen Augenblick, bitte."}, "it": {"natural": "Un attimo.", "formal": "Un momento, per favore."}},
-  {"id": "com_licenca", "pt": {"fala": ["com licença", "licença", "posso passar", "com licença posso passar"], "natural": "Licença, rapidinho.", "formal": "Com licença, por favor."}, "en": {"fala": ["excuse me", "can i get through", "excuse me can i get through"], "natural": "Sorry, can I squeeze by?", "formal": "Excuse me, please."}, "es": {"fala": ["con permiso", "permiso", "puedo pasar"], "natural": "Permiso, por favor.", "formal": "Disculpe, ¿me permite pasar?"}, "fr": {"natural": "Pardon, je peux passer ?", "formal": "Excusez-moi, pourrais-je passer ?"}, "de": {"natural": "Darf ich mal kurz durch?", "formal": "Entschuldigen Sie, dürfte ich bitte durch?"}, "it": {"natural": "Permesso!", "formal": "Mi scusi, potrei passare?"}},
-  {"id": "lugar_ocupado", "pt": {"fala": ["essa cadeira está ocupada", "esse lugar está ocupado", "tem alguém sentado aqui", "posso sentar aqui"], "natural": "Tem alguém aqui?", "formal": "Com licença, este lugar está ocupado?"}, "en": {"fala": ["is this seat taken", "is anyone sitting here", "can i sit here"], "natural": "Is anyone sitting here?", "formal": "Excuse me, is this seat taken?"}, "es": {"fala": ["esta silla está ocupada", "está ocupado", "puedo sentarme aquí", "este lugar está ocupado"], "natural": "¿Está libre?", "formal": "Disculpe, ¿está ocupado este lugar?"}, "fr": {"natural": "La place est libre ?", "formal": "Excusez-moi, cette place est-elle occupée ?"}, "de": {"natural": "Ist hier noch frei?", "formal": "Entschuldigung, ist dieser Platz besetzt?"}, "it": {"natural": "È libero?", "formal": "Mi scusi, questo posto è occupato?"}},
-  {"id": "perdido", "pt": {"fala": ["estou perdido", "estou perdida", "eu me perdi", "acho que me perdi"], "natural": "Acho que me perdi.", "formal": "Com licença, estou perdido."}, "en": {"fala": ["i'm lost", "i got lost", "i think i'm lost"], "natural": "I think I'm lost.", "formal": "Excuse me, I'm lost."}, "es": {"fala": ["estoy perdido", "estoy perdida", "me perdí", "creo que me perdí"], "natural": "Creo que me perdí.", "formal": "Disculpe, estoy perdido."}, "fr": {"natural": "Je crois que je me suis perdu.", "formal": "Excusez-moi, je suis perdu."}, "de": {"natural": "Ich glaube, ich habe mich verlaufen.", "formal": "Entschuldigung, ich habe mich verlaufen."}, "it": {"natural": "Credo di essermi perso.", "formal": "Mi scusi, mi sono perso."}},
-  {"id": "me_ouve", "pt": {"fala": ["você está me ouvindo", "está me ouvindo", "você consegue me ouvir"], "natural": "Tá me ouvindo?", "formal": "Você consegue me ouvir?"}, "en": {"fala": ["can you hear me"], "natural": "Can you hear me?", "formal": "Are you able to hear me?"}, "es": {"fala": ["me escuchas", "me oyes"], "natural": "¿Me oyes?", "formal": "¿Me escucha bien?"}, "fr": {"natural": "Tu m'entends ?", "formal": "Est-ce que vous m'entendez ?"}, "de": {"natural": "Hörst du mich?", "formal": "Können Sie mich hören?"}, "it": {"natural": "Mi senti?", "formal": "Riesce a sentirmi?"}},
-  {"id": "internet_ruim", "pt": {"fala": ["minha internet está ruim", "minha internet está lenta", "a internet está lenta", "está travando"], "natural": "Minha internet tá travando.", "formal": "Minha conexão está instável."}, "en": {"fala": ["my internet is slow", "my internet is bad", "my connection is bad", "it's freezing"], "natural": "My internet is acting up.", "formal": "My connection is unstable."}, "es": {"fala": ["mi internet está lento", "mi internet está mal", "se está cortando", "mi conexión está mal"], "natural": "Mi internet anda mal.", "formal": "Mi conexión es inestable."}, "fr": {"natural": "Ma connexion rame.", "formal": "Ma connexion est instable."}, "de": {"natural": "Mein Internet hängt.", "formal": "Meine Verbindung ist instabil."}, "it": {"natural": "La mia connessione va a scatti.", "formal": "La mia connessione è instabile."}},
-  {"id": "remarcar", "pt": {"fala": ["podemos remarcar", "a gente pode remarcar", "vamos remarcar", "eu gostaria de remarcar", "preciso remarcar"], "natural": "Dá pra marcar outro dia?", "formal": "Seria possível remarcarmos para outra data?"}, "en": {"fala": ["can we reschedule", "let's reschedule", "i need to reschedule", "i would like to reschedule"], "natural": "Can we do another day?", "formal": "Would it be possible to reschedule?"}, "es": {"fala": ["podemos cambiar la fecha", "podemos reprogramar", "me gustaría reprogramar"], "natural": "¿Lo dejamos para otro día?", "formal": "¿Sería posible cambiar la fecha?"}, "fr": {"natural": "On peut faire ça un autre jour ?", "formal": "Serait-il possible de reporter à une autre date ?"}, "de": {"natural": "Können wir einen anderen Tag nehmen?", "formal": "Wäre es möglich, den Termin zu verschieben?"}, "it": {"natural": "Possiamo fare un altro giorno?", "formal": "Sarebbe possibile spostare l'appuntamento?"}},
-  {"id": "parabens", "pt": {"fala": ["parabéns", "meus parabéns"], "natural": "Parabéns mesmo!", "formal": "Meus sinceros parabéns."}, "en": {"fala": ["congratulations", "congrats"], "natural": "Huge congrats!", "formal": "My sincere congratulations."}, "es": {"fala": ["felicidades", "felicitaciones"], "natural": "¡Muchas felicidades!", "formal": "Mis más sinceras felicitaciones."}, "fr": {"natural": "Bravo !", "formal": "Toutes mes félicitations."}, "de": {"natural": "Herzlichen Glückwunsch!", "formal": "Ich gratuliere Ihnen ganz herzlich."}, "it": {"natural": "Tanti complimenti!", "formal": "Le mie più sincere congratulazioni."}},
-  {"id": "sem_problema", "pt": {"fala": ["sem problema", "sem problemas", "não tem problema", "tudo certo", "não se preocupe"], "natural": "Relaxa, tá tudo certo.", "formal": "Não se preocupe, não há problema algum."}, "en": {"fala": ["it's fine", "it's okay", "don't worry", "that's fine", "don't worry about it"], "natural": "No worries.", "formal": "Please don't worry, it is not a problem."}, "es": {"fala": ["no hay problema", "no te preocupes", "está bien", "no pasa nada"], "natural": "No pasa nada.", "formal": "No se preocupe, no hay ningún problema."}, "fr": {"natural": "T'inquiète, pas de souci.", "formal": "Ne vous inquiétez pas, il n'y a aucun problème."}, "de": {"natural": "Alles gut, kein Stress.", "formal": "Machen Sie sich keine Sorgen, das ist kein Problem."}, "it": {"natural": "Tranquillo, nessun problema.", "formal": "Non si preoccupi, non c'è alcun problema."}},
-  {"id": "estou_aprendendo", "pt": {"fala": ["estou aprendendo", "ainda estou aprendendo", "estou aprendendo o idioma", "eu ainda estou aprendendo"], "natural": "Ainda tô aprendendo.", "formal": "Ainda estou aprendendo o idioma."}, "en": {"fala": ["i'm still learning", "i'm learning", "i'm learning the language"], "natural": "I'm still learning.", "formal": "I am still learning the language."}, "es": {"fala": ["todavía estoy aprendiendo", "estoy aprendiendo", "estoy aprendiendo el idioma"], "natural": "Todavía estoy aprendiendo.", "formal": "Todavía estoy aprendiendo el idioma."}, "fr": {"natural": "J'apprends encore.", "formal": "Je suis encore en train d'apprendre la langue."}, "de": {"natural": "Ich lerne noch.", "formal": "Ich bin noch dabei, die Sprache zu lernen."}, "it": {"natural": "Sto ancora imparando.", "formal": "Sto ancora imparando la lingua."}},
-  {"id": "gostei", "pt": {"fala": ["gostei", "eu gostei", "gostei muito", "adorei", "gostei muito disso"], "natural": "Adorei!", "formal": "Gostei muito."}, "en": {"fala": ["i like it", "i liked it", "i love it", "i really like it"], "natural": "I love it!", "formal": "I like it very much."}, "es": {"fala": ["me gusta", "me gustó", "me gusta mucho", "me encanta"], "natural": "¡Me encanta!", "formal": "Me gusta mucho."}, "fr": {"natural": "J'adore !", "formal": "Cela me plaît beaucoup."}, "de": {"natural": "Find ich super!", "formal": "Das gefällt mir sehr."}, "it": {"natural": "Lo adoro!", "formal": "Mi piace molto."}},
-  {"id": "pode_escrever", "pt": {"fala": ["você pode escrever", "pode escrever para mim", "você pode escrever isso", "pode escrever isso para mim"], "natural": "Escreve pra mim?", "formal": "Poderia escrever isso para mim, por favor?"}, "en": {"fala": ["can you write it down", "can you write that down", "can you write that"], "natural": "Can you write that down?", "formal": "Could you write that down for me, please?"}, "es": {"fala": ["puedes escribirlo", "me lo escribes", "me lo puedes escribir"], "natural": "¿Me lo escribes?", "formal": "¿Podría escribírmelo, por favor?"}, "fr": {"natural": "Tu peux me l'écrire ?", "formal": "Pourriez-vous me l'écrire, s'il vous plaît ?"}, "de": {"natural": "Schreibst du mir das auf?", "formal": "Könnten Sie mir das bitte aufschreiben?"}, "it": {"natural": "Me lo scrivi?", "formal": "Potrebbe scrivermelo, per favore?"}},
-  {"id": "melhor_horario", "pt": {"fala": ["que horas fica bom para você", "qual o melhor horário para você", "que horas é melhor para você"], "natural": "Que horas fica bom pra você?", "formal": "Qual horário seria mais conveniente?"}, "en": {"fala": ["what time works for you", "what time is good for you"], "natural": "What time works for you?", "formal": "What time would be most convenient for you?"}, "es": {"fala": ["a qué hora te viene bien", "qué hora te queda bien", "a qué hora puedes"], "natural": "¿A qué hora te viene bien?", "formal": "¿Qué hora le resultaría más conveniente?"}, "fr": {"natural": "Quelle heure t'arrange ?", "formal": "Quelle heure vous conviendrait le mieux ?"}, "de": {"natural": "Wann passt es dir?", "formal": "Welche Uhrzeit würde Ihnen am besten passen?"}, "it": {"natural": "A che ora ti va bene?", "formal": "Quale orario le sarebbe più comodo?"}},
-  {"id": "nao_ouco", "pt": {"fala": ["não estou te ouvindo", "não estou ouvindo você", "não consigo te ouvir", "não estou ouvindo"], "natural": "Não tô te ouvindo.", "formal": "Desculpe, não consigo ouvir você."}, "en": {"fala": ["i can't hear you", "i can't hear anything"], "natural": "I can't hear you.", "formal": "I'm sorry, I'm unable to hear you."}, "es": {"fala": ["no te escucho", "no te oigo"], "natural": "No te oigo.", "formal": "Disculpe, no le escucho."}, "fr": {"natural": "Je ne t'entends pas.", "formal": "Excusez-moi, je ne vous entends pas."}, "de": {"natural": "Ich hör dich nicht.", "formal": "Entschuldigung, ich kann Sie nicht hören."}, "it": {"natural": "Non ti sento.", "formal": "Mi scusi, non riesco a sentirla."}}
+  {
+    "id": "atraso",
+    "pt": {
+      "fala": [
+        "desculpe o atraso",
+        "desculpe pelo atraso",
+        "desculpa a demora",
+        "desculpe a demora",
+        "desculpe eu me atrasei"
+      ],
+      "natural": "Desculpa a demora!",
+      "formal": "Peço desculpas pelo atraso."
+    },
+    "en": {
+      "fala": ["sorry i'm late", "sorry for the delay", "sorry i'm running late"],
+      "natural": "Sorry I'm late!",
+      "formal": "I apologize for being late."
+    },
+    "es": {
+      "fala": [
+        "perdón por el retraso",
+        "perdón por la demora",
+        "perdón llegué tarde",
+        "disculpa la demora"
+      ],
+      "natural": "¡Perdón por la demora!",
+      "formal": "Le pido disculpas por el retraso."
+    },
+    "fr": { "natural": "Pardon pour le retard !", "formal": "Je vous prie d'excuser mon retard." },
+    "de": {
+      "natural": "Sorry für die Verspätung!",
+      "formal": "Ich bitte um Entschuldigung für die Verspätung."
+    },
+    "it": { "natural": "Scusa il ritardo!", "formal": "Mi scuso per il ritardo." }
+  },
+  {
+    "id": "vou_atrasar",
+    "pt": {
+      "fala": [
+        "vou me atrasar",
+        "vou chegar atrasado",
+        "vou chegar atrasada",
+        "vou atrasar um pouco",
+        "vou me atrasar um pouco"
+      ],
+      "natural": "Vou me atrasar um pouquinho.",
+      "formal": "Informo que vou me atrasar um pouco."
+    },
+    "en": {
+      "fala": ["i'm going to be late", "i'll be late", "i'm running late"],
+      "natural": "I'm running a bit late.",
+      "formal": "I'm afraid I will be slightly late."
+    },
+    "es": {
+      "fala": ["voy a llegar tarde", "voy a tardar un poco", "llego tarde"],
+      "natural": "Voy a llegar un poquito tarde.",
+      "formal": "Lamento informarle que llegaré un poco tarde."
+    },
+    "fr": {
+      "natural": "Je vais avoir un peu de retard.",
+      "formal": "Je suis au regret de vous dire que j'aurai un peu de retard."
+    },
+    "de": {
+      "natural": "Ich verspäte mich ein bisschen.",
+      "formal": "Leider werde ich mich etwas verspäten."
+    },
+    "it": {
+      "natural": "Arrivo con un po' di ritardo.",
+      "formal": "Purtroppo arriverò con un leggero ritardo."
+    }
+  },
+  {
+    "id": "nao_entendi",
+    "pt": {
+      "fala": [
+        "não entendi",
+        "não entendi direito",
+        "não entendi bem",
+        "desculpe não entendi",
+        "não entendi nada"
+      ],
+      "natural": "Desculpa, não peguei essa.",
+      "formal": "Desculpe, não compreendi bem."
+    },
+    "en": {
+      "fala": [
+        "i didn't understand",
+        "i don't understand",
+        "i didn't get that",
+        "sorry i didn't understand"
+      ],
+      "natural": "Sorry, I didn't catch that.",
+      "formal": "I'm sorry, I didn't quite understand."
+    },
+    "es": {
+      "fala": ["no entendí", "no entendí bien", "no entiendo", "perdón no entendí"],
+      "natural": "Perdón, no te entendí.",
+      "formal": "Disculpe, no le entendí bien."
+    },
+    "fr": {
+      "natural": "Pardon, je n'ai pas compris.",
+      "formal": "Excusez-moi, je n'ai pas bien compris."
+    },
+    "de": {
+      "natural": "Sorry, das habe ich nicht verstanden.",
+      "formal": "Entschuldigen Sie, das habe ich nicht ganz verstanden."
+    },
+    "it": { "natural": "Scusa, non ho capito.", "formal": "Mi scusi, non ho capito bene." }
+  },
+  {
+    "id": "repetir",
+    "pt": {
+      "fala": [
+        "você pode repetir",
+        "pode repetir",
+        "repete",
+        "pode falar de novo",
+        "você pode falar de novo"
+      ],
+      "natural": "Pode repetir?",
+      "formal": "Poderia repetir, por favor?"
+    },
+    "en": {
+      "fala": [
+        "can you repeat",
+        "can you repeat that",
+        "could you repeat that",
+        "can you say that again"
+      ],
+      "natural": "Can you say that again?",
+      "formal": "Could you please repeat that?"
+    },
+    "es": {
+      "fala": ["puedes repetir", "puede repetir", "me lo repites", "puedes repetirlo"],
+      "natural": "¿Me lo repites?",
+      "formal": "¿Podría repetirlo, por favor?"
+    },
+    "fr": { "natural": "Tu peux répéter ?", "formal": "Pourriez-vous répéter, s'il vous plaît ?" },
+    "de": {
+      "natural": "Kannst du das nochmal sagen?",
+      "formal": "Könnten Sie das bitte wiederholen?"
+    },
+    "it": { "natural": "Puoi ripetere?", "formal": "Potrebbe ripetere, per favore?" }
+  },
+  {
+    "id": "mais_devagar",
+    "pt": {
+      "fala": [
+        "você pode falar mais devagar",
+        "pode falar mais devagar",
+        "fala mais devagar",
+        "pode repetir mais devagar",
+        "você pode repetir mais devagar"
+      ],
+      "natural": "Pode falar mais devagar?",
+      "formal": "Poderia falar um pouco mais devagar, por favor?"
+    },
+    "en": {
+      "fala": [
+        "can you speak more slowly",
+        "can you speak slower",
+        "can you slow down",
+        "can you repeat that more slowly"
+      ],
+      "natural": "Can you slow down a bit?",
+      "formal": "Could you speak a little more slowly, please?"
+    },
+    "es": {
+      "fala": [
+        "puedes hablar más despacio",
+        "puedes hablar más lento",
+        "habla más despacio",
+        "puedes repetirlo más despacio"
+      ],
+      "natural": "¿Puedes hablar más despacio?",
+      "formal": "¿Podría hablar un poco más despacio, por favor?"
+    },
+    "fr": {
+      "natural": "Tu peux parler plus lentement ?",
+      "formal": "Pourriez-vous parler un peu plus lentement, s'il vous plaît ?"
+    },
+    "de": {
+      "natural": "Kannst du langsamer sprechen?",
+      "formal": "Könnten Sie bitte etwas langsamer sprechen?"
+    },
+    "it": {
+      "natural": "Puoi parlare più piano?",
+      "formal": "Potrebbe parlare un po' più lentamente, per favore?"
+    }
+  },
+  {
+    "id": "o_que_significa",
+    "pt": {
+      "fala": [
+        "o que isso significa",
+        "o que significa isso",
+        "o que isso quer dizer",
+        "o que quer dizer isso"
+      ],
+      "natural": "O que isso quer dizer?",
+      "formal": "Poderia me explicar o que isso significa?"
+    },
+    "en": {
+      "fala": ["what does that mean", "what does this mean", "what do you mean"],
+      "natural": "What does that mean?",
+      "formal": "Could you explain what that means?"
+    },
+    "es": {
+      "fala": ["qué significa eso", "qué quiere decir eso", "qué significa esto"],
+      "natural": "¿Qué quiere decir eso?",
+      "formal": "¿Podría explicarme qué significa eso?"
+    },
+    "fr": {
+      "natural": "Ça veut dire quoi ?",
+      "formal": "Pourriez-vous m'expliquer ce que cela signifie ?"
+    },
+    "de": { "natural": "Was heißt das?", "formal": "Könnten Sie mir erklären, was das bedeutet?" },
+    "it": { "natural": "Che vuol dire?", "formal": "Potrebbe spiegarmi che cosa significa?" }
+  },
+  {
+    "id": "como_se_diz",
+    "pt": {
+      "fala": ["como se diz isso", "como eu digo isso", "como se fala isso"],
+      "natural": "Como se fala isso?",
+      "formal": "Como se diz isto, por favor?"
+    },
+    "en": {
+      "fala": ["how do you say that", "how do you say this"],
+      "natural": "How do you say this?",
+      "formal": "Could you tell me how to say this?"
+    },
+    "es": {
+      "fala": ["cómo se dice eso", "cómo se dice esto"],
+      "natural": "¿Cómo se dice esto?",
+      "formal": "¿Podría decirme cómo se dice esto?"
+    },
+    "fr": {
+      "natural": "Comment on dit ça ?",
+      "formal": "Pourriez-vous me dire comment on dit cela ?"
+    },
+    "de": { "natural": "Wie sagt man das?", "formal": "Könnten Sie mir sagen, wie man das sagt?" },
+    "it": { "natural": "Come si dice questo?", "formal": "Potrebbe dirmi come si dice?" }
+  },
+  {
+    "id": "fome",
+    "pt": {
+      "fala": ["estou com fome", "estou com muita fome", "estou morrendo de fome"],
+      "natural": "Tô morrendo de fome.",
+      "formal": "Estou com bastante fome."
+    },
+    "en": {
+      "fala": ["i'm hungry", "i'm very hungry", "i'm starving"],
+      "natural": "I'm starving.",
+      "formal": "I'm rather hungry."
+    },
+    "es": {
+      "fala": ["tengo hambre", "tengo mucha hambre", "me muero de hambre"],
+      "natural": "Me muero de hambre.",
+      "formal": "Tengo bastante hambre."
+    },
+    "fr": { "natural": "Je meurs de faim.", "formal": "J'ai très faim." },
+    "de": { "natural": "Ich hab einen Riesenhunger.", "formal": "Ich habe großen Hunger." },
+    "it": { "natural": "Sto morendo di fame.", "formal": "Ho molta fame." }
+  },
+  {
+    "id": "vamos_comer",
+    "pt": {
+      "fala": ["vamos comer", "vamos comer alguma coisa", "vamos comer algo"],
+      "natural": "Bora comer alguma coisa?",
+      "formal": "Você gostaria de comer alguma coisa?"
+    },
+    "en": {
+      "fala": [
+        "let's eat",
+        "let's eat something",
+        "do you want to eat something",
+        "shall we eat something"
+      ],
+      "natural": "Want to grab a bite?",
+      "formal": "Would you like to have something to eat?"
+    },
+    "es": {
+      "fala": ["vamos a comer", "vamos a comer algo", "comemos algo"],
+      "natural": "¿Comemos algo?",
+      "formal": "¿Le gustaría comer algo?"
+    },
+    "fr": {
+      "natural": "On mange quelque chose ?",
+      "formal": "Aimeriez-vous manger quelque chose ?"
+    },
+    "de": { "natural": "Wollen wir was essen?", "formal": "Möchten Sie etwas essen?" },
+    "it": { "natural": "Mangiamo qualcosa?", "formal": "Le andrebbe di mangiare qualcosa?" }
+  },
+  {
+    "id": "cafe",
+    "pt": {
+      "fala": [
+        "um café",
+        "me vê um café",
+        "eu gostaria de um café",
+        "quero um café",
+        "eu quero um café"
+      ],
+      "natural": "Um café, por favor.",
+      "formal": "Eu gostaria de um café, por favor."
+    },
+    "en": {
+      "fala": ["a coffee", "i want a coffee", "i'd like a coffee", "can i get a coffee"],
+      "natural": "Can I get a coffee?",
+      "formal": "I would like a coffee, please."
+    },
+    "es": {
+      "fala": ["un café", "quiero un café", "me das un café", "me gustaría un café"],
+      "natural": "¿Me das un café?",
+      "formal": "Quisiera un café, por favor."
+    },
+    "fr": {
+      "natural": "Un café, s'il vous plaît.",
+      "formal": "Je voudrais un café, s'il vous plaît."
+    },
+    "de": { "natural": "Einen Kaffee, bitte.", "formal": "Ich hätte gern einen Kaffee, bitte." },
+    "it": { "natural": "Un caffè, per favore.", "formal": "Vorrei un caffè, per favore." }
+  },
+  {
+    "id": "conta",
+    "pt": {
+      "fala": [
+        "a conta",
+        "me traz a conta",
+        "você pode trazer a conta",
+        "pode trazer a conta",
+        "pode fechar a conta"
+      ],
+      "natural": "A conta, por favor.",
+      "formal": "Poderia trazer a conta, por favor?"
+    },
+    "en": {
+      "fala": [
+        "the check",
+        "the bill",
+        "can we get the check",
+        "can i get the check",
+        "can you bring the check"
+      ],
+      "natural": "Can we get the check?",
+      "formal": "Could you bring us the check, please?"
+    },
+    "es": {
+      "fala": ["la cuenta", "me traes la cuenta", "puede traer la cuenta", "nos trae la cuenta"],
+      "natural": "La cuenta, por favor.",
+      "formal": "¿Podría traernos la cuenta, por favor?"
+    },
+    "fr": {
+      "natural": "L'addition, s'il vous plaît.",
+      "formal": "Pourriez-vous nous apporter l'addition, s'il vous plaît ?"
+    },
+    "de": { "natural": "Zahlen, bitte.", "formal": "Könnten Sie uns bitte die Rechnung bringen?" },
+    "it": {
+      "natural": "Il conto, per favore.",
+      "formal": "Potrebbe portarci il conto, per favore?"
+    }
+  },
+  {
+    "id": "cartao",
+    "pt": {
+      "fala": [
+        "posso pagar com cartão",
+        "aceita cartão",
+        "vocês aceitam cartão",
+        "você aceita cartão"
+      ],
+      "natural": "Aceita cartão?",
+      "formal": "Eu poderia pagar com cartão?"
+    },
+    "en": {
+      "fala": [
+        "can i pay by card",
+        "can i pay with a card",
+        "do you take cards",
+        "do you accept cards"
+      ],
+      "natural": "Do you take cards?",
+      "formal": "May I pay by card?"
+    },
+    "es": {
+      "fala": ["puedo pagar con tarjeta", "aceptan tarjeta", "acepta tarjeta"],
+      "natural": "¿Aceptan tarjeta?",
+      "formal": "¿Podría pagar con tarjeta?"
+    },
+    "fr": { "natural": "Vous prenez la carte ?", "formal": "Puis-je payer par carte ?" },
+    "de": { "natural": "Geht auch Karte?", "formal": "Könnte ich mit Karte bezahlen?" },
+    "it": { "natural": "Prendete la carta?", "formal": "Potrei pagare con la carta?" }
+  },
+  {
+    "id": "quanto_custa",
+    "pt": {
+      "fala": ["quanto custa", "quanto custa isso", "quanto é", "quanto está", "quanto que é"],
+      "natural": "Quanto é?",
+      "formal": "Poderia me dizer quanto custa?"
+    },
+    "en": {
+      "fala": ["how much is it", "how much does it cost", "how much is this", "how much"],
+      "natural": "How much is this?",
+      "formal": "Could you tell me how much this costs?"
+    },
+    "es": {
+      "fala": ["cuánto cuesta", "cuánto cuesta esto", "cuánto es", "cuánto vale"],
+      "natural": "¿Cuánto es?",
+      "formal": "¿Podría decirme cuánto cuesta?"
+    },
+    "fr": { "natural": "C'est combien ?", "formal": "Pourriez-vous me dire combien cela coûte ?" },
+    "de": { "natural": "Was kostet das?", "formal": "Könnten Sie mir sagen, wie viel das kostet?" },
+    "it": { "natural": "Quanto costa?", "formal": "Potrebbe dirmi quanto costa?" }
+  },
+  {
+    "id": "banheiro",
+    "pt": {
+      "fala": ["onde fica o banheiro", "onde é o banheiro", "onde tem banheiro"],
+      "natural": "Onde é o banheiro?",
+      "formal": "Com licença, poderia me dizer onde fica o banheiro?"
+    },
+    "en": {
+      "fala": [
+        "where is the bathroom",
+        "where's the bathroom",
+        "where is the restroom",
+        "where is the toilet"
+      ],
+      "natural": "Where's the bathroom?",
+      "formal": "Excuse me, could you tell me where the restroom is?"
+    },
+    "es": {
+      "fala": ["dónde está el baño", "dónde queda el baño"],
+      "natural": "¿Dónde está el baño?",
+      "formal": "Disculpe, ¿podría decirme dónde está el baño?"
+    },
+    "fr": {
+      "natural": "Où sont les toilettes ?",
+      "formal": "Excusez-moi, pourriez-vous me dire où sont les toilettes ?"
+    },
+    "de": {
+      "natural": "Wo ist die Toilette?",
+      "formal": "Entschuldigung, könnten Sie mir sagen, wo die Toilette ist?"
+    },
+    "it": { "natural": "Dov'è il bagno?", "formal": "Mi scusi, potrebbe dirmi dov'è il bagno?" }
+  },
+  {
+    "id": "ajuda",
+    "pt": {
+      "fala": ["você pode me ajudar", "pode me ajudar", "me ajuda", "preciso de ajuda"],
+      "natural": "Me dá uma mãozinha?",
+      "formal": "Você poderia me ajudar, por favor?"
+    },
+    "en": {
+      "fala": ["can you help me", "help me", "i need help", "could you help me"],
+      "natural": "Can you give me a hand?",
+      "formal": "Could you please help me?"
+    },
+    "es": {
+      "fala": ["puedes ayudarme", "me puedes ayudar", "me ayudas", "necesito ayuda"],
+      "natural": "¿Me echas una mano?",
+      "formal": "¿Podría ayudarme, por favor?"
+    },
+    "fr": {
+      "natural": "Tu peux me donner un coup de main ?",
+      "formal": "Pourriez-vous m'aider, s'il vous plaît ?"
+    },
+    "de": { "natural": "Kannst du mir kurz helfen?", "formal": "Könnten Sie mir bitte helfen?" },
+    "it": { "natural": "Mi dai una mano?", "formal": "Potrebbe aiutarmi, per favore?" }
+  },
+  {
+    "id": "obrigado",
+    "pt": {
+      "fala": ["obrigado", "obrigada", "muito obrigado", "muito obrigada"],
+      "natural": "Valeu!",
+      "formal": "Agradeço muito."
+    },
+    "en": {
+      "fala": ["thanks", "thank you", "thank you very much", "thanks a lot"],
+      "natural": "Thanks a lot!",
+      "formal": "Thank you very much."
+    },
+    "es": {
+      "fala": ["gracias", "muchas gracias"],
+      "natural": "¡Mil gracias!",
+      "formal": "Le agradezco mucho."
+    },
+    "fr": { "natural": "Merci beaucoup !", "formal": "Je vous remercie beaucoup." },
+    "de": { "natural": "Danke dir!", "formal": "Ich danke Ihnen vielmals." },
+    "it": { "natural": "Grazie mille!", "formal": "La ringrazio molto." }
+  },
+  {
+    "id": "de_nada",
+    "pt": {
+      "fala": ["de nada", "imagina", "não foi nada"],
+      "natural": "Imagina!",
+      "formal": "Não há de quê."
+    },
+    "en": {
+      "fala": ["you're welcome", "no problem", "don't mention it"],
+      "natural": "No problem!",
+      "formal": "You're very welcome."
+    },
+    "es": {
+      "fala": ["de nada", "no hay de qué"],
+      "natural": "¡De nada!",
+      "formal": "No hay de qué."
+    },
+    "fr": { "natural": "De rien !", "formal": "Je vous en prie." },
+    "de": { "natural": "Kein Problem!", "formal": "Gern geschehen." },
+    "it": { "natural": "Figurati!", "formal": "Si figuri." }
+  },
+  {
+    "id": "prazer",
+    "pt": {
+      "fala": ["prazer em conhecer você", "prazer em te conhecer", "muito prazer", "prazer"],
+      "natural": "Prazer em te conhecer!",
+      "formal": "É um prazer conhecer você."
+    },
+    "en": {
+      "fala": ["nice to meet you", "pleased to meet you"],
+      "natural": "Nice to meet you!",
+      "formal": "It is a pleasure to meet you."
+    },
+    "es": {
+      "fala": [
+        "mucho gusto",
+        "encantado de conocerte",
+        "encantada de conocerte",
+        "un placer conocerte"
+      ],
+      "natural": "¡Mucho gusto!",
+      "formal": "Es un placer conocerle."
+    },
+    "fr": {
+      "natural": "Ravi de te rencontrer !",
+      "formal": "C'est un plaisir de vous rencontrer."
+    },
+    "de": { "natural": "Freut mich!", "formal": "Es freut mich sehr, Sie kennenzulernen." },
+    "it": { "natural": "Piacere di conoscerti!", "formal": "È un piacere conoscerla." }
+  },
+  {
+    "id": "tudo_bem",
+    "pt": {
+      "fala": [
+        "tudo bem",
+        "tudo bem com você",
+        "como você está",
+        "como vai",
+        "como vai você",
+        "oi tudo bem"
+      ],
+      "natural": "E aí, tudo bem?",
+      "formal": "Como tem passado?"
+    },
+    "en": {
+      "fala": ["how are you", "how are you doing", "how's it going"],
+      "natural": "How's it going?",
+      "formal": "How are you today?"
+    },
+    "es": {
+      "fala": ["cómo estás", "qué tal", "cómo te va", "hola qué tal"],
+      "natural": "¿Qué tal?",
+      "formal": "¿Cómo está usted?"
+    },
+    "fr": { "natural": "Ça va ?", "formal": "Comment allez-vous ?" },
+    "de": { "natural": "Wie geht's?", "formal": "Wie geht es Ihnen?" },
+    "it": { "natural": "Come va?", "formal": "Come sta?" }
+  },
+  {
+    "id": "ate_amanha",
+    "pt": {
+      "fala": ["até amanhã", "te vejo amanhã", "a gente se vê amanhã"],
+      "natural": "Até amanhã!",
+      "formal": "Então nos vemos amanhã."
+    },
+    "en": {
+      "fala": ["see you tomorrow"],
+      "natural": "See you tomorrow!",
+      "formal": "I will see you tomorrow."
+    },
+    "es": {
+      "fala": ["hasta mañana", "nos vemos mañana"],
+      "natural": "¡Nos vemos mañana!",
+      "formal": "Entonces, hasta mañana."
+    },
+    "fr": { "natural": "À demain !", "formal": "Alors, à demain." },
+    "de": { "natural": "Bis morgen!", "formal": "Dann sehen wir uns morgen." },
+    "it": { "natural": "A domani!", "formal": "Allora ci vediamo domani." }
+  },
+  {
+    "id": "preciso_ir",
+    "pt": {
+      "fala": [
+        "preciso ir",
+        "eu preciso ir",
+        "tenho que ir",
+        "tenho que ir embora",
+        "preciso ir embora"
+      ],
+      "natural": "Tenho que ir, tá?",
+      "formal": "Infelizmente, preciso me retirar."
+    },
+    "en": {
+      "fala": ["i have to go", "i need to go", "i must go"],
+      "natural": "I've got to go.",
+      "formal": "I'm afraid I have to leave now."
+    },
+    "es": {
+      "fala": ["me tengo que ir", "tengo que irme", "me voy"],
+      "natural": "Me tengo que ir.",
+      "formal": "Lamentablemente, debo retirarme."
+    },
+    "fr": {
+      "natural": "Il faut que j'y aille.",
+      "formal": "Je suis désolé, je dois partir maintenant."
+    },
+    "de": { "natural": "Ich muss los.", "formal": "Leider muss ich jetzt gehen." },
+    "it": { "natural": "Devo scappare.", "formal": "Purtroppo ora devo andare." }
+  },
+  {
+    "id": "deixa_comigo",
+    "pt": {
+      "fala": [
+        "pode deixar comigo",
+        "deixa comigo",
+        "eu cuido disso",
+        "eu resolvo isso",
+        "eu faço isso"
+      ],
+      "natural": "Deixa comigo!",
+      "formal": "Eu me encarrego disso."
+    },
+    "en": {
+      "fala": ["leave it to me", "i'll take care of it", "i've got this", "i'll handle it"],
+      "natural": "I've got this.",
+      "formal": "I will take care of it."
+    },
+    "es": {
+      "fala": ["déjamelo a mí", "yo me encargo", "yo me encargo de eso"],
+      "natural": "¡Yo me encargo!",
+      "formal": "Me ocuparé de ello."
+    },
+    "fr": { "natural": "Je m'en occupe !", "formal": "Je me charge de cela." },
+    "de": { "natural": "Ich kümmere mich drum.", "formal": "Ich werde mich darum kümmern." },
+    "it": { "natural": "Ci penso io!", "formal": "Me ne occuperò io." }
+  },
+  {
+    "id": "concordo",
+    "pt": {
+      "fala": ["concordo", "eu concordo", "concordo com você", "estou de acordo"],
+      "natural": "Concordo total.",
+      "formal": "Estou plenamente de acordo."
+    },
+    "en": {
+      "fala": ["i agree", "i agree with you"],
+      "natural": "Totally agree.",
+      "formal": "I fully agree with you."
+    },
+    "es": {
+      "fala": ["estoy de acuerdo", "estoy de acuerdo contigo"],
+      "natural": "Totalmente de acuerdo.",
+      "formal": "Estoy plenamente de acuerdo con usted."
+    },
+    "fr": {
+      "natural": "Je suis tout à fait d'accord.",
+      "formal": "Je partage entièrement votre avis."
+    },
+    "de": { "natural": "Sehe ich auch so.", "formal": "Ich stimme Ihnen vollkommen zu." },
+    "it": { "natural": "Sono d'accordissimo.", "formal": "Sono pienamente d'accordo con lei." }
+  },
+  {
+    "id": "nao_concordo",
+    "pt": {
+      "fala": [
+        "não concordo",
+        "eu não concordo",
+        "discordo",
+        "não concordo com isso",
+        "não concordo com você"
+      ],
+      "natural": "Acho que não é bem assim.",
+      "formal": "Com todo o respeito, discordo."
+    },
+    "en": {
+      "fala": ["i don't agree", "i disagree", "i don't agree with that", "i don't agree with you"],
+      "natural": "I'm not so sure about that.",
+      "formal": "With all due respect, I disagree."
+    },
+    "es": {
+      "fala": ["no estoy de acuerdo", "no estoy de acuerdo contigo", "no estoy de acuerdo con eso"],
+      "natural": "No lo veo así.",
+      "formal": "Con todo respeto, no estoy de acuerdo."
+    },
+    "fr": {
+      "natural": "Je ne vois pas ça comme ça.",
+      "formal": "Avec tout le respect que je vous dois, je ne suis pas d'accord."
+    },
+    "de": {
+      "natural": "Das sehe ich anders.",
+      "formal": "Bei allem Respekt, da bin ich anderer Meinung."
+    },
+    "it": {
+      "natural": "Io non la vedo così.",
+      "formal": "Con tutto il rispetto, non sono d'accordo."
+    }
+  },
+  {
+    "id": "nao_sei",
+    "pt": {
+      "fala": ["não sei", "eu não sei", "não faço ideia", "não tenho certeza", "sei lá"],
+      "natural": "Não faço ideia.",
+      "formal": "Lamento, não sei."
+    },
+    "en": {
+      "fala": ["i don't know", "i have no idea", "i'm not sure"],
+      "natural": "I have no idea.",
+      "formal": "I'm afraid I don't know."
+    },
+    "es": {
+      "fala": ["no sé", "no lo sé", "no tengo idea", "no estoy seguro", "no estoy segura"],
+      "natural": "Ni idea.",
+      "formal": "Lo siento, no lo sé."
+    },
+    "fr": { "natural": "Aucune idée.", "formal": "Je suis désolé, je ne sais pas." },
+    "de": { "natural": "Keine Ahnung.", "formal": "Das weiß ich leider nicht." },
+    "it": { "natural": "Non ne ho idea.", "formal": "Mi dispiace, non lo so." }
+  },
+  {
+    "id": "um_momento",
+    "pt": {
+      "fala": [
+        "um momento",
+        "só um momento",
+        "espera um pouco",
+        "espera um momento",
+        "só um minuto",
+        "um minuto",
+        "espera aí"
+      ],
+      "natural": "Só um minutinho.",
+      "formal": "Um momento, por favor."
+    },
+    "en": {
+      "fala": [
+        "one moment",
+        "just a moment",
+        "wait a moment",
+        "wait a minute",
+        "just a minute",
+        "hold on"
+      ],
+      "natural": "Hang on a sec.",
+      "formal": "One moment, please."
+    },
+    "es": {
+      "fala": ["un momento", "espera un momento", "espera un poco", "un minuto"],
+      "natural": "Dame un segundo.",
+      "formal": "Un momento, por favor."
+    },
+    "fr": { "natural": "Une petite seconde.", "formal": "Un instant, s'il vous plaît." },
+    "de": { "natural": "Kleinen Moment.", "formal": "Einen Augenblick, bitte." },
+    "it": { "natural": "Un attimo.", "formal": "Un momento, per favore." }
+  },
+  {
+    "id": "com_licenca",
+    "pt": {
+      "fala": ["com licença", "licença", "posso passar", "com licença posso passar"],
+      "natural": "Licença, rapidinho.",
+      "formal": "Com licença, por favor."
+    },
+    "en": {
+      "fala": ["excuse me", "can i get through", "excuse me can i get through"],
+      "natural": "Sorry, can I squeeze by?",
+      "formal": "Excuse me, please."
+    },
+    "es": {
+      "fala": ["con permiso", "permiso", "puedo pasar"],
+      "natural": "Permiso, por favor.",
+      "formal": "Disculpe, ¿me permite pasar?"
+    },
+    "fr": { "natural": "Pardon, je peux passer ?", "formal": "Excusez-moi, pourrais-je passer ?" },
+    "de": {
+      "natural": "Darf ich mal kurz durch?",
+      "formal": "Entschuldigen Sie, dürfte ich bitte durch?"
+    },
+    "it": { "natural": "Permesso!", "formal": "Mi scusi, potrei passare?" }
+  },
+  {
+    "id": "lugar_ocupado",
+    "pt": {
+      "fala": [
+        "essa cadeira está ocupada",
+        "esse lugar está ocupado",
+        "tem alguém sentado aqui",
+        "posso sentar aqui"
+      ],
+      "natural": "Tem alguém aqui?",
+      "formal": "Com licença, este lugar está ocupado?"
+    },
+    "en": {
+      "fala": ["is this seat taken", "is anyone sitting here", "can i sit here"],
+      "natural": "Is anyone sitting here?",
+      "formal": "Excuse me, is this seat taken?"
+    },
+    "es": {
+      "fala": [
+        "esta silla está ocupada",
+        "está ocupado",
+        "puedo sentarme aquí",
+        "este lugar está ocupado"
+      ],
+      "natural": "¿Está libre?",
+      "formal": "Disculpe, ¿está ocupado este lugar?"
+    },
+    "fr": {
+      "natural": "La place est libre ?",
+      "formal": "Excusez-moi, cette place est-elle occupée ?"
+    },
+    "de": {
+      "natural": "Ist hier noch frei?",
+      "formal": "Entschuldigung, ist dieser Platz besetzt?"
+    },
+    "it": { "natural": "È libero?", "formal": "Mi scusi, questo posto è occupato?" }
+  },
+  {
+    "id": "perdido",
+    "pt": {
+      "fala": ["estou perdido", "estou perdida", "eu me perdi", "acho que me perdi"],
+      "natural": "Acho que me perdi.",
+      "formal": "Com licença, estou perdido."
+    },
+    "en": {
+      "fala": ["i'm lost", "i got lost", "i think i'm lost"],
+      "natural": "I think I'm lost.",
+      "formal": "Excuse me, I'm lost."
+    },
+    "es": {
+      "fala": ["estoy perdido", "estoy perdida", "me perdí", "creo que me perdí"],
+      "natural": "Creo que me perdí.",
+      "formal": "Disculpe, estoy perdido."
+    },
+    "fr": { "natural": "Je crois que je me suis perdu.", "formal": "Excusez-moi, je suis perdu." },
+    "de": {
+      "natural": "Ich glaube, ich habe mich verlaufen.",
+      "formal": "Entschuldigung, ich habe mich verlaufen."
+    },
+    "it": { "natural": "Credo di essermi perso.", "formal": "Mi scusi, mi sono perso." }
+  },
+  {
+    "id": "me_ouve",
+    "pt": {
+      "fala": ["você está me ouvindo", "está me ouvindo", "você consegue me ouvir"],
+      "natural": "Tá me ouvindo?",
+      "formal": "Você consegue me ouvir?"
+    },
+    "en": {
+      "fala": ["can you hear me"],
+      "natural": "Can you hear me?",
+      "formal": "Are you able to hear me?"
+    },
+    "es": {
+      "fala": ["me escuchas", "me oyes"],
+      "natural": "¿Me oyes?",
+      "formal": "¿Me escucha bien?"
+    },
+    "fr": { "natural": "Tu m'entends ?", "formal": "Est-ce que vous m'entendez ?" },
+    "de": { "natural": "Hörst du mich?", "formal": "Können Sie mich hören?" },
+    "it": { "natural": "Mi senti?", "formal": "Riesce a sentirmi?" }
+  },
+  {
+    "id": "internet_ruim",
+    "pt": {
+      "fala": [
+        "minha internet está ruim",
+        "minha internet está lenta",
+        "a internet está lenta",
+        "está travando"
+      ],
+      "natural": "Minha internet tá travando.",
+      "formal": "Minha conexão está instável."
+    },
+    "en": {
+      "fala": [
+        "my internet is slow",
+        "my internet is bad",
+        "my connection is bad",
+        "it's freezing"
+      ],
+      "natural": "My internet is acting up.",
+      "formal": "My connection is unstable."
+    },
+    "es": {
+      "fala": [
+        "mi internet está lento",
+        "mi internet está mal",
+        "se está cortando",
+        "mi conexión está mal"
+      ],
+      "natural": "Mi internet anda mal.",
+      "formal": "Mi conexión es inestable."
+    },
+    "fr": { "natural": "Ma connexion rame.", "formal": "Ma connexion est instable." },
+    "de": { "natural": "Mein Internet hängt.", "formal": "Meine Verbindung ist instabil." },
+    "it": {
+      "natural": "La mia connessione va a scatti.",
+      "formal": "La mia connessione è instabile."
+    }
+  },
+  {
+    "id": "remarcar",
+    "pt": {
+      "fala": [
+        "podemos remarcar",
+        "a gente pode remarcar",
+        "vamos remarcar",
+        "eu gostaria de remarcar",
+        "preciso remarcar"
+      ],
+      "natural": "Dá pra marcar outro dia?",
+      "formal": "Seria possível remarcarmos para outra data?"
+    },
+    "en": {
+      "fala": [
+        "can we reschedule",
+        "let's reschedule",
+        "i need to reschedule",
+        "i would like to reschedule"
+      ],
+      "natural": "Can we do another day?",
+      "formal": "Would it be possible to reschedule?"
+    },
+    "es": {
+      "fala": ["podemos cambiar la fecha", "podemos reprogramar", "me gustaría reprogramar"],
+      "natural": "¿Lo dejamos para otro día?",
+      "formal": "¿Sería posible cambiar la fecha?"
+    },
+    "fr": {
+      "natural": "On peut faire ça un autre jour ?",
+      "formal": "Serait-il possible de reporter à une autre date ?"
+    },
+    "de": {
+      "natural": "Können wir einen anderen Tag nehmen?",
+      "formal": "Wäre es möglich, den Termin zu verschieben?"
+    },
+    "it": {
+      "natural": "Possiamo fare un altro giorno?",
+      "formal": "Sarebbe possibile spostare l'appuntamento?"
+    }
+  },
+  {
+    "id": "parabens",
+    "pt": {
+      "fala": ["parabéns", "meus parabéns"],
+      "natural": "Parabéns mesmo!",
+      "formal": "Meus sinceros parabéns."
+    },
+    "en": {
+      "fala": ["congratulations", "congrats"],
+      "natural": "Huge congrats!",
+      "formal": "My sincere congratulations."
+    },
+    "es": {
+      "fala": ["felicidades", "felicitaciones"],
+      "natural": "¡Muchas felicidades!",
+      "formal": "Mis más sinceras felicitaciones."
+    },
+    "fr": { "natural": "Bravo !", "formal": "Toutes mes félicitations." },
+    "de": { "natural": "Herzlichen Glückwunsch!", "formal": "Ich gratuliere Ihnen ganz herzlich." },
+    "it": { "natural": "Tanti complimenti!", "formal": "Le mie più sincere congratulazioni." }
+  },
+  {
+    "id": "sem_problema",
+    "pt": {
+      "fala": [
+        "sem problema",
+        "sem problemas",
+        "não tem problema",
+        "tudo certo",
+        "não se preocupe"
+      ],
+      "natural": "Relaxa, tá tudo certo.",
+      "formal": "Não se preocupe, não há problema algum."
+    },
+    "en": {
+      "fala": ["it's fine", "it's okay", "don't worry", "that's fine", "don't worry about it"],
+      "natural": "No worries.",
+      "formal": "Please don't worry, it is not a problem."
+    },
+    "es": {
+      "fala": ["no hay problema", "no te preocupes", "está bien", "no pasa nada"],
+      "natural": "No pasa nada.",
+      "formal": "No se preocupe, no hay ningún problema."
+    },
+    "fr": {
+      "natural": "T'inquiète, pas de souci.",
+      "formal": "Ne vous inquiétez pas, il n'y a aucun problème."
+    },
+    "de": {
+      "natural": "Alles gut, kein Stress.",
+      "formal": "Machen Sie sich keine Sorgen, das ist kein Problem."
+    },
+    "it": {
+      "natural": "Tranquillo, nessun problema.",
+      "formal": "Non si preoccupi, non c'è alcun problema."
+    }
+  },
+  {
+    "id": "estou_aprendendo",
+    "pt": {
+      "fala": [
+        "estou aprendendo",
+        "ainda estou aprendendo",
+        "estou aprendendo o idioma",
+        "eu ainda estou aprendendo"
+      ],
+      "natural": "Ainda tô aprendendo.",
+      "formal": "Ainda estou aprendendo o idioma."
+    },
+    "en": {
+      "fala": ["i'm still learning", "i'm learning", "i'm learning the language"],
+      "natural": "I'm still learning.",
+      "formal": "I am still learning the language."
+    },
+    "es": {
+      "fala": ["todavía estoy aprendiendo", "estoy aprendiendo", "estoy aprendiendo el idioma"],
+      "natural": "Todavía estoy aprendiendo.",
+      "formal": "Todavía estoy aprendiendo el idioma."
+    },
+    "fr": {
+      "natural": "J'apprends encore.",
+      "formal": "Je suis encore en train d'apprendre la langue."
+    },
+    "de": { "natural": "Ich lerne noch.", "formal": "Ich bin noch dabei, die Sprache zu lernen." },
+    "it": { "natural": "Sto ancora imparando.", "formal": "Sto ancora imparando la lingua." }
+  },
+  {
+    "id": "gostei",
+    "pt": {
+      "fala": ["gostei", "eu gostei", "gostei muito", "adorei", "gostei muito disso"],
+      "natural": "Adorei!",
+      "formal": "Gostei muito."
+    },
+    "en": {
+      "fala": ["i like it", "i liked it", "i love it", "i really like it"],
+      "natural": "I love it!",
+      "formal": "I like it very much."
+    },
+    "es": {
+      "fala": ["me gusta", "me gustó", "me gusta mucho", "me encanta"],
+      "natural": "¡Me encanta!",
+      "formal": "Me gusta mucho."
+    },
+    "fr": { "natural": "J'adore !", "formal": "Cela me plaît beaucoup." },
+    "de": { "natural": "Find ich super!", "formal": "Das gefällt mir sehr." },
+    "it": { "natural": "Lo adoro!", "formal": "Mi piace molto." }
+  },
+  {
+    "id": "pode_escrever",
+    "pt": {
+      "fala": [
+        "você pode escrever",
+        "pode escrever para mim",
+        "você pode escrever isso",
+        "pode escrever isso para mim"
+      ],
+      "natural": "Escreve pra mim?",
+      "formal": "Poderia escrever isso para mim, por favor?"
+    },
+    "en": {
+      "fala": ["can you write it down", "can you write that down", "can you write that"],
+      "natural": "Can you write that down?",
+      "formal": "Could you write that down for me, please?"
+    },
+    "es": {
+      "fala": ["puedes escribirlo", "me lo escribes", "me lo puedes escribir"],
+      "natural": "¿Me lo escribes?",
+      "formal": "¿Podría escribírmelo, por favor?"
+    },
+    "fr": {
+      "natural": "Tu peux me l'écrire ?",
+      "formal": "Pourriez-vous me l'écrire, s'il vous plaît ?"
+    },
+    "de": {
+      "natural": "Schreibst du mir das auf?",
+      "formal": "Könnten Sie mir das bitte aufschreiben?"
+    },
+    "it": { "natural": "Me lo scrivi?", "formal": "Potrebbe scrivermelo, per favore?" }
+  },
+  {
+    "id": "melhor_horario",
+    "pt": {
+      "fala": [
+        "que horas fica bom para você",
+        "qual o melhor horário para você",
+        "que horas é melhor para você"
+      ],
+      "natural": "Que horas fica bom pra você?",
+      "formal": "Qual horário seria mais conveniente?"
+    },
+    "en": {
+      "fala": ["what time works for you", "what time is good for you"],
+      "natural": "What time works for you?",
+      "formal": "What time would be most convenient for you?"
+    },
+    "es": {
+      "fala": ["a qué hora te viene bien", "qué hora te queda bien", "a qué hora puedes"],
+      "natural": "¿A qué hora te viene bien?",
+      "formal": "¿Qué hora le resultaría más conveniente?"
+    },
+    "fr": {
+      "natural": "Quelle heure t'arrange ?",
+      "formal": "Quelle heure vous conviendrait le mieux ?"
+    },
+    "de": {
+      "natural": "Wann passt es dir?",
+      "formal": "Welche Uhrzeit würde Ihnen am besten passen?"
+    },
+    "it": { "natural": "A che ora ti va bene?", "formal": "Quale orario le sarebbe più comodo?" }
+  },
+  {
+    "id": "nao_ouco",
+    "pt": {
+      "fala": [
+        "não estou te ouvindo",
+        "não estou ouvindo você",
+        "não consigo te ouvir",
+        "não estou ouvindo"
+      ],
+      "natural": "Não tô te ouvindo.",
+      "formal": "Desculpe, não consigo ouvir você."
+    },
+    "en": {
+      "fala": ["i can't hear you", "i can't hear anything"],
+      "natural": "I can't hear you.",
+      "formal": "I'm sorry, I'm unable to hear you."
+    },
+    "es": {
+      "fala": ["no te escucho", "no te oigo"],
+      "natural": "No te oigo.",
+      "formal": "Disculpe, no le escucho."
+    },
+    "fr": { "natural": "Je ne t'entends pas.", "formal": "Excusez-moi, je ne vous entends pas." },
+    "de": {
+      "natural": "Ich hör dich nicht.",
+      "formal": "Entschuldigung, ich kann Sie nicht hören."
+    },
+    "it": { "natural": "Non ti sento.", "formal": "Mi scusi, non riesco a sentirla." }
+  }
 ]

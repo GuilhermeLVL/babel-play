@@ -37,7 +37,7 @@ const hex = async (b: ArrayBuffer) =>
 /** Um modelo no motor Bergamot, no MESMO worker do app. Devolve também os megabytes baixados. */
 async function noBergamot(urls: { modelo: string; lex: string; vocab: string }) {
   let bytes = 0;
-  const arquivos = [];
+  const arquivos: { chave: string; url: string; bytes: number; sha256: string; alinhamento: number }[] = [];
   for (const chave of ['modelo', 'lex', 'vocab'] as const) {
     const r = await fetch(urls[chave]);
     if (!r.ok) throw new Error(`${chave}: HTTP ${r.status}`);

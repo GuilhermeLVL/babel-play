@@ -180,14 +180,22 @@ const CASOS: Record<
       jeitos: [
         { jeito: 'simples', texto: 'Can we meet Thursday?', traducao: 'Podemos na quinta?' },
         { jeito: 'natural', texto: 'Could we move it to Thursday?', traducao: 'Dá para passar para quinta?' },
-        { jeito: 'formal', texto: 'I would like to reschedule for Thursday.', traducao: 'Gostaria de remarcar para quinta.' },
+        {
+          jeito: 'formal',
+          texto: 'I would like to reschedule for Thursday.',
+          traducao: 'Gostaria de remarcar para quinta.',
+        },
       ],
     },
     sucesso: {
       jeitos: [
         { jeito: 'simples', texto: 'Can we meet Thursday?', traducao: 'Podemos na quinta?' },
         { jeito: 'natural', texto: 'Could we move it to Thursday?', traducao: 'Dá para passar para quinta?' },
-        { jeito: 'formal', texto: 'I would like to reschedule for Thursday.', traducao: 'Gostaria de remarcar para quinta.' },
+        {
+          jeito: 'formal',
+          texto: 'I would like to reschedule for Thursday.',
+          traducao: 'Gostaria de remarcar para quinta.',
+        },
       ],
     },
     esquema: 'assistente_como_digo',

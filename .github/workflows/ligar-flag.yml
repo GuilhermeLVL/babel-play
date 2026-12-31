@@ -3,7 +3,9 @@
 # Roda a CLI de operação de sempre (`flags ligar|desligar <chave>`, `server/operacao/flags.ts`, registrada com
 # `atualizado_por = 'cli'`) na conexão que as migrações já usam. Os clientes veem a mudança em até uns 5 minutos.
 #
-# SÓ FLAGS DE DESENHO, por construção: a lista é fechada. Venda, anúncios, IA de nuvem e tudo o que mexe em dinheiro ou em
+# SÓ FLAGS DE DESENHO E AS QUE RODAM SÓ NO APARELHO, por construção: a lista é fechada. `legenda_antecipada` e
+# `tradutor_multilingue` entraram em 31/12/2026, com o OK do dono (e a licença do modelo do tradutor aceita): nenhuma
+# das duas faz pedido novo à nuvem. Venda, anúncios, IA de nuvem e tudo o que mexe em dinheiro ou em
 # dado de menor continuam só na tela de admin (com 2FA) ou na CLI do dono (`docs/flags.md`).
 #
 # GITHUB ENVIRONMENT (`staging` e `production`): os secrets do `deploy-worker.yml` (DATABASE_URL_MIGRACAO e SUPABASE_CA_PEM).
@@ -18,9 +20,10 @@ on:
         options: [staging, production]
         default: staging
       chave:
-        description: 'Flag de desenho'
+        description: 'Flag de desenho ou só do aparelho'
         type: choice
-        options: [visual_sinal, livro_em_historia]
+        options:
+          [visual_sinal, livro_em_historia, cena_viva, legenda_antecipada, tradutor_multilingue]
         default: visual_sinal
       acao:
         description: 'Ligar (para todo mundo) ou desligar'

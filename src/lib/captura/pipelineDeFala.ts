@@ -652,12 +652,13 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
       const entrada = e;
       const r = entrada.lim.oferecer(v, performance.now());
       if (r.tipo === 'aplicar') pintarParcialVivo(seq, uttId, r.valor);
-      /* Aba escondida: o relógio dela vai a 1 s, e a janela flutuante está à vista. Não segura. */
-      else if (typeof document !== 'undefined' && document.hidden) {
+      /* Aba escondida: o relógio dela vai a 1 s, e a janela flutuante está à vista. Não segura. */ else if (
+        typeof document !== 'undefined' &&
+        document.hidden
+      ) {
         const ultimo = entrada.lim.liberar(performance.now()) ?? v;
         pintarParcialVivo(seq, uttId, ultimo);
-      }
-      else if (r.tipo === 'agendar')
+      } else if (r.tipo === 'agendar')
         entrada.timer = setTimeout(() => {
           entrada.timer = undefined;
           const ultimo = entrada.lim.liberar(performance.now());
@@ -863,7 +864,7 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
     const ritmo = () => {
       const deSempre = { intervaloMs: INTERVALO_DOS_PARCIAIS_MS, porFala: MAX_PARCIAIS_POR_FALA_ISOLADO };
       return flagLigada(FLAG_LEGENDA_ANTECIPADA)
-        ? ritmoDosParciais(decodeDosParciais.mediana(), perfilDoDispositivo().sinais.nucleos, deSempre)
+        ? ritmoDosParciais(decodeDosParciais.mediana(), perfilDoDispositivo().sinais.nucleos ?? 4, deSempre)
         : deSempre;
     };
     /** Quanto de fala o 1º parcial espera: 1,5 s no automático; 0 = o mínimo da própria captura (0,6 s). */

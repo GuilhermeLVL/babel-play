@@ -7,7 +7,12 @@ import { PAR_DO_TEMA } from '../src/lib/galeria/parDoTema'
 
 /* A prévia claro/escuro dos cartões de tema (Personalizar) repete cores de `src/index.css`.
    Se alguém mexer num tema lá, esta tabela tem de acompanhar — senão o cartão mente sobre o tema. */
-const css = [join('src', 'index.css'), join('src', 'styles', 'temas-v2.css'), join('src', 'styles', 'temas-v3.css'), join('src', 'styles', 'temas-v4.css')]
+const css = [
+  join('src', 'index.css'),
+  join('src', 'styles', 'temas-v2.css'),
+  join('src', 'styles', 'temas-v3.css'),
+  join('src', 'styles', 'temas-v4.css'),
+]
   .map((f) => readFileSync(join(__dirname, '..', f), 'utf8'))
   .join('\n')
   .replaceAll("'", '"')

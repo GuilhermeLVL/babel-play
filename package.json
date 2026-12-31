@@ -181,7 +181,7 @@
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "fake-indexeddb": "^6.2.8",
     "husky": "^9.1.7",
-    "js-yaml": "^4.3.2",
+    "js-yaml": "^4.3.3",
     "jscpd": "5.4.3",
     "jsdom": "^29.1.1",
     "knip": "6.44.2",
@@ -216,7 +216,8 @@
     "tar": "^8.1.8",
     "domutils": "^4.1.2",
     "parse5": "^8.1.1",
-    "es-toolkit": "^1.54.0"
+    "es-toolkit": "^1.54.0",
+    "ws": "^8.23.4"
   },
   "lint-staged": {
     "*.{ts,tsx,mjs,js}": [

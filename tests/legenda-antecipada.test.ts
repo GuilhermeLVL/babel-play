@@ -5,7 +5,12 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { criarMedidaRecente, deveCortar, ritmoDosParciais, silencioParaAntecipar } from '../src/core/legendas/antecipacao'
+import {
+  criarMedidaRecente,
+  deveCortar,
+  ritmoDosParciais,
+  silencioParaAntecipar,
+} from '../src/core/legendas/antecipacao'
 import { EspelhoDoVad } from '../src/gateway/capture/espelhoDoVad'
 
 const DE_SEMPRE = { intervaloMs: 2000, porFala: 3 }
@@ -91,7 +96,8 @@ describe('a tradução adiantada', () => {
   const ref = <T>(current: T) => ({ current })
   const montar = (translate: ReturnType<typeof vi.fn>) => {
     let falas = [{ id: 's1', originalText: 'Hello there.', translatedText: '…', isPartial: true }] as never[]
-    const set = (a: unknown) => void (falas = typeof a === 'function' ? (a as (p: never[]) => never[])(falas) : (a as never[]))
+    const set = (a: unknown) =>
+      void (falas = typeof a === 'function' ? (a as (p: never[]) => never[])(falas) : (a as never[]))
     const m = criarTraducaoDaFala({
       gateway: { mt: { translate } },
       ordemMtRef: ref(new OrdemDasTraducoes()),

@@ -158,7 +158,7 @@ import {
   wordsFromText,
 } from '../../lib/captura/tiposDaFala';
 import { descartarRascunho, tentarDeNovo } from '../../lib/captura/trabalhoDeSalvar';
-import { criarRelogioDaSessao, criarTraducaoDaFala } from '../../lib/captura/traducaoDaFala';
+import { criarRelogioDaSessao, criarTraducaoDaFala, traducaoNaLegenda } from '../../lib/captura/traducaoDaFala';
 import { modoDeTraducao, type PedidoSobDemanda } from '../../lib/captura/traducaoSobDemanda';
 import { segurarTravaDaGravacao } from '../../lib/captura/travaDaGravacao';
 import { usePalavrasConhecidas } from '../../lib/captura/usePalavrasConhecidas';
@@ -1701,6 +1701,11 @@ export default function LiveCapture({
        Uso no console: window.__simFalas(['primeira frase', 'segunda frase'])
        O terceiro argumento é o idioma das falas (o que o pipeline declara): 'ar', 'zh'…; o quarto, as
        traduções (sem ele, o texto entre parênteses). */
+    /* O que a tela tem agora, para a bancada de latência no Chrome (`scripts/perf/latencia-legenda/noChrome.ts`). */
+    (window as any).__falasDaTela = () =>
+      speechSegmentsRef.current
+        .slice(-4)
+        .map((f) => ({ id: f.id, original: f.originalText, traducao: traducaoNaLegenda(f).texto }));
     (window as any).__simFalas = (
       textos: string[],
       fonte: 'system' | 'mic' = 'system',

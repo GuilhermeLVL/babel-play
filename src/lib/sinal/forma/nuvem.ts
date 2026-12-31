@@ -85,6 +85,73 @@ export function nuvemDaGravura(d: Uint8ClampedArray, lado: number, n: number, so
   return { pontos, mx: c.mx * k, my: c.my * k };
 }
 
+/** A altura de uma cena pintada, na medida das formas: vai de -0,73 a 0,73. */
+export const CENA_ALTA = 0.73;
+/**
+ * UMA CENA PINTADA (`cenas.ts`): a ilustração já vem separada em três mapas cinza no mesmo arquivo. Em cima, `w` por `h`, quantos grãos cabem em
+ * cada lugar; embaixo, com metade do lado, a cor (0, 1 ou 2) e o mapa do que se mexe.
+ *
+ * Os grãos não são sorteados soltos: andam pela imagem em blocos vizinhos e caem a passos iguais de tinta. Assim ficam bem espalhados, sem os
+ * montinhos e buracos do sorteio, e o traço fino aparece com os mesmos cem mil pontos.
+ */
+export function nuvemDaCena(
+  d: Uint8ClampedArray,
+  w: number,
+  h: number,
+  n: number,
+  sorte: Sorteio = Math.random,
+): Nuvem {
+  const o = new Float32Array(n * 4);
+  const v = (x: number, y: number) => d[(y * w + x) * 4];
+  const BLOCO = 8;
+  const [bx, by] = [Math.ceil(w / BLOCO), Math.ceil(h / BLOCO)];
+  /** Os pixels na ordem do passeio: blocos em vaivém, e dentro do bloco também. */
+  const ordem = new Uint32Array(w * h);
+  let k = 0;
+  for (let j = 0; j < by; j++)
+    for (let a = 0; a < bx; a++) {
+      const i = j % 2 ? bx - 1 - a : a;
+      for (let q = 0; q < BLOCO; q++) {
+        const x = i * BLOCO + (j % 2 ? BLOCO - 1 - q : q);
+        if (x >= w) continue;
+        for (let s = 0; s < BLOCO; s++) {
+          const y = j * BLOCO + (q % 2 ? BLOCO - 1 - s : s);
+          if (y < h) ordem[k++] = y * w + x;
+        }
+      }
+    }
+  let total = 0;
+  for (let i = 0; i < k; i++) total += d[ordem[i] * 4];
+  if (!total) return { pontos: o, mx: 1, my: CENA_ALTA };
+  /* quem desenha menos grãos desenha os primeiros: eles têm de estar espalhados pela cena inteira */
+  let salto = Math.floor(n * 0.618034) | 1;
+  const mdc = (a: number, b: number): number => (b ? mdc(b, a % b) : a);
+  while (mdc(salto, n) > 1) salto += 2;
+  const passo = total / n;
+  let soma = 0;
+  let j = -1;
+  const [mw, mh] = [w >> 1, h >> 1];
+  const escala = (2 * CENA_ALTA) / h;
+  for (let i = 0; i < n; i++) {
+    const alvo = (i + sorte()) * passo;
+    while (j < k - 1 && soma <= alvo) soma += d[ordem[++j] * 4];
+    const [x, y] = [ordem[j] % w, Math.floor(ordem[j] / w)];
+    const [px, py] = [Math.min(mw - 1, x >> 1), h + Math.min(mh - 1, y >> 1)];
+    const cor = Math.round(v(px, py) / 127.5);
+    const mapa = Math.round((v(mw + px, py) / 255) * 63);
+    o.set(
+      [
+        (x + sorte() - w / 2) * escala,
+        (h / 2 - y - sorte()) * escala,
+        cor + 4 * mapa,
+        0.62 + 0.4 * (d[ordem[j] * 4] / 255),
+      ],
+      ((i * salto) % n) * 4,
+    );
+  }
+  return { pontos: o, mx: (w / h) * CENA_ALTA, my: CENA_ALTA };
+}
+
 export interface Escrita {
   linhas: readonly string[];
   /** A cor de cada linha: `null` = a tinta com o destaque passeando. */
@@ -271,11 +338,13 @@ export function juntar(a: Nuvem, b: Nuvem, escala: number): Nuvem {
 /** Tudo o que precisa de conta para virar nuvem, num pacote que pode ir para outra linha de execução. */
 export type PedidoDeNuvem = { n: number } & (
   | { tipo: 'gravura'; d: Uint8ClampedArray<ArrayBuffer>; lado: number }
+  | { tipo: 'cena'; d: Uint8ClampedArray<ArrayBuffer>; w: number; h: number }
   | { tipo: 'escrita'; e: Escrita; tinta: Tinta }
   | { tipo: 'grafico'; cena: Grafico; r: number; miolo: { e: Escrita; tinta: Tinta } | null }
 );
 export function fazerNuvem(p: PedidoDeNuvem): Nuvem {
   if (p.tipo === 'gravura') return nuvemDaGravura(p.d, p.lado, p.n);
+  if (p.tipo === 'cena') return nuvemDaCena(p.d, p.w, p.h, p.n);
   if (p.tipo === 'escrita') return nuvemDaEscrita(p.e, p.tinta, p.n);
   const g = nuvemDoGrafico(p.cena, p.r, p.n);
   if (!p.miolo) return g;

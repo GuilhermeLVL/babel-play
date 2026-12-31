@@ -1,8 +1,4 @@
-float x=(a*2.-1.)*1.62,th=x*13.5+t*.0;float e1=.5+.5*sin(x*3.7+1.+t*.10),e2=.5+.5*sin(x*8.3+2.-t*.07);
-float am=(.095+.26*e1*e1*e2+.05*e2)*(1.+vz*.7);float ph=th+t*.45;
-vec2 p=vec2(x+(.125+.050*e1)*sin(ph)+.32*(am)*cos(ph),am*cos(ph)+.035*sin(x*2.+t*.2)+.05*e1);
-vec2 dd=vec2(1.+13.5*(.125+.050*e1)*cos(ph)-4.3*am*sin(ph),-13.5*am*sin(ph));float dir=atan(dd.y,dd.x);
-float la=.0030+.0215*abs(sin(dir-.62));vec2 pena=vec2(cos(.62),sin(.62));p+=pena*(b*2.-1.)*la;
-float hd=mix(fract(t*.075)*2.6-1.3,T.x/1.25,Tf);float mo=exp(-max(0.,hd*1.25-x)*3.2)*step(x,hd*1.25);
-if(c>.94){float q=(c-.94)*16.6;p+=vec2(fract(d*31.)-.5,fract(d*77.)-.5)*.16*q*q;return vec4(p,.22*fim(x,1.62),step(d,.5));}
-return vec4(p,(.26+.22*abs(b*2.-1.)+mo*.55)*fim(x,1.70),step(d,.10+.85*mo));
+/* A carta: a pena trabalha na ponta do traço e a tinta fresca brilha por onde ela acabou de passar. */
+float w=fract(t*.075);if(mapa>.8){fundo=.8;q=giraEm(q,vec2(.262,-.40),.045*sin(t*1.9)*(.6+.4*sin(t*.7))+.02*sin(t*4.1)*(.4+vz));return vec4(q,W.w*(.95+.12*sin(q.y*9.-t)),co);}
+if(mapa>.3){fundo=.5;float br=exp(-sq((q.x-mix(-1.2,.5,w))*5.));q+=vec2(sin(t+b*P),cos(t*.9+c*P))*.0022;q.y+=vz*.05*sin(q.x*14.-t*7.);return vec4(q,W.w*(.95+.75*br),1.);}
+fundo=.38;float cu=smoothstep(.2,-.7,q.y)*smoothstep(1.,-.2,abs(q.x));q.y+=.010*sin(t*.6+q.x*2.)*cu;return vec4(q,W.w,co);

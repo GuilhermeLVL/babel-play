@@ -1,6 +1,5 @@
-float s=a*P,s2=s+t*.10;vec3 p=vec3(sin(s2)+2.*sin(2.*s2),cos(s2)-2.*cos(2.*s2),-sin(3.*s2))*.215;
-p=ry(p,t*.17);p=rx(p,.12);p.x*=1.25;float h=b*P;float halo=step(.62,c);float ra=halo>.5?.016+.15*pow((c-.62)/.38,2.2):.0115*sqrt(c/.62);
-p.xy+=vec2(cos(h),sin(h))*ra;float pi_=.84+.16*sin(t*13.+floor(s*1.5))*step(.93,fract(sin(floor(t*1.3)+floor(s*.96))*43.7));
-float br=(halo>.5?.16*(1.-(c-.62)/.40):.82+.3*(1.-c/.62))*pi_*(.62+.5*smoothstep(-.2,.2,p.z))*(1.+vz*.4);
-float y=p.y+.16;if(d>.74){y=-.60-(y+.48)*.26;float on=sin(y*70.+t*1.4)*.030+sin(y*31.-t)*.02;p.x+=on*(1.+(-.55-y)*4.);br*=.42*smoothstep(-.80,-.56,y);p.x+=(fract(d*51.)-.5)*.03;}
-return vec4(p.x,y,br,1.+smoothstep(.25,.75,.5+.5*sin(s*1.+t*.3)));
+/* O beco de noite: a câmera respira para dentro dele, os letreiros zumbem e falham, e o chão molhado treme com a luz. */
+vec2 V=vec2(0.,-.146);float l=length((q-V)*vec2(.7,1.));fundo=clamp(l*.95,.05,1.);q=V+(q-V)*(1.+.025*sin(t*.22)+vz*.02);
+if(mapa>.8){float k=floor(q.x*4.2+.5),z=sin(t*(1.1+.3*k)+k*2.7),fa=1.-.75*step(.93,sin(t*2.7+k*4.1))*step(0.,sin(t*47.));if(d>.80){float h=b*P;q+=vec2(cos(h),sin(h))*.050*c;return vec4(q,W.w*.42*fa,co);}return vec4(q,W.w*(1.15+.18*z+vz*.7)*fa,co);}
+if(mapa>.3){q.x+=(.014*sin(q.y*70.-t*2.4)+.006*sin(q.y*31.+t*1.7))*(1.+vz);return vec4(q,W.w*(.85+.45*sin(q.y*60.-t*2.2)),co);}
+return vec4(q,W.w*(.86+.10*sin(t*.7+q.x*2.)),co);

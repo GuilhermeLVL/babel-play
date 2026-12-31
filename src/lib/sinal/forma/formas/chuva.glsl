@@ -1,5 +1,5 @@
-if(d<.38){float id=floor(a*420.);vec3 h=fract(sin(vec3(id*12.99,id*78.23,id*37.7))*43758.5);float pf=.35+.65*h.z;float v=fract(h.y+t*(.42+.5*pf)*(1.+vz*.5));float x=(h.x*2.-1.)*1.85+(1.-v)*.10;float fi=-.36-.22*(1.-h.z)*0.-.20*pf;float y=mix(.95,fi,v)+b*.17*pf;
- return vec4(x+b*.017*pf+n*.0010,y,(1.-b)*.85*pf*(1.-smoothstep(1.1,1.85,abs(x)))*(1.-smoothstep(.62,.82,y)),step(c,.22));}
-float id=floor(a*26.);float ci=t*.34+fract(sin(id*91.7)*437.);float vi=fract(ci);vec2 h=fract(sin(vec2(id*12.99+floor(ci)*7.1,id*78.23+floor(ci)*3.7))*43758.5);float z=h.y;vec2 C=vec2((h.x*2.-1.)*(1.55-.4*z),-.62+z*.42);float R=(.42-.22*z)*vi*(1.+vz*.5);
-if(c<-1.){float u=fract(b*7.);float g1=b*P*7.;float al=.17*(1.-z*.4)*sin(min(vi*4.,1.)*3.1416);return vec4(C+vec2(cos(g1)*.05*u*(1.+vi),al*u*(2.-u)),(1.-u*.6)*step(vi,.26),0.);}
-float an=b*P,q=c<.62?0.:c<.86?.24:.44;float r1=max(0.,R-q*.16);return vec4(C+vec2(cos(an),sin(an)*.27)*(r1+n*n*n*.010),(1.-vi)*(q>.3?.35:q>.1?.60:1.05)*.62*step(.002,r1)*(1.-smoothstep(1.2,1.75,abs(C.x))),step(fract(d*77.),.30+.4*(1.-vi))*(q>.1?2.:1.));
+/* Um guarda-chuva esquecido na rua: a chuva cai de verdade pela tela, ele balança no cabo e as poças tremem. */
+if(mapa>.88){fundo=.2+.7*d;float f=fract(t*(.75+.5*d)*(1.+vz*.6)+c);q+=vec2(-.35,-.94)*(f-.5)*.42;return vec4(q,W.w*sin(f*3.14159)*1.25,co);}
+if(mapa>.55){fundo=.6;q=giraEm(q,vec2(-.16,-.27),.030*sin(t*.8)+.012*sin(t*1.9)+vz*.05*sin(t*4.));return vec4(q,W.w*(.95+.12*sin(q.x*8.-t)),co);}
+fundo=.45;float o=0.;for(int i=0;i<4;i++){float k=float(i),n1=t*.42+k*.25,f=fract(n1);vec2 z=fract(sin(vec2(floor(n1)*12.99+k*78.2,floor(n1)*39.3+k*11.1))*437.58);vec2 v=(q-vec2((z.x*2.-1.)*1.05,-.20-.42*z.y))*vec2(1.,3.);o+=exp(-sq((length(v)-f*.42)*22.))*(1.-f);}
+q.x+=.005*sin(q.y*60.+t*2.2);q.y+=o*.010;return vec4(q,W.w*(.80+.20*sin(q.y*44.-t*1.7+sin(q.x*5.))+1.3*o),co);

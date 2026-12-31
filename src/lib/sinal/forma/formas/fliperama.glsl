@@ -1,6 +1,5 @@
-float col=floor(a*68.),X=(col-33.5)/33.5;float H=8.+5.*sin(X*3.1+t*.55)+3.6*sin(X*6.7-t*.8)+1.8*sin(X*13.+t*1.1);
-H+=9.*exp(-sq((X*1.54-T.x)*3.4))*Tf*(.75+.5*T.y)+11.*exp(-sq((abs(X*1.54-K.x)-K.z*1.25)*5.))*max(0.,1.-K.z/1.5);H=max(1.,floor((H*(1.+vz*.8))*exp(-X*X*.55)+1.));float tam=.046;
-float pico=H+1.+floor(2.6+2.*sin(t*.9+X*9.));bool pk=c>.93;float li=pk?pico:floor(b*H);
-vec2 q=vec2(fract(a*68.),pk?fract(b*9.):fract(b*H))*2.-1.;
-float bo=smoothstep(.70,1.,max(abs(q.x),abs(q.y)));
-float al=li/20.;bool rf=d>.80;float yy=-.40+li*tam+q.y*tam*.38,fq=clamp(H/9.,.22,1.);if(rf){yy=-.40-.075-(li*tam+q.y*tam*.38)*.45;fq*=.34*exp(-li*.16);}return vec4((col-33.5)*tam+q.x*tam*.38,yy,fq*(pk?.95:.34+.22*bo+.34*al)*(1.-.45*X*X),pk?1.:(fract(d*7.)<al*1.15?2.:0.));
+/* O fliperama: na tela, a nave voa entre as estrelas; o letreiro e os botões acendem em volta. */
+fundo=.45;if(mapa>.85){q+=vec2(.050*sin(t*.9)+.012*sin(t*2.3),.022*sin(t*1.6));return vec4(q,W.w*1.3,co);}
+if(mapa>.4&&mapa<.6&&co<.5){fundo=.3;float y0=-.075,y1=.285,g1=mix(.35,.9,fract(floor(q.x*16.)*.37));q.y=y0+mod(q.y-y0-t*.055*g1*(1.+vz*4.),y1-y0);return vec4(q,W.w*(.95+.5*sin(t*3.+floor(q.x*16.)*2.7)),co);}
+if(mapa>.12)return vec4(q,W.w*(.80+.40*step(.1,sin(t*2.2-q.x*9.))+vz*.5),co);
+float bt=exp(-sq((q.y+.215)*16.))*step(-.10,q.x);return vec4(q,W.w*(.94+bt*.7*sin(t*3.1+floor(q.x*15.)*1.9)+.10*sin(q.y*7.-t*.9)),co);

@@ -1,6 +1,8 @@
+import { cenaPintada, temCena } from './cenas';
 import { claroOuNao, INSTANTE } from './motor';
 import { criarPincel, type Rgb } from './pincel';
-import { formaDoTema } from './sombra';
+import { nuvemEmSegundoPlano } from './segundoPlano';
+import { formaDoTema, type Parte } from './sombra';
 import { INTEIRA } from './temas';
 
 /**
@@ -36,11 +38,17 @@ export function retratoDaForma(
 ): () => void {
   let vale = true;
   fila.push(async () => {
-    const corpo = await formaDoTema(tema);
+    const [corpo, nuvem] = await Promise.all([
+      formaDoTema(tema),
+      temCena(tema)
+        ? cenaPintada(tema, claroOuNao(c.fundo)).then((d) => nuvemEmSegundoPlano({ tipo: 'cena', ...d, n: GRAOS }))
+        : null,
+    ]);
     const p = vez?.pincel;
     const x = destino.getContext('2d');
     if (!vale || !vez || !p || !x) return;
-    const parte = { chave: tema, corpo };
+    const parte: Parte = nuvem ? { chave: tema, corpo, nuvem: 0 } : { chave: tema, corpo };
+    if (nuvem) p.guardar(0, nuvem.pontos);
     let como = p.preparar(parte, parte);
     while (como === 'espera') {
       await new Promise((r) => setTimeout(r, 16));
@@ -65,7 +73,8 @@ export function retratoDaForma(
       y: H / 2,
       escala: 92,
       saida: 1,
-      luz: 92,
+      /* a cena pintada tem muito mais lugar para os mesmos grãos */
+      luz: nuvem ? 230 : 92,
       mw: W / 2,
       mh: H / 2,
       mao: [0, 0, 0],

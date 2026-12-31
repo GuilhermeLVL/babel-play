@@ -1,14 +1,15 @@
 // @vitest-environment jsdom
 /** OS TEMAS EM FORMA (openspec `temas-em-forma`): o que cada cena vira, onde ela cabe, as nuvens e as pontas que um tema novo amarra. */
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
 import { CATALOGO_DA_LOJA } from '../src/core/loja'
 import type { CenaDoSinal } from '../src/lib/sinal/cenas'
 import { type Alvo, alvoDe, medidaDoAlvo, momentoDe } from '../src/lib/sinal/forma/alvo'
+import { PINTADAS, temCena } from '../src/lib/sinal/forma/cenas'
 import { criarFolego, DEGRAUS, PARADA } from '../src/lib/sinal/forma/folego'
-import { nuvemDaEscrita, nuvemDaGravura, nuvemDoGrafico } from '../src/lib/sinal/forma/nuvem'
+import { nuvemDaCena, nuvemDaEscrita, nuvemDaGravura, nuvemDoGrafico } from '../src/lib/sinal/forma/nuvem'
 import { FORMAS, sombraDoPar, TOQUES } from '../src/lib/sinal/forma/sombra'
 import { numeroDoRepouso, TEMAS_EM_FORMA } from '../src/lib/sinal/forma/temas'
 
@@ -36,6 +37,13 @@ describe('todo tema está inteiro', () => {
     expect([...FORMAS].sort()).toEqual([...temas].sort())
     expect([...TOQUES].sort()).toEqual([...temas].sort())
     expect(Object.keys(TEMAS_EM_FORMA).sort()).toEqual([...temas].sort())
+  })
+  it('cada cena pintada tem a versão do escuro e a do papel, leves, e nenhuma sobra', () => {
+    const arquivos = [...PINTADAS].flatMap((t) => [`${t}-claro.webp`, `${t}-escuro.webp`]).sort()
+    expect(readdirSync('public/sinal/cenas').sort()).toEqual(arquivos)
+    for (const a of arquivos) expect(statSync(`public/sinal/cenas/${a}`).size, a).toBeLessThan(240_000)
+    for (const t of PINTADAS) expect(temas).toContain(t)
+    expect(temCena('neve')).toBe(false)
   })
   it('a letra do tema cede à da pessoa (fica na camada base) e nada vale sem o motor novo', () => {
     expect(folha).toMatch(/@layer base\s*\{/)
@@ -136,6 +144,27 @@ describe('as nuvens', () => {
     expect(alta).toBeGreaterThan(0.95)
     expect(meia).toBeGreaterThan(-0.05)
     expect(meia).toBeLessThanOrEqual(0.01)
+  })
+  it('a cena pintada vira grão onde há tinta, com a cor e o movimento de cada lugar', () => {
+    /* 40 × 20: só a metade direita tem desenho; embaixo, os mapas de meio tamanho (cor | movimento) */
+    const [w, h] = [40, 20]
+    const d = new Uint8ClampedArray(w * h * 1.5 * 4)
+    const ponto = (x: number, y: number, v: number) => d.set([v, v, v, 255], (y * w + x) * 4)
+    for (let y = 0; y < h; y++) for (let x = w / 2; x < w; x++) ponto(x, y, 255)
+    for (let y = 0; y < h / 2; y++)
+      for (let x = 0; x < w / 2; x++) {
+        ponto(x, h + y, 127)
+        ponto(w / 2 + x, h + y, 255)
+      }
+    const { pontos, my } = nuvemDaCena(d, w, h, 3000, sorteio())
+    expect(my).toBeCloseTo(0.73)
+    for (let i = 0; i < 3000; i++) {
+      const [x, y, z] = pontos.subarray(i * 4, i * 4 + 4)
+      expect(x).toBeGreaterThan(-0.05)
+      expect(Math.abs(y)).toBeLessThan(0.78)
+      expect(z % 4).toBe(1)
+      expect(Math.floor(z / 4)).toBe(63)
+    }
   })
   it('sem dado nenhum, nada quebra', () => {
     for (const c of [

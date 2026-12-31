@@ -1,9 +1,6 @@
-float j=floor(c*7.),q=j/6.;float np=6.+floor(q*7.);float k=floor(a*np),l=fract(a*np)*2.-1.;float u=pow(b,.62);
-float ab=.5+.5*sin(t*.28)*.8+vz*.25+.75*Tf*exp(-dot(T,T)*1.1)+.8*impulso(2.2);float op=mix(1.36,.12,q*(.60+.40*ab));
-float ang=(k+mod(j,2.)*.5+j*.21)*P/np+t*.035;float L=mix(.20,.80,pow(q,.85));
-float la=(.62*P/np)*pow(sin(3.1416*pow(u,1.25)*.94+.05),.75);float an2=ang+la*l*(.95-.25*u);
-float cu=op-u*u*.55+.10*l*l;float R=L*u*cos(cu)+.02,z=L*u*sin(cu);
-vec3 p=vec3(cos(an2)*R,z-.20,sin(an2)*R);p=ry(p,giro);p=rx(p,.80+.06*sin(t*.2)-T.y*.22*Tf);p.x+=p.y*T.x*.20*Tf;p.x*=1.12;
-float bo=smoothstep(.80,1.,abs(l)),ve=exp(-abs(l)*16.)*.35+.18*pow(.5+.5*sin(l*24.),3.);
-float br=(.10+.62*bo+ve+smoothstep(.90,1.,u)*.4)*(.45+.55*u);
-return vec4(p.xy+n*.002,br*(1.-.30*q),q<.34?step(d,.85):1.+step(d,.30+.55*u)*(q<.7?.75:1.));
+/* A peônia respira, as folhas balançam no vento e o beija-flor paira, com as asas tão depressa que viram borrão. */
+if(mapa>.72){fundo=.85;vec2 o=vec2(.045*sin(t*.62)+.012*sin(t*2.1),.030*sin(t*.9+.8));if(mapa>.94)q=giraEm(q,vec2(1.00,.20),.26*sin(t*21.+(c-.5)*1.5)-.05);return vec4(q+o,W.w*1.08,co);}
+float l=length(q*vec2(1.,1.1));if(mapa<.2){fundo=.62;q*=1.+.022*sin(t*.75-l*5.)+vz*.05*(1.-l);if(d<.62*smoothstep(.62,.12,l))co=2.;return vec4(q,W.w*(.93+.20*sin(l*11.-t*.9)),co);}
+fundo=.30;q=giraEm(q,vec2(sign(q.x)*.25,-.60),(mapa-.25)*.11*sin(t*.8+q.x*1.9)+(mapa-.25)*.04*sin(t*1.9+q.x*4.));
+if(d>.988){float f=fract(t*.05+c);q+=vec2(.5*f+.05*sin(f*13.),.26*f);return vec4(q,sin(f*3.14159)*.9,2.);}
+return vec4(q,W.w*(.90+.18*sin(q.x*4.+q.y*2.-t*.8)),co);

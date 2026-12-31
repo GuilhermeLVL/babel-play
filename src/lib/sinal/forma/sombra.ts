@@ -16,12 +16,17 @@ export interface Corpo {
   forma: string;
   toque: string;
 }
-export type Parte = { chave: string; corpo: Corpo } | { chave: '0' | '1'; corpo: null };
+export type Parte =
+  /** `nuvem`: a memória onde está a cena pintada que esta forma faz viver. O corpo a lê em `W`. */
+  { chave: string; corpo: Corpo; nuvem?: 0 | 1 } | { chave: '0' | '1'; corpo: null; nuvem?: undefined };
+/** A memória que uma parte ocupa, se ocupa. */
+export const memoriaDe = (p: Parte | undefined): 0 | 1 | null =>
+  !p ? null : p.corpo === null ? (p.chave === '0' ? 0 : 1) : (p.nuvem ?? null);
 /** Primeiro a forma, num bloco só dela (os nomes não brigam); por cima, o toque, que recebe cada grão já no lugar em `p`. */
 const funcao = (nome: string, p: Parte) =>
   p.corpo === null
     ? `vec4 ${nome}(){return materia(w${p.chave},F.${p.chave === '0' ? 'x' : 'y'});}`
-    : `vec4 ${nome}F(){${SORTEIOS}${p.corpo.forma}}\nvec4 ${nome}(){vec4 p=${nome}F();${p.corpo.toque}\nreturn p;}`;
+    : `vec4 ${nome}F(){${SORTEIOS}${p.nuvem === undefined ? '' : `vec4 W=w${p.nuvem};W.w*=mix(.68,1.,max(sutil,smoothstep(.45,1.05,L.z/230.)));float mapa=floor(W.z/4.)/63.,co=mod(W.z,4.);vec2 q=W.xy;`}${p.corpo.forma}}\nvec4 ${nome}(){vec4 p=${nome}F();${p.corpo.toque}\nreturn p;}`;
 
 export const sombraDoPar = (de: Parte, para: Parte): string =>
   de.chave === para.chave

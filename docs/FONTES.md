@@ -165,6 +165,16 @@ em 26/12/2026 (Higgsfield, Nano Banana 3, conta do dono), sem marca nem produto 
   verdade (`src/core/sinal/desenhosNaHora.ts`). Palavra sem desenho aparece escrita.
 - **Traduções do inglês** (`public/trilha/en.json`): na mesma revisão, 280 glosas trocadas à mão (o sentido errado: "wake = esteira").
 
+## Cenas dos temas: `public/sinal/cenas/*.webp`
+
+As ilustrações que os grãos desenham em 20 temas (duas por tema: a do escuro, em que o grão é luz, e a do papel, em que ele é tinta).
+
+- **Grande Onda** e **Noite Estrelada**: fotografias da gravura de Katsushika Hokusai (c. 1831) e do quadro de Vincent van Gogh (1889), as duas
+  obras em domínio público.
+- **As outras 18** (água, areia, ateliê, carvão, chuva, cinema, fliperama, fogueira, jardim, mochi, monocromo, neon, ninfeias, origami, papel e
+  tinta, rádio, vaga-lume, vinil): feitas para o Frasy com IA em 31/12/2026 (Higgsfield, Nano Banana Pro, conta do dono, 12 créditos), sem marca,
+  personagem nem obra protegida como referência. Os originais estão em `scripts/sinal/cenas/fontes/`, e os scripts da pasta refazem os arquivos.
+
 ## Letra das capas dos livros: Newsreader
 
 `@fontsource-variable/newsreader`, da Production Type, licença **SIL Open Font License 1.1**. Só os títulos nas capas da estante do Sinal.

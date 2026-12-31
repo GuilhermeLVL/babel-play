@@ -53,9 +53,10 @@ interface Props {
 /** Quanto cada convite fica na tela antes do próximo. */
 const FICA_MS = 5600;
 const PRIMEIRA_MS = 6800;
-/** Com os temas em forma a tela conta uma história curta: a forma do tema volta entre um convite e outro, porque é ela a casa. */
-const RONDA: readonly QualCena[] = ['som', 'duo', 'jogo', 'som', 'livro', 'meta', 'som', 'rev', 'duo'];
-const NA_RONDA_MS = 4800;
+/** Com os temas em forma, a cena do tema é a casa: fica bem mais tempo, e volta depois de cada convite. */
+const RONDA: readonly QualCena[] = ['som', 'duo', 'som', 'jogo', 'som', 'meta', 'som', 'livro', 'som', 'rev'];
+const NA_RONDA_MS = 4200;
+const EM_CASA_MS = 14_000;
 const OIS = ['hello', 'hola', 'ciao', 'bonjour', 'olá', 'hallo'];
 
 /** Os minutos de prática de hoje: a soma do tempo das respostas, a mesma conta de Progresso. */
@@ -215,7 +216,7 @@ export default function InicioSinal({
         while (!vale(RONDA[volta.current]) || RONDA[volta.current] === qual);
         setQual(RONDA[volta.current]);
       },
-      emForma ? NA_RONDA_MS : qual === 'som' ? PRIMEIRA_MS : FICA_MS,
+      emForma ? (qual === 'som' ? EM_CASA_MS : NA_RONDA_MS) : qual === 'som' ? PRIMEIRA_MS : FICA_MS,
     );
     return () => window.clearTimeout(id);
   }, [qual, convites, emForma, minutos, espera]);

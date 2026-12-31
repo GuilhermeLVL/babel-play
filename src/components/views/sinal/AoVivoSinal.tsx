@@ -245,7 +245,7 @@ export default function AoVivoSinal({
       </div>
       {pronta ? (
         <>
-          <CenaSinal className="st-cena-cheia" sutil cena={{ tipo: 'objeto', nome: 'fone' }} />
+          <CenaSinal className="st-cena-cheia" sutil cena={{ tipo: 'objeto', nome: 'fone', momento: 'som' }} />
           <div className="st-pe-centro">
             <h1>{preparo ? preparo.titulo : t('Pronto para legendar')}</h1>
             <p data-testid="miolo-da-captura">

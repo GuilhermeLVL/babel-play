@@ -610,8 +610,8 @@
     --good-soft: #edf5e2;
     --warn: #dbbc7f;
     --warn-soft: #faf5eb;
-    --rare: #7fbbb3;
-    --rare-soft: #ebf5f4;
+    --rare: #cf5fa0;
+    --rare-soft: #f9e6f0;
     --error: #e67e80;
     --error-soft: #fbeeed;
     --border-subtle: #cbb992;
@@ -649,8 +649,8 @@
     --good-soft: rgba(131, 192, 146, 0.05);
     --warn: #dbbc7f;
     --warn-soft: rgba(219, 188, 127, 0.09);
-    --rare: #7fbbb3;
-    --rare-soft: rgba(127, 187, 179, 0.03);
+    --rare: #d699b6;
+    --rare-soft: rgba(214, 153, 182, 0.08);
     --error: #e67e80;
     --error-soft: rgba(230, 126, 128, 0.15);
     --border-subtle: #515e66;

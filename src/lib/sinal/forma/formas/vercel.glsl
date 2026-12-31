@@ -1,8 +1,5 @@
-vec3 ce=vec3(floor(a*3.),floor(b*3.),floor(c*3.))-1.;float fo=.5+.5*sin(t*.42);fo=fo*fo*(3.-2.*fo);float vao=.012+.135*fo+vz*.05+.13*Tf*exp(-dot(T,T)*2.)+.34*impulso(1.8);
-float u=fract(a*3.),v=fract(b*3.),w4=fract(c*3.)*3.;vec3 q;bool ar=d<.40;
-if(ar){float e4=floor(d/.40*4.);vec2 k2=vec2(mod(e4,2.),floor(e4*.5))*2.-1.;q=vec3(u*2.-1.,k2);}
-else{q=vec3(u*2.-1.,v*2.-1.,fract(d*41.)<.5?-1.:1.);}
-q=w4<1.?q:w4<2.?q.yzx:q.zxy;float me=.128;vec3 p=ce*(me*2.+vao)+q*me;
-float g2=t*.20+giro+T.x*.55*Tf;p=ry(p,.785+g2);p=rx(p,.56-T.y*.45*Tf);vec3 nq=ry(ce,.785+g2);
-float va=sin(t*.5)*1.1;float lz=exp(-sq(p.x*.7+p.y*.7-va)*14.);float fr=smoothstep(-.60,.55,p.z);
-bool nuc=dot(ce,ce)<.5;return vec4(p.xy+n*.0010,(ar?.13+.52*fr:.030+.12*fr)+lz*(ar?.75:.34)+(nuc?.45*fo:0.),nuc?2.:0.);
+/* A escada em caracol, vista do alto: ela gira devagar e a luz desce de degrau em degrau até o fundo. */
+vec2 A=vec2(-.01,-.088),z=q-A;float l=length(z)+1e-3,an=atan(z.y,z.x),g1=giro*.6+.16*sin(t*.12)-(1.-min(l,1.))*.10*sin(t*.31),k=1.+.035*sin(t*.19)+vz*.03;fundo=clamp(.05+l*.75,0.,1.);
+float lu=pow(.5+.5*sin(log(l)*3.2+an+t*.9),5.);z=vec2(z.x*cos(g1)-z.y*sin(g1),z.x*sin(g1)+z.y*cos(g1))*k;
+if(co>.5||l<.05)return vec4(A+z,W.w*(1.1+.35*sin(t*1.7)+vz),1.);
+return vec4(A+z,W.w*(.74+.75*lu+.6*vz*lu)*(1.-smoothstep(1.28,1.62,length(z*vec2(1.,1.7)))),step(d,lu*.30));

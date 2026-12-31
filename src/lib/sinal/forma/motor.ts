@@ -5,11 +5,12 @@ import { aoMudarOTema, coresDoCenario } from '../coresDoTema';
 import { desenho } from '../desenhos';
 import { assinarGosto, gosto, jeitoAgora } from '../gosto';
 import { type Alvo, alvoDe, medidaDoAlvo } from './alvo';
+import { cenaPintada, temCena } from './cenas';
 import { criarFolego, PARADA } from './folego';
 import { type Escrita, type Nuvem, pintarEscrita } from './nuvem';
 import { criarPincel, type Rgb } from './pincel';
 import { nuvemEmSegundoPlano } from './segundoPlano';
-import { type Corpo, formaDoTema, type Parte } from './sombra';
+import { type Corpo, formaDoTema, memoriaDe, type Parte } from './sombra';
 import { type Ato, detalheDoTema, doTema, DURA, INTEIRA, numeroDoAto, numeroDoRepouso } from './temas';
 
 /** Sem ninguém mexendo e sem som, a cena para (e para de gastar). */
@@ -48,6 +49,7 @@ async function letraDoTema(texto: string): Promise<[familia: string, peso: strin
   return [familia, peso];
 }
 
+const SEM_CORPO: Corpo = { forma: 'return vec4(0.);', toque: '' };
 interface EmCena {
   chave: string;
   alvo: Alvo;
@@ -165,9 +167,22 @@ export function criarMotorEmForma(
     acordar();
   };
 
+  const guardarNuvem = (nome: string, nuvem: Nuvem) => {
+    const [velha] = gravuras.size >= GRAVURAS && !gravuras.has(nome) ? gravuras.keys() : [];
+    if (velha) gravuras.delete(velha);
+    gravuras.set(nome, nuvem);
+  };
   const montar = async (alvo: Alvo, r: number): Promise<Nuvem | null> => {
-    if (alvo.tipo === 'forma') return null;
     const n = graos;
+    if (alvo.tipo === 'forma') {
+      if (!temCena(alvo.tema)) return null;
+      const nome = `cena:${alvo.tema}:${claro ? 'c' : 'e'}`;
+      const nuvem =
+        gravuras.get(nome) ??
+        (await nuvemEmSegundoPlano({ tipo: 'cena', ...(await cenaPintada(alvo.tema, claro)), n }));
+      guardarNuvem(nome, nuvem);
+      return nuvem;
+    }
     if (alvo.tipo === 'gravura') {
       const pronta = gravuras.get(alvo.nome);
       if (pronta) return pronta;
@@ -176,9 +191,7 @@ export function criarMotorEmForma(
       if (!x) return null;
       const d = x.getImageData(0, 0, c.width, c.height).data;
       const nuvem = await nuvemEmSegundoPlano({ tipo: 'gravura', d, lado: c.width, n });
-      const [velha] = gravuras.size >= GRAVURAS ? gravuras.keys() : [];
-      if (velha) gravuras.delete(velha);
-      gravuras.set(alvo.nome, nuvem);
+      guardarNuvem(alvo.nome, nuvem);
       return nuvem;
     }
     const escrever = async (e: Escrita) => {
@@ -210,7 +223,9 @@ export function criarMotorEmForma(
       alvo.tipo === 'escrita' || (alvo.tipo === 'grafico' && alvo.cena.tipo === 'medida')
         ? tema + (raiz.dataset.fonte ?? '')
         : '';
-    const chave = JSON.stringify([{ ...alvo, lado: 0 }, r, letra]);
+    /* a cena pintada tem uma versão para o papel e outra para o escuro */
+    const luzDaCena = alvo.tipo === 'forma' && temCena(alvo.tema) && claro ? 'claro' : '';
+    const chave = JSON.stringify([{ ...alvo, lado: 0 }, r, letra + luzDaCena]);
     /* a mesma forma, em outro lugar (a conversa mudou de lado): ela anda até lá, sem se desfazer */
     if (chave === (quer?.chave ?? para?.chave)) {
       if (para && !quer) para.alvo = alvo;
@@ -241,13 +256,16 @@ export function criarMotorEmForma(
   const partir = () => {
     if (!proximo) return;
     const { chave, alvo, nuvem, corpo, ms } = proximo;
-    const livre = para?.parte.chave === '0' ? 1 : 0;
-    const parte: Parte = nuvem
-      ? { chave: livre ? '1' : '0', corpo: null }
-      : {
-          chave: alvo.tipo === 'forma' ? alvo.tema : 'sinal',
-          corpo: corpo ?? { forma: 'return vec4(0.);', toque: '' },
-        };
+    const livre = memoriaDe(para?.parte) === 0 ? 1 : 0;
+    const parte: Parte =
+      nuvem && alvo.tipo === 'forma'
+        ? { chave: `${alvo.tema}@${livre}`, corpo: corpo ?? SEM_CORPO, nuvem: livre }
+        : nuvem
+          ? { chave: livre ? '1' : '0', corpo: null }
+          : {
+              chave: alvo.tipo === 'forma' ? alvo.tema : 'sinal',
+              corpo: corpo ?? SEM_CORPO,
+            };
     const sai = para && forca > 0.02 && !parado() && !proximo.direto ? para : null;
     const como = pincel.preparar(sai?.parte ?? parte, parte);
     if (como === 'espera') return;
@@ -511,6 +529,8 @@ export function criarMotorEmForma(
   const tentar = () => {
     parados = 0;
     mexeuEm = performance.now();
+    /* antes, porque é o fundo do tema que diz qual versão da cena pintada; depois, porque a cor pode ser a do desenho pedido */
+    pintarCores();
     conferir();
     pintarCores();
   };

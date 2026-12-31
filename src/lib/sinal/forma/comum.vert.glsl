@@ -4,6 +4,8 @@ uniform vec2 R,B,F;uniform float t,e,D,vz,claro,pu,op;uniform int J,M,Q;uniform 
 const float P=6.2831853;float g(float a){return a*a*a;}float fim(float x,float l){return 1.-smoothstep(l*.55,l,abs(x));}float sq(float a){return a*a;}
 /* O PONTEIRO, na medida da forma: T onde está, Tf quanto está presente, K o último toque (x, y, há quantos segundos). `giro` é o que a pessoa
    arrastou, Vm a velocidade da mão. Cada tema responde do jeito da coisa que ele é (`toques/`). */
+/* quão longe da tela está o grão, de 0 a 1: numa forma é sorte, numa cena pintada quem diz é ela */
+float fundo=.38;
 vec2 T=vec2(0.);float Tf=0.;vec3 K=vec3(0.,0.,99.);
 float perto(vec2 p,float raio){vec2 d=p-T;return exp(-dot(d,d)/(raio*raio))*Tf;}
 float anel(vec2 p,float corre,float fino){return exp(-sq((length(p-K.xy)-K.z*corre)*fino))*max(0.,1.-K.z/2.4);}

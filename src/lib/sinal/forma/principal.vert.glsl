@@ -1,15 +1,15 @@
 void main(){
  T=vec2(mt.x-L.x,L.y-mt.y)/L.z;Tf=clamp(mt.z,0.,1.)*(1.-smoothstep(1.7,2.5,length(T*vec2(.75,1.4))));K=O.z>0.?vec3((O.x-L.x)/L.z,(L.y-O.y)/L.z,O.z):vec3(0.,0.,99.);
  /* sutil: `cA` e `cB` são o detalhe que se vê de cada forma (centro, aumento) e a largura do oval em que ela some */
- T=T/cB.z+cB.xy;K.xy=K.xy/cB.z+cB.xy;vec4 b=fB();b.xy=(b.xy-cB.xy)*cB.z;if(cB.w>0.)b.z*=mix(1.,1.-smoothstep(.40,1.04,length(b.xy/vec2(cB.w,.80))),sutil);
+ T=T/cB.z+cB.xy;K.xy=K.xy/cB.z+cB.xy;fundo=r.w;vec4 b=fB();float fundoB=fundo;b.xy=(b.xy-cB.xy)*cB.z;if(cB.w>0.)b.z*=mix(1.,1.-smoothstep(.40,1.04,length(b.xy/vec2(cB.w,.80))),sutil);
  T=((T-cB.xy)*cB.z)/saida/cA.z+cA.xy;K.xy=((K.xy-cB.xy)*cB.z)/saida/cA.z+cA.xy;
 #ifdef fB
  vec4 a=b;
 #else
- vec4 a=fA();a.xy=(a.xy-cA.xy)*cA.z;if(cA.w>0.)a.z*=mix(1.,1.-smoothstep(.40,1.04,length(a.xy/vec2(cA.w,.80))),sutil);a.xy*=saida;
+ fundo=r.w;vec4 a=fA();a.xy=(a.xy-cA.xy)*cA.z;if(cA.w>0.)a.z*=mix(1.,1.-smoothstep(.40,1.04,length(a.xy/vec2(cA.w,.80))),sutil);a.xy*=saida;
 #endif
  T=(T-cA.xy)*cA.z*saida;K.xy=(K.xy-cA.xy)*cA.z*saida;float lx=a.x*.5+.5,q=J==3?e*2.1-clamp((a.x+1.9)/3.8,0.,1.)*1.0-r.z*.10:J==7?e*1.9-r.z*.85:J==8?e*1.75-r.z*.7:e*1.55-r.z*.35-lx*.20;
- q=clamp(q,0.,1.);q=q*q*q*(q*(q*6.-15.)+10.);vec4 p=mix(a,b,q);float s=sin(q*3.14159);vec2 u=p.xy*2.3;
+ q=clamp(q,0.,1.);q=q*q*q*(q*(q*6.-15.)+10.);vec4 p=mix(a,b,q);fundo=mix(fundo,fundoB,q);float s=sin(q*3.14159);vec2 u=p.xy*2.3;
  vec2 fl=vec2(sin(u.y*2.1+t*.9)+sin(u.y*4.3-u.x*1.7+1.3)*.5,cos(u.x*1.9-t*.7)+cos(u.x*3.7+u.y*2.3)*.5);
  if(J==0)p.xy+=fl*s*(.10+.26*r.w);
  else if(J==1){float g1=s*(2.6-.9*min(length(p.xy),1.6))*(.7+.5*r.w);p.xy=mat2(cos(g1),sin(g1),-sin(g1),cos(g1))*p.xy*(1.-.25*s*r.w);}
@@ -44,7 +44,7 @@ void main(){
   p.w=mix(p.w,1.,step(r.y,ka*V.w));}
  /* A CHEGADA: os grãos vêm soltos da tela inteira, em redemoinho, e acham o lugar. */
  if(nasce<1.){float w=clamp(nasce*1.7-r.z*.7,0.,1.);w=1.-pow(1.-w,3.);float g1=(1.-w)*(1.6+r.w);vec2 i0=vec2((r.y*2.-1.)*2.8,(r.w*2.-1.)*1.7);p.xy=mix(mat2(cos(g1),sin(g1),-sin(g1),cos(g1))*i0,p.xy,w);p.z=mix(.30*r.x,p.z,w)*smoothstep(0.,.22,nasce);}
- vec2 px=L.xy+vec2(p.x,-p.y)*L.z+I*(r.w-.38)*L.z*.11;
+ vec2 px=L.xy+vec2(p.x,-p.y)*L.z+I*(fundo-.38)*L.z*.11;
  float ac2=0.;
  /* fora da forma, o toque solta uma onda leve que corre pela tela */
  if(O.z>0.&&O.z<1.2){vec2 d3=px-O.xy;float l=length(d3),c=exp(-sq((l-O.z*760.)/80.))*(1.-O.z/1.2);px+=d3/(l+1.)*c*24.*(.35+r.w);p.z*=1.+1.2*c;ac2=c;}

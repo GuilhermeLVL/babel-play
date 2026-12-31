@@ -1,5 +1,5 @@
-float z=a*2.-1.,h=b*P,s=sqrt(1.-z*z);vec3 p=vec3(s*cos(h),z,s*sin(h));
-  float o=sin(p.x*2.1+t*.7)*sin(p.y*1.9-t*.5)*.055+sin(p.y*7.+sin(p.x*3.+t*.6)*1.6-t*1.1)*.020+sin(p.z*5.-p.x*4.+t*.9)*.014;o+=vz*.13*sin(p.y*9.-t*5.)*(.5+.5*p.x);
-  p*=(.66+o)*(1.-g(abs(n))*.12*c);p=ry(rx(p,.35),t*.12);float bo=1.-abs(p.z)/.62;
-  float lu=smoothstep(.1,.75,dot(normalize(p),normalize(vec3(-.55,.6,.55))));
-  return vec4(p.xy,.12+.75*bo*bo+lu*.55,step(c,smoothstep(.15,.9,dot(normalize(p),normalize(vec3(.6,-.65,.1))))*.9));
+/* A coroa de uma gota: ela respira, as gotas do alto sobem e descem devagar, e os anéis correm pela água. */
+if(mapa>.88){fundo=.75;q.y+=(.055*sin(t*.8+q.x*2.4)-.01)*(1.+vz*1.5);q.x+=.010*sin(t*.6+q.x*5.);return vec4(q,W.w*1.2,co);}
+if(mapa>.45){fundo=.5;float h=max(0.,q.y+.30);q.y+=h*(.055*sin(t*.8)+vz*.16);q.x*=1.+h*(.05*sin(t*.8+.6)+vz*.08);q.x+=.006*sin(q.y*14.-t*2.1);return vec4(q,W.w*(.9+.25*sin(q.y*9.-t*1.6)),co);}
+vec2 v=(q-vec2(0.,-.29))*vec2(1.,3.);float l=length(v),o=sin(l*19.-t*2.6);fundo=.25+.35*smoothstep(-.2,-.7,q.y);
+q.y+=o*(.007+vz*.018);q.x+=.004*sin(q.y*46.+t*1.8);return vec4(q,W.w*(.80+.42*o+vz*.5*o),co);

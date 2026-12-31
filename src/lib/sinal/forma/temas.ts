@@ -424,8 +424,16 @@ export const INTEIRA: Detalhe = [0, 0, 1, 0];
 const DETALHES: Readonly<Record<string, Detalhe>> = {
   /* o redemoinho grande do céu */
   noite: [-0.1, 0.02, 1.7, 1.05],
-  /* uma flor e as folhas em volta */
-  ninfeia: [0.12, -0.12, 2, 1.25],
+  /* a ninfeia da frente e as folhas em volta */
+  ninfeia: [-0.5, -0.42, 2.1, 1.25],
+  /* a peônia, sem o resto do jardim */
+  jardim: [0, 0, 1.5, 1.2],
+  /* o guarda-chuva e a poça embaixo dele */
+  chuva: [0.05, -0.02, 1.6, 1.15],
+  /* o miolo da escada */
+  vercel: [-0.01, -0.09, 1.4, 1.1],
+  /* os letreiros, com o beco ao fundo */
+  neon: [-0.1, 0.12, 1.4, 1.2],
   /* o alto da árvore */
   klimt: [0, 0.12, 1.3, 1.3],
 };

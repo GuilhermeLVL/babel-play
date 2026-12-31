@@ -1,4 +1,4 @@
-import { cenaPintada, temCena } from './cenas';
+import { buscarCena, cenaPintada, temCena } from './cenas';
 import { claroOuNao, INSTANTE } from './motor';
 import { criarPincel, type Rgb } from './pincel';
 import { nuvemEmSegundoPlano } from './segundoPlano';
@@ -13,17 +13,27 @@ const W = 320;
 const H = 200;
 const SEM_RASTRO = new Float32Array(60);
 const GRAOS = 30_000;
-const fila: (() => Promise<void>)[] = [];
+const fila: { destino: HTMLCanvasElement; vale: () => boolean; pintar: () => Promise<void> }[] = [];
 let andando = false;
 const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as unknown as Rgb;
+
+/** O próximo a pintar: o que está na tela passa na frente, e o cartão que já saiu (o tema da conta chegou e ele nasceu de novo) nem é lido. */
+function proximo() {
+  for (let i = fila.length - 1; i >= 0; i--) if (!fila[i].vale()) fila.splice(i, 1);
+  const i = fila.findIndex(({ destino }) => {
+    const r = destino.getBoundingClientRect();
+    return r.bottom > 0 && r.top < innerHeight;
+  });
+  return fila.splice(Math.max(0, i), 1)[0];
+}
 
 async function andar() {
   andando = true;
   const cv = document.createElement('canvas');
   const pincel = criarPincel(cv, GRAOS);
-  for (let f = fila.shift(); f; f = fila.shift()) {
+  for (let f = proximo(); f; f = proximo()) {
     vez = { cv, pincel };
-    await f().catch(() => undefined);
+    await f.pintar().catch(() => undefined);
     await new Promise((r) => requestAnimationFrame(r));
   }
   pincel?.encerrar();
@@ -37,7 +47,8 @@ export function retratoDaForma(
   c: { fundo: string; traco: string; destaque: string; raro: string },
 ): () => void {
   let vale = true;
-  fila.push(async () => {
+  buscarCena(tema, claroOuNao(c.fundo));
+  const pintar = async () => {
     const [corpo, nuvem] = await Promise.all([
       formaDoTema(tema),
       temCena(tema)
@@ -45,7 +56,8 @@ export function retratoDaForma(
         : null,
     ]);
     const p = vez?.pincel;
-    const x = destino.getContext('2d');
+    /* na memória, e não na placa: com trinta e poucos cartões de uma vez, na primeira visita um ou outro ficava em branco no Chrome */
+    const x = destino.getContext('2d', { willReadFrequently: true });
     if (!vale || !vez || !p || !x) return;
     const parte: Parte = nuvem ? { chave: tema, corpo, nuvem: 0 } : { chave: tema, corpo };
     if (nuvem) p.guardar(0, nuvem.pontos);
@@ -96,7 +108,8 @@ export function retratoDaForma(
     destino.width = W;
     destino.height = H;
     x.drawImage(vez.cv, 0, 0);
-  });
+  };
+  fila.push({ destino, vale: () => vale, pintar });
   if (!andando) void andar();
   return () => {
     vale = false;

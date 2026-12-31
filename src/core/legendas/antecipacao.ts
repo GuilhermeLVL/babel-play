@@ -41,6 +41,20 @@ export function ritmoDosParciais(
   return { intervaloMs, porFala: Math.max(deSempre.porFala, Math.ceil(6000 / intervaloMs)) };
 }
 
+/** Uma respiração curta (2 quadros de 96 ms): o bastante para não cortar no meio de uma palavra. */
+const RESPIRO_MS = 190;
+/** Sem respiro nenhum, a fala corre até aqui além do teto antes do corte. */
+const FOLGA_DO_CORTE = 1.6;
+
+/**
+ * A FALA SEM PAUSA PASSOU DO TETO: corta agora? O corte cego partia a frase no meio da palavra ("beginning to get ve|ry tired"), e cada pedaço era
+ * transcrito e traduzido sozinho. Na respiração, ele espera o próximo respiro, até um limite; o texto da fala segue crescendo na tela enquanto isso.
+ */
+export function deveCortar(e: { decorridoMs: number; tetoMs: number; silencioMs: number; naRespiracao: boolean }): boolean {
+  if (e.decorridoMs < e.tetoMs) return false;
+  return !e.naRespiracao || e.silencioMs >= RESPIRO_MS || e.decorridoMs >= e.tetoMs * FOLGA_DO_CORTE;
+}
+
 /** A mediana das últimas medidas (o decode varia com o tamanho da fala; uma medida só enganaria). */
 export function criarMedidaRecente(quantas = 7): { registrar(ms: number): void; mediana(): number | null } {
   const v: number[] = [];

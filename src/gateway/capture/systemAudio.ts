@@ -1,6 +1,7 @@
 import type { MicVAD, RealTimeVADOptions } from '@ricky0123/vad-web';
 
 import { erroDoDetectorDeFala, mostraDetalheTecnico } from '../../core/falhas/mensagemDeFalha';
+import { deveCortar } from '../../core/legendas/antecipacao';
 import { apiFetch } from '../../data/api';
 import type { ReceptorDaExtensao } from '../../lib/captura/daExtensao';
 import { dicasDoSeletor, lembrarSuperficie, superficieLembrada } from '../../lib/captura/dicasDoSeletor';
@@ -121,6 +122,8 @@ export const MAX_SPEECH_MS_SEM_PARCIAL = 4000;
  */
 export interface OpcoesDeCaptura {
   maxSpeechMs?: () => number;
+  /** A fala que passou do teto espera um respiro para ser cortada (`deveCortar`)? Lido a cada quadro. */
+  corteNaRespiracao?: () => boolean;
   /**
    * Silêncio que fecha a fala (padrão `REDENCAO_MS`, 800). No Quest, 500: lá não há parcial, e esses
    * 300 ms são espera pura antes de cada legenda; quem transcreve é o modelo grande da nuvem, que
@@ -568,6 +571,7 @@ async function startCaptureFromStream(
 
   // Estado do enunciado em andamento (para partials + seq).
   let seqCounter = 0;
+  let aoQuadro: (() => void) | null = null;
   let currentSeq = 0;
   let speaking = false;
   let frameChunks: Float32Array[] = [];
@@ -737,6 +741,7 @@ async function startCaptureFromStream(
         cb.onSpeechStart?.(currentSeq);
       },
       onFrameProcessed: (probs, frame) => {
+        aoQuadro?.();
         // O último quadro que o VAD contou como voz (o mesmo limiar que mantém a fala aberta).
         if (speaking && probs.isSpeech >= LIMIAR_DE_FALA) instanteDaUltimaVoz = performance.now();
         if (speaking && frame && frame.length) {
@@ -757,7 +762,16 @@ async function startCaptureFromStream(
           }
         }
         const teto = maxSpeechMs();
-        if (!forcingCut && speechStartTs && performance.now() - speechStartTs >= teto) {
+        const cortar =
+          !forcingCut &&
+          !!speechStartTs &&
+          deveCortar({
+            decorridoMs: performance.now() - speechStartTs,
+            tetoMs: teto,
+            silencioMs: espelho.silencioMs,
+            naRespiracao: opcoes.corteNaRespiracao?.() === true,
+          });
+        if (cortar) {
           forcingCut = true;
           speechStartTs = performance.now();
           vlog(label, 'VAD → corte forçado (fala contínua > ' + teto + 'ms)');
@@ -835,7 +849,7 @@ async function startCaptureFromStream(
      Quando há um parcial SÓ por fala (o modo desempenho automático, A6b), o pipeline pede que ele
      espere mais (`primeiroParcialComMs`, 1,5 s): com 0,6 s o Moonshine devolveu "" ou ". So.". */
   let ultimoParcialTs = 0;
-  const partialTimer: any = setInterval(() => {
+  const tiqueDosParciais = (): void => {
     if (!speaking || !cb.onPartialAudio) return;
     // O final especulativo desta fala já está no worker: um parcial agora só o atrasaria.
     if (especulacao?.seq === currentSeq) return;
@@ -882,7 +896,13 @@ async function startCaptureFromStream(
     if (aceito === false) devolverCota();
     else if (aceito && typeof (aceito as Promise<unknown>).then === 'function')
       void (aceito as Promise<void | boolean>).then((ok) => ok === false && devolverCota()).catch(() => {});
-  }, PARTIAL_TICK_MS);
+  };
+  const partialTimer: any = setInterval(tiqueDosParciais, PARTIAL_TICK_MS);
+  /* COM A ABA ESCONDIDA (a janela flutuante por cima de outro site) o navegador espaça os relógios da página para 1 s ou mais. Os quadros do
+     áudio continuam chegando a cada ~96 ms: são eles que marcam o passo. */
+  aoQuadro = () => {
+    if (typeof document !== 'undefined' && document.hidden) tiqueDosParciais();
+  };
 
   // Detecta quando a faixa de áudio encerra (usuário parou o compartilhamento / desplugou o mic).
   const audioTracks = audioStream.getAudioTracks();

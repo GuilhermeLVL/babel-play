@@ -652,6 +652,11 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
       const entrada = e;
       const r = entrada.lim.oferecer(v, performance.now());
       if (r.tipo === 'aplicar') pintarParcialVivo(seq, uttId, r.valor);
+      /* Aba escondida: o relógio dela vai a 1 s, e a janela flutuante está à vista. Não segura. */
+      else if (typeof document !== 'undefined' && document.hidden) {
+        const ultimo = entrada.lim.liberar(performance.now()) ?? v;
+        pintarParcialVivo(seq, uttId, ultimo);
+      }
       else if (r.tipo === 'agendar')
         entrada.timer = setTimeout(() => {
           entrada.timer = undefined;

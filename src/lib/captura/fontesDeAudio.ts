@@ -8,6 +8,7 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 
 import type { ModelPrepState } from '../../components/ModelPrepPanel';
+import { FLAG_LEGENDA_ANTECIPADA } from '../../core/planos';
 import { getActiveProfile } from '../../gateway/activeProfile';
 import { type ErroDaWebSpeech, WebSpeechStt } from '../../gateway/adapters/webSpeech';
 import type { SttSession } from '../../gateway/capabilities';
@@ -33,6 +34,7 @@ import {
 import { perfilDoDispositivo } from '../dispositivo/perfil';
 import { contarFalha } from '../falhas/contadorDeFalhas';
 import { falhaDaCaptura, type FalhaNaTela } from '../falhas/falhaNaTela';
+import { flagLigada } from '../flags';
 import { t } from '../i18n';
 import { nuvemDoQuestAtiva } from '../nuvemDoQuest';
 import { isTtsActive } from '../tts';
@@ -271,6 +273,7 @@ export function criarFontesDeAudio(deps: DepsDasFontesDeAudio) {
     get redencaoMs() {
       return redencaoDoMicrofone();
     },
+    corteNaRespiracao: () => flagLigada(FLAG_LEGENDA_ANTECIPADA),
     maxSpeechMs: () =>
       noInterprete()
         ? MAX_SPEECH_MS_NUVEM

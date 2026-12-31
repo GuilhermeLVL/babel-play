@@ -1,64 +1,68 @@
-import React, { useEffect, useState } from 'react';
+import { Pause, Play } from 'lucide-react';
+import React, { useEffect } from 'react';
 
-import { palavrasDaFala } from '../../core/sinal/palavrasDaFala';
 import { t } from '../../lib/i18n';
-import type { NomeDoDesenho } from '../../lib/sinal/desenhos';
-import { desenhosDaFala, useDesenhoDaPalavra } from '../../lib/sinal/palavras';
+import { useDesenhoDaPalavra } from '../../lib/sinal/palavras';
+import { useFraseEmImagens, useGlosaDoPasso } from '../../lib/sinal/useFraseEmImagens';
 import { useObjetoDaFala } from '../../lib/sinal/useObjetoDaFala';
 import DesenhoSinal from './DesenhoSinal';
 
-/** Quantas figuras contam a frase: mais que isto, nenhuma se vê. */
-const NO_MAXIMO = 4;
-
-interface Figura {
-  palavra: string;
-  nome: NomeDoDesenho;
-}
-
 /**
- * A FRASE EM FIGURAS (openspec `visual-sinal`): as palavras dela que têm desenho, na ordem em que são ditas. Tocar numa abre a
- * palavra. Frase sem nenhuma figura não ocupa lugar.
+ * A FRASE EM FIGURAS (openspec `visual-sinal`): as palavras dela que têm desenho, na ordem em que são ditas. Ao abrir, cada uma acende na sua vez,
+ * com a tradução embaixo; tocar numa abre a palavra. Frase sem nenhuma figura não ocupa lugar.
  */
 export function FigurasDaFrase({
+  id,
   texto,
   lang,
   aoTocar,
+  aoConsultar,
 }: {
+  id: string;
   texto: string;
   lang: string;
   aoTocar: (palavra: string) => void;
+  aoConsultar?: (palavra: string, frase: string, lang?: string) => Promise<{ traducao: string }>;
 }) {
-  const [figuras, setFiguras] = useState<Figura[]>([]);
-  useEffect(() => {
-    let vivo = true;
-    void desenhosDaFala(palavrasDaFala(texto, lang), lang, texto).then((l) => {
-      if (!vivo) return;
-      const vistas = new Set<string>();
-      setFiguras(
-        l
-          .filter((f): f is typeof f & Figura => !!f.nome && !vistas.has(f.nome) && !!vistas.add(f.nome))
-          .slice(0, NO_MAXIMO),
-      );
-    });
-    return () => {
-      vivo = false;
-    };
-  }, [texto, lang]);
-  if (!figuras.length) return null;
+  const { passos, i, passo, tocando, tocar, parar } = useFraseEmImagens({ id, texto, lang });
+  useEffect(() => tocar(id), [tocar, id]);
+  const glosa = useGlosaDoPasso(passo?.palavra, texto, lang, aoConsultar);
+  if (!passos?.length) return null;
   return (
-    <div className="s-figuras" data-n={figuras.length} data-testid="figuras-da-frase">
-      {figuras.map((f) => (
-        <button
-          key={f.nome}
-          type="button"
-          aria-label={t('Abrir a palavra: {palavra}', { palavra: f.palavra })}
-          onClick={() => aoTocar(f.palavra)}
-        >
-          <DesenhoSinal nome={f.nome} nitido />
-          <span lang={lang}>{f.palavra}</span>
-        </button>
-      ))}
-    </div>
+    <>
+      <div
+        className="s-figuras"
+        data-n={passos.length}
+        data-testid="figuras-da-frase"
+        data-tocando={tocando ? '' : undefined}
+      >
+        {passos.map((f, n) => (
+          <button
+            key={f.nome}
+            type="button"
+            aria-label={t('Abrir a palavra: {palavra}', { palavra: f.palavra })}
+            aria-current={n === i ? 'step' : undefined}
+            onClick={() => aoTocar(f.palavra)}
+          >
+            <DesenhoSinal nome={f.nome} nitido />
+            <span lang={lang}>{f.palavra}</span>
+          </button>
+        ))}
+      </div>
+      {passos.length > 1 && (
+        <p className="s-figuras-pe">
+          <button type="button" className="s-figuras-tocar" onClick={() => (tocando ? parar() : tocar())}>
+            {tocando ? <Pause aria-hidden /> : <Play aria-hidden />}{' '}
+            {tocando ? t('Parar as imagens') : t('Ver de novo')}
+          </button>
+          {passo && glosa && (
+            <span>
+              <b lang={lang}>{passo.palavra}</b> {glosa}
+            </span>
+          )}
+        </p>
+      )}
+    </>
   );
 }
 

@@ -63,6 +63,11 @@ vi.mock('../src/lib/flags', async (original) => ({
 vi.mock('../src/data/api', () => ({ apiFetch: vi.fn(async () => ({ ok: false })) }))
 vi.mock('../src/lib/speakerId', () => ({ embedUtterance: vi.fn(async () => null) }))
 vi.mock('../src/lib/tts', () => ({ isTtsActive: () => false }))
+/* Plano grátis: quem paga recebe a tradução da nuvem no final, e a adiantada fica só na tela. */
+vi.mock('../src/lib/entitlements', async (original) => {
+  const m = await original<typeof import('../src/lib/entitlements')>()
+  return { ...m, getEntitlements: () => ({ ...m.getEntitlements(), managedCloudLlm: false, managedCloudStt: false }) }
+})
 vi.mock('../src/lib/dispositivo/perfil', async (original) => {
   const m = await original<typeof import('../src/lib/dispositivo/perfil')>()
   return {

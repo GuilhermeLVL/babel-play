@@ -40,11 +40,15 @@ import { rotuloDaMarca } from '../assistente/TextoComMarcas';
 import ExplicacaoDaFrase from '../estudo/ExplicacaoDaFrase';
 import { type FalaTocada, type NuanceNaFolhaDaFrase, palavrasDaFrase } from './FolhaDaFrase';
 import FolhaDeBaixo from './FolhaDeBaixo';
+import { useMarcar } from './MarcarNaFala';
 import PainelDaFrase, { useModoDoPainel } from './PainelDaFrase';
 
 const SombraDaFala = lazy(() => import('../../analise/SombraDaFala'));
 const NuanceDaFrase = lazy(() => import('../nuance/NuanceDaFrase'));
 const HistoricoDaPalavra = lazy(() => import('../../../vocab/HistoricoDaPalavra'));
+
+type Consultar = (palavra: string, frase: string, lang?: string) => Promise<{ traducao: string }>;
+type Salvar = (item: { palavra: string; frase?: string; lang?: string; traducao?: string }) => Promise<string>;
 
 /** Sem resposta nisto (MT fora, rede lenta), a folha diz "sem tradução" em vez de esperar para sempre. */
 const PACIENCIA_MS = 8000;
@@ -70,8 +74,16 @@ function CorpoDaFrase({
   nuance,
   assistente,
   etiquetador,
+  marcavel = false,
+  aoSalvar,
+  aoConsultar,
 }: {
   fala: FalaTocada;
+  /** Grifar e anotar (as falas desta captura). */
+  marcavel?: boolean;
+  /** Guardar a frase inteira como cartão. */
+  aoSalvar?: Salvar;
+  aoConsultar?: Consultar;
   aoOuvir: (texto: string, lang: string, lenta: boolean) => void;
   /** Toca o áudio REAL da fala, onde não há voz de leitura (o Quest) e a fala foi guardada. */
   audioReal?: (lenta: boolean) => void;
@@ -91,6 +103,22 @@ function CorpoDaFrase({
   /* Acompanha as flags: o nome do plano à venda (Plus com a v4) chega mesmo se elas vierem depois. */
   const planoDeEntrada = usePlanoDeEntrada();
   const [praticando, setPraticando] = useState(false);
+  const marcar = useMarcar(marcavel ? { falaId: fala.id } : null);
+  const [guardando, setGuardando] = useState<'nao' | 'indo' | 'foi'>('nao');
+  const guardarFrase = () => {
+    if (!aoSalvar || guardando !== 'nao') return;
+    setGuardando('indo');
+    aoSalvar({ palavra: fala.texto, lang: fala.lang, traducao: temTraducao ? fala.traducao : undefined }).then(
+      (r) => {
+        setGuardando(ENTROU.test(r) ? 'foi' : 'nao');
+        toast.info(r);
+      },
+      () => {
+        setGuardando('nao');
+        toast.warn(t('Não deu para salvar agora.'));
+      },
+    );
+  };
   const palavras = palavrasDaFrase(fala.texto, fala.lang);
   /* Os destaques da frase, um por trecho (a mesma palavra de nível repetida aparece uma vez). */
   const destaques = (assistente?.destaques ?? []).filter(
@@ -111,7 +139,15 @@ function CorpoDaFrase({
 
   return (
     <>
-      {comFiguras && <FigurasDaFrase texto={fala.texto} lang={fala.lang} aoTocar={aoTocarPalavra} />}
+      {comFiguras && (
+        <FigurasDaFrase
+          id={fala.id}
+          texto={fala.texto}
+          lang={fala.lang}
+          aoTocar={aoTocarPalavra}
+          aoConsultar={aoConsultar}
+        />
+      )}
       <p className="folha-frase" lang={fala.lang} dir={direcaoDoTexto(fala.lang)}>
         {fala.texto}
       </p>
@@ -170,6 +206,13 @@ function CorpoDaFrase({
         <button type="button" className="folha-acao" onClick={copiar}>
           <Copy aria-hidden /> {t('Copiar')}
         </button>
+        {marcar.botoes}
+        {marcavel && aoSalvar && (
+          <button type="button" className="folha-acao" disabled={guardando !== 'nao'} onClick={guardarFrase}>
+            {guardando === 'foi' ? <Check aria-hidden /> : <Plus aria-hidden />}{' '}
+            {guardando === 'foi' ? t('Guardada') : t('Guardar a frase')}
+          </button>
+        )}
         {/* "Como respondo?" (Fase C3): ajuda de idioma, sob pedido — a folha das sugestões abre na página. */}
         {assistente?.aoComoRespondo && (
           <button
@@ -182,6 +225,7 @@ function CorpoDaFrase({
           </button>
         )}
       </div>
+      {marcar.nota}
       {destaques.length > 0 && assistente?.aoTocarDestaque && (
         <>
           <p className="folha-rotulo">{t('Destaques desta frase')}</p>
@@ -315,15 +359,18 @@ function CorpoDaPalavra({
   aoPraticar,
   semPratica = false,
   novaAba = false,
+  falaId,
 }: {
   palavra: string;
+  /** A fala desta captura de onde ela veio: com ela, dá para grifar e anotar. */
+  falaId?: string;
   frase: string;
   lang: string;
   realce?: RealceDaPalavra;
   jaGuardada?: boolean;
-  aoConsultar: (palavra: string, frase: string, lang?: string) => Promise<{ traducao: string }>;
+  aoConsultar: Consultar;
   aoOuvir: (texto: string, lang: string, lenta: boolean) => void;
-  aoSalvar: (item: { palavra: string; frase?: string; lang?: string; traducao?: string }) => Promise<string>;
+  aoSalvar: Salvar;
   aoVoltar?: () => void;
   aoPraticar?: () => void;
   semPratica?: boolean;
@@ -337,6 +384,7 @@ function CorpoDaPalavra({
   const [salvando, setSalvando] = useState(false);
   const [guardada, setGuardada] = useState(jaGuardada);
   const [praticando, setPraticando] = useState(false);
+  const marcar = useMarcar(falaId ? { falaId, palavra } : null);
   const botao = useRef<HTMLButtonElement>(null);
   const acabouDeGuardar = useRef(false);
 
@@ -422,6 +470,9 @@ function CorpoDaPalavra({
         <button type="button" className="folha-acao" onClick={() => aoOuvir(palavra, lang, false)}>
           <Volume2 aria-hidden /> {t('Ouvir')}
         </button>
+        <button type="button" className="folha-acao" onClick={() => aoOuvir(palavra, lang, true)}>
+          <Gauge aria-hidden /> {t('Ouvir devagar')}
+        </button>
         {!semPratica && (
           <button
             type="button"
@@ -453,7 +504,9 @@ function CorpoDaPalavra({
             </>
           )}
         </button>
+        {marcar.botoes}
       </div>
+      {marcar.nota}
       <p className="folha-status" role="status">
         {status}
       </p>
@@ -524,7 +577,10 @@ export default function FolhasDoPrototipo({
   assistente,
   etiquetador,
   novaAba = false,
+  marcavel = false,
 }: {
+  /** As falas são desta captura: dá para grifar, anotar e guardar a frase (`lib/captura/marcasDaSessao.ts`). */
+  marcavel?: boolean;
   /** A fala tocada; ausente quando a palavra não veio de uma frase. */
   fala: FalaTocada | null;
   /** A palavra aberta por cima da frase. */
@@ -538,8 +594,8 @@ export default function FolhasDoPrototipo({
   aoTocarPalavra: (palavra: string) => void;
   /** Volta da palavra para a frase. Ausente = a palavra não veio de uma frase. */
   aoVoltar?: () => void;
-  aoConsultar: (palavra: string, frase: string, lang?: string) => Promise<{ traducao: string }>;
-  aoSalvar: (item: { palavra: string; frase?: string; lang?: string; traducao?: string }) => Promise<string>;
+  aoConsultar: Consultar;
+  aoSalvar: Salvar;
   aoFechar: () => void;
   nuance?: NuanceNaFolhaDaFrase;
   /** A folha modal de antes: o Quest e quem já está numa camada modal (o Intérprete, o foco cheio). */
@@ -588,6 +644,7 @@ export default function FolhasDoPrototipo({
       aoPraticar={aoPraticar}
       semPratica={semPratica}
       novaAba={novaAba}
+      falaId={marcavel ? fala?.id : undefined}
     />
   ) : (
     fala && (
@@ -605,6 +662,9 @@ export default function FolhasDoPrototipo({
         nuance={nuance}
         assistente={assistente}
         etiquetador={etiquetador}
+        marcavel={marcavel}
+        aoSalvar={aoSalvar}
+        aoConsultar={aoConsultar}
       />
     )
   );

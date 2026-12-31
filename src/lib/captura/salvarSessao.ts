@@ -29,6 +29,7 @@ import { play } from '../soundFx';
 import { SpeakerClusterer } from '../speakerCluster';
 import { preloadSpeakerId } from '../speakerId';
 import { aguardarFinaisEmVoo, prazoDaMistura } from './finaisEmVoo';
+import { esquecerMarcas } from './marcasDaSessao';
 import { criarProgressoDosPacotesNativos, type PacotesNativos } from './pacotesNativos';
 import type { RascunhoDaCaptura } from './rascunhoDaCaptura';
 import {
@@ -258,6 +259,7 @@ export function criarSalvarSessao(deps: DepsDeSalvarSessao) {
        (`aoAbrirFonte` em `fontesDeAudio.ts`): no celular, ele ligava aqui, com o microfone ainda
        fechado à espera da permissão ou da segunda pergunta. A gravação LÓGICA começa já (o ref). */
     setSessaoSalva(null);
+    if (!resuming) esquecerMarcas();
     isRecordingRef.current = true;
     sessionStartMsRef.current = resuming ? Date.now() - timer * 1000 : Date.now();
     shouldAnchorClockRef.current = !resuming; // sessão nova → o relógio será re-ancorado ao recorder

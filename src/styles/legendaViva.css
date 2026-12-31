@@ -240,6 +240,106 @@ html[data-chega='faixa'] .jv-o [data-palavra] {
   color: var(--accent);
 }
 
+/* ── a frase ou a palavra escolhida: o que ela é, e o que dá para fazer com ela ── */
+.jv-t {
+  cursor: pointer;
+}
+.jv .jv-linha[data-foco] {
+  justify-content: space-between;
+  width: 100%;
+  max-width: 720px;
+}
+.jv-diz {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  min-width: 0;
+  text-align: left;
+}
+.jv-diz b {
+  font-size: 17px;
+}
+.jv-fazer {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+.jv .jv-linha button:is(.ic, .jv-passo) {
+  border: 0;
+  background: none;
+}
+.jv .jv-linha button.ic {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-height: 34px;
+  padding: 0;
+}
+.jv .jv-linha button.ic svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8;
+}
+.jv .jv-linha button.ic:hover {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+}
+.jv .jv-linha button.ic[aria-pressed='true'] {
+  color: var(--accent-ink, var(--accent));
+}
+.jv-fita {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  text-align: left;
+}
+.jv .jv-linha button.jv-passo {
+  display: inline-flex;
+  gap: 7px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.jv .jv-linha button.jv-passo:not([aria-current]) b {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+.jv .jv-linha button.jv-passo[aria-current] b {
+  color: var(--accent-ink, var(--accent));
+}
+.jv-nota {
+  display: flex;
+  gap: 8px;
+  width: min(100%, 560px);
+}
+.jv-nota input {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  border-radius: var(--s-rb, 8px);
+  background: none;
+  color: var(--ink);
+  font: 400 15px var(--font-body);
+}
+/* o grifo: uma faixa da cor do tema por baixo da letra */
+.jv-o [data-grifada],
+.jv-fala[data-grifada] .jv-o,
+.jv-antes li[data-grifada] {
+  text-decoration: underline 0.42em color-mix(in srgb, var(--accent) 30%, transparent);
+  text-decoration-skip-ink: none;
+  text-underline-offset: -0.26em;
+}
+/* o underline do pai não atravessa um inline-block: cada palavra leva o seu */
+.jv-fala[data-grifada] .jv-o [data-palavra] {
+  text-decoration: inherit;
+  text-underline-offset: inherit;
+}
+
 /* ── o pé: o estado e os botões, que só pesam quando o ponteiro chega ── */
 .jv-pe {
   display: flex;

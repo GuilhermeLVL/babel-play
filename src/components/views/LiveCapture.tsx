@@ -3795,6 +3795,7 @@ export default function LiveCapture({
           guardada={palavraGuardada}
           etiquetador={etiquetador}
           novaAba={isRecording || flutuante.aberta}
+          marcavel
           aoPraticar={praticarNoCelular}
           aoTocarPalavra={(palavra) => {
             if (!falaTocada) return;

@@ -29,6 +29,7 @@ export const PalavrasDaFala = memo(function PalavrasDaFala({
   marcaDe,
   forcaDe,
   foco,
+  grifadas,
 }: {
   texto: string;
   /** Quantos caracteres do começo já estão confirmados (o resto é a cauda provisória). */
@@ -37,6 +38,8 @@ export const PalavrasDaFala = memo(function PalavrasDaFala({
   marcaDe: MarcaDe;
   forcaDe?: (palavra: string, lang: string) => number | undefined;
   foco: string;
+  /** As palavras que a pessoa grifou nesta fala (as chaves). */
+  grifadas?: ReadonlySet<string>;
 }) {
   const pedacos = texto.split(/(\s+)/).flatMap((p) => palavrasDoPedaco(p, lang));
   let pos = 0;
@@ -63,6 +66,7 @@ export const PalavrasDaFala = memo(function PalavrasDaFala({
             data-marca={marca}
             data-forca={forca}
             data-provisorio={provisoria ? '' : undefined}
+            data-grifada={grifadas?.has(chave) ? '' : undefined}
             className={classes || undefined}
           >
             {p}

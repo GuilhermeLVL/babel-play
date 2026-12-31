@@ -2176,6 +2176,11 @@ html[data-visual='sinal'] :is(.st, .st-dlg) button:is(.bg-accent, .bg-ink) {
   background: none !important;
   transform: none !important;
 }
+.st-lad [data-grifada] :is(.q-o, .q-t:first-of-type:not(.q-o ~ .q-t)) {
+  text-decoration: underline 0.42em color-mix(in srgb, var(--accent) 30%, transparent);
+  text-decoration-skip-ink: none;
+  text-underline-offset: -0.26em;
+}
 .st-lad .q-meta {
   position: absolute;
   width: 1px;

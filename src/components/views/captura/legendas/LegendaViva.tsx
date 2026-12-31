@@ -7,14 +7,19 @@ import {
   AArrowUp,
   ArrowDown,
   Bookmark,
+  BookmarkCheck,
   Clapperboard,
   Ellipsis,
   ExternalLink,
+  Gauge,
+  Highlighter,
   History,
   Mic,
   Pause,
   Play,
   Sparkles,
+  SquarePen,
+  Volume2,
   X,
 } from 'lucide-react';
 import {
@@ -50,6 +55,14 @@ import {
   separarVozes,
 } from '../../../../core/legendas/minhaVez';
 import { usePalavrasDaCaptura } from '../../../../hooks/usePalavrasDaCaptura';
+import {
+  alternarGrifo,
+  type AlvoDaMarca,
+  anotar,
+  marcaDe as marcaDaSessao,
+  TETO_DA_NOTA_DA_FALA,
+  useMarcasDaSessao,
+} from '../../../../lib/captura/marcasDaSessao';
 import { useFalasComParcialVivo } from '../../../../lib/captura/parcialVivo';
 import { t, tp } from '../../../../lib/i18n';
 import { direcaoDoTexto } from '../../../../lib/languages';
@@ -61,6 +74,7 @@ import {
   type PreferenciasDaLegendaEstudo,
 } from '../../../../lib/legendas/preferenciasDaLegendaEstudo';
 import { useDesenhoDaPalavra } from '../../../../lib/sinal/palavras';
+import { useFraseEmImagens, useGlosaDoPasso } from '../../../../lib/sinal/useFraseEmImagens';
 import { useObjetoDaFala } from '../../../../lib/sinal/useObjetoDaFala';
 import MinhaVez, { type ConfigDaMinhaVez } from '../minhaVez/MinhaVez';
 import HistoricoDaLegenda, { type FalaNoHistorico } from './HistoricoDaLegenda';
@@ -78,10 +92,11 @@ export type PropsDaLegendaViva = Omit<PropsDaLegendaEstudo, 'encaixe' | 'etiquet
   vozesSeparadas: boolean;
 };
 
-/** A palavra que a pessoa tocou, com o que se sabe dela. */
-interface PalavraEmFoco {
+/** O que a pessoa tocou: a frase inteira (`palavra` vazia) ou uma palavra dela, com o que se sabe. */
+interface EmFoco {
   palavra: string;
   frase: string;
+  falaId: string;
   lang?: string;
   /** `null` = consultando; `''` = sem tradução. */
   traducao: string | null;
@@ -179,7 +194,7 @@ export default function LegendaViva({
   const filaRef = useRef(fila);
   filaRef.current = fila;
   const [exibicao, setExibicao] = useState<Exibicao>({ id: null, desde: 0 });
-  const [foco, setFoco] = useState<PalavraEmFoco | null>(null);
+  const [foco, setFoco] = useState<EmFoco | null>(null);
   const segurar = useRef(false);
   segurar.current = !!foco || pausado;
   useEffect(() => {
@@ -230,12 +245,57 @@ export default function LegendaViva({
     const id = setTimeout(() => setAviso(''), 2600);
     return () => clearTimeout(id);
   }, [aviso]);
-  const focar = (palavra: string, frase: string, lang?: string) => {
-    if (foco?.palavra === palavra) return setFoco(null);
-    const sabida = palavras.find((p) => p.palavra.toLocaleLowerCase() === palavra.toLocaleLowerCase())?.traducao;
-    setFoco({ palavra, frase, lang, traducao: sabida || (aoConsultarPalavra ? null : '') });
+  const marcas = useMarcasDaSessao();
+  const [anotando, setAnotando] = useState<string | null>(null);
+  const glosaSabida = (palavra: string) =>
+    palavras.find((p) => p.palavra.toLocaleLowerCase() === palavra.toLocaleLowerCase())?.traducao;
+  const soltar = () => {
+    setFoco(null);
+    setAnotando(null);
   };
-  const consultando = foco?.traducao === null ? foco.palavra : null;
+  const focar = (palavra: string, f: Pick<LegendaAoVivo, 'id' | 'original' | 'lang'>) => {
+    if (foco?.palavra === palavra && foco.falaId === f.id) return soltar();
+    setAnotando(null);
+    const { id: falaId, original: frase, lang } = f;
+    setFoco({ palavra, frase, falaId, lang, traducao: glosaSabida(palavra) || (aoConsultarPalavra ? null : '') });
+  };
+  /* A FRASE EM IMAGENS: tocar na frase (fora de uma palavra) ou na tradução a segura na tela e mostra os desenhos dela em sequência. */
+  const imagens = useFraseEmImagens(
+    foco && comDesenhos ? { id: foco.falaId, texto: foco.frase, lang: foco.lang ?? config.langDaConversa } : null,
+  );
+  const verFrase = (f: LegendaAoVivo) => {
+    if (foco && !foco.palavra && foco.falaId === f.id) return soltar();
+    setAnotando(null);
+    setFoco({ palavra: '', frase: f.original, falaId: f.id, lang: f.lang, traducao: f.traducao });
+    imagens.tocar(f.id);
+  };
+  const passo = foco && !foco.palavra ? imagens.passo : undefined;
+  const glosaDoPasso = useGlosaDoPasso(
+    passo?.palavra,
+    foco?.frase ?? '',
+    foco?.lang,
+    aoConsultarPalavra,
+    passo && glosaSabida(passo.palavra),
+  );
+  const alvoDoFoco: AlvoDaMarca | null = foco && {
+    falaId: foco.falaId,
+    ...(foco.palavra ? { palavra: foco.palavra } : {}),
+  };
+  const marcaDoFoco = alvoDoFoco ? marcaDaSessao(marcas, alvoDoFoco) : undefined;
+  const grifar = () => {
+    if (!alvoDoFoco) return;
+    setAviso(marcaDoFoco?.grifada ? t('Grifo tirado') : t('Grifada'));
+    alternarGrifo(alvoDoFoco);
+  };
+  /* Os grifos da fala à vista: as palavras dela, ou ela inteira. */
+  const grifadas = useMemo(() => {
+    const s = new Set<string>();
+    for (const m of marcas.values())
+      if (m.falaId === fala?.id && m.grifada && m.palavra) s.add(chaveDaPalavraDaSessao(m.palavra));
+    return s;
+  }, [marcas, fala?.id]);
+  const frasesGrifadas = (id: string) => marcaDaSessao(marcas, { falaId: id })?.grifada === true;
+  const consultando = foco?.palavra && foco.traducao === null ? foco.palavra : null;
   useEffect(() => {
     if (!consultando || !foco || !aoConsultarPalavra) return;
     let vivo = true;
@@ -272,14 +332,22 @@ export default function LegendaViva({
       ? { id: fala.id, texto: fala.original, lang: fala.lang ?? config.langDaConversa }
       : null,
   );
-  const desenhoDoFoco = useDesenhoDaPalavra(foco?.palavra, foco?.lang ?? config.langDaConversa, foco?.frase);
-  const cena: CenaDoSelo = foco
-    ? desenhoDoFoco
-      ? { tipo: 'desenho', nome: desenhoDoFoco }
-      : { tipo: 'texto', texto: foco.palavra }
-    : objeto
-      ? { tipo: 'desenho', nome: objeto.nome }
-      : { tipo: 'som' };
+  const desenhoDoFoco = useDesenhoDaPalavra(
+    foco?.palavra || undefined,
+    foco?.lang ?? config.langDaConversa,
+    foco?.frase,
+  );
+  const cena: CenaDoSelo = passo
+    ? { tipo: 'desenho', nome: passo.nome }
+    : foco?.palavra
+      ? desenhoDoFoco
+        ? { tipo: 'desenho', nome: desenhoDoFoco }
+        : { tipo: 'texto', texto: foco.palavra }
+      : foco
+        ? { tipo: 'som' }
+        : objeto
+          ? { tipo: 'desenho', nome: objeto.nome }
+          : { tipo: 'som' };
 
   /* ── O QUE ABRE POR CIMA: na tira a janela cresce no próprio clique e volta ao fechar. ── */
   const [menu, setMenu] = useState(false);
@@ -344,10 +412,14 @@ export default function LegendaViva({
     else if (k === 'h') abrirHistorico(!historicoAberto);
     else if (k === '+' || k === '=') mudarLetra(1);
     else if (k === '-') mudarLetra(-1);
+    else if (k === 'v' && fala) verFrase(fala);
+    else if (foco && k === 'g') grifar();
+    else if (foco && k === 'n') setAnotando(marcaDoFoco?.nota ?? '');
+    else if (foco && k === 'o') aoOuvir?.(foco.palavra || foco.frase, foco.lang, false);
     else if (k === 'escape' && (menu || historicoAberto || foco)) {
       if (historicoAberto) abrirHistorico(false);
       else if (menu) abrirMenu(false);
-      else setFoco(null);
+      else soltar();
     } else return;
     e.preventDefault();
   };
@@ -406,8 +478,12 @@ export default function LegendaViva({
   } as CSSProperties;
   const tocar = (e: MouseEvent<HTMLElement>, f: LegendaAoVivo) => {
     const palavra = (e.target as HTMLElement).closest<HTMLElement>('[data-palavra]')?.dataset.palavra;
-    if (palavra) focar(limparPalavra(palavra), f.original, f.lang);
+    if (palavra) focar(limparPalavra(palavra), f);
+    else verFrase(f);
   };
+  const focoNaFala = foco?.falaId === fala?.id ? foco : null;
+  const palavraAcesa = focoNaFala ? passo?.palavra || focoNaFala.palavra : '';
+  const guardada = foco ? guardadas[foco.palavra || foco.frase] : undefined;
 
   return (
     <div
@@ -447,12 +523,13 @@ export default function LegendaViva({
           </div>
         ) : (
           fala && (
-            <div className="jv-fala" key={fala.id}>
+            <div className="jv-fala" key={fala.id} data-grifada={frasesGrifadas(fala.id) ? '' : undefined}>
               {comOriginal && (
                 <p
                   className="jv-o"
                   lang={fala.lang || undefined}
                   dir={fala.lang ? direcaoDoTexto(fala.lang) : undefined}
+                  title={t('Toque numa palavra, ou ao lado dela para ver a frase em imagens (V)')}
                   onClick={(e) => tocar(e, fala)}
                 >
                   <PalavrasDaFala
@@ -460,12 +537,18 @@ export default function LegendaViva({
                     confirmados={confirmadosDa(fala) - Math.max(0, cortou) + (cortou > 0 ? 2 : 0)}
                     lang={fala.lang ?? ''}
                     marcaDe={marcaDe}
-                    foco={foco ? chaveDaPalavraDaSessao(foco.palavra) : ''}
+                    foco={palavraAcesa ? chaveDaPalavraDaSessao(palavraAcesa) : ''}
+                    grifadas={grifadas}
                   />
                 </p>
               )}
               {comTraducao && (
-                <p className="jv-t" data-espera={traducao ? undefined : ''}>
+                <p
+                  className="jv-t"
+                  data-espera={traducao ? undefined : ''}
+                  title={t('Ver a frase em imagens (V)')}
+                  onClick={() => verFrase(fala)}
+                >
                   <TextoComOcultas texto={traducao || '…'} />
                 </p>
               )}
@@ -474,26 +557,160 @@ export default function LegendaViva({
         )}
         {/* a linha da palavra tocada tem lugar próprio: abre sem empurrar a frase */}
         {!cinema && !soAVez && !recado && (
-          <div className="jv-linha">
-            {foco ? (
+          <div className="jv-linha" data-foco={foco ? (foco.palavra ? 'palavra' : 'frase') : undefined}>
+            {foco && anotando !== null ? (
+              <form
+                className="jv-nota"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (alvoDoFoco) anotar(alvoDoFoco, anotando);
+                  setAviso(anotando.trim() ? t('Nota guardada') : t('Nota apagada'));
+                  setAnotando(null);
+                }}
+              >
+                <input
+                  type="text"
+                  autoFocus
+                  maxLength={TETO_DA_NOTA_DA_FALA}
+                  aria-label={t('Nota')}
+                  placeholder={
+                    foco.palavra
+                      ? t('O que lembrar de “{palavra}”?', { palavra: foco.palavra })
+                      : t('O que lembrar desta frase?')
+                  }
+                  value={anotando}
+                  onChange={(e) => setAnotando(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Escape') return;
+                    e.stopPropagation();
+                    setAnotando(null);
+                  }}
+                />
+                <button type="submit" className="p">
+                  {t('Pronto')}
+                </button>
+              </form>
+            ) : foco ? (
               <>
-                <b lang={foco.lang}>{foco.palavra}</b>
-                <span>{foco.traducao === null ? t('Consultando…') : foco.traducao || t('Sem tradução')}</span>
-                {aoOuvir && (
-                  <button type="button" onClick={() => aoOuvir(foco.palavra, foco.lang, false)}>
-                    {t('Ouvir')}
-                  </button>
+                {foco.palavra ? (
+                  <p className="jv-diz">
+                    <b lang={foco.lang}>{foco.palavra}</b>
+                    <span>{foco.traducao === null ? t('Consultando…') : foco.traducao || t('Sem tradução')}</span>
+                  </p>
+                ) : (
+                  <div className="jv-fita" role="group" aria-label={t('A frase em imagens')}>
+                    {imagens.passos?.length ? (
+                      <>
+                        <button
+                          type="button"
+                          className="ic"
+                          aria-label={imagens.tocando ? t('Parar as imagens') : t('Ver de novo')}
+                          title={imagens.tocando ? t('Parar as imagens') : t('Ver de novo')}
+                          onClick={() => (imagens.tocando ? imagens.parar() : imagens.tocar())}
+                        >
+                          {imagens.tocando ? <Pause aria-hidden /> : <Play aria-hidden />}
+                        </button>
+                        {imagens.passos.map((p, n) => (
+                          <button
+                            key={p.inicio}
+                            type="button"
+                            className="jv-passo"
+                            aria-current={n === imagens.i ? 'step' : undefined}
+                            onClick={() => imagens.ir(n)}
+                          >
+                            <b lang={foco.lang}>{p.palavra}</b>
+                            {n === imagens.i && glosaDoPasso && <span>{glosaDoPasso}</span>}
+                          </button>
+                        ))}
+                      </>
+                    ) : (
+                      <span>
+                        {!comDesenhos
+                          ? t('Ligue os desenhos (D) para ver a frase em imagens.')
+                          : imagens.passos
+                            ? t('Esta frase ainda não tem imagens. Toque numa palavra.')
+                            : ''}
+                      </span>
+                    )}
+                  </div>
                 )}
-                {aoSalvarPalavra && (
+                <div
+                  className="jv-fazer"
+                  role="toolbar"
+                  aria-label={foco.palavra ? t('Ações da palavra') : t('Ações da frase')}
+                >
+                  {aoOuvir &&
+                    (
+                      [
+                        [Volume2, t('Ouvir (O)'), false],
+                        [Gauge, t('Ouvir devagar'), true],
+                      ] as const
+                    ).map(([Icone, rotulo, lenta]) => (
+                      <button
+                        key={rotulo}
+                        type="button"
+                        className="ic"
+                        aria-label={rotulo}
+                        title={rotulo}
+                        onClick={() => aoOuvir(foco.palavra || foco.frase, foco.lang, lenta)}
+                      >
+                        <Icone aria-hidden />
+                      </button>
+                    ))}
                   <button
                     type="button"
-                    className="p"
-                    disabled={!!guardadas[foco.palavra]}
-                    onClick={() => void guardar({ ...foco, traducao: foco.traducao || undefined })}
+                    className="ic"
+                    aria-pressed={!!marcaDoFoco?.grifada}
+                    aria-label={t('Grifar (G)')}
+                    title={t('Grifar (G)')}
+                    onClick={grifar}
                   >
-                    {guardadas[foco.palavra] ? t('Guardada') : t('Guardar')}
+                    <Highlighter aria-hidden />
                   </button>
-                )}
+                  <button
+                    type="button"
+                    className="ic"
+                    aria-pressed={!!marcaDoFoco?.nota}
+                    aria-label={t('Anotar (N)')}
+                    title={marcaDoFoco?.nota || t('Anotar (N)')}
+                    onClick={() => setAnotando(marcaDoFoco?.nota ?? '')}
+                  >
+                    <SquarePen aria-hidden />
+                  </button>
+                  {aoSalvarPalavra && (
+                    <button
+                      type="button"
+                      className="ic"
+                      disabled={!!guardada}
+                      aria-pressed={!!guardada}
+                      aria-label={guardada ? t('Guardada') : t('Guardar')}
+                      title={guardada ? t('Guardada') : foco.palavra ? t('Guardar a palavra') : t('Guardar a frase')}
+                      onClick={() =>
+                        void guardar(
+                          foco.palavra
+                            ? {
+                                palavra: foco.palavra,
+                                frase: foco.frase,
+                                lang: foco.lang,
+                                traducao: foco.traducao || undefined,
+                              }
+                            : { palavra: foco.frase, lang: foco.lang, traducao: foco.traducao || undefined },
+                        )
+                      }
+                    >
+                      {guardada ? <BookmarkCheck aria-hidden /> : <Bookmark aria-hidden />}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="ic"
+                    aria-label={t('Voltar ao vivo (Esc)')}
+                    title={t('Voltar ao vivo (Esc)')}
+                    onClick={soltar}
+                  >
+                    <X aria-hidden />
+                  </button>
+                </div>
               </>
             ) : (
               temVez &&
@@ -520,7 +737,12 @@ export default function LegendaViva({
             }}
           >
             {anteriores.map((f) => (
-              <li key={f.id} lang={f.lang || undefined} onClick={(e) => tocar(e, f)}>
+              <li
+                key={f.id}
+                lang={f.lang || undefined}
+                data-grifada={frasesGrifadas(f.id) ? '' : undefined}
+                onClick={(e) => tocar(e, f)}
+              >
                 <PalavrasDaFala
                   texto={f.original}
                   confirmados={f.original.length}
@@ -563,7 +785,10 @@ export default function LegendaViva({
                   <button
                     type="button"
                     aria-pressed={foco?.palavra === p.palavra}
-                    onClick={() => focar(p.palavra, p.frase, p.lang)}
+                    onClick={() => {
+                      const f = deles.find((x) => x.original.includes(p.palavra)) ?? fala;
+                      if (f) focar(p.palavra, { id: f.id, original: p.frase, lang: p.lang });
+                    }}
                   >
                     <b lang={p.lang}>{p.palavra}</b>
                     <small>{p.traducao}</small>

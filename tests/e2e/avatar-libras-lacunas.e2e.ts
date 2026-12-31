@@ -188,7 +188,7 @@ test.describe('Soletrar tudo, de ponta a ponta', () => {
     await foto(page, '4-soletrar-tudo')
     // a voz leu a tradução inteira e a legenda está lá: a soletração não mexe nelas
     const lidas = await page.evaluate(() => (window as unknown as { __lidas: Array<{ texto: string }> }).__lidas)
-    expect(lidas.map((l) => l.texto)).toEqual(['[trad] bom dia a todos'])
+    expect(lidas.map((l) => l.texto)).toEqual(['[trad] Bom dia a todos.'])
     await expect(fase(page).getByTestId('interprete-outro').getByText('[trad] bom dia a todos')).toBeVisible()
   })
 })

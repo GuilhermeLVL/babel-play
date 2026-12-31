@@ -607,7 +607,7 @@ export default function App() {
               {conviteNaTela && (
                 <CartaoDeConvite view={activeView} onEntrar={setPedindoLogin} onVoltar={() => setActiveView('hub')} />
               )}
-              {activeView !== 'hub' && <TelaMontada key={activeView} tela={activeView} />}
+              {activeView !== 'hub' && <TelaMontada key={`montada:${activeView}`} tela={activeView} />}
               {activeView === 'hub' && sinal && (
                 <InicioSinal
                   onChangeView={navigateTo}

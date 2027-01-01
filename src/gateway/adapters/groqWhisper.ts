@@ -14,6 +14,7 @@ import {
   marcarCotaDaNuvemDoQuest,
   nuvemDoQuestAtiva,
 } from '../../lib/nuvemDoQuest';
+import { cabecalhoDoNivelPago, marcarFalaPaga, registrarCreditosEsgotados } from '../../lib/nuvemPorCreditos';
 import { sinalizarRecusaLida } from '../../lib/ofertas/eventos';
 import { registrarPerguntaDeCreditos } from '../../lib/perguntaDeCreditos';
 import { registrarRecusaDoUsoJusto } from '../../lib/usoJustoDoDia';
@@ -137,6 +138,7 @@ export class GroqWhisperStt implements SttProvider {
       /* A NUVEM DE ALÍVIO (A10): só depois do "Usar a nuvem grátis" — sem ele, a conta Grátis nunca
          gasta a franquia por acaso (o servidor responde o 402 de sempre). */
       ...cabecalhoDoAlivio(),
+      ...cabecalhoDoNivelPago(),
     };
     if (this.cfg.credentialId) {
       headers['x-credential-id'] = this.cfg.credentialId;
@@ -224,6 +226,7 @@ export class GroqWhisperStt implements SttProvider {
       registrarRecusaDoUsoJusto(res.status, corpo);
       /* A franquia acabou e há créditos sem resposta de permissão: a captura parada pergunta UMA vez (`PerguntaDeCreditos`). */
       registrarPerguntaDeCreditos(res.status, corpo);
+      if (registrarCreditosEsgotados(res.status, corpo)) this.pausa.pausar(PAUSA_MAXIMA_MS);
       /* O STATUS, o CÓDIGO e a ESPERA vão no erro, e não só na mensagem: quem chama decide por eles
          (a importação espera o `Retry-After` do 429 `nuvem_ocupada` e volta à nuvem; o resto de
          402/429/501/503 recusa a nuvem no arquivo). */
@@ -234,6 +237,7 @@ export class GroqWhisperStt implements SttProvider {
       });
     }
     this.pausa.sucesso();
+    if (!this.cfg.credentialId) marcarFalaPaga();
     avisarRespostaDaNuvemDoStt();
     if (noQuest) marcarCotaDaNuvemDoQuest(false);
 

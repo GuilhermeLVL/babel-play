@@ -24,7 +24,8 @@ import { apagarDoGlossario, gravarNoGlossario, listarGlossario } from '../ai/rot
 import { portaDoStt, sttTranscribeProxy } from '../ai/sttProxy'
 import { ttsProxy } from '../ai/ttsProxy'
 import { credentialsRepo } from '../db/repositories/credentials'
-import { getPlanForUser, hasEntitlement } from '../lib/entitlements'
+import { nuvemPorCreditos } from '../lib/creditosDeUso'
+import { getPlanForUser, hasEntitlement, resolverPlano } from '../lib/entitlements'
 import { erroDeRota } from '../lib/erroDeRota'
 import { flagLigada } from '../lib/flags'
 import { avaliarAlivio, pedeAlivio } from '../lib/nuvemDeAlivio'
@@ -134,11 +135,19 @@ aiRouter.get('/stt/available', async (req, res) => {
       req.convidado !== true && pedeAlivio(req) && (await getPlanForUser(req.userId)) === 'free'
         ? await avaliarAlivio(req)
         : null
-    if (alivio && alivio.ok === false) {
+    /* Os CRÉDITOS de uso do Grátis: o mesmo veredicto da porta (flag, adulto, permissão, saldo). Entram quando o alívio não atende. */
+    const comCreditos =
+      alivio?.ok !== true &&
+      req.convidado !== true &&
+      (await nuvemPorCreditos(req, (await resolverPlano(req.userId)).plano))
+    if (alivio && alivio.ok === false && !comCreditos) {
       res.status(501).json({ available: false, motivo: alivio.code })
       return
     }
-    const direito = alivio?.ok === true || (!convidadoSemNuvem && (await hasEntitlement(req.userId, 'managedCloudStt')))
+    const direito =
+      alivio?.ok === true ||
+      comCreditos ||
+      (!convidadoSemNuvem && (await hasEntitlement(req.userId, 'managedCloudStt')))
     const portao = direito ? await portaoDaNuvem() : null
     const ok = !!portao?.ok
     res

@@ -24,6 +24,7 @@ import {
   custoDoPlanoNoPiorCaso,
   custoDoPoolDaAmostraNoMes,
   margemDaVozBoa,
+  margemDosCreditos,
   margemDoAnual,
   PIOR_CUSTO_BRL_POR_HORA_DE_NUVEM,
   TAXA_DO_ANUAL,
@@ -176,5 +177,16 @@ console.log(
 for (const v of margemDaVozBoa()) {
   console.log(
     `${PLAN_MATRIX[v.plano].rotulo.padEnd(9)} líq./mês ${r(v.receitaLiquidaMensalBrl)}  sem voz ${r(v.custoSemVozBrl)}  voz boa ${r(v.vozBoaBrl)}  margem ${r(v.margemMensalBrl)}  fecha até ${Math.round(v.caracteresQueFecham / 1000)} mil caracteres/mês${v.margemMensalBrl < 0 ? '  <-- NEGATIVA: MAI desligado por padrão' : ''}`,
+  );
+}
+
+/* OS CRÉDITOS DE USO (valor livre): cada valor gasto por inteiro, no nível mais caro para nós e com a pior taxa. */
+console.log(
+  '\nCRÉDITOS DE USO, compra gasta por inteiro no pior caso (pior taxa entre Pix e cartão, imposto estimado de 6%)',
+);
+for (const reais of [10, 24, 25, 49, 50, 99, 100, 200]) {
+  const m = margemDosCreditos(reais);
+  console.log(
+    `${r(reais)}  ${String(m.creditos).padStart(5)} créditos (+${m.bonusPct}%)  líquido ${r(m.liquidoBrl)}  custo ${r(m.custoBrl)}  margem ${r(m.margemBrl)}${m.margemBrl < 0 ? '  <-- NEGATIVA' : ''}`,
   );
 }

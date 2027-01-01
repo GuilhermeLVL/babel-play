@@ -13,7 +13,8 @@
  * conservador. É estimativa: o uso real precisa ser medido (docs/alternativas-de-custo-e-eficiencia.md).
  */
 import { FUNCOES_DE_IA } from '../../server/ai/funcoesDeIa';
-import { AMOSTRA_DE_IA, PLAN_MATRIX, type PlanoDeAssinatura } from '../../src/core/planos';
+import { compraDeCreditos } from '../../src/core/economia/creditosDeUso';
+import { AMOSTRA_DE_IA, CREDITOS_DE_USO, PLAN_MATRIX, type PlanoDeAssinatura } from '../../src/core/planos';
 
 export const CAMBIO_BRL_POR_USD = 5.6;
 /** Pior custo da hora de legenda na nuvem, em R$ (spec dos planos v4). */
@@ -230,5 +231,55 @@ export function custoDoAssistenteNoPiorCaso(plano: PlanoDeAssinatura): CustoDoAs
     tokensMes,
     fracaoDaCota: q.tokensMes ? tokensMes / q.tokensMes : 0,
     brlMes: (tokensMes / 1_000_000) * USD_POR_MILHAO_DE_TOKENS_DO_ASSISTENTE * CAMBIO_BRL_POR_USD,
+  };
+}
+
+/* ─────────────── créditos de uso (valor livre, change `creditos-valor-livre`) ─────────────── */
+
+/** O Pix do Asaas, por cobrança: a tarifa cheia, cobrada na prova real de 01/01/2027. */
+export const TAXA_DO_PIX_BRL = 1.99;
+/** O cartão à vista do Asaas: percentual e parte fixa. */
+export const TAXA_DO_CARTAO = { pct: 0.0299, fixaBrl: 0.49 } as const;
+/** Imposto ESTIMADO sobre a receita (a confirmar com o contador). */
+export const IMPOSTO_ESTIMADO = 0.06;
+/**
+ * O pior custo do MINUTO de nuvem para os créditos: o maior entre o do nível e o R$ 0,65 por hora da spec. O crédito pago cobre um
+ * uso que o plano não previu, então a conta usa o número mais alto dos dois.
+ */
+const piorMinutoBrl = (nivel: keyof typeof PIOR_CUSTO_BRL_POR_MINUTO_POR_NIVEL): number =>
+  Math.max(PIOR_CUSTO_BRL_POR_MINUTO_POR_NIVEL[nivel], PIOR_CUSTO_BRL_POR_HORA_DE_NUVEM / 60);
+
+export interface MargemDosCreditos {
+  reais: number;
+  creditos: number;
+  bonusPct: number;
+  /** A receita depois da PIOR taxa (Pix ou cartão) e do imposto. */
+  liquidoBrl: number;
+  /** O custo de gastar TUDO no nível em que o crédito sai mais caro para nós. */
+  custoBrl: number;
+  nivelMaisCaro: string;
+  margemBrl: number;
+}
+
+/** A margem de uma compra de créditos no pior caso: gasta inteira, no nível mais caro por crédito, com a pior taxa. */
+export function margemDosCreditos(reais: number): MargemDosCreditos {
+  const compra = compraDeCreditos(reais);
+  if (!compra) throw new Error(`R$ ${reais} está fora do intervalo de compra`);
+  const taxa = Math.max(TAXA_DO_PIX_BRL, reais * TAXA_DO_CARTAO.pct + TAXA_DO_CARTAO.fixaBrl);
+  const liquidoBrl = reais * (1 - IMPOSTO_ESTIMADO) - taxa;
+  const porCredito = (
+    Object.keys(CREDITOS_DE_USO.creditosPorMinuto) as Array<keyof typeof CREDITOS_DE_USO.creditosPorMinuto>
+  )
+    .map((nivel) => ({ nivel, custo: piorMinutoBrl(nivel) / CREDITOS_DE_USO.creditosPorMinuto[nivel] }))
+    .sort((a, b) => b.custo - a.custo)[0];
+  const custoBrl = compra.creditos * porCredito.custo;
+  return {
+    reais,
+    creditos: compra.creditos,
+    bonusPct: compra.bonusPct,
+    liquidoBrl,
+    custoBrl,
+    nivelMaisCaro: porCredito.nivel,
+    margemBrl: liquidoBrl - custoBrl,
   };
 }

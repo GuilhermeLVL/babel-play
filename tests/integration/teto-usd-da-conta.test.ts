@@ -65,6 +65,29 @@ describe('desligado por padrão', () => {
 })
 
 describe('ligado', () => {
+  it('o crédito de uso pago aumenta o teto, gasto ou ainda no saldo, e nada além disso', async () => {
+    process.env.TETO_USD_MES_PREMIUM = '0.10'
+    const u = asUserId('teto-creditos')
+    const { usoCreditosRepo } = await h.load<any>('../../server/db/repositories/usoCreditos')
+    await orcamento.registrarGastoDeIa(0.1, { userId: u, plano: 'premium' })
+    expect(await nuvem.recusaPeloTetoDaConta(u, 'premium')).toMatchObject({ code: 'teto_usd_da_conta' })
+    await usoCreditosRepo.criarPedido(u, {
+      sku: 'livre-10',
+      creditos: 100,
+      valorCentavos: 1000,
+      forma: 'pix',
+      providerPaymentId: 'pay_teto',
+    })
+    expect(await nuvem.recusaPeloTetoDaConta(u, 'premium'), 'pedido não pago não conta').not.toBeNull()
+    await usoCreditosRepo.confirmarPedido('pay_teto', 1000)
+    expect(await nuvem.recusaPeloTetoDaConta(u, 'premium')).toBeNull()
+    await usoCreditosRepo.debitarConsumo(u, { spendId: 't1', nivel: 'rapida', segundos: 90 * 60 })
+    await orcamento.registrarGastoDeIa(0.19, { userId: u, plano: 'premium' })
+    expect(await nuvem.recusaPeloTetoDaConta(u, 'premium'), '0,29 de 0,10 + 100 × 0,002').toBeNull()
+    await orcamento.registrarGastoDeIa(0.02, { userId: u, plano: 'premium' })
+    expect(await nuvem.recusaPeloTetoDaConta(u, 'premium')).toMatchObject({ code: 'teto_usd_da_conta' })
+  })
+
   it('soma o gasto entregue e, no teto, recusa com 402 teto_usd_da_conta', async () => {
     process.env.TETO_USD_MES_ESSENCIAL = '0.10'
     const u = asUserId('teto-on')

@@ -11,9 +11,10 @@
  */
 import { randomUUID } from 'node:crypto'
 
-import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm'
 
 import {
+  bonusDoPedido,
   creditosDevidos,
   dividirDebito,
   type EstornoDeUso,
@@ -21,6 +22,7 @@ import {
   type OrigemDoCredito,
 } from '../../../src/core/economia/creditosDeUso'
 import type { NivelDaTraducao } from '../../../src/core/nivelDeTraducao'
+import { CREDITOS_DE_USO } from '../../../src/core/planos'
 import type { UserId } from '../../lib/authContext'
 import { db, emTransacao, type ExecutorDb, travarUsuario } from '../db'
 import { usoCreditosEventos, usoCreditosPedidos } from '../schema'
@@ -312,6 +314,65 @@ export const usoCreditosRepo = {
     return saldoNoExecutor(db, userId)
   },
 
+  /** O que foi gasto na nuvem desde `desde` (o débito menos o devolvido): a folga que o crédito pago dá ao teto em dólar. */
+  async gastosDesde(userId: UserId, desde: number): Promise<number> {
+    const rows = await db
+      .select({ soma: sql<number>`coalesce(sum(${usoCreditosEventos.creditos}), 0)` })
+      .from(usoCreditosEventos)
+      .where(
+        and(
+          eq(usoCreditosEventos.userId, userId),
+          isNull(usoCreditosEventos.deletedAt),
+          inArray(usoCreditosEventos.tipo, ['debito', 'devolucao']),
+          gte(usoCreditosEventos.createdAt, desde),
+        ),
+      )
+    return Math.max(0, -n(rows[0]?.soma))
+  },
+
+  /**
+   * Os segundos de nuvem deste nível JÁ PAGOS e ainda não usados: o resto do último crédito. O crédito é cobrado no primeiro
+   * segundo, então com saldo zero ainda pode haver quase um minuto a entregar.
+   */
+  async segundosJaPagos(userId: UserId, nivel: NivelDaTraducao): Promise<number> {
+    const rows = await db
+      .select({
+        segundos: sql<number>`coalesce(sum(${usoCreditosEventos.segundos}), 0)`,
+        creditos: sql<number>`coalesce(sum(${usoCreditosEventos.creditos}), 0)`,
+      })
+      .from(usoCreditosEventos)
+      .where(
+        and(
+          eq(usoCreditosEventos.userId, userId),
+          isNull(usoCreditosEventos.deletedAt),
+          eq(usoCreditosEventos.nivel, nivel),
+          inArray(usoCreditosEventos.tipo, ['debito', 'devolucao']),
+        ),
+      )
+    const pagos = (-n(rows[0]?.creditos) * 60) / CREDITOS_DE_USO.creditosPorMinuto[nivel]
+    return Math.max(0, Math.floor(pagos - n(rows[0]?.segundos)))
+  },
+
+  /** O nível do último minuto debitado desde `desde` e não devolvido; `null` se não houve. */
+  async nivelDoUltimoDebito(userId: UserId, desde: number): Promise<NivelDaTraducao | null> {
+    const rows = await db
+      .select({ tipo: usoCreditosEventos.tipo, chave: usoCreditosEventos.chave, nivel: usoCreditosEventos.nivel })
+      .from(usoCreditosEventos)
+      .where(
+        and(
+          eq(usoCreditosEventos.userId, userId),
+          isNull(usoCreditosEventos.deletedAt),
+          inArray(usoCreditosEventos.tipo, ['debito', 'devolucao']),
+          gte(usoCreditosEventos.createdAt, desde),
+        ),
+      )
+      .orderBy(desc(usoCreditosEventos.createdAt))
+      .limit(20)
+    const devolvidos = new Set(rows.filter((r) => r.tipo === 'devolucao').map((r) => r.chave.slice(2)))
+    const valendo = rows.find((r) => r.tipo === 'debito' && !devolvidos.has(r.chave.slice(2)))
+    return (valendo?.nivel as NivelDaTraducao | undefined) ?? null
+  },
+
   /** O extrato: os eventos mais novos primeiro. */
   async extrato(userId: UserId, limite = 30): Promise<EventoDeUso[]> {
     return db
@@ -462,7 +523,13 @@ export const usoCreditosRepo = {
         )
       const saldo = await saldoNoExecutor(tx, userId)
       const calculo = estornoDoPedido(
-        pagos.map((p) => ({ id: p.id, creditos: p.creditos, valorCentavos: p.valorCentavos, paidAt: p.paidAt ?? 0 })),
+        pagos.map((p) => ({
+          id: p.id,
+          creditos: p.creditos,
+          valorCentavos: p.valorCentavos,
+          paidAt: p.paidAt ?? 0,
+          bonus: bonusDoPedido(p),
+        })),
         saldo.comprado,
         pedidoId,
         agora,

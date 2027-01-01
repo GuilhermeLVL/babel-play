@@ -1,38 +1,128 @@
 /**
- * AS REGRAS PURAS DOS CRÉDITOS DE USO (openspec `economia-de-uso`, fase 3, tarefas 4.2, 4.4, 4.5 e 4.6): pacotes, débito pelo teto
+ * AS REGRAS PURAS DOS CRÉDITOS DE USO (openspec `economia-de-uso`, fase 3, tarefas 4.4, 4.5 e 4.6, e change `creditos-valor-livre`): compra, bônus, débito pelo teto
  * ("nada abaixo do custo"), comprado antes da mesada, estorno do não usado em 7 dias e a chave da mesada no fuso da conta.
  */
 import { describe, expect, it } from 'vitest'
 
+import { CAMBIO_BRL_POR_USD, margemDosCreditos } from '../scripts/ia/modeloDeCusto'
 import {
+  bonusDoPedido,
+  compraDeCreditos,
   creditosDevidos,
   diaEmSaoPaulo,
   dividirDebito,
   estornoDeHojeNaCobranca,
   estornoDoPedido,
   mesDaMesada,
-  pacoteDeUso,
-  PACOTES_DE_USO,
+  type PedidoPagoDeUso,
+  premiumCompensaMais,
   recebeMesada,
 } from '../src/core/economia/creditosDeUso'
 import { CREDITOS_DE_USO } from '../src/core/planos'
 
 const DIA = 86_400_000
 
-describe('pacotes', () => {
-  it('são os três da D7, em centavos, e 0 centavo se perde por crédito', () => {
-    expect(PACOTES_DE_USO.map((p) => [p.sku, p.creditos, p.precoCentavos])).toEqual([
-      ['u60', 60, 690],
-      ['u150', 150, 1490],
-      ['u330', 330, 2990],
-    ])
-    expect(pacoteDeUso('u150')?.creditos).toBe(150)
-    // O catálogo de enfeite (c100...) não vende crédito de uso.
-    expect(pacoteDeUso('c100')).toBeUndefined()
+describe('a compra de valor livre', () => {
+  it('R$ 1 = 10 créditos, com o bônus da faixa em que o valor cai', () => {
+    const rende = (r: number) => {
+      const c = compraDeCreditos(r)
+      return c && [c.valorCentavos, c.creditos, c.bonus, c.bonusPct]
+    }
+    expect(rende(10)).toEqual([1000, 100, 0, 0])
+    expect(rende(24)).toEqual([2400, 240, 0, 0])
+    expect(rende(25)).toEqual([2500, 275, 25, 10])
+    expect(rende(49)).toEqual([4900, 539, 49, 10])
+    expect(rende(50)).toEqual([5000, 600, 100, 20])
+    expect(rende(99)).toEqual([9900, 1188, 198, 20])
+    expect(rende(100)).toEqual([10_000, 1300, 300, 30])
+    expect(rende(200)).toEqual([20_000, 2600, 600, 30])
   })
 
-  it('o preço por crédito de cada pacote cobre o custo medido pior caso (R$ 0,0054 a 0,0032) com folga', () => {
-    for (const p of PACOTES_DE_USO) expect(p.precoCentavos / 100 / p.creditos).toBeGreaterThan(0.0054 * 10)
+  it.each([9, 201, 0, -10, 10.5, 19.9, NaN, Infinity])('recusa R$ %s', (r) => {
+    expect(compraDeCreditos(r)).toBeNull()
+  })
+
+  it('pagar mais nunca rende menos, e todo crédito é inteiro', () => {
+    let antes = 0
+    for (let r = 10; r <= 200; r++) {
+      const c = compraDeCreditos(r)!
+      expect(Number.isInteger(c.creditos)).toBe(true)
+      expect(c.creditos).toBeGreaterThan(antes)
+      antes = c.creditos
+    }
+  })
+
+  it('a margem no pior caso é positiva em todo valor, e o crédito cobre o teto em dólar que ele soma', () => {
+    for (let r = 10; r <= 200; r++) {
+      const m = margemDosCreditos(r)
+      expect(m.margemBrl).toBeGreaterThan(0)
+      expect(m.liquidoBrl).toBeGreaterThan(m.creditos * CREDITOS_DE_USO.tetoUsdPorCredito * CAMBIO_BRL_POR_USD)
+      expect(CREDITOS_DE_USO.tetoUsdPorCredito * CAMBIO_BRL_POR_USD).toBeGreaterThanOrEqual(m.custoBrl / m.creditos)
+    }
+  })
+})
+
+describe('o bônus não vira dinheiro', () => {
+  const agora = 1_800_000_000_000
+  const compra = (reais: number, over: Partial<PedidoPagoDeUso> = {}): PedidoPagoDeUso => {
+    const c = compraDeCreditos(reais)!
+    return {
+      id: 'x',
+      creditos: c.creditos,
+      valorCentavos: c.valorCentavos,
+      bonus: bonusDoPedido(c),
+      paidAt: agora,
+      ...over,
+    }
+  }
+
+  it('sem uso volta tudo; com uso, o pago que sobrou; só o bônus sobrando, nada', () => {
+    const p = compra(100)
+    expect(estornoDoPedido([p], 1300, 'x', agora)).toEqual({
+      ok: true,
+      creditos: 1300,
+      valorCentavos: 10_000,
+      total: true,
+    })
+    expect(estornoDoPedido([p], 1000, 'x', agora)).toEqual({
+      ok: true,
+      creditos: 1000,
+      valorCentavos: 7000,
+      total: false,
+    })
+    expect(estornoDoPedido([p], 301, 'x', agora)).toMatchObject({ valorCentavos: 10 })
+    expect(estornoDoPedido([p], 300, 'x', agora)).toEqual({ ok: false, motivo: 'nada_a_devolver' })
+  })
+
+  it('o que fica com o Frasy paga cada crédito gasto pelo preço cheio, em qualquer valor e em qualquer uso', () => {
+    for (const reais of [10, 24, 25, 50, 99, 100, 200]) {
+      const p = compra(reais)
+      for (let usado = 0; usado <= p.creditos; usado += 7) {
+        const e = estornoDoPedido([p], p.creditos - usado, 'x', agora)
+        const devolvido = e.ok ? e.valorCentavos : 0
+        expect(devolvido).toBeLessThanOrEqual(p.valorCentavos)
+        expect(p.valorCentavos - devolvido).toBeGreaterThanOrEqual(Math.min(p.valorCentavos, usado * 10))
+      }
+    }
+  })
+
+  it('o pacote antigo não tem bônus: o dinheiro continua dividido por todos os créditos', () => {
+    expect(bonusDoPedido({ sku: 'u330', creditos: 330, valorCentavos: 2990 })).toBe(0)
+    expect(bonusDoPedido({ sku: 'livre-10', creditos: 1300, valorCentavos: 10_000 })).toBe(300)
+  })
+})
+
+describe('o aviso do Premium', () => {
+  const ver = (valorCentavos: number, precoDoPlanoCentavos: number | null) =>
+    premiumCompensaMais({ valorCentavos, precoDoPlanoCentavos, precoDoPremiumCentavos: 1990 })
+  it('sempre para quem não tem plano; para o plano mais barato, quando a compra já custa a mensalidade', () => {
+    expect(ver(1000, null)).toBe(true)
+    expect(ver(1000, 990)).toBe(false)
+    expect(ver(2000, 990)).toBe(true)
+  })
+  it('nunca para quem está no Premium ou acima', () => {
+    expect(ver(20_000, 1990)).toBe(false)
+    expect(ver(20_000, 3990)).toBe(false)
   })
 })
 

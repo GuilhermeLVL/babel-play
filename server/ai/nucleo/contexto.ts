@@ -11,6 +11,7 @@
  * alívio — `server/lib/convidado.ts`), que lê IP, cabeçalho e flag do request e é do app. O núcleo
  * recebe o veredicto dela (`modo`, `registrarCusto`), não a pergunta.
  */
+import type { NivelDaTraducao } from '../../../src/core/nivelDeTraducao'
 import type { UserId } from '../../lib/authContext'
 import type { Entitlements } from '../../lib/entitlements'
 import type { ModoDaCota } from '../../lib/usageQuota'
@@ -37,6 +38,8 @@ export interface ContextoDeIa {
   emTeste: boolean
   /** De que franquia saem a chamada, os tokens e os segundos: a do plano, ou a da nuvem de alívio (A10). */
   modo: ModoDaCota
+  /** No modo `creditos`: o nível do minuto pago. A tradução sai nele, e em nenhum outro. */
+  nivelDosCreditos?: NivelDaTraducao
   canal: CanalDoPedido
   /**
    * PERFIL PROTEGIDO (menor, ou idade não declarada). No `app` vale `null`: a conta restrita já foi

@@ -80,6 +80,31 @@ describe('webhook de créditos de uso', () => {
     expect(await ent.getPlanForUser(u)).toBe('free')
   })
 
+  it('R$ 149 de crédito (o preço do Plus anual) credita com o bônus e não concede plano nenhum', async () => {
+    const u = asUserId('cu-anual')
+    await pedido(u, 'livre-10', 1937, 14_900, 'pay_cu_anual')
+    const r = await aplicarEvento(recebido(u, 'pay_cu_anual', 149), 'req', verdade(u, 'pay_cu_anual', 149))
+    expect(r.estado).toBe('aplicado')
+    expect((await repo.saldo(u)).total).toBe(1937)
+    expect(await ent.getPlanForUser(u)).toBe('free')
+  })
+
+  it('valor livre: o estorno devolve o pago que sobrou e tira o bônus junto; só o bônus não tem devolução', async () => {
+    const u = asUserId('cu-livre')
+    const p = await pedido(u, 'livre-10', 1300, 10_000, 'pay_cu_livre')
+    await repo.confirmarPedido('pay_cu_livre', 10_000)
+    await repo.debitarConsumo(u, { spendId: 'livre-1', nivel: 'rapida', segundos: 300 * 60 })
+    expect(await repo.reservarEstorno(u, p.id)).toEqual({ ok: true, creditos: 1000, valorCentavos: 7000, total: false })
+    expect((await repo.saldo(u)).total).toBe(0)
+
+    const v = asUserId('cu-livre-2')
+    const q = await pedido(v, 'livre-10', 1300, 10_000, 'pay_cu_livre_2')
+    await repo.confirmarPedido('pay_cu_livre_2', 10_000)
+    await repo.debitarConsumo(v, { spendId: 'livre-2', nivel: 'nuance', segundos: 500 * 60 })
+    expect(await repo.reservarEstorno(v, q.id)).toEqual({ ok: false, motivo: 'nada_a_devolver' })
+    expect((await repo.saldo(v)).total).toBe(300)
+  })
+
   it('estorno do provedor devolve o que o pedido concedeu, uma vez, e o gasto não deixa o saldo negativo na tela', async () => {
     const u = asUserId('cu-estorno')
     await pedido(u, 'u60', 60, 690, 'pay_cu_est')

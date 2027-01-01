@@ -23,6 +23,7 @@ import {
   mostrarLinkNaTela,
   type ResultadoDoEnvio,
 } from '../lib/conviteDoResponsavel'
+import { nuvemPorCreditos } from '../lib/creditosDeUso'
 import { encerrarAssinatura } from '../lib/encerramentoDeAssinatura'
 import { contaDoPool, getEntitlementsForUser, resolverPlano } from '../lib/entitlements'
 import { erroDeRota } from '../lib/erroDeRota'
@@ -580,6 +581,8 @@ meRouter.get('/entitlements', async (req, res) => {
     res.json({
       ...entitlements,
       teste,
+      /* O Grátis com créditos e permissão de gasto: a captura pode mandar a fala à nuvem. Não é capacidade do plano. */
+      nuvemPorCreditos: await nuvemPorCreditos(req, plano),
       contaCriadaEm: conta?.createdAt ?? null,
       armazenamento: { usados, teto: Number.isFinite(teto) ? teto : null },
     })

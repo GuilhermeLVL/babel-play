@@ -16,6 +16,7 @@ import type { OrigemDaLegenda } from '../../gateway/marcasDeDesempenho';
 import { ehMotorLocalDePreTraducao } from '../../gateway/preTraducaoLocal';
 import { getEntitlements } from '../entitlements';
 import { baseLang, langLabel, mtCoverage } from '../languages';
+import { creditosAbremATraducao } from '../nuvemPorCreditos';
 import { OrdemDasTraducoes } from '../ordemDaTraducao';
 import type { PerfilAdaptativoDeIdioma } from '../perfilDeIdioma';
 import { LIMIAR_APROXIMADA, LIMIAR_APROXIMADA_NUVEM } from '../traducao/memoriaAproximada';
@@ -533,9 +534,14 @@ export function criarTraducaoDaFala(deps: DepsDaTraducaoDaFala) {
        regra de `decidirMt`); para o resto ela é o último recurso da cascata. Desligada, é o de sempre. */
     const politicaMt = rotaInteligenteLigada();
     const testeSemRede = testeSemInternetAtivo();
+    /* Os créditos do Grátis: a fala paga traz a tradução dela, e vai primeiro como a de quem tem plano. */
+    const porCreditos = creditosAbremATraducao();
+    const precisao = direitos.managedCloudStt || porCreditos;
     const nuvemPrimeiro =
-      !testeSemRede && direitos.managedCloudLlm && traducaoNaNuvemPrimeiro(politicaMt, direitos.managedCloudStt, false);
-    const semNuvemPrimeiro = politicaMt && !traducaoNaNuvemPrimeiro(politicaMt, direitos.managedCloudStt, false);
+      !testeSemRede &&
+      (direitos.managedCloudLlm || porCreditos) &&
+      traducaoNaNuvemPrimeiro(politicaMt, precisao, false);
+    const semNuvemPrimeiro = politicaMt && !traducaoNaNuvemPrimeiro(politicaMt, precisao, false);
 
     let entregar: ((a: Adiantada) => void) | undefined;
     if (opts?.antecipada && !nuvemPrimeiro) guardarAdiantada(cacheKey, new Promise((ok) => (entregar = ok)));

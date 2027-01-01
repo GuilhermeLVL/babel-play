@@ -188,6 +188,12 @@ async function traduzir(
   const { rastro } = ctx
   const planoDoUsuario = ctx.entitlements
   const alivio = ctx.modo === 'alivio'
+  /* PAGO COM CRÉDITOS (o Grátis com saldo): a tradução da fala que acabou de ser debitada, no nível dela. Da nuance vem só o modelo e o
+     tom; o glossário pessoal é do plano. */
+  const creditos = ctx.modo === 'creditos'
+  const capacidade = creditos
+    ? { ...planoDoUsuario, traducaoNuance: ctx.nivelDosCreditos === 'nuance' }
+    : planoDoUsuario
   /* LEGENDA PRONTA: marcada pelo cliente, com a flag ligada, só para a conta Grátis (quem não tem a nuvem do plano), só texto
      escrito, e fora da nuvem de alívio (que tem a franquia própria). Qualquer outra combinação ignora a marca e segue a regra
      de sempre — pedir "pronta" não abre nuvem para quem não a teria. */
@@ -195,6 +201,7 @@ async function traduzir(
     pedido.legendaPronta === true &&
     falada !== true &&
     !alivio &&
+    !creditos &&
     ctx.canal === 'app' &&
     planoDoUsuario.plan === 'free' &&
     !planoDoUsuario.managedCloudLlm &&
@@ -204,7 +211,7 @@ async function traduzir(
   // de tradução LOCAL (Chrome Translator/opus-mt/MyMemory) roda no cliente e não passa por aqui, então
   // o usuário free ainda traduz — só não usa o LLM gerenciado. A NUVEM DE ALÍVIO (A10): a conta Grátis
   // que aceitou a oferta traduz pela franquia do alívio; o entitlement do plano continua falso.
-  if (!planoDoUsuario.managedCloudLlm && !alivio && !pronta)
+  if (!planoDoUsuario.managedCloudLlm && !alivio && !creditos && !pronta)
     return decidir(
       recusar(402, { error: 'tradução por IA gerenciada requer um plano pago', entitlement: 'managedCloudLlm' }),
     )
@@ -215,14 +222,17 @@ async function traduzir(
      plano (B3, `niveis.ts`): a rápida para o Grátis, o convidado e o alívio (o entitlement deles não
      tem `traducaoNuance`). D1: quem tem a nuance a recebe quando PEDE (`nivel`, tocar numa frase) —
      a legenda ao vivo, sem pedido, segue na rápida, salvo com `NUANCE_AO_VIVO=1`. */
-  const { nivel, pernas: provedores } = cascataDaTraducao(pronta ? 'rapida' : nivelPedido, planoDoUsuario)
+  const { nivel, pernas: provedores } = cascataDaTraducao(
+    pronta ? 'rapida' : creditos ? ctx.nivelDosCreditos : nivelPedido,
+    capacidade,
+  )
   if (provedores.length === 0)
     return decidir(recusar(501, { error: 'tradução por LLM não configurada no servidor (defina LLM_API_KEY)' }))
   rastro.anotar({ nivel })
 
   /* O REGISTRO E A VARIANTE (D2): só para quem tem `traducaoNuance`; o resto recebe o prompt de
      sempre, e por isso a chave de sempre (`nuanceDaTraducao.ts`). */
-  const nuance = aplicarNuance({ tgt, src, registro, variante }, planoDoUsuario)
+  const nuance = aplicarNuance({ tgt, src, registro, variante }, capacidade)
   /* O GLOSSÁRIO PESSOAL (D3, `glossario.ts`): as entradas que aparecem no texto, no máximo 12, só
      para quem tem `traducaoNuance` — o Grátis nem faz a leitura. */
   const glossario = planoDoUsuario.traducaoNuance ? await glossarioDoPedido(ctx.userId, { texto: text, src, tgt }) : []
@@ -314,7 +324,7 @@ async function traduzir(
   const admitida = await admitirCascata(custo.pernas, {
     userId: ctx.userId,
     // O teste de 3 dias (C6) tem o Premium nos entitlements, mas entra na faixa grátis.
-    plano: planoDeAdmissao(planoDoUsuario.plan, alivio || pronta, ctx.emTeste),
+    plano: planoDeAdmissao(planoDoUsuario.plan, alivio || pronta, ctx.emTeste, creditos),
     tokens: estimativa,
   })
   if (admitida.ok === false) return decidir(recusaNuvemOcupada(admitida.recusa))

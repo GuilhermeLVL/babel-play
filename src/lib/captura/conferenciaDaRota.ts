@@ -67,7 +67,7 @@ export interface AmbienteDaConferencia {
   nuvemDoSite: boolean;
   /** Os entitlements da conta: capacidades, nunca o nome do plano. */
   capacidades: { managedCloudStt: boolean; managedCloudLlm: boolean; traducaoNuance: boolean; vozNatural: boolean };
-  /** O Grátis aceitou a nuvem de alívio nesta aba: a franquia dele inclui a nuvem. */
+  /** O Grátis aceitou a nuvem de alívio nesta aba, ou paga a nuvem com créditos de uso. */
   alivioAceito: boolean;
 }
 
@@ -161,13 +161,14 @@ const jaAvisadas = new Set<string>();
 export async function conferirRotaDoStt(entrada: EntradaDaConferencia, efetiva: RotaEfetiva): Promise<void> {
   if (!import.meta.env?.DEV) return;
   try {
-    const [consentimento, protecao, direitos, estatica, site, alivio] = await Promise.all([
+    const [consentimento, protecao, direitos, estatica, site, alivio, creditos] = await Promise.all([
       import('../consentimentoDeNuvem'),
       import('../protecaoDoMenor'),
       import('../entitlements'),
       import('../edicaoEstatica'),
       import('../nuvemDoQuest'),
       import('../nuvemDeAlivio/estado'),
+      import('../nuvemPorCreditos'),
     ]);
     const protegido = protecao.perfilProtegido();
     const capacidades = direitos.getEntitlements();
@@ -181,7 +182,7 @@ export async function conferirRotaDoStt(entrada: EntradaDaConferencia, efetiva: 
         edicaoEstatica: estatica.edicaoEstatica(),
         nuvemDoSite: site.nuvemDoQuestExiste(),
         capacidades,
-        alivioAceito: alivio.alivioAceito(),
+        alivioAceito: alivio.alivioAceito() || creditos.creditosAbremANuvem(),
       }),
       efetiva,
     );

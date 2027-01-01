@@ -78,9 +78,16 @@ export const PISO_DO_ALIVIO = 0.8
  * é `alivio`. O TESTE de 3 dias do Premium (C6) tem os entitlements do Premium mas entra como
  * `gratis`: ele ainda não paga, e a capacidade de quem paga não pode encolher por causa de uma
  * campanha de teste. Todo o resto (free sem alívio, anônimo/convidado) é `gratis` — o seguro.
+ * Quem paga a chamada com CRÉDITOS de uso (o Grátis com saldo) entra na faixa de quem paga.
  * O nome antigo (`pro`) é lido como Premium, como em toda fronteira.
  */
-export function planoDeAdmissao(plan: string | undefined, alivio = false, teste = false): PlanoDeAdmissao {
+export function planoDeAdmissao(
+  plan: string | undefined,
+  alivio = false,
+  teste = false,
+  creditos = false,
+): PlanoDeAdmissao {
+  if (creditos) return 'premium'
   if (alivio) return 'alivio'
   if (teste) return 'gratis'
   const plano = normalizarPlano(plan)

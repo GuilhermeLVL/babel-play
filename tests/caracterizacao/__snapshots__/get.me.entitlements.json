@@ -12,6 +12,7 @@
     "managedCloudLlm": "boolean",
     "managedCloudStt": "boolean",
     "nivelDeVoz": "string",
+    "nuvemPorCreditos": "boolean",
     "plan": "string",
     "semAnuncios": "boolean",
     "sttAoVivo": "boolean",

@@ -3,17 +3,19 @@
  * flag `creditos_de_uso`: desligada, o servidor responde 404 e a tela não aparece; perfil protegido recebe 403 e também não vê.
  * O crédito só entra pelo webhook do Asaas depois do pagamento; `comprar` só devolve o link.
  */
+import type { TabelaDeCreditos } from '../../core/economia/creditosDeUso'
 import { apiFetch, lerErro } from '../funil'
 import type { Falha } from './idade'
 
-export interface PacoteDeUsoDaTela {
-  sku: string
-  creditos: number
-  precoCentavos: number
-}
-
 export interface ResumoDosCreditosDeUso {
-  pacotes: PacoteDeUsoDaTela[]
+  tabela: TabelaDeCreditos
+  /** Falso só durante o teste do Premium. */
+  podeComprar: boolean
+  /** Sem plano: todo minuto de nuvem sai dos créditos. */
+  gratis?: boolean
+  precoDoPlanoCentavos: number | null
+  /** O Premium, quando está à venda. */
+  premium: { precoCentavos: number; minutosMes: number } | null
   saldo: { total: number; comprado: number; mesada: number }
   /** A permissão de gasto automático: `null` = nunca perguntada. */
   permite: boolean | null
@@ -40,7 +42,7 @@ export async function lerCreditosDeUso(): Promise<({ ok: true } & ResumoDosCredi
 }
 
 export async function comprarCreditosDeUso(dados: {
-  sku: string
+  reais: number
   forma: 'pix' | 'cartao'
   nome: string
   cpfCnpj: string
@@ -61,7 +63,7 @@ export async function comprarCreditosDeUso(dados: {
 
 export async function estornarCreditosDeUso(
   pedidoId: string,
-): Promise<{ ok: true; creditos: number; valorCentavos: number } | Falha> {
+): Promise<{ ok: true; creditos: number; valorCentavos: number; devolvido: boolean } | Falha> {
   try {
     const r = await apiFetch('/api/billing/uso-creditos/estornar', {
       method: 'POST',
@@ -69,8 +71,8 @@ export async function estornarCreditosDeUso(
       body: JSON.stringify({ pedidoId }),
     })
     if (!r.ok) return await falha(r)
-    const j = (await r.json()) as { creditos: number; valorCentavos: number }
-    return { ok: true, creditos: j.creditos, valorCentavos: j.valorCentavos }
+    const j = (await r.json()) as { creditos: number; valorCentavos: number; situacao?: string }
+    return { ok: true, creditos: j.creditos, valorCentavos: j.valorCentavos, devolvido: j.situacao === 'devolvido' }
   } catch {
     return semRede()
   }

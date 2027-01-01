@@ -4,6 +4,7 @@ import { useConsentimentoDeNuvem } from '../lib/consentimentoDeNuvem';
 import { edicaoEstatica } from '../lib/edicaoEstatica';
 import { getEntitlements } from '../lib/entitlements';
 import { t } from '../lib/i18n';
+import { creditosAbremANuvem } from '../lib/nuvemPorCreditos';
 import { dispensarAvisoDeNuvem, useAvisoDeNuvemAVista } from '../lib/sinal/avisoDeNuvem';
 import { toast } from './Toast';
 
@@ -22,9 +23,13 @@ export default function AvisoDeNuvemSemConsentimento() {
     <div className="aviso-info" role="status" style={{ marginBottom: 12 }}>
       <Cloud aria-hidden />
       <span style={{ flex: 1 }}>
-        {t(
-          'Seu plano inclui IA de nuvem, mas ela está desligada porque você ainda não autorizou. Enquanto isso, tudo roda no seu aparelho.',
-        )}
+        {creditosAbremANuvem()
+          ? t(
+              'Seus créditos pagam a nuvem, mas ela está desligada porque você ainda não autorizou. Enquanto isso, tudo roda no seu aparelho e nada é gasto.',
+            )
+          : t(
+              'Seu plano inclui IA de nuvem, mas ela está desligada porque você ainda não autorizou. Enquanto isso, tudo roda no seu aparelho.',
+            )}
       </span>
       <button type="button" className="btn btn-outline peq" onClick={() => void registrar(autorizar)}>
         {t('Autorizar IA de nuvem')}
@@ -38,7 +43,7 @@ export function useNuvemPorAutorizar(): boolean {
   const { consentiu } = useConsentimentoDeNuvem();
   const e = getEntitlements();
   // Edição estática: não há nuvem nenhuma a autorizar (os direitos já dizem isso; esta é a trava extra).
-  return !edicaoEstatica() && !consentiu && (e.managedCloudLlm || e.managedCloudStt);
+  return !edicaoEstatica() && !consentiu && (e.managedCloudLlm || e.managedCloudStt || e.nuvemPorCreditos === true);
 }
 
 const registrar = (autorizar: () => Promise<boolean>) =>
@@ -54,7 +59,9 @@ export function AvisoDeNuvemDoSinal({ pronta }: { pronta: boolean }) {
   if (!falta || !aVista) return null;
   return (
     <p role="status" data-testid="aviso-de-nuvem">
-      {t('A IA de nuvem do seu plano está desligada: tudo roda no seu aparelho.')}{' '}
+      {creditosAbremANuvem()
+        ? t('A nuvem paga com seus créditos está desligada: tudo roda no seu aparelho.')
+        : t('A IA de nuvem do seu plano está desligada: tudo roda no seu aparelho.')}{' '}
       <button type="button" className="st-lk" onClick={() => void registrar(autorizar)}>
         {t('Autorizar IA de nuvem')}
       </button>{' '}

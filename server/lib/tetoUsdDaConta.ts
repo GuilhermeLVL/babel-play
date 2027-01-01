@@ -17,11 +17,16 @@
  * `docs/estrategia-comercial-e-custos-br.md` §2 e o dono escolhe a folga em cima dele). Ligar no meio
  * do mês começa a contar daquele momento.
  *
+ * O CRÉDITO PAGO AUMENTA O TETO (change `creditos-valor-livre`): cada crédito de uso, gasto no mês ou ainda no saldo, soma
+ * `CREDITOS_DE_USO.tetoUsdPorCredito`. Sem isso, o teto do plano barraria quem já pagou por mais nuvem. Só é lido depois que o teto
+ * do plano acaba, e a folga nunca passa dos créditos que a conta recebeu: o orçamento global segue valendo para todos.
+ *
  * Ao atingir o teto: 402 `teto_usd_da_conta` e a legenda segue no aparelho. O log leva só o plano e os
  * valores (campos da allowlist), nunca quem é a conta.
  */
-import { PLANOS_DE_ASSINATURA } from '../../src/core/planos'
+import { CREDITOS_DE_USO, PLANOS_DE_ASSINATURA } from '../../src/core/planos'
 import { usageCountersRepo } from '../db/repositories/usageCounters'
+import { usoCreditosRepo } from '../db/repositories/usoCreditos'
 import type { UserId } from './authContext'
 import { contaDoPool } from './entitlements'
 import { log } from './logger'
@@ -56,6 +61,16 @@ export async function registrarGastoDaConta(
   }
 }
 
+/** Quanto os créditos de uso da conta somam ao teto deste mês, em US$. */
+async function folgaDosCreditos(userId: UserId): Promise<number> {
+  const inicioDoMes = Date.parse(`${janelaDoMes()}-01T00:00:00Z`)
+  const [saldo, gastos] = await Promise.all([
+    usoCreditosRepo.saldo(userId),
+    usoCreditosRepo.gastosDesde(userId, inicioDoMes),
+  ])
+  return (saldo.total + gastos) * CREDITOS_DE_USO.tetoUsdPorCredito
+}
+
 export type VeredictoDoTetoDaConta = { ok: true } | { ok: false; gastoUsd: number; tetoUsd: number }
 
 /**
@@ -70,6 +85,7 @@ export async function conferirTetoUsdDaConta(
   if (!Number.isFinite(tetoUsd)) return { ok: true }
   const gasto = await usageCountersRepo.get(await contaDoPool(userId), METRIC_CONTA_GASTO_MICRO_USD, janelaDoMes())
   if (gasto < micro(tetoUsd)) return { ok: true }
+  if (gasto < micro(tetoUsd + (await folgaDosCreditos(userId)))) return { ok: true }
   const gastoUsd = gasto / 1_000_000
   log('warn', { event: 'conta_teto_usd_atingido', plano, gastoUsd, tetoUsd, status: 402 })
   return { ok: false, gastoUsd, tetoUsd }

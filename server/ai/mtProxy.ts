@@ -72,7 +72,9 @@ async function traduzir(req: Request, res: Response, rastro: RastroDeIa): Promis
   /* Fase 7: convidado (flag, limite por IP, tetos) e pool gratuito do dia (`server/lib/convidado.ts`).
      `null` = já respondeu (403 `exige_conta`, 429, 402, 503). A NUVEM DE ALÍVIO (A10): a conta Grátis
      que aceitou a oferta traduz pela franquia do alívio (`nuvemDeAlivio.ts`). */
-  const gratuita = await abrirPortaGratuita(req, res, 'mt')
+  const gratuita = await abrirPortaGratuita(req, res, 'mt', {
+    semCreditos: lido.pedido.legendaPronta === true && lido.pedido.falada !== true,
+  })
   if (!gratuita) return
   /* UMA leitura de plano, dois usos: o que deixa entrar e o que escolhe o modelo. FAIL-CLOSED: erro ao
      derivar o plano vira 502 (nunca passa direto), consistente com o STT e o tutor. */
@@ -91,7 +93,8 @@ async function traduzir(req: Request, res: Response, rastro: RastroDeIa): Promis
       rastro,
       entitlements,
       emTeste: gratuita.teste === true,
-      modo: gratuita.alivio === true ? 'alivio' : 'plano',
+      modo: gratuita.creditos ? 'creditos' : gratuita.alivio === true ? 'alivio' : 'plano',
+      ...(gratuita.creditos ? { nivelDosCreditos: gratuita.creditos.nivel } : {}),
       canal: 'app',
       perfilProtegido: null,
       flagLigada: (chave) => flagLigada(req, chave),

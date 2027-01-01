@@ -57,6 +57,8 @@ export interface Entitlements extends EntitlementsDoPlano {
    * (`src/core/anuncios/politicaDeAnuncio.ts`): sem data, ela nega.
    */
   contaCriadaEm?: number | null;
+  /** O Grátis com créditos de uso e permissão de gasto: a fala pode ir à nuvem, paga com eles (`lib/nuvemPorCreditos.ts`). */
+  nuvemPorCreditos?: boolean;
 }
 
 const CACHE_KEY = 'babel.entitlements';
@@ -118,6 +120,7 @@ function normalizar(v: unknown): Entitlements | null {
     ...lerEntitlements(o),
     armazenamento,
     teste,
+    ...(o.nuvemPorCreditos === true ? { nuvemPorCreditos: true } : {}),
     contaCriadaEm: typeof o.contaCriadaEm === 'number' && Number.isFinite(o.contaCriadaEm) ? o.contaCriadaEm : null,
   };
 }

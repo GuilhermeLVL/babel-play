@@ -92,6 +92,27 @@ describe('a compensação nunca desfaz o estorno do provedor', () => {
   })
 })
 
+describe('estorno honesto: aceito não é devolvido', () => {
+  it.each([
+    ['DONE', 'devolvido'],
+    ['PENDING', 'em_andamento'],
+    ['AWAITING_CRITICAL_ACTION_AUTHORIZATION', 'em_andamento'],
+  ])('%s no Asaas: %s', async (situacao, esperado) => {
+    const u = `seg-hon-${situacao}`
+    const id = await pago(u, `pay_${u}`)
+    const real = { id: `pay_${u}`, status: 'RECEIVED', value: 6.9 }
+    asaas.buscarPagamento.mockResolvedValueOnce(real)
+    asaas.estornarCobranca.mockResolvedValueOnce(undefined)
+    asaas.buscarPagamento.mockResolvedValueOnce({ ...real, refunds: [{ status: situacao, value: 6.9 }] })
+    expect(await servico.estornarNaoUsado(asUserId(u), id)).toEqual({
+      ok: true,
+      creditos: 60,
+      valorCentavos: 690,
+      situacao: esperado,
+    })
+  })
+})
+
 describe('o serviço reconsulta o Asaas antes de compensar', () => {
   it('a chamada de estorno falhou mas o Asaas diz REFUNDED: não compensa (o dinheiro saiu)', async () => {
     const u = 'seg-srv-1'

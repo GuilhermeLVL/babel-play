@@ -270,8 +270,11 @@ describe('com saldo e permissão', () => {
     const t = await pagante('cg-falha')
     provedorFora = true
     expect((await stt(t)).ok).toBe(false)
-    expect(await saldo('cg-falha')).toBe(100)
-    expect(await contadores.creditosJaPagos('cg-falha')).toBe(0)
+    /* A resposta sai antes da devolução, que roda no `finally`. */
+    await vi.waitFor(async () => {
+      expect(await saldo('cg-falha')).toBe(100)
+      expect(await contadores.creditosJaPagos('cg-falha')).toBe(0)
+    })
     provedorFora = false
     expect((await mt(t)).status).toBe(402)
   })

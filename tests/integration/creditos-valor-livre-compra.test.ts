@@ -19,7 +19,7 @@ function comAsaas() {
   const corpos: any[] = []
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (url: any, init?: any) => {
     const u = String(url)
-    if (!u.startsWith('https://asaas.teste')) return real(url, init)
+    if (!u.startsWith('https://asaas.teste/')) return real(url, init)
     if (init?.body) corpos.push({ caminho: u.replace(/^.*\/v3/, ''), ...JSON.parse(init.body) })
     return new Response(
       JSON.stringify({ id: `id_${corpos.length}`, invoiceUrl: 'https://www.asaas.com/i/x', data: [] }),

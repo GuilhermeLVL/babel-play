@@ -87,7 +87,8 @@ describe('o aviso do Premium', () => {
     expect(screen.getByRole('button', { name: 'Ir para o pagamento' })).toBeTruthy()
     expect((screen.getByLabelText(/Rápida: 1 crédito/) as HTMLInputElement).checked).toBe(true)
     fireEvent.click(screen.getByLabelText(/Nuance: 2 créditos/))
-    expect(localStorage.getItem('babel.creditos.nivel')).toBe('nuance')
+    expect((screen.getByLabelText(/Nuance: 2 créditos/) as HTMLInputElement).checked).toBe(true)
+    expect(localStorage.getItem('babel.creditos.nivel')).toContain('nuance')
   })
 
   it('no Grátis sem a permissão dada, nada é gasto e o nível nem aparece', async () => {

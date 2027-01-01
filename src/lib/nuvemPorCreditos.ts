@@ -6,10 +6,14 @@
  * FOLHA, como `nuvemDeAlivio/estado.ts`: os adaptadores de nuvem a importam.
  */
 import { CREDITOS_DE_USO } from '../core/planos';
+import { criarChaveLocalPorConta } from './armazemLocalPorConta';
 import { carregarEntitlements, getEntitlements } from './entitlements';
 
 const CHAVE_DO_NIVEL = 'babel.creditos.nivel';
 export type NivelPagoComCreditos = 'rapida' | 'nuance';
+
+/* DA CONTA: a nuance custa o dobro, e a escolha de uma pessoa não pode gastar os créditos de outra no mesmo navegador. */
+const nivelGuardado = criarChaveLocalPorConta<NivelPagoComCreditos>(CHAVE_DO_NIVEL, { nome: 'nivel-dos-creditos' });
 
 /** A última fala que a nuvem transcreveu nesta aba (ms): a tradução na nuvem acompanha a fala paga. */
 let ultimaFalaPaga = 0;
@@ -26,19 +30,11 @@ export function creditosAbremATraducao(agora = Date.now()): boolean {
 
 /** O nível em que os créditos são gastos no Grátis; a rápida, a mais barata, até a pessoa escolher outro. */
 export function nivelDosCreditos(): NivelPagoComCreditos {
-  try {
-    return localStorage.getItem(CHAVE_DO_NIVEL) === 'nuance' ? 'nuance' : 'rapida';
-  } catch {
-    return 'rapida';
-  }
+  return nivelGuardado.ler() === 'nuance' ? 'nuance' : 'rapida';
 }
 
 export function escolherNivelDosCreditos(nivel: NivelPagoComCreditos): void {
-  try {
-    localStorage.setItem(CHAVE_DO_NIVEL, nivel);
-  } catch {
-    /* sem storage: vale a rápida */
-  }
+  nivelGuardado.gravar(nivel);
 }
 
 /** O cabeçalho do nível: só na fala paga com créditos. Quem tem plano segue no pool único do mês. */

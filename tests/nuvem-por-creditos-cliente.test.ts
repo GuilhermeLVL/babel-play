@@ -8,6 +8,12 @@ vi.mock('../src/lib/entitlements', () => ({
   carregarEntitlements: direitos.carregar,
 }))
 
+const dono = vi.hoisted(() => ({ atual: 'ana' }))
+vi.mock('../src/lib/identidade', async (original) => ({
+  ...(await original<object>()),
+  donoDaIdentidade: () => dono.atual,
+}))
+
 import {
   _esquecerFalaPaga,
   cabecalhoDoNivelPago,
@@ -45,6 +51,13 @@ describe('nuvemPorCreditos', () => {
     expect(cabecalhoDoNivelPago()).toEqual({ 'x-nivel-traducao': 'rapida' })
     escolherNivelDosCreditos('nuance')
     expect(cabecalhoDoNivelPago()).toEqual({ 'x-nivel-traducao': 'nuance' })
+  })
+
+  it('a nuance escolhida por uma conta não vale para outra no mesmo navegador', () => {
+    escolherNivelDosCreditos('nuance')
+    dono.atual = 'bia'
+    expect(cabecalhoDoNivelPago()).toEqual({ 'x-nivel-traducao': 'rapida' })
+    dono.atual = 'ana'
   })
 
   it('créditos esgotados relê os direitos; outra recusa não', () => {

@@ -265,6 +265,13 @@ export const VARIAVEIS: readonly VariavelDeclarada[] = [
       '`1` DECLARA o sandbox do Asaas em NODE_ENV=production — só o staging. Sem ela, a produção com a cobrança ligada e ASAAS_BASE_URL ausente ou de sandbox ABORTA o boot (qualquer um assinaria com o cartão de teste)',
   },
   {
+    nome: 'ASAAS_SAQUE_TOKEN',
+    exigencia: 'opcional',
+    criticidade: 'degrada-capacidade',
+    paraQue:
+      'segredo PRÓPRIO da validação de saque do Asaas (`/api/billing/saque/asaas`), com 32 caracteres ou mais e diferente do `ASAAS_WEBHOOK_TOKEN`. Sem ele a rota fica fechada e cada estorno por Pix espera o dono autorizar no painel (docs/asaas-estorno-automatico.md)',
+  },
+  {
     nome: 'ASAAS_WEBHOOK_TOKEN',
     exigencia: 'opcional',
     criticidade: 'impede-servico',
@@ -1643,6 +1650,12 @@ export function linkNaTelaLigado(env: NodeJS.ProcessEnv = process.env): boolean 
   if (v === '1') return true
   if (v === '0') return false
   return env.NODE_ENV !== 'production'
+}
+
+/** O segredo da validação de saque do Asaas; `null` = rota fechada. Curto ou repetido do outro webhook não vale. */
+export function tokenDoSaque(env: NodeJS.ProcessEnv = process.env): string | null {
+  const t = env.ASAAS_SAQUE_TOKEN?.trim()
+  return t && t.length >= 32 && t !== env.ASAAS_WEBHOOK_TOKEN?.trim() ? t : null
 }
 
 /**

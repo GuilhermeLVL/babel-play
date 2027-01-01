@@ -15,7 +15,9 @@ import { db } from '../db/db'
 import { billingEventsRepo } from '../db/repositories/billingEvents'
 import { billingEvents } from '../db/schema'
 import { asaasConfigurado, buscarPagamento, listarCobrancasDoParcelamento, type PagamentoAsaas } from './asaas'
+import { tokenDoSaque } from './config'
 import { log } from './logger'
+import { pedidosAceitos, podarPedidos } from './pedidosDeEstorno'
 
 export type SituacaoDoEstorno = 'devolvido' | 'em_andamento' | 'aguarda_autorizacao' | 'cancelado'
 
@@ -27,7 +29,11 @@ const LIMITE_POR_PASSADA = 100
 const DIA = 86_400_000
 
 /** A situação a partir do pagamento como a API o devolve (`null` = não encontrado). */
-export function lerSituacaoDoEstorno(p: Pick<PagamentoAsaas, 'refunds' | 'value'> | null): SituacaoDoEstorno {
+export function lerSituacaoDoEstorno(
+  p: Pick<PagamentoAsaas, 'refunds' | 'value'> | null,
+  /** Quanto tinha de voltar: o valor da cobrança, ou o pedido num estorno parcial. */
+  esperado = p?.value ?? 0,
+): SituacaoDoEstorno {
   const lista = p?.refunds ?? []
   const status = lista.map((r) => String(r?.status ?? '').toUpperCase())
   if (status.includes('AWAITING_CRITICAL_ACTION_AUTHORIZATION')) return 'aguarda_autorizacao'
@@ -35,7 +41,7 @@ export function lerSituacaoDoEstorno(p: Pick<PagamentoAsaas, 'refunds' | 'value'
   if (status.every((s) => s === 'CANCELLED')) return 'cancelado'
   /* Só o que está DONE soma; um estorno PARCIAL concluído não é o reembolso integral. */
   const devolvido = lista.reduce((s, r, i) => s + (status[i] === 'DONE' ? Math.abs(r?.value ?? p?.value ?? 0) : 0), 0)
-  return devolvido + 0.005 >= (p?.value ?? 0) ? 'devolvido' : 'em_andamento'
+  return devolvido + 0.005 >= esperado ? 'devolvido' : 'em_andamento'
 }
 
 /** A pior situação do conjunto: só é "devolvido" quando TODAS as cobranças foram devolvidas. */
@@ -74,16 +80,20 @@ export async function registrarSituacao(
     return false
   }
   await billingEventsRepo.registrarResultado(marca, 'aplicado', situacao === 'devolvido' ? MOTIVO_DEVOLVIDO : situacao)
-  if (situacao === 'aguarda_autorizacao') {
-    log('error', {
-      event: 'billing_estorno_aguarda_autorizacao',
-      provider: 'asaas',
-      error:
-        'há estorno parado no Asaas: autorize no painel (faixa "evento crítico pendente") com o código de segurança',
-      requestId,
-    })
-  }
+  if (situacao === 'aguarda_autorizacao') avisarAutorizacao(requestId)
   return true
+}
+
+function avisarAutorizacao(requestId?: string): void {
+  /* Com a validação de saque ligada, o Asaas pergunta ao Frasy uns 5 s DEPOIS do pedido: nesta leitura, logo em seguida,
+     esperar é o normal. Quem ficar parado é pego pela conferência diária (sem `requestId`). */
+  if (requestId && tokenDoSaque()) return
+  log('error', {
+    event: 'billing_estorno_aguarda_autorizacao',
+    provider: 'asaas',
+    error: 'há estorno parado no Asaas: autorize no painel (faixa "evento crítico pendente") com o código de segurança',
+    requestId,
+  })
 }
 
 interface DependenciasDaConferencia {
@@ -164,6 +174,40 @@ export async function conferirEstornos(opts: {
       r.falhas++
     }
   }
+  /* Os pedidos SEM arrependimento na conta: o estorno de créditos, e o de quem excluiu a conta logo depois (as linhas do
+     titular se foram). Aqui não há fila do admin: o que o Asaas cancelou vira alerta todo dia até a janela acabar. */
+  const desde = opts.agora - JANELA_DOS_ESTORNOS_DIAS * DIA
+  const comArrependimento = new Set(
+    (
+      await db
+        .select({ ref: billingEvents.providerRef })
+        .from(billingEvents)
+        .where(and(eq(billingEvents.event, 'ESTORNO_ARREPENDIMENTO'), gte(billingEvents.createdAt, desde)))
+    ).map((l) => l.ref),
+  )
+  const avulsos = [...(await pedidosAceitos(desde))].filter(([ref]) => !comArrependimento.has(ref))
+  for (const [ref, valor] of avulsos.slice(0, LIMITE_POR_PASSADA)) {
+    try {
+      const p = await buscar(ref)
+      const situacao = p?.status === 'REFUNDED' ? 'devolvido' : lerSituacaoDoEstorno(p, valor)
+      r.conferidos++
+      if (situacao === 'devolvido') r.devolvidos++
+      else if (situacao === 'cancelado') {
+        r.cancelados++
+        log('error', {
+          event: 'billing_estorno_falhou',
+          provider: 'asaas',
+          error: `o estorno da cobrança ${ref} foi cancelado no Asaas: refaça pelo painel`,
+        })
+      } else if (situacao === 'aguarda_autorizacao') {
+        r.aguardando++
+        avisarAutorizacao()
+      } else r.emAndamento++
+    } catch {
+      r.falhas++
+    }
+  }
+  await podarPedidos(opts.agora)
   if (r.emAndamento + r.falhas > 0) {
     log('error', {
       event: 'billing_estorno_nao_concluido',

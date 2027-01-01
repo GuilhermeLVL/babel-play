@@ -50,6 +50,8 @@ export const PREFIXOS = {
   'server/routes/anuncios.ts': '/api/anuncios',
   /* As anotações do leitor (L2 de Livros & Leitura). */
   'server/routes/leitura.ts': '/api/leitura',
+  /* A validação de saque do Asaas (o estorno autorizado pelo Frasy). */
+  'server/routes/saqueDoAsaas.ts': '/api/billing/saque/asaas',
 }
 
 export function rotasDoServidor() {

@@ -46,6 +46,8 @@ const SEM_CARACTERIZACAO = {
   'GET /api/vocab/resumo':
     'as contagens da tela Cartões são cobertas em `tests/integration/vocab-resumo.test.ts` (26 casos: totais por estado, por idioma, sessão e baralho, previsão, retenção, calendário, virada do dia, ETag e 304, outra conta)',
   'POST /api/billing/webhook/asaas': 'idem (é o próprio webhook)',
+  'POST /api/billing/saque/asaas':
+    'a validação de saque do Asaas é coberta pelo app inteiro em `tests/integration/saque-do-asaas.test.ts` (segredo, limitador, cada recusa, repetição e corrida)',
   'POST /api/ai/diario':
     'o diário (IA só para adulto declarado) é coberto em `tests/integration/diario.test.ts`, que chama o `diarioProxy` direto: flag desligada, menor e Grátis (403), filtro de dado pessoal e de sinal de risco (422), estorno da cota e provedor sem retenção zero',
   'GET /api/ops/saude':
@@ -104,6 +106,8 @@ const PREFIXOS = {
   'server/routes/anuncios.ts': '/api/anuncios',
   /* As anotações do leitor (L2 de Livros & Leitura). */
   'server/routes/leitura.ts': '/api/leitura',
+  /* A validação de saque do Asaas (o estorno autorizado pelo Frasy). */
+  'server/routes/saqueDoAsaas.ts': '/api/billing/saque/asaas',
 }
 
 function rotasDoServidor() {

@@ -213,6 +213,14 @@ export function estadoDaConta(
 export const temAssinatura = (e: EstadoDaConta): boolean => e === 'ativa' || e === 'falhou' || e === 'cancelada';
 
 /**
+ * Quem CANCELOU o mensal pode assinar de novo, mesmo com período à frente: o servidor aceita (`jaPagaNoAsaas`), nada mais
+ * cobra, e barrar deixava a pessoa sem caminho até o período acabar (31/12/2026). A tela avisa que a cobrança é hoje. O
+ * anual e o 12x seguem pelo suporte: há meses pagos à frente (e parcelas no cartão) que um checkout novo duplicaria.
+ */
+export const podeAssinarDeNovo = (c: Conta): boolean =>
+  c.estado === 'cancelada' && (c.ciclo ?? 'mensal') === 'mensal' && c.meio !== 'parcelamento';
+
+/**
  * COMO ESTA CONTA PAGA, para a tela dizer o ciclo e o meio (C7): o mensal, o anual à vista (renova
  * em um ano), o anual em 12x no cartão (não renova) — ou `concedido`, quando ninguém cobra (meio
  * `null`). Servidor anterior ao C5 (sem ciclo nem meio) é o mensal de sempre.

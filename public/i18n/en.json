@@ -5111,6 +5111,7 @@
   "O servidor não está respondendo direito agora": "The server is not responding properly right now",
   "O servidor respondeu {status}.": "The server responded {status}.",
   "O seu": "Yours",
+  "O seu acesso atual vale até <b>{data}</b>. Assinando agora, a cobrança é hoje e o mês novo começa já. Se preferir, espere essa data.": "Your current access lasts until <b>{data}</b>. If you subscribe now, you are charged today and the new month starts right away. If you prefer, wait until that date.",
   "O seu AnkiConnect pede uma chave (“apiKey”). Digite a chave no campo “Chave do AnkiConnect” e tente de novo.": "Your AnkiConnect asks for a key (“apiKey”). Type it in the “AnkiConnect key” field and try again.",
   "o seu livro": "your book",
   "O seu nível e o de baixo: ler um pouco abaixo do limite dá fluência.": "Your level and the one below: reading a little under your limit builds fluency.",

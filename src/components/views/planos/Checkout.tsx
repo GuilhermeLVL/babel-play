@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CakeSlice,
+  CalendarClock,
   Check,
   CircleAlert,
   CreditCard,
@@ -36,6 +37,7 @@ import {
   parcelasDoAnual,
   type PlanoPago,
   PLANOS_PAGOS,
+  podeAssinarDeNovo,
   precoAnual,
   precoMensal,
   type SituacaoDoTeste,
@@ -288,7 +290,7 @@ function impedimento(
       'Nesta instalação não há cobrança',
       'Sem cobrança configurada no servidor, não existe o que pagar aqui. O Grátis é o app inteiro.',
     ];
-  if (temAssinatura(conta.estado) && !extra.paraOutro)
+  if (temAssinatura(conta.estado) && !extra.paraOutro && !podeAssinarDeNovo(conta))
     return [
       'Você já tem uma assinatura',
       extra.anualAVenda === false
@@ -614,6 +616,17 @@ export default function Checkout({
     </section>
   ) : (
     <section className="q-cartao" aria-label={t('Pagamento')}>
+      {!beneficiario && podeAssinarDeNovo(conta) && conta.valeAte !== null && (
+        <div className="q-aviso">
+          <CalendarClock aria-hidden />
+          <span>
+            <T
+              txt="O seu acesso atual vale até <b>{data}</b>. Assinando agora, a cobrança é hoje e o mês novo começa já. Se preferir, espere essa data."
+              val={{ data: dataCurta(conta.valeAte) }}
+            />
+          </span>
+        </div>
+      )}
       {beneficiario && (
         <div className="q-aviso">
           <UserRound aria-hidden />

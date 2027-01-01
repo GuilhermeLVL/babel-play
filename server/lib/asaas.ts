@@ -15,7 +15,7 @@
  */
 import type { CicloDeCobranca } from '../../src/core/planos'
 import type { UserId } from './authContext'
-import { lerAppUrl } from './config'
+import { configDoResend, lerAppUrl } from './config'
 import { log } from './logger'
 
 const base = (): string => process.env.ASAAS_BASE_URL || 'https://api-sandbox.asaas.com/v3'
@@ -67,6 +67,10 @@ export interface CobrancaAsaas {
  * Garante um cliente no Asaas para este usuário. O Asaas exige nome e CPF/CNPJ do pagador; eles
  * vêm do formulário de assinatura (não guardamos CPF no nosso banco — ele segue direto para o
  * processador, que é quem tem obrigação regulatória de tê-lo).
+ *
+ * `notificationDisabled`: os avisos do Asaas ao pagador são cobrados à parte (`docs/asaas-notificacoes.md`). Só ficam
+ * desligados quando o Frasy tem como mandar o seu (o Resend, `lembreteDeCobranca.ts`): sem ele, quem paga por Pix ou
+ * boleto não saberia da cobrança do mês.
  */
 export async function criarCliente(
   userId: UserId,
@@ -76,7 +80,13 @@ export async function criarCliente(
 ): Promise<ClienteAsaas> {
   return chamar<ClienteAsaas>('/customers', {
     method: 'POST',
-    body: JSON.stringify({ name: nome, cpfCnpj, email, externalReference: String(userId) }),
+    body: JSON.stringify({
+      name: nome,
+      cpfCnpj,
+      email,
+      externalReference: String(userId),
+      ...(configDoResend() ? { notificationDisabled: true } : {}),
+    }),
   })
 }
 
@@ -468,5 +478,20 @@ export async function buscarPagamento(id: string): Promise<PagamentoAsaas | null
   } catch (err) {
     if (String(err).includes('HTTP 404')) return null
     throw err
+  }
+}
+
+/**
+ * Link que o cliente vai ABRIR: só https num domínio do Asaas. A resposta do provedor é confiável,
+ * mas o botão "Baixar recibo" faz `window.open` do valor — um `javascript:` ali seria execução.
+ */
+export function linkDoAsaas(u: string | undefined): string | null {
+  if (!u) return null
+  try {
+    const url = new URL(u)
+    const host = url.hostname.toLowerCase()
+    return url.protocol === 'https:' && (host === 'asaas.com' || host.endsWith('.asaas.com')) ? url.href : null
+  } catch {
+    return null
   }
 }

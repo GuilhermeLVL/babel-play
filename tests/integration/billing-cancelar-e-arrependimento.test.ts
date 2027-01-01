@@ -56,6 +56,8 @@ interface Cenario {
   }>
   nextDueDate?: string
   estorno?: 'ok' | 'saldo-insuficiente'
+  /** O `refunds` que `GET /payments/{id}` devolve depois do pedido; ausente = a leitura falha (404). */
+  refunds?: Array<{ status: string; value?: number }>
 }
 
 /** Um Asaas de mentira: responde por URL e registra o que foi pedido. */
@@ -73,6 +75,8 @@ function asaasSimulado(c: Cenario) {
         return json({ errors: [{ code: 'invalid_action', description: 'Saldo insuficiente' }] }, 400)
       return json({ id: 'pay', status: 'REFUNDED' })
     }
+    const lido = metodo === 'GET' ? /\/payments\/([^/?]+)$/.exec(url)?.[1] : undefined
+    if (lido && c.refunds) return json({ ...c.pagamentos.find((p) => p.id === lido), id: lido, refunds: c.refunds })
     return json({ erro: 'rota não simulada' }, 404)
   })
   return { f, chamadas }
@@ -309,5 +313,58 @@ describe('estorno de assinatura avisado pelo Asaas', () => {
     )
     expect(r.estado).toBe('aplicado')
     expect(await ent.getPlanForUser(asUserId('u-refund-wh'))).toBe('free')
+  })
+})
+
+describe('o estorno honesto: aceito não é devolvido', () => {
+  const pago = (id: string) => [{ id, status: 'RECEIVED', value: 19.9, paymentDate: dataIso(Date.now() - 1 * DIA) }]
+  const cancelar = async (u: string, refunds?: Cenario['refunds']) => {
+    await assinante(u, `sub_${u}`)
+    const sim = asaasSimulado({ pagamentos: pago(`pay_${u}`), refunds })
+    const erros = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const linhas = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const res = mockRes()
+    await handler()(req(u), res)
+    const registro = [...erros.mock.calls, ...linhas.mock.calls].flat().map(String).join('\n')
+    return { res, registro, ...sim }
+  }
+
+  it('DONE: devolvido, e a marca guarda isso', async () => {
+    const { res } = await cancelar('h-done', [{ status: 'DONE', value: 19.9 }])
+    expect(res.body.arrependimento).toMatchObject({ estornado: true, situacao: 'devolvido' })
+    expect(await eventos.ler('arrependimento:pay_h-done')).toMatchObject({ estado: 'aplicado', motivo: 'devolvido' })
+  })
+
+  it('parado na autorização do painel: em andamento, acesso revogado, e o dono é avisado sem dado pessoal', async () => {
+    const { res, registro } = await cancelar('h-auth', [
+      { status: 'AWAITING_CRITICAL_ACTION_AUTHORIZATION', value: 19.9 },
+    ])
+    expect(res.body.arrependimento).toMatchObject({ estornado: true, situacao: 'em_andamento' })
+    expect(await ent.getPlanForUser(asUserId('h-auth'))).toBe('free')
+    const linha = registro.split('\n').find((l) => l.includes('billing_estorno_aguarda_autorizacao'))
+    expect(linha).toBeTruthy()
+    expect(linha).not.toContain('h-auth')
+  })
+
+  it.each([
+    ['PENDING', [{ status: 'PENDING', value: 19.9 }]],
+    ['DONE parcial', [{ status: 'DONE', value: 5 }]],
+    ['lista vazia', []],
+    ['leitura que falha', undefined],
+  ])('%s: em andamento, nunca devolvido', async (nome, refunds) => {
+    const { res } = await cancelar(`h-${nome.replace(/\W/g, '')}`, refunds)
+    expect(res.body.arrependimento).toMatchObject({ estornado: true, situacao: 'em_andamento' })
+  })
+
+  it('CANCELLED: falha, volta à fila do admin com prazo manual', async () => {
+    const { res } = await cancelar('h-canc', [{ status: 'CANCELLED', value: 19.9 }])
+    expect(res.body.arrependimento).toMatchObject({ estornado: false, situacao: 'manual', prazoManualDias: 7 })
+    expect(await eventos.ler('arrependimento:pay_h-canc')).toMatchObject({ estado: 'nao-aplicado' })
+  })
+
+  it('repetir o cancelamento relê a situação sem pedir outro estorno', async () => {
+    const { res, chamadas } = await cancelar('h-auth', [{ status: 'DONE', value: 19.9 }])
+    expect(chamadas.some((c) => c.url.includes('/refund'))).toBe(false)
+    expect(res.body.arrependimento).toMatchObject({ situacao: 'devolvido', protocolo: 'arrependimento:pay_h-auth' })
   })
 })

@@ -381,7 +381,10 @@ export default function Planos({ onEntrar }: { onEntrar?: () => void } = {}) {
     setPeriodo(formaAtual === 'mensal' ? 'mensal' : 'anual');
   }, [formaAtual]);
 
-  /* Faturas só para quem assina — e só depois de saber que assina. */
+  /* Faturas só para quem assina — e só depois de saber que assina. Relidas quando a assinatura muda (o fim do período
+     e a situação) e ao abrir "Sua assinatura" ou "Cancelar": quem já tinha uma assinatura e assinou de novo via a
+     lista da antiga, e o cancelamento não mostrava o reembolso dos 7 dias. */
+  const telaDasFaturas = sub === 'assinatura' || sub === 'cancelar' ? sub : null;
   useEffect(() => {
     if (!assina) return;
     let vivo = true;
@@ -394,7 +397,7 @@ export default function Planos({ onEntrar }: { onEntrar?: () => void } = {}) {
     return () => {
       vivo = false;
     };
-  }, [assina]);
+  }, [assina, telaDasFaturas, conta.estado, conta.valeAte]);
 
   const escolherPlano = (p: PlanoPago) => {
     setPlanoDoCheckout(p);

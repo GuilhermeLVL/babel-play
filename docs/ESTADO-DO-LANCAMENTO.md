@@ -135,7 +135,7 @@ A lista completa e atualizada é a seção **"Você (dono)"** do plano
 
 | #   | Decisão                                                                                                                 | Onde está descrita                                                                                           |
 | --- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| 1   | E-mails de cobrança do Asaas ao cliente: **ligar ou deixar desligados**? Os dois docs se contradizem.                   | [asaas-notificacoes.md](asaas-notificacoes.md) × [operadores.md](lgpd/operadores.md)                         |
+| 1   | E-mails de cobrança do Asaas: **decidido em 01/01/2027**, desligados; o Frasy manda o lembrete (com o Resend).          | [asaas-notificacoes.md](asaas-notificacoes.md) × [operadores.md](lgpd/operadores.md)                         |
 | 2   | Existe assinatura manual a R$ 39,90 (hoje o preço do Ao Vivo) ou R$ 179 no Asaas? Conferir antes de abrir (change 0.3). | [`design.md`](../openspec/changes/archive/2026-11-25-planos-v3-e-rota-inteligente/design.md) §11, pergunta 3 |
 | 3   | Rede de anúncios (recomendação: Google Ad Manager por origem própria), domínio `ads.` e jurídico.                       | [pesquisa](pesquisa/2026-10-21-rede-de-anuncios.md)                                                          |
 | 4   | Serviço do Ao Vivo (`stt_ao_vivo`): fora do lançamento; escolher por medição depois.                                    | `design.md` §11 · [flags.md](flags.md)                                                                       |

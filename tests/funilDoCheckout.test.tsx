@@ -38,6 +38,7 @@ type Delegado = (...a: never[]) => unknown
 const simulado = vi.hoisted(() => ({
   apiFetch: null as null | ((url: string, init?: RequestInit) => Promise<unknown>),
   idade: null as null | Record<string, Delegado>,
+  entitlements: null as null | object,
 }))
 vi.mock('../src/data/api', async (original) => {
   const real = await original<typeof import('../src/data/api')>()
@@ -46,6 +47,10 @@ vi.mock('../src/data/api', async (original) => {
     apiFetch: (url: string, init?: RequestInit) =>
       simulado.apiFetch ? simulado.apiFetch(url, init) : real.apiFetch(url, init),
   }
+})
+vi.mock('../src/lib/entitlements', async (original) => {
+  const real = await original<typeof import('../src/lib/entitlements')>()
+  return { ...real, getEntitlements: () => ({ ...real.getEntitlements(), ...simulado.entitlements }) }
 })
 vi.mock('../src/data/rotas/idade', async (original) => {
   const real = await original<typeof import('../src/data/rotas/idade')>()
@@ -68,6 +73,7 @@ afterEach(() => {
   vi.restoreAllMocks()
   simulado.apiFetch = null
   simulado.idade = null
+  simulado.entitlements = null
   localStorage.clear()
   sessionStorage.clear()
   window.history.replaceState({}, '', '/')
@@ -413,6 +419,42 @@ describe('6. a próxima cobrança', () => {
  * período acabar, embora o servidor aceitasse, e o "Reativar" só mandava para o suporte.
  */
 describe('assinar de novo depois de cancelar', () => {
+  it('a fatura da assinatura nova aparece sem recarregar a página', async () => {
+    let paga = false
+    const nova = { id: 'pay_nova', data: '2027-01-01', descricao: 'Fatura nova', valor: 19.9, metodo: 'pix' }
+    mockApi({
+      '/api/billing/status': () => ({
+        status: 200,
+        corpo: {
+          configurado: true,
+          assinatura: {
+            plano: 'premium',
+            status: paga ? 'active' : 'canceled',
+            valeAte: Date.now() + (paga ? 35 : 14) * 86_400_000,
+            provedor: 'asaas',
+            ciclo: 'mensal',
+            meio: 'assinatura',
+          },
+        },
+      }),
+      '/api/billing/faturas': () => ({
+        status: 200,
+        corpo: { faturas: paga ? [{ ...nova, status: 'paga', recibo: null, link: null }] : [] },
+      }),
+    })
+    mockIdade()
+    simulado.entitlements = { plan: 'premium' }
+    window.history.replaceState({}, '', '/plano/assinatura')
+    const { default: Planos } = await import('../src/components/views/Planos')
+    const { irSub } = await import('../src/components/views/planos/dados')
+    render(<Planos />)
+    expect(await screen.findByText(/Nenhuma cobrança ainda/)).toBeTruthy()
+    paga = true
+    act(() => irSub('assinar'))
+    act(() => irSub('assinatura'))
+    expect(await screen.findByText('Fatura nova')).toBeTruthy()
+  })
+
   const pagamento = async (conta: Record<string, unknown>) => {
     const { default: Checkout } = await import('../src/components/views/planos/Checkout')
     render(

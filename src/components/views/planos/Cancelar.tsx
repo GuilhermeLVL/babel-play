@@ -66,6 +66,8 @@ const MOTIVOS: [string, string][] = [
 ];
 
 const SETE_DIAS = 7 * 86_400_000;
+/** O mesmo prazo do servidor (`PRAZO_DO_REEMBOLSO_MANUAL_DIAS`) e dos Termos, item 3.1. */
+const PRAZO_DA_DEVOLUCAO_DIAS = 7;
 
 export default function Cancelar({
   conta,
@@ -193,7 +195,9 @@ export default function Cancelar({
               {[
                 t('Todas as suas sessões e palavras'),
                 t('Seu progresso e o seu XP'),
-                t('O {plano} até {data}', { plano: p, data: ate }),
+                /* Nos 7 dias o reembolso encerra o plano NA HORA (o passo 3 diz): aqui não se promete a data. Com as
+                   faturas ainda a caminho não dá para saber, então também não. */
+                ...(faturas !== null && !dentro7 ? [t('O {plano} até {data}', { plano: p, data: ate })] : []),
                 t('O plano Grátis, para sempre'),
               ].map((x) => (
                 <li key={x}>
@@ -379,15 +383,20 @@ export default function Cancelar({
         </span>
         <h2>{t('Reembolso solicitado')}</h2>
         <p>
-          {arrependimento.estornado
+          {arrependimento.estornado && arrependimento.situacao === 'devolvido'
             ? t(
                 'Recebemos o seu pedido de arrependimento. O estorno de {valor} já foi enviado ao meio de pagamento; no cartão, ele aparece na fatura em até 10 dias úteis.',
                 { valor: brl(arrependimento.valor) },
               )
-            : t(
-                'Recebemos o seu pedido de arrependimento. O estorno automático não passou agora, então o reembolso de {valor} será feito manualmente em até {dias} dias, no mesmo meio de pagamento.',
-                { valor: brl(arrependimento.valor), dias: arrependimento.prazoManualDias ?? 7 },
-              )}{' '}
+            : arrependimento.estornado
+              ? t(
+                  'Recebemos o seu pedido de arrependimento. A devolução de {valor} está em processamento e chega no mesmo meio de pagamento em até {dias} dias; no cartão, ela aparece na fatura em até 10 dias úteis.',
+                  { valor: brl(arrependimento.valor), dias: PRAZO_DA_DEVOLUCAO_DIAS },
+                )
+              : t(
+                  'Recebemos o seu pedido de arrependimento. O estorno automático não passou agora, então o reembolso de {valor} será feito manualmente em até {dias} dias, no mesmo meio de pagamento.',
+                  { valor: brl(arrependimento.valor), dias: arrependimento.prazoManualDias ?? 7 },
+                )}{' '}
           {t('A assinatura está cancelada e nada mais será cobrado.')}
         </p>
         <dl className="qc-dados">

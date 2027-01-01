@@ -225,7 +225,13 @@ describe('cancelar', () => {
       '/api/billing/cancelar': {
         ok: true,
         valeAte: null,
-        arrependimento: { valor: 39.9, estornado: true, protocolo: 'arrependimento:pay_1', registradoEm: Date.now() },
+        arrependimento: {
+          valor: 39.9,
+          estornado: true,
+          situacao: 'em_andamento',
+          protocolo: 'arrependimento:pay_1',
+          registradoEm: Date.now(),
+        },
       },
     })
     const { default: Cancelar } = await import('../src/components/views/planos/Cancelar')
@@ -239,6 +245,44 @@ describe('cancelar', () => {
     expect(await screen.findByRole('heading', { name: 'Reembolso solicitado' })).toBeTruthy()
     expect(screen.getByText('arrependimento:pay_1')).toBeTruthy()
     expect(screen.getAllByText(/R\$ 39,90/).length).toBeGreaterThan(0)
+    // O Asaas ainda não concluiu: a tela não diz que o dinheiro já saiu.
+    expect(screen.getByText(/está em processamento e chega no mesmo meio de pagamento em até 7 dias/)).toBeTruthy()
+    expect(screen.queryByText(/já foi enviado/)).toBeNull()
+  })
+
+  it.each([
+    ['devolvido', true],
+    [undefined, false],
+  ])('situação %s: só o "devolvido" do servidor diz que o estorno já foi enviado', async (situacao, enviado) => {
+    mockApi({
+      '/api/billing/cancelar': {
+        ok: true,
+        valeAte: null,
+        arrependimento: { valor: 39.9, estornado: true, situacao, protocolo: 'p', registradoEm: Date.now() },
+      },
+    })
+    const { default: Cancelar } = await import('../src/components/views/planos/Cancelar')
+    render(
+      <Cancelar conta={contaAtiva} faturas={faturaRecente as never} aoCancelado={() => {}} aoReativar={() => {}} />,
+    )
+    passarAteConfirmar()
+    fireEvent.click(screen.getByRole('button', { name: /Confirmar cancelamento/ }))
+    await screen.findByRole('heading', { name: 'Reembolso solicitado' })
+    expect(Boolean(screen.queryByText(/já foi enviado/))).toBe(enviado)
+  })
+
+  it('o passo 1 só promete o plano até a data quando sabe que passou dos 7 dias', async () => {
+    const { default: Cancelar } = await import('../src/components/views/planos/Cancelar')
+    const tela = (faturas: unknown) => (
+      <Cancelar conta={contaAtiva} faturas={faturas as never} aoCancelado={() => {}} aoReativar={() => {}} />
+    )
+    const { rerender } = render(tela(faturaRecente))
+    expect(screen.queryByText(/^O Premium até /), 'dentro dos 7 dias o acesso acaba na hora').toBeNull()
+    rerender(tela(null))
+    expect(screen.queryByText(/^O Premium até /), 'faturas a caminho: não se sabe').toBeNull()
+    const antiga = new Date(Date.now() - 20 * 86_400_000).toISOString().slice(0, 10)
+    rerender(tela([{ ...faturaRecente[0], data: antiga }]))
+    expect(screen.getByText(/^O Premium até /)).toBeTruthy()
   })
 
   it('estorno que falhou: a tela diz que o reembolso será feito manualmente, com prazo', async () => {

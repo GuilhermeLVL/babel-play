@@ -58,7 +58,13 @@ export interface RoteamentoOpenRouter {
  * na frente e a latência como preferência, o barato lento demais cai para o fim, sem que o caro passe à frente
  * de um barato que responde a tempo.
  */
-export const ROTEAMENTO_DA_LEGENDA = { sort: 'price', preferred_max_latency: { p50: 1.5 } } as const
+/*
+ * O PIOR CASO, E NÃO SÓ O MEIO (31/12/2026). Com o p50 sozinho, o mais barato passava sempre: ele responde em 0,4 s no meio, mas em
+ * 1,2 s no p90 e 2,9 s no p99, e a legenda engasgava (60 falas em produção: p50 0,7 s, p95 1,6 s, máximo 4,2 s). O corte no p90 manda
+ * ao fim da fila quem tem pico; o próximo mais barato custa ~US$ 0,006 a mais por 1.000 falas. Continua preferência: se ninguém
+ * cumprir, o pedido sai do mesmo jeito. `docs/auditoria/2026-12-31-modelos-pequenos-na-nuvem.md`.
+ */
+export const ROTEAMENTO_DA_LEGENDA = { sort: 'price', preferred_max_latency: { p50: 0.6, p90: 0.8 } } as const
 
 /**
  * O QUE O PEDIDO QUER ALÉM DO TEXTO (Fase B do plano de qualidade da IA paga, itens 2 e 3). Estrutural, sem import

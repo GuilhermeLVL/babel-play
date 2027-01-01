@@ -1,9 +1,9 @@
 {
-  "total": 7583,
+  "total": 7584,
   "piso": 0.9,
   "idiomas": {
     "pt": {
-      "chaves": 7583,
+      "chaves": 7584,
       "cobertura": 1
     },
     "ar": {
@@ -11,12 +11,12 @@
       "cobertura": 0.5454
     },
     "en": {
-      "chaves": 7583,
+      "chaves": 7584,
       "cobertura": 1
     },
     "es": {
       "chaves": 4336,
-      "cobertura": 0.5718
+      "cobertura": 0.5717
     }
   }
 }

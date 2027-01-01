@@ -19,7 +19,7 @@ import { Dialogo } from '../../ui';
  *
  * UMA POLÍTICA SÓ (Fase 3 do lançamento): até 24/09 este resumo, `/termos.html` e a política de
  * privacidade diziam três coisas diferentes (idade mínima, reembolso, cancelamento). O resumo agora
- * só RESUME `/termos.html` v4 e `/privacidade.html` — se um mudar, o outro muda no mesmo commit.
+ * só RESUME `/termos.html` v6 e `/privacidade.html` — se um mudar, o outro muda no mesmo commit.
  */
 
 export type Documento = 'privacidade' | 'termos';
@@ -27,7 +27,7 @@ export type Documento = 'privacidade' | 'termos';
 const LEGAL: Record<Documento, { titulo: string; versao: string; pagina: string; secoes: Array<[string, string]> }> = {
   privacidade: {
     titulo: 'Política de privacidade',
-    versao: 'Versão 3 · 24/09/2026 · para revisão jurídica',
+    versao: 'Versão 4 · 01/01/2027',
     pagina: '/privacidade.html',
     secoes: [
       [
@@ -48,7 +48,7 @@ const LEGAL: Record<Documento, { titulo: string; versao: string; pagina: string;
   },
   termos: {
     titulo: 'Termos de uso',
-    versao: 'Versão 4 · 24/09/2026 · para revisão jurídica',
+    versao: 'Versão 6 · 01/01/2027',
     pagina: '/termos.html',
     secoes: [
       [
@@ -57,7 +57,7 @@ const LEGAL: Record<Documento, { titulo: string; versao: string; pagina: string;
       ],
       [
         'Preço',
-        'Só mensal. O preço do mês pago não muda; reajuste só na renovação, com aviso de 30 dias e a opção de cancelar antes.',
+        'O Premium é mensal, R$ 19,90. O preço do mês pago não muda; reajuste só na renovação, com aviso de 30 dias e a opção de cancelar antes.',
       ],
       [
         'Cancelamento',
@@ -65,7 +65,7 @@ const LEGAL: Record<Documento, { titulo: string; versao: string; pagina: string;
       ],
       [
         'Arrependimento',
-        'Nos 7 dias depois do primeiro pagamento, cancelar devolve o valor inteiro, na hora e sem pedir a ninguém (CDC, art. 49).',
+        'Nos 7 dias depois do primeiro pagamento, cancelar devolve o valor inteiro, sem pedir a ninguém (CDC, art. 49). O acesso termina na hora e o dinheiro volta em até 7 dias; no cartão, na fatura em até 10 dias úteis.',
       ],
       ['Se o serviço acabar ou piorar', 'Reembolso proporcional aos dias restantes do período pago.'],
       ['O conteúdo que você captura', 'É seu. O app não publica nem usa para treinar modelos.'],

@@ -1,14 +1,19 @@
 # Asaas: avisos de cobrança por e-mail ao cliente
 
-O app avisa quando a assinatura está com o pagamento atrasado (a faixa "Não conseguimos confirmar o
-pagamento da sua assinatura", `src/components/conta/AvisoDePagamentoAtrasado.tsx`), mas só quem
-abre o app vê. O e-mail do próprio Asaas cobre quem não abre. O app **não** manda esses e-mails:
-eles são configurados no painel do Asaas, pelo dono da conta.
+**Decisão do dono (01/01/2027):** os avisos pagos do Asaas ficam desligados, e quem avisa é o próprio Frasy.
 
-> **Decisão pendente do dono (registrada em 02/10/2026).** Este guia ensina a LIGAR os e-mails do Asaas; o
-> checklist de operadores ([`docs/lgpd/operadores.md`](lgpd/operadores.md), linha do Asaas) pede para deixá-los
-> DESLIGADOS "se o app já avisa". As duas orientações se contradizem e nenhuma foi escolhida ainda — não siga
-> este passo a passo antes de o dono decidir (ver [`docs/ESTADO-DO-LANCAMENTO.md`](ESTADO-DO-LANCAMENTO.md)).
+- **Com o Resend configurado** (`RESEND_API_KEY` e `EMAIL_REMETENTE`): `criarCliente` cria o cliente com
+  `notificationDisabled: true`, e o job `lembreteDeCobranca` (`server/lib/lembreteDeCobranca.ts`, todo dia às 9h19 de
+  Brasília) manda um e-mail até 3 dias antes do vencimento, com o valor, a data, o link da fatura e como cancelar. Uma
+  vez por cobrança.
+- **Sem o Resend:** nada muda. O cliente nasce com os avisos do Asaas como a conta os tem, porque sem nenhum dos dois
+  quem paga por Pix ou boleto não saberia da cobrança do mês.
+- **Clientes que já existem no Asaas** não são alterados: desligue no cadastro de cada um, no painel.
+- **O que o Frasy NÃO manda por e-mail:** cobrança vencida e pagamento confirmado. O atraso aparece na faixa do app
+  (`src/components/conta/AvisoDePagamentoAtrasado.tsx`), que só vê quem abre o app; o recibo fica em Planos → Sua
+  assinatura.
+
+O passo a passo abaixo serve para quem roda **sem** o Resend e quer os e-mails do Asaas.
 
 > Os nomes de menu abaixo são os que o Asaas costuma usar, mas o painel muda de tempos em tempos.
 > Se um nome não bater, procure pela palavra **"Notificações"** (no menu da conta, nas

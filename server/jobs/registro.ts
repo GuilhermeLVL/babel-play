@@ -18,7 +18,7 @@
  * puxa banco, armazenamento nem Supabase para quem só quer ler a lista (o `wrangler.jsonc`, os testes).
  */
 import { authRequired } from '../lib/auth'
-import { diasAteApagarDeVez, diasDeRetencaoDeAudio, limpezaDiariaLigada } from '../lib/config'
+import { configDoResend, diasAteApagarDeVez, diasDeRetencaoDeAudio, limpezaDiariaLigada } from '../lib/config'
 import { log } from '../lib/logger'
 
 /** O que cada passada recebe: o relógio e o ambiente (no Worker, o `env` do `scheduled`). */
@@ -157,7 +157,24 @@ export const JOBS: Job[] = [
     condicao: (env) => authRequired(env) && Boolean(env.ASAAS_API_KEY),
     async rodar({ agora, env }) {
       const { modoDaReconciliacao, reconciliarCobrancas } = await import('../lib/reconciliarCobrancas')
-      return { ...(await reconciliarCobrancas({ agora, modo: modoDaReconciliacao(env) })) }
+      const resumo = await reconciliarCobrancas({ agora, modo: modoDaReconciliacao(env) })
+      /* O estorno aceito que ainda não saiu (parado na autorização do painel, por exemplo): só lê e alerta. */
+      const { conferirEstornos } = await import('../lib/situacaoDoEstorno')
+      return { ...resumo, estornos: (await conferirEstornos({ agora })).conferidos }
+    },
+  },
+  {
+    /* O lembrete da cobrança que vence nos próximos 3 dias, pelo e-mail do próprio Frasy. O cron é o de hora em hora
+       e o trabalho sai só às 12h UTC (9h19 de Brasília). Sem Resend, quem avisa é o Asaas. Ver
+       `server/lib/lembreteDeCobranca.ts`. */
+    nome: 'lembreteDeCobranca',
+    cron: '19 * * * *',
+    node: { atrasoInicialMs: 21 * MIN, intervaloMs: HORA },
+    condicao: (env) => authRequired(env) && Boolean(env.ASAAS_API_KEY) && configDoResend(env) !== null,
+    async rodar({ agora, env }) {
+      const { enviarLembretes, HORA_UTC_DO_LEMBRETE } = await import('../lib/lembreteDeCobranca')
+      if (new Date(agora).getUTCHours() !== HORA_UTC_DO_LEMBRETE) return { foraDaHora: true }
+      return { ...(await enviarLembretes({ agora, env })) }
     },
   },
 ]

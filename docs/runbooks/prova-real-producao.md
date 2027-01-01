@@ -131,6 +131,13 @@ O caminho único é `POST /api/billing/cancelar` (`encerrarAssinatura`, `server/
   no Asaas, **estorna o valor integral (R$ 14,90)** e o acesso acaba na hora, com protocolo na tela. _Esperado:_ no Asaas a
   assinatura some e a cobrança fica "Estornada"; no tail, `PAYMENT_REFUNDED` aplicado; `GET /api/billing/status` volta a
   plano `free`. É este o caminho da prova.
+- **O estorno por Pix fica PARADO até o dono autorizar (prova real de 01/01/2027, R$ 19,90).** O Asaas aceita o pedido,
+  debita o saldo e deixa o estorno como "Aguardando autorização crítica". O dinheiro só vai para o banco depois que o
+  dono confirma com o código de segurança: painel do Asaas → faixa "evento crítico pendente" → "Criação de reembolso de
+  crédito Pix" → **Enviar código**. **"Excluir" cancela a devolução.** Depois da autorização, o Pix chegou ao banco em
+  seguida. O Frasy avisa por e-mail (`billing_estorno_aguarda_autorizacao`, com o alerta configurado) e repete todo dia
+  enquanto não concluir; a tela da pessoa diz "em processamento", não "já enviado".
+- **A taxa do Pix (R$ 1,99) não voltou** no extrato depois do estorno.
 - **Depois de 7 dias:** só para a renovação; o período pago vale até o próximo vencimento informado pelo Asaas. Sem
   reembolso proporcional.
 - **Estorno automático falhou** (o Asaas recusa boleto e, logo após Pix, pode faltar saldo): o pedido fica como

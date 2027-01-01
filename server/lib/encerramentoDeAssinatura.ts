@@ -18,6 +18,10 @@
  * (`GET /api/admin/billing/pendentes`) e é reaplicável (`ESTORNO_ARREPENDIMENTO` em
  * `billingEventos.ts`). A tela diz que o reembolso será manual, com prazo.
  *
+ * ACEITO NÃO É DEVOLVIDO (01/01/2027): depois do pedido, a situação é LIDA no pagamento (`situacaoDoEstorno.ts`). A
+ * resposta leva `situacao`, a tela só diz que o dinheiro saiu quando o Asaas diz `DONE`, e o job diário acompanha o
+ * resto (`conferirEstornos`). O acesso acaba na hora do mesmo jeito.
+ *
  * IDEMPOTENTE: a marca é `arrependimento:<id do pagamento>`, gravada ANTES do estorno — repetir o
  * cancelamento nunca estorna duas vezes.
  *
@@ -46,6 +50,7 @@ import {
 } from './asaas'
 import type { UserId } from './authContext'
 import { log } from './logger'
+import { piorSituacao, registrarSituacao, type SituacaoDoEstorno, situacaoDoEstorno } from './situacaoDoEstorno'
 
 const DIA = 86_400_000
 /** O prazo do CDC art. 49, contado em dias corridos a partir do pagamento confirmado. */
@@ -58,8 +63,10 @@ const PAGAS = new Set(['CONFIRMED', 'RECEIVED', 'RECEIVED_IN_CASH'])
 export interface Arrependimento {
   /** Soma do que foi (ou será) devolvido, em reais. */
   valor: number
-  /** `true` = o Asaas aceitou todos os estornos; `false` = ao menos um ficou para o admin. */
+  /** `true` = o Asaas aceitou todos os PEDIDOS de estorno; `false` = ao menos um ficou para o admin. */
   estornado: boolean
+  /** Onde o dinheiro está: só `devolvido` quer dizer que saiu; `manual` = o estorno automático não passou. */
+  situacao: 'devolvido' | 'em_andamento' | 'manual'
   /** Identifica o pedido para o titular (o id da marca em `billing_events`). */
   protocolo: string
   registradoEm: number
@@ -99,7 +106,22 @@ function fimDoDia(iso: string | undefined): number | null {
   return Number.isFinite(t) ? t : null
 }
 
-async function estornarUma(userId: UserId, c: CobrancaListadaAsaas, requestId?: string): Promise<boolean> {
+/** O que aconteceu com um pedido de estorno; `null` = o Asaas não o aceitou (ou o cancelou): fica para o admin. */
+type Estorno = SituacaoDoEstorno | null
+
+/** Lê a situação depois do pedido e a grava na marca. */
+async function acompanhar(marca: string, pagamentoIds: string[], requestId?: string): Promise<Estorno> {
+  const situacao = await situacaoDoEstorno(pagamentoIds)
+  return (await registrarSituacao(marca, situacao, requestId)) ? situacao : null
+}
+
+/** O que a resposta diz: qualquer recusa é manual; tudo `DONE` é devolvido; o resto está em andamento. */
+function situacaoParaATela(estornos: Estorno[]): Arrependimento['situacao'] {
+  if (estornos.includes(null)) return 'manual'
+  return piorSituacao(estornos as SituacaoDoEstorno[]) === 'devolvido' ? 'devolvido' : 'em_andamento'
+}
+
+async function estornarUma(userId: UserId, c: CobrancaListadaAsaas, requestId?: string): Promise<Estorno> {
   const marca = `arrependimento:${c.id}`
   const payload = {
     id: marca,
@@ -110,18 +132,17 @@ async function estornarUma(userId: UserId, c: CobrancaListadaAsaas, requestId?: 
   if (!novo) {
     // Já pedido antes: vale o que ficou registrado (aplicado, ou pendente na fila do admin).
     const linha = await billingEventsRepo.ler(marca)
-    return linha?.estado === 'aplicado'
+    return linha?.estado === 'aplicado' ? acompanhar(marca, [c.id], requestId) : null
   }
   try {
     await estornarCobranca(c.id, 'Arrependimento em 7 dias (CDC art. 49)')
-    await billingEventsRepo.registrarResultado(marca, 'aplicado', null)
-    return true
   } catch (err) {
     const motivo = `estorno do arrependimento falhou no Asaas: ${String(err).slice(0, 220)}`
     await billingEventsRepo.registrarResultado(marca, 'nao-aplicado', motivo)
     log('error', { event: 'billing_estorno_falhou', error: motivo, requestId })
-    return false
+    return null
   }
+  return acompanhar(marca, [c.id], requestId)
 }
 
 /** As cobranças pagas, da mais antiga para a mais nova, com a data em que contaram como feitas. */
@@ -152,15 +173,15 @@ const somaEmReais = (xs: Array<{ c: CobrancaListadaAsaas }>): number =>
 async function estornarParcelamentoInteiro(
   userId: UserId,
   parcelamentoId: string,
-  primeiraPaga: CobrancaListadaAsaas,
+  pagas: CobrancaListadaAsaas[],
   valor: number,
   requestId?: string,
-): Promise<{ estornado: boolean; protocolo: string }> {
+): Promise<{ estorno: Estorno; protocolo: string }> {
   const marca = `arrependimento:parcelamento:${parcelamentoId}`
   const payload = {
     id: marca,
     event: 'ESTORNO_ARREPENDIMENTO',
-    payment: { id: primeiraPaga.id, installment: parcelamentoId, externalReference: String(userId), value: valor },
+    payment: { id: pagas[0].id, installment: parcelamentoId, externalReference: String(userId), value: valor },
   }
   const novo = await billingEventsRepo.marcarSeNovo(
     marca,
@@ -170,17 +191,20 @@ async function estornarParcelamentoInteiro(
     parcelamentoId,
     payload,
   )
-  if (!novo) return { estornado: (await billingEventsRepo.ler(marca))?.estado === 'aplicado', protocolo: marca }
+  const ids = pagas.map((c) => c.id)
+  if (!novo) {
+    const aceito = (await billingEventsRepo.ler(marca))?.estado === 'aplicado'
+    return { estorno: aceito ? await acompanhar(marca, ids, requestId) : null, protocolo: marca }
+  }
   try {
     await estornarParcelamento(parcelamentoId, 'Arrependimento em 7 dias (CDC art. 49)')
-    await billingEventsRepo.registrarResultado(marca, 'aplicado', null)
-    return { estornado: true, protocolo: marca }
   } catch (err) {
     const motivo = `estorno do parcelamento no arrependimento falhou no Asaas: ${String(err).slice(0, 200)}`
     await billingEventsRepo.registrarResultado(marca, 'nao-aplicado', motivo)
     log('error', { event: 'billing_estorno_falhou', error: motivo, requestId })
-    return { estornado: false, protocolo: marca }
+    return { estorno: null, protocolo: marca }
   }
+  return { estorno: await acompanhar(marca, ids, requestId), protocolo: marca }
 }
 
 /** O 12x: arrependimento estorna o parcelamento inteiro; depois dele, o ano pago vale até o fim. */
@@ -197,7 +221,14 @@ async function encerrarParcelamento(
 
   if (primeira && dentroDoArrependimento(primeira.em, agora)) {
     const valor = somaEmReais(pagas)
-    const r = await estornarParcelamentoInteiro(userId, parcelamentoId, primeira.c, valor, requestId)
+    const r = await estornarParcelamentoInteiro(
+      userId,
+      parcelamentoId,
+      pagas.map(({ c }) => c),
+      valor,
+      requestId,
+    )
+    const estornado = r.estorno !== null
     /* No cartão as 12 parcelas confirmam juntas e o estorno leva todas; se alguma ainda estiver em
        aberto (não deveria), ela é removida para não ser cobrada depois do arrependimento. Falha aqui
        não desfaz o arrependimento — fica no log para o admin. */
@@ -210,7 +241,7 @@ async function encerrarParcelamento(
     }
     await subscriptionsRepo.upsert(userId, { status: 'canceled', cancelAtPeriodEnd: 0, currentPeriodEnd: agora })
     log('info', {
-      event: r.estornado ? 'billing_arrependimento_estornado' : 'billing_arrependimento_manual',
+      event: estornado ? 'billing_arrependimento_estornado' : 'billing_arrependimento_manual',
       requestId,
     })
     return {
@@ -218,10 +249,11 @@ async function encerrarParcelamento(
       valeAte: null,
       arrependimento: {
         valor,
-        estornado: r.estornado,
+        estornado,
+        situacao: situacaoParaATela([r.estorno]),
         protocolo: r.protocolo,
         registradoEm: agora,
-        ...(r.estornado ? {} : { prazoManualDias: PRAZO_DO_REEMBOLSO_MANUAL_DIAS }),
+        ...(estornado ? {} : { prazoManualDias: PRAZO_DO_REEMBOLSO_MANUAL_DIAS }),
       },
     }
   }
@@ -265,10 +297,9 @@ export async function encerrarAssinatura(
 
   if (primeira && dentroDoArrependimento(primeira.em, agora)) {
     await cancelarAssinatura(assinaturaId)
-    let todos = true
-    for (const { c } of pagas) {
-      if (!(await estornarUma(userId, c, opts.requestId))) todos = false
-    }
+    const estornos: Estorno[] = []
+    for (const { c } of pagas) estornos.push(await estornarUma(userId, c, opts.requestId))
+    const todos = !estornos.includes(null)
     await subscriptionsRepo.upsert(userId, { status: 'canceled', cancelAtPeriodEnd: 0, currentPeriodEnd: agora })
     log('info', {
       event: todos ? 'billing_arrependimento_estornado' : 'billing_arrependimento_manual',
@@ -280,6 +311,7 @@ export async function encerrarAssinatura(
       arrependimento: {
         valor: somaEmReais(pagas),
         estornado: todos,
+        situacao: situacaoParaATela(estornos),
         protocolo: `arrependimento:${primeira.c.id}`,
         registradoEm: agora,
         ...(todos ? {} : { prazoManualDias: PRAZO_DO_REEMBOLSO_MANUAL_DIAS }),

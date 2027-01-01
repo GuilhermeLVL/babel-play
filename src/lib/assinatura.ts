@@ -449,6 +449,8 @@ export async function iniciarTeste(
 export interface Arrependimento {
   valor: number;
   estornado: boolean;
+  /** Só `devolvido` quer dizer que o dinheiro saiu. Ausente = servidor antigo: trate como em andamento. */
+  situacao?: 'devolvido' | 'em_andamento' | 'manual';
   protocolo: string;
   registradoEm: number;
   prazoManualDias?: number;

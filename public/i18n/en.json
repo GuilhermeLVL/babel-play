@@ -6157,6 +6157,7 @@
   "Reativar esta conta?": "Reactivate this account?",
   "Reativar o {plano}": "Reactivate {plano}",
   "Recarregar": "Reload",
+  "Recebemos o seu pedido de arrependimento. A devolução de {valor} está em processamento e chega no mesmo meio de pagamento em até {dias} dias; no cartão, ela aparece na fatura em até 10 dias úteis.": "We received your withdrawal request. The refund of {valor} is being processed and arrives in the same payment method within {dias} days; on a card, it shows on the statement within 10 business days.",
   "Recebemos o seu pedido de arrependimento. O estorno automático não passou agora, então o reembolso de {valor} será feito manualmente em até {dias} dias, no mesmo meio de pagamento.": "We received your withdrawal request. The automatic refund did not go through right now, so the refund of {valor} will be made manually within {dias} days, to the same payment method.",
   "Recebemos o seu pedido de arrependimento. O estorno de {valor} já foi enviado ao meio de pagamento; no cartão, ele aparece na fatura em até 10 dias úteis.": "We received your withdrawal request. The refund of {valor} has already been sent to the payment method; on a card, it shows on the statement within 10 business days.",
   "Receber o resumo": "Get the summary",

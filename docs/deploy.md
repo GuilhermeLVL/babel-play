@@ -131,18 +131,19 @@ primeira passada alguns minutos depois do boot e as seguintes no intervalo da ta
 `scheduled` dos Cron Triggers chama `executarJobsDoCron(controller.cron)`, que roda os jobs daquela expressão
 (`worker.ts`; `triggers.crons` do `wrangler.jsonc` sai desta tabela).
 
-| Job                        | Cron (UTC)   | Node: 1ª passada / intervalo | Condição                              | Teto por passada                    |
-| -------------------------- | ------------ | ---------------------------- | ------------------------------------- | ----------------------------------- |
-| `retencaoDeAudio`          | `5 3 * * *`  | 5 min / 24 h                 | `AUDIO_RETENCAO_DIAS` > 0 (padrão 90) | 50 lotes de 200 sessões             |
-| `limpezaDeConvidados`      | `7 3 * * *`  | 7 min / 24 h                 | modo público (`authRequired()`)       | 20 lotes de 100 convidados          |
-| `podaDoCacheDeTraducao`    | `11 3 * * *` | 11 min / 24 h                | sempre                                | 2 instruções (vencidas, excedentes) |
-| `podaDasMarcasDeTeste`     | `13 3 * * *` | 13 min / 24 h                | modo público                          | 1 instrução                         |
-| `podaDasJanelasDiarias`    | `17 3 * * *` | 17 min / 24 h                | modo público                          | 1 instrução por métrica             |
-| `limpezaDiaria`            | `23 3 * * *` | 17 min / 24 h                | `LIMPEZA_DIARIA=1` (e fora de teste)  | 200 lotes de 500 linhas             |
-| `reconciliarCobrancas`     | `29 3 * * *` | 29 min / 24 h                | modo público + `ASAAS_API_KEY`        | 150 assinaturas, 45 dias            |
-| `reconciliarArmazenamento` | `19 * * * *` | 19 min / 1 h                 | `STORAGE_RECONCILE_MODE=job`          | 200 usuários                        |
+| Job                        | Cron (UTC)   | Node: 1ª passada / intervalo  | Condição                              | Teto por passada                       |
+| -------------------------- | ------------ | ----------------------------- | ------------------------------------- | -------------------------------------- |
+| `retencaoDeAudio`          | `5 3 * * *`  | 5 min / 24 h                  | `AUDIO_RETENCAO_DIAS` > 0 (padrão 90) | 50 lotes de 200 sessões                |
+| `limpezaDeConvidados`      | `7 3 * * *`  | 7 min / 24 h                  | modo público (`authRequired()`)       | 20 lotes de 100 convidados             |
+| `podaDoCacheDeTraducao`    | `11 3 * * *` | 11 min / 24 h                 | sempre                                | 2 instruções (vencidas, excedentes)    |
+| `podaDasMarcasDeTeste`     | `13 3 * * *` | 13 min / 24 h                 | modo público                          | 1 instrução                            |
+| `podaDasJanelasDiarias`    | `17 3 * * *` | 17 min / 24 h                 | modo público                          | 1 instrução por métrica                |
+| `limpezaDiaria`            | `23 3 * * *` | 17 min / 24 h                 | `LIMPEZA_DIARIA=1` (e fora de teste)  | 200 lotes de 500 linhas                |
+| `reconciliarCobrancas`     | `29 3 * * *` | 29 min / 24 h                 | modo público + `ASAAS_API_KEY`        | 150 assinaturas, 45 dias; 100 estornos |
+| `lembreteDeCobranca`       | `19 * * * *` | 21 min / 1 h (age às 12h UTC) | modo público + Asaas + Resend         | 300 assinantes                         |
+| `reconciliarArmazenamento` | `19 * * * *` | 19 min / 1 h                  | `STORAGE_RECONCILE_MODE=job`          | 200 usuários                           |
 
-A reconciliação é a única horária: ela cobre todo usuário a cada `STORAGE_RECONCILE_HOURS` (padrão 24 h), e com teto de 200 usuários por passada uma vez por dia só daria conta de 200 usuários por dia; de hora em hora são até 4.800, em passadas curtas (cada uma faz `stat`/`HEAD` por arquivo) espalhadas pelo dia. O minuto do cron repete o atraso do Node, para a ordem ser a mesma; a `limpezaDiaria` vai para `:23` no
+A reconciliação do armazenamento é horária: ela cobre todo usuário a cada `STORAGE_RECONCILE_HOURS` (padrão 24 h), e com teto de 200 usuários por passada uma vez por dia só daria conta de 200 usuários por dia; de hora em hora são até 4.800, em passadas curtas (cada uma faz `stat`/`HEAD` por arquivo) espalhadas pelo dia. O minuto do cron repete o atraso do Node, para a ordem ser a mesma; a `limpezaDiaria` vai para `:23` no
 cron para não coincidir com a poda das janelas. O snapshot diário do SQLite saiu na migração para o Postgres.
 
 **A lease.** Cada passada toma a linha `g:job:<nome>` da tabela `travas` numa instrução só, em autocommit

@@ -48,6 +48,7 @@ import {
   criarAssinatura,
   criarCliente,
   criarParcelamento,
+  linkDoAsaas,
   listarCobrancasDaAssinatura,
   listarCobrancasDoParcelamento,
   primeiraCobranca,
@@ -1188,21 +1189,6 @@ function statusDaFatura(s: string): StatusDeFatura {
 }
 
 const METODO: Record<string, 'cartao' | 'pix' | 'boleto'> = { CREDIT_CARD: 'cartao', PIX: 'pix', BOLETO: 'boleto' }
-
-/**
- * Link que o cliente vai ABRIR: só https num domínio do Asaas. A resposta do provedor é confiável,
- * mas o botão "Baixar recibo" faz `window.open` do valor — um `javascript:` ali seria execução.
- */
-function linkDoAsaas(u: string | undefined): string | null {
-  if (!u) return null
-  try {
-    const url = new URL(u)
-    const host = url.hostname.toLowerCase()
-    return url.protocol === 'https:' && (host === 'asaas.com' || host.endsWith('.asaas.com')) ? url.href : null
-  } catch {
-    return null
-  }
-}
 
 /**
  * AS FATURAS DA ASSINATURA — o que a aba "Sua assinatura" lista.

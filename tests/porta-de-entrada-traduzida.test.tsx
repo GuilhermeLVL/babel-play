@@ -88,6 +88,8 @@ const px = (frase: string) => PSEUDO[frase] ?? `(sem pseudo) ${frase}`
 const NAO_SE_TRADUZ = new Set(['Frasy'])
 /** O pseudo acentua toda vogal minúscula; sobrou uma, a frase não passou por `t()`. */
 const VOGAL_LIMPA = /[aeiou]/
+/** O endereço do suporte é dado, não frase. */
+const E_MAIL = /^\S+@\S+\.\S+$/
 
 /** Todo texto que a pessoa lê ou ouve: nós de texto e os atributos que o leitor de tela anuncia. */
 function textosDaInterface(raiz: HTMLElement): string[] {
@@ -108,7 +110,7 @@ function textosDaInterface(raiz: HTMLElement): string[] {
 }
 
 function queEscaparam(): string[] {
-  return textosDaInterface(document.body).filter((t) => !NAO_SE_TRADUZ.has(t) && VOGAL_LIMPA.test(t))
+  return textosDaInterface(document.body).filter((t) => !NAO_SE_TRADUZ.has(t) && !E_MAIL.test(t) && VOGAL_LIMPA.test(t))
 }
 
 const aguardar = () => act(async () => new Promise((r) => setTimeout(r, 0)))

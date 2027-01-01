@@ -547,14 +547,15 @@ o que atrasa a falha sem evitá-la.
 
 ## 6. Rotação de segredos
 
-| segredo                       | onde                                                             | ao rotacionar                                                                           |
-| ----------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `SECRET_KEY`                  | cifra as credenciais de IA guardadas por usuário                 | **as credenciais existentes deixam de abrir.** Não rotacione sem plano de recifra       |
-| `LLM_API_KEY` / `STT_API_KEY` | chave gerenciada do dono                                         | troca e reinicia; nada persistido depende dela                                          |
-| `ASAAS_WEBHOOK_TOKEN`         | autentica o webhook de cobrança                                  | trocar dos dois lados na mesma janela; o Asaas reentrega o evento que não recebeu `200` |
-| `SUPABASE_JWT_SECRET` / JWKS  | verifica o token de login                                        | invalida as sessões em voo                                                              |
-| `METRICS_TOKEN`               | protege o scrape                                                 | trocar aqui e no scraper                                                                |
-| `SECRET_KEY` do Worker        | formato `hkdf:<64 hex>` (`docs/deploy.md`, "Gerar a SECRET_KEY") | mesma regra da linha da `SECRET_KEY`: trocar invalida o que está cifrado                |
+| segredo                       | onde                                                             | ao rotacionar                                                                                         |
+| ----------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `SECRET_KEY`                  | cifra as credenciais de IA guardadas por usuário                 | **as credenciais existentes deixam de abrir.** Não rotacione sem plano de recifra                     |
+| `LLM_API_KEY` / `STT_API_KEY` | chave gerenciada do dono                                         | troca e reinicia; nada persistido depende dela                                                        |
+| `ASAAS_SAQUE_TOKEN`           | autoriza o estorno por Pix pedido pelo Frasy                     | desmarcar a opção no painel, trocar dos dois lados, marcar de novo (docs/asaas-estorno-automatico.md) |
+| `ASAAS_WEBHOOK_TOKEN`         | autentica o webhook de cobrança                                  | trocar dos dois lados na mesma janela; o Asaas reentrega o evento que não recebeu `200`               |
+| `SUPABASE_JWT_SECRET` / JWKS  | verifica o token de login                                        | invalida as sessões em voo                                                                            |
+| `METRICS_TOKEN`               | protege o scrape                                                 | trocar aqui e no scraper                                                                              |
+| `SECRET_KEY` do Worker        | formato `hkdf:<64 hex>` (`docs/deploy.md`, "Gerar a SECRET_KEY") | mesma regra da linha da `SECRET_KEY`: trocar invalida o que está cifrado                              |
 
 **Como trocar no Worker.** Um secret: `npx wrangler secret put NOME -c wrangler.jsonc` (produção é o ambiente raiz;
 o staging leva `--env staging`). Vários: preencha `.secrets.<ambiente>.json` (ignorado pelo git) e rode

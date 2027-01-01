@@ -122,6 +122,7 @@
     "POST /api/billing/teste",
     "POST /api/billing/trocar",
     "POST /api/billing/trocar/cancelar",
+    "POST /api/billing/saque/asaas",
     "POST /api/billing/webhook/asaas",
     "POST /api/erros-do-cliente",
     "POST /api/exercises/rodada",

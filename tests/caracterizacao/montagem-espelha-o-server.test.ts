@@ -29,7 +29,13 @@ describe('montagem do app x routers declarados na caracterizacao', () => {
     }
     // Os públicos (webhook, vigia de saúde, rank e a telemetria de captura) ficam antes do auth e o harness os
     // monta à parte; a lista deles, com a razão de cada um, é a de `matriz-de-rotas.test.ts`.
-    const PUBLICOS = ['/api/billing/webhook/asaas', '/api/ops', '/api/rank', '/api/metricas']
+    const PUBLICOS = [
+      '/api/billing/webhook/asaas',
+      '/api/billing/saque/asaas',
+      '/api/ops',
+      '/api/rank',
+      '/api/metricas',
+    ]
     const privados = doServidor.filter(([c]) => !PUBLICOS.includes(c))
     const doHarness = ROUTERS_PRIVADOS.map(([caminho, , nome]) => [caminho, nome])
     expect(doHarness).toEqual(privados)

@@ -84,6 +84,7 @@ import { metricsRouter } from '../routes/metrics'
 import { opsRouter } from '../routes/ops'
 import { rankRouter } from '../routes/rank'
 import { responsavelRouter } from '../routes/responsavel'
+import { saqueDoAsaasRouter } from '../routes/saqueDoAsaas'
 import { sessionsRouter } from '../routes/sessions'
 import { settingsRouter } from '../routes/settings'
 import { tutorRouter } from '../routes/tutor'
@@ -427,6 +428,9 @@ export function criarApp(opcoes: OpcoesDoApp = {}): express.Express {
      evento que não recebeu 200, e a idempotência por id garante que a reentrega não duplica. */
   if (authRequired()) app.use('/api/billing/webhook/asaas', writeLimiter)
   app.use('/api/billing/webhook/asaas', capturarAssincrono(asaasWebhookRouter))
+  /* A validação de saque do Asaas: também antes do login, com segredo próprio, e fechada sem ele. */
+  if (authRequired()) app.use('/api/billing/saque/asaas', writeLimiter)
+  app.use('/api/billing/saque/asaas', capturarAssincrono(saqueDoAsaasRouter))
   /* A saúde do negócio, para o vigia agendado (`saude-do-negocio.yml`): antes do login, com token próprio
      (`OPS_SAUDE_TOKEN`, ver `server/routes/ops.ts`) e o teto de leituras por minuto (a rota é GET). */
   if (authRequired()) app.use('/api/ops', limitadorDeLeitura())

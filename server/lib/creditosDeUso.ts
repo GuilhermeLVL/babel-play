@@ -24,12 +24,13 @@ import { estadoDaContaRepo } from '../db/repositories/estadoDaConta'
 import { subscriptionsRepo } from '../db/repositories/subscriptions'
 import { usageCountersRepo } from '../db/repositories/usageCounters'
 import { usoCreditosRepo } from '../db/repositories/usoCreditos'
-import { asaasConfigurado, buscarPagamento, criarCliente, criarCobrancaAvulsa, estornarCobranca } from './asaas'
+import { asaasConfigurado, buscarPagamento, criarCliente, criarCobrancaAvulsa } from './asaas'
 import type { UserId } from './authContext'
 import { contaDoPool, getEntitlements, resolverPlano } from './entitlements'
 import { flagLigada } from './flags'
 import { ehAdultoDeclarado } from './idade'
 import { log } from './logger'
+import { pedirEstorno } from './pedidosDeEstorno'
 import { capSegundosParaPlano, fusoDaCota, janelaDaCota, METRIC_STT_SEGUNDOS } from './usageQuota'
 
 export type FormaDePagamento = 'pix' | 'cartao' | 'indefinida'
@@ -122,10 +123,11 @@ export async function estornarNaoUsado(
   const calculo = await usoCreditosRepo.reservarEstorno(userId, pedidoId, agora)
   if (calculo.ok === false) return calculo
   try {
-    await estornarCobranca(
+    await pedirEstorno(
       pedido.providerPaymentId,
       'Estorno de créditos de uso não usados (até 7 dias)',
-      calculo.total ? undefined : calculo.valorCentavos / 100,
+      calculo.valorCentavos / 100,
+      { parcial: !calculo.total },
     )
   } catch (err) {
     log('warn', {

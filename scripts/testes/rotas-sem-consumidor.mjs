@@ -42,6 +42,7 @@ const CHAMADOR_EXTERNO = {
     'o adapter do navegador (`src/gateway/adapters/openaiCompatible.ts:41`) fala direto com o provedor, montando `baseUrl + /chat/completions` com a URL DELE. Esta rota é o caminho que usa o segredo guardado e cifrado no servidor (`x-credential-id`) — o navegador não tem a chave para fazer o mesmo. Achado A52 da auditoria de 2026-09-07, mantido pela mesma razão que está escrita em `tests/contratos/rotas-espelhadas.test.ts`',
   'GET /api/sessions/:id/capa':
     'a Biblioteca renderiza `rec.imageUrl` direto (`Library.tsx:729`), que é a `data:` URI guardada em `meta`. Esta rota serve a mesma capa como binário, para a lista não carregar megabytes de base64 — a otimização existe e ninguém a chamou ainda',
+  'POST /api/billing/saque/asaas': 'o Asaas chama antes de soltar um saque, não o nosso código (segredo próprio)',
   'POST /api/billing/webhook/asaas': 'o Asaas chama, não o nosso código (autenticação própria por token)',
   'POST /api/billing/creditar-passe':
     'DEPRECIADA (recompensas v2, onda 5): o Passe de 100 casas saiu e o cliente atual não a chama mais. Fica, sem efeito, para a aba aberta com o bundle anterior — `tests/contratos/api-depreciacoes.json` diz quando ela pode sumir',

@@ -42,7 +42,6 @@ import {
   buscarAssinatura,
   cancelarAssinatura,
   type CobrancaListadaAsaas,
-  estornarCobranca,
   estornarParcelamento,
   listarCobrancasDaAssinatura,
   listarCobrancasDoParcelamento,
@@ -50,6 +49,7 @@ import {
 } from './asaas'
 import type { UserId } from './authContext'
 import { log } from './logger'
+import { pedirEstorno } from './pedidosDeEstorno'
 import { piorSituacao, registrarSituacao, type SituacaoDoEstorno, situacaoDoEstorno } from './situacaoDoEstorno'
 
 const DIA = 86_400_000
@@ -135,7 +135,7 @@ async function estornarUma(userId: UserId, c: CobrancaListadaAsaas, requestId?: 
     return linha?.estado === 'aplicado' ? acompanhar(marca, [c.id], requestId) : null
   }
   try {
-    await estornarCobranca(c.id, 'Arrependimento em 7 dias (CDC art. 49)')
+    await pedirEstorno(c.id, 'Arrependimento em 7 dias (CDC art. 49)', c.value)
   } catch (err) {
     const motivo = `estorno do arrependimento falhou no Asaas: ${String(err).slice(0, 220)}`
     await billingEventsRepo.registrarResultado(marca, 'nao-aplicado', motivo)

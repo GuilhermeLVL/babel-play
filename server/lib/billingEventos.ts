@@ -38,13 +38,13 @@ import {
   type AssinaturaDetalhadaAsaas,
   buscarPagamento,
   conferirAssinatura,
-  estornarCobranca,
   estornarParcelamento,
   type PagamentoAsaas,
 } from './asaas'
 import { asUserId, type UserId } from './authContext'
 import { type AdocaoDeTentativa, adocaoPeloAsaas, type Tentativa } from './checkoutIdempotente'
 import { log } from './logger'
+import { pedirEstorno } from './pedidosDeEstorno'
 
 /**
  * A LINHA ESTÁ PAGA PELA COBRANÇA REGISTRADA? Ativa (ou atrasada) com período por vencer, ou sem período (a do
@@ -644,7 +644,11 @@ export async function aplicarEvento(
       try {
         const descricao = 'Arrependimento em 7 dias (CDC art. 49) — reprocessado'
         if (parcelamentoId) await estornarParcelamento(parcelamentoId, descricao)
-        else await estornarCobranca(pagamentoId as string, descricao)
+        else {
+          const valor = ev.payment?.value ?? (await buscarPagamento(pagamentoId as string))?.value
+          if (valor === undefined) return { estado: 'nao-aplicado', motivo: 'estorno sem o valor da cobrança' }
+          await pedirEstorno(pagamentoId as string, descricao, valor)
+        }
       } catch (err) {
         return { estado: 'nao-aplicado', motivo: `estorno falhou de novo: ${String(err).slice(0, 200)}` }
       }

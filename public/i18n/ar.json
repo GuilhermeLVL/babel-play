@@ -2993,6 +2993,7 @@
   "O servidor aplica o evento de novo com a regra de hoje. Reaplicar um evento já aplicado não muda nada.": "يطبّق الخادم الحدث مجددًا بقاعدة اليوم. إعادة تطبيق حدث مطبّق مسبقًا لا تغيّر شيئًا.",
   "O servidor respondeu {status}.": "ردّ الخادم برمز {status}.",
   "O seu": "جملتك",
+  "O seu acesso atual vale até <b>{data}</b>. Assinando agora, a cobrança é hoje e o mês novo começa já. Se preferir, espere essa data.": "اشتراكك الحالي صالح حتى <b>{data}</b>. إذا اشتركت الآن، يتم الدفع اليوم ويبدأ الشهر الجديد فورًا. وإن فضّلت، انتظر حتى ذلك التاريخ.",
   "O seu AnkiConnect pede uma chave (“apiKey”). Digite a chave no campo “Chave do AnkiConnect” e tente de novo.": "إضافة AnkiConnect لديك تطلب مفتاحًا («apiKey»). اكتبه في حقل «مفتاح AnkiConnect» وحاول مرة أخرى.",
   "o seu livro": "كتابك",
   "O seu plano já inclui este nível. Ele passa a valer aqui quando ficar pronto.": "خطتك تتضمن هذا المستوى بالفعل. سيعمل هنا عندما يصبح جاهزًا.",

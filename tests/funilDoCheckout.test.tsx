@@ -407,3 +407,40 @@ describe('6. a próxima cobrança', () => {
     expect(c.proximaCobranca).toBe('2026-10-30')
   })
 })
+
+/*
+ * QUEM CANCELOU ASSINA DE NOVO (31/12/2026, a prova real do dono): a tela barrava com "Você já tem uma assinatura" até o
+ * período acabar, embora o servidor aceitasse, e o "Reativar" só mandava para o suporte.
+ */
+describe('assinar de novo depois de cancelar', () => {
+  const pagamento = async (conta: Record<string, unknown>) => {
+    const { default: Checkout } = await import('../src/components/views/planos/Checkout')
+    render(
+      <Checkout
+        plano="premium"
+        aoTrocarPlano={() => {}}
+        plan="premium"
+        conta={{ plano: 'premium', valeAte: Date.parse('2027-01-15T12:00:00-03:00'), ...conta } as never}
+        status={{ configurado: true, assinatura: null }}
+      />,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: /Ir para o pagamento/ }))
+  }
+
+  it('mensal cancelado: o formulário abre e avisa que a cobrança é hoje', async () => {
+    await pagamento({ estado: 'cancelada', ciclo: 'mensal', meio: 'assinatura' })
+    expect(await screen.findByLabelText(/CPF/)).toBeTruthy()
+    expect(screen.getByText(/a cobrança é hoje/)).toBeTruthy()
+    expect(screen.queryByText('Você já tem uma assinatura')).toBeNull()
+  })
+
+  it.each([
+    ['ativa', { estado: 'ativa', ciclo: 'mensal', meio: 'assinatura' }],
+    ['anual cancelado', { estado: 'cancelada', ciclo: 'anual', meio: 'assinatura' }],
+    ['12x cancelado', { estado: 'cancelada', ciclo: 'anual', meio: 'parcelamento' }],
+  ])('%s: segue barrado, para não cobrar duas vezes', async (_nome, conta) => {
+    await pagamento(conta)
+    expect(await screen.findByText('Você já tem uma assinatura')).toBeTruthy()
+    expect(screen.queryByLabelText(/CPF/)).toBeNull()
+  })
+})

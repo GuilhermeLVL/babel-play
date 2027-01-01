@@ -66,6 +66,7 @@ import {
   parcelasDoAnual,
   type PlanoPago,
   planoPagoDe,
+  podeAssinarDeNovo,
   precoAnual,
   precoMensal,
   type StatusDeBilling,
@@ -414,6 +415,13 @@ export default function Planos({ onEntrar }: { onEntrar?: () => void } = {}) {
   };
 
   const reativar = () => {
+    /* O mensal cancelado assina de novo por aqui mesmo; o anual e o 12x, com meses pagos à frente, pelo suporte. */
+    if (podeAssinarDeNovo(conta) && conta.plano && aVenda.includes(conta.plano)) {
+      escolherPlano(conta.plano);
+      escolherForma('mensal');
+      irSub('assinar');
+      return;
+    }
     toast.info(
       t('Para reativar o {plano} sem pagar duas vezes, fale com o suporte.', {
         plano: conta.plano ? nomeDoPlano(conta.plano) : t('plano'),

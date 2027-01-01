@@ -217,6 +217,10 @@ export async function updatePassword(newPassword: string): Promise<AuthResult> {
   return error ? { ok: false, message: mensagemDoErroDeSenha(error) } : { ok: true };
 }
 
+/**
+ * Sai DESTE aparelho (`scope: 'local'`). O padrão do Supabase é `global`: derrubava a conta em todos os aparelhos, e a
+ * tela promete "Neste aparelho" (os outros têm o próprio botão, em Ajustes → Conta).
+ */
 export async function signOut(): Promise<void> {
   /* O que é desta conta e fica só no aparelho (áudio e cena dos cartões, diário, conversas...): sair o apaga
      (privacidade; o ouvinte de identidade é a rede de segurança). */
@@ -227,7 +231,7 @@ export async function signOut(): Promise<void> {
     /* sem armazém, nada a apagar */
   }
   const supabase = await clienteDoSupabase();
-  if (supabase) await supabase.auth.signOut();
+  if (supabase) await supabase.auth.signOut({ scope: 'local' });
 }
 
 // ── 2FA / MFA (TOTP) ─────────────────────────────────────────────────────────

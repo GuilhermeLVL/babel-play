@@ -29,6 +29,7 @@ import AbaNotificacoes from '../AbaNotificacoes';
 import AbaPrivacidade from '../AbaPrivacidade';
 import BuscaNosAjustes from '../BuscaNosAjustes';
 import PainelDaVoz from '../PainelDaVoz';
+import PorQueParado from '../PorQueParado';
 import AbasDoQuest, { type AbaDoQuest } from './AbasDoQuest';
 import { provarComSom, rotuloDaVibracao, textoDaProva } from './vibracao';
 
@@ -298,6 +299,7 @@ export default function AjustesDoQuest({
               <div>
                 <b>{t('Reduzir movimento')}</b>
                 <small>{t('Desliga partículas e animações.')}</small>
+                <PorQueParado animacoesLigadas={animationsEnabled} />
               </div>
               <button
                 type="button"

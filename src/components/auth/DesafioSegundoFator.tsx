@@ -9,6 +9,7 @@ import React, { useState } from 'react';
 
 import * as auth from '../../lib/auth';
 import { t } from '../../lib/i18n';
+import { pedirEntrada } from '../../lib/pedirConta';
 import { T } from '../../lib/T';
 import CascaDeEntradaDoQuest from './quest/CascaDeEntradaDoQuest';
 
@@ -30,6 +31,12 @@ export default function DesafioSegundoFator({ onConcluido }: { onConcluido: () =
     onConcluido();
   }
 
+  /** Sair sozinho abria o app sem conta; quem pede "outra conta" quer a tela de entrar. */
+  async function outraConta() {
+    await auth.signOut();
+    pedirEntrada('login');
+  }
+
   /* QUEST: o código lido de longe, um botão principal, e a saída ("entrar com outra conta") com 56 px. */
   return (
     <CascaDeEntradaDoQuest
@@ -47,6 +54,11 @@ export default function DesafioSegundoFator({ onConcluido }: { onConcluido: () =
         <div>
           <h1>{t('Verificação em duas etapas')}</h1>
           <p>{t('Digite o código de 6 dígitos do seu app autenticador.')}</p>
+          <p>
+            {t(
+              'O código não chega por e-mail nem por SMS: ele aparece no aplicativo em que você leu o QR code, como Google Authenticator, Authy ou 1Password.',
+            )}
+          </p>
         </div>
       </header>
 
@@ -82,7 +94,14 @@ export default function DesafioSegundoFator({ onConcluido }: { onConcluido: () =
       </form>
 
       <p className="qen-rodape">
-        <button type="button" className="qen-link" onClick={() => void auth.signOut()}>
+        <T
+          txt="Perdeu o aplicativo? Escreva para <a>{email}</a> com o e-mail da conta."
+          val={{ email: 'contato@frasy.com.br' }}
+          tags={{ a: <a className="qen-link" href="mailto:contato@frasy.com.br" /> }}
+        />
+      </p>
+      <p className="qen-rodape">
+        <button type="button" className="qen-link" onClick={() => void outraConta()}>
           {t('Sair e entrar com outra conta')}
         </button>
       </p>

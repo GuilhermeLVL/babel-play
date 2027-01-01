@@ -644,6 +644,10 @@ export const LEGENDAS_PRONTAS = { tokensMesPorConta: 60_000, tetoUsdMesPorConta:
  * A CONTA (pior caso, `margemDosCreditos` em `scripts/ia/modeloDeCusto.ts`): o crédito mais barato sai a R$ 0,077 (R$ 100 com 30%)
  * e custa até R$ 0,0108 no pior minuto de nuvem. `tetoUsdPorCredito` é quanto cada crédito pago soma ao teto em dólar da conta
  * (`server/lib/tetoUsdDaConta.ts`): sem ele, o teto do plano barraria crédito já pago.
+ *
+ * NO GRÁTIS (sem plano, `server/lib/contadoresDosCreditos.ts`) o mesmo número é o teto INTEIRO da conta, e a tradução que acompanha a
+ * fala tem ainda `tokensPorCredito`: uma hora de fala gasta ~150 mil tokens (2.500 por minuto), e a reserva de cada frase é maior que o
+ * gasto. `minutosDaTraducaoPaga`: até quando a tradução ainda é a do minuto pago.
  */
 export const CREDITOS_DE_USO = {
   valorLivre: {
@@ -659,6 +663,8 @@ export const CREDITOS_DE_USO = {
     ],
   },
   tetoUsdPorCredito: 0.002,
+  tokensPorCredito: 5_000,
+  minutosDaTraducaoPaga: 10,
   creditosPorMinuto: { rapida: 1, nuance: 2, polimento: 4 },
   minutosNoAparelhoPorCredito: 10,
   mesadaPlus: 60,

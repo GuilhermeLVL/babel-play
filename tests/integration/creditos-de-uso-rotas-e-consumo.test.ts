@@ -76,7 +76,7 @@ describe('créditos de uso (modo público)', () => {
     ).toBeUndefined()
   })
 
-  it('ligada: menor e conta sem idade recebem 403; adulto vê a tabela e saldo zerado; no Grátis não compra', async () => {
+  it('ligada: menor e conta sem idade recebem 403; adulto vê a tabela e saldo zerado, e compra sem plano', async () => {
     expect((await s.put('/api/admin/flags/creditos_de_uso', { habilitada: true }, admin)).status).toBe(200)
     const menor = await s.token('cdu-menor')
     expect((await s.get('/api/billing/uso-creditos', menor)).status).toBe(403)
@@ -85,7 +85,7 @@ describe('créditos de uso (modo público)', () => {
     expect(r.status).toBe(200)
     const j = (await r.json()) as any
     expect(j.tabela).toMatchObject({ minReais: 10, maxReais: 200, creditosPorReal: 10 })
-    expect(j).toMatchObject({ podeComprar: false, precoDoPlanoCentavos: null })
+    expect(j).toMatchObject({ podeComprar: true, gratis: true, emTeste: false, precoDoPlanoCentavos: null })
     expect(j.saldo).toEqual({ total: 0, comprado: 0, mesada: 0 })
     expect(j.permite).toBeNull()
   })

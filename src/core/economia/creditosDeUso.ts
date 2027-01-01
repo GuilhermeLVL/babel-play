@@ -57,7 +57,7 @@ export function bonusDoPedido(
 }
 
 /**
- * O AVISO DE QUE O PREMIUM COMPENSA MAIS: para quem não tem plano pago (o crédito só funciona com um), sempre; para quem tem um
+ * O AVISO DE QUE O PREMIUM COMPENSA MAIS: para quem não tem plano pago, sempre; para quem tem um
  * plano mais barato que o Premium, quando a compra já custa a mensalidade dele. Quem está no Premium, ou num plano do mesmo preço
  * ou mais caro, não vê.
  */

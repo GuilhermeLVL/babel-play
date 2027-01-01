@@ -9,7 +9,9 @@ import {
   type ResumoDosCreditosDeUso,
 } from '../../../data/rotas/creditosDeUso';
 import { gravarPermissaoDeCreditos } from '../../../data/rotas/minutosAoVivo';
+import { carregarEntitlements } from '../../../lib/entitlements';
 import { precoEmReais, t } from '../../../lib/i18n';
+import { escolherNivelDosCreditos, nivelDosCreditos, type NivelPagoComCreditos } from '../../../lib/nuvemPorCreditos';
 
 /** O que cada tipo do extrato diz, em palavras de gente. */
 function rotuloDoEvento(tipo: string): string {
@@ -35,6 +37,7 @@ export default function PainelDeCreditosDeUso() {
   const [cpf, setCpf] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState('');
+  const [nivel, setNivel] = useState(nivelDosCreditos());
   const [erro, setErro] = useState('');
 
   const carregar = useCallback(async () => {
@@ -84,10 +87,18 @@ export default function PainelDeCreditosDeUso() {
     } else setErro(t('A cobrança foi criada, mas o link não veio. Tente recarregar a página.'));
   };
 
+  const escolherNivel = (n: NivelPagoComCreditos) => {
+    escolherNivelDosCreditos(n);
+    setNivel(n);
+  };
+
   const permitir = async (permite: boolean) => {
     setErro('');
-    if (await gravarPermissaoDeCreditos(permite)) await carregar();
-    else setErro(t('Não consegui salvar a escolha agora. Tente de novo.'));
+    if (await gravarPermissaoDeCreditos(permite)) {
+      await carregar();
+      /* A captura lê daqui se a nuvem abre para os créditos. */
+      void carregarEntitlements();
+    } else setErro(t('Não consegui salvar a escolha agora. Tente de novo.'));
   };
 
   const estornar = async (pedidoId: string) => {
@@ -122,9 +133,13 @@ export default function PainelDeCreditosDeUso() {
     <section className="q-card" aria-labelledby="creditos-de-uso-titulo" data-testid="painel-de-creditos-de-uso">
       <h3 id="creditos-de-uso-titulo">{t('Créditos de uso')}</h3>
       <p>
-        {t(
-          'Créditos são uma reserva para quando a tradução na nuvem do mês acabar. Não vencem. Cada minuto de tradução rápida na nuvem usa 1 crédito; na nuance, 2; no polimento, 4.',
-        )}
+        {dados.gratis
+          ? t(
+              'Créditos pagam a transcrição e a tradução na nuvem por minuto, sem plano e sem mensalidade. Não vencem. Cada minuto na tradução rápida usa 1 crédito; na nuance, 2. Sem créditos, a legenda continua no aparelho, sem limite.',
+            )
+          : t(
+              'Créditos são uma reserva para quando a tradução na nuvem do mês acabar. Não vencem. Cada minuto de tradução rápida na nuvem usa 1 crédito; na nuance, 2; no polimento, 4.',
+            )}
       </p>
       <p data-testid="saldo-de-creditos">
         <strong>{t('Saldo: {n} créditos', { n: dados.saldo.total })}</strong>{' '}
@@ -138,15 +153,40 @@ export default function PainelDeCreditosDeUso() {
 
       <label>
         <input type="checkbox" checked={dados.permite === true} onChange={(e) => void permitir(e.target.checked)} />{' '}
-        {t('Usar meus créditos automaticamente quando a nuvem do mês acabar')}
+        {dados.gratis
+          ? t('Usar meus créditos na nuvem durante a legenda ao vivo')
+          : t('Usar meus créditos automaticamente quando a nuvem do mês acabar')}
       </label>
       {dados.permite === null && <p>{t('Enquanto você não escolher, nada é gasto.')}</p>}
+      {dados.gratis && dados.permite === true && (
+        <fieldset>
+          <legend>{t('Tradução paga com créditos')}</legend>
+          <label style={{ display: 'block' }}>
+            <input
+              type="radio"
+              name="nivel-dos-creditos"
+              checked={nivel === 'rapida'}
+              onChange={() => escolherNivel('rapida')}
+            />{' '}
+            {t('Rápida: 1 crédito por minuto')}
+          </label>
+          <label style={{ display: 'block' }}>
+            <input
+              type="radio"
+              name="nivel-dos-creditos"
+              checked={nivel === 'nuance'}
+              onChange={() => escolherNivel('nuance')}
+            />{' '}
+            {t('Nuance: 2 créditos por minuto, mais atenta ao tom e às gírias')}
+          </label>
+        </fieldset>
+      )}
 
       {!dados.podeComprar ? (
         <>
           <p>
             {t(
-              'Os créditos funcionam junto com um plano pago: eles entram quando a nuvem do plano acaba. No Grátis, a legenda no aparelho continua sem limite.',
+              'Durante o teste do Premium, a nuvem já está incluída. A compra de créditos abre quando o teste terminar.',
             )}
           </p>
           {avisoDoPremium}

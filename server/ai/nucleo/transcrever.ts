@@ -49,6 +49,7 @@ import { JANELA_ABERTA_MS } from '../disjuntor'
 import type { Provedor } from '../provedores'
 import {
   recusaContadorIndisponivel,
+  recusaCreditosEsgotados,
   recusaFranquiaDeAlivioEsgotada,
   recusaPeloTetoDaConta,
   recusaUsoJustoDoDia,
@@ -116,7 +117,9 @@ export async function admitirTranscricao(
      gerenciado pela franquia do alívio — o entitlement do plano continua falso, e é por isso que ele
      não é consultado para ela. */
   const alivio = ctx.modo === 'alivio'
-  if (!plano.managedCloudStt && !alivio)
+  /* PAGO COM CRÉDITOS (o Grátis com saldo): a porta do app conferiu flag, idade, permissão e saldo, e o débito é no consumo. */
+  const creditos = ctx.modo === 'creditos'
+  if (!plano.managedCloudStt && !alivio && !creditos)
     return recusar(402, { error: 'STT de nuvem gerenciada requer um plano pago', entitlement: 'managedCloudStt' })
   // Chave de emergência e orçamento global do mês (orcamentoDeIa.ts), antes de qualquer cota.
   const portao = await portaoDaNuvem()
@@ -127,7 +130,7 @@ export async function admitirTranscricao(
   if (pernas.length === 0)
     return recusar(501, { error: 'STT de nuvem não configurado: defina GROQ_API_KEY no servidor (.env)' })
   // O teste de 3 dias (C6) tem o Premium nos entitlements, mas entra na faixa grátis.
-  const faixa = planoDeAdmissao(plano.plan, alivio, ctx.emTeste)
+  const faixa = planoDeAdmissao(plano.plan, alivio, ctx.emTeste, creditos)
   const admissao = await admitirStt(pernas, { userId: ctx.userId, plano: faixa })
   if (admissao.ok === false) return recusaNuvemOcupada(admissao.recusa)
   return {
@@ -241,7 +244,7 @@ async function transcreverComAPorta(
       // Fair-use: RESERVA antes de chamar o provedor (P0-1 — conferir antes e contabilizar
       // depois deixava N requisições simultâneas passarem pelo mesmo teto). BYOK/local não
       // chegam aqui, então só o uso da chave do DONO consome quota.
-      const noTeto = await recusaPeloTetoDaConta(userId, gerida?.planoDaAssinatura, modo)
+      const noTeto = await recusaPeloTetoDaConta(userId, gerida?.planoDaAssinatura, modo, true)
       if (noTeto) return decidir(noTeto)
       if (!(await reserveManagedCall(userId, modo))) {
         if (modo === 'alivio') return decidir(recusaFranquiaDeAlivioEsgotada())
@@ -266,7 +269,8 @@ async function transcreverComAPorta(
       let pagoComCreditos = false
       if (gerida?.consumo) {
         const c = await gerida.consumo.reservar(segundosDoPedido)
-        if (c?.tipo === 'recusa') return decidir(recusaSemFranquia(c.perguntarPermissao))
+        if (c?.tipo === 'recusa')
+          return decidir(modo === 'creditos' ? recusaCreditosEsgotados() : recusaSemFranquia(c.perguntarPermissao))
         if (c) {
           consumoReservado = c
           pagoComCreditos = c.tipo === 'creditos'
@@ -290,6 +294,7 @@ async function transcreverComAPorta(
           const franquia = consumoReservado
           consumoReservado = null
           await franquia?.estornar()
+          if (modo === 'creditos') return decidir(recusaCreditosEsgotados())
           if (modo === 'alivio') return decidir(recusaFranquiaDeAlivioEsgotada())
           if (reservaDeSegundos.recusa === 'dia') return decidir(await recusaUsoJustoDoDia(userId))
           return decidir(recusar(402, { error: 'limite mensal de áudio do plano atingido', code: 'quota_exceeded' }))

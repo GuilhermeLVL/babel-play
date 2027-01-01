@@ -13,7 +13,7 @@
 import type { NextFunction, Request, Response } from 'express'
 
 import { abrirPortaGratuita } from '../lib/convidado'
-import { abrirConsumoDeNuvem } from '../lib/creditosDeUso'
+import { abrirConsumoDeNuvem, consumoComCreditos } from '../lib/creditosDeUso'
 import { getEntitlements } from '../lib/entitlements'
 import { erroDeRota } from '../lib/erroDeRota'
 import { log } from '../lib/logger'
@@ -51,7 +51,7 @@ async function abrirPortaDoStt(req: Request, res: Response): Promise<PortaDoStt 
     requestId: req.requestId,
     entitlements: getEntitlements(gratuita.plano, gratuita.matriz),
     emTeste: gratuita.teste === true,
-    modo: gratuita.alivio === true ? 'alivio' : 'plano',
+    modo: gratuita.creditos ? 'creditos' : gratuita.alivio === true ? 'alivio' : 'plano',
     canal: 'app',
     perfilProtegido: null,
     registrarCusto: (usd) => gratuita.registrarCusto(usd),
@@ -62,7 +62,8 @@ async function abrirPortaDoStt(req: Request, res: Response): Promise<PortaDoStt 
   }
   /* A ORDEM DE CONSUMO (economia-de-uso, D3), só na franquia do PLANO e com `creditos_de_uso` ligada para ESTE pedido: franquia do
      nível -> créditos (com permissão) -> nível inferior -> aparelho. Desligada, `consumo` não existe e nada muda. */
-  if (gratuita.alivio !== true) {
+  if (gratuita.creditos) porta.porta.consumo = consumoComCreditos(req.userId, gratuita.creditos.nivel)
+  else if (gratuita.alivio !== true) {
     const consumo = await abrirConsumoDeNuvem(req, req.userId, {
       plano: gratuita.plano,
       emTeste: gratuita.teste === true,

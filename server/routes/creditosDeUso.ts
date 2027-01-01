@@ -120,8 +120,10 @@ creditosDeUsoRouter.get('/', async (req, res) => {
     })
     res.json({
       tabela: CREDITOS_DE_USO.valorLivre,
-      /** O crédito só é gasto por quem tem plano pago; sem ele, a tela explica em vez de vender. */
       podeComprar: plano.podeComprar,
+      /** Sem plano: todo minuto de nuvem sai dos créditos, e a tela explica assim. */
+      gratis: plano.gratis,
+      emTeste: plano.emTeste,
       precoDoPlanoCentavos: plano.precoCentavos,
       premium,
       saldo,
@@ -157,7 +159,12 @@ creditosDeUsoRouter.post('/comprar', async (req, res) => {
       return responderErro(res, 400, `escolha um valor de R$ ${minReais} a R$ ${maxReais}`, 'valor_fora_do_intervalo')
     }
     if (!(await planoParaCreditos(req.userId)).podeComprar)
-      return responderErro(res, 409, 'os créditos funcionam junto com um plano pago', 'creditos_pedem_plano')
+      return responderErro(
+        res,
+        409,
+        'a compra de créditos abre quando o teste do Premium terminar',
+        'creditos_depois_do_teste',
+      )
     const r = await abrirCompra(req.userId, {
       compra,
       forma: dados.forma,

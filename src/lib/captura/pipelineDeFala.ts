@@ -85,6 +85,7 @@ import { detectLanguage } from '../langDetect';
 import { baseLang, langLabel } from '../languages';
 import { alivioAceito } from '../nuvemDeAlivio/estado';
 import { nuvemDoQuestAtiva, nuvemDoQuestExiste } from '../nuvemDoQuest';
+import { creditosAbremANuvem } from '../nuvemPorCreditos';
 import { PerfilAdaptativoDeIdioma, pesoDaDeteccao } from '../perfilDeIdioma';
 import { perfilProtegido } from '../protecaoDoMenor';
 import { SpeakerClusterer } from '../speakerCluster';
@@ -1411,7 +1412,7 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
           if (!texto || r.engine === 'groq-whisper') return r;
           const porta = avaliarTrechoStt({ compressionRatio: razaoDeCompressaoAproximada(texto) });
           if (porta.veredicto === 'silencio') return { ...r, text: '' };
-          if (porta.veredicto !== 'subir' || !getEntitlements().managedCloudStt) return r;
+          if (porta.veredicto !== 'subir' || !(getEntitlements().managedCloudStt || creditosAbremANuvem())) return r;
           const nuvem = await gateway.stt
             .transcribePcmNaNuvem(pcm, sr, { languageHint: hint, prompt })
             .catch(() => null);
@@ -2045,7 +2046,7 @@ export function criarPipelineDeFala(deps: DepsDoPipelineDeFala) {
         edicaoEstatica: edicaoEstatica(),
         nuvemDoSite: nuvemDoQuestExiste(),
         capacidades: getEntitlements(),
-        alivioAceito: alivioAceito(),
+        alivioAceito: alivioAceito() || creditosAbremANuvem(),
       });
       const opcoesDoSelo = {
         soMicrofone: entradaDaPolitica.soMicrofone,

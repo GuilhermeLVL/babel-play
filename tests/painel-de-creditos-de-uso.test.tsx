@@ -80,10 +80,25 @@ describe('o aviso do Premium', () => {
     expect(screen.getByTestId('premium-compensa').textContent).toMatch(/19,90 por mês, com até 20 h/)
   })
 
-  it('no Grátis não há compra: explica que o crédito pede um plano', async () => {
-    await abrir({ podeComprar: false, precoDoPlanoCentavos: null })
-    expect(screen.getByText(/funcionam junto com um plano pago/)).toBeTruthy()
+  it('no Grátis compra sem plano, vê o Premium e, com a permissão, escolhe o nível; abre na rápida', async () => {
+    await abrir({ gratis: true, permite: true, precoDoPlanoCentavos: null })
+    expect(screen.getByText(/sem plano e sem mensalidade/)).toBeTruthy()
     expect(screen.getByTestId('premium-compensa')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Ir para o pagamento' })).toBeTruthy()
+    expect((screen.getByLabelText(/Rápida: 1 crédito/) as HTMLInputElement).checked).toBe(true)
+    fireEvent.click(screen.getByLabelText(/Nuance: 2 créditos/))
+    expect(localStorage.getItem('babel.creditos.nivel')).toBe('nuance')
+  })
+
+  it('no Grátis sem a permissão dada, nada é gasto e o nível nem aparece', async () => {
+    await abrir({ gratis: true, permite: null, precoDoPlanoCentavos: null })
+    expect(screen.getByText(/nada é gasto/)).toBeTruthy()
+    expect(screen.queryByLabelText(/Nuance/)).toBeNull()
+  })
+
+  it('durante o teste do Premium não há compra', async () => {
+    await abrir({ podeComprar: false, precoDoPlanoCentavos: null })
+    expect(screen.getByText(/quando o teste terminar/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Ir para o pagamento' })).toBeNull()
   })
 })

@@ -1,6 +1,6 @@
 /**
  * A COMPRA DE VALOR LIVRE pelo app inteiro, com o Asaas simulado: o servidor conta os créditos e o bônus, grava o pedido e cobra o
- * valor exato; quem não tem plano pago não compra o que não conseguiria gastar.
+ * valor exato. O Grátis adulto compra sem plano; no teste do Premium, só depois que ele acabar.
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -82,14 +82,29 @@ describe('comprar', () => {
     expect(corpos).toEqual([])
   })
 
-  it('no Grátis não cobra: o crédito não funcionaria, e a tela recebe o Premium para explicar', async () => {
+  it('no Grátis adulto compra sem plano, e a tela recebe o Premium para comparar', async () => {
     const t = await s.tokenAdulto('vl-gratis')
     const corpos = comAsaas()
     const r = await s.post('/api/billing/uso-creditos/comprar', { ...quem, reais: 50 }, t)
-    expect(r.status).toBe(409)
-    expect((await r.json()).code).toBe('creditos_pedem_plano')
-    expect(corpos).toEqual([])
+    expect(r.status).toBe(200)
+    expect(await r.json()).toMatchObject({ creditos: 600, valorCentavos: 5000 })
+    expect(corpos.find((c) => c.caminho === '/payments')).toMatchObject({ value: 50, billingType: 'PIX' })
     const tela = (await (await s.get('/api/billing/uso-creditos', t)).json()) as any
-    expect(tela).toMatchObject({ podeComprar: false, premium: { precoCentavos: 1990, minutosMes: 1200 } })
+    expect(tela).toMatchObject({
+      podeComprar: true,
+      gratis: true,
+      premium: { precoCentavos: 1990, minutosMes: 1200 },
+    })
+  })
+
+  it('durante o teste do Premium não cobra: a compra abre quando ele terminar', async () => {
+    const t = await s.tokenAdulto('vl-teste')
+    const { testesPremiumRepo } = await s.load<any>('../../server/db/repositories/testesPremium')
+    await testesPremiumRepo.iniciar('vl-teste', 'marca-vl', Date.now(), Date.now() + 2 * 86_400_000)
+    const corpos = comAsaas()
+    const r = await s.post('/api/billing/uso-creditos/comprar', { ...quem, reais: 50 }, t)
+    expect(r.status).toBe(409)
+    expect((await r.json()).code).toBe('creditos_depois_do_teste')
+    expect(corpos).toEqual([])
   })
 })

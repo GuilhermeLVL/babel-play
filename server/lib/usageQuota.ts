@@ -32,6 +32,7 @@ import { usageCountersRepo } from '../db/repositories/usageCounters'
 import type { UserId } from './authContext'
 import { DIAS_DO_PERIODO_ANUAL, DIAS_DO_PERIODO_MENSAL } from './billingEventos'
 import { segundosDeBonusDoAlivio } from './bonusDeNuvemDoPremiado'
+import { JANELA_DOS_CREDITOS, METRIC_CREDITOS_TOKENS, tetoDeTokensDosCreditos } from './contadoresDosCreditos'
 import { memoDoRequest } from './contextoDeConvidado'
 import { contaDoPool, periodoPagoEmVigor, resolverPlano } from './entitlements'
 import { tetoDoDiaDoMenorEmSegundos } from './familiaTeto'
@@ -62,7 +63,9 @@ export const METRIC_LLM_TOKENS = 'llm_tokens'
  * de um plano pago não chega ao alívio com o contador do plano estourado. A porta da nuvem decide o
  * modo UMA vez por requisição; daqui para baixo ninguém pergunta o plano de novo.
  */
-export type ModoDaCota = 'plano' | 'alivio'
+export type ModoDaCota = 'plano' | 'alivio' | 'creditos'
+/* `creditos`: o Grátis que paga com créditos de uso (`creditosDeUso.ts`). Os segundos saem do razão dos créditos, as chamadas não têm
+   cota (o dólar pago é o limite) e os tokens têm o teto do que já foi pago (`contadoresDosCreditos.ts`). */
 
 /** Os contadores do alívio, em `usage_counters`, na mesma janela mensal dos do plano. */
 export const METRIC_ALIVIO_CHAMADAS = 'alivio_calls'
@@ -72,7 +75,7 @@ export const METRIC_ALIVIO_TOKENS = 'alivio_llm_tokens'
 const METRICA = {
   chamadas: { plano: METRIC_MANAGED, alivio: METRIC_ALIVIO_CHAMADAS },
   segundos: { plano: METRIC_STT_SEGUNDOS, alivio: METRIC_ALIVIO_STT_SEGUNDOS },
-  tokens: { plano: METRIC_LLM_TOKENS, alivio: METRIC_ALIVIO_TOKENS },
+  tokens: { plano: METRIC_LLM_TOKENS, alivio: METRIC_ALIVIO_TOKENS, creditos: METRIC_CREDITOS_TOKENS },
 } as const
 
 /**
@@ -331,7 +334,7 @@ export async function comQuandoVolta(mensagem: string, userId: UserId): Promise<
 
 /** A janela de um contador do mês: a do plano (`janelaDaCota`) ou, no alívio do Grátis, o mês do calendário. */
 const janelaDoModo = (userId: UserId, modo: ModoDaCota): Promise<string> | string =>
-  modo === 'plano' ? janelaDaCota(userId) : currentWindow()
+  modo === 'plano' ? janelaDaCota(userId) : modo === 'creditos' ? JANELA_DOS_CREDITOS : currentWindow()
 
 /**
  * Override numérico por env, com o default vindo da MATRIZ. `null` na matriz = sem teto
@@ -405,6 +408,7 @@ export function capForPlan(plan: PlanoEfetivo, emTeste = false): number {
  * Erro → LANÇA `ContadorIndisponivel` (falha fechada; ver o topo do arquivo).
  */
 export async function reserveManagedCall(userId: UserId, modo: ModoDaCota = 'plano'): Promise<boolean> {
+  if (modo === 'creditos') return true
   try {
     let cap: number = FRANQUIA_DE_ALIVIO.chamadasMes
     if (modo !== 'alivio') {
@@ -424,6 +428,7 @@ export async function reserveManagedCall(userId: UserId, modo: ModoDaCota = 'pla
  * Erro só loga — o estorno é best-effort e não deve afetar a resposta.
  */
 export async function refundManagedCall(userId: UserId, modo: ModoDaCota = 'plano'): Promise<void> {
+  if (modo === 'creditos') return
   try {
     const dono = await contaDoMesDe(userId, modo)
     await usageCountersRepo.refund(dono, METRICA.chamadas[modo], await janelaDoModo(dono, modo))
@@ -546,6 +551,8 @@ export async function reservarSegundosDeStt(
   modo: ModoDaCota = 'plano',
   nivel: NivelDaNuvem = 'trechos',
 ): Promise<ReservaDaCota> {
+  /* Pagando com créditos não há franquia de segundos: quem chega aqui não debitou, e não passa. */
+  if (modo === 'creditos') return { cabe: false, recusa: 'mes' }
   try {
     /* O TETO DO DIA DO MENOR DA FAMÍLIA (padrão 30 min; `familiaTeto.ts`) vale em TODO caminho de STT — trechos, ao vivo e
        alívio —, num contador do dia COMPARTILHADO pelos níveis (`METRIC_STT_SEGUNDOS_DIA`, o mesmo que o resumo do
@@ -638,6 +645,7 @@ export async function estornarSegundosDeStt(
   dia: string | null = null,
   nivel: NivelDaNuvem = 'trechos',
 ): Promise<void> {
+  if (modo === 'creditos') return
   try {
     if (nivel === 'aovivo') {
       if (modo === 'plano') {
@@ -694,6 +702,17 @@ export async function reservarTokensDeLlm(
 ): Promise<ReservaDaCota> {
   const quantidade = Math.max(1, Math.round(estimativa))
   try {
+    if (modo === 'creditos') {
+      const teto = await tetoDeTokensDosCreditos(userId)
+      const cabe = await usageCountersRepo.reserve(
+        userId,
+        METRIC_CREDITOS_TOKENS,
+        JANELA_DOS_CREDITOS,
+        teto,
+        quantidade,
+      )
+      return cabe ? { cabe: true, dia: null } : { cabe: false, recusa: 'mes' }
+    }
     if (modo === 'alivio') {
       const cabe = await usageCountersRepo.reserve(
         userId,

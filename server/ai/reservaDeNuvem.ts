@@ -18,7 +18,9 @@
  */
 import { segundosAteVirarODia } from '../../src/core/learning/economia'
 import { CODIGO_USO_JUSTO_DO_DIA } from '../../src/core/usoJusto'
+import { usoCreditosRepo } from '../db/repositories/usoCreditos'
 import type { UserId } from '../lib/authContext'
+import { cabeNoTetoDosCreditos } from '../lib/contadoresDosCreditos'
 import { CODIGO_TETO_USD_DA_CONTA, conferirTetoUsdDaConta } from '../lib/tetoUsdDaConta'
 import {
   acertarTokensDeLlm,
@@ -53,6 +55,16 @@ export function recusaFranquiaDeAlivioEsgotada(): RecusaDeIa {
   )
 }
 
+/** Os créditos pagos não cobrem este pedido: 402 `creditos_esgotados`. Código próprio porque não é cota de plano nem volta no dia 1º. */
+export function recusaCreditosEsgotados(): RecusaDeIa {
+  return recusaDeErro(
+    402,
+    'Seus créditos não cobrem mais a nuvem agora; a legenda segue no aparelho, sem limite.',
+    'creditos_esgotados',
+    { escopo: 'creditos' },
+  )
+}
+
 /**
  * O USO JUSTO DE HOJE ACABOU (429 `uso_justo_do_dia`). Serve ao STT, ao LLM e à voz. A espera é o tempo
  * até a virada do dia LOCAL da pessoa (o mesmo fuso da janela do dia) e vai no `Retry-After`; o
@@ -73,14 +85,24 @@ export async function recusaUsoJustoDoDia(userId: UserId): Promise<RecusaDeIa> {
 /**
  * O TETO EM DÓLAR DA CONTA (planos pagos) foi atingido: 402 `teto_usd_da_conta`. O cliente cai no
  * aparelho e o aviso é funcional, nunca venda. `null` = pode seguir (sem teto no plano, ou abaixo dele).
- * Só vale para a franquia do plano; o alívio tem o teto dele. Leitura que falha = contador indisponível.
+ * Vale para a franquia do plano e para os créditos do Grátis (o teto é o que foi pago); o alívio tem o teto dele. Leitura que falha = contador indisponível.
  */
 export async function recusaPeloTetoDaConta(
   userId: UserId,
   plano: string | undefined,
   modo: ModoDaCota = 'plano',
+  /** Só no modo `creditos`: a transcrição conta o saldo, porque é ela que o debita. */
+  transcricao = false,
 ): Promise<RecusaDeIa | null> {
   if (modo === 'alivio') return null
+  if (modo === 'creditos') {
+    try {
+      const saldo = transcricao ? (await usoCreditosRepo.saldo(userId)).total : 0
+      return (await cabeNoTetoDosCreditos(userId, saldo)) ? null : recusaCreditosEsgotados()
+    } catch (err) {
+      throw new ContadorIndisponivel(err)
+    }
+  }
   let v: Awaited<ReturnType<typeof conferirTetoUsdDaConta>>
   try {
     v = await conferirTetoUsdDaConta(userId, plano)
@@ -150,6 +172,7 @@ export async function reservarLlm(
     }
     if (tokens.cabe === false) {
       await refundManagedCall(userId, modo)
+      if (modo === 'creditos') return recusaCreditosEsgotados()
       if (modo === 'alivio') return recusaFranquiaDeAlivioEsgotada()
       if (tokens.recusa === 'dia') return await recusaUsoJustoDoDia(userId)
       return recusar(402, { error: 'limite mensal de IA de nuvem do plano atingido', code: 'quota_exceeded' })

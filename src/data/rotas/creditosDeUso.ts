@@ -9,8 +9,10 @@ import type { Falha } from './idade'
 
 export interface ResumoDosCreditosDeUso {
   tabela: TabelaDeCreditos
-  /** Falso para quem não tem plano pago: o crédito não funcionaria. */
+  /** Falso só durante o teste do Premium. */
   podeComprar: boolean
+  /** Sem plano: todo minuto de nuvem sai dos créditos. */
+  gratis?: boolean
   precoDoPlanoCentavos: number | null
   /** O Premium, quando está à venda. */
   premium: { precoCentavos: number; minutosMes: number } | null

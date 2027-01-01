@@ -18,6 +18,7 @@ import { getEntitlements } from '../lib/entitlements';
 import { detectLanguage } from '../lib/langDetect';
 import { alivioAceito } from '../lib/nuvemDeAlivio/estado';
 import { nuvemDoQuestAtiva } from '../lib/nuvemDoQuest';
+import { creditosAbremATraducao } from '../lib/nuvemPorCreditos';
 import { explicarRejeicao, precisaConferir, validarTraducao } from '../lib/validaTraducao';
 import { BergamotLocal, BergamotNoPerfil, TradutorLocalComBergamot } from './adapters/bergamotLocal';
 import { ChromeTranslatorMt, codigoDoTradutor, type EstadoDoTradutorNativo } from './adapters/chromeTranslator';
@@ -392,12 +393,13 @@ export function buildGateway({ profile, cloudConsent }: GatewayDeps) {
           /* …e na nuvem do site (aparelho fraco, `nuvemDoQuest.ts`): o tradutor local é a etapa mais
              lenta ali, e a tradução já veio junto com a transcrição. */
           /* SEM IDA QUE JÁ SE SABE RECUSADA: a fala do microfone só vai primeiro ao LLM do servidor para
-             quem ele atende — o plano com `managedCloudLlm`, ou o Grátis que aceitou a nuvem de alívio (o
+             quem ele atende — o plano com `managedCloudLlm`, o Grátis que aceitou a nuvem de alívio ou o que paga com créditos (o
              adaptador manda o cabeçalho e o servidor confere a franquia). Para o resto do Grátis o
              servidor responde 402 a cada minuto (a pausa da nuvem dura 60 s) e a fala esperava essa ida
              e volta antes de começar a cadeia local. O servidor continua sendo a autoridade: aqui só se
              poupa a pergunta cuja resposta o próprio servidor já deu em `/api/me/entitlements`. */
-          const servidorAtendeAFala = (): boolean => getEntitlements().managedCloudLlm || alivioAceito();
+          const servidorAtendeAFala = (): boolean =>
+            getEntitlements().managedCloudLlm || alivioAceito() || creditosAbremATraducao();
           if (
             !parcial &&
             !soAparelho &&

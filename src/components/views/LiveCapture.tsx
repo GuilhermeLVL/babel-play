@@ -215,6 +215,7 @@ import { lazyComRecarga } from '../../lib/lazyComRecarga';
 import { guardarAbrirAoComecar, lerAbrirAoComecar } from '../../lib/legendas/janelaDoNavegador';
 import { setNavGuard } from '../../lib/navGuard';
 import { nuvemDoQuestAtiva, nuvemDoQuestExiste } from '../../lib/nuvemDoQuest';
+import { creditosAbremANuvem } from '../../lib/nuvemPorCreditos';
 import { pedirDestaqueEmPlanos } from '../../lib/ofertas/destaque';
 import { OrdemDasTraducoes } from '../../lib/ordemDaTraducao';
 import { usePalavrasAprendidas } from '../../lib/palavrasAprendidas';
@@ -3732,7 +3733,7 @@ export default function LiveCapture({
             }),
             traducao: linhaDaTraducao({
               nativo: preparoDoInicio.tradutorNativo,
-              naNuvem: getEntitlements().managedCloudLlm && consentiuNuvemNaFala(),
+              naNuvem: (getEntitlements().managedCloudLlm || creditosAbremANuvem()) && consentiuNuvemNaFala(),
               ids: modelosDaCaptura.filter((m) => !m.transcricao).map((m) => m.id),
             }),
             aoVerModelosNoAparelho:

@@ -48,7 +48,7 @@ const LEGAL: Record<Documento, { titulo: string; versao: string; pagina: string;
   },
   termos: {
     titulo: 'Termos de uso',
-    versao: 'Versão 6 · 01/01/2027',
+    versao: 'Versão 7 · 01/01/2027',
     pagina: '/termos.html',
     secoes: [
       [
@@ -66,6 +66,10 @@ const LEGAL: Record<Documento, { titulo: string; versao: string; pagina: string;
       [
         'Arrependimento',
         'Nos 7 dias depois do primeiro pagamento, cancelar devolve o valor inteiro, sem pedir a ninguém (CDC, art. 49). O acesso termina na hora e o dinheiro volta em até 7 dias; no cartão, na fatura em até 10 dias úteis.',
+      ],
+      [
+        'Créditos de uso',
+        'Ainda não estão à venda. Quando estiverem: só para adultos, não vencem, e em até 7 dias devolvemos o que você pagou e não usou. O bônus não vale dinheiro.',
       ],
       ['Se o serviço acabar ou piorar', 'Reembolso proporcional aos dias restantes do período pago.'],
       ['O conteúdo que você captura', 'É seu. O app não publica nem usa para treinar modelos.'],

@@ -33,6 +33,7 @@ import { getEntitlements } from '../../../../lib/entitlements';
 import { escolherProcessamento, useLadoDoProcessamento } from '../../../../lib/escolhaDoProcessamento';
 import { flagLigada } from '../../../../lib/flags';
 import { numero, t } from '../../../../lib/i18n';
+import { creditosAbremANuvem } from '../../../../lib/nuvemPorCreditos';
 import { prontoParaLegendarSemRede } from '../../../../lib/offline/prontoSemRede';
 import { celular } from '../../../../lib/polimento/captura';
 import { provaDosPlanos } from '../../../../lib/polimento/planos';
@@ -73,6 +74,8 @@ export interface NiveisDaCaptura {
 
 export interface AmbienteDosNiveis {
   capacidades: { managedCloudStt: boolean; sttAoVivo: boolean };
+  /** O Grátis que paga a nuvem com créditos: o nível abre, sem horas do mês a medir. */
+  porCreditos?: boolean;
   protegido: boolean;
   /** Edição estática: não há plano a assinar. */
   semPlanos: boolean;
@@ -93,8 +96,11 @@ const emDesenvolvimento = (): boolean => !!(import.meta as unknown as { env?: Re
 function ambienteReal(): AmbienteDosNiveis {
   const prova = provaDosPlanos();
   const doPlano = prova.plano ? PLAN_MATRIX[prova.plano].entitlements : getEntitlements();
+  const porCreditos = !doPlano.managedCloudStt && creditosAbremANuvem();
   return {
-    capacidades: { managedCloudStt: doPlano.managedCloudStt, sttAoVivo: doPlano.sttAoVivo },
+    /* O nível abre também para o Grátis que paga com créditos (`lib/nuvemPorCreditos`). */
+    capacidades: { managedCloudStt: doPlano.managedCloudStt || porCreditos, sttAoVivo: doPlano.sttAoVivo },
+    porCreditos,
     protegido: perfilProtegido(),
     semPlanos: edicaoEstatica(),
     aVenda:
@@ -240,7 +246,7 @@ export function useNiveisDaCaptura(
   const selo = seloDeProva() ?? dados.selo;
   const emUso = nivelDoSelo(selo);
   const aparelho = provaDosPlanos().aparelho ?? aparelhoDoTipo(dados.tipoDoAparelho);
-  const medidores: Medidor[] = temNuvem && !tela.noQuest ? medidoresDoUso(uso) : [];
+  const medidores: Medidor[] = temNuvem && !amb.porCreditos && !tela.noQuest ? medidoresDoUso(uso) : [];
   const horasAcabaram = medidores.length > 0 && medidores[0].acabou;
   const marca = selo ? marcaDoSelo(selo, { semRede, horasAcabaram }) : null;
 

@@ -8,7 +8,7 @@ cliente SHALL informar só os reais. Substitui os pacotes fixos da change `econo
 
 #### Scenario: Valor com bônus
 
-- **WHEN** uma pessoa adulta com plano pago compra R$ 50
+- **WHEN** uma pessoa adulta, no Grátis ou com plano, compra R$ 50
 - **THEN** o pedido é gravado com 600 créditos e a cobrança é de R$ 50,00
 
 #### Scenario: Cliente tenta dizer os créditos
@@ -21,10 +21,41 @@ cliente SHALL informar só os reais. Substitui os pacotes fixos da change `econo
 - **WHEN** uma compra de R$ 149 é paga
 - **THEN** só os créditos entram, porque a identificação é pelo pedido
 
-#### Scenario: Sem plano pago
+#### Scenario: Durante o teste do Premium
 
-- **WHEN** quem está no Grátis abre os créditos
-- **THEN** a compra não é oferecida, e a tela explica que o crédito funciona junto com um plano
+- **WHEN** quem está no teste tenta comprar
+- **THEN** nada é cobrado, e a tela diz que a compra abre quando o teste terminar
+
+### Requirement: O Grátis usa a nuvem pagando com créditos
+
+Uma conta Grátis adulta, com login, saldo e permissão de gasto SHALL poder transcrever e traduzir na nuvem, a 1 crédito por minuto na
+rápida e 2 na nuance, sem plano. Nenhum outro recurso pago SHALL abrir. O gasto SHALL ser limitado pelos créditos pagos e SHALL falhar
+fechado; o orçamento global e a admissão SHALL valer. Sem uma dessas condições, a legenda SHALL seguir no aparelho.
+
+#### Scenario: Sem crédito, sem permissão, menor ou convidado
+
+- **WHEN** um desses pede a nuvem
+- **THEN** nada vai ao provedor e nenhum crédito é gasto
+
+#### Scenario: Fala e tradução
+
+- **WHEN** a pessoa fala por um minuto e a fala é traduzida
+- **THEN** o minuto é cobrado uma vez, na transcrição
+
+#### Scenario: O provedor falha
+
+- **WHEN** a nuvem não devolve a transcrição
+- **THEN** o crédito volta ao saldo
+
+#### Scenario: Só texto
+
+- **WHEN** alguém com saldo pede traduções sem ter falado na nuvem
+- **THEN** a tradução na nuvem não abre
+
+#### Scenario: Saiu do Premium
+
+- **WHEN** a assinatura acaba e ainda há saldo
+- **THEN** a pessoa continua usando os créditos no Grátis
 
 ### Requirement: O bônus não vira dinheiro
 

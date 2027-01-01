@@ -38,6 +38,7 @@ import { createHmac } from 'node:crypto'
 import type { NextFunction, Request, Response } from 'express'
 import { ipKeyGenerator } from 'express-rate-limit'
 
+import type { NivelDaTraducao } from '../../src/core/nivelDeTraducao'
 import {
   LIMITES_DO_CONVIDADO,
   matrizDe,
@@ -53,6 +54,8 @@ import { usageCountersRepo } from '../db/repositories/usageCounters'
 import { authRequired } from './auth'
 import { asUserId, type UserId } from './authContext'
 import { limitesAntiabusoDoConvidado, parametrosDoPoolGratuito } from './config'
+import { registrarGastoDosCreditos } from './contadoresDosCreditos'
+import { creditosAbremANuvem } from './creditosDeUso'
 import { resolverPlano } from './entitlements'
 import { flagLigada } from './flags'
 import { log } from './logger'
@@ -187,6 +190,11 @@ export interface PortaGratuita {
    * franquia do alívio (modo `alivio` de `usageQuota.ts`) e entra na faixa `alivio` da admissão.
    */
   alivio?: boolean
+  /**
+   * A conta Grátis PAGA esta chamada com créditos de uso (`creditosDeUso.creditosAbremANuvem`): modo `creditos`. É uso pago, então não
+   * entra no pool gratuito nem espera por ele; o portão global e a admissão valem como para todos.
+   */
+  creditos?: { nivel: NivelDaTraducao }
   /** Soma o custo ESTIMADO (US$) da chamada entregue: pool do dia, convidado no mês, IP no dia. */
   registrarCusto(usd: number): Promise<void>
   /** A chamada não aconteceu: devolve a mensagem de tutor reservada. Best-effort. */
@@ -203,6 +211,8 @@ export async function abrirPortaGratuita(
   req: Request,
   res: Response,
   recurso: RecursoDeNuvem,
+  /** A legenda pronta tem franquia própria e não usa créditos. */
+  o: { semCreditos?: boolean } = {},
 ): Promise<PortaGratuita | null> {
   let plano: PlanoEfetivo
   let teste: boolean
@@ -229,8 +239,29 @@ export async function abrirPortaGratuita(
     return null
   }
 
+  /** A porta dos créditos do Grátis: só transcrição e tradução. */
+  const comCreditos = async (): Promise<PortaGratuita | null> => {
+    if (plano !== 'free' || recurso === 'tutor' || o.semCreditos) return null
+    const creditos = await creditosAbremANuvem(req, recurso, agora)
+    if (!creditos) return null
+    const conta = req.userId
+    return {
+      plano,
+      matriz,
+      creditos,
+      registrarCusto: (usd) => registrarGastoDosCreditos(conta, usd),
+      estornar: semNada,
+    }
+  }
+
   let ipHash = ''
   try {
+    /* Quem aceitou a nuvem GRÁTIS de alívio gasta ela primeiro; os créditos entram quando ela não pode atender. */
+    const querAlivio = plano === 'free' && recurso !== 'tutor' && pedeAlivio(req)
+    if (!querAlivio) {
+      const paga = await comCreditos()
+      if (paga) return paga
+    }
     if (plano === 'convidado') {
       // 2) Registro + limite de criação por IP/dia.
       ipHash = await ipPseudonimo(req, agora)
@@ -262,6 +293,8 @@ export async function abrirPortaGratuita(
     const teto = tetoDoMesUsd()
     const reservaAtingida = Number.isFinite(teto) && (gastoDoMes?.microUsd ?? 0) >= micro(teto * RESERVA_DOS_PAGANTES)
     if (gastoDoDia >= micro(pool) || reservaAtingida) {
+      const paga = querAlivio ? await comCreditos() : null
+      if (paga) return paga
       log('warn', { event: 'pool_gratuito_esgotado', route: req.path, status: 503 })
       responderErro(
         res,
@@ -274,11 +307,12 @@ export async function abrirPortaGratuita(
 
     if (plano !== 'convidado') {
       /* O alívio é só transcrição e tradução da captura; o tutor segue a regra do plano. */
-      if (!(plano === 'free' && recurso !== 'tutor' && pedeAlivio(req)))
-        return { plano, matriz, registrarCusto: (usd) => somarGasto(usd, { agora }), estornar: semNada }
+      if (!querAlivio) return { plano, matriz, registrarCusto: (usd) => somarGasto(usd, { agora }), estornar: semNada }
       /* A NUVEM DE ALÍVIO (A10): flag, perfil protegido, franquia do mês, pool do dia e reserva. */
       const veredicto = await avaliarAlivio(req, agora)
       if (veredicto.ok === false) {
+        const paga = await comCreditos()
+        if (paga) return paga
         responderRecusaDoAlivio(res, veredicto)
         return null
       }

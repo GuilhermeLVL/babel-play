@@ -14,11 +14,13 @@ pacotes fixos da change `economia-de-uso` (D7) não permitem isso. Nenhum foi ve
 - A devolução em 7 dias volta o que foi pago e não usado; o bônus não vale dinheiro.
 - A devolução só é dita como feita quando o Asaas conclui o estorno.
 - A tela avisa quando o Premium sai mais barato.
-- Só compra quem tem um plano pago valendo.
+- O Grátis adulto compra e gasta: a transcrição e a tradução na nuvem, pagas por minuto, sem plano. Nada mais do Premium vem junto.
+- No teste do Premium, a compra abre quando ele termina.
+- Os Termos ganham o item 3.6, escrito como "quando disponíveis".
 - O crédito pago aumenta o teto em dólar da conta.
 
 Não mudam: 1 crédito por minuto na rápida, 2 na nuance e 4 no polimento; não vencem; só adulto; identificação pelo pedido.
 
 ## Impact
 
-`src/core/planos.ts`, `src/core/economia/creditosDeUso.ts`, `server/routes/creditosDeUso.ts`, `server/lib/{creditosDeUso,tetoUsdDaConta}.ts`, `PainelDeCreditosDeUso.tsx`. Sem migração. A flag continua desligada.
+`src/core/planos.ts`, `src/core/economia/creditosDeUso.ts`, `server/routes/creditosDeUso.ts`, `server/lib/{creditosDeUso,contadoresDosCreditos,convidado,tetoUsdDaConta,usageQuota}.ts`, as rotas de transcrição e tradução, `src/lib/nuvemPorCreditos.ts`, `PainelDeCreditosDeUso.tsx`. Sem migração. A flag continua desligada.

@@ -1,139 +1,143 @@
-<div align="center">
-
 # Frasy
 
-**Aprenda um idioma com o que você já assiste, joga e conversa.**
-Legendas e tradução ao vivo de qualquer áudio do seu computador, rodando **no seu próprio aparelho**, transformadas em jogos de vocabulário e repetição espaçada.
+**Aprenda um idioma com o que você já assiste, joga e conversa. Legenda e tradução ao vivo rodam no seu próprio aparelho.**
 
-[🇺🇸 English](README.md) · [🇧🇷 Português](README.pt-BR.md) · [🇨🇳 中文](README.zh-CN.md) · [🇫🇷 Français](README.fr.md) · [🇪🇸 Español](README.es.md)
+[English](README.md) · Português · [Español](README.es.md) · [Français](README.fr.md) · [中文](README.zh-CN.md)
 
 [![CI](https://github.com/GuilhermeLVL/babel-play/actions/workflows/ci.yml/badge.svg)](https://github.com/GuilhermeLVL/babel-play/actions/workflows/ci.yml)
-[![Security](https://github.com/GuilhermeLVL/babel-play/actions/workflows/seguranca.yml/badge.svg)](https://github.com/GuilhermeLVL/babel-play/actions/workflows/seguranca.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Node ≥ 22](https://img.shields.io/badge/node-%E2%89%A5%2022-339933?logo=node.js&logoColor=white)](package.json)
+[![Segurança](https://github.com/GuilhermeLVL/babel-play/actions/workflows/seguranca.yml/badge.svg)](https://github.com/GuilhermeLVL/babel-play/actions/workflows/seguranca.yml)
+[![Licença: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-<img src="docs/img/capturar.png" alt="Tela de captura ao vivo: legendas bilíngues sendo geradas no navegador" width="900">
+![A tela de jogos do Frasy, com o jogo da memória escolhido e outros jogos feitos com as palavras da própria pessoa](docs/readme/games.webp)
 
-</div>
+_A tela de jogos. Cada carta vem de palavras que a pessoa ouviu ou guardou._
 
-> **Estado (18/10/2026):** pré-lançamento. Cobrança e login estão implementados e testados, e o deploy no Cloudflare Workers roda no staging; a produção ainda não entrou no ar. O [estado do lançamento](docs/ESTADO-DO-LANCAMENTO.md) é a fonte única do que vale hoje.
+**[Abrir o Frasy em frasy.com.br](https://frasy.com.br)** · [Ver no portfólio](https://full-stack-ai-portfolio.vercel.app/projects?p=frasy) · [Estudo de caso](https://full-stack-ai-portfolio.vercel.app/case-study/babel-play) · [Documentação](docs/README.md)
 
-**Sumário:** [O que é](#o-que-é) · [Como rodar](#como-rodar) · [Arquitetura](#arquitetura) · [Planos e IA na nuvem](#planos-e-ia-na-nuvem) · [Self-host](#self-host) · [Deploy](#deploy) · [Segurança e privacidade](#segurança-e-privacidade) · [Contribuição](#contribuição) · [Licença](#licença)
+Feito com TypeScript, React, WebGPU, ONNX Runtime, Express, Postgres, Supabase e Cloudflare Workers.
 
-## O que é
+> O produto se chama Frasy. Ele nasceu de um projeto anterior, o Babel Play, e o repositório manteve esse nome.
 
-- **Legendas e tradução ao vivo** de uma aba do navegador, do áudio do sistema (loopback do Windows) ou do microfone. As legendas flutuantes ficam por cima do vídeo ou do jogo.
-- **Modo intérprete**: duas pessoas que não falam a mesma língua conversam frente a frente com um aparelho só; a tradução é lida em voz alta (voz do aparelho no Grátis, voz natural da nuvem no Premium).
-- **Estudo** com repetição espaçada FSRS-5 e uma trilha CEFR feita de listas de palavras reais, alimentada pelo que você ouviu.
-- **Jogos**: nove jogos curtos feitos com o _seu_ vocabulário (memória, caça-palavras, ditado, duelo relâmpago, karaokê...). O que você acerta conta na revisão.
-- **Importação** de baralhos Anki, documentos (`.txt`, `.pdf`, `.docx`) e legendas (`.srt`, `.vtt`, `.ass`), lidos no navegador.
-- **Local-first**: os modelos rodam no aparelho (Whisper pelo transformers.js em WebGPU com reserva em WASM, Opus-MT e Bergamot, da Mozilla, para tradução rápida X→inglês). Sem conta, nada vai ao servidor.
-- **Nuvem opcional** (OpenRouter, retenção zero de dados, com consentimento explícito) para mais qualidade quando você pedir.
-- **Perfil protegido para menores**: sem compra, sem oferta, e IA na nuvem só com data de nascimento declarada.
+## O problema
 
-## Como rodar
+Curso de idioma usa frase pronta. Muita gente para porque o conteúdo não tem a ver com a vida dela, enquanto passa horas por semana em vídeos, jogos e chamadas na língua que quer aprender.
 
-Requer Node 22 ou mais novo.
+O Frasy é para quem aprende com isso. Ele transforma o que você ouve em legenda, depois em vocabulário, e traz cada palavra de volta no dia certo.
 
-```bash
-npm install          # também copia os binários do ONNX Runtime / Silero VAD para public/
-cp .env.example .env # defina PORT; o pipeline local não precisa de chave de API
-npm run dev          # Express + Vite num processo só → http://localhost:<PORT>
-```
+## Como funciona
 
-Abra por `localhost` (contexto seguro, exigido pelos modelos). Se o seu `.env` tem `VITE_AUTH_REQUIRED=1`, use `npm run dev:local`: sobe o mesmo app com o login desligado, para inspeção local. Na tela de login, escolha **Continuar sem conta** para usar todo o pipeline local.
+1. **Escolha de onde vem o som**: uma aba do navegador, o som do sistema ou o microfone.
+2. **Acompanhe lendo.** A legenda e a tradução aparecem enquanto as pessoas falam, numa janela que pode flutuar sobre o vídeo.
+3. **Guarde uma palavra** com um toque. Ela leva junto a frase de onde saiu.
+4. **Jogue.** São 22 jogos curtos, e eles usam as suas palavras.
+5. **Revise.** O algoritmo FSRS decide quando cada palavra volta.
 
-| Comando                             | O que faz                                                                                  |
-| ----------------------------------- | ------------------------------------------------------------------------------------------ |
-| `npm run dev` / `npm run dev:local` | servidor de desenvolvimento (o segundo com o login desligado)                              |
-| `npm test`                          | testes unitários e de integração (Vitest)                                                  |
-| `npm run test:e2e`                  | testes ponta a ponta (Playwright)                                                          |
-| `npm run lint`                      | ESLint, sem nenhum aviso permitido                                                         |
-| `npm run typecheck`                 | TypeScript (também `typecheck:core` e `typecheck:estrito`)                                 |
-| `npm run build`                     | bundle do cliente (`dist/`) e do servidor (`dist-server/`)                                 |
-| `npm run vitrine`                   | modo público completo com login e cobrança de mentira ([docs/vitrine.md](docs/vitrine.md)) |
+Dá também para ler livros, importar baralhos do Anki e legendas, ou pôr duas pessoas de línguas diferentes na frente do mesmo aparelho com o intérprete.
 
-A lista completa que a CI roda está em [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês).
+|                                                                                  |                                                                                  |
+| :------------------------------------------------------------------------------: | :------------------------------------------------------------------------------: |
+| ![Tela inicial com uma onda de som e as ações principais](docs/readme/home.webp) | ![A biblioteca, com Alice no País das Maravilhas aberto](docs/readme/books.webp) |
 
 ## Arquitetura
 
-```mermaid
-flowchart LR
-    classDef src fill:#1f1f23,stroke:#e85d36,color:#f4efe6
-    classDef local fill:#17171a,stroke:#7a70ff,color:#f4efe6
-    classDef cloud fill:#17171a,stroke:#8f887c,color:#c9c2b6,stroke-dasharray:5
-    classDef out fill:#1f1f23,stroke:#9ad29a,color:#f4efe6
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/architecture.pt-BR-dark.svg">
+  <img alt="Dentro do aparelho: o som passa por detecção de voz, fala em texto e tradução, vira legenda, e depois palavras, jogos e revisão. Fora: a IA na nuvem, só com autorização, e um servidor que decide contas, planos e cotas." src="docs/readme/architecture.pt-BR.svg">
+</picture>
 
-    A["Aba · áudio do sistema · microfone"]:::src --> VAD["Silero VAD"]:::local
-    subgraph DEVICE["No aparelho"]
-        VAD --> STT["Whisper<br/><small>WebGPU | WASM</small>"]:::local
-        STT --> MT["Bergamot → Opus-MT<br/><small>Chrome Translator API</small>"]:::local
-        DB[("IndexedDB<br/><small>modo sem conta</small>")]:::local
-    end
-    MT -. "opcional, com consentimento" .-> CLOUD["IA na nuvem<br/><small>OpenRouter · retenção zero</small>"]:::cloud
-    STT --> CAP["Legendas"]:::out
-    MT --> CAP
-    CAP --> VOC["Vocabulário"]:::out --> GAMES["Jogos"]:::out --> SRS["Revisão FSRS"]:::out
-    VOC --> DB
-```
+O mesmo servidor Express roda no Cloudflare Workers, com Postgres no Supabase e mídia no R2, ou na sua máquina com Docker.
 
-O código é dividido em camadas:
+## Decisões de projeto
 
-| Caminho           | Papel                                                                                                                                                                          |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/core/`       | lógica de domínio pura (planos, FSRS, jogos, economia, regras de tradução); sem DOM, sem rede                                                                                  |
-| `src/gateway/`    | adaptadores de fala para texto e de tradução, cache de modelos, roteamento e reservas entre provedores                                                                         |
-| `src/lib/`        | serviços do cliente: captura, áudio, voz, importação, autenticação                                                                                                             |
-| `src/data/`       | a camada de dados. O `apiFetch` é o **funil HTTP único**; sem conta, um servidor em memória sobre o IndexedDB (`src/data/efemero`) responde com os mesmos formatos de resposta |
-| `src/components/` | interface em React                                                                                                                                                             |
-| `server/`         | API Express: JWT do Supabase, isolamento por usuário, limites de taxa, validação com Zod, libsql/SQLite (Drizzle), cobrança, roteamento de IA                                  |
+| Decisão                                                     | Por quê                                                                                                                                     | O que custa                                            |
+| :---------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ | :----------------------------------------------------- |
+| Os modelos rodam primeiro no aparelho                       | O áudio pode ficar no computador, e cada hora de legenda não custa nada para servir.                                                        | Downloads grandes, e a qualidade depende da máquina.   |
+| O modelo muda conforme o idioma e o aparelho                | Um único Whisper pequeno era fraco fora do inglês. Hoje um roteador escolhe entre Parakeet, Whisper e Moonshine.                            | Mais caminhos para testar.                             |
+| A nuvem pede autorização, e texto parcial nunca vai para lá | A legenda em andamento muda a cada segundo. Mandá-la custaria dinheiro e exporia mais do que precisa.                                       | A linha ao vivo é menos polida que a final.            |
+| Sem conta, quem responde é um servidor em memória           | As telas chamam a mesma API nos dois casos. O IndexedDB guarda os dados e nada vai ao servidor do Frasy.                                    | Duas versões de cada rota, mantidas iguais por testes. |
+| O plano é decidido só no servidor                           | Um cliente pode ser alterado. Ele só mostra o que o servidor concedeu.                                                                      | Funções pagas exigem conexão.                          |
+| Cloudflare Workers e Postgres                               | Custo fixo baixo e volta à versão anterior em segundos. O registro está no [ADR 0015](docs/adr/0015-cloudflare-workers-no-lugar-do-fly.md). | O pacote tem limite de tamanho, conferido na CI.       |
 
-Identidade (anônima ou com conta), plano e papel são eixos separados, e o plano é decidido **só** no servidor; o cliente apenas o pinta. Uma regra do ast-grep proíbe `fetch('/api/…')` fora do funil. Mais em [docs/arquitetura.md](docs/arquitetura.md) (histórico) e nas specs vivas em [`openspec/specs/`](openspec/specs/).
+As outras decisões estão em [docs/adr/](docs/adr).
 
-## Planos e IA na nuvem
+## Padrões usados no código
 
-| Plano       | O que você recebe                                                                                                                                                                         |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Grátis**  | Tudo o que roda no aparelho (captura, modelos locais, estudo, jogos). Sem IA gerenciada na nuvem.                                                                                         |
-| **Premium** | Transcrição e tradução na nuvem com uso justo diário e mensal, voz natural no intérprete. Começa com um teste sem cartão, que acaba em 3 dias ou na franquia de uso, o que vier primeiro. |
+| Padrão                                       | Onde                                                                                                                      |
+| :------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------ |
+| Núcleo puro, sem DOM e sem rede              | [`src/core/`](src/core)                                                                                                   |
+| Portas e adaptadores para fala e tradução    | [`src/gateway/adapters/`](src/gateway/adapters)                                                                           |
+| Roteamento como função pura                  | [`src/gateway/sttRouter.ts`](src/gateway/sttRouter.ts), [`roteadorDeTraducao.ts`](src/core/harness/roteadorDeTraducao.ts) |
+| Reserva com circuit breaker e orçamento      | [`src/core/gateway/`](src/core/gateway), [`src/core/robustness.ts`](src/core/robustness.ts)                               |
+| Um único ponto de saída para toda requisição | [`src/data/funil.ts`](src/data/funil.ts)                                                                                  |
+| Regras de arquitetura cobradas por linter    | [`audit/rules/ast-grep/`](audit/rules/ast-grep)                                                                           |
+| Planos, limites e preços numa tabela só      | [`src/core/planos.ts`](src/core/planos.ts)                                                                                |
 
-A IA na nuvem passa pelo OpenRouter com retenção zero de dados e só depois do consentimento. Preços, cotas e as decisões por trás estão em [docs/ESTADO-DO-LANCAMENTO.md](docs/ESTADO-DO-LANCAMENTO.md) e [docs/monetizacao.md](docs/monetizacao.md). O pagamento é pelo Asaas, e quem concede o plano é o webhook do pagamento.
+## Onde a IA entra e onde é regra
 
-## Self-host
+**A IA** separa voz de silêncio, escreve o que foi dito, traduz e lê texto em voz alta. Os modelos de nuvem são opcionais. Eles passam pelo OpenRouter sem retenção de dados, e só com autorização.
 
-Docker (no macOS, o OrbStack serve) com o modo público multiusuário:
+**O código** decide qual modelo roda, recusa transcrição ou tradução com cara de errada, escolhe o que cai em cada jogo, agenda as revisões e controla contas, cotas e pagamento.
+
+## Como foi medido
+
+Erro por palavra em português e espanhol, nas mesmas frases gravadas do conjunto FLEURS ([método e limites](docs/specs/2026-10-23-modelos-no-aparelho.md)):
+
+| No aparelho  | Português, 100 frases | Espanhol, 50 frases | Download |
+| :----------- | --------------------: | ------------------: | -------: |
+| Parakeet v3  |                  5,8% |                4,3% |   672 MB |
+| Whisper base |                 18,8% |               15,3% |    80 MB |
+
+Foi medido num Mac M5 Pro, em outubro de 2026. O Parakeet usa cerca do dobro de memória, então o app pergunta antes de baixá-lo.
+
+- A CI roda mais de 1.700 arquivos de teste: unidade, integração com um Postgres de verdade e navegador com Playwright.
+- Ela também confere tipos, tamanho do pacote, carga, migrações, traduções e regras de arquitetura.
+- Um segundo fluxo procura vulnerabilidades, segredos vazados e dependências inseguras.
+
+## Como rodar
+
+Você precisa de Node 22.3 ou mais novo.
 
 ```bash
-cp .env.docker.example .env.docker   # preencha os valores do Supabase
-docker compose --env-file .env.docker up -d --build
-curl -fsS http://localhost:3000/api/health
+npm install            # também copia os arquivos da detecção de voz para public/
+cp .env.example .env   # os modelos no aparelho não pedem chave de API
+npm run dev:local      # http://localhost:3100, com o login desligado
 ```
 
-O HTTPS fica por conta do proxy reverso na frente (Caddy, Traefik, nginx). Detalhes no [`docker-compose.yml`](docker-compose.yml) e em [docs/deploy.md](docs/deploy.md).
+Abra por `localhost`, porque o navegador só libera os modelos num contexto seguro.
 
-## Deploy
+| Comando                              | O que faz                                        |
+| :----------------------------------- | :----------------------------------------------- |
+| `npm test`                           | Testes de unidade e integração                   |
+| `npm run test:e2e`                   | Testes no navegador                              |
+| `npm run lint` e `npm run typecheck` | Checagens estáticas                              |
+| `npm run build`                      | Build de produção                                |
+| `npm run vitrine`                    | A versão pública com login e cobrança de mentira |
 
-O destino de produção é o Cloudflare Workers (o mesmo servidor Express, Postgres no Supabase em São Paulo pelo Hyperdrive, R2 para mídia e backup semanal por `pg_dump`; ver [ADR 0015](docs/adr/0015-cloudflare-workers-no-lugar-do-fly.md)), com Supabase para o login, Resend e Sentry. O self-host continua por Docker/Node. O passo a passo do dono é [docs/LANCAMENTO.md](docs/LANCAMENTO.md); operar é [docs/runbook.md](docs/runbook.md); o staging é [docs/STAGING.md](docs/STAGING.md). O deploy passa pelo `deploy-worker.yml`, por versões da Cloudflare, com fumaça e rollback automático.
-
-## Segurança e privacidade
-
-- Vulnerabilidades se reportam em privado; veja [SECURITY.md](SECURITY.md).
-- Registros da LGPD (registro das operações de tratamento e operadores): [docs/lgpd/](docs/lgpd/).
-- O modo sem conta envia **zero** requisições a `/api`; nada digitado pelo usuário chega aos logs; o áudio só é guardado pelo tempo que a política de retenção diz.
-- A CI roda SAST (Semgrep), auditoria de dependências com lista de exceções nomeada, varredura de segredos, Trivy na imagem e uma sonda de ataques ao JWT.
-- O método de auditoria está em [docs/metodologia-de-auditoria.md](docs/metodologia-de-auditoria.md); as auditorias datadas estão em [docs/auditoria/](docs/auditoria/).
+Para hospedar você mesmo com Docker, veja [docs/deploy.md](docs/deploy.md).
 
 ## Limites conhecidos
 
-- O Opus-MT int8/fp16 não monta a sessão em alguns aparelhos; o app cai para o próximo tradutor.
-- O áudio de compartilhamento de tela no Windows pode dar `NotReadableError`; use o compartilhamento de aba ou o loopback.
-- Banco com um único escritor (SQLite): serve para um beta; escalar significa trocar o banco, veja [docs/escala.md](docs/escala.md).
-- Os modelos do Bergamot saem de um CDN que o dono ainda precisa publicar; até lá, o Opus-MT faz o trabalho.
+- Funciona melhor num computador com Chrome ou Edge. Capturar o som do sistema depende do navegador e do sistema operacional.
+- O primeiro uso de cada modelo é um download.
+- A tradução no aparelho cobre alguns pares de idiomas. Os outros dependem da nuvem ou do tradutor do próprio navegador.
+- Alguns aparelhos não conseguem rodar um dos modelos de tradução. O app passa para o próximo.
 
-## Contribuição
+## Estrutura do projeto
 
-Leia o [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de Conduta](CODE_OF_CONDUCT.md). Mudanças de comportamento em sistemas existentes passam pelo [OpenSpec](openspec/) (`/opsx:propose`). Um hook de pré-commit ([Husky](.husky/pre-commit) + lint-staged) formata e roda o lint no que está no índice. O índice de toda a documentação é [docs/README.md](docs/README.md); as atribuições dos dados estão em [docs/FONTES.md](docs/FONTES.md).
+```text
+src/core/         regras de estudo, jogos, planos e roteamento
+src/gateway/      modelos de fala e tradução
+src/data/         requisições, e o servidor em memória de quem não tem conta
+src/components/   interface em React
+server/           API em Express, cobrança e IA na nuvem
+extensao/         extensão de navegador para legendas
+worker.ts         entrada do Cloudflare Workers
+openspec/         especificações
+docs/             decisões, operação, auditorias e registros de privacidade
+```
 
-## Licença
+## Contribuir, segurança e licença
 
-[MIT](LICENSE).
+Leia o [CONTRIBUTING.md](CONTRIBUTING.md) e o [código de conduta](CODE_OF_CONDUCT.md). Relate uma vulnerabilidade em particular, como explica o [SECURITY.md](SECURITY.md). As fontes de dados e as licenças delas estão em [docs/FONTES.md](docs/FONTES.md).
+
+[MIT](LICENSE). Feito por [Guilherme Pinheiro de Oliveira](https://full-stack-ai-portfolio.vercel.app/).

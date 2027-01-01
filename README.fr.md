@@ -12,11 +12,11 @@ Sous-titres et traduction en direct de n'importe quel audio de votre ordinateur,
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node ≥ 22](https://img.shields.io/badge/node-%E2%89%A5%2022-339933?logo=node.js&logoColor=white)](package.json)
 
-<img src="docs/img/capturar.png" alt="Écran de capture en direct : sous-titres bilingues générés dans le navigateur" width="900">
+<img src="docs/readme/games.webp" alt="Écran des jeux de Frasy, construits avec les mots de l'apprenant" width="900">
 
 </div>
 
-> **État (18/10/2026) :** pré-lancement. La facturation et la connexion sont implémentées et testées, et le déploiement sur Cloudflare Workers tourne en staging ; la production n'est pas encore en ligne. L'[état du lancement](docs/ESTADO-DO-LANCAMENTO.md) (en portugais) est la source unique de ce qui vaut aujourd'hui.
+> **En ligne sur [frasy.com.br](https://frasy.com.br).** La version la plus à jour de cette page est celle en [anglais](README.md) (architecture, décisions, mesures). L'[état du lancement](docs/ESTADO-DO-LANCAMENTO.md) (en portugais) suit les détails internes.
 
 **Sommaire :** [Ce que c'est](#ce-que-cest) · [Lancer](#lancer) · [Architecture](#architecture) · [Offres et IA dans le cloud](#offres-et-ia-dans-le-cloud) · [Auto-hébergement](#auto-hébergement) · [Déploiement](#déploiement) · [Sécurité et confidentialité](#sécurité-et-confidentialité) · [Contribuer](#contribuer) · [Licence](#licence)
 
@@ -25,7 +25,7 @@ Sous-titres et traduction en direct de n'importe quel audio de votre ordinateur,
 - **Sous-titres et traduction en direct** d'un onglet du navigateur, de l'audio du système (loopback Windows) ou du microphone. Les sous-titres flottants s'affichent par-dessus la vidéo ou le jeu.
 - **Mode interprète** : deux personnes qui ne partagent pas de langue discutent face à face avec un seul appareil ; la traduction est lue à voix haute (voix de l'appareil en Gratuit, voix naturelle du cloud en Premium).
 - **Étude** avec répétition espacée FSRS-5 et un parcours CECR construit à partir de vraies listes de mots, alimenté par ce que vous avez entendu.
-- **Jeux** : neuf jeux courts construits avec _votre_ vocabulaire (mémoire, mots mêlés, dictée, duel éclair, karaoké...). Ce que vous réussissez compte dans la révision.
+- **Jeux** : 22 jeux courts construits avec _votre_ vocabulaire (mémoire, mots mêlés, dictée, duel éclair, karaoké...). Ce que vous réussissez compte dans la révision.
 - **Import** de paquets Anki, de documents (`.txt`, `.pdf`, `.docx`) et de sous-titres (`.srt`, `.vtt`, `.ass`), lus dans le navigateur.
 - **Local-first** : les modèles tournent sur l'appareil (Whisper via transformers.js sur WebGPU avec repli WASM, Opus-MT et Bergamot, de Mozilla, pour une traduction rapide X→anglais). Sans compte, rien n'est envoyé au serveur.
 - **Cloud optionnel** (OpenRouter, rétention zéro des données, avec consentement explicite) pour plus de qualité quand vous le demandez.

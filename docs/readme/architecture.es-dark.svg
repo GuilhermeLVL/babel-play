@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" width="1200" height="790" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"><title id="t">Arquitectura de Frasy</title><desc id="d">El reconocimiento de voz, la traducción y el estudio corren en el dispositivo. La nube es opcional y pide permiso.</desc><rect width="1200" height="790" rx="28" fill="#231c1e"/><rect x="40" y="44" width="830" height="640" rx="34" fill="#382321" stroke="#ff8058" stroke-width="3"/>
+<text x="74" y="96" font-size="27" font-weight="700" fill="#f2f5f9">En tu dispositivo</text>
+<g stroke-linecap="round" stroke-width="6" stroke="#ff6a3a"><path d="M560 82V90"/><path d="M576 76V96"/><path d="M592 68V104"/><path d="M608 60V112"/><path d="M624 72V100"/><path d="M640 64V108"/><path d="M656 78V94"/><path d="M672 69V103"/><path d="M688 58V114"/><path d="M704 74V98"/><path d="M720 66V106"/><path d="M736 77V95"/><path d="M752 71V101"/><path d="M768 81V91"/><path d="M784 75V97"/><path d="M800 68V104"/><path d="M816 79V93"/></g>
+<rect x="72" y="128" width="236" height="112" rx="20" fill="#482f2c" stroke="#482f2c" stroke-width="2.5"/>
+<text x="94" y="165" font-size="22" font-weight="700" fill="#f2f5f9">Sonido</text>
+<text x="94" y="192" font-size="18" fill="#bcc5d1">pestaña, sistema,</text>
+<text x="94" y="216" font-size="18" fill="#bcc5d1">micro</text>
+<rect x="340" y="128" width="236" height="112" rx="20" fill="#ff6a3a" stroke="#ff6a3a" stroke-width="2.5"/>
+<text x="362" y="177" font-size="22" font-weight="700" fill="#1d0700">Silero VAD</text>
+<text x="362" y="204" font-size="18" fill="#280c03">voz o silencio</text>
+<rect x="608" y="128" width="232" height="112" rx="20" fill="#ff6a3a" stroke="#ff6a3a" stroke-width="2.5"/>
+<text x="626" y="167" font-size="22" font-weight="700" fill="#1d0700">Voz a texto</text>
+<text x="626" y="193" font-size="17" fill="#280c03">Parakeet, Whisper,</text>
+<text x="626" y="215" font-size="17" fill="#280c03">Moonshine</text>
+<rect x="608" y="290" width="232" height="112" rx="20" fill="#ff6a3a" stroke="#ff6a3a" stroke-width="2.5"/>
+<text x="626" y="339" font-size="22" font-weight="700" fill="#1d0700">Traducción</text>
+<text x="626" y="366" font-size="18" fill="#280c03">Bergamot, Opus-MT</text>
+<rect x="340" y="290" width="236" height="112" rx="20" fill="#2a2529" stroke="#ff8058" stroke-width="2.5"/>
+<text x="362" y="339" font-size="22" font-weight="700" fill="#f2f5f9">Subtítulos</text>
+<text x="362" y="366" font-size="18" fill="#bcc5d1">sobre el vídeo</text>
+<rect x="72" y="290" width="236" height="112" rx="20" fill="#ffc94d" stroke="#ffc94d" stroke-width="2.5"/>
+<text x="90" y="327" font-size="22" font-weight="700" fill="#2b1e00">Tus palabras</text>
+<text x="90" y="354" font-size="18" fill="#2b1e00">guardadas de lo que</text>
+<text x="90" y="378" font-size="18" fill="#2b1e00">oíste</text>
+<path d="M308 184 L331.0 184.0" fill="none" stroke="#ffad93" stroke-width="3" stroke-linecap="round"/>
+<path d="M340.0 184.0 L326.0 192.0 L326.0 176.0Z" fill="#ffad93" stroke="#ffad93" stroke-width="2" stroke-linejoin="round"/>
+<path d="M576 184 L599.0 184.0" fill="none" stroke="#ffad93" stroke-width="3" stroke-linecap="round"/>
+<path d="M608.0 184.0 L594.0 192.0 L594.0 176.0Z" fill="#ffad93" stroke="#ffad93" stroke-width="2" stroke-linejoin="round"/>
+<path d="M724 240 L724.0 281.0" fill="none" stroke="#ffad93" stroke-width="3" stroke-linecap="round"/>
+<path d="M724.0 290.0 L716.0 276.0 L732.0 276.0Z" fill="#ffad93" stroke="#ffad93" stroke-width="2" stroke-linejoin="round"/>
+<path d="M608 346 L585.0 346.0" fill="none" stroke="#ffad93" stroke-width="3" stroke-linecap="round"/>
+<path d="M576.0 346.0 L590.0 338.0 L590.0 354.0Z" fill="#ffad93" stroke="#ffad93" stroke-width="2" stroke-linejoin="round"/>
+<path d="M340 346 L317.0 346.0" fill="none" stroke="#ffad93" stroke-width="3" stroke-linecap="round"/>
+<path d="M308.0 346.0 L322.0 338.0 L322.0 354.0Z" fill="#ffad93" stroke="#ffad93" stroke-width="2" stroke-linejoin="round"/>
+<rect x="72" y="462" width="236" height="112" rx="20" fill="#2a2529" stroke="#ff8058" stroke-width="2.5"/>
+<text x="90" y="499" font-size="22" font-weight="700" fill="#f2f5f9">22 juegos</text>
+<text x="90" y="526" font-size="18" fill="#bcc5d1">hechos con tus</text>
+<text x="90" y="550" font-size="18" fill="#bcc5d1">palabras</text>
+<rect x="340" y="462" width="236" height="112" rx="20" fill="#2a2529" stroke="#ff8058" stroke-width="2.5"/>
+<text x="362" y="499" font-size="22" font-weight="700" fill="#f2f5f9">Repaso FSRS</text>
+<text x="362" y="526" font-size="18" fill="#bcc5d1">cada palabra en su</text>
+<text x="362" y="550" font-size="18" fill="#bcc5d1">día</text>
+<rect x="608" y="462" width="232" height="112" rx="20" fill="#482f2c" stroke="#482f2c" stroke-width="2.5"/>
+<text x="626" y="511" font-size="22" font-weight="700" fill="#f2f5f9">IndexedDB</text>
+<text x="626" y="538" font-size="18" fill="#bcc5d1">estudio sin cuenta</text>
+<path d="M190 402 L190.0 453.0" fill="none" stroke="#ffad93" stroke-width="3" stroke-linecap="round"/>
+<path d="M190.0 462.0 L182.0 448.0 L198.0 448.0Z" fill="#ffad93" stroke="#ffad93" stroke-width="2" stroke-linejoin="round"/>
+<path d="M308 518 L331.0 518.0" fill="none" stroke="#ffad93" stroke-width="3" stroke-linecap="round"/>
+<path d="M340.0 518.0 L326.0 526.0 L326.0 510.0Z" fill="#ffad93" stroke="#ffad93" stroke-width="2" stroke-linejoin="round"/>
+<path d="M576 518 L599.0 518.0" fill="none" stroke="#ffad93" stroke-width="3" stroke-linecap="round"/>
+<path d="M608.0 518.0 L594.0 526.0 L594.0 510.0Z" fill="#ffad93" stroke="#ffad93" stroke-width="2" stroke-linejoin="round"/>
+<path d="M458 574 L458.0 614.0 Q458 630 442.0 630.0 L206.0 630.0 Q190 630 190.0 614.0 L190.0 583.0" fill="none" stroke="#ffad93" stroke-width="3" stroke-linecap="round"/>
+<path d="M190.0 574.0 L198.0 588.0 L182.0 588.0Z" fill="#ffad93" stroke="#ffad93" stroke-width="2" stroke-linejoin="round"/>
+<text x="330" y="656" font-size="18" fill="#bcc5d1" text-anchor="middle">lo que fallas vuelve</text>
+<rect x="930" y="128" width="230" height="136" rx="20" fill="none" stroke="#bcc5d1" stroke-width="2.5" stroke-dasharray="7 7"/>
+<text x="952" y="189" font-size="22" font-weight="700" fill="#f2f5f9">IA en la nube</text>
+<text x="952" y="216" font-size="18" fill="#bcc5d1">solo con tu permiso</text>
+<path d="M840 160 L921.0 160.0" fill="none" stroke="#ffad93" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/>
+<path d="M930.0 160.0 L916.0 168.0 L916.0 152.0Z" fill="#ffad93" stroke="#ffad93" stroke-width="2" stroke-linejoin="round"/>
+<path d="M930 226 L915.0 226.0 Q900 226 900.0 242.0 L900.0 330.0 Q900 346 884.0 346.0 L849.0 346.0" fill="none" stroke="#ffad93" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/>
+<path d="M840.0 346.0 L854.0 338.0 L854.0 354.0Z" fill="#ffad93" stroke="#ffad93" stroke-width="2" stroke-linejoin="round"/>
+<rect x="930" y="330" width="230" height="354" rx="20" fill="#2a2529" stroke="#ff8058" stroke-width="2.5"/>
+<text x="952" y="453" font-size="22" font-weight="700" fill="#f2f5f9">Servidor</text>
+<text x="952" y="480" font-size="18" fill="#bcc5d1">Cuenta, plan y cuota</text>
+<text x="952" y="503" font-size="18" fill="#bcc5d1">se deciden aquí.</text>
+<text x="952" y="527" font-size="18" fill="#bcc5d1">Express en Cloudflare</text>
+<text x="952" y="550" font-size="18" fill="#bcc5d1">Workers, Postgres,</text>
+<text x="952" y="574" font-size="18" fill="#bcc5d1">R2.</text>
+<path d="M840 518 L921.0 518.0" fill="none" stroke="#ffad93" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/>
+<path d="M930.0 518.0 L916.0 526.0 L916.0 510.0Z" fill="#ffad93" stroke="#ffad93" stroke-width="2" stroke-linejoin="round"/>
+<text x="730" y="636" font-size="18" fill="#bcc5d1" text-anchor="middle">sincroniza solo con cuenta</text>
+<rect x="44" y="731" width="24" height="18" rx="7" fill="#ff6a3a" stroke="#ff6a3a" stroke-width="2"/>
+<text x="77" y="746" font-size="17" fill="#bcc5d1">Modelo</text>
+<rect x="165.5375" y="731" width="24" height="18" rx="7" fill="#2a2529" stroke="#ff8058" stroke-width="2"/>
+<text x="198.5375" y="746" font-size="17" fill="#bcc5d1">Código fijo</text>
+<rect x="312.88203124999995" y="731" width="24" height="18" rx="7" fill="#ffc94d" stroke="#ffc94d" stroke-width="2"/>
+<text x="345.88203124999995" y="746" font-size="17" fill="#bcc5d1">Tuyo</text>
+<rect x="414.91249999999997" y="731" width="24" height="18" rx="7" fill="#482f2c" stroke="#482f2c" stroke-width="2"/>
+<text x="447.91249999999997" y="746" font-size="17" fill="#bcc5d1">Dato</text>
+<rect x="515.6140624999999" y="731" width="24" height="18" rx="7" fill="none" stroke="#bcc5d1" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="548.6140624999999" y="746" font-size="17" fill="#bcc5d1">Opcional</text></svg>

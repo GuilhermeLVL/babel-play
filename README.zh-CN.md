@@ -12,11 +12,11 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node ≥ 22](https://img.shields.io/badge/node-%E2%89%A5%2022-339933?logo=node.js&logoColor=white)](package.json)
 
-<img src="docs/img/capturar.png" alt="实时采集界面：在浏览器中生成双语字幕" width="900">
+<img src="docs/readme/games.webp" alt="Frasy 的游戏界面，由学习者自己的词汇生成" width="900">
 
 </div>
 
-> **状态（2026-10-18）：** 发布前。计费和登录已实现并通过测试，Cloudflare Workers 部署已在预发布环境运行；生产环境尚未上线。[发布状态](docs/ESTADO-DO-LANCAMENTO.md)（葡萄牙语）是当前有效内容的唯一来源。
+> **已上线：[frasy.com.br](https://frasy.com.br)。** 本页最新内容（架构、设计决策、测量结果）请看[英文版](README.md)。内部细节见[发布状态](docs/ESTADO-DO-LANCAMENTO.md)（葡萄牙语）。
 
 **目录：** [这是什么](#这是什么) · [如何运行](#如何运行) · [架构](#架构) · [套餐与云端 AI](#套餐与云端-ai) · [自托管](#自托管) · [部署](#部署) · [安全与隐私](#安全与隐私) · [参与贡献](#参与贡献) · [许可证](#许可证)
 
@@ -25,7 +25,7 @@
 - **实时字幕和翻译**：来源可以是浏览器标签页、系统音频（Windows loopback）或麦克风。悬浮字幕显示在视频或游戏之上。
 - **口译模式**：两个语言不通的人用一台设备面对面交谈；译文会被朗读出来（免费版使用设备自带语音，Premium 使用云端自然语音）。
 - **学习**：采用 FSRS-5 间隔重复，以及基于真实词表构建的 CEFR 路径，内容来自你听到的话。
-- **游戏**：九个用*你自己的*词汇生成的短游戏（记忆配对、找单词、听写、闪电对决、卡拉 OK 等）。答对的内容会计入复习。
+- **游戏**：22 个用*你自己的*词汇生成的短游戏（记忆配对、找单词、听写、闪电对决、卡拉 OK 等）。答对的内容会计入复习。
 - **导入**：Anki 牌组、文档（`.txt`、`.pdf`、`.docx`）和字幕（`.srt`、`.vtt`、`.ass`），均在浏览器中读取。
 - **本地优先**：模型在设备上运行（通过 transformers.js 使用 WebGPU 的 Whisper，WASM 作为后备；Opus-MT；以及 Mozilla 的 Bergamot，用于快速的 X→英语翻译）。没有账号时，不会向服务器发送任何数据。
 - **可选云端**（OpenRouter，零数据留存，需明确同意）：在你需要时提供更高质量。

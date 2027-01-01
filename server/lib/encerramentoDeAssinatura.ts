@@ -133,6 +133,15 @@ function pagasEmOrdem(cobrancas: CobrancaListadaAsaas[]): Array<{ c: CobrancaLis
     .sort((a, b) => a.em - b.em)
 }
 
+/** O fim do dia do vencimento mais próximo entre as cobranças em aberto (não removidas); `null` sem nenhuma. */
+function primeiroVencimentoEmAberto(cobrancas: CobrancaListadaAsaas[]): number | null {
+  const fins = cobrancas
+    .filter((c) => !c.deleted && (c.status === 'PENDING' || c.status === 'OVERDUE'))
+    .map((c) => fimDoDia(c.dueDate))
+    .filter((t): t is number => t !== null)
+  return fins.length ? Math.min(...fins) : null
+}
+
 const somaEmReais = (xs: Array<{ c: CobrancaListadaAsaas }>): number =>
   Math.round(xs.reduce((s, { c }) => s + c.value, 0) * 100) / 100
 
@@ -250,7 +259,8 @@ export async function encerrarAssinatura(
   if (!sub?.providerSubscriptionId) return { semAssinatura: true, valeAte: null, arrependimento: null }
   const assinaturaId = sub.providerSubscriptionId
 
-  const pagas = pagasEmOrdem(await listarCobrancasDaAssinatura(assinaturaId))
+  const cobrancas = await listarCobrancasDaAssinatura(assinaturaId)
+  const pagas = pagasEmOrdem(cobrancas)
   const primeira = pagas[0]
 
   if (primeira && dentroDoArrependimento(primeira.em, agora)) {
@@ -277,19 +287,37 @@ export async function encerrarAssinatura(
     }
   }
 
-  // Fora dos 7 dias: o fim do período vem do Asaas ANTES de cancelar (depois a assinatura some).
-  let fim: number | null = null
-  try {
-    fim = fimDoDia((await buscarAssinatura(assinaturaId)).nextDueDate)
-  } catch (err) {
-    log('warn', {
-      event: 'billing_fim_do_periodo_indisponivel',
-      error: String(err).slice(0, 160),
-      requestId: opts.requestId,
-    })
+  /* NADA PAGO nesta assinatura (o checkout que a pessoa abriu e não concluiu): cancelar NÃO cria período. O `nextDueDate`
+     do Asaas já nasce um ciclo à frente, com a 1ª cobrança ainda em aberto; usá-lo como fim dava um mês de Premium a quem
+     só abriu e cancelou (achado em 31/12/2026: assinatura em produção com R$ 0,00 recebido valendo até 15/01/2027). Vale
+     só o período que a linha JÁ tinha (o de uma assinatura anterior, paga). */
+  if (!primeira) {
+    await cancelarAssinatura(assinaturaId)
+    const jaTinha = sub.currentPeriodEnd ?? null
+    await subscriptionsRepo.upsert(userId, { status: 'canceled', cancelAtPeriodEnd: 1, currentPeriodEnd: jaTinha })
+    log('info', { event: 'billing_checkout_nao_pago_cancelado', requestId: opts.requestId })
+    return { semAssinatura: false, valeAte: jaTinha, arrependimento: null }
+  }
+
+  /* Fora dos 7 dias: o fim do período vem do Asaas ANTES de cancelar (depois a assinatura some). É o vencimento da
+     primeira cobrança em aberto; o `nextDueDate` só serve sem nenhuma, porque o Asaas gera a cobrança do mês seguinte com
+     antecedência e ele passa a apontar para o mês depois dela. */
+  let fim: number | null = primeiroVencimentoEmAberto(cobrancas)
+  if (fim === null) {
+    try {
+      fim = fimDoDia((await buscarAssinatura(assinaturaId)).nextDueDate)
+    } catch (err) {
+      log('warn', {
+        event: 'billing_fim_do_periodo_indisponivel',
+        error: String(err).slice(0, 160),
+        requestId: opts.requestId,
+      })
+    }
   }
   await cancelarAssinatura(assinaturaId)
-  const valeAte = fim ?? sub.currentPeriodEnd ?? null
+  /* Cancelar nunca ESTENDE o que o webhook concedeu (repetir o pedido também não). */
+  const concedido = sub.currentPeriodEnd ?? null
+  const valeAte = fim !== null && concedido !== null ? Math.min(fim, concedido) : (fim ?? concedido)
   await subscriptionsRepo.upsert(userId, { status: 'canceled', cancelAtPeriodEnd: 1, currentPeriodEnd: valeAte })
   return { semAssinatura: false, valeAte, arrependimento: null }
 }

@@ -484,6 +484,7 @@ async function ligar() {
   const frases = $('#livro');
   const estilo = $('#estilo');
   const fimDoDesenho = $('#tudo');
+  const ultima = $('#fim');
   const limite = (v) => Math.min(1, Math.max(0, v));
   /** Quanto o desenho pode girar com o ponteiro: tudo num objeto, pouco num desenho a tinta. */
   const giro = (q) => (q.rig ? 0.09 : q.obj === 'tinta' ? 0.4 : q.obj ? 1 : 0);
@@ -537,7 +538,10 @@ async function ligar() {
     for (const q of trilha) if (y >= q[2]) k = q;
     const de = k[0] ?? atual;
     const p = limite((y - k[2]) / (k[3] - k[2]));
+    /* O rodapé empurra o texto da última seção para cima: o desenho sobe junto, senão a onda passa por cima do campo. */
+    const sobe = (Math.max(0, v - ultima.getBoundingClientRect().bottom) / v) * S.VH;
     if (k === trilha.at(-1)) {
+      S.off(0, sobe);
       if (p >= 1 && digitado) return;
       if (p < 1) digitado = null;
     }
@@ -558,7 +562,7 @@ async function ligar() {
     S.viva = comPecas;
     const naHistoria = S.phone ? 0 : (de.rig ? 1 - e : 0) + (k[1].rig ? e : 0);
     /* no computador a cena fica ao lado do texto, então o véu do rodapé sai de cima dela */
-    S.off(S.VW * 0.25 * naHistoria, 0);
+    S.off(S.VW * 0.25 * naHistoria, sobe);
     veu.style.opacity = 1 - naHistoria;
     S.zoom = aTinta ? 1 + 0.6 * (giro(de) < 1 && de.obj ? 1 - e : 0) + 0.6 * (giro(k[1]) < 1 && k[1].obj ? e : 0) : 1;
     S.cam.ry = parado ? 0 : peso * (Math.sin(t * 0.45) * 0.75 + (ponteiro - 0.5) * 1.4);

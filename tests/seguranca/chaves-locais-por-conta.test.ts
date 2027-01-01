@@ -164,7 +164,7 @@ const EXCECOES: Array<{ motivo: string; chaves: string[] }> = [
   {
     motivo: 'Modelo, motor e desempenho do aparelho: cache, manifesto, sonda, vazão, falhas',
     chaves: [
-      'frasy.cena_folego',
+      'frasy.cena_folego_2',
       'babel.bergamot.falha',
       'babel.captura.audioDaTelaFalhou',
       'babel.captura.downloadConfirmado',

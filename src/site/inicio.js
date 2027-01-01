@@ -5,89 +5,45 @@
  * Todo o texto já está no HTML (`scripts/site/home.ts`): este arquivo só desenha. Sem WebGL 2 nada disto liga, e a página fica
  * com o texto corrido. O build o empacota sozinho (`scripts/site/empacotar.ts`), fora do bundle do app.
  */
+
 import {
   Box3,
   BoxGeometry,
-  BufferAttribute,
-  BufferGeometry,
   ConeGeometry,
   CylinderGeometry,
-  DataTexture,
-  DynamicDrawUsage,
   EdgesGeometry,
   Euler,
   ExtrudeGeometry,
-  FloatType,
-  HalfFloatType,
   LatheGeometry,
-  LinearFilter,
-  Matrix3,
-  Matrix4,
-  Mesh,
-  NearestFilter,
-  NoBlending,
-  OrthographicCamera,
-  PerspectiveCamera,
-  PlaneGeometry,
-  Points,
   Quaternion,
-  RGBAFormat,
-  Scene,
-  ShaderMaterial,
   Shape,
   SphereGeometry,
   TorusGeometry,
-  Vector2,
-  Vector3,
-  Vector4,
-  WebGLRenderTarget,
-  WebGLRenderer,
 } from 'three';
 
 import { simularMemoria } from '../core/learning/curvaDaMemoria';
 import { montaCena } from '../lib/historia/motor/boneco';
 import { criarMotor } from '../lib/historia/motor/motor';
+import * as doMotor from '../lib/historia/motor/tres';
 import { materiaPara } from '../lib/sinal/gosto';
 import { acrescentarFormas } from '../lib/sinal/palco/formas';
 
-/* Só o que o motor usa: passar o módulo inteiro traria o three todo. */
+/* O que o motor usa vem da MESMA lista do app (`tres.ts`): a cópia que morava aqui ficou sem `CanvasTexture`, e a home
+   inteira perdeu o desenho sem ninguém ver. Somam-se só os volumes do boneco. O módulo inteiro traria o three todo. */
 const THREE = {
+  ...doMotor,
   Box3,
   BoxGeometry,
-  BufferAttribute,
-  BufferGeometry,
   ConeGeometry,
   CylinderGeometry,
-  DataTexture,
-  DynamicDrawUsage,
   EdgesGeometry,
   Euler,
   ExtrudeGeometry,
-  FloatType,
-  HalfFloatType,
   LatheGeometry,
-  LinearFilter,
-  Matrix3,
-  Matrix4,
-  Mesh,
-  NearestFilter,
-  NoBlending,
-  OrthographicCamera,
-  PerspectiveCamera,
-  PlaneGeometry,
-  Points,
   Quaternion,
-  RGBAFormat,
-  Scene,
-  ShaderMaterial,
   Shape,
   SphereGeometry,
   TorusGeometry,
-  Vector2,
-  Vector3,
-  Vector4,
-  WebGLRenderTarget,
-  WebGLRenderer,
 };
 
 const $ = (s) => document.querySelector(s);

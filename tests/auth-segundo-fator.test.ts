@@ -21,6 +21,14 @@ beforeEach(() => {
   vi.clearAllMocks()
 })
 
+describe('signOut', () => {
+  it('sai só deste aparelho: os outros continuam conectados', async () => {
+    auth.signOut.mockResolvedValue({ error: null })
+    await svc.signOut()
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' })
+  })
+})
+
 describe('precisaDoSegundoFator', () => {
   it('conta com fator e sessão aal1 → precisa', async () => {
     auth.mfa.getAuthenticatorAssuranceLevel.mockResolvedValue({ data: { currentLevel: 'aal1', nextLevel: 'aal2' } })

@@ -28,8 +28,15 @@ const RASTRO_S = 2.6;
 /** A calma entre um ato e o próximo, em segundos: [a menor, quanto a mais pode levar]. */
 /** Quantos desenhos já pontilhados ficam à mão (2 MB cada um). */
 const GRAVURAS = 8;
-const CHAVE_DO_FOLEGO = 'frasy.cena_folego';
-const TENTA_DE_NOVO_MS = 3 * 24 * 3600_000;
+/* `_2`: a primeira guardava por três dias a parada de quem só engasgou ao abrir. Esses aparelhos recomeçam. */
+const CHAVE_DO_FOLEGO = 'frasy.cena_folego_2';
+const TENTA_DE_NOVO_MS = 6 * 3600_000;
+/** Ao abrir, a página compila, baixa e monta tudo: nada disso diz do aparelho. */
+const ABERTURA_MS = 3000;
+/** Parou nesta visita: uma nova chance, uma vez só, com a página já assentada. */
+const NOVA_CHANCE_MS = 60_000;
+/** Até uns 165 quadros por segundo. Em tela de 240 Hz ou mais, a metade deles já é lisa e custa a metade. */
+const MENOR_QUADRO_MS = 6;
 const ENTRE_ATOS = [2.6, 2.6] as const;
 const GESTO = { errou: 5, balancou: 6 } as const;
 const hex = (c: string): Rgb => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as unknown as Rgb;
@@ -83,7 +90,7 @@ export function criarMotorEmForma(
   const graos = o.leve ? 36_000 : pequeno ? 60_000 : 130_000;
   const pincel = criarPincel(cv, graos);
   /* Começa um degrau acima de onde este aparelho parou da outra vez: se foi só um dia ruim, ele volta. Quem nem no menor andou só tenta de novo
-     depois de uns dias, e placa de vídeo que é só o processador (`pincel.semPlaca`) nem tenta: ele é da legenda. */
+     depois de umas horas, e placa de vídeo que é só o processador (`pincel.semPlaca`) nem tenta: ele é da legenda. */
   const guardado = () => {
     try {
       const [d, em] = (localStorage.getItem(CHAVE_DO_FOLEGO) ?? '').split('@').map(Number);
@@ -92,8 +99,23 @@ export function criarMotorEmForma(
       return 0;
     }
   };
+  /** Por que a cena está parada, para os Ajustes explicarem. */
+  const dizerPorQue = (d: number) => {
+    if (o.caixa) return;
+    const { dataset } = document.documentElement;
+    if (pincel?.semPlaca) dataset.palcoParado = 'sem-placa';
+    else if (d === PARADA) dataset.palcoParado = 'lento';
+    else delete dataset.palcoParado;
+  };
+  let novaChance = 0;
   const folego = criarFolego(pincel?.semPlaca ? PARADA : guardado(), (d) => {
     parados = 0;
+    dizerPorQue(d);
+    if (d === PARADA && !novaChance)
+      novaChance = window.setTimeout(() => {
+        /* ouvindo, o processador é da legenda */
+        if (!pedido?.nivel && folego.tentarDeNovo()) acordar();
+      }, NOVA_CHANCE_MS);
     try {
       localStorage.setItem(CHAVE_DO_FOLEGO, `${d}@${Date.now()}`);
     } catch {
@@ -104,8 +126,21 @@ export function criarMotorEmForma(
   const parado = () => o.parado || folego.agora.parada;
   const gravuras = new Map<string, Nuvem>();
   if (!pincel) return null;
+  dizerPorQue(folego.agora.parada ? PARADA : 0);
+  /* As tarefas longas da página (`longtask`, só no Chromium): o quadro que atrasou por elas não conta contra a cena. */
+  const abriuEm = performance.now();
+  let presaAte = abriuEm + ABERTURA_MS;
+  let olheiro: PerformanceObserver | undefined;
+  try {
+    olheiro = new PerformanceObserver((l) => {
+      for (const t of l.getEntries()) presaAte = Math.max(presaAte, t.startTime + t.duration + 100);
+    });
+    olheiro.observe({ type: 'longtask' });
+  } catch {
+    /* sem isto, vale só o tempo de abertura */
+  }
   const raiz = document.documentElement;
-  const QUADRO_MS = o.leve ? 1000 / 30 - 3 : 0;
+  const QUADRO_MS = o.leve ? 1000 / 30 - 3 : MENOR_QUADRO_MS;
 
   let pedido: Pedido | null = null;
   let de: EmCena | null = null;
@@ -454,7 +489,8 @@ export function criarMotorEmForma(
     quadro = 0;
     if (!vivo || doc.hidden) return;
     /* a viagem custa o dobro e não diz do aparelho; travando nela, diz */
-    if (!parado() && (e === 1 || agora - quadroDeAntes > 60)) folego.contar(agora - quadroDeAntes);
+    if (!parado() && (e === 1 || agora - quadroDeAntes > 60))
+      folego.contar(agora - quadroDeAntes, quadroDeAntes < presaAte);
     quadroDeAntes = agora;
     if (agora - antes >= QUADRO_MS) {
       const dt = Math.min(0.05, (agora - antes) / 1000);
@@ -552,6 +588,9 @@ export function criarMotorEmForma(
     encerrar() {
       vivo = false;
       win.cancelAnimationFrame(quadro);
+      clearTimeout(novaChance);
+      olheiro?.disconnect();
+      if (!o.caixa) delete document.documentElement.dataset.palcoParado;
       for (const s of SINAIS) win.removeEventListener(s, aoMexer, { capture: true });
       doc.removeEventListener('pointerleave', aoSair);
       doc.removeEventListener('visibilitychange', aoVoltar);

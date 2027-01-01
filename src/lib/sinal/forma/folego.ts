@@ -21,10 +21,11 @@ const MINIMO = 5;
 const LENTO_MS = 22;
 /** Uma tela de 30 Hz dá 33 ms. Acima disto quem atrasa é o desenho. */
 const TELA_LENTA_MS = 38;
-/** Abaixo de uns 12 quadros por segundo não há movimento a salvar: vai direto ao fim. */
+/** Abaixo de uns 12 quadros por segundo quase não há movimento a salvar: vai direto ao menor degrau. */
 const TRAVADO_MS = 80;
 /** Intervalo maior que isto é pausa (aba escondida, descanso), não lentidão. */
 const PAUSA_MS = 1500;
+const PERDAO_MS = 10_000;
 
 export function criarFolego(inicio = 0, aoMudar?: (degrau: number) => void) {
   let degrau = Math.max(0, Math.min(PARADA, Math.floor(inicio) || 0));
@@ -34,6 +35,8 @@ export function criarFolego(inicio = 0, aoMudar?: (degrau: number) => void) {
   /** Janelas lentas seguidas: uma só pode ser o computador ocupado com outra coisa. */
   let lentas = 0;
   let desistiu = false;
+  /** Quanto atraso já foi perdoado por ser da página, e não da cena. */
+  let perdoado = 0;
   const ir = (d: number) => {
     degrau = d;
     aoMudar?.(d);
@@ -42,9 +45,18 @@ export function criarFolego(inicio = 0, aoMudar?: (degrau: number) => void) {
     get agora() {
       return DEGRAUS[degrau];
     },
-    /** `ms` desde o quadro anterior. */
-    contar(ms: number) {
+    /**
+     * `ms` desde o quadro anterior. `ocupada`: a página estava presa em outra coisa (abrindo, preparando um modelo). Esse atraso não é dos
+     * grãos, e contá-lo congelava a cena de computador bom logo na abertura. O perdão tem teto: quem vive preso é lento de verdade.
+     */
+    contar(ms: number, ocupada = false) {
       if (desistiu || degrau === PARADA || ms <= 0) return;
+      if (ocupada && perdoado < PERDAO_MS) {
+        perdoado += ms;
+        quadros = [];
+        soma = lentas = 0;
+        return;
+      }
       if (ms > PAUSA_MS) {
         quadros = [];
         soma = 0;
@@ -59,7 +71,8 @@ export function criarFolego(inicio = 0, aoMudar?: (degrau: number) => void) {
       if (meio <= LENTO_MS) return void (antesDeDescer = lentas = 0);
       if (++lentas < 2) return;
       lentas = 0;
-      if (meio > TRAVADO_MS) return ir(PARADA);
+      /* travado: o menor degrau que ainda se mexe ganha uma chance antes de a cena parar */
+      if (meio > TRAVADO_MS) return ir(degrau < PARADA - 1 ? PARADA - 1 : PARADA);
       if (antesDeDescer && degrau >= 2 && meio > antesDeDescer * 0.92 && meio < TELA_LENTA_MS) {
         desistiu = true;
         return ir(0);
@@ -68,6 +81,14 @@ export function criarFolego(inicio = 0, aoMudar?: (degrau: number) => void) {
       const proximo = degrau + (meio > TELA_LENTA_MS ? 2 : 1);
       if (proximo < PARADA || meio > TELA_LENTA_MS) return ir(Math.min(PARADA, proximo));
       if (degrau < PARADA - 1) ir(PARADA - 1);
+    },
+    /** A cena parada ganha mais uma chance, no menor degrau que se mexe. */
+    tentarDeNovo() {
+      if (degrau !== PARADA) return false;
+      quadros = [];
+      soma = lentas = antesDeDescer = 0;
+      ir(PARADA - 1);
+      return true;
     },
   };
 }

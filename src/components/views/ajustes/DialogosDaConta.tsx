@@ -1,10 +1,13 @@
 import { AtSign, Check, Circle, Info, KeyRound, Loader2, ShieldCheck, Trash2 } from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, Suspense, useEffect, useState } from 'react';
 
 import { excluirConta, type ResultadoDaExclusao } from '../../../data/api';
 import * as auth from '../../../lib/auth';
 import { comBaseDoApp } from '../../../lib/baseDoApp';
+import { lazyComRecarga } from '../../../lib/lazyComRecarga';
+import { pedirEntrada } from '../../../lib/pedirConta';
 import { supabase } from '../../../lib/supabase';
+import { chaveDoTurnstile } from '../../../lib/turnstile';
 import { toast } from '../../Toast';
 import { Dialogo, fecharDialogoDe } from '../../ui';
 import { RelatorioDaExclusao } from '../perfil/AbaDados';
@@ -97,9 +100,74 @@ function Erro({ msg }: { msg: string | null }) {
 }
 
 /** Confere a senha atual entrando de novo com ela (não cria conta nem sessão nova de outro usuário). */
-async function conferirSenha(email: string, senha: string): Promise<boolean> {
-  if (!email || !senha) return false;
-  return (await auth.signInEmail(email, senha)).ok;
+const CaptchaDaPorta = lazyComRecarga(() => import('../../auth/CaptchaDaPorta'));
+
+/**
+ * QUEM ESTÁ PEDINDO É O DONO DA CONTA? Com a senha atual ou, na conta com verificação em duas etapas, com o código do app
+ * autenticador: entrar de novo com a senha rebaixaria a sessão para `aal1`, e o Supabase só troca senha e e-mail em `aal2`.
+ * A senha leva a resposta do captcha quando ele está ligado: sem ela o Supabase recusa, e a tela dizia "não confere".
+ */
+function useConferencia(email: string) {
+  const [comCodigo, setComCodigo] = useState<boolean | null>(null);
+  const [valor, setValor] = useState('');
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const [rodada, setRodada] = useState(0);
+  const chave = chaveDoTurnstile();
+  useEffect(() => {
+    let vivo = true;
+    void auth.listTotpFactors().then(
+      (f) => vivo && setComCodigo(f.some((x) => x.verified)),
+      () => vivo && setComCodigo(false),
+    );
+    return () => {
+      vivo = false;
+    };
+  }, []);
+
+  /** `null` = conferido; senão, a frase do erro. */
+  const conferir = async (): Promise<string | null> => {
+    if (comCodigo) {
+      if (valor.length !== 6) return 'Digite os 6 números do app autenticador.';
+      const r = await auth.verificarSegundoFator(valor);
+      return r.ok ? null : (r.message ?? 'Código inválido.');
+    }
+    if (!email || !valor) return 'Digite a sua senha atual.';
+    if (chave && !captcha) return 'Conclua a verificação de segurança para continuar.';
+    const r = await auth.signInEmail(email, valor, ...(captcha ? [{ captchaToken: captcha }] : []));
+    if (chave) {
+      setCaptcha(null);
+      setRodada((n) => n + 1);
+    }
+    if (r.ok) return null;
+    if (r.code === 'captcha_failed') return 'A verificação de segurança não foi aceita. Refaça e tente de novo.';
+    if (r.code === 'sem_rede') return 'Sem conexão. Tente de novo.';
+    return 'A senha atual não confere.';
+  };
+
+  const campo = (
+    <>
+      <div className="form-l">
+        <label htmlFor="dg-conferencia">{comCodigo ? 'Código do app autenticador' : 'Sua senha atual'}</label>
+        <input
+          key={String(comCodigo)}
+          className="campo"
+          id="dg-conferencia"
+          type={comCodigo ? 'text' : 'password'}
+          inputMode={comCodigo ? 'numeric' : undefined}
+          maxLength={comCodigo ? 6 : undefined}
+          autoComplete={comCodigo ? 'one-time-code' : 'current-password'}
+          value={valor}
+          onChange={(e) => setValor(comCodigo ? e.target.value.replace(/\D/g, '') : e.target.value)}
+        />
+      </div>
+      {chave && comCodigo === false && (
+        <Suspense fallback={<div style={{ minHeight: 65 }} />}>
+          <CaptchaDaPorta sitekey={chave} rodada={rodada} onToken={setCaptcha} />
+        </Suspense>
+      )}
+    </>
+  );
+  return { campo, conferir, pronta: comCodigo !== null };
 }
 
 /** A conta entrou só pelo Google (sem identidade de e-mail)? Aí não há senha atual para conferir. */
@@ -134,7 +202,7 @@ function SemSenhaNaConta({ aoFechar }: { aoFechar: () => void }) {
 
 function TrocarEmail({ emailAtual, aoFechar }: { emailAtual: string; aoFechar: () => void }) {
   const [novo, setNovo] = useState('');
-  const [senha, setSenha] = useState('');
+  const { campo, conferir, pronta } = useConferencia(emailAtual);
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const enviar = async (el: HTMLElement) => {
@@ -142,7 +210,8 @@ function TrocarEmail({ emailAtual, aoFechar }: { emailAtual: string; aoFechar: (
     if (!/^\S+@\S+\.\S+$/.test(novo)) return setErro('Confira o e-mail novo.');
     setOcupado(true);
     try {
-      if (!(await conferirSenha(emailAtual, senha))) return setErro('A senha atual não confere.');
+      const recusa = await conferir();
+      if (recusa) return setErro(recusa);
       const r = await supabase?.auth.updateUser({ email: novo });
       if (!r || r.error) return setErro(r?.error?.message ?? 'Não deu para trocar o e-mail agora.');
       toast.ok('Link de confirmação enviado para o e-mail novo');
@@ -170,24 +239,14 @@ function TrocarEmail({ emailAtual, aoFechar }: { emailAtual: string; aoFechar: (
             onChange={(e) => setNovo(e.target.value)}
           />
         </div>
-        <div className="form-l">
-          <label htmlFor="dg-senha">Sua senha atual</label>
-          <input
-            className="campo"
-            id="dg-senha"
-            type="password"
-            autoComplete="current-password"
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-          />
-        </div>
+        {campo}
         <Erro msg={erro} />
       </div>
       <Pe>
         <button
           type="button"
           className="btn btn-solid"
-          disabled={ocupado}
+          disabled={ocupado || !pronta}
           onClick={(e) => void enviar(e.currentTarget)}
         >
           {ocupado && <Loader2 className="gira" aria-hidden />} Enviar confirmação
@@ -198,7 +257,7 @@ function TrocarEmail({ emailAtual, aoFechar }: { emailAtual: string; aoFechar: (
 }
 
 function TrocarSenha({ email, aoFechar }: { email: string; aoFechar: () => void }) {
-  const [atual, setAtual] = useState('');
+  const { campo, conferir, pronta } = useConferencia(email);
   const [nova, setNova] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -207,7 +266,8 @@ function TrocarSenha({ email, aoFechar }: { email: string; aoFechar: () => void 
     if (forcaDaSenha(nova) < 2) return setErro('A senha nova está fraca demais. Veja os requisitos abaixo.');
     setOcupado(true);
     try {
-      if (!(await conferirSenha(email, atual))) return setErro('A senha atual não confere.');
+      const recusa = await conferir();
+      if (recusa) return setErro(recusa);
       const r = await auth.updatePassword(nova);
       if (!r.ok) return setErro(r.message ?? 'Não deu para trocar a senha agora.');
       await supabase?.auth.signOut({ scope: 'others' });
@@ -225,17 +285,7 @@ function TrocarSenha({ email, aoFechar }: { email: string; aoFechar: () => void 
       aoFechar={aoFechar}
     >
       <div className="dlg-corpo">
-        <div className="form-l">
-          <label htmlFor="dg-atual">Senha atual</label>
-          <input
-            className="campo"
-            id="dg-atual"
-            type="password"
-            autoComplete="current-password"
-            value={atual}
-            onChange={(e) => setAtual(e.target.value)}
-          />
-        </div>
+        {campo}
         <div className="form-l">
           <label htmlFor="dg-nova">Senha nova</label>
           <input
@@ -256,7 +306,7 @@ function TrocarSenha({ email, aoFechar }: { email: string; aoFechar: () => void 
         <button
           type="button"
           className="btn btn-solid"
-          disabled={ocupado}
+          disabled={ocupado || !pronta}
           onClick={(e) => void trocar(e.currentTarget)}
         >
           {ocupado && <Loader2 className="gira" aria-hidden />} Trocar senha
@@ -337,12 +387,19 @@ function AtivarDuasEtapas({ aoFechar, aoAtivar }: { aoFechar: () => void; aoAtiv
             </div>
           </div>
         </div>
+        <p className="mut" style={{ fontSize: 13, marginTop: 12 }}>
+          A cada entrada, o Frasy vai pedir o código que aparece nesse aplicativo. Ele não chega por e-mail nem por SMS.
+          Guarde a chave acima num lugar seguro: é com ela que você recupera o acesso se perder o celular.
+        </p>
         <Erro msg={erro} />
       </div>
       <Pe>
         {sessaoExpirada && (
-          /* Sair leva à porta de entrada do app (o mesmo "Sair" de Ajustes → Conta). */
-          <button type="button" className="btn btn-outline" onClick={() => void auth.signOut()}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => void auth.signOut().then(() => pedirEntrada('login'))}
+          >
             Sair e entrar de novo
           </button>
         )}

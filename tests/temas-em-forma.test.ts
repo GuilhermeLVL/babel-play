@@ -209,14 +209,31 @@ describe('o fôlego do aparelho', () => {
     correr(f, () => 55)
     expect(f.agora).toBe(DEGRAUS[PARADA])
   })
-  it('travado de vez (menos de 12 quadros por segundo), para em poucos segundos', () => {
+  it('página presa na abertura não congela a cena; presa para sempre, congela', () => {
+    const f = criarFolego()
+    for (let i = 0; i < 25; i++) f.contar(300, true)
+    correr(f, () => 8.3)
+    expect(f.agora).toBe(DEGRAUS[0])
+    for (let i = 0; i < 200; i++) f.contar(300, true)
+    expect(f.agora).toBe(DEGRAUS[PARADA])
+  })
+  it('parada, ganha uma nova chance no menor degrau que se mexe, e volta a parar se não andar', () => {
+    const f = criarFolego()
+    correr(f, () => 300)
+    expect(f.tentarDeNovo()).toBe(true)
+    expect(f.agora).toBe(DEGRAUS[PARADA - 1])
+    expect(f.tentarDeNovo()).toBe(false)
+    correr(f, () => 300)
+    expect(f.agora).toBe(DEGRAUS[PARADA])
+  })
+  it('travado de vez (menos de 12 quadros por segundo), tenta o menor degrau e para em poucos segundos', () => {
     const f = criarFolego()
     let passou = 0
     while (!f.agora.parada && passou < 60_000) {
       f.contar(300)
       passou += 300
     }
-    expect(passou).toBeLessThanOrEqual(3600)
+    expect(passou).toBeLessThanOrEqual(6600)
   })
   it('uma pausa não é lentidão, e o começo guardado é respeitado', () => {
     const f = criarFolego(2)

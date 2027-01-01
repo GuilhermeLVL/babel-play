@@ -15,6 +15,8 @@ export interface EstadoDaSessaoSupabase {
   processingCallback: boolean;
   /** Conta com 2FA e sessão ainda `aal1`: o App mostra o desafio do código antes de entrar. */
   segundoFatorPendente: boolean;
+  /** Conta que acabou de entrar e ainda não se sabe se falta o código: o App espera, em vez de abrir e fechar. */
+  conferindoSegundoFator: boolean;
   /** Reconfere o nível da sessão (depois de o código ser aceito). */
   reconferirSegundoFator: () => void;
 }
@@ -34,6 +36,8 @@ function idDaConta(s: { user?: unknown } | null): string | null {
   const id = (s?.user as { id?: unknown } | undefined)?.id;
   return typeof id === 'string' && id ? id : null;
 }
+
+const PRAZO_DO_SEGUNDO_FATOR_MS = 4_000;
 
 function sessaoDeConta<S extends { user?: unknown }>(s: S | null | undefined): S | null {
   return s && !ehSessaoAnonima(s) ? s : null;
@@ -61,21 +65,31 @@ export function useSessaoSupabase(): EstadoDaSessaoSupabase {
   // OAuth/recuperação voltam em /auth/callback: mostra um spinner até a sessão resolver e limpa a URL.
   const [processingCallback, setProcessingCallback] = useState(authRequired && isOnAuthCallback());
   // Fase 6 — 2FA de verdade: senha/Google dão sessão aal1; com fator ativo, falta o código.
-  const [segundoFatorPendente, setSegundoFatorPendente] = useState(false);
+  /* A resposta é DE UMA CONTA (`id`): trocar de conta pergunta de novo, e a renovação do token da mesma conta não
+     desmonta o app. Sem resposta ainda, `conferindoSegundoFator`: antes o app abria inteiro e só depois pedia o código. */
+  const [nivel, setNivel] = useState<{ id: string | null; pendente: boolean } | null>(null);
+  const idAtual = idDaConta(session ?? null);
   const [conferencia, setConferencia] = useState(0);
   useEffect(() => {
     if (!authRequired || !session) {
-      setSegundoFatorPendente(false);
+      setNivel(null);
       return;
     }
     let vivo = true;
+    const responder = (pendente: boolean) => {
+      if (vivo) setNivel({ id: idAtual, pendente });
+    };
+    /* A pergunta é local (lê o token); o prazo é só para ela nunca segurar o app. O servidor é a barreira. */
+    const prazo = setTimeout(() => responder(false), PRAZO_DO_SEGUNDO_FATOR_MS);
     void precisaDoSegundoFator().then((p) => {
-      if (vivo) setSegundoFatorPendente(p);
+      clearTimeout(prazo);
+      responder(p);
     });
     return () => {
       vivo = false;
+      clearTimeout(prazo);
     };
-  }, [session, conferencia]);
+  }, [session, idAtual, conferencia]);
   /**
    * O pacote do Supabase agora chega por `import()` (ver lib/supabase — ele era 96% código não
    * executado no arranque de quem não usa login). Isso custa um `await` aqui, porque
@@ -157,7 +171,8 @@ export function useSessaoSupabase(): EstadoDaSessaoSupabase {
     recovery,
     setRecovery,
     processingCallback,
-    segundoFatorPendente,
+    segundoFatorPendente: nivel?.id === idAtual && nivel.pendente,
+    conferindoSegundoFator: authRequired && !!session && nivel?.id !== idAtual,
     reconferirSegundoFator: () => setConferencia((n) => n + 1),
   };
 }

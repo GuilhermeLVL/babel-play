@@ -105,8 +105,15 @@ export default function App() {
      esperar o servidor em memória, o Início pinta no primeiro desenho (carga-rapida-no-celular, 2.4). */
   const [onboarded, setOnboarded] = useState<boolean | null>(() => (authRequired && estaAnonimo() ? true : null));
 
-  const { session, recovery, setRecovery, processingCallback, segundoFatorPendente, reconferirSegundoFator } =
-    useSessaoSupabase();
+  const {
+    session,
+    recovery,
+    setRecovery,
+    processingCallback,
+    segundoFatorPendente,
+    conferindoSegundoFator,
+    reconferirSegundoFator,
+  } = useSessaoSupabase();
 
   /* No checkout (`/plano/assinar`, `/plano/assinado`) nada sobe por cima nem toma a tela: a
      migração e a pergunta da idade esperam a pessoa sair dali (funil de venda, 2026-09-29). */
@@ -367,11 +374,28 @@ export default function App() {
     );
   }
   // Marco 1: porta de login. Só no modo público (authRequired); no local é pulada inteira.
-  if (authRequired && session === undefined) {
+  if (authRequired && (session === undefined || conferindoSegundoFator)) {
     return (
       <div className="flex h-tela w-full items-center justify-center bg-canvas text-ink-muted text-sm">
         {t('Carregando…')}
       </div>
+    );
+  }
+  /* Fase 6 — 2FA de verdade: com app autenticador ativo, a sessão de senha/Google é aal1 e o servidor
+     recusa as rotas sensíveis. O código é pedido aqui, logo depois do login, e ANTES
+     de redefinir a senha: com 2FA o Supabase só troca a senha em sessão aal2. */
+  if (authRequired && session && segundoFatorPendente) {
+    return (
+      <Suspense
+        fallback={
+          <div className="flex h-tela w-full items-center justify-center bg-canvas text-ink-muted text-sm">
+            {t('Carregando…')}
+          </div>
+        }
+      >
+        <DesafioSegundoFator onConcluido={reconferirSegundoFator} />
+        <Toaster />
+      </Suspense>
     );
   }
   if (authRequired && recovery) {
@@ -384,22 +408,6 @@ export default function App() {
         }
       >
         <ResetPassword onDone={() => setRecovery(false)} />
-        <Toaster />
-      </Suspense>
-    );
-  }
-  /* Fase 6 — 2FA de verdade: com app autenticador ativo, a sessão de senha/Google é aal1 e o servidor
-     recusa as rotas sensíveis. O código é pedido aqui, logo depois do login. */
-  if (authRequired && session && segundoFatorPendente) {
-    return (
-      <Suspense
-        fallback={
-          <div className="flex h-tela w-full items-center justify-center bg-canvas text-ink-muted text-sm">
-            {t('Carregando…')}
-          </div>
-        }
-      >
-        <DesafioSegundoFator onConcluido={reconferirSegundoFator} />
         <Toaster />
       </Suspense>
     );

@@ -243,8 +243,16 @@ describe('O segundo fator no Quest', () => {
     await enviar(campo('Código'))
     expect(aoConcluir).toHaveBeenCalledTimes(1)
 
+    // A pessoa precisa saber de onde vem o código, e o que fazer sem o aplicativo.
+    expect(screen.getByText(/não chega por e-mail nem por SMS/)).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'contato@frasy.com.br' })).toBeTruthy()
+
+    // "Outra conta" sai E pede a tela de entrar: só sair abria o app sem conta.
+    const pediu = vi.fn()
+    window.addEventListener('babel_pedir_entrada', (e) => pediu((e as CustomEvent).detail))
     fireEvent.click(screen.getByRole('button', { name: 'Sair e entrar com outra conta' }))
     expect(auth.signOut).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(pediu).toHaveBeenCalledWith({ modo: 'login' }))
   })
 })
 

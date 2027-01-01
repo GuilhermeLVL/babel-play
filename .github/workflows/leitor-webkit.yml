@@ -1,0 +1,57 @@
+# O LEITOR NO WEBKIT (o motor do Safari). A suíte existia só para rodar à mão antes do merge (`playwright.webkit.config.ts`), e quem não
+# tem um Mac, ou está num ambiente sem o download do WebKit, ficava sem ela. A imagem oficial do Playwright já traz o navegador, então aqui
+# ela roda sozinha em todo PR que toca o leitor. Fora da CI obrigatória: a execução longa não segura os outros PRs.
+name: leitor-webkit
+
+on:
+  pull_request:
+    paths:
+      - 'src/lib/leitor/**'
+      - 'src/components/views/leitor/**'
+      - 'src/core/leitura/**'
+      - 'tests/e2e/leitor*.e2e.ts'
+      - 'playwright.webkit.config.ts'
+      - '.github/workflows/leitor-webkit.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: leitor-webkit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    # A tag tem de ser a versão do `@playwright/test` no `package-lock.json`, como no `ci.yml`.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001 --ipc=host
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        projeto: [webkit-iphone, webkit-desktop]
+    name: webkit (${{ matrix.projeto }})
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        timeout-minutes: 5
+      - name: O leitor no WebKit
+        timeout-minutes: 50
+        run: npx playwright test -c playwright.webkit.config.ts --project=${{ matrix.projeto }} --reporter=list,github
+      - name: Artefato (trace, screenshot)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: leitor-webkit-${{ matrix.projeto }}
+          path: test-results/
+          if-no-files-found: ignore

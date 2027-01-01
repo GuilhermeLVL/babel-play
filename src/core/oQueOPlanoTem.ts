@@ -46,6 +46,8 @@ interface FlagsDaVitrine {
   vozNatural: boolean;
   /** `anuncios`: o Grátis tem anúncio, então "sem anúncios" é um benefício. */
   comAnuncios: boolean;
+  /** `nuvem_gratuita_alivio`: o Grátis tem horas de nuvem no aparelho fraco; desligada, nada se promete. */
+  comAlivio?: boolean;
   /** `creditos_de_uso`: os créditos existem; sem ela o Plus não promete a mesada (planos v5, D8). */
   creditosDeUso?: boolean;
 }
@@ -86,13 +88,17 @@ export function itensDaVitrine(id: PlanoDaVitrine, f: FlagsDaVitrine): ItemDoPla
             },
           ]
         : []),
-      {
-        tema: 'nuvem',
-        texto: {
-          texto: 'Nuvem: até {horas} h por mês, para aparelho fraco, quando disponível',
-          valores: { horas: horasDoAlivioDoGratis() },
-        },
-      },
+      ...(f.comAlivio
+        ? [
+            {
+              tema: 'nuvem' as const,
+              texto: {
+                texto: 'Nuvem: até {horas} h por mês, para aparelho fraco, quando disponível',
+                valores: { horas: horasDoAlivioDoGratis() },
+              },
+            },
+          ]
+        : []),
     ];
   if (id === 'pro4')
     return [

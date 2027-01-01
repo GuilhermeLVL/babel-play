@@ -419,7 +419,8 @@ class View {
         return this.#overlayer
     }
     destroy() {
-        if (this.document) this.#observer.unobserve(this.document.body)
+        // FRASY: o capítulo pode sair antes de ter `body` (fechar o leitor durante a carga)
+        if (this.document?.body) this.#observer.unobserve(this.document.body)
     }
 }
 
@@ -959,6 +960,8 @@ export class Paginator extends HTMLElement {
             this.start - size, this.end - size, this.#getRectMapper())
     }
     #afterScroll(reason) {
+        // FRASY: a rolagem que termina depois de o capítulo sair não tem o que medir
+        if (!this.#view?.document?.body) return
         const range = this.#getVisibleRange()
         this.#lastVisibleRange = range
         // don't set new anchor if relocation was to scroll to anchor

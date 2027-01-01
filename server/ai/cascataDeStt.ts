@@ -40,6 +40,7 @@
  * que já tem, e se não chegar a ser chamada (outra, mais barata, atendeu) o pedido volta ao balde.
  */
 import { contarAdmissaoRecusada } from '../http/metricas'
+import { avisarCreditoEsgotado } from '../lib/creditoDeIa'
 import { arquivoDoAudio } from '../lib/duracaoDeAudio'
 import { log } from '../lib/logger'
 import { custoDeStt } from '../lib/orcamentoDeIa'
@@ -467,6 +468,7 @@ export async function percorrerCascataDeStt(
 
 /** A perna que falhou e não era a última: o log diz qual, com o corpo do terceiro cortado. */
 function logFalhaDaPerna(perna: Provedor, status: number, texto: string, requestId?: string): void {
+  avisarCreditoEsgotado(perna.rotulo, status)
   log('warn', {
     event: 'stt_provedor_falhou',
     route: '/api/ai/stt',

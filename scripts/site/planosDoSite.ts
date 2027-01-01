@@ -14,6 +14,7 @@
  * O ANUAL. Vendido só com `ANUAL_ENABLED=1` no Worker (o app lê `/api/abertura`); o build não lê o Worker, então
  * recebe `SITE_ANUAL_A_VENDA=1` quando o anual abrir. Sem ela, a página não mostra preço anual nem fala do anual.
  */
+import { FLAG_NUVEM_GRATUITA_ALIVIO } from '../../src/core/nuvemDeAlivio';
 import {
   EM_BREVE_DA_V4,
   type Frase,
@@ -101,6 +102,7 @@ const flagsDaVitrine = (flags: Set<string>) => ({
   iaDeEstudo: flags.has(FLAG_IA_DE_ESTUDO),
   vozNatural: flags.has(FLAG_VOZ_NATURAL),
   comAnuncios: flags.has(FLAG_ANUNCIOS),
+  comAlivio: flags.has(FLAG_NUVEM_GRATUITA_ALIVIO),
 });
 
 function beneficios(id: PlanoPago, flags: Set<string>): string[] {
@@ -168,7 +170,9 @@ export function planosDoSite(flags: Set<string>, anualAVenda = false): PlanosDoS
           'Revisão espaçada e jogos com as palavras que você salvou',
           'Importação de baralhos Anki, PDF, DOCX e legendas',
           'Modo intérprete com a voz do aparelho',
-          `Nuvem: até ${numeroBr(horasDoAlivioDoGratis())} h por mês, para aparelho fraco, quando disponível`,
+          ...(ligada(FLAG_NUVEM_GRATUITA_ALIVIO)
+            ? [`Nuvem: até ${numeroBr(horasDoAlivioDoGratis())} h por mês, para aparelho fraco, quando disponível`]
+            : []),
         ],
     teste: {
       plano: PLAN_MATRIX[teste].rotulo,

@@ -136,8 +136,8 @@ describe('o registro depois do prefixo fixo', () => {
 
   /* O D2 não mudou a versão (o registro entra pela chave, não pelo prompt fixo). A SEC-F3-2 mudou de propósito: o
      contexto passou a ir delimitado e o L2 de antes (onde pode haver entrada envenenada) deixa de ser servido. */
-  it('a versão do prompt é a do SEC-F3-2 — só uma mudança do prompt FIXO a troca', () => {
-    expect(versaoDoPrompt).toBe('ad4de499a81297d5')
+  it('a versão do prompt é a da regra de gênero (31/12/2026) — só uma mudança do prompt FIXO a troca', () => {
+    expect(versaoDoPrompt).toBe('04730117233aca8a')
   })
 })
 

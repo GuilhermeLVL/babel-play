@@ -6,6 +6,8 @@
  *  - `cobranca_pendente`: evento do Asaas `nao-aplicado` (o pagamento chegou e o plano NÃO foi concedido). Não some
  *    sozinho: alguém tem de reaplicar em Admin › Cobrança;
  *  - `jobs`: cron que não termina há tempo demais (a linha `g:fim:<job>` de `travas`, gravada por `executar.ts`);
+ *  - `credito_ia`: o crédito pré-pago do OpenRouter (o limite da chave) perto do fim, ou a chave recusada
+ *    (`creditoDeIa.ts`). O dinheiro do assinante NÃO recarrega o OpenRouter: sem este aviso, a nuvem acabaria em silêncio;
  *  - `orcamento_ia`: o orçamento mensal ou do dia perto do fim (a 100% a nuvem fecha para todos).
  *
  * `avaliarJobs` é pura (relógio, jobs e marcas entram por parâmetro) para o teste cobrir os limites.
@@ -16,6 +18,7 @@ import { db, linhas } from '../db/db'
 import { billingEventsRepo } from '../db/repositories/billingEvents'
 import { PREFIXO_DO_FIM } from '../jobs/executar'
 import { type Job, JOBS } from '../jobs/registro'
+import { checarCreditoDeIa } from './creditoDeIa'
 import { estadoDoOrcamento } from './orcamentoDeIa'
 
 export interface Checagem {
@@ -118,6 +121,8 @@ export async function coletarSaude(env: NodeJS.ProcessEnv = process.env, agora =
     ok: pct < 90 && o.esgotadoEm === null && o.dia.esgotadoEm === null,
     detalhe: `mês ${o.percentual ?? '—'}% e dia ${o.dia.percentual ?? '—'}% do teto`,
   })
+
+  checagens.push(await checarCreditoDeIa(env))
 
   return { ok: checagens.every((c) => c.ok), em: new Date(agora).toISOString(), checagens }
 }

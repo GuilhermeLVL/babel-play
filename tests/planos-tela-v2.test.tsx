@@ -6,7 +6,7 @@
  *
  * 1. O título do produto ("Legenda bilíngue de qualquer coisa que você ouve, em qualquer aparelho") e
  *    o seletor Mensal/Anual, com "até N% a menos" calculado da matriz.
- * 2. Duas colunas: Grátis (o aparelho sem limite e as horas de nuvem para aparelho fraco) e Premium
+ * 2. Duas colunas: Grátis (o aparelho sem limite; as horas de nuvem só com `nuvem_gratuita_alivio`) e Premium
  *    (a Nuance, as horas de nuvem do mês, o intérprete automático e a voz neural).
  * 3. CÓDIGO DE DEFESA DO CONSUMIDOR: as horas de nuvem do mês nunca aparecem sem o teto do dia — no
  *    mesmo item do cartão e no pé da tabela, com os números da matriz.
@@ -116,13 +116,13 @@ describe('o título e o período', () => {
 })
 
 describe('as duas colunas', () => {
-  it('Grátis: "Tradução rápida ao vivo", o aparelho sem limite e 45 min (0,75 h) por mês de nuvem para aparelho fraco', async () => {
+  it('Grátis: "Tradução rápida ao vivo", o aparelho sem limite, e nada de nuvem enquanto a de alívio está desligada', async () => {
     montarMocks()
     await abrirPlanos()
     const texto = cartao('gratis').textContent ?? ''
     expect(texto).toContain('Tradução rápida ao vivo')
     expect(texto).toMatch(/no aparelho, sem limite/)
-    expect(texto).toMatch(/até 0,75 h por mês, para aparelho fraco/)
+    expect(texto).not.toMatch(/aparelho fraco/)
   })
 
   it('Premium: a Nuance com outras formas, formal ou informal, as horas de nuvem, o intérprete automático e a voz neural', async () => {

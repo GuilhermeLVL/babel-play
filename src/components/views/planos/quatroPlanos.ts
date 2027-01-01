@@ -119,6 +119,8 @@ export interface ContextoDosPlanos {
   visiveis: readonly PlanoDaTela[];
   /** A flag `anuncios` existe e está ligada (decisão 13). */
   comAnuncios: boolean;
+  /** A flag `nuvem_gratuita_alivio` está ligada: só então o Grátis fala das horas de nuvem do aparelho fraco. */
+  comAlivio?: boolean;
   /**
    * A flag `voz_natural` está ligada. Desligada, a voz neural não existe para ninguém: nem o cartão nem a
    * comparação a prometem (o plano a teria na matriz, mas a flag não a entrega).
@@ -183,6 +185,7 @@ function itensProprios(id: PlanoDaTela, c: ContextoDosPlanos): Item[] {
       iaDeEstudo: c.iaDeEstudo === true,
       vozNatural: c.vozNatural === true,
       comAnuncios: c.comAnuncios,
+      comAlivio: c.comAlivio === true,
       creditosDeUso: c.creditosDeUso === true,
     }).map(({ tema, texto, nota, emBreve }) => ({
       tema,
@@ -195,18 +198,24 @@ function itensProprios(id: PlanoDaTela, c: ContextoDosPlanos): Item[] {
       { tema: 'legenda', texto: t('Legenda bilíngue no aparelho, sem limite') },
       { tema: 'rapida', texto: t('Tradução rápida ao vivo') },
       { tema: 'jogos', texto: t('Jogos, vocabulário e revisão') },
-      c.comAnuncios
-        ? {
-            tema: 'anuncios',
-            texto: t('Com anúncios leves'),
-            nota: t('nunca durante a legenda ao vivo, o intérprete ou uma rodada; os premiados são opcionais'),
-          }
-        : {
-            tema: 'nuvem',
-            texto: t('Nuvem: até {horas} h por mês, para aparelho fraco, quando disponível', {
-              horas: numero(horasDoAlivioDoGratis()),
-            }),
-          },
+      ...(c.comAnuncios
+        ? [
+            {
+              tema: 'anuncios' as const,
+              texto: t('Com anúncios leves'),
+              nota: t('nunca durante a legenda ao vivo, o intérprete ou uma rodada; os premiados são opcionais'),
+            },
+          ]
+        : c.comAlivio
+          ? [
+              {
+                tema: 'nuvem' as const,
+                texto: t('Nuvem: até {horas} h por mês, para aparelho fraco, quando disponível', {
+                  horas: numero(horasDoAlivioDoGratis()),
+                }),
+              },
+            ]
+          : []),
     ];
   if (id === 'essencial')
     return [
@@ -575,11 +584,7 @@ export function linhasDaComparacao(c: ContextoDosPlanos): [string, Celula[]][] {
     [
       t('Horas de nuvem por mês (Precisão)'),
       por((id) =>
-        id !== 'gratis'
-          ? h(horasDePrecisao(id))
-          : c.comAnuncios
-            ? t('amostra por anúncio')
-            : t('até {horas} h, em aparelho fraco', { horas: numero(horasDoAlivioDoGratis()) }),
+        id !== 'gratis' ? h(horasDePrecisao(id)) : c.comAnuncios ? t('amostra por anúncio') : alivioDoGratis(c),
       ),
     ],
     [t('Texto durante a fala (Ao vivo)'), por((id) => (definicao(id).entitlements.sttAoVivo ? h(horasAoVivo(id)) : 0))],
@@ -594,6 +599,10 @@ export function linhasDaComparacao(c: ContextoDosPlanos): [string, Celula[]][] {
   ];
   return linhas.filter((l): l is [string, Celula[]] => !!l && l[1].some((v) => v !== 0));
 }
+
+/** As horas de nuvem do Grátis na comparação: só com a nuvem de alívio ligada; senão, "não incluído". */
+const alivioDoGratis = (c: ContextoDosPlanos): Celula =>
+  c.comAlivio ? t('até {horas} h, em aparelho fraco', { horas: numero(horasDoAlivioDoGratis()) }) : 0;
 
 /** A comparação da v4: o que o Grátis, o Plus e o Pro (em breve) têm, linha a linha, da matriz. */
 function linhasDaComparacaoV4(c: ContextoDosPlanos): [string, Celula[]][] {
@@ -614,18 +623,12 @@ function linhasDaComparacaoV4(c: ContextoDosPlanos): [string, Celula[]][] {
       ? [
           t('Horas de tradução rápida na nuvem por mês'),
           por((id) =>
-            id !== 'gratis'
-              ? h(horas(definicao(id).quotas.nuvemPorNivelSegundosMes?.rapida ?? 0))
-              : t('até {horas} h, em aparelho fraco', { horas: numero(horasDoAlivioDoGratis()) }),
+            id !== 'gratis' ? h(horas(definicao(id).quotas.nuvemPorNivelSegundosMes?.rapida ?? 0)) : alivioDoGratis(c),
           ),
         ]
       : [
           t('Horas de nuvem por mês (Precisão)'),
-          por((id) =>
-            id !== 'gratis'
-              ? h(horasDePrecisao(id))
-              : t('até {horas} h, em aparelho fraco', { horas: numero(horasDoAlivioDoGratis()) }),
-          ),
+          por((id) => (id !== 'gratis' ? h(horasDePrecisao(id)) : alivioDoGratis(c))),
         ],
     [t('Nuance, polir a sessão e glossário'), por((id) => (id === 'gratis' ? 0 : tem(id, 'traducaoNuance')))],
     [t('Tutor de IA por texto (iChat)'), por((id) => (id === 'gratis' ? 0 : tem(id, 'managedCloudLlm')))],

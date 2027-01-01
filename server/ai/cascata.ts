@@ -7,6 +7,7 @@
  * difere entre os dois chamadores — o prefixo do evento de log e a rota — entra por parâmetro.
  */
 import { contarAdmissaoRecusada, contarTokensDeEntrada, observarChamadaDeProvedor } from '../http/metricas'
+import { avisarCreditoEsgotado } from '../lib/creditoDeIa'
 import { log } from '../lib/logger'
 import { custoDeLlm } from '../lib/orcamentoDeIa'
 import {
@@ -444,6 +445,7 @@ export async function percorrerCascata(
     }
     /* Todo tipo de falha do primário tenta a reserva — inclusive 4xx: chave revogada ou modelo
        aposentado são exatamente os casos em que a reserva salva o assinante. */
+    avisarCreditoEsgotado(prov.rotulo, r.status)
     log('warn', {
       event: `${contexto.evento}_provedor_falhou`,
       route: contexto.route,

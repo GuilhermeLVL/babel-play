@@ -137,10 +137,17 @@ function origemDe(err: unknown): string | undefined {
   return linha?.trim();
 }
 
+/**
+ * AVISO DO NAVEGADOR, NÃO ERRO: a medida de tamanho ficou para o quadro seguinte. Nada quebra na tela, e sozinho era a maior parte do
+ * que chegava ao Sentry, escondendo erro de verdade.
+ */
+const AVISO_DO_RESIZE_OBSERVER = /^ResizeObserver loop (completed with undelivered notifications|limit exceeded)/;
+
 /** Instala os ganchos globais. Chamado uma vez, no boot (main.tsx). */
 export function instalarRelatorioDeErros(): void {
   if (typeof window === 'undefined') return;
   window.addEventListener('error', (ev) => {
+    if (AVISO_DO_RESIZE_OBSERVER.test(ev.message)) return;
     reportarErro('erro-global', ev.message || String(ev.error), origemDe(ev.error) ?? `${ev.filename}:${ev.lineno}`);
   });
   window.addEventListener('unhandledrejection', (ev) => {

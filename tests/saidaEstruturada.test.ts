@@ -182,7 +182,7 @@ describe('response_format json_schema estrito no OpenRouter', () => {
 })
 
 describe('roteamento: latência na tradução rápida, Gemma longe do Google, zdr explícito', () => {
-  it('legenda: preço primeiro com teto de latência p50 no OpenRouter, sem afrouxar a retenção zero', async () => {
+  it('legenda: preço primeiro com teto de latência p50 e p90 no OpenRouter, sem afrouxar a retenção zero', async () => {
     stubFetch()
     await chamarChat({ base: OPENROUTER, model: 'google/gemma-4-26b-a4b-it', messages: mensagens, legenda: true })
     expect(corpos[0].provider).toEqual({
@@ -190,7 +190,7 @@ describe('roteamento: latência na tradução rápida, Gemma longe do Google, zd
       zdr: true,
       ignore: ['google-ai-studio', 'google-vertex'],
       sort: 'price',
-      preferred_max_latency: { p50: 1.5 },
+      preferred_max_latency: { p50: 0.6, p90: 0.8 },
     })
   })
 

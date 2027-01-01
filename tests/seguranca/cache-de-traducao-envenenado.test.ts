@@ -93,7 +93,8 @@ beforeAll(async () => {
 
   tokenAtacante = await s.tokenAdulto('f3-2-atacante-adulto')
   /* 16 anos: perfil PROTEGIDO, e a conta não precisa de responsável para usar a nuvem (`exigirContaLiberada`). */
-  await idadesRepo.declarar(asUserId('f3-2-vitima-16-anos'), `${new Date().getUTCFullYear() - 16}-01-01`)
+  /* 17 no ano UTC: na noite de 31/12 em Brasília o ano UTC já virou, e "- 16" daria 15 anos (403 em vez do caminho testado). */
+  await idadesRepo.declarar(asUserId('f3-2-vitima-16-anos'), `${new Date().getUTCFullYear() - 17}-01-01`)
   tokenVitima = await s.token('f3-2-vitima-16-anos')
   for (const u of ['f3-2-atacante-adulto', 'f3-2-vitima-16-anos'])
     await subscriptionsRepo.upsert(asUserId(u), { plan: PLANO_PAGO, status: 'active' })

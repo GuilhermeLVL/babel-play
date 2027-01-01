@@ -46,7 +46,14 @@ const json = (corpo: unknown, status = 200) =>
   new Response(JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json' } })
 
 interface Cenario {
-  pagamentos: Array<{ id: string; status: string; value: number; paymentDate?: string; confirmedDate?: string }>
+  pagamentos: Array<{
+    id: string
+    status: string
+    value: number
+    dueDate?: string
+    paymentDate?: string
+    confirmedDate?: string
+  }>
   nextDueDate?: string
   estorno?: 'ok' | 'saldo-insuficiente'
 }
@@ -126,6 +133,57 @@ describe('POST /api/billing/cancelar — depois dos 7 dias', () => {
     // E o acesso CONTINUA: cancelado com período pago no futuro ainda concede o plano.
     // A linha é de antes da matriz v2 (`pro`): lida como Premium.
     expect(await ent.getPlanForUser(asUserId('u-cx-velho'))).toBe('premium')
+  })
+})
+
+describe('POST /api/billing/cancelar — cancelar nunca dá período que não foi pago', () => {
+  it('checkout aberto e NÃO pago: cancela e continua no Grátis', async () => {
+    await subs.upsert(asUserId('u-cx-nao-pagou'), {
+      provider: 'asaas',
+      providerCustomerId: 'cus_np',
+      providerSubscriptionId: 'sub_np',
+      plan: 'premium',
+      status: 'trialing',
+    })
+    expect(await ent.getPlanForUser(asUserId('u-cx-nao-pagou'))).toBe('free')
+    const { chamadas } = asaasSimulado({
+      pagamentos: [{ id: 'pay_np', status: 'PENDING', value: 19.9, dueDate: dataIso(Date.now() + DIA) }],
+      nextDueDate: dataIso(Date.now() + 31 * DIA),
+    })
+    const res = mockRes()
+    await handler()(req('u-cx-nao-pagou'), res)
+
+    expect(res.statusCode).toBe(200)
+    expect(chamadas.some((c) => c.metodo === 'DELETE' && c.url.includes('/subscriptions/sub_np'))).toBe(true)
+    expect(res.body.valeAte).toBeNull()
+    expect(await ent.getPlanForUser(asUserId('u-cx-nao-pagou'))).toBe('free')
+  })
+
+  it('nova tentativa não paga sobre um período ainda pago: o período antigo fica como estava', async () => {
+    await assinante('u-cx-segunda', 'sub_segunda')
+    const antes = (await subs.getActive(asUserId('u-cx-segunda'))).currentPeriodEnd
+    asaasSimulado({
+      pagamentos: [{ id: 'pay_seg', status: 'PENDING', value: 19.9, dueDate: dataIso(Date.now() + DIA) }],
+      nextDueDate: dataIso(Date.now() + 90 * DIA),
+    })
+    const res = mockRes()
+    await handler()(req('u-cx-segunda'), res)
+    expect(res.body.valeAte).toBe(antes)
+  })
+
+  it('a cobrança do mês seguinte já foi gerada: vale até o vencimento dela, não um mês depois', async () => {
+    await assinante('u-cx-gerada', 'sub_gerada')
+    const fim = Date.now() + 10 * DIA
+    asaasSimulado({
+      pagamentos: [
+        { id: 'pay_g1', status: 'RECEIVED', value: 19.9, paymentDate: dataIso(Date.now() - 20 * DIA) },
+        { id: 'pay_g2', status: 'PENDING', value: 19.9, dueDate: dataIso(fim) },
+      ],
+      nextDueDate: dataIso(fim + 30 * DIA),
+    })
+    const res = mockRes()
+    await handler()(req('u-cx-gerada'), res)
+    expect(dataIso(res.body.valeAte - 3 * 3_600_000)).toBe(dataIso(fim))
   })
 })
 

@@ -33,8 +33,13 @@ describe('derivarChave', () => {
     expect(() => derivarChave(raw, 'babel-play-web:secrets')).toThrow(/hkdf/)
   })
   it('HKDF custa menos de 5 ms', () => {
-    const t = performance.now()
-    derivarChave(`hkdf:${HEX}`, 'babel-play-web:secrets')
-    expect(performance.now() - t).toBeLessThan(5)
+    /* A MELHOR de dez: uma medida só pegava a pausa da máquina da CI (5,15 ms em 31/12/2026), não o custo da derivação. O
+       scrypt que este teste quer flagrar custa dezenas de ms em todas elas. */
+    const tempos = Array.from({ length: 10 }, () => {
+      const t = performance.now()
+      derivarChave(`hkdf:${HEX}`, 'babel-play-web:secrets')
+      return performance.now() - t
+    })
+    expect(Math.min(...tempos)).toBeLessThan(5)
   })
 })

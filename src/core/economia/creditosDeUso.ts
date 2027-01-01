@@ -2,28 +2,72 @@
  * CRÉDITOS DE USO: AS REGRAS PURAS (openspec `economia-de-uso`, fase 3, tarefas 4.2 a 4.6; `design.md` D7). Sem rede, sem banco: o
  * servidor (`server/lib/creditosDeUso.ts`) lê o razão e aplica estas contas, e o cliente só mostra o que o servidor devolve.
  *
- *   - pacotes: R$ 6,90/60, R$ 14,90/150, R$ 29,90/330 (`CREDITOS_DE_USO` em `planos.ts`), pagamento único pelo Asaas;
+ *   - compra de VALOR LIVRE: R$ 10 a R$ 200, R$ 1 = 10 créditos, bônus por faixa (`CREDITOS_DE_USO.valorLivre` em `planos.ts`),
+ *     pagamento único pelo Asaas. O cliente manda só os reais; créditos e bônus são contados no servidor;
  *   - débito: 1 crédito por minuto de nuvem rápida, 2 de nuance, 4 de polimento. Os segundos se ACUMULAM por nível e o crédito
  *     é cobrado pelo teto (`ceil`): nunca se cobra abaixo do custo, e uma fala de 6 s não custa um crédito inteiro;
  *   - o comprado sai antes da mesada (é o que tem estorno);
- *   - estorno do NÃO USADO em até 7 dias da compra (CDC, art. 49); depois disso o saldo continua e não vence;
+ *   - estorno do NÃO USADO em até 7 dias da compra (CDC, art. 49); depois disso o saldo continua e não vence. O bônus é o último a
+ *     ser gasto e não vale dinheiro: volta o que foi PAGO e não usado;
  *   - mesada de 60 por mês no Plus, uma vez por mês no fuso gravado da conta.
  */
 import type { NivelDaTraducao } from '../nivelDeTraducao';
 import { CREDITOS_DE_USO } from '../planos';
 
-export type SkuDeUso = (typeof CREDITOS_DE_USO.pacotes)[number]['sku'];
-
-export interface PacoteDeUso {
-  sku: SkuDeUso;
-  creditos: number;
-  precoCentavos: number;
+/** A tabela de uma compra de valor livre. É parâmetro das contas: outra venda (escola, revenda) traz a sua, com outro sku. */
+export interface TabelaDeCreditos {
+  sku: string;
+  minReais: number;
+  maxReais: number;
+  creditosPorReal: number;
+  faixas: ReadonlyArray<{ deReais: number; bonusPct: number }>;
 }
 
-export const PACOTES_DE_USO: readonly PacoteDeUso[] = CREDITOS_DE_USO.pacotes;
+export interface CompraDeCreditos {
+  sku: string;
+  valorCentavos: number;
+  /** Os créditos pagos mais o bônus: o que entra no saldo. */
+  creditos: number;
+  bonus: number;
+  bonusPct: number;
+}
 
-export function pacoteDeUso(sku: string): PacoteDeUso | undefined {
-  return PACOTES_DE_USO.find((p) => p.sku === sku);
+/** Quanto rende este valor. `null` fora do intervalo ou com centavos: a compra é em reais inteiros. */
+export function compraDeCreditos(
+  reais: number,
+  tabela: TabelaDeCreditos = CREDITOS_DE_USO.valorLivre,
+): CompraDeCreditos | null {
+  if (!Number.isInteger(reais) || reais < tabela.minReais || reais > tabela.maxReais) return null;
+  const pagos = reais * tabela.creditosPorReal;
+  const bonusPct = tabela.faixas.reduce((pct, f) => (reais >= f.deReais ? Math.max(pct, f.bonusPct) : pct), 0);
+  const bonus = Math.floor((pagos * bonusPct) / 100);
+  return { sku: tabela.sku, valorCentavos: reais * 100, creditos: pagos + bonus, bonus, bonusPct };
+}
+
+/**
+ * O BÔNUS de um pedido já gravado: o que ele tem além dos créditos pagos. Só a compra de valor livre tem; os pacotes antigos
+ * (`u60`, `u150`, `u330`) eram preço fechado, e o dinheiro deles se divide por todos os créditos, como sempre.
+ */
+export function bonusDoPedido(
+  p: { sku: string; creditos: number; valorCentavos: number },
+  tabela: TabelaDeCreditos = CREDITOS_DE_USO.valorLivre,
+): number {
+  if (p.sku !== tabela.sku) return 0;
+  return Math.max(0, p.creditos - Math.floor((p.valorCentavos * tabela.creditosPorReal) / 100));
+}
+
+/**
+ * O AVISO DE QUE O PREMIUM COMPENSA MAIS: para quem não tem plano pago (o crédito só funciona com um), sempre; para quem tem um
+ * plano mais barato que o Premium, quando a compra já custa a mensalidade dele. Quem está no Premium, ou num plano do mesmo preço
+ * ou mais caro, não vê.
+ */
+export function premiumCompensaMais(e: {
+  valorCentavos: number;
+  precoDoPlanoCentavos: number | null;
+  precoDoPremiumCentavos: number;
+}): boolean {
+  if (e.precoDoPlanoCentavos === null) return true;
+  return e.precoDoPlanoCentavos < e.precoDoPremiumCentavos && e.valorCentavos >= e.precoDoPremiumCentavos;
 }
 
 /** Origem do crédito no razão: o comprado tem estorno e sai primeiro; a mesada é a última a ser gasta. */
@@ -62,6 +106,8 @@ export interface PedidoPagoDeUso {
   creditos: number;
   valorCentavos: number;
   paidAt: number;
+  /** Quantos dos `creditos` são bônus (`bonusDoPedido`); ausente = nenhum. */
+  bonus?: number;
 }
 
 export type EstornoDeUso =
@@ -73,7 +119,11 @@ const DIA_MS = 86_400_000;
 /**
  * O QUE VOLTA de um pedido pago: o não usado, em até 7 dias da confirmação. O consumo é lido como FIFO sobre o saldo comprado
  * atual: o que resta do pedido P é o saldo comprado menos os créditos dos pedidos pagos DEPOIS dele (que, mais novos, são os
- * últimos a ser gastos), limitado ao tamanho de P. O dinheiro devolvido é proporcional ao não usado, arredondado para baixo.
+ * últimos a ser gastos), limitado ao tamanho de P.
+ *
+ * O DINHEIRO é proporcional aos créditos PAGOS que sobraram, arredondado para baixo. Dentro do pedido o bônus é o último a ser
+ * gasto: enquanto só ele sobra, não há dinheiro a devolver (e o saldo fica com a pessoa). Sem isso, gastar os 1.000 créditos de
+ * R$ 100 e devolver os 300 do bônus renderia R$ 23. Ao estornar, o bônus que restava sai junto.
  * `pedidosPagos` são só os ainda não estornados.
  */
 export function estornoDoPedido(
@@ -90,11 +140,16 @@ export function estornoDoPedido(
   const posteriores = ordenados.slice(i + 1).reduce((s, p) => s + p.creditos, 0);
   const naoUsado = Math.min(pedido.creditos, Math.max(0, saldoComprado - posteriores));
   if (naoUsado <= 0) return { ok: false, motivo: 'nada_a_devolver' };
+  const bonus = Math.min(pedido.creditos, Math.max(0, pedido.bonus ?? 0));
+  const pagosSemUso = naoUsado - bonus;
+  if (pagosSemUso <= 0) return { ok: false, motivo: 'nada_a_devolver' };
   const total = naoUsado === pedido.creditos;
   return {
     ok: true,
     creditos: naoUsado,
-    valorCentavos: total ? pedido.valorCentavos : Math.floor((pedido.valorCentavos * naoUsado) / pedido.creditos),
+    valorCentavos: total
+      ? pedido.valorCentavos
+      : Math.floor((pedido.valorCentavos * pagosSemUso) / (pedido.creditos - bonus)),
     total,
   };
 }

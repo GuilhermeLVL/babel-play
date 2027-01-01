@@ -51,11 +51,11 @@ export function piorSituacao(todas: SituacaoDoEstorno[]): SituacaoDoEstorno {
 }
 
 /** Lê no Asaas a situação do estorno destas cobranças. Nunca lança: falha de leitura é `em_andamento`. */
-export async function situacaoDoEstorno(pagamentoIds: string[]): Promise<SituacaoDoEstorno> {
+export async function situacaoDoEstorno(pagamentoIds: string[], esperado?: number): Promise<SituacaoDoEstorno> {
   const lidas = await Promise.all(
     pagamentoIds.map(async (id) => {
       try {
-        return lerSituacaoDoEstorno(await buscarPagamento(id))
+        return lerSituacaoDoEstorno(await buscarPagamento(id), esperado)
       } catch {
         return 'em_andamento' as const
       }

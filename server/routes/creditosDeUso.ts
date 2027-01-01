@@ -1,8 +1,9 @@
 /**
  * CRÉDITOS DE USO (montada em `/api/billing/uso-creditos`; openspec `economia-de-uso`, fase 3, tarefas 4.2 a 4.7).
  *
- *   GET  /            pacotes, saldo (comprado + mesada), extrato, pedidos estornáveis e a permissão de gasto automático
- *   POST /comprar     { sku, forma: pix|cartao|indefinida, nome, cpfCnpj, email? } -> link de pagamento do Asaas (pedido `pendente`)
+ *   GET  /            a tabela da compra, saldo (comprado + mesada), extrato, pedidos estornáveis e a permissão de gasto automático
+ *   POST /comprar     { reais, forma: pix|cartao|indefinida, nome, cpfCnpj, email? } -> link de pagamento do Asaas (pedido `pendente`)
+ *                     `reais` é a ÚNICA coisa que o cliente decide: créditos, bônus e centavos saem do servidor
  *   POST /estornar    { pedidoId } -> devolve o NÃO USADO de um pedido pago em até 7 dias (evento inverso + estorno no Asaas)
  *
  * Tudo atrás da flag `creditos_de_uso` (desligada = 404 `recurso_indisponivel`), só ADULTO (perfil protegido = 403), com posse por
@@ -13,15 +14,21 @@
 import { Router } from 'express'
 import { z } from 'zod'
 
-import { estornoDoPedido, pacoteDeUso, PACOTES_DE_USO } from '../../src/core/economia/creditosDeUso'
-import { CREDITOS_DE_USO, FLAG_CREDITOS_DE_USO } from '../../src/core/planos'
+import { bonusDoPedido, compraDeCreditos, estornoDoPedido } from '../../src/core/economia/creditosDeUso'
+import {
+  CREDITOS_DE_USO,
+  FLAG_CREDITOS_DE_USO,
+  FLAG_VENDA_PLANOS_V5,
+  matrizDe,
+  planosAVenda,
+} from '../../src/core/planos'
 import { estadoDaContaRepo } from '../db/repositories/estadoDaConta'
 import { usoCreditosRepo } from '../db/repositories/usoCreditos'
 import { MENSAGEM_CHECKOUT_DESLIGADO } from '../lib/abertura'
 import { asaasConfigurado } from '../lib/asaas'
 import { authRequired } from '../lib/auth'
 import { checkoutLigado } from '../lib/config'
-import { abrirCompra, estornarNaoUsado, garantirMesada } from '../lib/creditosDeUso'
+import { abrirCompra, estornarNaoUsado, garantirMesada, planoParaCreditos } from '../lib/creditosDeUso'
 import { erroDeRota } from '../lib/erroDeRota'
 import { flagLigada } from '../lib/flags'
 import { ehAdultoDeclarado } from '../lib/idade'
@@ -33,7 +40,7 @@ export const creditosDeUsoRouter = Router({ caseSensitive: true })
 
 const comprarSchema = z
   .object({
-    sku: z.string().min(2).max(24),
+    reais: z.number().int(),
     forma: z.enum(['pix', 'cartao', 'indefinida']).default('indefinida'),
     nome: z.string().min(2).max(120),
     cpfCnpj: z.string().regex(/^\d{11}$|^\d{14}$/, 'CPF (11) ou CNPJ (14) dígitos'),
@@ -62,11 +69,29 @@ async function recusou(req: import('express').Request, res: import('express').Re
   return false
 }
 
+/** O Premium, se estiver à venda para este pedido: o preço e os minutos de nuvem do mês, para o aviso de que ele compensa mais. */
+async function premiumAVenda(
+  req: import('express').Request,
+): Promise<{ precoCentavos: number; minutosMes: number } | null> {
+  const premium = matrizDe('atual').premium
+  const ligadas = new Set<string>()
+  for (const chave of [FLAG_VENDA_PLANOS_V5, ...premium.flagsDeVenda, ...(premium.encerradoPor ?? [])])
+    if (await flagLigada(req, chave)) ligadas.add(chave)
+  if (!checkoutLigado() || !planosAVenda((chave) => ligadas.has(chave)).includes('premium')) return null
+  if (premium.precoMensalBrl === null) return null
+  return {
+    precoCentavos: Math.round(premium.precoMensalBrl * 100),
+    minutosMes: Math.floor((premium.quotas.sttSegundosMes ?? 0) / 60),
+  }
+}
+
 creditosDeUsoRouter.get('/', async (req, res) => {
   try {
     if (await recusou(req, res)) return
     await garantirMesada(req.userId).catch(() => false)
-    const [saldo, extrato, pagos, permissao] = await Promise.all([
+    const [plano, premium, saldo, extrato, pagos, permissao] = await Promise.all([
+      planoParaCreditos(req.userId),
+      premiumAVenda(req),
       usoCreditosRepo.saldo(req.userId),
       usoCreditosRepo.extrato(req.userId, 30),
       usoCreditosRepo.pedidosPagos(req.userId),
@@ -78,6 +103,7 @@ creditosDeUsoRouter.get('/', async (req, res) => {
       creditos: p.creditos,
       valorCentavos: p.valorCentavos,
       paidAt: p.paidAt ?? 0,
+      bonus: bonusDoPedido(p),
     }))
     const estornaveis = pedidosPagos.flatMap((p) => {
       const e = estornoDoPedido(pedidosPagos, saldo.comprado, p.id, agora)
@@ -93,7 +119,11 @@ creditosDeUsoRouter.get('/', async (req, res) => {
         : []
     })
     res.json({
-      pacotes: PACOTES_DE_USO,
+      tabela: CREDITOS_DE_USO.valorLivre,
+      /** O crédito só é gasto por quem tem plano pago; sem ele, a tela explica em vez de vender. */
+      podeComprar: plano.podeComprar,
+      precoDoPlanoCentavos: plano.precoCentavos,
+      premium,
       saldo,
       permite: permissao,
       estornaveis,
@@ -121,10 +151,15 @@ creditosDeUsoRouter.post('/comprar', async (req, res) => {
     if (!checkoutLigado()) return responderErro(res, 503, MENSAGEM_CHECKOUT_DESLIGADO, 'checkout_desligado')
     if (!asaasConfigurado())
       return responderErro(res, 501, 'cobrança não configurada no servidor', 'cobranca_nao_configurada')
-    const pacote = pacoteDeUso(dados.sku)
-    if (!pacote) return responderErro(res, 400, 'pacote inexistente', 'pacote_inexistente')
+    const compra = compraDeCreditos(dados.reais)
+    if (!compra) {
+      const { minReais, maxReais } = CREDITOS_DE_USO.valorLivre
+      return responderErro(res, 400, `escolha um valor de R$ ${minReais} a R$ ${maxReais}`, 'valor_fora_do_intervalo')
+    }
+    if (!(await planoParaCreditos(req.userId)).podeComprar)
+      return responderErro(res, 409, 'os créditos funcionam junto com um plano pago', 'creditos_pedem_plano')
     const r = await abrirCompra(req.userId, {
-      pacote,
+      compra,
       forma: dados.forma,
       nome: dados.nome,
       cpfCnpj: dados.cpfCnpj,
@@ -135,7 +170,12 @@ creditosDeUsoRouter.post('/comprar', async (req, res) => {
       route: '/api/billing/uso-creditos/comprar',
       requestId: req.requestId,
     })
-    res.json({ linkDePagamento: r.linkDePagamento, pedidoId: r.pedidoId })
+    res.json({
+      linkDePagamento: r.linkDePagamento,
+      pedidoId: r.pedidoId,
+      creditos: compra.creditos,
+      valorCentavos: compra.valorCentavos,
+    })
   } catch (err) {
     res.status(502).json({ error: `falha ao criar cobrança: ${erroDeRota(err, { event: 'uso_creditos_error' })}` })
   }
@@ -148,7 +188,7 @@ creditosDeUsoRouter.post('/estornar', async (req, res) => {
     if (await recusou(req, res)) return
     const r = await estornarNaoUsado(req.userId, dados.pedidoId)
     if (r.ok === true) {
-      res.json({ creditos: r.creditos, valorCentavos: r.valorCentavos })
+      res.json({ creditos: r.creditos, valorCentavos: r.valorCentavos, situacao: r.situacao })
       return
     }
     const status = {

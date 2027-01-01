@@ -11,9 +11,10 @@
  */
 import { randomUUID } from 'node:crypto'
 
-import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm'
 
 import {
+  bonusDoPedido,
   creditosDevidos,
   dividirDebito,
   type EstornoDeUso,
@@ -312,6 +313,22 @@ export const usoCreditosRepo = {
     return saldoNoExecutor(db, userId)
   },
 
+  /** O que foi gasto na nuvem desde `desde` (o débito menos o devolvido): a folga que o crédito pago dá ao teto em dólar. */
+  async gastosDesde(userId: UserId, desde: number): Promise<number> {
+    const rows = await db
+      .select({ soma: sql<number>`coalesce(sum(${usoCreditosEventos.creditos}), 0)` })
+      .from(usoCreditosEventos)
+      .where(
+        and(
+          eq(usoCreditosEventos.userId, userId),
+          isNull(usoCreditosEventos.deletedAt),
+          inArray(usoCreditosEventos.tipo, ['debito', 'devolucao']),
+          gte(usoCreditosEventos.createdAt, desde),
+        ),
+      )
+    return Math.max(0, -n(rows[0]?.soma))
+  },
+
   /** O extrato: os eventos mais novos primeiro. */
   async extrato(userId: UserId, limite = 30): Promise<EventoDeUso[]> {
     return db
@@ -462,7 +479,13 @@ export const usoCreditosRepo = {
         )
       const saldo = await saldoNoExecutor(tx, userId)
       const calculo = estornoDoPedido(
-        pagos.map((p) => ({ id: p.id, creditos: p.creditos, valorCentavos: p.valorCentavos, paidAt: p.paidAt ?? 0 })),
+        pagos.map((p) => ({
+          id: p.id,
+          creditos: p.creditos,
+          valorCentavos: p.valorCentavos,
+          paidAt: p.paidAt ?? 0,
+          bonus: bonusDoPedido(p),
+        })),
         saldo.comprado,
         pedidoId,
         agora,

@@ -578,7 +578,7 @@ export const FLAG_CAPTURA_DA_EXTENSAO = 'captura_da_extensao';
  *   ganhos_por_estudo          Fase 1: minutos ganhos por resultado de estudo, conferidos no servidor.
  *   premiado_minutos           Fase 2: o premiado `minutos-20` (+20 min no aparelho), só adulto.
  *   legendas_prontas_na_nuvem  Fase 2: a legenda que o vídeo já traz, traduzida na nuvem como texto, fora da franquia.
- *   creditos_de_uso            Fase 3: os pacotes de créditos de uso (Pix percentual) e a mesada do Plus.
+ *   creditos_de_uso            Fase 3: os créditos de uso (valor livre) e a mesada do Plus.
  */
 export const FLAG_MEDICAO_DE_USO = 'medicao_de_uso';
 export const FLAG_VENDA_PLANOS_V5 = 'venda_planos_v5';
@@ -634,14 +634,31 @@ export const LEGENDAS_PRONTAS = { tokensMesPorConta: 60_000, tetoUsdMesPorConta:
 
 /**
  * OS CRÉDITOS DE USO (D7). 1 crédito = 1 min de nuvem rápida = 10 min de Ao vivo no aparelho além do teto do dia. Identificados
- * pelo PEDIDO, nunca pelo valor (R$ 14,90 e R$ 29,90 coincidem com mensalidades): nenhum pacote passa por `planoPeloPagamento`.
+ * pelo PEDIDO, nunca pelo valor: nenhuma compra de crédito passa por `planoPeloPagamento`.
+ *
+ * VALOR LIVRE (decisão do dono, 01/01/2027; change `creditos-valor-livre`): a pessoa escolhe de R$ 10 a R$ 200, em reais inteiros, e
+ * R$ 1 = 10 créditos, com bônus por faixa. Substitui os pacotes u60, u150 e u330, que não se vendem mais; um pedido antigo deles
+ * segue válido, porque os créditos e o valor estão gravados no pedido. O `sku` diz a TABELA da compra: mudar `creditosPorReal` pede
+ * um sku novo, para o estorno das compras antigas continuar certo.
+ *
+ * A CONTA (pior caso, `margemDosCreditos` em `scripts/ia/modeloDeCusto.ts`): o crédito mais barato sai a R$ 0,077 (R$ 100 com 30%)
+ * e custa até R$ 0,0108 no pior minuto de nuvem. `tetoUsdPorCredito` é quanto cada crédito pago soma ao teto em dólar da conta
+ * (`server/lib/tetoUsdDaConta.ts`): sem ele, o teto do plano barraria crédito já pago.
  */
 export const CREDITOS_DE_USO = {
-  pacotes: [
-    { sku: 'u60', creditos: 60, precoCentavos: 690 },
-    { sku: 'u150', creditos: 150, precoCentavos: 1490 },
-    { sku: 'u330', creditos: 330, precoCentavos: 2990 },
-  ],
+  valorLivre: {
+    sku: 'livre-10',
+    minReais: 10,
+    maxReais: 200,
+    creditosPorReal: 10,
+    /** Da menor para a maior. O bônus vale sobre a compra inteira. */
+    faixas: [
+      { deReais: 25, bonusPct: 10 },
+      { deReais: 50, bonusPct: 20 },
+      { deReais: 100, bonusPct: 30 },
+    ],
+  },
+  tetoUsdPorCredito: 0.002,
   creditosPorMinuto: { rapida: 1, nuance: 2, polimento: 4 },
   minutosNoAparelhoPorCredito: 10,
   mesadaPlus: 60,

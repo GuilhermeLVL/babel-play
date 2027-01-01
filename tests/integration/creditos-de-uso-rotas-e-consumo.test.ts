@@ -63,7 +63,7 @@ describe('créditos de uso (modo público)', () => {
     const t = await s.tokenAdulto('cdu-desligada')
     expect((await s.get('/api/billing/uso-creditos', t)).status).toBe(404)
     expect(
-      (await s.post('/api/billing/uso-creditos/comprar', { sku: 'u60', nome: 'Ana Silva', cpfCnpj: '12345678909' }, t))
+      (await s.post('/api/billing/uso-creditos/comprar', { reais: 10, nome: 'Ana Silva', cpfCnpj: '12345678909' }, t))
         .status,
     ).toBe(404)
     expect((await s.post('/api/billing/uso-creditos/estornar', { pedidoId: 'x'.repeat(12) }, t)).status).toBe(404)
@@ -76,7 +76,7 @@ describe('créditos de uso (modo público)', () => {
     ).toBeUndefined()
   })
 
-  it('ligada: menor e conta sem idade recebem 403; adulto vê pacotes e saldo zerado', async () => {
+  it('ligada: menor e conta sem idade recebem 403; adulto vê a tabela e saldo zerado; no Grátis não compra', async () => {
     expect((await s.put('/api/admin/flags/creditos_de_uso', { habilitada: true }, admin)).status).toBe(200)
     const menor = await s.token('cdu-menor')
     expect((await s.get('/api/billing/uso-creditos', menor)).status).toBe(403)
@@ -84,23 +84,25 @@ describe('créditos de uso (modo público)', () => {
     const r = await s.get('/api/billing/uso-creditos', adulto)
     expect(r.status).toBe(200)
     const j = (await r.json()) as any
-    expect(j.pacotes.map((p: any) => [p.sku, p.creditos, p.precoCentavos])).toEqual([
-      ['u60', 60, 690],
-      ['u150', 150, 1490],
-      ['u330', 330, 2990],
-    ])
+    expect(j.tabela).toMatchObject({ minReais: 10, maxReais: 200, creditosPorReal: 10 })
+    expect(j).toMatchObject({ podeComprar: false, precoDoPlanoCentavos: null })
     expect(j.saldo).toEqual({ total: 0, comprado: 0, mesada: 0 })
     expect(j.permite).toBeNull()
   })
 
-  it('compra: corpo estrito, pacote inexistente e provedor não configurado não gravam pedido', async () => {
+  it('compra: corpo estrito, créditos ditos pelo cliente, valor fora do intervalo e provedor não configurado não gravam pedido', async () => {
     const t = await s.tokenAdulto('cdu-compra')
     const base = { nome: 'Ana Silva', cpfCnpj: '12345678909' }
-    expect((await s.post('/api/billing/uso-creditos/comprar', { ...base, sku: 'u60', extra: 1 }, t)).status).toBe(400)
-    expect(
-      (await s.post('/api/billing/uso-creditos/comprar', { ...base, sku: 'c100', forma: 'pix' }, t)).status,
-    ).not.toBe(200)
-    const r = await s.post('/api/billing/uso-creditos/comprar', { ...base, sku: 'u60', forma: 'pix' }, t)
+    for (const corpo of [
+      { reais: 50, creditos: 9999 },
+      { reais: 50, bonus: 30 },
+      { reais: 50, valorCentavos: 100 },
+      { sku: 'u60' },
+      { reais: 19.9 },
+      { reais: '50' },
+    ])
+      expect((await s.post('/api/billing/uso-creditos/comprar', { ...base, ...corpo }, t)).status).toBe(400)
+    const r = await s.post('/api/billing/uso-creditos/comprar', { ...base, reais: 50, forma: 'pix' }, t)
     expect([501, 503]).toContain(r.status)
     expect(await repo.pedidosPagos('cdu-compra')).toEqual([])
   })

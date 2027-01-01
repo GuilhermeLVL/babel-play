@@ -12,14 +12,20 @@ import type { Request } from 'express'
 
 import { centavosParaReais } from '../../src/core/creditos'
 import {
+  type CompraDeCreditos,
   estornoDeHojeNaCobranca,
   mesDaMesada,
-  type PacoteDeUso,
   recebeMesada,
 } from '../../src/core/economia/creditosDeUso'
 import { decidirConsumo } from '../../src/core/economia/ordemDeConsumo'
 import { NIVEIS_DA_TRADUCAO, type NivelDaTraducao, rebaixarNivel } from '../../src/core/nivelDeTraducao'
-import { CREDITOS_DE_USO, definicaoDoPlano, FLAG_CREDITOS_DE_USO, type PlanoEfetivo } from '../../src/core/planos'
+import {
+  CREDITOS_DE_USO,
+  definicaoDoPlano,
+  ehPlanoPago,
+  FLAG_CREDITOS_DE_USO,
+  type PlanoEfetivo,
+} from '../../src/core/planos'
 import { estadoDaContaRepo } from '../db/repositories/estadoDaConta'
 import { subscriptionsRepo } from '../db/repositories/subscriptions'
 import { usageCountersRepo } from '../db/repositories/usageCounters'
@@ -31,6 +37,7 @@ import { flagLigada } from './flags'
 import { ehAdultoDeclarado } from './idade'
 import { log } from './logger'
 import { pedirEstorno } from './pedidosDeEstorno'
+import { situacaoDoEstorno } from './situacaoDoEstorno'
 import { capSegundosParaPlano, fusoDaCota, janelaDaCota, METRIC_STT_SEGUNDOS } from './usageQuota'
 
 export type FormaDePagamento = 'pix' | 'cartao' | 'indefinida'
@@ -48,9 +55,22 @@ export async function podeTerCreditos(userId: UserId): Promise<boolean> {
 
 /* ─────────────── compra ─────────────── */
 
+/**
+ * QUEM PODE COMPRAR: quem tem um plano pago valendo, fora do teste. A nuvem só gasta crédito de quem tem plano com nuvem
+ * (`abrirConsumoDeNuvem`), então vender para o Grátis seria vender o que não funciona. `precoCentavos` é o do plano, para o aviso
+ * do Premium.
+ */
+export async function planoParaCreditos(
+  userId: UserId,
+): Promise<{ podeComprar: boolean; precoCentavos: number | null }> {
+  const r = await resolverPlano(userId)
+  const preco = r.teste === null && ehPlanoPago(r.plano) ? definicaoDoPlano(r.plano, r.matriz).precoMensalBrl : null
+  return { podeComprar: preco !== null, precoCentavos: preco === null ? null : Math.round(preco * 100) }
+}
+
 export async function abrirCompra(
   destino: UserId,
-  dados: { pacote: PacoteDeUso; forma: FormaDePagamento; nome: string; cpfCnpj: string; email?: string },
+  dados: { compra: CompraDeCreditos; forma: FormaDePagamento; nome: string; cpfCnpj: string; email?: string },
 ): Promise<{ linkDePagamento: string | null; pedidoId: string; cobranca: string }> {
   const atual = await subscriptionsRepo.getActive(destino)
   const clienteId =
@@ -58,14 +78,14 @@ export async function abrirCompra(
   const cobranca = await criarCobrancaAvulsa(
     destino,
     clienteId,
-    centavosParaReais(dados.pacote.precoCentavos),
-    `Frasy: ${dados.pacote.creditos} créditos de uso`,
+    centavosParaReais(dados.compra.valorCentavos),
+    `Frasy: ${dados.compra.creditos} créditos de uso`,
     TIPO_DO_ASAAS[dados.forma],
   )
   const pedido = await usoCreditosRepo.criarPedido(destino, {
-    sku: dados.pacote.sku,
-    creditos: dados.pacote.creditos,
-    valorCentavos: dados.pacote.precoCentavos,
+    sku: dados.compra.sku,
+    creditos: dados.compra.creditos,
+    valorCentavos: dados.compra.valorCentavos,
     forma: dados.forma,
     providerPaymentId: cobranca.id,
   })
@@ -89,7 +109,13 @@ export async function garantirMesada(userId: UserId, agora = Date.now()): Promis
 /* ─────────────── estorno do não usado ─────────────── */
 
 export type ResultadoDoEstorno =
-  | { ok: true; creditos: number; valorCentavos: number }
+  | {
+      ok: true
+      creditos: number
+      valorCentavos: number
+      /** Só `devolvido` quer dizer que o dinheiro saiu (`situacaoDoEstorno.ts`). */
+      situacao: 'devolvido' | 'em_andamento'
+    }
   | {
       ok: false
       motivo:
@@ -122,6 +148,12 @@ export async function estornarNaoUsado(
      contrário (dinheiro fora e crédito ainda no saldo) é o erro que não se conserta sozinho. */
   const calculo = await usoCreditosRepo.reservarEstorno(userId, pedidoId, agora)
   if (calculo.ok === false) return calculo
+  const emAndamento = {
+    ok: true as const,
+    creditos: calculo.creditos,
+    valorCentavos: calculo.valorCentavos,
+    situacao: 'em_andamento' as const,
+  }
   try {
     await pedirEstorno(
       pedido.providerPaymentId,
@@ -142,7 +174,7 @@ export async function estornarNaoUsado(
     /* A exceção não prova que o dinheiro ficou (timeout com o estorno feito, chargeback no meio). Antes de compensar, a verdade
        do Asaas: só o pagamento confirmado como RECEBIDO e sem estorno volta a valer; o resto não compensa. */
     const situacao = await situacaoNoAsaas(pedido.providerPaymentId)
-    if (situacao === 'estornado') return { ok: true, creditos: calculo.creditos, valorCentavos: calculo.valorCentavos }
+    if (situacao === 'estornado') return emAndamento
     if (situacao === 'recebido') {
       const desfeito = await usoCreditosRepo.desfazerEstorno(userId, pedidoId, agora)
       if (desfeito === 'desfeito') return { ok: false, motivo: 'provedor_recusou' }
@@ -150,7 +182,9 @@ export async function estornarNaoUsado(
     log('warn', { event: 'creditos_de_uso_estorno_em_analise', status: 409 })
     return { ok: false, motivo: 'em_analise' }
   }
-  return { ok: true, creditos: calculo.creditos, valorCentavos: calculo.valorCentavos }
+  /* Aceito não é devolvido: a mesma régua do cancelamento. O que não concluiu segue na conferência diária. */
+  const agoraNoAsaas = await situacaoDoEstorno([pedido.providerPaymentId], calculo.valorCentavos / 100)
+  return { ...emAndamento, situacao: agoraNoAsaas === 'devolvido' ? 'devolvido' : 'em_andamento' }
 }
 
 /** O 400 `invalid_action` do Asaas para "só pode ser estornada parcialmente no próximo dia". */

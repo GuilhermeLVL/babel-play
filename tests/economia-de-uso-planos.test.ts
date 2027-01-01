@@ -101,11 +101,17 @@ describe('as constantes da Fatia 0 (design.md)', () => {
   it('aparelho fraco, legendas prontas e créditos de uso', () => {
     expect(NUVEM_DO_APARELHO_FRACO).toEqual({ ganhoPorMetaMin: 2, ganhoTetoMesMin: 20, saldoGanhoMaxMin: 60 })
     expect(LEGENDAS_PRONTAS).toEqual({ tokensMesPorConta: 60_000, tetoUsdMesPorConta: 0.01 })
-    expect(CREDITOS_DE_USO.pacotes.map((p) => [p.sku, p.creditos, p.precoCentavos])).toEqual([
-      ['u60', 60, 690],
-      ['u150', 150, 1490],
-      ['u330', 330, 2990],
-    ])
+    expect(CREDITOS_DE_USO.valorLivre).toEqual({
+      sku: 'livre-10',
+      minReais: 10,
+      maxReais: 200,
+      creditosPorReal: 10,
+      faixas: [
+        { deReais: 25, bonusPct: 10 },
+        { deReais: 50, bonusPct: 20 },
+        { deReais: 100, bonusPct: 30 },
+      ],
+    })
     expect(CREDITOS_DE_USO.creditosPorMinuto).toEqual({ rapida: 1, nuance: 2, polimento: 4 })
     expect(CREDITOS_DE_USO.minutosNoAparelhoPorCredito).toBe(10)
   })
